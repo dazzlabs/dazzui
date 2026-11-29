@@ -49,6 +49,7 @@ public struct Divider: View {
         .fill(color)
         .frame(height: hairline)
         .frame(maxWidth: .infinity)
+        .preferenceRule()
     case .vertical:
       // `align-self: stretch` — the rule takes the height of the row it sits
       // in rather than one of its own.

@@ -9,11 +9,10 @@ import SwiftUI
 // so a heading always reads as belonging to what follows it rather than
 // floating between two blocks. The ladder is decided in ds — one
 // `preferences*Gap` per level, and the pad a row's text wears — and nothing
-// here restates a step. One thing the React sheet does that a `VStack`
-// cannot: a rule between two children is drawn in the middle of the run
-// rather than given the run on each side, since a view cannot be told from
-// its siblings here. A story that draws one carries the negative padding
-// itself.
+// here restates a step. Like the React stylesheet and the Dart run helper,
+// `PreferencesColumnLayout` halves the step on either side of a horizontal
+// rule so a divider sits in the middle of the existing gap instead of
+// doubling it.
 
 /// The settings column, and the root the rest of this file sits in.
 ///
@@ -34,7 +33,7 @@ public struct Preferences<Content: View>: View {
   public var body: some View {
     let vars = theme.vars
 
-    VStack(alignment: .leading, spacing: vars.preferencesGroupGap) {
+    PreferencesColumnLayout(spacing: vars.preferencesGroupGap) {
       content()
     }
     // Full width up to the cap, so it fills a narrow pane and stops in a wide
@@ -284,7 +283,7 @@ public struct PreferenceGroup<Content: View, Action: View>: View {
       }
       .padding(.bottom, vars.preferencesTitleGap)
 
-      VStack(alignment: .leading, spacing: vars.preferencesSectionGap) {
+      PreferencesColumnLayout(spacing: vars.preferencesSectionGap) {
         content()
       }
     }
@@ -759,6 +758,99 @@ private struct PreferenceSwatchLayout: Layout {
       }
       y += rowHeight + spacing
       start = end
+    }
+  }
+}
+
+#if canImport(Darwin) && !canImport(SwiftUIRuntime)
+  internal struct PreferenceRuleLayoutKey: LayoutValueKey {
+    static let defaultValue: Bool = false
+  }
+#endif
+
+extension View {
+  @ViewBuilder
+  internal func preferenceRule() -> some View {
+    #if canImport(Darwin) && !canImport(SwiftUIRuntime)
+      layoutValue(key: PreferenceRuleLayoutKey.self, value: true)
+    #else
+      self
+    #endif
+  }
+}
+
+/// Vertical column that halves the step on either side of a rule so a divider
+/// sits in the middle of the existing gap instead of doubling it.
+private struct PreferencesColumnLayout: Layout {
+  var spacing: CGFloat
+
+  #if canImport(Darwin) && !canImport(SwiftUIRuntime)
+    static var layoutProperties: LayoutProperties {
+      var properties = LayoutProperties()
+      properties.stackOrientation = .vertical
+      return properties
+    }
+  #endif
+
+  private func isRule(_ subview: LayoutSubview, measuredSize: CGSize) -> Bool {
+    #if canImport(Darwin) && !canImport(SwiftUIRuntime)
+      return subview[PreferenceRuleLayoutKey.self]
+    #else
+      return measuredSize.height > 0 && measuredSize.height <= 2
+    #endif
+  }
+
+  func sizeThatFits(
+    proposal: ProposedViewSize,
+    subviews: Subviews,
+    cache: inout ()
+  ) -> CGSize {
+    guard !subviews.isEmpty else { return .zero }
+    let childProposal = ProposedViewSize(width: proposal.width, height: nil)
+    var maxWidth: CGFloat = 0
+    var totalHeight: CGFloat = 0
+    var previousWasRule = false
+
+    for index in subviews.indices {
+      let subview = subviews[index]
+      let size = subview.sizeThatFits(childProposal)
+      let currentIsRule = isRule(subview, measuredSize: size)
+      if index > 0 {
+        totalHeight += (previousWasRule || currentIsRule) ? spacing / 2 : spacing
+      }
+      maxWidth = max(maxWidth, size.width)
+      totalHeight += size.height
+      previousWasRule = currentIsRule
+    }
+
+    return CGSize(width: maxWidth, height: totalHeight)
+  }
+
+  func placeSubviews(
+    in bounds: CGRect,
+    proposal: ProposedViewSize,
+    subviews: Subviews,
+    cache: inout ()
+  ) {
+    guard !subviews.isEmpty else { return }
+    let childProposal = ProposedViewSize(width: bounds.width, height: nil)
+    var y = bounds.minY
+    var previousWasRule = false
+
+    for index in subviews.indices {
+      let subview = subviews[index]
+      let size = subview.sizeThatFits(childProposal)
+      let currentIsRule = isRule(subview, measuredSize: size)
+      if index > 0 {
+        y += (previousWasRule || currentIsRule) ? spacing / 2 : spacing
+      }
+      subview.place(
+        at: CGPoint(x: bounds.minX, y: y),
+        anchor: .topLeading,
+        proposal: ProposedViewSize(width: bounds.width, height: size.height)
+      )
+      y += size.height
+      previousWasRule = currentIsRule
     }
   }
 }

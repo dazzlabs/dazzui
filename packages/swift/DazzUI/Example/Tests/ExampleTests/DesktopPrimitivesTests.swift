@@ -492,4 +492,71 @@ final class DesktopPrimitivesTests: XCTestCase {
     host.layoutSubtreeIfNeeded()
     XCTAssertEqual(host.frame.width, 1100)
   }
+
+  func testPreferencesAndGroupHalveSpacingAroundDividers() {
+    let vars = ThemeVariables.studioLight
+    let hairline = vars.strokeHairline
+
+    func measuredHeight<V: View>(_ view: V, width: CGFloat = 480) -> CGFloat {
+      let host = NSHostingView(rootView: view.theme(.studioLight).frame(width: width))
+      host.layoutSubtreeIfNeeded()
+      return host.fittingSize.height
+    }
+
+    let plainPreferences = measuredHeight(
+      Preferences {
+        Color.clear.frame(height: 10)
+        Color.clear.frame(height: 10)
+      }
+    )
+    let dividedPreferences = measuredHeight(
+      Preferences {
+        Color.clear.frame(height: 10)
+        PreferenceDivider()
+        Color.clear.frame(height: 10)
+      }
+    )
+    let rawDividerPreferences = measuredHeight(
+      Preferences {
+        Color.clear.frame(height: 10)
+        DazzUI.Divider()
+        Color.clear.frame(height: 10)
+      }
+    )
+    let forEachPreferences = measuredHeight(
+      Preferences {
+        ForEach(0..<3, id: \.self) { index in
+          if index > 0 {
+            PreferenceDivider()
+          }
+          Color.clear.frame(height: 10)
+        }
+      }
+    )
+
+    XCTAssertEqual(plainPreferences, 20 + vars.preferencesGroupGap, accuracy: 0.5)
+    XCTAssertEqual(dividedPreferences, plainPreferences + hairline, accuracy: 0.5)
+    XCTAssertEqual(rawDividerPreferences, plainPreferences + hairline, accuracy: 0.5)
+    XCTAssertEqual(
+      forEachPreferences,
+      30 + 2 * vars.preferencesGroupGap + 2 * hairline,
+      accuracy: 0.5
+    )
+
+    let plainGroup = measuredHeight(
+      PreferenceGroup(title: "Group") {
+        Color.clear.frame(height: 10)
+        Color.clear.frame(height: 10)
+      }
+    )
+    let dividedGroup = measuredHeight(
+      PreferenceGroup(title: "Group") {
+        Color.clear.frame(height: 10)
+        PreferenceDivider()
+        Color.clear.frame(height: 10)
+      }
+    )
+
+    XCTAssertEqual(dividedGroup, plainGroup + hairline, accuracy: 0.5)
+  }
 }
