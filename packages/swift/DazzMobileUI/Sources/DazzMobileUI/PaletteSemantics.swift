@@ -83,6 +83,9 @@ public extension Palette {
   /// Soft translucent success wash (12% opacity).
   var successSurface: Color { success.opacity(0.12) }
 
+  /// Success banner or outline hairline (25% opacity).
+  var successHairline: Color { success.opacity(0.25) }
+
   /// Semantic info tint at the palette's active fill shade.
   var info: Color { colorInfo[nativeTintShade] }
 
@@ -92,17 +95,80 @@ public extension Palette {
   /// Soft translucent info wash (12% opacity).
   var infoSurface: Color { info.opacity(0.12) }
 
+  /// Info banner or outline hairline (25% opacity).
+  var infoHairline: Color { info.opacity(0.25) }
+
   /// Standard hairline divider colour (`colorBorder`).
   var separator: Color { colorBorder }
 
   /// Stronger hairline for floating edges and card strokes (`colorBorderStrong`).
   var hairlineStrong: Color { colorBorderStrong }
 
+  /// Translucent chrome surface for floating tab bars and navigation bars.
+  var floatingChrome: Color { colorSurfaceChrome }
+
   /// Grouped screen background (`colorSurface`).
   var grouped: Color { colorSurface }
 
   /// Grouped list row background (`colorSurfaceMuted`).
   var cell: Color { colorSurfaceMuted }
+
+  /// Resolve the solid fill colour for a semantic ``MobileTone``.
+  func fill(for tone: MobileTone) -> Color {
+    switch tone {
+    case .neutral: return colorContentSecondary
+    case .accent: return accent
+    case .info: return info
+    case .success: return success
+    case .warning: return warn
+    case .danger: return danger
+    }
+  }
+
+  /// Resolve legible ink on top of ``fill(for:)``.
+  func onFill(for tone: MobileTone) -> Color {
+    switch tone {
+    case .accent: return onAccent
+    case .neutral: return colorSurface
+    case .info, .success, .warning, .danger: return isDark ? colorSurface : .white
+    }
+  }
+
+  /// Resolve legible semantic text colour on ``colorSurface``.
+  func ink(for tone: MobileTone) -> Color {
+    switch tone {
+    case .neutral: return colorContentSecondary
+    case .accent: return accentText
+    case .info: return infoText
+    case .success: return successText
+    case .warning: return warnText
+    case .danger: return dangerText
+    }
+  }
+
+  /// Resolve soft semantic wash background for badges, banners, and tinted cards.
+  func surface(for tone: MobileTone) -> Color {
+    switch tone {
+    case .neutral: return colorSurfaceInset
+    case .accent: return accentSurface
+    case .info: return infoSurface
+    case .success: return successSurface
+    case .warning: return warnSurface
+    case .danger: return dangerSurface
+    }
+  }
+
+  /// Resolve semantic hairline stroke for badges, banners, and outlined cards.
+  func hairline(for tone: MobileTone) -> Color {
+    switch tone {
+    case .neutral: return separator
+    case .accent: return accentHairline
+    case .info: return infoHairline
+    case .success: return successHairline
+    case .warning: return warnHairline
+    case .danger: return dangerHairline
+    }
+  }
 
   /// Swatch colour roles derived from this palette.
   var swatchColors: ThemeSwatchColors {
