@@ -8,6 +8,7 @@ use gpui::{
 };
 
 use crate::components::form_field::FormFieldScope;
+use crate::components::icon::icon_slot;
 use crate::foundation::text_input::{OnEvent, OnText, TextInput, input_state};
 use crate::foundation::{ControlColors, Part, Size, State, Tint, Variant, ring_color};
 use crate::generated::ThemeTokens;
@@ -348,6 +349,9 @@ pub struct TextField {
     disabled: bool,
     multiline: bool,
     rows: usize,
+    leading: Option<AnyElement>,
+    trailing: Option<AnyElement>,
+    full_width: bool,
     on_change: Option<OnText>,
     on_submit: Option<OnText>,
     on_blur: Option<OnEvent>,
@@ -370,6 +374,9 @@ impl TextField {
             multiline: false,
             // A `<textarea>`'s own default.
             rows: 2,
+            leading: None,
+            trailing: None,
+            full_width: true,
             on_change: None,
             on_submit: None,
             on_blur: None,
@@ -460,6 +467,24 @@ impl TextField {
         self
     }
 
+    /// Leading visual inside a single-line field — an icon or prefix.
+    pub fn leading(mut self, leading: impl IntoElement) -> Self {
+        self.leading = Some(crate::foundation::text_child(leading));
+        self
+    }
+
+    /// Trailing visual or control inside a single-line field — an action, badge, or unit.
+    pub fn trailing(mut self, trailing: impl IntoElement) -> Self {
+        self.trailing = Some(crate::foundation::text_child(trailing));
+        self
+    }
+
+    /// Whether the field fills its container width. Defaults to `true`.
+    pub fn full_width(mut self, full_width: bool) -> Self {
+        self.full_width = full_width;
+        self
+    }
+
     pub fn on_change(mut self, handler: impl Fn(&str, &mut Window, &mut App) + 'static) -> Self {
         self.on_change = Some(std::rc::Rc::new(handler));
         self
@@ -526,15 +551,19 @@ impl RenderOnce for TextField {
         }
 
         let disabled = self.disabled;
+        let profile = self.size.profile(t);
+        let adorned = !self.multiline && (self.leading.is_some() || self.trailing.is_some());
         let field = chrome
             .animated_style(div().id(part_id(&self.id, "field")), self.id, t, window, cx)
+            .when(!self.full_width, |this| this.w_auto())
+            .when(adorned, |this| this.gap(px(profile.gap)))
             // Rows count content lines; padding and border surround them.
             // Preserve fractional leading before resolving the outer box.
             .when(self.multiline, |this| {
                 this.overflow_hidden().h(resized_height.unwrap_or_else(|| {
                     px(t.spacing_20.max(
                         self.rows.max(1) as f32
-                            * self.size.profile(t).content.size
+                            * profile.content.size
                             * t.text_field_multiline_leading
                             + 2. * (t.spacing_2_5 + t.stroke_hairline),
                     ))
@@ -564,7 +593,39 @@ impl RenderOnce for TextField {
                         .ok();
                 })
             })
-            .child(text);
+            .when_some(
+                (!self.multiline).then_some(self.leading).flatten(),
+                |this, leading| {
+                    this.child(icon_slot(
+                        profile.icon_size,
+                        div()
+                            .flex()
+                            .flex_none()
+                            .items_center()
+                            .text_color(t.color_content_faint.hsla())
+                            .child(leading),
+                    ))
+                },
+            )
+            .child(if adorned {
+                div().flex_1().min_w_0().child(text).into_any_element()
+            } else {
+                text.into_any_element()
+            })
+            .when_some(
+                (!self.multiline).then_some(self.trailing).flatten(),
+                |this, trailing| {
+                    this.child(icon_slot(
+                        profile.icon_size,
+                        div()
+                            .flex()
+                            .flex_none()
+                            .items_center()
+                            .text_color(t.color_content_faint.hsla())
+                            .child(trailing),
+                    ))
+                },
+            );
         resize::ResizeField {
             child: field.into_any_element(),
             state: self.multiline.then_some(resize),

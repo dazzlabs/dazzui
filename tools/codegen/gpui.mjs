@@ -134,8 +134,41 @@ SUPPORT.CheckboxGroup = [
   '#children',
 ]
 SUPPORT.PreferenceGroup = ['title', 'description', '#children']
-SUPPORT.PreferenceRow = ['title', 'subtitle', 'onOpen', '#children']
-SUPPORT.PreferenceSection = ['label', 'footer', '#children']
+SUPPORT.PreferenceRow = [
+  'title',
+  'subtitle',
+  'icon',
+  'align',
+  'href',
+  'onOpen',
+  '#children',
+]
+SUPPORT.PreferenceSection = ['label', 'footer', 'variant', '#children']
+SUPPORT.PreferenceDivider = ['orientation', 'tone']
+SUPPORT.PreferenceBackButton = ['onClick', '#children']
+SUPPORT.Sidebar.push(
+  'density',
+  'resizable',
+  'defaultWidth',
+  'minWidth',
+  'maxWidth',
+  'onWidthChange',
+  'onCollapse',
+  'collapseThreshold',
+  'resizeLabel'
+)
+SUPPORT.Tree.push('variant')
+SUPPORT.Card.push('padding', 'interactive')
+SUPPORT.CardHeader = ['title', 'description', 'actions', '#children']
+SUPPORT.Checkbox.push('color')
+SUPPORT.AccordionItem.push('truncate')
+SUPPORT.Collapsible.push('truncate')
+SUPPORT.Dialog.push('contained')
+SUPPORT.DialogHeader.push('leading', 'trailing', 'monoSubtitle')
+SUPPORT.EmptyState.push('icon', 'description')
+SUPPORT.SearchField.push('shortcut')
+SUPPORT.Table.push('bordered')
+SUPPORT.TextField.push('leading', 'trailing', 'fullWidth')
 
 /** Addresses for opted-in examples, without widening shared conformance. */
 export function extensionScenes(stories, shared) {

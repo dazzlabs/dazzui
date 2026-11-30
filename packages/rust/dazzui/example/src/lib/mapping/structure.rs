@@ -10,13 +10,13 @@ use dazzui::{
     Accordion, AccordionItem, Collapsible, Dialog, DialogBody, DialogClose, DialogFooter,
     DialogHeader, DialogTone, Drawer, DrawerSide, Length, PreferenceGroup, PreferenceRow,
     PreferenceSection, PreferenceThemeOption, PreferenceThemeSwatches, Preferences, Sidebar,
-    SidebarCollapsible, SidebarContent, SidebarGroup, SidebarGroupAction, SidebarGroupContent,
-    SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuAction,
-    SidebarMenuBadge, SidebarMenuButton, SidebarMenuButtonSize, SidebarMenuItem, SidebarMenuSub,
-    SidebarMenuSubButton, SidebarMenuSubButtonSize, SidebarMenuSubItem, SidebarProvider,
-    SidebarRail, SidebarTrigger, SidebarVariant, Size, Splitter, SplitterOrientation,
-    SplitterPanel, Tint, ToastOptions, ToastPlacement, ToastProvider, ToastViewport, Toaster, Tree,
-    TreeNode, TreeSize, Variant,
+    SidebarCollapsible, SidebarContent, SidebarDensity, SidebarGroup, SidebarGroupAction,
+    SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu,
+    SidebarMenuAction, SidebarMenuBadge, SidebarMenuButton, SidebarMenuButtonSize, SidebarMenuItem,
+    SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubButtonSize, SidebarMenuSubItem,
+    SidebarProvider, SidebarRail, SidebarTrigger, SidebarVariant, Size, Splitter,
+    SplitterOrientation, SplitterPanel, Tint, ToastOptions, ToastPlacement, ToastProvider,
+    ToastViewport, Toaster, Tree, TreeNode, TreeSize, TreeVariant, Variant,
 };
 use gpui::{AnyElement, App, IntoElement, ParentElement, SharedString, Window, div};
 use serde_json::Value;
@@ -211,6 +211,7 @@ fn tree(node: &Node, window: &mut Window, cx: &mut App) -> AnyElement {
     let nodes = tree_nodes(node, &items, "items", window, cx);
     let mut tree = Tree::new(node.id(), nodes)
         .size(node.option("size", TreeSize::parse).unwrap_or_default())
+        .variant(node.option("variant", TreeVariant::parse).unwrap_or_default())
         .default_expanded(strings(&node.get("defaultExpanded")))
         .selected(node.string("selected").map(SharedString::from))
         .tint(node.option("tint", Tint::parse).unwrap_or_default())
@@ -349,7 +350,8 @@ fn sidebar_provider(node: &Node, window: &mut Window, cx: &mut App) -> AnyElemen
 }
 
 fn sidebar(node: &Node, window: &mut Window, cx: &mut App) -> AnyElement {
-    Sidebar::new()
+    let mut sidebar = Sidebar::new()
+        .id(node.id())
         .variant(
             node.option("variant", SidebarVariant::parse)
                 .unwrap_or_default(),
@@ -358,8 +360,21 @@ fn sidebar(node: &Node, window: &mut Window, cx: &mut App) -> AnyElement {
             node.option("collapsible", SidebarCollapsible::parse)
                 .unwrap_or_default(),
         )
-        .children(node.kids(window, cx))
-        .into_any_element()
+        .density(
+            node.option("density", SidebarDensity::parse)
+                .unwrap_or_default(),
+        )
+        .resizable(node.flag("resizable"));
+    if let Some(width) = node.number("defaultWidth") {
+        sidebar = sidebar.default_width(width as f32);
+    }
+    if let Some(width) = node.number("minWidth") {
+        sidebar = sidebar.min_width(width as f32);
+    }
+    if let Some(width) = node.number("maxWidth") {
+        sidebar = sidebar.max_width(width as f32);
+    }
+    sidebar.children(node.kids(window, cx)).into_any_element()
 }
 
 fn sidebar_menu_badge_of(node: &Node, window: &mut Window, cx: &mut App) -> SidebarMenuBadge {

@@ -35,6 +35,7 @@ runtime-shaders = ["dazzui/runtime-shaders"]
 # The theme panel's "Native menus" toggle does something: the example is the
 # place the OS popups are seen.
 native-menus = ["dazzui/native-menus"]
+native = ["dazzui/native"]
 
 [lints.rust]
 # `objc`'s `msg_send!` asks for a cfg Cargo does not declare.

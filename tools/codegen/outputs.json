@@ -226,7 +226,7 @@
   "packages/rust/dazzui/example/src/lib/glyphs.rs": "63c91a5302475f7df9bd84b565c6d3301962b77a6a23fb48a47c051c0452e7d5",
   "packages/rust/dazzui/example/react-scenes.json": "56ee712800323d86709360c36dab122aade2ad4f13660f55c3ac0276f9500966",
   "packages/rust/dazzui/example/src/lib/themes.rs": "4f129d2b05fbe5df02e9108e3342a9ab850485a6e774c9e0fa00d927a04f8f39",
-  "packages/rust/dazzui/src/glyphs.rs": "84152a4b4b858b1c3dbebd9dd66e06ea3bbd14c935b704f52835749fa6afd302",
+  "packages/rust/dazzui/src/glyphs.rs": "351fb78a15c1deeefbb73e583319466708bed59a40f5bb8e37608671e1bd6406",
   "tools/conformance/scenes.json": "0715404540d6896bd2cdfb0c1231ece306f2d5a9f4a2548e71477c8c46d2a175",
   "packages/rust/dazzui-gtk4/example/src/stories/accordion.rs": "cdd3c5480a55997280546a810653eb5db884a742d24be99d2a57d98555d7e1fe",
   "packages/rust/dazzui-gtk4/example/src/stories/action_bar.rs": "05f2216780ee4730ff7f95fee266e3498b68333b044b7106ce4fb2cf74dda6fc",
@@ -325,6 +325,7 @@
   "packages/arkts/dazzui/src/main/resources/rawfile/dazzui/icons/Checkmark16Regular.svg": "d14ac65dbf8eff4f6c4be976551a154ef85a9880cc4bae1c5b7d0a3aea5e8826",
   "packages/arkts/dazzui/src/main/resources/rawfile/dazzui/icons/ChevronDown12Regular.svg": "85b003cb4bdceb485d028a61e9b45dc4cc7fedb6138c99ea89f4626a38aed69b",
   "packages/arkts/dazzui/src/main/resources/rawfile/dazzui/icons/ChevronLeft12Regular.svg": "ef12ac9430d53aa1e233d58d899c2b7322d736997d9a1d27f9176dc526b7cb5a",
+  "packages/arkts/dazzui/src/main/resources/rawfile/dazzui/icons/ChevronLeft16Regular.svg": "021645b278611fb7ba7fafc40df10b37d5dbfe320b334643fef1044f56f47764",
   "packages/arkts/dazzui/src/main/resources/rawfile/dazzui/icons/ChevronRight12Regular.svg": "6bffb7c1ed3195a705e9b02b69285d5a68b76e111443feea9587667c93239dbf",
   "packages/arkts/dazzui/src/main/resources/rawfile/dazzui/icons/ChevronUp12Regular.svg": "eea61a0cf6f9c87f457dad01bd885198d46b78aefc0daca100dac739ae5a3f76",
   "packages/arkts/dazzui/src/main/resources/rawfile/dazzui/icons/Copy16Regular.svg": "6a182d9979002c6c0dec98186c97434c7c4d0dbfe5b885876fc263f620fb0eb1",
@@ -356,6 +357,7 @@
   "packages/rust/dazzui-gtk4/src/generated/icons/scalable/actions/dazzui-ChevronDown12Regular-symbolic.svg": "85b003cb4bdceb485d028a61e9b45dc4cc7fedb6138c99ea89f4626a38aed69b",
   "packages/rust/dazzui-gtk4/src/generated/icons/scalable/actions/dazzui-ChevronDown20Regular-symbolic.svg": "b77e632c03584e99ff81ed2862e9c04c4e1cc1419f29d91d7c1d1a749284bfc6",
   "packages/rust/dazzui-gtk4/src/generated/icons/scalable/actions/dazzui-ChevronLeft12Regular-symbolic.svg": "ef12ac9430d53aa1e233d58d899c2b7322d736997d9a1d27f9176dc526b7cb5a",
+  "packages/rust/dazzui-gtk4/src/generated/icons/scalable/actions/dazzui-ChevronLeft16Regular-symbolic.svg": "021645b278611fb7ba7fafc40df10b37d5dbfe320b334643fef1044f56f47764",
   "packages/rust/dazzui-gtk4/src/generated/icons/scalable/actions/dazzui-ChevronRight12Regular-symbolic.svg": "6bffb7c1ed3195a705e9b02b69285d5a68b76e111443feea9587667c93239dbf",
   "packages/rust/dazzui-gtk4/src/generated/icons/scalable/actions/dazzui-ChevronRight20Regular-symbolic.svg": "b9f141b9c193ed0669340fe70887eb13930764cba9eab8f6c23cf80a9b7299fa",
   "packages/rust/dazzui-gtk4/src/generated/icons/scalable/actions/dazzui-ChevronUp12Regular-symbolic.svg": "eea61a0cf6f9c87f457dad01bd885198d46b78aefc0daca100dac739ae5a3f76",
@@ -390,7 +392,7 @@
   "packages/rust/dazzui-gtk4/src/generated/icons/scalable/actions/dazzui-Timeline20Regular-symbolic.svg": "e83d629c8839c616e42121b83b1782ac699ddc44a1d1d5ee1dcf012f7eeae148",
   "packages/rust/dazzui-gtk4/src/generated/icons/scalable/actions/dazzui-WeatherMoon20Regular-symbolic.svg": "926eaa1d9aee754f37fc6818e4c4a75f38272f59cc88995e69ccfa0f4c482ade",
   "packages/rust/dazzui-gtk4/src/generated/icons/scalable/actions/dazzui-WeatherSunny20Regular-symbolic.svg": "e3f7ed0ed7f302d23f6d4a36250e109a5a1b8e4ae91f6bf417d75737adeadd74",
-  "packages/rust/dazzui-gtk4/src/generated/icons/icons.gresource.xml": "f28945db591a55f96d224e0174239f51d8b9222d003ed1d1ff191ab5546e942f",
+  "packages/rust/dazzui-gtk4/src/generated/icons/icons.gresource.xml": "cf6fbc6acf1a5f757adeac0b1e7c38eedba3b81899f18acc471c4c54cdde6070",
   "packages/rust/dazzui-nsh/example/src/stories/accordion.json": "cc46436fd0d6a1ece6e41e39172cc96f84e484396a07577e3655375600b5ed8e",
   "packages/rust/dazzui-nsh/example/src/stories/action-bar.json": "ef3e26cbfe5227f24b85f23d73cbad1c7b90e3efec3ab0405e1be68bcfc9062d",
   "packages/rust/dazzui-nsh/example/src/stories/avatar.json": "ab7b6a47e1bb01eb34ded188f0750247025598af4e12b1397179e3d8b896514f",
@@ -447,5 +449,5 @@
   "packages/rust/dazzui-nsh/example/src/stories/mod.rs": "89e552c2e9ef1b7669ff082442ba523504b156e35bb334b5ce8a724d1d9d31bd",
   "packages/rust/dazzui-nsh/example/src/generated/themes.json": "5ec67666fcdfc6a94a004b69ad970009abd5933929b9b2656690af5a47c40f2a",
   "packages/rust/dazzui-nsh/example/coverage.json": "6c89d4af78c4a4c5aaafe6907411f700f1baa5da2819bbf330595e675f7b3a5d",
-  "packages/rust/dazzui-nsh/src/generated/glyphs.rs": "93819e715eb1f0d75e027cf1813e9698e9b94b3951cce3d21a26763c28a87e6e"
+  "packages/rust/dazzui-nsh/src/generated/glyphs.rs": "53ae59aa591dd6448f48e5aaab8fded8ef77f30027191268e5edd6af2cee6df5"
 }

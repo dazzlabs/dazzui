@@ -19,7 +19,7 @@ use crate::foundation::motion::{Motion, Presence};
 use crate::foundation::press::ButtonPress;
 use crate::foundation::{Length, StyledExt, Tint, provide, scoped};
 use crate::theme::ActiveTheme;
-use crate::tokens::shadows;
+use crate::tokens::{Face, shadows};
 
 /// `danger` is what a destructive confirmation wears.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -272,6 +272,7 @@ pub struct Dialog {
     width: Option<Length>,
     tone: DialogTone,
     dismissible: bool,
+    contained: bool,
     trigger: Option<AnyElement>,
     children: Vec<AnyElement>,
     wrap: Option<Box<dyn FnOnce(AnyElement) -> AnyElement>>,
@@ -287,6 +288,7 @@ impl Dialog {
             width: None,
             tone: DialogTone::Default,
             dismissible: true,
+            contained: false,
             trigger: None,
             children: Vec::new(),
             wrap: None,
@@ -332,6 +334,13 @@ impl Dialog {
     /// `false` makes it an alert: neither Escape nor the scrim closes it.
     pub fn dismissible(mut self, dismissible: bool) -> Self {
         self.dismissible = dismissible;
+        self
+    }
+
+    /// Confines the scrim and viewport to the nearest positioned container
+    /// instead of covering the whole window.
+    pub fn contained(mut self, contained: bool) -> Self {
+        self.contained = contained;
         self
     }
 
@@ -417,18 +426,73 @@ impl RenderOnce for Dialog {
                 .justify_center()
                 .p(px(t.spacing_6))
                 .child(sheet);
-            modal_layer(&self.id, &modal, self.dismissible, centred, window, cx)
+            if self.contained {
+                let scrim = t.dialog_scrim.resolve(Tint::Neutral.ramp(t));
+                let handle = DialogHandle {
+                    set_open: modal.set_open.clone(),
+                };
+                let dismiss = modal.set_open.clone();
+                let escape = modal.set_open.clone();
+                let open = modal.open;
+                let dismissible = self.dismissible;
+                provide(
+                    modal.scope.clone(),
+                    div()
+                        .id(part_id(&self.id, "layer"))
+                        .absolute()
+                        .inset_0()
+                        .type_style(t.body_medium)
+                        .text_color(t.color_content.hsla())
+                        .on_key_down(move |event: &KeyDownEvent, window, cx| {
+                            let stroke = &event.keystroke;
+                            if stroke.key == "tab"
+                                && !stroke.modifiers.control
+                                && !stroke.modifiers.alt
+                                && !stroke.modifiers.platform
+                            {
+                                crate::foundation::focus::keyboard_down(window, cx);
+                                crate::foundation::focus::tab(stroke.modifiers.shift, window, cx);
+                                window.prevent_default();
+                                cx.stop_propagation();
+                            } else if dismissible && stroke.key == "escape" {
+                                if open {
+                                    escape(false, window, cx);
+                                }
+                                cx.stop_propagation();
+                            }
+                        })
+                        .child(
+                            div()
+                                .id(part_id(&self.id, "scrim"))
+                                .absolute()
+                                .inset_0()
+                                .bg(crate::foundation::fade(scrim, modal.amount))
+                                .occlude()
+                                .when(dismissible && open, |this| {
+                                    this.on_click(move |_, window, cx| dismiss(false, window, cx))
+                                }),
+                        )
+                        .child(provide(handle, centred)),
+                )
+                .into_any_element()
+            } else {
+                modal_layer(&self.id, &modal, self.dismissible, centred, window, cx)
+            }
         });
 
         div().children(trigger_el).children(sheet)
     }
 }
 
-/// The sheet's head row: a title, and a subtitle under it.
+/// The sheet's head row: a title, an optional subtitle, and optional leading
+/// and trailing slots.
 #[derive(IntoElement)]
 pub struct DialogHeader {
     title: AnyElement,
     subtitle: Option<AnyElement>,
+    leading: Option<AnyElement>,
+    trailing: Option<AnyElement>,
+    mono_subtitle: bool,
     children: Vec<AnyElement>,
 }
 
@@ -437,12 +501,33 @@ impl DialogHeader {
         DialogHeader {
             title: crate::foundation::text_child(title),
             subtitle: None,
+            leading: None,
+            trailing: None,
+            mono_subtitle: false,
             children: Vec::new(),
         }
     }
 
     pub fn subtitle(mut self, subtitle: impl IntoElement) -> Self {
         self.subtitle = Some(crate::foundation::text_child(subtitle));
+        self
+    }
+
+    /// Leading visual — a thumbnail, icon, or avatar aligned beside the title and subtitle.
+    pub fn leading(mut self, leading: impl IntoElement) -> Self {
+        self.leading = Some(leading.into_any_element());
+        self
+    }
+
+    /// Trailing control — a close button or action aligned to the trailing edge.
+    pub fn trailing(mut self, trailing: impl IntoElement) -> Self {
+        self.trailing = Some(trailing.into_any_element());
+        self
+    }
+
+    /// Set the subtitle in the monospace code face — for an address, ID, or path.
+    pub fn mono_subtitle(mut self, mono: bool) -> Self {
+        self.mono_subtitle = mono;
         self
     }
 }
@@ -527,7 +612,77 @@ pub(crate) fn sheet_footer(children: Vec<AnyElement>, cx: &App) -> Div {
 
 impl RenderOnce for DialogHeader {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-        sheet_header(Some(self.title), self.subtitle, self.children, cx)
+        if self.leading.is_none() && self.trailing.is_none() && !self.mono_subtitle {
+            return sheet_header(Some(self.title), self.subtitle, self.children, cx);
+        }
+        let t = cx.theme();
+        let subtitle_style = if self.mono_subtitle {
+            t.caption_small.in_face(Face::Mono)
+        } else {
+            t.caption_small
+        };
+        let has_slots = self.leading.is_some() || self.trailing.is_some();
+        let text_col = div()
+            .flex()
+            .flex_1()
+            .flex_col()
+            .justify_center()
+            .gap(px(t.spacing_1))
+            .min_w_0()
+            .child(
+                div()
+                    .when(has_slots, |this| {
+                        this.min_w_0()
+                            .overflow_hidden()
+                            .whitespace_nowrap()
+                            .text_ellipsis()
+                    })
+                    .font_family(t.label_strong.face.family())
+                    .font_weight(t.label_strong.font_weight())
+                    .text_size(px(t.title_small.size))
+                    .line_height(px(t.title_small.size))
+                    .child(crate::foundation::text_child(self.title)),
+            )
+            .when_some(self.subtitle, |this, subtitle| {
+                this.child(
+                    div()
+                        .when(has_slots, |this| {
+                            this.min_w_0()
+                                .overflow_hidden()
+                                .whitespace_nowrap()
+                                .text_ellipsis()
+                        })
+                        .text_color(t.color_content_subtle.hsla())
+                        .type_style(subtitle_style)
+                        .child(crate::foundation::text_child(subtitle)),
+                )
+            });
+
+        div()
+            .flex()
+            .flex_col()
+            .justify_center()
+            .flex_none()
+            .gap(px(t.spacing_1))
+            .min_h(px(t.spacing_11))
+            .py(px(t.spacing_3))
+            .px(px(t.spacing_5))
+            .border_b(px(t.stroke_hairline))
+            .border_color(t.color_border.hsla())
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(t.spacing_3_5))
+                    .when_some(self.leading, |this, leading| {
+                        this.child(div().flex().flex_none().items_center().child(leading))
+                    })
+                    .child(text_col)
+                    .when_some(self.trailing, |this, trailing| {
+                        this.child(div().flex().flex_none().items_center().child(trailing))
+                    }),
+            )
+            .children(self.children)
     }
 }
 

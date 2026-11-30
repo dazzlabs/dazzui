@@ -8,6 +8,7 @@ use gpui::{
 };
 
 use crate::components::icon::{Icon, icon_slot};
+use crate::components::key_cap::KeyCap;
 use crate::components::text_field::{FieldBox, part_id, placeholder_color, selection_color};
 use crate::foundation::press::ButtonPress;
 use crate::foundation::text_input::{OnEvent, OnText, TextInput, input_state};
@@ -28,6 +29,7 @@ pub struct SearchField {
     on_value_change: Option<OnText>,
     placeholder: SharedString,
     hint: Option<AnyElement>,
+    shortcut: Option<AnyElement>,
     size: Size,
     tint: Tint,
     auto_focus: bool,
@@ -42,6 +44,7 @@ impl SearchField {
             on_value_change: None,
             placeholder: "Search".into(),
             hint: None,
+            shortcut: None,
             size: Size::Medium,
             tint: Tint::Primary,
             auto_focus: false,
@@ -65,6 +68,25 @@ impl SearchField {
     /// Trailing hint shown while the field is empty — usually a `KeyCap`.
     pub fn hint(mut self, hint: impl IntoElement) -> Self {
         self.hint = Some(crate::foundation::text_child(hint));
+        self
+    }
+
+    /// Keyboard shortcut hint (e.g. `"⌘K"`) shown while the field is empty and
+    /// automatically hidden while focused.
+    pub fn shortcut(mut self, shortcut: impl Into<SharedString>) -> Self {
+        let shortcut = shortcut.into();
+        if shortcut.is_empty() {
+            self.shortcut = None;
+        } else {
+            self.shortcut = Some(KeyCap::new().child(shortcut).into_any_element());
+        }
+        self
+    }
+
+    /// Custom element shortcut hint shown while the field is empty and
+    /// automatically hidden while focused.
+    pub fn shortcut_element(mut self, shortcut: impl IntoElement) -> Self {
+        self.shortcut = Some(crate::foundation::text_child(shortcut));
         self
     }
 
@@ -173,6 +195,15 @@ impl RenderOnce for SearchField {
                     )
                     .into_any_element(),
             )
+        } else if let Some(shortcut) = self.shortcut {
+            (!focused).then(|| {
+                div()
+                    .flex()
+                    .flex_none()
+                    .items_center()
+                    .child(shortcut)
+                    .into_any_element()
+            })
         } else {
             self.hint
         };

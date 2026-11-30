@@ -10,11 +10,166 @@
 
 use gpui::{
     AnyElement, App, Bounds, Element, ElementId, GlobalElementId, InspectorElementId, IntoElement,
-    LayoutId, Pixels, Window,
+    LayoutId, Pixels, Window, WindowAppearance,
 };
 
-use crate::generated::{BRIGHT_LIGHT, THEMES, ThemeTokens};
+use crate::generated::{
+    BRIGHT_LIGHT, DEFAULT_THEME, DEFAULT_THEME_FAMILY, THEME_FAMILIES, THEME_GROUPS, THEME_META,
+    THEMES, ThemeTokens,
+};
 use crate::tokens::ThemeEntry;
+
+/// Concrete light or dark appearance.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Appearance {
+    #[default]
+    Light,
+    Dark,
+}
+
+impl Appearance {
+    pub fn parse(name: &str) -> Option<Self> {
+        match name {
+            "light" => Some(Self::Light),
+            "dark" => Some(Self::Dark),
+            _ => None,
+        }
+    }
+
+    pub fn from_window(appearance: WindowAppearance) -> Self {
+        match appearance {
+            WindowAppearance::Dark | WindowAppearance::VibrantDark => Self::Dark,
+            WindowAppearance::Light | WindowAppearance::VibrantLight => Self::Light,
+        }
+    }
+
+    pub fn is_dark(self) -> bool {
+        self == Self::Dark
+    }
+}
+
+/// User-facing appearance preference: fixed light, fixed dark, or following the OS.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum AppearanceMode {
+    Light,
+    Dark,
+    #[default]
+    System,
+}
+
+impl AppearanceMode {
+    pub fn parse(name: &str) -> Option<Self> {
+        match name {
+            "light" => Some(Self::Light),
+            "dark" => Some(Self::Dark),
+            "system" => Some(Self::System),
+            _ => None,
+        }
+    }
+
+    /// Resolves this mode into a concrete [`Appearance`].
+    pub fn resolve(self, system_dark: bool) -> Appearance {
+        match self {
+            Self::Light => Appearance::Light,
+            Self::Dark => Appearance::Dark,
+            Self::System => {
+                if system_dark {
+                    Appearance::Dark
+                } else {
+                    Appearance::Light
+                }
+            }
+        }
+    }
+
+    /// Resolves this mode against a GPUI window's current OS appearance.
+    pub fn resolve_for_window(self, window: &Window) -> Appearance {
+        self.resolve(Appearance::from_window(window.appearance()).is_dark())
+    }
+}
+
+/// Canonical grouping of theme families.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum ThemeGroup {
+    Drawn,
+    Desktops,
+    Applications,
+    Omarchy,
+}
+
+impl ThemeGroup {
+    pub fn id(self) -> &'static str {
+        match self {
+            Self::Drawn => "drawn",
+            Self::Desktops => "desktops",
+            Self::Applications => "applications",
+            Self::Omarchy => "omarchy",
+        }
+    }
+
+    pub fn title(self) -> &'static str {
+        match self {
+            Self::Drawn => "DazzUI",
+            Self::Desktops => "Desktops",
+            Self::Applications => "Applications",
+            Self::Omarchy => "Omarchy",
+        }
+    }
+}
+
+/// Metadata for a light/dark theme family pair.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ThemeFamilyMeta {
+    pub family: &'static str,
+    pub title: &'static str,
+    pub group: ThemeGroup,
+    pub light: &'static str,
+    pub dark: &'static str,
+}
+
+impl ThemeFamilyMeta {
+    pub fn theme_name(&self, appearance: Appearance) -> &'static str {
+        match appearance {
+            Appearance::Light => self.light,
+            Appearance::Dark => self.dark,
+        }
+    }
+}
+
+/// Metadata for a single concrete theme.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ThemeMeta {
+    pub name: &'static str,
+    pub family: &'static str,
+    pub appearance: Appearance,
+    pub group: ThemeGroup,
+    pub title: &'static str,
+    pub family_title: &'static str,
+    pub is_default: bool,
+}
+
+/// A named group of theme families.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ThemeGroupInfo {
+    pub id: ThemeGroup,
+    pub title: &'static str,
+    pub families: &'static [&'static str],
+}
+
+/// Resolves a `(family, appearance)` pair to its canonical theme name.
+pub fn resolve_theme_name(family: &str, appearance: Appearance) -> &'static str {
+    Theme::family_meta(family)
+        .map(|meta| meta.theme_name(appearance))
+        .unwrap_or(match appearance {
+            Appearance::Light => DEFAULT_THEME,
+            Appearance::Dark => "bright-dark",
+        })
+}
+
+/// Resolves an [`AppearanceMode`] into a concrete [`Appearance`].
+pub fn resolve_appearance(mode: AppearanceMode, system_dark: bool) -> Appearance {
+    mode.resolve(system_dark)
+}
 
 /// The theme global: the app's theme and any subtree's pushed over it.
 pub struct Theme {
@@ -30,10 +185,62 @@ impl Theme {
         THEMES
     }
 
+    /// Every theme family in canonical catalog order.
+    pub fn families() -> &'static [ThemeFamilyMeta] {
+        THEME_FAMILIES
+    }
+
+    /// Every theme group in canonical catalog order.
+    pub fn groups() -> &'static [ThemeGroupInfo] {
+        THEME_GROUPS
+    }
+
+    /// Metadata for every concrete theme.
+    pub fn all_meta() -> &'static [ThemeMeta] {
+        THEME_META
+    }
+
+    /// Looks up a family by its canonical ID (e.g. `"bright"`, `"studio"`).
+    pub fn family_meta(family: &str) -> Option<&'static ThemeFamilyMeta> {
+        THEME_FAMILIES.iter().find(|entry| entry.family == family)
+    }
+
+    /// Looks up metadata for a concrete theme by its `data-theme` name.
+    pub fn meta(name: &str) -> Option<&'static ThemeMeta> {
+        THEME_META.iter().find(|entry| entry.name == name)
+    }
+
     /// A theme by its `data-theme` name. Bright Light is `bright-light`,
     /// though React writes no attribute for it.
     pub fn named(name: &str) -> Option<&'static ThemeEntry> {
         THEMES.iter().find(|entry| entry.name == name)
+    }
+
+    /// Resolves a family and concrete appearance to a [`ThemeEntry`].
+    pub fn for_family(family: &str, appearance: Appearance) -> &'static ThemeEntry {
+        let name = resolve_theme_name(family, appearance);
+        Theme::named(name).unwrap_or(&THEMES[0])
+    }
+
+    /// Resolves a family and [`AppearanceMode`] against the given window's OS appearance.
+    pub fn for_window(family: &str, mode: AppearanceMode, window: &Window) -> &'static ThemeEntry {
+        Theme::for_family(family, mode.resolve_for_window(window))
+    }
+
+    /// Sets the app's theme from a family and concrete appearance.
+    pub fn set_family_with_appearance(family: &str, appearance: Appearance, cx: &mut App) {
+        Theme::set_entry(Theme::for_family(family, appearance), cx);
+    }
+
+    /// Sets the app's theme from a family and [`AppearanceMode`], resolving
+    /// [`AppearanceMode::System`] against `window.appearance()`.
+    pub fn set_family(family: &str, mode: AppearanceMode, window: &Window, cx: &mut App) {
+        Theme::set_entry(Theme::for_window(family, mode, window), cx);
+    }
+
+    /// Default family name (`"bright"`).
+    pub fn default_family() -> &'static str {
+        DEFAULT_THEME_FAMILY
     }
 
     /// Sets the app's theme, by name. An unknown name is Bright Light, as a

@@ -7,17 +7,58 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, ClickEvent, ElementId, InteractiveElement, IntoElement, MouseButton,
-    ParentElement, RenderOnce, StatefulInteractiveElement, Styled, Window, div,
+    AnyElement, App, ClickEvent, Component, ElementId, InteractiveElement, IntoElement, MouseButton,
+    ParentElement, RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, div,
     prelude::FluentBuilder, px,
 };
 
 use crate::components::collapsible::{kept_focus, part_id};
-use crate::foundation::{StyledExt, Tint, focus_visible, pointer_down, ring};
+use crate::components::divider::{Divider, DividerOrientation, DividerTone};
+use crate::components::icon::Icon;
+use crate::foundation::{
+    StyledExt, Tint, focus_visible, pointer_down, provide, ring, scoped,
+};
+use crate::glyphs;
 use crate::theme::ActiveTheme;
 
 mod swatches;
 pub use swatches::{PreferenceThemeOption, PreferenceThemeSwatches};
+
+fn is_preference_divider(element: &mut AnyElement) -> bool {
+    if element.downcast_mut::<AnyElement>().is_some() {
+        return is_preference_divider(element.downcast_mut::<AnyElement>().unwrap());
+    }
+    if element.transparent_child_mut().is_some() {
+        return is_preference_divider(element.transparent_child_mut().unwrap());
+    }
+    element
+        .downcast_mut::<Component<PreferenceDivider>>()
+        .is_some()
+        || element.downcast_mut::<Component<Divider>>().is_some()
+}
+
+/// Lay out a column of preference blocks, halving the spacing on both sides of
+/// any horizontal divider so a rule sits in the middle of the existing gap.
+fn spaced_preference_column(mut children: Vec<AnyElement>, gap: f32) -> gpui::Div {
+    let divider_flags: Vec<bool> = children.iter_mut().map(is_preference_divider).collect();
+    if !divider_flags.iter().any(|&flag| flag) {
+        return div().flex().flex_col().gap(px(gap)).children(children);
+    }
+    let mut column = div().flex().flex_col();
+    for (index, child) in children.into_iter().enumerate() {
+        if index == 0 {
+            column = column.child(child);
+        } else {
+            let space = if divider_flags[index] || divider_flags[index - 1] {
+                gap / 2.0
+            } else {
+                gap
+            };
+            column = column.child(div().mt(px(space)).child(child));
+        }
+    }
+    column
+}
 
 /// The column the groups run down, at the design's width and never wider
 /// than its pane.
@@ -42,13 +83,9 @@ impl ParentElement for Preferences {
 impl RenderOnce for Preferences {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = cx.theme();
-        div()
-            .flex()
-            .flex_col()
-            .gap(px(t.preferences_group_gap))
+        spaced_preference_column(self.children, t.preferences_group_gap)
             .w(px(t.preferences_width))
             .max_w_full()
-            .children(self.children)
     }
 }
 
@@ -58,12 +95,36 @@ fn heading_action(action: AnyElement) -> impl IntoElement {
     div().flex().items_center().h(px(0.)).child(action)
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum PreferenceSectionVariant {
+    #[default]
+    Plain,
+    /// Wraps the rows in a bordered inset surface, suited for dialogs.
+    Card,
+}
+
+impl PreferenceSectionVariant {
+    pub fn parse(name: &str) -> Option<Self> {
+        Some(match name {
+            "plain" => Self::Plain,
+            "card" => Self::Card,
+            _ => return None,
+        })
+    }
+}
+
+#[derive(Clone, Copy)]
+struct PreferenceCardRow {
+    first: bool,
+}
+
 /// A labelled run of preference rows.
 #[derive(IntoElement, Default)]
 pub struct PreferenceSection {
     label: Option<AnyElement>,
     action: Option<AnyElement>,
     footer: Option<AnyElement>,
+    variant: PreferenceSectionVariant,
     children: Vec<AnyElement>,
 }
 
@@ -89,6 +150,12 @@ impl PreferenceSection {
         self.footer = Some(crate::foundation::text_child(footer));
         self
     }
+
+    /// [`PreferenceSectionVariant::Card`] wraps the rows in a bordered inset surface.
+    pub fn variant(mut self, variant: PreferenceSectionVariant) -> Self {
+        self.variant = variant;
+        self
+    }
 }
 
 impl ParentElement for PreferenceSection {
@@ -101,6 +168,7 @@ impl ParentElement for PreferenceSection {
 impl RenderOnce for PreferenceSection {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = cx.theme();
+        let card = self.variant == PreferenceSectionVariant::Card;
         let heading = (self.label.is_some() || self.action.is_some()).then(|| {
             div()
                 .flex()
@@ -117,17 +185,30 @@ impl RenderOnce for PreferenceSection {
                 )
                 .children(self.action.map(heading_action))
         });
+        let rows = if card {
+            div()
+                .flex()
+                .flex_col()
+                .overflow_hidden()
+                .border(px(t.stroke_hairline))
+                .border_color(t.color_border.hsla())
+                .rounded(px(t.radius_large))
+                .bg(t.color_surface_raised.hsla())
+                .children(self.children.into_iter().enumerate().map(|(index, child)| {
+                    provide(PreferenceCardRow { first: index == 0 }, child)
+                }))
+        } else {
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(t.preferences_row_gap))
+                .children(self.children)
+        };
         div()
             .flex()
             .flex_col()
             .children(heading)
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .gap(px(t.preferences_row_gap))
-                    .children(self.children),
-            )
+            .child(rows)
             .when_some(self.footer, |this, footer| {
                 this.child(
                     div()
@@ -138,6 +219,91 @@ impl RenderOnce for PreferenceSection {
                         .child(footer),
                 )
             })
+    }
+}
+
+/// A hairline rule separating preference sections or groups.
+#[derive(IntoElement, Default)]
+pub struct PreferenceDivider {
+    orientation: DividerOrientation,
+    tone: DividerTone,
+}
+
+impl PreferenceDivider {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn orientation(mut self, orientation: DividerOrientation) -> Self {
+        self.orientation = orientation;
+        self
+    }
+
+    pub fn tone(mut self, tone: DividerTone) -> Self {
+        self.tone = tone;
+        self
+    }
+}
+
+impl RenderOnce for PreferenceDivider {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        Divider::new().orientation(self.orientation).tone(self.tone)
+    }
+}
+
+/// The way back out of a pushed preference sub-page.
+#[derive(IntoElement)]
+pub struct PreferenceBackButton {
+    id: ElementId,
+    label: AnyElement,
+    on_click: Option<OnOpen>,
+}
+
+impl PreferenceBackButton {
+    pub fn new(id: impl Into<ElementId>, label: impl IntoElement) -> Self {
+        Self {
+            id: id.into(),
+            label: crate::foundation::text_child(label),
+            on_click: None,
+        }
+    }
+
+    pub fn on_click(
+        mut self,
+        handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_click = Some(Rc::new(handler));
+        self
+    }
+}
+
+impl RenderOnce for PreferenceBackButton {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let t = cx.theme();
+        let focus = kept_focus(part_id(&self.id, "focus"), window, cx);
+        let visible = focus_visible(&focus, window, cx);
+        let hover_ink = t.color_content.hsla();
+        let mut button = div()
+            .id(self.id)
+            .flex()
+            .flex_none()
+            .items_center()
+            .gap(px(t.spacing_1))
+            .rounded(px(t.radius_small))
+            .text_color(t.color_content_nav.hsla())
+            .type_style(t.label_medium)
+            .cursor_pointer()
+            .hover(move |style| style.text_color(hover_ink))
+            .track_focus(&focus.clone().tab_stop(true))
+            .on_mouse_down(MouseButton::Left, |_, window, cx| pointer_down(window, cx))
+            .when(visible, |this| this.shadow(vec![ring(t)]))
+            .child(Icon::new(glyphs::CHEVRON_LEFT_16_REGULAR).size(t.icon_small))
+            .child(self.label);
+        button.style().align_self = Some(gpui::AlignItems::FlexStart);
+        if let Some(on_click) = self.on_click {
+            button = button.on_click(move |event, window, cx| on_click(event, window, cx));
+        }
+        button
     }
 }
 
@@ -216,27 +382,44 @@ impl RenderOnce for PreferenceGroup {
                     )
                     .children(self.action.map(heading_action)),
             )
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .gap(px(t.preferences_section_gap))
-                    .children(self.children),
-            )
+            .child(spaced_preference_column(
+                self.children,
+                t.preferences_section_gap,
+            ))
     }
 }
 
 type OnOpen = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
+/// Vertical alignment of a [`PreferenceRow`]'s columns.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum PreferenceRowAlign {
+    #[default]
+    Center,
+    Top,
+}
+
+impl PreferenceRowAlign {
+    pub fn parse(name: &str) -> Option<Self> {
+        Some(match name {
+            "center" => Self::Center,
+            "top" => Self::Top,
+            _ => return None,
+        })
+    }
+}
+
 /// One preference row: title and optional subtitle left, control right. With
-/// `on_open` the row opens something — it becomes pressable, grows the hover
-/// wash that says so, and trails a chevron.
+/// `on_open` or `href` the row opens something — it becomes pressable, grows
+/// the hover wash that says so, and trails a chevron.
 #[derive(IntoElement)]
 pub struct PreferenceRow {
     id: ElementId,
     title: AnyElement,
     subtitle: Option<AnyElement>,
     icon: Option<AnyElement>,
+    align: PreferenceRowAlign,
+    href: Option<SharedString>,
     on_open: Option<OnOpen>,
     tint: Tint,
     children: Vec<AnyElement>,
@@ -249,6 +432,8 @@ impl PreferenceRow {
             title: crate::foundation::text_child(title),
             subtitle: None,
             icon: None,
+            align: PreferenceRowAlign::Center,
+            href: None,
             on_open: None,
             tint: Tint::Neutral,
             children: Vec::new(),
@@ -264,6 +449,18 @@ impl PreferenceRow {
     /// A glyph or avatar before the title.
     pub fn icon(mut self, icon: impl IntoElement) -> Self {
         self.icon = Some(icon.into_any_element());
+        self
+    }
+
+    /// Vertical alignment of the leading, text, and trailing columns.
+    pub fn align(mut self, align: PreferenceRowAlign) -> Self {
+        self.align = align;
+        self
+    }
+
+    /// Renders the row as an interactive link with a trailing disclosure chevron.
+    pub fn href(mut self, href: impl Into<SharedString>) -> Self {
+        self.href = Some(href.into());
         self
     }
 
@@ -292,7 +489,9 @@ impl ParentElement for PreferenceRow {
 impl RenderOnce for PreferenceRow {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = cx.theme();
-        let interactive = self.on_open.is_some();
+        let card_row = scoped::<PreferenceCardRow>(cx);
+        let top_aligned = self.align == PreferenceRowAlign::Top;
+        let interactive = self.on_open.is_some() || self.href.is_some();
         let wraps = self.children.iter_mut().any(swatches::is_swatches);
         let trailing = (!self.children.is_empty() || interactive).then(|| {
             div()
@@ -300,6 +499,7 @@ impl RenderOnce for PreferenceRow {
                 .when(!wraps, |trailing| trailing.flex_none())
                 .when(wraps, |trailing| trailing.flex_shrink().min_w_0())
                 .items_center()
+                .when(top_aligned, |this| this.pt(px(t.preferences_row_padding)))
                 .gap(px(t.spacing_2_5))
                 .ml_auto()
                 .children(self.children)
@@ -309,13 +509,36 @@ impl RenderOnce for PreferenceRow {
         let row = div()
             .id(self.id.clone())
             .flex()
-            .items_center()
+            .map(|this| {
+                if top_aligned {
+                    this.items_start()
+                } else {
+                    this.items_center()
+                }
+            })
             .gap(px(t.spacing_2_5))
-            .min_h(px(t.control_medium_size))
+            .min_h(px(if card_row.is_some() {
+                t.spacing_11
+            } else {
+                t.control_medium_size
+            }))
+            .when_some(card_row, |this, card| {
+                this.py(px(t.spacing_2))
+                    .px(px(t.spacing_3_5))
+                    .when(!card.first, |this| {
+                        this.border_t(px(t.stroke_hairline))
+                            .border_color(t.color_border.hsla())
+                    })
+            })
             .when_some(self.icon, |this, icon| {
                 this.child(crate::components::icon::icon_slot(
                     t.icon_medium,
-                    div().flex().flex_none().items_center().child(icon),
+                    div()
+                        .flex()
+                        .flex_none()
+                        .items_center()
+                        .when(top_aligned, |this| this.pt(px(t.preferences_row_padding)))
+                        .child(icon),
                 ))
             })
             .child(
@@ -349,27 +572,39 @@ impl RenderOnce for PreferenceRow {
             )
             .children(trailing);
 
-        match self.on_open {
-            None => row.w_full(),
-            Some(on_open) => {
-                let focus = kept_focus(part_id(&self.id, "focus"), window, cx);
-                let wash = t
-                    .control_color_plain_surface_hovered
-                    .resolve(self.tint.ramp(t));
-                // Pulled out and pushed back in, so the wash is wider than
-                // the text while the text keeps the inert rows' left edge.
-                row.mx(px(-t.spacing_2))
-                    .px(px(t.spacing_2))
-                    .rounded(px(t.control_container_radius))
-                    .cursor_pointer()
-                    .hover(move |style| style.bg(wash))
-                    .track_focus(&focus.clone().tab_stop(true))
-                    .on_mouse_down(MouseButton::Left, |_, window, cx| pointer_down(window, cx))
-                    .when(focus_visible(&focus, window, cx), |this| {
-                        this.shadow(vec![ring(t)])
-                    })
-                    .on_click(move |event, window, cx| on_open(event, window, cx))
-            }
+        if !interactive {
+            return row.w_full();
         }
+        let focus = kept_focus(part_id(&self.id, "focus"), window, cx);
+        let wash = t
+            .control_color_plain_surface_hovered
+            .resolve(self.tint.ramp(t));
+        let on_open = self.on_open;
+        let href = self.href;
+        let row = if card_row.is_some() {
+            row.w_full()
+        } else {
+            // Pulled out and pushed back in, so the wash is wider than
+            // the text while the text keeps the inert rows' left edge.
+            row.mx(px(-t.spacing_2))
+                .px(px(t.spacing_2))
+                .rounded(px(t.control_container_radius))
+        };
+        row.cursor_pointer()
+            .hover(move |style| style.bg(wash))
+            .track_focus(&focus.clone().tab_stop(true))
+            .on_mouse_down(MouseButton::Left, |_, window, cx| pointer_down(window, cx))
+            .when(focus_visible(&focus, window, cx), |this| {
+                this.shadow(vec![ring(t)])
+            })
+            .on_click(move |event, window, cx| {
+                if let Some(on_open) = &on_open {
+                    on_open(event, window, cx);
+                } else if let Some(href) = &href
+                    && href.contains("://")
+                {
+                    cx.open_url(href);
+                }
+            })
     }
 }

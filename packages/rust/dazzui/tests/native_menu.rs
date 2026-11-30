@@ -13,9 +13,9 @@ use dazzui::{
     provide_menu_presentation, set_debug_native_menu_backend,
 };
 use gpui::{
-    AnyElement, App, Bounds, Context, InteractiveElement, IntoElement, Modifiers, ParentElement,
-    Pixels, Point, Render, StatefulInteractiveElement, Styled, TestAppContext, VisualTestContext,
-    Window, canvas, div, px,
+    App, Bounds, Context, InteractiveElement, IntoElement, Modifiers, ParentElement, Pixels, Point,
+    Render, StatefulInteractiveElement, Styled, TestAppContext, VisualTestContext, Window, canvas,
+    div, px,
 };
 
 type Log = Rc<RefCell<Vec<String>>>;
@@ -554,7 +554,7 @@ fn a_native_select_lists_groups_and_checks(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn a_native_context_menu_opens_at_the_point(cx: &mut TestAppContext) {
-    let mut setup = setup(Kind::Context, cx);
+    let setup = setup(Kind::Context, cx);
     let region = setup.cx.debug_bounds("context-region").unwrap();
     setup
         .cx

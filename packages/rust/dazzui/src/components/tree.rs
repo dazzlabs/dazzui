@@ -40,6 +40,24 @@ impl TreeSize {
     }
 }
 
+/// The tree's drawing: the default file tree, or the tighter sidebar tree.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TreeVariant {
+    #[default]
+    Default,
+    Sidebar,
+}
+
+impl TreeVariant {
+    pub fn parse(name: &str) -> Option<TreeVariant> {
+        match name {
+            "default" => Some(TreeVariant::Default),
+            "sidebar" => Some(TreeVariant::Sidebar),
+            _ => None,
+        }
+    }
+}
+
 /// One node. `children` present at all — empty included — marks a branch.
 pub struct TreeNode {
     pub id: SharedString,
@@ -105,6 +123,7 @@ pub struct Tree {
     selected: Option<SharedString>,
     on_selected_change: Option<OnSelect>,
     size: TreeSize,
+    variant: TreeVariant,
     tint: Tint,
 }
 
@@ -119,6 +138,7 @@ impl Tree {
             selected: None,
             on_selected_change: None,
             size: TreeSize::Medium,
+            variant: TreeVariant::Default,
             tint: Tint::Primary,
         }
     }
@@ -157,6 +177,13 @@ impl Tree {
 
     pub fn size(mut self, size: TreeSize) -> Self {
         self.size = size;
+        self
+    }
+
+    /// `sidebar` tightens the rows to the sidebar's 12px step, gives them a
+    /// hairline gap and drops the empty twisty a leaf would otherwise reserve.
+    pub fn variant(mut self, variant: TreeVariant) -> Self {
+        self.variant = variant;
         self
     }
 
@@ -425,7 +452,23 @@ impl RenderOnce for Tree {
             TreeSize::Medium => (t.spacing_7, t.label_quiet.size),
         };
 
-        let mut tree = div().flex().flex_col().min_w_0();
+        let sidebar_variant = self.variant == TreeVariant::Sidebar;
+        let indent_step = if sidebar_variant {
+            t.spacing_3
+        } else {
+            t.spacing_4
+        };
+        let end_padding = if sidebar_variant {
+            t.spacing_1
+        } else {
+            t.spacing_2
+        };
+
+        let mut tree = div()
+            .flex()
+            .flex_col()
+            .min_w_0()
+            .when(sidebar_variant, |this| this.gap(px(t.spacing_px)));
         for (index, row) in rows.into_iter().enumerate() {
             let info = wiring.rows[index].clone();
             let id = info.id.clone();
@@ -471,8 +514,8 @@ impl RenderOnce for Tree {
                 .items_center()
                 .gap(px(t.spacing_1))
                 .h(px(height))
-                .pl(px(t.spacing_1 + (row.level - 1) as f32 * t.spacing_4))
-                .pr(px(t.spacing_2))
+                .pl(px(t.spacing_1 + (row.level - 1) as f32 * indent_step))
+                .pr(px(end_padding))
                 .rounded(px(t.radius_small))
                 .font_family(t.label_quiet.face.family())
                 .font_weight(t.label_quiet.font_weight())
@@ -506,7 +549,7 @@ impl RenderOnce for Tree {
                             })
                     }
                 })
-                .child(twisty)
+                .when(!sidebar_variant || row.branch, |this| this.child(twisty))
                 .when_some(row.node.icon, |this, icon| {
                     this.child(icon_slot(
                         t.icon_medium,

@@ -40,7 +40,11 @@ pub struct MenuItem {
     /// The plain-text form of the shortcut slot — what a native popup row
     /// wears for display. A hint, never an accelerator.
     shortcut_hint: Option<SharedString>,
+    tooltip: Option<SharedString>,
     checked: Option<bool>,
+    radio: bool,
+    mixed: bool,
+    separator: bool,
     disabled: bool,
     on_select: Option<Press>,
     /// What a right arrow opens: the row becomes a branch wearing the
@@ -56,10 +60,23 @@ impl MenuItem {
             glyph: None,
             shortcut: None,
             shortcut_hint: None,
+            tooltip: None,
             checked: None,
+            radio: false,
+            mixed: false,
+            separator: false,
             disabled: false,
             on_select: None,
             children: Vec::new(),
+        }
+    }
+
+    /// A horizontal separator rule between menu sections.
+    pub fn separator() -> Self {
+        MenuItem {
+            separator: true,
+            disabled: true,
+            ..MenuItem::new("")
         }
     }
 
@@ -91,11 +108,29 @@ impl MenuItem {
         self
     }
 
+    /// Optional tooltip shown by the OS on native menu rows where supported.
+    pub fn tooltip(mut self, tooltip: impl Into<SharedString>) -> Self {
+        self.tooltip = Some(tooltip.into());
+        self
+    }
+
     /// Radio-style check state. Set it on every item of a group, including
     /// the unchecked ones, so the leading column stays aligned. As in React,
     /// the group's value is the first checked item: that one wears the mark.
     pub fn checked(mut self, checked: bool) -> Self {
         self.checked = Some(checked);
+        self
+    }
+
+    /// Presents a checked item as a radio bullet in native menus.
+    pub fn radio(mut self, radio: bool) -> Self {
+        self.radio = radio;
+        self
+    }
+
+    /// Presents the check state as mixed/indeterminate in native menus.
+    pub fn mixed(mut self, mixed: bool) -> Self {
+        self.mixed = mixed;
         self
     }
 
@@ -130,11 +165,17 @@ pub(crate) fn native_entries(items: &[MenuItem]) -> Vec<NativeMenuEntry> {
         items
             .iter()
             .map(|item| {
+                if item.separator {
+                    return NativeMenuEntry::separator();
+                }
                 NativeMenuEntry::new(item.label.to_string())
                     .enabled(!item.disabled)
                     .checked(item.checked)
+                    .radio(item.radio)
+                    .mixed(item.mixed)
                     .icon(item.glyph.clone())
                     .hint(item.shortcut_hint.as_ref().map(|hint| hint.to_string()))
+                    .tooltip(item.tooltip.as_ref().map(|tooltip| tooltip.to_string()))
                     .on_select(item.on_select.clone())
                     .children(entries(&item.children))
             })
@@ -212,7 +253,12 @@ fn menu_sheet(
     // as its outside press's exempt zone.
     let sheet_anchor = Anchor::default();
     let checked = items.iter().position(|item| item.checked == Some(true));
-    let enabled: Rc<Vec<bool>> = Rc::new(items.iter().map(|item| !item.disabled).collect());
+    let enabled: Rc<Vec<bool>> = Rc::new(
+        items
+            .iter()
+            .map(|item| !item.disabled && !item.separator)
+            .collect(),
+    );
     let labels: Rc<Vec<SharedString>> =
         Rc::new(items.iter().map(|item| item.label.clone()).collect());
     let selects: Rc<Vec<Option<Press>>> =
@@ -297,6 +343,17 @@ fn menu_sheet(
     let mut anchors: HashMap<usize, Anchor> = HashMap::new();
     let mut nested: HashMap<usize, Vec<MenuItem>> = HashMap::new();
     for (index, item) in items.into_iter().enumerate() {
+        if item.separator {
+            rows.push(
+                div()
+                    .h(px(t.stroke_hairline))
+                    .my(px(t.spacing_1))
+                    .mx(px(t.spacing_1))
+                    .bg(t.color_border.hsla())
+                    .into_any_element(),
+            );
+            continue;
+        }
         let branch = !item.children.is_empty();
         let icon = item
             .icon

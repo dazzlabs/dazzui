@@ -42,6 +42,7 @@ pub(crate) fn disclosure_row(
     focus: &FocusHandle,
     open: bool,
     disabled: bool,
+    truncate: bool,
     icon: Option<AnyElement>,
     title: Option<AnyElement>,
     meta: Option<AnyElement>,
@@ -109,9 +110,9 @@ pub(crate) fn disclosure_row(
             div()
                 .flex_1()
                 .min_w_0()
-                .overflow_hidden()
-                .whitespace_nowrap()
-                .text_ellipsis()
+                .when(truncate, |this| {
+                    this.overflow_hidden().whitespace_nowrap().text_ellipsis()
+                })
                 .children(title),
         )
         .when_some(meta, |this, meta| {
@@ -151,6 +152,7 @@ pub struct Collapsible {
     title: AnyElement,
     icon: Option<AnyElement>,
     meta: Option<AnyElement>,
+    truncate: bool,
     open: Option<bool>,
     default_open: bool,
     on_open_change: Option<OnOpenChange>,
@@ -165,6 +167,7 @@ impl Collapsible {
             title: crate::foundation::text_child(title),
             icon: None,
             meta: None,
+            truncate: false,
             open: None,
             default_open: false,
             on_open_change: None,
@@ -182,6 +185,12 @@ impl Collapsible {
     /// A trailing aside on the header — a count, a duration, a `Badge`.
     pub fn meta(mut self, meta: impl IntoElement) -> Self {
         self.meta = Some(crate::foundation::text_child(meta));
+        self
+    }
+
+    /// Clamp the title to a single line with an ellipsis instead of wrapping.
+    pub fn truncate(mut self, truncate: bool) -> Self {
+        self.truncate = truncate;
         self
     }
 
@@ -231,6 +240,7 @@ impl RenderOnce for Collapsible {
             &focus,
             open,
             self.disabled,
+            self.truncate,
             self.icon,
             Some(self.title),
             self.meta,

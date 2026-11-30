@@ -88,6 +88,7 @@ pub struct AccordionItem {
     title: AnyElement,
     icon: Option<AnyElement>,
     meta: Option<AnyElement>,
+    truncate: bool,
     disabled: bool,
     children: Vec<AnyElement>,
     wrap: Option<Box<dyn FnOnce(AnyElement) -> AnyElement>>,
@@ -100,6 +101,7 @@ impl AccordionItem {
             title: crate::foundation::text_child(title),
             icon: None,
             meta: None,
+            truncate: false,
             disabled: false,
             children: Vec::new(),
             wrap: None,
@@ -121,6 +123,12 @@ impl AccordionItem {
 
     pub fn meta(mut self, meta: impl IntoElement) -> Self {
         self.meta = Some(crate::foundation::text_child(meta));
+        self
+    }
+
+    /// Clamp the title to a single line with an ellipsis instead of wrapping.
+    pub fn truncate(mut self, truncate: bool) -> Self {
+        self.truncate = truncate;
         self
     }
 
@@ -172,6 +180,7 @@ impl RenderOnce for Accordion {
                 &focus,
                 is_open,
                 item.disabled,
+                item.truncate,
                 item.icon,
                 Some(item.title),
                 item.meta,

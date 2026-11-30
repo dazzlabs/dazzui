@@ -12,9 +12,10 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use gpui::{
-    AnyElement, App, ClickEvent, Component, ElementId, FocusHandle, Hsla, InteractiveElement,
-    IntoElement, MouseButton, ParentElement, RenderOnce, StatefulInteractiveElement, Styled,
-    Window, div, prelude::FluentBuilder, px,
+    AnyElement, App, AppContext, ClickEvent, Component, CursorStyle, DragMoveEvent, ElementId,
+    Empty, FocusHandle, Hsla, InteractiveElement, IntoElement, KeyDownEvent, MouseButton,
+    ParentElement, RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, div,
+    prelude::FluentBuilder, px,
 };
 
 use crate::components::collapsible::{OnOpenChange, kept_focus, part_id};
@@ -97,6 +98,25 @@ impl SidebarCollapsible {
     }
 }
 
+/// How tightly the column packs its rows.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SidebarDensity {
+    #[default]
+    Default,
+    /// The 32px workspace column: 8px gutters, 32px rows and a 32px icon rail.
+    Comfortable,
+}
+
+impl SidebarDensity {
+    pub fn parse(name: &str) -> Option<SidebarDensity> {
+        match name {
+            "default" => Some(SidebarDensity::Default),
+            "comfortable" => Some(SidebarDensity::Comfortable),
+            _ => None,
+        }
+    }
+}
+
 /// What a provider hands the parts inside it — React's `useSidebar()`.
 #[derive(Clone)]
 pub struct SidebarContext {
@@ -138,6 +158,18 @@ struct ContentEdge {
 
 fn icon_column(cx: &App) -> bool {
     scoped::<IconColumn>(cx).is_some_and(|column| column.0)
+}
+
+fn sidebar_density(cx: &App) -> SidebarDensity {
+    scoped::<SidebarDensity>(cx).unwrap_or(SidebarDensity::Default)
+}
+
+fn sidebar_gutter(cx: &App) -> f32 {
+    let t = cx.theme();
+    match sidebar_density(cx) {
+        SidebarDensity::Default => t.spacing_2_5,
+        SidebarDensity::Comfortable => t.spacing_2,
+    }
 }
 
 // The window ------------------------------------------------------------------
@@ -280,26 +312,74 @@ impl RenderOnce for SidebarProvider {
 
 // The column ------------------------------------------------------------------
 
+/// How far past `min_width` a pointer drag travels before collapsing the column.
+const SIDEBAR_COLLAPSE_THRESHOLD: f32 = 64.0;
+
+type OnWidthChange = Rc<dyn Fn(f32, &mut Window, &mut App)>;
+type OnCollapse = Rc<dyn Fn(&mut Window, &mut App)>;
+
+#[derive(Clone)]
+struct SidebarDrag {
+    key: ElementId,
+    start_width: f32,
+}
+
+struct SidebarDragGhost;
+impl gpui::Render for SidebarDragGhost {
+    fn render(&mut self, _: &mut Window, _: &mut gpui::Context<Self>) -> impl IntoElement {
+        Empty
+    }
+}
+
+struct SidebarResizeState {
+    width: Option<f32>,
+    dragging: bool,
+}
+
 #[derive(IntoElement)]
 pub struct Sidebar {
+    id: Option<ElementId>,
     side: SidebarSide,
     variant: SidebarVariant,
     collapsible: SidebarCollapsible,
     collapsed: Option<bool>,
     width: Option<f32>,
+    density: SidebarDensity,
+    resizable: bool,
+    default_width: Option<f32>,
+    min_width: f32,
+    max_width: f32,
+    on_width_change: Option<OnWidthChange>,
+    on_collapse: Option<OnCollapse>,
+    collapse_threshold: f32,
     children: Vec<AnyElement>,
 }
 
 impl Sidebar {
     pub fn new() -> Self {
         Sidebar {
+            id: None,
             side: SidebarSide::Left,
             variant: SidebarVariant::Sidebar,
             collapsible: SidebarCollapsible::Offcanvas,
             collapsed: None,
             width: None,
+            density: SidebarDensity::Default,
+            resizable: false,
+            default_width: None,
+            min_width: 180.0,
+            max_width: 400.0,
+            on_width_change: None,
+            on_collapse: None,
+            collapse_threshold: SIDEBAR_COLLAPSE_THRESHOLD,
             children: Vec::new(),
         }
+    }
+
+    /// Optional stable identity for stateful resizable sidebars.
+    pub fn id(mut self, id: impl Into<ElementId>) -> Self {
+        self.id = Some(id.into());
+        self
     }
 
     /// The open column's width, over the frame's — React's
@@ -330,6 +410,63 @@ impl Sidebar {
         self.collapsed = Some(collapsed);
         self
     }
+
+    /// Row and gutter density: [`SidebarDensity::Comfortable`] is the 32px
+    /// workspace column with 8px gutters and a 32px icon rail.
+    pub fn density(mut self, density: SidebarDensity) -> Self {
+        self.density = density;
+        self
+    }
+
+    /// Enables pointer and keyboard resizing along the column's inner edge.
+    pub fn resizable(mut self, resizable: bool) -> Self {
+        self.resizable = resizable;
+        self
+    }
+
+    /// Initial pixel width (and double-click reset target) when `resizable` is set.
+    pub fn default_width(mut self, width: f32) -> Self {
+        self.default_width = Some(width);
+        self
+    }
+
+    /// Narrowest width in px when `resizable` is set. Defaults to `180.0`.
+    pub fn min_width(mut self, width: f32) -> Self {
+        self.min_width = width;
+        self
+    }
+
+    /// Widest width in px when `resizable` is set. Defaults to `400.0`.
+    pub fn max_width(mut self, width: f32) -> Self {
+        self.max_width = width;
+        self
+    }
+
+    /// Called with the new width in px while resizing.
+    pub fn on_width_change(
+        mut self,
+        handler: impl Fn(f32, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_width_change = Some(Rc::new(handler));
+        self
+    }
+
+    /// Called when a drag past `min_width` collapses the column. Defaults to closing the provider.
+    pub fn on_collapse(mut self, handler: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+        self.on_collapse = Some(Rc::new(handler));
+        self
+    }
+
+    /// Pixels past `min_width` a drag must pass to collapse; set `0.0` to disable drag-to-collapse.
+    pub fn collapse_threshold(mut self, threshold: f32) -> Self {
+        self.collapse_threshold = threshold;
+        self
+    }
+
+    /// Accepted for React's shape; GPUI 0.2 has no accessibility tree.
+    pub fn resize_label(self, _label: impl Into<SharedString>) -> Self {
+        self
+    }
 }
 
 impl Default for Sidebar {
@@ -346,7 +483,7 @@ impl ParentElement for Sidebar {
 }
 
 impl RenderOnce for Sidebar {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = cx.theme();
         let context = SidebarContext::current(cx);
         let open = self
@@ -357,6 +494,7 @@ impl RenderOnce for Sidebar {
         let rule = px(t.stroke_hairline);
         let border = t.color_border.hsla();
         let collapsed = !open && self.collapsible != SidebarCollapsible::None;
+        let density = self.density;
         if let Some(context) = &context {
             if left && collapsed {
                 context
@@ -372,43 +510,235 @@ impl RenderOnce for Sidebar {
             }
         }
 
+        let resize_id = self.id.clone().unwrap_or_else(|| {
+            if left {
+                ElementId::Name("dz-sidebar-left".into())
+            } else {
+                ElementId::Name("dz-sidebar-right".into())
+            }
+        });
+        let resize_state = self.resizable.then(|| {
+            let default_width = self.default_width;
+            window.use_keyed_state(part_id(&resize_id, "resize"), cx, move |_, _| {
+                SidebarResizeState {
+                    width: default_width,
+                    dragging: false,
+                }
+            })
+        });
+        let own_width = resize_state
+            .as_ref()
+            .and_then(|state| state.read(cx).width);
+        let dragging = resize_state
+            .as_ref()
+            .is_some_and(|state| state.read(cx).dragging);
+        let min_width = self.min_width;
+        let max_width = self.max_width;
+        let collapse_threshold = self.collapse_threshold;
+        let controlled_width = self.width;
+        let default_width = self.default_width;
+        let on_width_change = self.on_width_change.clone();
+        let on_collapse = self.on_collapse.clone();
+        let collapsible = self.collapsible;
+
+        let make_resizer = |current_width: f32, window: &mut Window, cx: &mut App| -> Option<AnyElement> {
+            let resize_state = resize_state.as_ref()?.clone();
+            let focus = kept_focus(part_id(&resize_id, "resizer-focus"), window, cx);
+            let lit = dragging || focus_visible(&focus, window, cx);
+            let accent = t
+                .control_color_filled_surface_normal
+                .resolve(Tint::Primary.ramp(t));
+            let hairline = t.stroke_hairline;
+            let group = format!("dz-sidebar-resizer-{}", if left { "left" } else { "right" });
+            let grip = div()
+                .h_full()
+                .w(px(if lit { hairline * 2.0 } else { hairline }))
+                .bg(if lit { accent } else { gpui::transparent_black() })
+                .group_hover(group.clone(), move |style| {
+                    style.bg(accent).w(px(hairline * 2.0))
+                });
+            let commit_width: Rc<dyn Fn(f32, &mut Window, &mut App)> = {
+                let resize_state = resize_state.clone();
+                let on_width_change = on_width_change.clone();
+                Rc::new(move |next, window, cx| {
+                    let clamped = next.clamp(min_width, max_width).round();
+                    if controlled_width.is_none() {
+                        resize_state.update(cx, |state, cx| {
+                            state.width = Some(clamped);
+                            cx.notify();
+                        });
+                    }
+                    if let Some(handler) = &on_width_change {
+                        handler(clamped, window, cx);
+                    }
+                    window.refresh();
+                })
+            };
+            let drag_key = resize_id.clone();
+            let handle = div()
+                .id(part_id(&resize_id, "resizer"))
+                .group(group)
+                .absolute()
+                .top_0()
+                .bottom_0()
+                .map(|this| {
+                    if left {
+                        this.right(px(-t.spacing_2 / 2.0))
+                    } else {
+                        this.left(px(-t.spacing_2 / 2.0))
+                    }
+                })
+                .flex()
+                .items_center()
+                .justify_center()
+                .w(px(t.spacing_2))
+                .cursor(CursorStyle::ResizeLeftRight)
+                .track_focus(&focus.clone().tab_stop(true))
+                .on_mouse_down(MouseButton::Left, |_, window, cx| pointer_down(window, cx))
+                .when(focus_visible(&focus, window, cx), |this| {
+                    this.shadow(vec![gpui::BoxShadow {
+                        color: crate::foundation::ring_color(t),
+                        offset: gpui::point(px(0.), px(0.)),
+                        blur_radius: px(0.),
+                        spread_radius: px(t.focus_width + t.focus_offset - t.spacing_px),
+                    }])
+                })
+                .on_drag(
+                    SidebarDrag {
+                        key: drag_key.clone(),
+                        start_width: current_width,
+                    },
+                    {
+                        let resize_state = resize_state.clone();
+                        let drag_key = drag_key.clone();
+                        move |_, position, _, cx| {
+                            resize_state.update(cx, |state, _| state.dragging = true);
+                            let _ = (drag_key.clone(), position);
+                            cx.new(|_| SidebarDragGhost)
+                        }
+                    },
+                )
+                .on_drag_move::<SidebarDrag>({
+                    let commit_width = commit_width.clone();
+                    let resize_state = resize_state.clone();
+                    let context = context.clone();
+                    let on_collapse = on_collapse.clone();
+                    move |event: &DragMoveEvent<SidebarDrag>, window, cx| {
+                        let (key, start_width) = {
+                            let drag = event.drag(cx);
+                            (drag.key.clone(), drag.start_width)
+                        };
+                        if key != drag_key {
+                            return;
+                        }
+                        let pos = f32::from(event.event.position.x);
+                        let raw = if left {
+                            pos - f32::from(event.bounds.left()) + current_width
+                        } else {
+                            f32::from(event.bounds.right()) - pos + current_width
+                        };
+                        if collapsible != SidebarCollapsible::None
+                            && collapse_threshold > 0.0
+                            && raw < min_width - collapse_threshold
+                        {
+                            resize_state.update(cx, |state, _| state.dragging = false);
+                            commit_width(start_width, window, cx);
+                            if let Some(on_collapse) = &on_collapse {
+                                on_collapse(window, cx);
+                            } else if let Some(context) = &context {
+                                context.set_open(false, window, cx);
+                            }
+                            return;
+                        }
+                        commit_width(raw, window, cx);
+                    }
+                })
+                .on_click({
+                    let commit_width = commit_width.clone();
+                    let resize_state = resize_state.clone();
+                    move |event, window, cx| {
+                        resize_state.update(cx, |state, _| state.dragging = false);
+                        if event.click_count() == 2 {
+                            if let Some(reset) = default_width {
+                                commit_width(reset, window, cx);
+                            } else if controlled_width.is_none() {
+                                resize_state.update(cx, |state, cx| {
+                                    state.width = None;
+                                    cx.notify();
+                                });
+                                window.refresh();
+                            }
+                        }
+                    }
+                })
+                .on_key_down(move |event: &KeyDownEvent, window, cx| {
+                    let stroke = &event.keystroke;
+                    let step = if stroke.modifiers.shift {
+                        t.splitter_key_coarse_step
+                    } else {
+                        t.splitter_key_step
+                    };
+                    let (shrink, grow) = if left {
+                        ("left", "right")
+                    } else {
+                        ("right", "left")
+                    };
+                    let next = match stroke.key.as_str() {
+                        key if key == shrink => current_width - step,
+                        key if key == grow => current_width + step,
+                        "home" => min_width,
+                        "end" => max_width,
+                        _ => return,
+                    };
+                    commit_width(next, window, cx);
+                    cx.stop_propagation();
+                })
+                .child(grip);
+            Some(handle.into_any_element())
+        };
+
         // The column that cannot collapse is the one nearer the content, and
         // takes the frame's width for where it stands.
         if self.collapsible == SidebarCollapsible::None {
-            let (width, surface) = if left {
+            let (default_col_width, surface) = if left {
                 (t.frame_rail_width, t.color_surface.hsla())
             } else {
                 (t.frame_aside_width, t.color_surface_column.hsla())
             };
-            let width = self.width.unwrap_or(width);
+            let width = self.width.or(own_width).unwrap_or(default_col_width);
+            let resizer = make_resizer(width, window, cx);
             return provide(
-                RailColumn {
-                    side: self.side,
-                    collapsed: false,
-                },
+                density,
                 provide(
-                    IconColumn(false),
-                    div()
-                        .relative()
-                        .flex()
-                        .flex_col()
-                        .flex_none()
-                        .h_full()
-                        .w(px(width))
-                        .bg(surface)
-                        .border_color(border)
-                        .map(|this| {
-                            if left {
-                                this.border_r(rule)
-                            } else {
-                                this.border_l(rule)
-                            }
-                        })
-                        .children(
-                            self.children
-                                .into_iter()
-                                .map(|child| provide(FixedColumn(true), child)),
-                        ),
+                    RailColumn {
+                        side: self.side,
+                        collapsed: false,
+                    },
+                    provide(
+                        IconColumn(false),
+                        div()
+                            .relative()
+                            .flex()
+                            .flex_col()
+                            .flex_none()
+                            .h_full()
+                            .w(px(width))
+                            .bg(surface)
+                            .border_color(border)
+                            .map(|this| {
+                                if left {
+                                    this.border_r(rule)
+                                } else {
+                                    this.border_l(rule)
+                                }
+                            })
+                            .children(
+                                self.children
+                                    .into_iter()
+                                    .map(|child| provide(FixedColumn(true), child)),
+                            )
+                            .children(resizer),
+                    ),
                 ),
             )
             .into_any_element();
@@ -418,7 +748,7 @@ impl RenderOnce for Sidebar {
             return div().flex_none().w(px(0.)).into_any_element();
         }
         let icon = collapsed && self.collapsible == SidebarCollapsible::Icon;
-        let full = self.width.unwrap_or(if left {
+        let full = self.width.or(own_width).unwrap_or(if left {
             t.frame_sidebar_width
         } else {
             t.frame_aside_width
@@ -429,6 +759,7 @@ impl RenderOnce for Sidebar {
             (true, false) => t.frame_sidebar_icon_width,
             (true, true) => t.frame_sidebar_icon_width + t.spacing_4,
         };
+        let resizer = (!collapsed).then(|| make_resizer(width, window, cx)).flatten();
 
         let inner = div()
             .flex()
@@ -470,21 +801,25 @@ impl RenderOnce for Sidebar {
                     }
                 })
             })
-            .child(inner);
+            .child(inner)
+            .children(resizer);
         provide(
-            RailColumn {
-                side: self.side,
-                collapsed,
-            },
+            density,
             provide(
-                IconColumn(icon),
-                div()
-                    .flex()
-                    .flex_none()
-                    .h_full()
-                    .w(px(width))
-                    .when(!left, |this| this.justify_end())
-                    .child(container),
+                RailColumn {
+                    side: self.side,
+                    collapsed,
+                },
+                provide(
+                    IconColumn(icon),
+                    div()
+                        .flex()
+                        .flex_none()
+                        .h_full()
+                        .w(px(width))
+                        .when(!left, |this| this.justify_end())
+                        .child(container),
+                ),
             ),
         )
         .into_any_element()
@@ -548,7 +883,7 @@ fn edge_strip(cx: &App) -> gpui::Div {
         .flex_none()
         .gap(px(t.spacing_2))
         .py(px(t.spacing_2))
-        .px(px(t.spacing_2_5))
+        .px(px(sidebar_gutter(cx)))
 }
 
 /// The strip above the rows, held at the titlebar's height so it lines up
@@ -577,6 +912,9 @@ impl RenderOnce for SidebarHeader {
         edge_strip(cx)
             .justify_center()
             .min_h(px(t.frame_titlebar_size))
+            .when(icon_column(cx), |this| {
+                this.bg(t.color_surface_chrome.hsla())
+            })
             .children(self.children)
     }
 }
@@ -722,7 +1060,7 @@ impl RenderOnce for SidebarGroup {
             .py(px(t.spacing_1_5))
             .when(edge.is_some_and(|edge| edge.first), |this| this.pt_0())
             .when(edge.is_some_and(|edge| edge.last), |this| this.pb_0())
-            .px(px(t.spacing_2_5))
+            .px(px(sidebar_gutter(cx)))
             .children(self.children.into_iter().map(|child| {
                 provide(
                     ContentEdge {
@@ -780,7 +1118,7 @@ impl RenderOnce for SidebarGroupLabel {
             .items_center()
             .min_h(px(t.sidebar_group_label_height))
             .py(px(t.spacing_1))
-            .px(px(t.spacing_2_5))
+            .px(px(sidebar_gutter(cx)))
             .type_style(t.label_small)
             .text_color(t.color_content_faint.hsla())
             // A column, so the text is handed the label's width and wraps
@@ -878,6 +1216,8 @@ struct RowMark {
 struct ItemSlot {
     mark: Rc<Cell<Option<RowMark>>>,
     has_badge: bool,
+    has_hover_action: bool,
+    action_popup_open: Rc<Cell<bool>>,
     focus: Option<FocusHandle>,
     hovered: Option<Rc<Cell<bool>>>,
     parent: Option<Rc<ItemSlot>>,
@@ -946,6 +1286,11 @@ impl RenderOnce for SidebarMenuItem {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = cx.theme();
         let trailing = self.action.is_some() || self.children.iter_mut().any(has_action);
+        let has_hover_action = self
+            .action
+            .as_mut()
+            .is_some_and(has_hover_action_el)
+            || self.children.iter_mut().any(has_hover_action_el);
         let identity = self
             .id
             .or_else(|| self.children.iter_mut().find_map(item_identity))
@@ -965,6 +1310,8 @@ impl RenderOnce for SidebarMenuItem {
         let slot = ItemSlot {
             mark: Rc::new(Cell::new(None)),
             has_badge: self.badge.is_some() || trailing,
+            has_hover_action,
+            action_popup_open: Rc::new(Cell::new(false)),
             focus: focus.clone(),
             hovered: hovered.clone(),
             parent: scoped::<ItemSlot>(cx).map(Rc::new),
@@ -1036,6 +1383,19 @@ fn has_action(element: &mut AnyElement) -> bool {
     element
         .downcast_mut::<Component<SidebarMenuAction>>()
         .is_some()
+}
+
+fn has_hover_action_el(element: &mut AnyElement) -> bool {
+    if element.downcast_mut::<AnyElement>().is_some() {
+        return has_hover_action_el(element.downcast_mut::<AnyElement>().unwrap());
+    }
+    if element.transparent_child_mut().is_some() {
+        return has_hover_action_el(element.transparent_child_mut().unwrap());
+    }
+    element
+        .downcast_mut::<Component<SidebarMenuAction>>()
+        .and_then(|action| action.component_mut())
+        .is_some_and(|action| action.is_show_on_hover())
 }
 
 /// `medium` in a sidebar, `small` in a narrower second column, `large` for
@@ -1279,27 +1639,44 @@ impl RenderOnce for SidebarMenuButton {
             .type_style(t.label_quiet)
             .line_height(px(t.label_quiet.size));
 
+        let comfortable = sidebar_density(cx) == SidebarDensity::Comfortable;
+        let comfortable_item = t.icon_medium + t.spacing_2 * 2.0;
+        let gutter = sidebar_gutter(cx);
         row = match self.size {
-            SidebarMenuButtonSize::Medium => row.py(px(t.spacing_2)).px(px(t.spacing_2_5)),
-            SidebarMenuButtonSize::Small => row.py(px(t.menu_item_padding)).px(px(t.spacing_2_5)),
+            SidebarMenuButtonSize::Medium if comfortable => row
+                .min_h(px(comfortable_item))
+                .py(px(0.))
+                .px(px(gutter)),
+            SidebarMenuButtonSize::Medium => row.py(px(t.spacing_2)).px(px(gutter)),
+            SidebarMenuButtonSize::Small => row.py(px(t.menu_item_padding)).px(px(gutter)),
             SidebarMenuButtonSize::Large => row
                 .min_h(px(t.spacing_12))
                 .py(px(t.spacing_2))
-                .px(px(t.spacing_2_5))
+                .px(px(gutter))
                 .rounded(px(t.radius_large)),
         };
         if has_badge {
             row = row.pr(px(t.spacing_8));
         }
         if icon_mode {
-            // Every row the same square, the glyph centred and the label cut
-            // off past it.
-            row = row
-                .w(px(t.control_medium_size))
-                .h(px(t.control_medium_size))
-                .py(px(0.))
-                .px(px((t.control_medium_size - t.icon_medium) / 2.0))
-                .overflow_hidden();
+            // Every row the same square, the glyph centred and the label
+            // dropped so no clipped text leaks past the rail edge.
+            if comfortable {
+                row = row
+                    .w(px(comfortable_item))
+                    .h(px(comfortable_item))
+                    .p(px(0.))
+                    .justify_center()
+                    .gap(px(0.))
+                    .overflow_hidden();
+            } else {
+                row = row
+                    .w(px(t.control_medium_size))
+                    .h(px(t.control_medium_size))
+                    .py(px(0.))
+                    .px(px((t.control_medium_size - t.icon_medium) / 2.0))
+                    .overflow_hidden();
+            }
         }
         if self.variant == Variant::Plain {
             row = row.font_weight(t.label_medium.font_weight());
@@ -1378,7 +1755,9 @@ impl RenderOnce for SidebarMenuButton {
                         .child(icon),
                 ))
             })
-            .child(crate::foundation::text_child(label));
+            .when(!icon_mode, |this| {
+                this.child(crate::foundation::text_child(label))
+            });
         let on_click = self.on_click.map(|handler| {
             Box::new(
                 move |event: &ClickEvent, window: &mut Window, cx: &mut App| {
@@ -1417,12 +1796,18 @@ impl ParentElement for SidebarMenuBadge {
 }
 
 impl RenderOnce for SidebarMenuBadge {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = cx.theme();
         if icon_column(cx) {
             return div().into_any_element();
         }
-        let mark = scoped::<ItemSlot>(cx).and_then(|slot| slot.mark.get());
+        let slot = scoped::<ItemSlot>(cx);
+        let mark = slot.as_ref().and_then(|slot| slot.mark.get());
+        let swap_on_hover = slot.as_ref().is_some_and(|slot| slot.has_hover_action);
+        let swapped = swap_on_hover
+            && slot
+                .as_ref()
+                .is_some_and(|slot| slot.revealed(window, cx) || slot.action_popup_open.get());
         let selected_ink = mark.filter(|mark| mark.active).map(|mark| {
             let ramp = mark.tint.ramp(t);
             match mark.variant {
@@ -1445,6 +1830,10 @@ impl RenderOnce for SidebarMenuBadge {
             .text_size(px(t.caption_small.size))
             .font_weight(t.label_medium.font_weight())
             .tabular_nums()
+            .when(swapped, |this| this.opacity(0.))
+            .when(swap_on_hover, |this| {
+                this.group_hover(ITEM_GROUP, |style| style.opacity(0.))
+            })
             .map(|this| match selected_ink {
                 Some(color) => this.text_color(color),
                 None => this
@@ -1595,6 +1984,8 @@ impl RenderOnce for SidebarMenuSubItem {
             ItemSlot {
                 mark: Rc::new(Cell::new(None)),
                 has_badge: false,
+                has_hover_action: false,
+                action_popup_open: Rc::new(Cell::new(false)),
                 focus: None,
                 hovered: None,
                 parent: scoped::<ItemSlot>(cx).map(Rc::new),

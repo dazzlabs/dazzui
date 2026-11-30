@@ -1,3 +1,4 @@
+import { buildCatalog } from './catalog.mjs'
 import { resolveThemes, themeModes } from './resolve.mjs'
 
 /**
@@ -33,8 +34,64 @@ export default function gpuiPlugin({ modeSelectors = [] } = {}) {
     name: '@dazzlabs/dazzui-ds-plugin-gpui',
     build({ tokens, outputFile }) {
       outputFile('gpui/theme_tokens.rs', generate(tokens, modeSelectors))
+      outputFile('gpui/theme_catalog.rs', generateCatalog(modeSelectors))
     },
   }
+}
+
+export function generateCatalog(modeSelectors = []) {
+  const { groups, families, themes } = buildCatalog(modeSelectors)
+  const drawn = families
+    .filter(entry => entry.group === 'drawn')
+    .map(entry => entry.family)
+
+  const groupVariant = id =>
+    ({
+      drawn: 'ThemeGroup::Drawn',
+      desktops: 'ThemeGroup::Desktops',
+      applications: 'ThemeGroup::Applications',
+      omarchy: 'ThemeGroup::Omarchy',
+    })[id] ?? 'ThemeGroup::Omarchy'
+
+  const appearanceVariant = appearance =>
+    appearance === 'dark' ? 'Appearance::Dark' : 'Appearance::Light'
+
+  const lines = [
+    HEADER,
+    '',
+    '#![allow(clippy::all)]',
+    '',
+    'use crate::theme::{Appearance, ThemeFamilyMeta, ThemeGroup, ThemeGroupInfo, ThemeMeta};',
+    '',
+    'pub const DEFAULT_THEME_FAMILY: &str = "bright";',
+    'pub const DEFAULT_THEME: &str = "bright-light";',
+    '',
+    `pub const DRAWN_THEME_FAMILIES: &[&str] = &[${drawn.map(f => JSON.stringify(f)).join(', ')}];`,
+    '',
+    'pub const THEME_GROUPS: &[ThemeGroupInfo] = &[',
+    ...groups.map(
+      group =>
+        `    ThemeGroupInfo { id: ${groupVariant(group.id)}, title: ${JSON.stringify(group.title)}, families: &[${group.families.map(f => JSON.stringify(f)).join(', ')}] },`
+    ),
+    '];',
+    '',
+    'pub const THEME_FAMILIES: &[ThemeFamilyMeta] = &[',
+    ...families.map(
+      entry =>
+        `    ThemeFamilyMeta { family: ${JSON.stringify(entry.family)}, title: ${JSON.stringify(entry.title)}, group: ${groupVariant(entry.group)}, light: ${JSON.stringify(entry.light)}, dark: ${JSON.stringify(entry.dark)} },`
+    ),
+    '];',
+    '',
+    'pub const THEME_META: &[ThemeMeta] = &[',
+    ...themes.map(
+      entry =>
+        `    ThemeMeta { name: ${JSON.stringify(entry.name)}, family: ${JSON.stringify(entry.family)}, appearance: ${appearanceVariant(entry.appearance)}, group: ${groupVariant(entry.group)}, title: ${JSON.stringify(entry.title)}, family_title: ${JSON.stringify(entry.familyTitle)}, is_default: ${entry.isDefault} },`
+    ),
+    '];',
+    '',
+  ]
+
+  return lines.join('\n')
 }
 
 const HEADER = `// Design tokens generated from Terrazzo

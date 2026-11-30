@@ -6,7 +6,7 @@ pub use group::CheckboxGroup;
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, ElementId, InteractiveElement, IntoElement, MouseButton, ParentElement,
+    AnyElement, App, ElementId, Hsla, InteractiveElement, IntoElement, MouseButton, ParentElement,
     RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, div, prelude::*, px,
 };
 
@@ -25,6 +25,7 @@ pub struct Checkbox {
     id: ElementId,
     size: Size,
     tint: Tint,
+    color: Option<Hsla>,
     checked: Option<bool>,
     default_checked: bool,
     indeterminate: bool,
@@ -44,6 +45,7 @@ impl Checkbox {
             id: id.into(),
             size: Size::Medium,
             tint: Tint::Primary,
+            color: None,
             checked: None,
             default_checked: false,
             indeterminate: false,
@@ -66,6 +68,12 @@ impl Checkbox {
 
     pub fn tint(mut self, tint: Tint) -> Self {
         self.tint = tint;
+        self
+    }
+
+    /// Custom accent colour override for data-coloured checkboxes (e.g. calendar or tag colours).
+    pub fn color(mut self, color: impl Into<Hsla>) -> Self {
+        self.color = Some(color.into());
         self
     }
 
@@ -182,6 +190,8 @@ impl RenderOnce for Checkbox {
         };
         let glyph_edge = t.icon_small.min(edge - 2. * t.checkbox_thickness);
 
+        let unchecked_border = self.color.unwrap_or_else(|| t.color_border_muted.hsla());
+        let checked_fill = self.color.unwrap_or(filled.surface);
         let mark = div()
             .flex()
             .flex_none()
@@ -190,10 +200,10 @@ impl RenderOnce for Checkbox {
             .size(px(edge))
             .border(px(t.checkbox_thickness))
             .rounded(px(t.checkbox_radius))
-            .border_color(t.color_border_muted.hsla())
+            .border_color(unchecked_border)
             .when(marked, |this| {
-                this.bg(filled.surface)
-                    .border_color(filled.surface)
+                this.bg(checked_fill)
+                    .border_color(checked_fill)
                     .text_color(filled.content)
                     .child(Icon::new(glyph).size(glyph_edge))
             });

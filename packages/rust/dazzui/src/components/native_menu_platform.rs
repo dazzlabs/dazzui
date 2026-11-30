@@ -72,6 +72,10 @@ pub(crate) struct Row {
     label: String,
     enabled: bool,
     checked: Option<bool>,
+    radio: bool,
+    mixed: bool,
+    separator: bool,
+    tooltip: Option<String>,
     icon: Option<String>,
     children: Vec<Row>,
 }
@@ -88,8 +92,12 @@ pub(crate) fn rows_of(entries: &[NativeMenuEntry]) -> Vec<Row> {
                 }
                 Row {
                     label,
-                    enabled: entry.enabled && !entry.heading,
+                    enabled: entry.enabled && !entry.heading && !entry.separator,
                     checked: entry.checked,
+                    radio: entry.radio,
+                    mixed: entry.mixed,
+                    separator: entry.separator,
+                    tooltip: entry.tooltip.clone(),
                     icon: entry.icon_image.clone(),
                     children: rows(&entry.children),
                 }
@@ -99,12 +107,13 @@ pub(crate) fn rows_of(entries: &[NativeMenuEntry]) -> Vec<Row> {
     rows(entries)
 }
 
-/// The menu those rows become. Headings present disabled; a row with a
-/// check state presents as a checkbox even when unchecked, so the column
-/// stays aligned. A row with `children` presents as a submenu. Click
-/// indices run depth-first — a heading takes its slot like any other row —
-/// so the walk here and the dispatch walk in `present_native_menu` read one
-/// order. `None` when the OS refused to build it.
+/// The menu those rows become. Headings present disabled; separators present
+/// as native rules; a row with a check state presents as a checkbox or radio
+/// item even when unchecked, so the column stays aligned. A row with `children`
+/// presents as a submenu. Click indices run depth-first — headings and
+/// separators taking their slots like any other row — so the walk here and the
+/// dispatch walk in `present_native_menu` read one order. `None` when the OS
+/// refused to build it.
 pub(crate) fn build_menu(rows: &[Row], events: &EventQueue) -> Option<LiveMenu> {
     fn build(
         rows: &[Row],
@@ -115,8 +124,19 @@ pub(crate) fn build_menu(rows: &[Row], events: &EventQueue) -> Option<LiveMenu> 
         let mut items = Vec::new();
         let mut submenus = Vec::new();
         for row in rows {
-            let item_type = if row.checked.is_some() {
-                MenuItemType::Checkbox
+            if row.separator {
+                let item = MenuItem::with_label_and_type("", MenuItemType::Separator)?;
+                *index += 1;
+                menu.add_item(Some(&item));
+                items.push(item);
+                continue;
+            }
+            let item_type = if row.checked.is_some() || row.mixed {
+                if row.radio {
+                    MenuItemType::Radio
+                } else {
+                    MenuItemType::Checkbox
+                }
             } else if !row.children.is_empty() {
                 MenuItemType::Submenu
             } else {
@@ -124,12 +144,17 @@ pub(crate) fn build_menu(rows: &[Row], events: &EventQueue) -> Option<LiveMenu> 
             };
             let item = MenuItem::with_label_and_type(&row.label, item_type)?;
             item.set_enabled(row.enabled);
-            if let Some(checked) = row.checked {
+            if row.mixed {
+                item.set_state(MenuItemState::Mixed);
+            } else if let Some(checked) = row.checked {
                 item.set_state(if checked {
                     MenuItemState::Checked
                 } else {
                     MenuItemState::Unchecked
                 });
+            }
+            if let Some(tooltip) = &row.tooltip {
+                item.set_tooltip(Some(tooltip));
             }
             // Nativeapi emits the choice on the item. The menu itself reports
             // when tracking ends.

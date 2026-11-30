@@ -117,7 +117,7 @@ const TARGETS = [
   {
     package: 'dazzui (GPUI)',
     dir: path.join('..', 'packages', 'rust', 'dazzui', 'src', 'generated'),
-    files: ['gpui/theme_tokens.rs'],
+    files: ['gpui/theme_tokens.rs', 'gpui/theme_catalog.rs'],
   },
   {
     package: 'DazzUI',

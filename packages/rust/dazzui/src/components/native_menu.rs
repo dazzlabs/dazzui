@@ -80,17 +80,25 @@ pub fn provide_menu_presentation(
 pub struct NativeMenuEntry {
     pub label: String,
     pub enabled: bool,
-    /// Radio-style check state; `Some` puts a checkbox column on the row.
+    /// Radio-style check state; `Some` puts a check column on the row.
     pub checked: Option<bool>,
+    /// Presents the check state as a radio bullet rather than a checkbox.
+    pub radio: bool,
+    /// Presents the check state as indeterminate/mixed.
+    pub mixed: bool,
     /// The plain-text form of the shortcut slot — a hint appended to the
     /// label for display, never an accelerator.
     pub hint: Option<String>,
+    /// Optional tooltip shown by the OS on hover where supported.
+    pub tooltip: Option<String>,
     /// The row's icon, a glyph's asset path.
     pub icon: Option<SharedString>,
     /// That glyph as the backend hands it to the OS: a PNG, base64, written
     /// as the menu is presented when the `native-menus` feature is on.
     pub icon_image: Option<String>,
     pub heading: bool,
+    /// A native horizontal separator rule between menu sections.
+    pub separator: bool,
     /// Run on the main thread when the row is chosen.
     pub on_select: Option<Press>,
     /// The rows a right arrow opens beside this one.
@@ -103,10 +111,14 @@ impl NativeMenuEntry {
             label: label.into(),
             enabled: true,
             checked: None,
+            radio: false,
+            mixed: false,
             hint: None,
+            tooltip: None,
             icon: None,
             icon_image: None,
             heading: false,
+            separator: false,
             on_select: None,
             children: Vec::new(),
         }
@@ -120,6 +132,14 @@ impl NativeMenuEntry {
         }
     }
 
+    pub fn separator() -> Self {
+        NativeMenuEntry {
+            separator: true,
+            enabled: false,
+            ..NativeMenuEntry::new("")
+        }
+    }
+
     pub fn enabled(mut self, enabled: bool) -> Self {
         self.enabled = enabled;
         self
@@ -130,8 +150,23 @@ impl NativeMenuEntry {
         self
     }
 
+    pub fn radio(mut self, radio: bool) -> Self {
+        self.radio = radio;
+        self
+    }
+
+    pub fn mixed(mut self, mixed: bool) -> Self {
+        self.mixed = mixed;
+        self
+    }
+
     pub fn hint(mut self, hint: Option<String>) -> Self {
         self.hint = hint;
+        self
+    }
+
+    pub fn tooltip(mut self, tooltip: Option<String>) -> Self {
+        self.tooltip = tooltip;
         self
     }
 
@@ -504,11 +539,11 @@ pub(crate) fn present_native_menu(
         entries,
     };
     // The click dispatch reads the same depth-first walk the OS build made,
-    // a heading taking its slot like any other row.
+    // a heading or separator taking its slot like any other row.
     let mut slots = Vec::new();
     for entry in &request.entries {
         entry.walk(&mut |row| {
-            slots.push((!row.heading).then(|| row.on_select.clone()).flatten());
+            slots.push((!row.heading && !row.separator).then(|| row.on_select.clone()).flatten());
         });
     }
     let selects: Rc<Vec<Option<Press>>> = Rc::new(slots);

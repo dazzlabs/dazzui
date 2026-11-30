@@ -9,6 +9,7 @@ pub mod components;
 pub mod foundation;
 mod generated;
 pub mod glyphs;
+pub mod native;
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 mod platform_fonts;
 pub mod theme;
@@ -22,8 +23,14 @@ pub use foundation::motion::{Motion, MotionPreference};
 pub use foundation::{
     Length, Profile, Size, State, StyledExt, Tint, Variant, baseline, content_area,
 };
-pub use generated::{THEMES, ThemeTokens};
-pub use theme::{ActiveTheme, Theme, themed};
+pub use generated::{
+    DEFAULT_THEME, DEFAULT_THEME_FAMILY, DRAWN_THEME_FAMILIES, THEME_FAMILIES, THEME_GROUPS,
+    THEME_META, THEMES, ThemeTokens,
+};
+pub use theme::{
+    ActiveTheme, Appearance, AppearanceMode, Theme, ThemeFamilyMeta, ThemeGroup, ThemeGroupInfo,
+    ThemeMeta, resolve_appearance, resolve_theme_name, themed,
+};
 
 /// Installs what the kit needs app-wide: the theme, Bright Light until one
 /// is set, the keyboard watch that decides when focus is shown, and the keys

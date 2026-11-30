@@ -63,6 +63,9 @@ impl SidebarMenuAction {
     pub(super) fn identity(&self) -> ElementId {
         self.action.id.clone()
     }
+    pub(super) fn is_show_on_hover(&self) -> bool {
+        self.show_on_hover
+    }
 }
 impl RenderOnce for SidebarGroupAction {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
@@ -81,6 +84,11 @@ impl RenderOnce for SidebarMenuAction {
         let half_height = self.action.size.profile(cx.theme()).size / 2.;
         let focus = kept_focus(part_id(&self.action.id, "focus"), window, cx);
         let owner = scoped::<ItemSlot>(cx);
+        if self.show_on_hover && self.popup_open {
+            if let Some(owner) = &owner {
+                owner.action_popup_open.set(true);
+            }
+        }
         let show = self.show_on_hover;
         let popup = self.popup_open;
         let id = self.action.id;

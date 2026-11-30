@@ -68,3 +68,10 @@ runtime-shaders = ["gpui/runtime_shaders"]
 # in force. Off (and unsupported platforms) keep the drawn sheet. Verified on
 # macOS; Windows and Linux compile but are unverified here.
 native-menus = ["dep:nativeapi", "dep:raw-window-handle", "dep:resvg", "dep:base64"]
+# Umbrella alias for all nativeapi-backed desktop capabilities (native menus,
+# native window controls, cursor queries).
+native = ["native-menus"]
+
+[lints.rust]
+# `objc`'s `msg_send!` asks for a cfg Cargo does not declare.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("cargo-clippy"))'] }

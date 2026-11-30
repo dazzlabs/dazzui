@@ -13,9 +13,13 @@ use crate::theme::ActiveTheme;
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct TableTint(Tint);
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct TableLastBordered(bool);
+
 #[derive(IntoElement, Default)]
 pub struct Table {
     tint: Tint,
+    bordered: bool,
     children: Vec<AnyElement>,
 }
 
@@ -29,6 +33,12 @@ impl Table {
         self.tint = tint;
         self
     }
+
+    /// Draws a framed border and rounded container around the table.
+    pub fn bordered(mut self, bordered: bool) -> Self {
+        self.bordered = bordered;
+        self
+    }
 }
 
 impl ParentElement for Table {
@@ -39,10 +49,24 @@ impl ParentElement for Table {
 }
 
 impl RenderOnce for Table {
-    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let t = cx.theme();
+        let bordered = self.bordered;
+        let count = self.children.len();
         provide(
             TableTint(self.tint),
-            div().flex().flex_col().children(self.children),
+            div()
+                .flex()
+                .flex_col()
+                .when(bordered, |this| {
+                    this.overflow_hidden()
+                        .border(px(t.stroke_hairline))
+                        .border_color(t.color_border.hsla())
+                        .rounded(px(t.radius_large))
+                })
+                .children(self.children.into_iter().enumerate().map(|(index, child)| {
+                    provide(TableLastBordered(bordered && index + 1 == count), child)
+                })),
         )
     }
 }
@@ -123,6 +147,7 @@ impl RenderOnce for TableRow {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = cx.theme();
         let tint = scoped::<TableTint>(cx).map_or(Tint::Primary, |tint| tint.0);
+        let omit_bottom_border = scoped::<TableLastBordered>(cx).is_some_and(|last| last.0);
         // The surface wash, not the chip fill: a selected row is a band the
         // width of the table.
         let selected = tint.ramp(t).shade(600).alpha(t.wash_surface);
@@ -131,8 +156,10 @@ impl RenderOnce for TableRow {
             .items_center()
             .py(px(t.spacing_3))
             .px(px(t.spacing_5))
-            .border_b(px(t.stroke_hairline))
-            .border_color(t.color_border.hsla())
+            .when(!omit_bottom_border, |this| {
+                this.border_b(px(t.stroke_hairline))
+                    .border_color(t.color_border.hsla())
+            })
             .type_style(t.body_medium)
             .when(self.active, |this| this.bg(selected));
         match self.press {
