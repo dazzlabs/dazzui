@@ -36,6 +36,9 @@ public func readOmarchyPalette(
   directory: String? = nil,
   config: String? = nil
 ) -> OmarchyPalette? {
+  #if !os(Linux) || CROSS_SWIFTUI_HARMONY
+    if directory == nil { return nil }
+  #endif
   #if os(WASI)
     return nil
   #else

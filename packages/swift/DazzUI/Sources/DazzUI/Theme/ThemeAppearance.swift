@@ -158,11 +158,17 @@ public final class ThemeAppearanceController: ObservableObject {
     }
 
     /// Maps an `AppearanceMode` to its `NSAppearance` override (`nil` follows system).
+    /// Preserves macOS Increase Contrast appearances when an explicit light or
+    /// dark mode overrides the system appearance.
     public static func nsAppearance(for mode: AppearanceMode) -> NSAppearance? {
+      let highContrast = NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
       switch mode {
-      case .light: return NSAppearance(named: .aqua)
-      case .dark: return NSAppearance(named: .darkAqua)
-      case .system: return nil
+      case .light:
+        return NSAppearance(named: highContrast ? .accessibilityHighContrastAqua : .aqua)
+      case .dark:
+        return NSAppearance(named: highContrast ? .accessibilityHighContrastDarkAqua : .darkAqua)
+      case .system:
+        return nil
       }
     }
 
@@ -424,7 +430,41 @@ public extension SwiftUI.View {
   func themeBackground(_ color: KeyPath<ThemeVariables, SwiftUI.Color>) -> some SwiftUI.View {
     modifier(ThemeBackgroundModifier(color: color))
   }
+
+  /// Synchronizes the hosting native window's background and titlebar colors
+  /// with `@Environment(\.theme)` on Windows and Linux desktop builds.
+  /// No-op on macOS, HarmonyOS, and WASI.
+  @ViewBuilder
+  func syncNativeWindowChrome() -> some View {
+    #if (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
+      modifier(NativeWindowChromeSyncModifier())
+    #else
+      self
+    #endif
+  }
 }
+
+#if (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
+  private struct NativeWindowChromeSyncModifier: ViewModifier {
+    @Environment(\.nativeWindow) private var nativeWindow
+    @Environment(\.theme) private var theme
+
+    func body(content: Content) -> some View {
+      content
+        .onAppear { sync() }
+        .onChange(of: theme) { _ in sync() }
+    }
+
+    private func sync() {
+      ThemeAppearanceController.syncWindowChrome(
+        nativeWindow,
+        surface: theme.vars.colorSurface,
+        chrome: theme.vars.colorSurfaceChrome,
+        content: theme.vars.colorContent
+      )
+    }
+  }
+#endif
 
 @MainActor
 private struct FamilyAppearanceThemeModifier: ViewModifier {
