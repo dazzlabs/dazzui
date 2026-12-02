@@ -1,6 +1,9 @@
 import Foundation
-import NativeAPI
 import SwiftUI
+
+#if (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
+  import NativeAPI
+#endif
 
 #if os(Linux) && !CROSS_SWIFTUI_HARMONY
   import Glibc
