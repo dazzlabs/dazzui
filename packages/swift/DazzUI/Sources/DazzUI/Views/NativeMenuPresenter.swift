@@ -131,42 +131,38 @@ public enum PlatformMenuEntry {
       isPresented: Binding<Bool>, entries: @escaping () -> [PlatformMenuEntry]
     ) -> some View {
       floatingPanel(isPresented: isPresented, gap: 4, modal: true) { _ in
-        WorkbenchMenuItems(entries: entries()) { isPresented.wrappedValue = false }
+        MenuSheet {
+          MenuRows(items: PlatformMenuEntry.menuItems(entries()), tint: .neutral) {
+            isPresented.wrappedValue = false
+          }
+        }
       }
     }
   }
 
-  private struct WorkbenchMenuItems: View {
-    let entries: [PlatformMenuEntry]
-    let dismiss: () -> Void
-    @Environment(\.theme) private var theme
-    @State private var submenu: [PlatformMenuEntry]?
-
-    var body: some View {
-      ScrollView {
-        VStack(alignment: .leading, spacing: theme.vars.spacing1) {
-          if submenu != nil {
-            Button("Back", variant: .plain) { submenu = nil }
-          }
-          ForEach(Array((submenu ?? entries).enumerated()), id: \.offset) { item in
-            switch item.element {
-            case .separator:
-              Divider()
-            case .submenu(let title, let children):
-              Button(title, variant: .plain, action: { submenu = children })
-            case .item(let title, let checked, let enabled, let action):
-              NavItem(title, active: checked == true, size: .small, enabled: enabled) {
-                dismiss()
-                action()
-              }
-            }
-          }
+  private extension PlatformMenuEntry {
+    static func menuItems(_ entries: [PlatformMenuEntry], prefix: String = "") -> [MenuItem] {
+      entries.enumerated().map { index, entry in
+        let id = "\(prefix)\(index)"
+        switch entry {
+        case .separator:
+          return .separator(id: "sep-\(id)")
+        case .submenu(let title, let children):
+          return MenuItem(
+            id: "sub-\(id)-\(title)",
+            label: title,
+            items: menuItems(children, prefix: "\(id)-")
+          )
+        case .item(let title, let checked, let enabled, let action):
+          return MenuItem(
+            id: "item-\(id)-\(title)",
+            label: title,
+            checked: checked,
+            disabled: !enabled,
+            onSelect: action
+          )
         }
-        .padding(6)
       }
-      .frame(width: 250, height: 330)
-      .background(theme.vars.colorSurface)
-      .border(theme.vars.colorBorder)
     }
   }
 #endif

@@ -111,8 +111,12 @@ private struct FloatingPanelModifier<Panel: View>: ViewModifier {
             .onChange(of: proxy.size) { anchor = $0 }
         }
       }
+      let attachmentAnchor: PopoverAttachmentAnchor =
+        align == .center
+        ? .point(.center) : align == .end ? .point(.bottomTrailing) : .point(.topLeading)
       measured.popover(
         isPresented: $isPresented,
+        attachmentAnchor: attachmentAnchor,
         arrowEdge: side == .top
           ? .bottom : side == .leading ? .trailing : side == .trailing ? .leading : .top
       ) {
@@ -122,6 +126,7 @@ private struct FloatingPanelModifier<Panel: View>: ViewModifier {
           .environment(\.colorScheme, theme.colorScheme)
           .menuPresentation(presentation)
           .fixedSize()
+          .presentationBackground(.clear)
           .presentationBackgroundInteraction(modal ? .disabled : .enabled)
       }
     #else

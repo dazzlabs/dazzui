@@ -1,5 +1,5 @@
 import Foundation
-#if canImport(CoreFoundation)
+#if canImport(CoreFoundation) && !os(WASI)
   import CoreFoundation
 #endif
 
@@ -110,7 +110,7 @@ enum Value: Equatable, Decodable {
         result[key] = fromJSON(value)
       }
       return .object(result)
-    #if canImport(CoreFoundation)
+    #if canImport(CoreFoundation) && !os(WASI)
       case let number as NSNumber:
         if CFGetTypeID(number) == CFBooleanGetTypeID() {
           return .bool(number.boolValue)

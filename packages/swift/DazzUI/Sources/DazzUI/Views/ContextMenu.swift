@@ -44,7 +44,10 @@ public struct ContextMenu<Content: View>: View {
       content().contextMenu {
         MenuSheet {
           MenuRows(items: items, tint: tint) { open = false }
-        }.environment(\.theme, theme).fixedSize()
+        }
+        .environment(\.theme, theme)
+        .fixedSize()
+        .presentationBackground(.clear)
       }
     #elseif os(Windows) || os(Linux)
       if presentation.usesNativeMenus {
@@ -59,7 +62,9 @@ public struct ContextMenu<Content: View>: View {
       } else {
         content().contextMenu {
           MenuSheet { MenuRows(items: items, tint: tint) { open = false } }
-            .environment(\.theme, theme).fixedSize()
+            .environment(\.theme, theme)
+            .fixedSize()
+            .presentationBackground(.clear)
         }
       }
     #else

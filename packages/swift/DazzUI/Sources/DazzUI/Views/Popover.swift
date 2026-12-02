@@ -250,10 +250,22 @@ public struct PreviewCard<Trigger: View, Content: View>: View {
       // raised it — which is what lets a reader travel into the card without
       // it going out from under them.
       .onHover { open = $0 }
-      .anchored(side, align, gap: vars.spacing1) {
-        if open {
+      #if os(Windows) || os(Linux) || os(WASI)
+        .floatingPanel(
+          isPresented: $open,
+          side: side,
+          align: align,
+          gap: vars.spacing1,
+          modal: false
+        ) {
           PopoverPanel(maxWidth: width ?? vars.previewCardWidth, content: content)
         }
-      }
+      #else
+        .anchored(side, align, gap: vars.spacing1) {
+          if open {
+            PopoverPanel(maxWidth: width ?? vars.previewCardWidth, content: content)
+          }
+        }
+      #endif
   }
 }
