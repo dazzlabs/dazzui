@@ -435,7 +435,7 @@ public extension SwiftUI.View {
   /// with `@Environment(\.theme)` on Windows and Linux desktop builds.
   /// No-op on macOS, HarmonyOS, and WASI.
   @ViewBuilder
-  func syncNativeWindowChrome() -> some View {
+  func syncNativeWindowChrome() -> some SwiftUI.View {
     #if (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
       modifier(NativeWindowChromeSyncModifier())
     #else
@@ -449,7 +449,7 @@ public extension SwiftUI.View {
     @Environment(\.nativeWindow) private var nativeWindow
     @Environment(\.theme) private var theme
 
-    func body(content: Content) -> some View {
+    func body(content: Content) -> some SwiftUI.View {
       content
         .onAppear { sync() }
         .onChange(of: theme) { _ in sync() }
