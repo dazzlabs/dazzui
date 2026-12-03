@@ -80,15 +80,13 @@ public extension View {
     @ViewBuilder content: @escaping () -> Panel
   ) -> some View {
     modifier(
-      Presenting(isPresented: isPresented, dismissible: dismissible) { close in
-        DialogScrim {
-          ZStack {
-            Color.clear
-              .contentShape(Rectangle())
-              .onTapGesture { if dismissible { close() } }
-            content()
-          }
-        }
+      Presenting(isPresented: isPresented, dismissible: dismissible) { visibility, close in
+        DialogLayer(
+          visibility: visibility,
+          dismissible: dismissible,
+          close: close,
+          content: content
+        )
       }
     )
   }
@@ -101,8 +99,13 @@ public extension View {
     @ViewBuilder content: @escaping () -> Panel
   ) -> some View {
     modifier(
-      Presenting(isPresented: isPresented, dismissible: dismissible) { close in
-        DrawerLayer(dismissible: dismissible, close: close, content: content)
+      Presenting(isPresented: isPresented, dismissible: dismissible) { visibility, close in
+        DrawerLayer(
+          visibility: visibility,
+          dismissible: dismissible,
+          close: close,
+          content: content
+        )
       }
     )
   }
@@ -138,7 +141,13 @@ private struct OverlayLayers: View {
   }
 }
 
-private struct DrawerLayer<Panel: View>: View {
+@MainActor
+private final class OverlayVisibility: ObservableObject {
+  @Published var visible = false
+}
+
+private struct DialogLayer<Panel: View>: View {
+  @ObservedObject var visibility: OverlayVisibility
   let dismissible: Bool
   let close: () -> Void
   let content: () -> Panel
@@ -153,8 +162,48 @@ private struct DrawerLayer<Panel: View>: View {
         .ignoresSafeArea()
         .contentShape(Rectangle())
         .onTapGesture { if dismissible { close() } }
+        .opacity(visibility.visible ? 1 : 0)
+        .transition(.opacity.animation(vars.motion))
+        .animation(vars.motion, value: visibility.visible)
       content()
+        .padding(vars.spacing6)
+        .opacity(visibility.visible ? 1 : 0)
+        .scaleEffect(visibility.visible ? 1 : vars.dialogTransitionScale)
+        .transition(
+          .opacity.combined(with: .scale(scale: vars.dialogTransitionScale)).animation(vars.motion)
+        )
+        .animation(vars.motion, value: visibility.visible)
     }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .allowsHitTesting(visibility.visible)
+  }
+}
+
+private struct DrawerLayer<Panel: View>: View {
+  @ObservedObject var visibility: OverlayVisibility
+  let dismissible: Bool
+  let close: () -> Void
+  let content: () -> Panel
+
+  @Environment(\.theme) private var theme
+
+  var body: some View {
+    let vars = theme.vars
+    ZStack {
+      vars.dialogScrimColor
+        .opacity(vars.dialogScrimAlpha)
+        .ignoresSafeArea()
+        .contentShape(Rectangle())
+        .onTapGesture { if dismissible { close() } }
+        .opacity(visibility.visible ? 1 : 0)
+        .transition(.opacity.animation(vars.motion))
+        .animation(vars.motion, value: visibility.visible)
+      content()
+        .opacity(visibility.visible ? 1 : 0)
+        .transition(.opacity.animation(vars.motion))
+        .animation(vars.motion, value: visibility.visible)
+    }
+    .allowsHitTesting(visibility.visible)
   }
 }
 
@@ -170,12 +219,14 @@ private struct OverlayScope: Equatable {
 private struct Presenting<Layer: View>: ViewModifier {
   @Binding var isPresented: Bool
   let dismissible: Bool
-  let layer: (_ close: @escaping () -> Void) -> Layer
+  let layer: (_ visibility: OverlayVisibility, _ close: @escaping () -> Void) -> Layer
 
   @Environment(\.overlayStack) private var stack
   @Environment(\.theme) private var theme
   @Environment(\.menuPresentation) private var presentation
   @State private var id = UUID()
+  @StateObject private var visibility = OverlayVisibility()
+  @State private var transitionTask: Task<Void, Never>?
 
   func body(content: Content) -> some View {
     content
@@ -184,20 +235,39 @@ private struct Presenting<Layer: View>: ViewModifier {
       .onChange(of: OverlayScope(theme: theme, presentation: presentation)) { scope in
         if isPresented { sync(true, scope: scope) }
       }
-      .onDisappear { stack?.hide(id) }
+      .onDisappear {
+        transitionTask?.cancel()
+        transitionTask = nil
+        visibility.visible = false
+        stack?.hide(id)
+      }
   }
 
   private func sync(_ shown: Bool, scope: OverlayScope? = nil) {
     let scope = scope ?? OverlayScope(theme: theme, presentation: presentation)
     let resolved = scope.theme
     guard let stack else { return }
+    transitionTask?.cancel()
+    transitionTask = nil
     guard shown else {
-      stack.hide(id)
+      guard visibility.visible else {
+        stack.hide(id)
+        return
+      }
+      visibility.visible = false
+      let durationNs = UInt64(max(0.05, resolved.vars.motionDuration + 0.03) * 1_000_000_000)
+      let layerID = id
+      transitionTask = Task { @MainActor in
+        try? await Task.sleep(nanoseconds: durationNs)
+        guard !Task.isCancelled else { return }
+        stack.hide(layerID)
+      }
       return
     }
+    visibility.visible = true
     let binding = $isPresented
     let close = { binding.wrappedValue = false }
-    let drawn = layer(close)
+    let drawn = layer(visibility, close)
       .environment(\.theme, resolved)
       .font(resolved.vars.bodyMedium.font)
       .environment(\.colorScheme, resolved.colorScheme)
