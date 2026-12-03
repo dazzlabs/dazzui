@@ -35,15 +35,7 @@ final class ComponentTests: XCTestCase {
     let dot = MobileStatusDot(tone: .success)
     let badge = MobileBadge("LAN · 6ms", tone: .success, showDot: true)
     let chip = MobileChip("MacBook Pro", isSelected: true, dotTone: .success, badgeCount: 2) {}
-    let tabBar = MobileFloatingTabBar(
-      items: [
-        MobileTabItem(id: "pulse", title: "Pulse", systemImage: "waveform.path.ecg", badgeCount: 2),
-        MobileTabItem(id: "hosts", title: "Hosts", systemImage: "server.rack"),
-        MobileTabItem(id: "usage", title: "Usage", systemImage: "chart.bar"),
-      ],
-      selection: .constant("pulse"),
-      floatingAction: .init(accessibilityLabel: "New Session") {}
-    )
+    let fab = MobileFloatingActionButton(accessibilityLabel: "New Session") {}
     let iconBtn = MobileIconButton(systemImage: "gearshape", accessibilityLabel: "Settings") {}
     let banner = MobileBanner(tone: .danger, systemImage: "wifi.slash", title: "Offline", subtitle: "Read-only")
     let codeStrip = MobileCodeStrip("cargo test", systemImage: "terminal", tone: .warning)
@@ -61,7 +53,7 @@ final class ComponentTests: XCTestCase {
     XCTAssertNotNil(dot)
     XCTAssertNotNil(badge)
     XCTAssertNotNil(chip)
-    XCTAssertNotNil(tabBar)
+    XCTAssertNotNil(fab)
     XCTAssertNotNil(iconBtn)
     XCTAssertNotNil(banner)
     XCTAssertNotNil(codeStrip)
