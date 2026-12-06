@@ -87,6 +87,7 @@ public struct Splitter: View {
   public var onSizesChange: (([CGFloat]) -> Void)?
 
   @Environment(\.theme) private var theme
+  @Environment(\.isTouchDevice) private var isTouchDevice
   @State private var shares: [CGFloat] = []
 
   public init(
@@ -106,10 +107,11 @@ public struct Splitter: View {
   public var body: some View {
     let vars = theme.vars
     // What a handle takes of the run, and how far its target reaches.
-    let (extent, target): (CGFloat, CGFloat) = switch seam {
+    let (extent, baseTarget): (CGFloat, CGFloat) = switch seam {
     case .gutter: (vars.spacing2, vars.spacing2)
     case .hairline: (vars.strokeHairline, vars.strokeHairline + 2 * vars.spacing1)
     }
+    let target = isTouchDevice ? max(baseTarget, 28) : baseTarget
     let seams = max(panels.count - 1, 0)
 
     GeometryReader { proxy in

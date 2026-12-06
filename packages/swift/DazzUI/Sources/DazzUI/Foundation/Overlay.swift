@@ -135,8 +135,10 @@ private struct OverlayLayers: View {
   @ObservedObject var stack: OverlayStack
 
   var body: some View {
-    ZStack {
-      ForEach(stack.layers) { layer in layer.content }
+    if !stack.layers.isEmpty {
+      ZStack {
+        ForEach(stack.layers) { layer in layer.content }
+      }
     }
   }
 }

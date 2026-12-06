@@ -139,6 +139,7 @@ private struct RailResizer: View {
   let resizeLabel: String
   let commit: (CGFloat) -> Void
 
+  @Environment(\.isTouchDevice) private var isTouchDevice
   @State private var dragState = RailDragState()
   @State private var dragging = false
   @State private var hovering = false
@@ -158,19 +159,20 @@ private struct RailResizer: View {
   }
 
   var body: some View {
+    let hitWidth = isTouchDevice ? max(vars.spacing2, 24) : vars.spacing2
     withResizerFocus(
       Color.clear
-        .frame(width: vars.spacing2)
+        .frame(width: hitWidth)
         .contentShape(Rectangle())
         .overlay(alignment: .trailing) {
           Rectangle()
             .fill(vars.ramp(tint)[600])
             .frame(width: vars.spacingPx)
-            .padding(.trailing, vars.spacing2 / 2)
+            .padding(.trailing, hitWidth / 2)
             .opacity(lineOpacity)
             .animation(vars.motion, value: lineOpacity)
         }
-        .offset(x: vars.spacing2 / 2)
+        .offset(x: hitWidth / 2)
         .onTapGesture(count: 2) {
           settle { commit(clamp(naturalWidth)) }
         }

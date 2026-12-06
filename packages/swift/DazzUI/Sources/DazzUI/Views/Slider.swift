@@ -39,6 +39,7 @@ public struct Slider: View {
   public var enabled: Bool
 
   @Environment(\.theme) private var theme
+  @Environment(\.isTouchDevice) private var isTouchDevice
   /// Which thumb the pointer took hold of. A range whose thumbs sit on the
   /// same value is the case this exists for: without it every drag would move
   /// whichever one the array happens to start with.
@@ -223,7 +224,10 @@ public struct Slider: View {
     }
   }
 
-  private var rowHeight: CGFloat { theme.vars.metrics(size.controlSize).size }
+  private var rowHeight: CGFloat {
+    let base = theme.vars.metrics(size.controlSize).size
+    return isTouchDevice ? max(base, 40) : base
+  }
 }
 
 private extension Double {

@@ -31,6 +31,9 @@ public struct Drawer<Content: View, Footer: View>: View {
   @ViewBuilder public var content: () -> Content
 
   @Environment(\.theme) private var theme
+  @Environment(\.isTouchDevice) private var isTouchDevice
+  @Environment(\.closeOverlay) private var closeOverlay
+  @State private var dismissDragOffset: CGFloat = 0
 
   public init(
     side: DrawerSide = .trailing,
@@ -90,7 +93,45 @@ public struct Drawer<Content: View, Footer: View>: View {
     // off the screen rather than as attached to it.
     .clipShape(DrawerShape(side: side, corner: vars.frameWindowRadius))
     .rule(vars.colorBorderStrong, edge: flushEdge, width: vars.strokeHairline)
+    .offset(
+      x: horizontal ? dismissDragOffset : 0,
+      y: horizontal ? 0 : dismissDragOffset
+    )
+    .gesture(swipeToDismissGesture, isEnabled: isTouchDevice && closeOverlay != nil)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
+  }
+
+  private var swipeToDismissGesture: some Gesture {
+    DragGesture(minimumDistance: 12)
+      .onChanged { value in
+        let raw = horizontal ? value.translation.width : value.translation.height
+        let directed: CGFloat
+        switch side {
+        case .trailing, .bottom:
+          directed = max(0, raw)
+        case .leading, .top:
+          directed = min(0, raw)
+        }
+        dismissDragOffset = directed
+      }
+      .onEnded { value in
+        let raw = horizontal ? value.translation.width : value.translation.height
+        let shouldDismiss: Bool
+        switch side {
+        case .trailing, .bottom:
+          shouldDismiss = raw >= 60
+        case .leading, .top:
+          shouldDismiss = raw <= -60
+        }
+        if shouldDismiss {
+          dismissDragOffset = 0
+          closeOverlay?()
+        } else {
+          withAnimation(theme.vars.motion) {
+            dismissDragOffset = 0
+          }
+        }
+      }
   }
 
   private func bodyStack(_ vars: ThemeVariables) -> some View {

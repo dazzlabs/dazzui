@@ -224,6 +224,7 @@ public struct PreviewCard<Trigger: View, Content: View>: View {
   @ViewBuilder public var content: () -> Content
 
   @Environment(\.theme) private var theme
+  @Environment(\.isTouchDevice) private var isTouchDevice
   @State private var open = false
 
   public init(
@@ -250,6 +251,9 @@ public struct PreviewCard<Trigger: View, Content: View>: View {
       // raised it — which is what lets a reader travel into the card without
       // it going out from under them.
       .onHover { open = $0 }
+      .onTapGesture {
+        if isTouchDevice { open.toggle() }
+      }
       #if os(Windows) || os(Linux) || os(WASI)
         .floatingPanel(
           isPresented: $open,

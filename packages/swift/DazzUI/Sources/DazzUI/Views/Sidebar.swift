@@ -298,6 +298,7 @@ private struct SidebarResizer: View {
   let onCollapse: (() -> Void)?
   let commit: (CGFloat) -> Void
 
+  @Environment(\.isTouchDevice) private var isTouchDevice
   @State private var dragState = SidebarDragState()
   @State private var dragging = false
   @State private var hovering = false
@@ -321,19 +322,20 @@ private struct SidebarResizer: View {
   }
 
   var body: some View {
+    let hitWidth = isTouchDevice ? max(vars.spacing2, 24) : vars.spacing2
     withResizerFocus(
       Color.clear
-        .frame(width: vars.spacing2)
+        .frame(width: hitWidth)
         .contentShape(Rectangle())
         .overlay(alignment: .trailing) {
           Rectangle()
             .fill(vars.ramp(tint)[600])
             .frame(width: vars.spacingPx)
-            .padding(.trailing, vars.spacing2 / 2)
+            .padding(.trailing, hitWidth / 2)
             .opacity(lineOpacity)
             .animation(vars.motion, value: lineOpacity)
         }
-        .offset(x: vars.spacing2 / 2)
+        .offset(x: hitWidth / 2)
         .onTapGesture(count: 2) {
           // Double-clicking a divider puts it back where it started, the same
           // thing every split view does.
