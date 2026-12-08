@@ -216,6 +216,22 @@ private struct DrawerLayer<Panel: View>: View {
 private struct OverlayScope: Equatable {
   let theme: Theme
   let presentation: MenuPresentation
+  let locale: Locale
+}
+
+@MainActor
+private final class PortalLayerBox: ObservableObject {
+  @Published var tick: UInt64 = 0
+  var render: (() -> AnyView)?
+}
+
+private struct PortalLayerView: View {
+  @ObservedObject var box: PortalLayerBox
+
+  var body: some View {
+    let _ = box.tick
+    box.render?()
+  }
 }
 
 private struct Presenting<Layer: View>: ViewModifier {
@@ -226,15 +242,26 @@ private struct Presenting<Layer: View>: ViewModifier {
   @Environment(\.overlayStack) private var stack
   @Environment(\.theme) private var theme
   @Environment(\.menuPresentation) private var presentation
+  @Environment(\.locale) private var locale
   @State private var id = UUID()
+  @State private var box = PortalLayerBox()
   @StateObject private var visibility = OverlayVisibility()
   @State private var transitionTask: Task<Void, Never>?
 
   func body(content: Content) -> some View {
-    content
+    let binding = $isPresented
+    let close = { binding.wrappedValue = false }
+    box.render = { AnyView(layer(visibility, close)) }
+    if isPresented && visibility.visible {
+      let currentBox = box
+      DispatchQueue.main.async {
+        currentBox.tick &+= 1
+      }
+    }
+    return content
       .onAppear { sync(isPresented) }
       .onChange(of: isPresented) { sync($0) }
-      .onChange(of: OverlayScope(theme: theme, presentation: presentation)) { scope in
+      .onChange(of: OverlayScope(theme: theme, presentation: presentation, locale: locale)) { scope in
         if isPresented { sync(true, scope: scope) }
       }
       .onDisappear {
@@ -246,7 +273,7 @@ private struct Presenting<Layer: View>: ViewModifier {
   }
 
   private func sync(_ shown: Bool, scope: OverlayScope? = nil) {
-    let scope = scope ?? OverlayScope(theme: theme, presentation: presentation)
+    let scope = scope ?? OverlayScope(theme: theme, presentation: presentation, locale: locale)
     let resolved = scope.theme
     guard let stack else { return }
     transitionTask?.cancel()
@@ -269,10 +296,12 @@ private struct Presenting<Layer: View>: ViewModifier {
     visibility.visible = true
     let binding = $isPresented
     let close = { binding.wrappedValue = false }
-    let drawn = layer(visibility, close)
+    box.render = { AnyView(layer(visibility, close)) }
+    let drawn = PortalLayerView(box: box)
       .environment(\.theme, resolved)
       .font(resolved.vars.bodyMedium.font)
       .environment(\.colorScheme, resolved.colorScheme)
+      .environment(\.locale, scope.locale)
       .menuPresentation(scope.presentation)
       .environment(\.closeOverlay, CloseOverlayAction(close))
     #if os(macOS)

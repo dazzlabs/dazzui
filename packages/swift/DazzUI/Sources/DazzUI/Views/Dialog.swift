@@ -354,38 +354,43 @@ private struct WindowDialogModifier<Panel: View>: ViewModifier {
   let dismissible: Bool
   @ViewBuilder let panel: () -> Panel
 
+  @Environment(\.overlayStack) private var overlayStack
   @Environment(\.theme) private var theme
 
   func body(content: Content) -> some View {
-    content.overlay {
-      if isPresented {
-        let close = { isPresented = false }
-        let dialogLayer = DialogScrim {
-          ZStack {
-            Color.clear
-              .contentShape(Rectangle())
-              .onTapGesture { if dismissible { close() } }
-            panel()
-          }
-        }
-        .environment(\.closeOverlay, CloseOverlayAction(close))
-        .transition(.opacity)
-
-        #if os(macOS)
-          dialogLayer.onExitCommand { if dismissible { close() } }
-        #else
-          dialogLayer.background {
-            if dismissible {
-              SwiftUI.Button("") { close() }
-                .keyboardShortcut(.cancelAction)
-                .opacity(0)
-                .frame(width: 0, height: 0)
-                .accessibilityHidden(true)
+    if overlayStack != nil {
+      content.dialog(isPresented: $isPresented, dismissible: dismissible, content: panel)
+    } else {
+      content.overlay {
+        if isPresented {
+          let close = { isPresented = false }
+          let dialogLayer = DialogScrim {
+            ZStack {
+              Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture { if dismissible { close() } }
+              panel()
             }
           }
-        #endif
+          .environment(\.closeOverlay, CloseOverlayAction(close))
+          .transition(.opacity)
+
+          #if os(macOS)
+            dialogLayer.onExitCommand { if dismissible { close() } }
+          #else
+            dialogLayer.background {
+              if dismissible {
+                SwiftUI.Button("") { close() }
+                  .keyboardShortcut(.cancelAction)
+                  .opacity(0)
+                  .frame(width: 0, height: 0)
+                  .accessibilityHidden(true)
+              }
+            }
+          #endif
+        }
       }
+      .animation(theme.vars.motion, value: isPresented)
     }
-    .animation(theme.vars.motion, value: isPresented)
   }
 }
