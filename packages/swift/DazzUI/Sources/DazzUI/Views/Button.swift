@@ -159,11 +159,12 @@ public struct Button<Label: View>: View {
         }
         .environment(\.dazzIconSize, glyphSize)
         // A trailing shortcut is a hint, not part of the label — it takes
-        // the display cut and steps back.
+        // the display cut and steps back without double-fading when disabled.
+        let shortcutOpacity = state.enabled ? 0.7 : 0.9
         if let shortcutView {
-          shortcutView.opacity(0.7)
+          shortcutView.opacity(shortcutOpacity)
         } else if let shortcut {
-          Text(shortcut).opacity(0.7)
+          Text(shortcut).opacity(shortcutOpacity)
         }
       }
       .font(font(metrics: metrics, state: state))

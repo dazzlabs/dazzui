@@ -215,6 +215,16 @@ public struct Tooltip<Label: View, Content: View>: View {
         }
       }
     }
+    #elseif os(Windows) || os(Linux) || os(WASI)
+    anchor.floatingPanel(
+      isPresented: Binding(get: { open }, set: { if !$0 { open = false } }),
+      side: popoverSide,
+      align: popoverAlign,
+      gap: theme.vars.spacing1,
+      modal: false
+    ) {
+      panel
+    }
     #else
     anchor
       .overlay {
@@ -232,6 +242,23 @@ public struct Tooltip<Label: View, Content: View>: View {
       }
       .zIndex(open ? 1 : 0)
     #endif
+  }
+
+  private var popoverSide: PopoverSide {
+    switch side {
+    case .top: return .top
+    case .bottom: return .bottom
+    case .left: return .leading
+    case .right: return .trailing
+    }
+  }
+
+  private var popoverAlign: PopoverAlign {
+    switch align {
+    case .start: return .start
+    case .center: return .center
+    case .end: return .end
+    }
   }
 
   private func scheduled<V: View>(_ view: V) -> some View {

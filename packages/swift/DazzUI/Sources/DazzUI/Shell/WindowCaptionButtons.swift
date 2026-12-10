@@ -536,8 +536,8 @@ private struct LinuxWindowControlGlyph: Shape {
     case .ubuntu, .gnome:
       switch kind {
       case .minimize:
-        path.move(to: CGPoint(x: x + 4.5, y: y + 11.25))
-        path.addLine(to: CGPoint(x: x + 11.5, y: y + 11.25))
+        path.move(to: CGPoint(x: x + 4.5, y: y + 8))
+        path.addLine(to: CGPoint(x: x + 11.5, y: y + 8))
       case .maximize:
         Self.addRoundedRect(
           CGRect(x: x + 4.75, y: y + 4.75, width: 6.5, height: 6.5), radius: 1, to: &path

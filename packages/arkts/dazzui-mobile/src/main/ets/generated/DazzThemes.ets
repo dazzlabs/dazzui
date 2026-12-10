@@ -92,7 +92,7 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Bright): Cus
           "fontPrimary": "#FF111C2E",
           "fontSecondary": "#C7111C2E",
           "fontTertiary": "#A8111C2E",
-          "fontFourth": "#61111C2E",
+          "fontFourth": "#78111C2E",
           "fontEmphasize": "#FF1C2A41",
           "fontOnPrimary": "#FFD6FF3F",
           "fontOnSecondary": "#FFD6FF3F",

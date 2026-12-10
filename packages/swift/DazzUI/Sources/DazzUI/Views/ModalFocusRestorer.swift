@@ -2,10 +2,13 @@ import Foundation
 
 #if os(macOS)
   import AppKit
+#elseif (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
+  import NativeAPI
 #endif
 
 /// Saves and restores window first-responder focus across modal dialog
-/// presentation on macOS; no-op on other platforms.
+/// presentation on macOS, and clears active native focus on Windows/Linux so
+/// underlying controls do not retain a focus ring behind a modal scrim.
 @MainActor
 public final class ModalFocusRestorer {
   #if os(macOS)
@@ -24,6 +27,10 @@ public final class ModalFocusRestorer {
       previousResponder = keyWindow?.firstResponder
       DispatchQueue.main.async {
         keyWindow?.makeFirstResponder(nil)
+      }
+    #elseif (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
+      DispatchQueue.main.async {
+        Application.shared.getPrimaryWindow()?.contentView?.blur()
       }
     #endif
   }

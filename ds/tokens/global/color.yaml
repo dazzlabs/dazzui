@@ -706,7 +706,7 @@ color:
   # competes with the value it captions.
   content-subtle:
     $type: color
-    $value: "#111c2e73"
+    $value: "#111c2e94"
     $extensions:
       mode:
         dark: "#8b93b0"
@@ -722,7 +722,7 @@ color:
         nocturne-dark: "#75798c"
   content-faint:
     $type: color
-    $value: "#111c2e61"
+    $value: "#111c2e78"
     $extensions:
       mode:
         dark: "#6a7090"

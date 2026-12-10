@@ -12,11 +12,11 @@ export const BASE: ThemeData = {
     "color.border-strong": "#17111C2E",
     "color.canvas": "#FFE6EADE",
     "color.content": "#FF111C2E",
-    "color.content-faint": "#61111C2E",
+    "color.content-faint": "#78111C2E",
     "color.content-muted": "#A8111C2E",
     "color.content-nav": "#B3111C2E",
     "color.content-secondary": "#C7111C2E",
-    "color.content-subtle": "#73111C2E",
+    "color.content-subtle": "#94111C2E",
     "color.danger.100": "#FFF9E2E2",
     "color.danger.200": "#FFF2C1C1",
     "color.danger.300": "#FFEBA1A1",
@@ -438,7 +438,7 @@ export const BASE: ThemeData = {
     },
     "filled.content.disabled": {
       "shade": 0,
-      "color": "#61111C2E",
+      "color": "#78111C2E",
       "alpha": 1
     },
     "filled.border.normal": {
@@ -498,7 +498,7 @@ export const BASE: ThemeData = {
     },
     "tinted.content.disabled": {
       "shade": 0,
-      "color": "#61111C2E",
+      "color": "#78111C2E",
       "alpha": 1
     },
     "tinted.border.normal": {
@@ -558,7 +558,7 @@ export const BASE: ThemeData = {
     },
     "outlined.content.disabled": {
       "shade": 0,
-      "color": "#61111C2E",
+      "color": "#78111C2E",
       "alpha": 1
     },
     "outlined.border.normal": {
@@ -618,7 +618,7 @@ export const BASE: ThemeData = {
     },
     "normal.content.disabled": {
       "shade": 0,
-      "color": "#61111C2E",
+      "color": "#78111C2E",
       "alpha": 1
     },
     "normal.border.normal": {
@@ -678,7 +678,7 @@ export const BASE: ThemeData = {
     },
     "recessed.content.disabled": {
       "shade": 0,
-      "color": "#61111C2E",
+      "color": "#78111C2E",
       "alpha": 1
     },
     "recessed.border.normal": {
@@ -738,7 +738,7 @@ export const BASE: ThemeData = {
     },
     "plain.content.disabled": {
       "shade": 0,
-      "color": "#61111C2E",
+      "color": "#78111C2E",
       "alpha": 1
     },
     "plain.border.normal": {
