@@ -70,6 +70,7 @@ struct Shell: View {
           followingOmarchy: followingOmarchy,
           onFollowOmarchy: onFollowOmarchy
         )
+        .equatable()
       }
       .overlay(alignment: .leading) {
         if themesOpen {
@@ -217,26 +218,47 @@ private struct Overview: View {
       // cards with it instead of crossfading one arrangement into the next.
       let room = proxy.size.width - vars.spacing6 * 2
       let columns = max(1, Int((room + gap) / (256 + gap)))
-      ScrollView {
-        LazyVGrid(
-          columns: Array(
-            repeating: GridItem(.flexible(), spacing: gap, alignment: .top),
-            count: columns
-          ),
-          alignment: .leading,
-          spacing: gap
-        ) {
-          ForEach(stories) { story in
-            Tile(story: story, open: open)
-          }
+      OverviewGrid(stories: stories, columns: columns, open: open)
+        .equatable()
+    }
+  }
+}
+
+private struct OverviewGrid: View, Equatable {
+  let stories: [Story]
+  let columns: Int
+  let open: (String) -> Void
+
+  @Environment(\.theme) private var theme
+
+  static func == (lhs: OverviewGrid, rhs: OverviewGrid) -> Bool {
+    lhs.columns == rhs.columns
+      && lhs.stories.count == rhs.stories.count
+      && zip(lhs.stories, rhs.stories).allSatisfy { $0.id == $1.id }
+  }
+
+  var body: some View {
+    let vars = theme.vars
+    let gap = vars.spacing3
+    ScrollView {
+      LazyVGrid(
+        columns: Array(
+          repeating: GridItem(.flexible(), spacing: gap, alignment: .top),
+          count: columns
+        ),
+        alignment: .leading,
+        spacing: gap
+      ) {
+        ForEach(stories) { story in
+          Tile(story: story, open: open)
         }
-        // The web reflows a grid instantly on every frame of a width change;
-        // SwiftUI would animate each card from its old cell to its new one,
-        // so two arrangements would be on screen at once for the length of the
-        // animation. The page around it still travels with the column.
-        .transaction { $0.animation = nil }
-        .page(vars)
       }
+      // The web reflows a grid instantly on every frame of a width change;
+      // SwiftUI would animate each card from its old cell to its new one,
+      // so two arrangements would be on screen at once for the length of the
+      // animation. The page around it still travels with the column.
+      .transaction { $0.animation = nil }
+      .page(vars)
     }
   }
 }

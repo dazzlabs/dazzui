@@ -2,7 +2,7 @@ import DazzUI
 import SwiftUI
 
 /// The theme, and nothing else: which half of it, then which family.
-struct ThemePanel: View {
+struct ThemePanel: View, Equatable {
   @Binding var theme: ThemeChoice
   @Binding var sizing: ThemeSizing
   @Binding var menuPresentation: MenuPresentation
@@ -10,7 +10,39 @@ struct ThemePanel: View {
   var followingOmarchy = false
   var onFollowOmarchy: ((Bool) -> Void)?
 
+  private let themeValue: ThemeChoice
+  private let sizingValue: ThemeSizing
+  private let menuPresentationValue: MenuPresentation
+
   @Environment(\.theme) private var current
+
+  init(
+    theme: Binding<ThemeChoice>,
+    sizing: Binding<ThemeSizing>,
+    menuPresentation: Binding<MenuPresentation>,
+    omarchy: OmarchyPalette? = nil,
+    followingOmarchy: Bool = false,
+    onFollowOmarchy: ((Bool) -> Void)? = nil
+  ) {
+    self._theme = theme
+    self._sizing = sizing
+    self._menuPresentation = menuPresentation
+    self.omarchy = omarchy
+    self.followingOmarchy = followingOmarchy
+    self.onFollowOmarchy = onFollowOmarchy
+    self.themeValue = theme.wrappedValue
+    self.sizingValue = sizing.wrappedValue
+    self.menuPresentationValue = menuPresentation.wrappedValue
+  }
+
+  static func == (lhs: ThemePanel, rhs: ThemePanel) -> Bool {
+    lhs.themeValue == rhs.themeValue
+      && lhs.sizingValue == rhs.sizingValue
+      && lhs.menuPresentationValue == rhs.menuPresentationValue
+      && lhs.omarchy == rhs.omarchy
+      && lhs.followingOmarchy == rhs.followingOmarchy
+      && (lhs.onFollowOmarchy == nil) == (rhs.onFollowOmarchy == nil)
+  }
 
   var body: some View {
     let vars = current.vars

@@ -242,16 +242,14 @@ public struct Sidebar<Header: View, Content: View, Footer: View>: View {
   /// their own inset (`.dz-sidebar__group`); the list adds only the content's
   /// block padding (`.dz-sidebar__content`).
   private func rowList(vars: ThemeVariables) -> some View {
-    GeometryReader { proxy in
+    let token = SidebarContentToken()
+    return GeometryReader { proxy in
       ScrollView(.vertical) {
-        VStack(alignment: .leading, spacing: 0) {
-          content()
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, vars.spacing2)
-        // A short list still has to let a pinned card — or a trailing
-        // `NavAction` — sink to the foot, which needs a height to sink through.
-        .frame(minHeight: proxy.size.height, alignment: .top)
+        SidebarRowContent(token: token, verticalPadding: vars.spacing2, content: content)
+          .equatable()
+          // A short list still has to let a pinned card — or a trailing
+          // `NavAction` — sink to the foot, which needs a height to sink through.
+          .frame(minHeight: proxy.size.height, alignment: .top)
       }
     }
   }
@@ -277,6 +275,28 @@ public struct Sidebar<Header: View, Content: View, Footer: View>: View {
     } else {
       ownWidth = next
     }
+  }
+}
+
+private final class SidebarContentToken: @unchecked Sendable {}
+
+/// Isolates the sidebar's row tree from `GeometryReader` viewport-height
+/// updates while re-evaluating whenever `Sidebar.body` runs with new inputs.
+private struct SidebarRowContent<Content: View>: View, Equatable {
+  let token: SidebarContentToken
+  let verticalPadding: CGFloat
+  let content: () -> Content
+
+  static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.token === rhs.token && lhs.verticalPadding == rhs.verticalPadding
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      content()
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(.vertical, verticalPadding)
   }
 }
 
