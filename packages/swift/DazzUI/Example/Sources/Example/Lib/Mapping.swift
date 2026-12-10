@@ -431,6 +431,7 @@ let components: [String: ComponentBuilder] = [
         n.element("trigger")
       } content: {
         n.kids
+          .modifier(Carried(scene: n.context.scene, toaster: n.context.toaster))
       }
     )
   },
@@ -958,7 +959,9 @@ private struct PopoverNode: View {
       let _ = { holder.toggle = state.toggle }()
       node.element("trigger").environment(\.triggerPress, state.toggle)
     } content: {
-      node.kids.environment(\.closeOverlay, CloseOverlayAction { holder.toggle?() })
+      node.kids
+        .environment(\.closeOverlay, CloseOverlayAction { holder.toggle?() })
+        .modifier(Carried(scene: node.context.scene, toaster: node.context.toaster))
     }
   }
 }

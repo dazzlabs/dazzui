@@ -1,0 +1,80 @@
+title: G2 Buttons & Actions (Button hover enter/sweep/leave & click, IconButton, Toggle, OptionCard)
+steps:
+  - name: Wait for DazzUI Example shell
+    action: wait_visible
+    locator: { kind: text, value: "Components", contains: true }
+    timeout_ms: 35000
+  - name: Open Button page
+    action: tap
+    locator: { kind: role, role: button, name: "Button" }
+    timeout_ms: 35000
+  - name: Wait for Button Variants section
+    action: wait_visible
+    locator: { kind: text, value: "Variants", contains: true }
+    timeout_ms: 35000
+  - name: Capture Button before hover
+    action: capture_snapshot
+  - name: Hover filled button
+    action: hover
+    locator: { kind: role, role: button, name: "filled" }
+    timeout_ms: 35000
+  - name: Capture Button hover enter
+    action: capture_snapshot
+  - name: Sweep hover to outlined button
+    action: hover
+    locator: { kind: role, role: button, name: "outlined" }
+    timeout_ms: 35000
+  - name: Capture Button hover sweep
+    action: capture_snapshot
+  - name: Leave hover onto neutral heading
+    action: hover
+    locator: { kind: text, value: "Variants" }
+    timeout_ms: 35000
+  - name: Capture Button hover leave
+    action: capture_snapshot
+  - name: Click filled button
+    action: tap
+    locator: { kind: role, role: button, name: "filled" }
+    timeout_ms: 35000
+  - name: Open IconButton page
+    action: tap
+    locator: { kind: role, role: button, name: "IconButton" }
+    timeout_ms: 35000
+  - name: Wait for IconButton page
+    action: wait_visible
+    locator: { kind: text, value: "A button that is only its glyph", contains: true }
+    timeout_ms: 35000
+  - name: Capture IconButton baseline
+    action: capture_snapshot
+  - name: Open Toggle page
+    action: tap
+    locator: { kind: role, role: button, name: "Toggle" }
+    timeout_ms: 35000
+  - name: Wait for Toggle page
+    action: wait_visible
+    locator: { kind: text, value: "A button that stays pressed", contains: true }
+    timeout_ms: 35000
+  - name: Capture Toggle before click
+    action: capture_snapshot
+  - name: Click Bold toggle
+    action: tap
+    locator: { kind: role, role: button, name: "Bold" }
+    timeout_ms: 35000
+  - name: Capture Toggle after click
+    action: capture_snapshot
+  - name: Open OptionCard page
+    action: tap
+    locator: { kind: role, role: button, name: "OptionCard" }
+    timeout_ms: 35000
+  - name: Wait for OptionCard page
+    action: wait_visible
+    locator: { kind: text, value: "Choosing one", contains: true }
+    timeout_ms: 35000
+  - name: Capture OptionCard before click
+    action: capture_snapshot
+  - name: Click Free option card
+    action: tap
+    locator: { kind: role, role: button, name: "Free", contains: true }
+    timeout_ms: 35000
+  - name: Capture OptionCard after click
+    action: capture_snapshot

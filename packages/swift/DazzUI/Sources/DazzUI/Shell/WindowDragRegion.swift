@@ -76,14 +76,6 @@ public struct WindowDragRegion: SwiftUI.View {
       SwiftUI.Color.clear
         .contentShape(Rectangle())
         .onTapGesture(count: 2) {
-          #if os(Linux) && !CROSS_SWIFTUI_HARMONY
-            if let gtk4 = (targetWindow.flatMap { GTK4Backend.host(for: $0.id) })
-              ?? GTK4Backend.primaryHost
-            {
-              gtk4.toggleMaximize()
-              return
-            }
-          #endif
           _ = targetWindow?.performTitleBarDoubleClick()
         }
         .gesture(
@@ -92,13 +84,7 @@ public struct WindowDragRegion: SwiftUI.View {
               guard !dragging else { return }
               dragging = true
               #if os(Linux) && !CROSS_SWIFTUI_HARMONY
-                if let gtk4 = (targetWindow.flatMap { GTK4Backend.host(for: $0.id) })
-                  ?? GTK4Backend.primaryHost
-                {
-                  gtk4.startDragging()
-                } else {
-                  targetWindow?.startDragging()
-                }
+                targetWindow?.startDragging()
                 DispatchQueue.main.async {
                   dragging = false
                 }

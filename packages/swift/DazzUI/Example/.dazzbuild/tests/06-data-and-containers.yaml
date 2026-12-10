@@ -1,0 +1,74 @@
+title: G6 Data & Containers (Accordion, Calendar, Table, Tree, Card)
+steps:
+  - name: Wait for DazzUI Example shell
+    action: wait_visible
+    locator: { kind: text, value: "Components", contains: true }
+    timeout_ms: 35000
+  - name: Open Accordion page
+    action: tap
+    locator: { kind: role, role: button, name: "Accordion" }
+    timeout_ms: 35000
+  - name: Wait for Accordion page
+    action: wait_visible
+    locator: { kind: text, value: "Several disclosures that know", contains: true }
+    timeout_ms: 35000
+  - name: Capture Accordion before click
+    action: capture_snapshot
+  - name: Expand second Accordion row
+    action: tap
+    locator: { kind: role, role: button, name: "How many themes are there?" }
+    timeout_ms: 35000
+  - name: Capture Accordion after click
+    action: capture_snapshot
+  - name: Open Calendar page
+    action: tap
+    locator: { kind: role, role: button, name: "Calendar" }
+    timeout_ms: 35000
+  - name: Wait for Calendar page
+    action: wait_visible
+    locator: { kind: text, value: "A month grid: one day", contains: true }
+    timeout_ms: 35000
+  - name: Capture Calendar before click
+    action: capture_snapshot
+  - name: Advance Calendar month
+    action: tap
+    locator: { kind: role, role: button, name: "Next month" }
+    timeout_ms: 35000
+  - name: Capture Calendar after click
+    action: capture_snapshot
+  - name: Open Table page
+    action: tap
+    locator: { kind: role, role: button, name: "Table" }
+    timeout_ms: 35000
+  - name: Wait for Table page
+    action: wait_visible
+    locator: { kind: text, value: "Rows of the same kind", contains: true }
+    timeout_ms: 35000
+  - name: Capture Table baseline
+    action: capture_snapshot
+  - name: Open Tree page
+    action: tap
+    locator: { kind: role, role: button, name: "Tree" }
+    timeout_ms: 35000
+  - name: Wait for Tree page
+    action: wait_visible
+    locator: { kind: text, value: "Things inside things", contains: true }
+    timeout_ms: 35000
+  - name: Capture Tree before click
+    action: capture_snapshot
+  - name: Toggle components tree branch
+    action: tap
+    locator: { kind: role, role: button, name: "components" }
+    timeout_ms: 35000
+  - name: Capture Tree after click
+    action: capture_snapshot
+  - name: Open Card page
+    action: tap
+    locator: { kind: role, role: button, name: "Card" }
+    timeout_ms: 35000
+  - name: Wait for Card page
+    action: wait_visible
+    locator: { kind: text, value: "A surface that holds one thing", contains: true }
+    timeout_ms: 35000
+  - name: Capture Card baseline
+    action: capture_snapshot

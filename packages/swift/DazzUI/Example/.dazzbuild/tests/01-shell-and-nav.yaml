@@ -1,0 +1,64 @@
+title: G1 Shell & Nav (default shell, sidebar hover/click, SegmentedControl, PillTabs, Splitter)
+steps:
+  - name: Wait for DazzUI Example shell
+    action: wait_visible
+    locator: { kind: text, value: "Components", contains: true }
+    timeout_ms: 35000
+  - name: Open Button page
+    action: tap
+    locator: { kind: role, role: button, name: "Button" }
+    timeout_ms: 35000
+  - name: Wait for Button summary
+    action: wait_visible
+    locator: { kind: text, value: "The thing a person presses", contains: true }
+    timeout_ms: 35000
+  - name: Capture default shell and Button baseline
+    action: capture_snapshot
+  - name: Hover SegmentedControl sidebar row
+    action: hover
+    locator: { kind: role, role: button, name: "SegmentedControl" }
+    timeout_ms: 35000
+  - name: Capture sidebar hover state
+    action: capture_snapshot
+  - name: Click SegmentedControl sidebar row
+    action: tap
+    locator: { kind: role, role: button, name: "SegmentedControl" }
+    timeout_ms: 35000
+  - name: Wait for SegmentedControl page
+    action: wait_visible
+    locator: { kind: text, value: "A few views of one thing", contains: true }
+    timeout_ms: 35000
+  - name: Capture SegmentedControl before click
+    action: capture_snapshot
+  - name: Click Board segment
+    action: tap
+    locator: { kind: role, role: button, name: "Board" }
+    timeout_ms: 35000
+  - name: Capture SegmentedControl after click
+    action: capture_snapshot
+  - name: Open PillTabs page
+    action: tap
+    locator: { kind: role, role: button, name: "PillTabs" }
+    timeout_ms: 35000
+  - name: Wait for PillTabs page
+    action: wait_visible
+    locator: { kind: text, value: "Tabs that carry a count", contains: true }
+    timeout_ms: 35000
+  - name: Capture PillTabs before click
+    action: capture_snapshot
+  - name: Click Archived pill tab
+    action: tap
+    locator: { kind: role, role: button, name: "Archived" }
+    timeout_ms: 35000
+  - name: Capture PillTabs after click
+    action: capture_snapshot
+  - name: Open Splitter page
+    action: tap
+    locator: { kind: role, role: button, name: "Splitter" }
+    timeout_ms: 35000
+  - name: Wait for Splitter page
+    action: wait_visible
+    locator: { kind: text, value: "Panes that share a window", contains: true }
+    timeout_ms: 35000
+  - name: Capture Splitter baseline
+    action: capture_snapshot

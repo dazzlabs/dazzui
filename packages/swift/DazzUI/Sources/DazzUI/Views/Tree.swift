@@ -1,8 +1,5 @@
 import FluentIcons
 import SwiftUI
-#if os(Windows)
-  @_spi(WindowsRendering) import SwiftUIRuntime
-#endif
 
 /// Two densities, both under control height: a tree is a column of names rather
 /// than a column of controls, and a row at control height would fit six fewer
@@ -202,9 +199,6 @@ public struct Tree: View {
         #endif
       }
     }
-    #if os(Windows)
-    ._fixedLazyRows()
-    #endif
     .frame(maxWidth: .infinity, alignment: .leading)
   }
 
@@ -284,29 +278,17 @@ private struct Row: View {
         }
       }
       .font(face)
-      #if !os(Windows)
       .foregroundStyle(content(state))
-      #endif
       // One step per level, plus the row's own leading inset. The twisty column
       // is inside the indent, which is what keeps the glyphs of one level in a
       // straight line.
       .padding(.leading, vars.spacing1 + CGFloat(level - 1) * vars.spacing4)
       .padding(.trailing, vars.spacing2)
       .frame(height: height)
-      #if os(Windows)
-      ._hoverColors(
-        foreground: content(state), hoveredForeground: content(state.onHover),
-        background: surface(state), hoveredBackground: surface(state.onHover),
-        animation: vars.motion)
-      #else
       .background(surface(state))
-      #endif
       .clipShape(RoundedRectangle(cornerRadius: vars.radiusSmall, style: .circular))
       .animation(vars.motion, value: state.controlState)
     }
-    #if os(Windows)
-    .contentHandlesHover()
-    #endif
     .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
   }
 
@@ -382,9 +364,3 @@ private struct Twisty: View {
     .frame(width: vars.spacing4, height: vars.spacing4)
   }
 }
-
-#if os(Windows)
-  private extension PressableState {
-    var onHover: Self { Self(hovered: true, pressed: pressed, enabled: enabled) }
-  }
-#endif

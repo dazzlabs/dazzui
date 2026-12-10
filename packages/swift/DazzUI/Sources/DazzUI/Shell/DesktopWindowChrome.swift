@@ -157,7 +157,7 @@ import SwiftUI
       style = Self.detectDesktopStyle()
     }
 
-    func attach(to window: NativeAPI.Window) {
+    func attach(to window: NativeAPI.Window, minimumSize: CGSize? = nil) {
       if attachedWindowId == window.id {
         syncState()
         return
@@ -180,6 +180,14 @@ import SwiftUI
           window.setContentSize(targetContentSize)
         }
       }
+      if let minimumSize {
+        window.setMinimumSize(
+          NativeAPI.Size(
+            width: Double(minimumSize.width),
+            height: Double(minimumSize.height)
+          )
+        )
+      }
 
       syncState()
       listenerId = window.addListener { [weak self] event in
@@ -190,7 +198,6 @@ import SwiftUI
     }
 
     func minimize() {
-      guard let target = window ?? Application.shared.getPrimaryWindow() else { return }
       if style == .omarchy,
         FileManager.default.isExecutableFile(atPath: "/usr/bin/omarchy-hyprland-window-minimize")
       {
@@ -201,11 +208,11 @@ import SwiftUI
         }
         return
       }
+      guard let target = window ?? Application.shared.getPrimaryWindow() else { return }
       target.minimize()
     }
 
     func toggleMaximize() {
-      guard let target = window ?? Application.shared.getPrimaryWindow() else { return }
       if style == .omarchy, let signature = Self.hyprlandSignature() {
         let pid = getpid()
         var env = ProcessInfo.processInfo.environment
@@ -228,6 +235,7 @@ import SwiftUI
         }
         return
       }
+      guard let target = window ?? Application.shared.getPrimaryWindow() else { return }
       if target.isMaximized {
         target.unmaximize()
       } else {
@@ -445,7 +453,7 @@ public enum DesktopWindowChrome {
       #if os(Windows)
         WindowsWorkbenchChrome.shared.attach(to: target, titlebarHeight: Double(titlebarHeight))
       #elseif os(Linux)
-        LinuxWorkbenchChrome.shared.attach(to: target)
+        LinuxWorkbenchChrome.shared.attach(to: target, minimumSize: minimumSize)
       #endif
     #else
       _ = (window, minimumSize, titlebarHeight)

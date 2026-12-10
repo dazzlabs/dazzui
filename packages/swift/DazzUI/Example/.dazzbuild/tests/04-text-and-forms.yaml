@@ -1,0 +1,46 @@
+title: G4 Text & Forms (TextField, SearchField, NumberField, Form)
+steps:
+  - name: Wait for DazzUI Example shell
+    action: wait_visible
+    locator: { kind: text, value: "Components", contains: true }
+    timeout_ms: 35000
+  - name: Open TextField page
+    action: tap
+    locator: { kind: role, role: button, name: "TextField" }
+    timeout_ms: 35000
+  - name: Wait for TextField page
+    action: wait_visible
+    locator: { kind: text, value: "A line of text, or several", contains: true }
+    timeout_ms: 35000
+  - name: Capture TextField baseline
+    action: capture_snapshot
+  - name: Open SearchField page
+    action: tap
+    locator: { kind: role, role: button, name: "SearchField" }
+    timeout_ms: 35000
+  - name: Wait for SearchField page
+    action: wait_visible
+    locator: { kind: text, value: "A field that filters what is already", contains: true }
+    timeout_ms: 35000
+  - name: Capture SearchField baseline
+    action: capture_snapshot
+  - name: Open NumberField page
+    action: tap
+    locator: { kind: role, role: button, name: "NumberField" }
+    timeout_ms: 35000
+  - name: Wait for NumberField page
+    action: wait_visible
+    locator: { kind: text, value: "A number, stepped or typed", contains: true }
+    timeout_ms: 35000
+  - name: Capture NumberField baseline
+    action: capture_snapshot
+  - name: Open Form page
+    action: tap
+    locator: { kind: role, role: button, name: "Form" }
+    timeout_ms: 35000
+  - name: Wait for Form page
+    action: wait_visible
+    locator: { kind: text, value: "Fields that are sent together", contains: true }
+    timeout_ms: 35000
+  - name: Capture Form baseline
+    action: capture_snapshot

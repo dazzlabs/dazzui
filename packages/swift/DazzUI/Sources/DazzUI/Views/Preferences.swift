@@ -762,7 +762,7 @@ private struct PreferenceSwatchLayout: Layout {
   }
 }
 
-#if canImport(Darwin) && !canImport(SwiftUIRuntime)
+#if canImport(Darwin) && !canImport(CrossSwiftUIRuntime)
   internal struct PreferenceRuleLayoutKey: LayoutValueKey {
     static let defaultValue: Bool = false
   }
@@ -771,7 +771,7 @@ private struct PreferenceSwatchLayout: Layout {
 extension View {
   @ViewBuilder
   internal func preferenceRule() -> some View {
-    #if canImport(Darwin) && !canImport(SwiftUIRuntime)
+    #if canImport(Darwin) && !canImport(CrossSwiftUIRuntime)
       layoutValue(key: PreferenceRuleLayoutKey.self, value: true)
     #else
       self
@@ -784,7 +784,7 @@ extension View {
 private struct PreferencesColumnLayout: Layout {
   var spacing: CGFloat
 
-  #if canImport(Darwin) && !canImport(SwiftUIRuntime)
+  #if canImport(Darwin) && !canImport(CrossSwiftUIRuntime)
     static var layoutProperties: LayoutProperties {
       var properties = LayoutProperties()
       properties.stackOrientation = .vertical
@@ -793,7 +793,7 @@ private struct PreferencesColumnLayout: Layout {
   #endif
 
   private func isRule(_ subview: LayoutSubview, measuredSize: CGSize) -> Bool {
-    #if canImport(Darwin) && !canImport(SwiftUIRuntime)
+    #if canImport(Darwin) && !canImport(CrossSwiftUIRuntime)
       return subview[PreferenceRuleLayoutKey.self]
     #else
       return measuredSize.height > 0 && measuredSize.height <= 2

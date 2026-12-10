@@ -1,0 +1,100 @@
+title: G3 Selection & Range (Switch, Checkbox, Radio, Slider, Progress, Badge, Tag)
+steps:
+  - name: Wait for DazzUI Example shell
+    action: wait_visible
+    locator: { kind: text, value: "Components", contains: true }
+    timeout_ms: 35000
+  - name: Open Switch page
+    action: tap
+    locator: { kind: role, role: button, name: "Switch" }
+    timeout_ms: 35000
+  - name: Wait for Switch page
+    action: wait_visible
+    locator: { kind: text, value: "A setting that takes effect", contains: true }
+    timeout_ms: 35000
+  - name: Capture Switch before click
+    action: capture_snapshot
+  - name: Click Small switch
+    action: tap
+    locator: { kind: role, role: button, name: "Small" }
+    timeout_ms: 35000
+  - name: Capture Switch after click
+    action: capture_snapshot
+  - name: Open Checkbox page
+    action: tap
+    locator: { kind: role, role: button, name: "Checkbox" }
+    timeout_ms: 35000
+  - name: Wait for Checkbox page
+    action: wait_visible
+    locator: { kind: text, value: "A choice that stands on its own", contains: true }
+    timeout_ms: 35000
+  - name: Capture Checkbox before click
+    action: capture_snapshot
+  - name: Click Unchecked checkbox
+    action: tap
+    locator: { kind: role, role: button, name: "Unchecked" }
+    timeout_ms: 35000
+  - name: Capture Checkbox after click
+    action: capture_snapshot
+  - name: Open Radio page
+    action: tap
+    locator: { kind: role, role: button, name: "Radio" }
+    timeout_ms: 35000
+  - name: Wait for Radio page
+    action: wait_visible
+    locator: { kind: text, value: "One of a few, with every option", contains: true }
+    timeout_ms: 35000
+  - name: Capture Radio before click
+    action: capture_snapshot
+  - name: Click Team radio option
+    action: tap
+    locator: { kind: role, role: button, name: "Team" }
+    timeout_ms: 35000
+  - name: Capture Radio after click
+    action: capture_snapshot
+  - name: Open Slider page
+    action: tap
+    locator: { kind: role, role: button, name: "Slider" }
+    timeout_ms: 35000
+  - name: Wait for Slider page
+    action: wait_visible
+    locator: { kind: text, value: "A value along a range", contains: true }
+    timeout_ms: 35000
+  - name: Capture Slider baseline
+    action: capture_snapshot
+  - name: Open Progress page
+    action: tap
+    locator: { kind: role, role: button, name: "Progress" }
+    timeout_ms: 35000
+  - name: Wait for Progress page
+    action: wait_visible
+    locator: { kind: text, value: "How far along something is", contains: true }
+    timeout_ms: 35000
+  - name: Capture Progress baseline
+    action: capture_snapshot
+  - name: Open Badge page
+    action: tap
+    locator: { kind: role, role: button, name: "Badge" }
+    timeout_ms: 35000
+  - name: Wait for Badge page
+    action: wait_visible
+    locator: { kind: text, value: "A status or a count", contains: true }
+    timeout_ms: 35000
+  - name: Capture Badge baseline
+    action: capture_snapshot
+  - name: Open Tag page
+    action: tap
+    locator: { kind: role, role: button, name: "Tag" }
+    timeout_ms: 35000
+  - name: Wait for Tag page
+    action: wait_visible
+    locator: { kind: text, value: "A label a person can pick", contains: true }
+    timeout_ms: 35000
+  - name: Capture Tag before click
+    action: capture_snapshot
+  - name: Click Design selectable tag
+    action: tap
+    locator: { kind: role, role: button, name: "Design" }
+    timeout_ms: 35000
+  - name: Capture Tag after click
+    action: capture_snapshot

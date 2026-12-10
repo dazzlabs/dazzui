@@ -1,0 +1,130 @@
+title: G5 Overlays & Menus (Menu, Select, Combobox, Popover, Dialog, Drawer, Tooltip)
+steps:
+  - name: Wait for DazzUI Example shell
+    action: wait_visible
+    locator: { kind: text, value: "Components", contains: true }
+    timeout_ms: 35000
+  - name: Open Menu page
+    action: tap
+    locator: { kind: role, role: button, name: "Menu" }
+    timeout_ms: 35000
+  - name: Wait for Menu page
+    action: wait_visible
+    locator: { kind: text, value: "Actions kept out of the way", contains: true }
+    timeout_ms: 35000
+  - name: Capture Menu before click
+    action: capture_snapshot
+  - name: Open Actions menu
+    action: tap
+    locator: { kind: role, role: button, name: "Actions" }
+    timeout_ms: 35000
+  - name: Capture Menu open state
+    action: capture_snapshot
+  - name: Open Select page
+    action: tap
+    locator: { kind: role, role: button, name: "Select" }
+    timeout_ms: 35000
+  - name: Wait for Select page
+    action: wait_visible
+    locator: { kind: text, value: "One value out of a list", contains: true }
+    timeout_ms: 35000
+  - name: Capture Select baseline
+    action: capture_snapshot
+  - name: Open Combobox page
+    action: tap
+    locator: { kind: role, role: button, name: "Combobox" }
+    timeout_ms: 35000
+  - name: Wait for Combobox page
+    action: wait_visible
+    locator: { kind: text, value: "Searching a list", contains: true }
+    timeout_ms: 35000
+  - name: Capture Combobox baseline
+    action: capture_snapshot
+  - name: Open Popover page
+    action: tap
+    locator: { kind: role, role: button, name: "Popover" }
+    timeout_ms: 35000
+  - name: Wait for Popover page
+    action: wait_visible
+    locator: { kind: text, value: "A small panel that stays", contains: true }
+    timeout_ms: 35000
+  - name: Capture Popover before click
+    action: capture_snapshot
+  - name: Open Share popover
+    action: tap
+    locator: { kind: role, role: button, name: "Share" }
+    timeout_ms: 35000
+  - name: Capture Popover open state
+    action: capture_snapshot
+  - name: Dismiss Share popover via Done
+    action: tap
+    locator: { kind: role, role: button, name: "Done" }
+    timeout_ms: 35000
+  - name: Open Dialog page
+    action: tap
+    locator: { kind: role, role: button, name: "Dialog" }
+    timeout_ms: 35000
+  - name: Wait for Dialog page
+    action: wait_visible
+    locator: { kind: text, value: "A question the rest of the window", contains: true }
+    timeout_ms: 35000
+  - name: Capture Dialog before click
+    action: capture_snapshot
+  - name: Open Rename dialog
+    action: tap
+    locator: { kind: role, role: button, name: "Rename…" }
+    timeout_ms: 35000
+  - name: Capture Dialog open state
+    action: capture_snapshot
+  - name: Close Rename dialog
+    action: tap
+    locator: { kind: role, role: button, name: "Cancel" }
+    timeout_ms: 35000
+  - name: Open Drawer page
+    action: tap
+    locator: { kind: role, role: button, name: "Drawer" }
+    timeout_ms: 35000
+  - name: Wait for Drawer page
+    action: wait_visible
+    locator: { kind: text, value: "A panel that comes in from an edge", contains: true }
+    timeout_ms: 35000
+  - name: Capture Drawer before click
+    action: capture_snapshot
+  - name: Open filters drawer
+    action: tap
+    locator: { kind: role, role: button, name: "Open filters" }
+    timeout_ms: 35000
+  - name: Capture Drawer open state
+    action: capture_snapshot
+  - name: Close filters drawer
+    action: tap
+    locator: { kind: role, role: button, name: "Done" }
+    timeout_ms: 35000
+  - name: Open Tooltip page
+    action: tap
+    locator: { kind: role, role: button, name: "Tooltip" }
+    timeout_ms: 35000
+  - name: Wait for Tooltip page
+    action: wait_visible
+    locator: { kind: text, value: "Over an icon button", contains: true }
+    timeout_ms: 35000
+  - name: Capture Tooltip before hover
+    action: capture_snapshot
+  - name: Hover Settings icon button to trigger Tooltip
+    action: hover
+    locator: { kind: role, role: button, name: "Settings" }
+    timeout_ms: 35000
+  - name: Wait for tooltip delay
+    action: wait_idle
+    timeout_ms: 700
+  - name: Capture Tooltip hovered state
+    action: capture_snapshot
+  - name: Move pointer off Tooltip trigger to dismiss
+    action: hover
+    locator: { kind: text, value: "Over an icon button" }
+    timeout_ms: 35000
+  - name: Wait for tooltip dismiss
+    action: wait_idle
+    timeout_ms: 500
+  - name: Capture Tooltip after leave
+    action: capture_snapshot

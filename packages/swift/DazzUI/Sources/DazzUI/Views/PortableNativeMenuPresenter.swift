@@ -47,7 +47,7 @@
     private var menu: NativeAPI.Menu?
     private var menuListener: ListenerId?
     private var itemListeners: [(NativeAPI.MenuItem, ListenerId)] = []
-    private var pendingOpen: NativeRunLoopTimer?
+    private var pendingOpen: NativeAPI.RunLoopTimer?
     private var dismiss: (() -> Void)?
     private var generation = 0
 
@@ -75,7 +75,7 @@
         }
       }
       // Win32 tracks menus synchronously; enter its loop after rendering ends.
-      pendingOpen = NativeRunLoopTimer(milliseconds: 1) { [weak self] in
+      pendingOpen = NativeAPI.RunLoopTimer(milliseconds: 1) { [weak self] in
         guard let self, self.generation == token else { return }
         let timer = self.pendingOpen
         self.pendingOpen = nil

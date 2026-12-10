@@ -1,0 +1,7 @@
+targets: [desktop]
+desktop:
+  command: .dazzbuild/tests/_launch.sh
+  args: ["-design-sizing", "-page", "button", "-theme", "bright-light"]
+  window_title: DazzUI
+  pointer_mode: virtual_targeted
+show_cursor: false
