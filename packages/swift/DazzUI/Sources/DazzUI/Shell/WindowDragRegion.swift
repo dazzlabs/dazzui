@@ -111,25 +111,30 @@ public struct WindowDragRegion: SwiftUI.View {
       /// `WM_LBUTTONUP`, which starves `WM_NCLBUTTONDOWN`'s modal loop while the
       /// button is held down and then glues the window to the cursor after release.
       private func startWindowsDrag(value: DragGesture.Value) {
+        _ = value
         guard let window = targetWindow, !window.isFullScreen else {
           dragging = false
           return
         }
+        // `DragGesture` coordinates are local to the drag region (e.g. offset
+        // past the sidebar inside a split toolbar). Derive the anchor from the
+        // live global cursor and window bounds so dragging starts with zero jump
+        // from any region in the window.
+        let cursor = DisplayManager.shared.getCursorPosition()
+        let bounds = window.bounds
         let anchor: NativeAPI.Point
         if window.isMaximized {
-          let width = max(1.0, window.contentBounds.width)
-          let ratio = max(0.0, min(1.0, Double(value.startLocation.x) / width))
+          let ratio = max(0.0, min(1.0, (cursor.x - bounds.x) / max(1.0, bounds.width)))
+          let localY = max(0.0, min(cursor.y - bounds.y, 24.0))
           window.unmaximize()
           anchor = NativeAPI.Point(
             x: window.bounds.width * ratio,
-            y: min(Double(value.startLocation.y), 24.0)
+            y: localY
           )
         } else {
-          let offsetX = window.contentBounds.x - window.bounds.x
-          let offsetY = window.contentBounds.y - window.bounds.y
           anchor = NativeAPI.Point(
-            x: Double(value.startLocation.x) + offsetX,
-            y: Double(value.startLocation.y) + offsetY
+            x: cursor.x - bounds.x,
+            y: cursor.y - bounds.y
           )
         }
         dragSession?.cancel()

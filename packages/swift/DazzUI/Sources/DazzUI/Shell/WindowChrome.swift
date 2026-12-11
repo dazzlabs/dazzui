@@ -40,6 +40,7 @@ public struct WindowTitle: View {
       .foregroundStyle(theme.vars.colorContent)
       .lineLimit(1)
       .fixedSize()
+      .allowsHitTesting(false)
   }
 }
 
@@ -59,6 +60,7 @@ public struct WindowSubtitle: View {
       .foregroundStyle(theme.vars.colorContentSubtle)
       .lineLimit(1)
       .truncationMode(.tail)
+      .allowsHitTesting(false)
   }
 }
 
