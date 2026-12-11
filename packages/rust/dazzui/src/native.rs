@@ -27,12 +27,18 @@ pub fn native_menus_supported() -> bool {
 
 /// Global cursor position in screen coordinates, when available.
 pub fn cursor_position() -> Option<Point<Pixels>> {
-    #[cfg(all(feature = "native-menus", any(target_os = "macos", target_os = "windows")))]
+    #[cfg(all(
+        feature = "native-menus",
+        any(target_os = "macos", target_os = "windows")
+    ))]
     {
         let pos = nativeapi::display_manager::DisplayManager::get_cursor_position();
         Some(gpui::point(gpui::px(pos.x as f32), gpui::px(pos.y as f32)))
     }
-    #[cfg(not(all(feature = "native-menus", any(target_os = "macos", target_os = "windows"))))]
+    #[cfg(not(all(
+        feature = "native-menus",
+        any(target_os = "macos", target_os = "windows")
+    )))]
     {
         None
     }
@@ -40,7 +46,10 @@ pub fn cursor_position() -> Option<Point<Pixels>> {
 
 /// A native OS window handle resolved from a live GPUI [`Window`].
 pub struct NativeWindow {
-    #[cfg(all(feature = "native-menus", any(target_os = "macos", target_os = "windows")))]
+    #[cfg(all(
+        feature = "native-menus",
+        any(target_os = "macos", target_os = "windows")
+    ))]
     inner: nativeapi::window::Window,
 }
 
@@ -50,7 +59,10 @@ impl NativeWindow {
     /// the platform window handle cannot be resolved.
     #[allow(unused_variables)]
     pub fn from_window(window: &Window) -> Option<Self> {
-        #[cfg(all(feature = "native-menus", any(target_os = "macos", target_os = "windows")))]
+        #[cfg(all(
+            feature = "native-menus",
+            any(target_os = "macos", target_os = "windows")
+        ))]
         {
             let ptr = window_ptr(window);
             if ptr == 0 {
@@ -62,33 +74,51 @@ impl NativeWindow {
             }?;
             Some(Self { inner })
         }
-        #[cfg(not(all(feature = "native-menus", any(target_os = "macos", target_os = "windows"))))]
+        #[cfg(not(all(
+            feature = "native-menus",
+            any(target_os = "macos", target_os = "windows")
+        )))]
         {
             None
         }
     }
 
     pub fn minimize(&self) {
-        #[cfg(all(feature = "native-menus", any(target_os = "macos", target_os = "windows")))]
+        #[cfg(all(
+            feature = "native-menus",
+            any(target_os = "macos", target_os = "windows")
+        ))]
         self.inner.minimize();
     }
 
     pub fn maximize(&self) {
-        #[cfg(all(feature = "native-menus", any(target_os = "macos", target_os = "windows")))]
+        #[cfg(all(
+            feature = "native-menus",
+            any(target_os = "macos", target_os = "windows")
+        ))]
         self.inner.maximize();
     }
 
     pub fn unmaximize(&self) {
-        #[cfg(all(feature = "native-menus", any(target_os = "macos", target_os = "windows")))]
+        #[cfg(all(
+            feature = "native-menus",
+            any(target_os = "macos", target_os = "windows")
+        ))]
         self.inner.unmaximize();
     }
 
     pub fn is_maximized(&self) -> bool {
-        #[cfg(all(feature = "native-menus", any(target_os = "macos", target_os = "windows")))]
+        #[cfg(all(
+            feature = "native-menus",
+            any(target_os = "macos", target_os = "windows")
+        ))]
         {
             self.inner.is_maximized()
         }
-        #[cfg(not(all(feature = "native-menus", any(target_os = "macos", target_os = "windows"))))]
+        #[cfg(not(all(
+            feature = "native-menus",
+            any(target_os = "macos", target_os = "windows")
+        )))]
         {
             false
         }
@@ -103,21 +133,33 @@ impl NativeWindow {
     }
 
     pub fn close(&self) {
-        #[cfg(all(feature = "native-menus", any(target_os = "macos", target_os = "windows")))]
+        #[cfg(all(
+            feature = "native-menus",
+            any(target_os = "macos", target_os = "windows")
+        ))]
         self.inner.close();
     }
 
     pub fn focus(&self) {
-        #[cfg(all(feature = "native-menus", any(target_os = "macos", target_os = "windows")))]
+        #[cfg(all(
+            feature = "native-menus",
+            any(target_os = "macos", target_os = "windows")
+        ))]
         self.inner.focus();
     }
 
     pub fn is_focused(&self) -> bool {
-        #[cfg(all(feature = "native-menus", any(target_os = "macos", target_os = "windows")))]
+        #[cfg(all(
+            feature = "native-menus",
+            any(target_os = "macos", target_os = "windows")
+        ))]
         {
             self.inner.is_focused()
         }
-        #[cfg(not(all(feature = "native-menus", any(target_os = "macos", target_os = "windows"))))]
+        #[cfg(not(all(
+            feature = "native-menus",
+            any(target_os = "macos", target_os = "windows")
+        )))]
         {
             false
         }
@@ -125,12 +167,18 @@ impl NativeWindow {
 
     #[allow(unused_variables)]
     pub fn set_always_on_top(&self, always_on_top: bool) {
-        #[cfg(all(feature = "native-menus", any(target_os = "macos", target_os = "windows")))]
+        #[cfg(all(
+            feature = "native-menus",
+            any(target_os = "macos", target_os = "windows")
+        ))]
         self.inner.set_always_on_top(always_on_top);
     }
 
     pub fn content_bounds(&self) -> Option<Bounds<Pixels>> {
-        #[cfg(all(feature = "native-menus", any(target_os = "macos", target_os = "windows")))]
+        #[cfg(all(
+            feature = "native-menus",
+            any(target_os = "macos", target_os = "windows")
+        ))]
         {
             let rect = self.inner.content_bounds();
             Some(Bounds {
@@ -138,14 +186,20 @@ impl NativeWindow {
                 size: gpui::size(gpui::px(rect.width as f32), gpui::px(rect.height as f32)),
             })
         }
-        #[cfg(not(all(feature = "native-menus", any(target_os = "macos", target_os = "windows"))))]
+        #[cfg(not(all(
+            feature = "native-menus",
+            any(target_os = "macos", target_os = "windows")
+        )))]
         {
             None
         }
     }
 }
 
-#[cfg(all(feature = "native-menus", any(target_os = "macos", target_os = "windows")))]
+#[cfg(all(
+    feature = "native-menus",
+    any(target_os = "macos", target_os = "windows")
+))]
 fn window_ptr(window: &Window) -> usize {
     #[cfg(target_os = "macos")]
     {

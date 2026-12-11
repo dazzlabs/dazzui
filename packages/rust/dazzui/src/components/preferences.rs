@@ -7,17 +7,15 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, ClickEvent, Component, ElementId, InteractiveElement, IntoElement, MouseButton,
-    ParentElement, RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, div,
-    prelude::FluentBuilder, px,
+    AnyElement, App, ClickEvent, Component, ElementId, InteractiveElement, IntoElement,
+    MouseButton, ParentElement, RenderOnce, SharedString, StatefulInteractiveElement, Styled,
+    Window, div, prelude::FluentBuilder, px,
 };
 
 use crate::components::collapsible::{kept_focus, part_id};
 use crate::components::divider::{Divider, DividerOrientation, DividerTone};
 use crate::components::icon::Icon;
-use crate::foundation::{
-    StyledExt, Tint, focus_visible, pointer_down, provide, ring, scoped,
-};
+use crate::foundation::{StyledExt, Tint, focus_visible, pointer_down, provide, ring, scoped};
 use crate::glyphs;
 use crate::theme::ActiveTheme;
 
@@ -185,25 +183,26 @@ impl RenderOnce for PreferenceSection {
                 )
                 .children(self.action.map(heading_action))
         });
-        let rows = if card {
-            div()
-                .flex()
-                .flex_col()
-                .overflow_hidden()
-                .border(px(t.stroke_hairline))
-                .border_color(t.color_border.hsla())
-                .rounded(px(t.radius_large))
-                .bg(t.color_surface_raised.hsla())
-                .children(self.children.into_iter().enumerate().map(|(index, child)| {
-                    provide(PreferenceCardRow { first: index == 0 }, child)
-                }))
-        } else {
-            div()
-                .flex()
-                .flex_col()
-                .gap(px(t.preferences_row_gap))
-                .children(self.children)
-        };
+        let rows =
+            if card {
+                div()
+                    .flex()
+                    .flex_col()
+                    .overflow_hidden()
+                    .border(px(t.stroke_hairline))
+                    .border_color(t.color_border.hsla())
+                    .rounded(px(t.radius_large))
+                    .bg(t.color_surface_raised.hsla())
+                    .children(self.children.into_iter().enumerate().map(|(index, child)| {
+                        provide(PreferenceCardRow { first: index == 0 }, child)
+                    }))
+            } else {
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(t.preferences_row_gap))
+                    .children(self.children)
+            };
         div()
             .flex()
             .flex_col()

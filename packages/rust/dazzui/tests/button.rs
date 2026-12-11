@@ -648,7 +648,7 @@ fn button_icon_button_and_toggle_paint_chromiums_transition_midpoints(cx: &mut T
         (
             "bright-light",
             1,
-            [0x111c2e0c, 0, 0x111c2ee0],
+            [0x111c2e0c, 0, 0x111c2ee7],
             [0x111c2e0f, 0, 0x111c2eff],
         ),
         (

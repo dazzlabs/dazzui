@@ -543,7 +543,11 @@ pub(crate) fn present_native_menu(
     let mut slots = Vec::new();
     for entry in &request.entries {
         entry.walk(&mut |row| {
-            slots.push((!row.heading && !row.separator).then(|| row.on_select.clone()).flatten());
+            slots.push(
+                (!row.heading && !row.separator)
+                    .then(|| row.on_select.clone())
+                    .flatten(),
+            );
         });
     }
     let selects: Rc<Vec<Option<Press>>> = Rc::new(slots);

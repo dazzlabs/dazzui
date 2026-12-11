@@ -461,7 +461,10 @@ fn menu_sheet(
         };
         // The parent hears this level as its child, closable as one.
         let attach_state = state.clone();
-        let (attach_child, _) = branches.get(&index).expect("the open branch is one").clone();
+        let (attach_child, _) = branches
+            .get(&index)
+            .expect("the open branch is one")
+            .clone();
         let child_for_close = attach_child.clone();
         let child_for_link = attach_child.clone();
         attach_state.update(cx, |state, _| {
@@ -475,10 +478,22 @@ fn menu_sheet(
                 }),
             );
         });
-        let sheet = menu_sheet(children, &attach_child, tint, &anchor, &child_scope, window, cx);
+        let sheet = menu_sheet(
+            children,
+            &attach_child,
+            tint,
+            &anchor,
+            &child_scope,
+            window,
+            cx,
+        );
         rows.push(
-            positioned(&anchor, Placement::side(Side::Right, Align::Start, &t), sheet)
-                .into_any_element(),
+            positioned(
+                &anchor,
+                Placement::side(Side::Right, Align::Start, &t),
+                sheet,
+            )
+            .into_any_element(),
         );
     }
 

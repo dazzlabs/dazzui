@@ -526,9 +526,7 @@ impl RenderOnce for Sidebar {
                 }
             })
         });
-        let own_width = resize_state
-            .as_ref()
-            .and_then(|state| state.read(cx).width);
+        let own_width = resize_state.as_ref().and_then(|state| state.read(cx).width);
         let dragging = resize_state
             .as_ref()
             .is_some_and(|state| state.read(cx).dragging);
@@ -541,161 +539,166 @@ impl RenderOnce for Sidebar {
         let on_collapse = self.on_collapse.clone();
         let collapsible = self.collapsible;
 
-        let make_resizer = |current_width: f32, window: &mut Window, cx: &mut App| -> Option<AnyElement> {
-            let resize_state = resize_state.as_ref()?.clone();
-            let focus = kept_focus(part_id(&resize_id, "resizer-focus"), window, cx);
-            let lit = dragging || focus_visible(&focus, window, cx);
-            let accent = t
-                .control_color_filled_surface_normal
-                .resolve(Tint::Primary.ramp(t));
-            let hairline = t.stroke_hairline;
-            let group = format!("dz-sidebar-resizer-{}", if left { "left" } else { "right" });
-            let grip = div()
-                .h_full()
-                .w(px(if lit { hairline * 2.0 } else { hairline }))
-                .bg(if lit { accent } else { gpui::transparent_black() })
-                .group_hover(group.clone(), move |style| {
-                    style.bg(accent).w(px(hairline * 2.0))
-                });
-            let commit_width: Rc<dyn Fn(f32, &mut Window, &mut App)> = {
-                let resize_state = resize_state.clone();
-                let on_width_change = on_width_change.clone();
-                Rc::new(move |next, window, cx| {
-                    let clamped = next.clamp(min_width, max_width).round();
-                    if controlled_width.is_none() {
-                        resize_state.update(cx, |state, cx| {
-                            state.width = Some(clamped);
-                            cx.notify();
-                        });
-                    }
-                    if let Some(handler) = &on_width_change {
-                        handler(clamped, window, cx);
-                    }
-                    window.refresh();
-                })
-            };
-            let drag_key = resize_id.clone();
-            let handle = div()
-                .id(part_id(&resize_id, "resizer"))
-                .group(group)
-                .absolute()
-                .top_0()
-                .bottom_0()
-                .map(|this| {
-                    if left {
-                        this.right(px(-t.spacing_2 / 2.0))
+        let make_resizer =
+            |current_width: f32, window: &mut Window, cx: &mut App| -> Option<AnyElement> {
+                let resize_state = resize_state.as_ref()?.clone();
+                let focus = kept_focus(part_id(&resize_id, "resizer-focus"), window, cx);
+                let lit = dragging || focus_visible(&focus, window, cx);
+                let accent = t
+                    .control_color_filled_surface_normal
+                    .resolve(Tint::Primary.ramp(t));
+                let hairline = t.stroke_hairline;
+                let group = format!("dz-sidebar-resizer-{}", if left { "left" } else { "right" });
+                let grip = div()
+                    .h_full()
+                    .w(px(if lit { hairline * 2.0 } else { hairline }))
+                    .bg(if lit {
+                        accent
                     } else {
-                        this.left(px(-t.spacing_2 / 2.0))
-                    }
-                })
-                .flex()
-                .items_center()
-                .justify_center()
-                .w(px(t.spacing_2))
-                .cursor(CursorStyle::ResizeLeftRight)
-                .track_focus(&focus.clone().tab_stop(true))
-                .on_mouse_down(MouseButton::Left, |_, window, cx| pointer_down(window, cx))
-                .when(focus_visible(&focus, window, cx), |this| {
-                    this.shadow(vec![gpui::BoxShadow {
-                        color: crate::foundation::ring_color(t),
-                        offset: gpui::point(px(0.), px(0.)),
-                        blur_radius: px(0.),
-                        spread_radius: px(t.focus_width + t.focus_offset - t.spacing_px),
-                    }])
-                })
-                .on_drag(
-                    SidebarDrag {
-                        key: drag_key.clone(),
-                        start_width: current_width,
-                    },
-                    {
-                        let resize_state = resize_state.clone();
-                        let drag_key = drag_key.clone();
-                        move |_, position, _, cx| {
-                            resize_state.update(cx, |state, _| state.dragging = true);
-                            let _ = (drag_key.clone(), position);
-                            cx.new(|_| SidebarDragGhost)
-                        }
-                    },
-                )
-                .on_drag_move::<SidebarDrag>({
-                    let commit_width = commit_width.clone();
+                        gpui::transparent_black()
+                    })
+                    .group_hover(group.clone(), move |style| {
+                        style.bg(accent).w(px(hairline * 2.0))
+                    });
+                let commit_width: Rc<dyn Fn(f32, &mut Window, &mut App)> = {
                     let resize_state = resize_state.clone();
-                    let context = context.clone();
-                    let on_collapse = on_collapse.clone();
-                    move |event: &DragMoveEvent<SidebarDrag>, window, cx| {
-                        let (key, start_width) = {
-                            let drag = event.drag(cx);
-                            (drag.key.clone(), drag.start_width)
-                        };
-                        if key != drag_key {
-                            return;
+                    let on_width_change = on_width_change.clone();
+                    Rc::new(move |next, window, cx| {
+                        let clamped = next.clamp(min_width, max_width).round();
+                        if controlled_width.is_none() {
+                            resize_state.update(cx, |state, cx| {
+                                state.width = Some(clamped);
+                                cx.notify();
+                            });
                         }
-                        let pos = f32::from(event.event.position.x);
-                        let raw = if left {
-                            pos - f32::from(event.bounds.left()) + current_width
+                        if let Some(handler) = &on_width_change {
+                            handler(clamped, window, cx);
+                        }
+                        window.refresh();
+                    })
+                };
+                let drag_key = resize_id.clone();
+                let handle = div()
+                    .id(part_id(&resize_id, "resizer"))
+                    .group(group)
+                    .absolute()
+                    .top_0()
+                    .bottom_0()
+                    .map(|this| {
+                        if left {
+                            this.right(px(-t.spacing_2 / 2.0))
                         } else {
-                            f32::from(event.bounds.right()) - pos + current_width
-                        };
-                        if collapsible != SidebarCollapsible::None
-                            && collapse_threshold > 0.0
-                            && raw < min_width - collapse_threshold
+                            this.left(px(-t.spacing_2 / 2.0))
+                        }
+                    })
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .w(px(t.spacing_2))
+                    .cursor(CursorStyle::ResizeLeftRight)
+                    .track_focus(&focus.clone().tab_stop(true))
+                    .on_mouse_down(MouseButton::Left, |_, window, cx| pointer_down(window, cx))
+                    .when(focus_visible(&focus, window, cx), |this| {
+                        this.shadow(vec![gpui::BoxShadow {
+                            color: crate::foundation::ring_color(t),
+                            offset: gpui::point(px(0.), px(0.)),
+                            blur_radius: px(0.),
+                            spread_radius: px(t.focus_width + t.focus_offset - t.spacing_px),
+                        }])
+                    })
+                    .on_drag(
+                        SidebarDrag {
+                            key: drag_key.clone(),
+                            start_width: current_width,
+                        },
                         {
+                            let resize_state = resize_state.clone();
+                            let drag_key = drag_key.clone();
+                            move |_, position, _, cx| {
+                                resize_state.update(cx, |state, _| state.dragging = true);
+                                let _ = (drag_key.clone(), position);
+                                cx.new(|_| SidebarDragGhost)
+                            }
+                        },
+                    )
+                    .on_drag_move::<SidebarDrag>({
+                        let commit_width = commit_width.clone();
+                        let resize_state = resize_state.clone();
+                        let context = context.clone();
+                        let on_collapse = on_collapse.clone();
+                        move |event: &DragMoveEvent<SidebarDrag>, window, cx| {
+                            let (key, start_width) = {
+                                let drag = event.drag(cx);
+                                (drag.key.clone(), drag.start_width)
+                            };
+                            if key != drag_key {
+                                return;
+                            }
+                            let pos = f32::from(event.event.position.x);
+                            let raw = if left {
+                                pos - f32::from(event.bounds.left()) + current_width
+                            } else {
+                                f32::from(event.bounds.right()) - pos + current_width
+                            };
+                            if collapsible != SidebarCollapsible::None
+                                && collapse_threshold > 0.0
+                                && raw < min_width - collapse_threshold
+                            {
+                                resize_state.update(cx, |state, _| state.dragging = false);
+                                commit_width(start_width, window, cx);
+                                if let Some(on_collapse) = &on_collapse {
+                                    on_collapse(window, cx);
+                                } else if let Some(context) = &context {
+                                    context.set_open(false, window, cx);
+                                }
+                                return;
+                            }
+                            commit_width(raw, window, cx);
+                        }
+                    })
+                    .on_click({
+                        let commit_width = commit_width.clone();
+                        let resize_state = resize_state.clone();
+                        move |event, window, cx| {
                             resize_state.update(cx, |state, _| state.dragging = false);
-                            commit_width(start_width, window, cx);
-                            if let Some(on_collapse) = &on_collapse {
-                                on_collapse(window, cx);
-                            } else if let Some(context) = &context {
-                                context.set_open(false, window, cx);
-                            }
-                            return;
-                        }
-                        commit_width(raw, window, cx);
-                    }
-                })
-                .on_click({
-                    let commit_width = commit_width.clone();
-                    let resize_state = resize_state.clone();
-                    move |event, window, cx| {
-                        resize_state.update(cx, |state, _| state.dragging = false);
-                        if event.click_count() == 2 {
-                            if let Some(reset) = default_width {
-                                commit_width(reset, window, cx);
-                            } else if controlled_width.is_none() {
-                                resize_state.update(cx, |state, cx| {
-                                    state.width = None;
-                                    cx.notify();
-                                });
-                                window.refresh();
+                            if event.click_count() == 2 {
+                                if let Some(reset) = default_width {
+                                    commit_width(reset, window, cx);
+                                } else if controlled_width.is_none() {
+                                    resize_state.update(cx, |state, cx| {
+                                        state.width = None;
+                                        cx.notify();
+                                    });
+                                    window.refresh();
+                                }
                             }
                         }
-                    }
-                })
-                .on_key_down(move |event: &KeyDownEvent, window, cx| {
-                    let stroke = &event.keystroke;
-                    let step = if stroke.modifiers.shift {
-                        t.splitter_key_coarse_step
-                    } else {
-                        t.splitter_key_step
-                    };
-                    let (shrink, grow) = if left {
-                        ("left", "right")
-                    } else {
-                        ("right", "left")
-                    };
-                    let next = match stroke.key.as_str() {
-                        key if key == shrink => current_width - step,
-                        key if key == grow => current_width + step,
-                        "home" => min_width,
-                        "end" => max_width,
-                        _ => return,
-                    };
-                    commit_width(next, window, cx);
-                    cx.stop_propagation();
-                })
-                .child(grip);
-            Some(handle.into_any_element())
-        };
+                    })
+                    .on_key_down(move |event: &KeyDownEvent, window, cx| {
+                        let stroke = &event.keystroke;
+                        let step = if stroke.modifiers.shift {
+                            t.splitter_key_coarse_step
+                        } else {
+                            t.splitter_key_step
+                        };
+                        let (shrink, grow) = if left {
+                            ("left", "right")
+                        } else {
+                            ("right", "left")
+                        };
+                        let next = match stroke.key.as_str() {
+                            key if key == shrink => current_width - step,
+                            key if key == grow => current_width + step,
+                            "home" => min_width,
+                            "end" => max_width,
+                            _ => return,
+                        };
+                        commit_width(next, window, cx);
+                        cx.stop_propagation();
+                    })
+                    .child(grip);
+                Some(handle.into_any_element())
+            };
 
         // The column that cannot collapse is the one nearer the content, and
         // takes the frame's width for where it stands.
@@ -759,7 +762,9 @@ impl RenderOnce for Sidebar {
             (true, false) => t.frame_sidebar_icon_width,
             (true, true) => t.frame_sidebar_icon_width + t.spacing_4,
         };
-        let resizer = (!collapsed).then(|| make_resizer(width, window, cx)).flatten();
+        let resizer = (!collapsed)
+            .then(|| make_resizer(width, window, cx))
+            .flatten();
 
         let inner = div()
             .flex()
@@ -1286,10 +1291,7 @@ impl RenderOnce for SidebarMenuItem {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = cx.theme();
         let trailing = self.action.is_some() || self.children.iter_mut().any(has_action);
-        let has_hover_action = self
-            .action
-            .as_mut()
-            .is_some_and(has_hover_action_el)
+        let has_hover_action = self.action.as_mut().is_some_and(has_hover_action_el)
             || self.children.iter_mut().any(has_hover_action_el);
         let identity = self
             .id
@@ -1643,10 +1645,9 @@ impl RenderOnce for SidebarMenuButton {
         let comfortable_item = t.icon_medium + t.spacing_2 * 2.0;
         let gutter = sidebar_gutter(cx);
         row = match self.size {
-            SidebarMenuButtonSize::Medium if comfortable => row
-                .min_h(px(comfortable_item))
-                .py(px(0.))
-                .px(px(gutter)),
+            SidebarMenuButtonSize::Medium if comfortable => {
+                row.min_h(px(comfortable_item)).py(px(0.)).px(px(gutter))
+            }
             SidebarMenuButtonSize::Medium => row.py(px(t.spacing_2)).px(px(gutter)),
             SidebarMenuButtonSize::Small => row.py(px(t.menu_item_padding)).px(px(gutter)),
             SidebarMenuButtonSize::Large => row

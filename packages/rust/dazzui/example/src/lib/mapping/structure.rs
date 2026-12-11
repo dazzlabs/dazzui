@@ -211,7 +211,10 @@ fn tree(node: &Node, window: &mut Window, cx: &mut App) -> AnyElement {
     let nodes = tree_nodes(node, &items, "items", window, cx);
     let mut tree = Tree::new(node.id(), nodes)
         .size(node.option("size", TreeSize::parse).unwrap_or_default())
-        .variant(node.option("variant", TreeVariant::parse).unwrap_or_default())
+        .variant(
+            node.option("variant", TreeVariant::parse)
+                .unwrap_or_default(),
+        )
         .default_expanded(strings(&node.get("defaultExpanded")))
         .selected(node.string("selected").map(SharedString::from))
         .tint(node.option("tint", Tint::parse).unwrap_or_default())

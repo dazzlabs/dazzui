@@ -366,10 +366,7 @@ fn escape_closes_one_submenu_level_at_a_time(cx: &mut TestAppContext) {
     assert!(drawn(&painted, cx, "leaf-row"));
 
     cx.simulate_keystrokes("escape");
-    assert!(
-        !drawn(&painted, cx, "leaf-row"),
-        "the deepest level goes"
-    );
+    assert!(!drawn(&painted, cx, "leaf-row"), "the deepest level goes");
     assert!(
         drawn(&painted, cx, "sub-row"),
         "its parent stays, the keyboard back on it"

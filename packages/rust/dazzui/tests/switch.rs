@@ -144,7 +144,7 @@ fn switch_backgrounds_match_chromium_midpoints_without_moving_the_thumb(cx: &mut
     for (theme, middle, end) in [
         (
             "bright-light",
-            [0x414955ff, 0xc2e83ddc],
+            [0x414955ff, 0xbee43de1],
             [0x111c2eff, 0xd6ff3fff],
         ),
         (

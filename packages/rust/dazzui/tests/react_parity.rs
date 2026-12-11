@@ -161,13 +161,9 @@ struct ParityShowcase;
 
 impl Render for ParityShowcase {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        div()
-            .flex()
-            .flex_col()
-            .size_full()
-            .gap(px(12.))
-            .child(
-                SidebarProvider::new("parity-sidebar-provider").child(
+        div().flex().flex_col().size_full().gap(px(12.)).child(
+            SidebarProvider::new("parity-sidebar-provider")
+                .child(
                     Sidebar::new()
                         .id("parity-sidebar")
                         .density(SidebarDensity::Comfortable)
@@ -202,10 +198,8 @@ impl Render for ParityShowcase {
                         .child(
                             Tree::new(
                                 "parity-tree",
-                                [TreeNode::new("src", "src").children([TreeNode::new(
-                                    "main",
-                                    "main.rs",
-                                )])],
+                                [TreeNode::new("src", "src")
+                                    .children([TreeNode::new("main", "main.rs")])],
                             )
                             .variant(TreeVariant::Sidebar)
                             .default_expanded(vec!["src".into()]),
@@ -302,7 +296,7 @@ impl Render for ParityShowcase {
                                 .child(DialogBody::new().child("Connected")),
                         ),
                 ),
-            )
+        )
     }
 }
 
