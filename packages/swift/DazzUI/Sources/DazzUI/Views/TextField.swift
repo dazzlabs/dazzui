@@ -383,6 +383,11 @@ public struct TextField: View {
       .textFieldStyle(.plain)
       .focused($focused)
       .disabled(!enabled)
+      .frame(
+        maxWidth: .infinity,
+        maxHeight: (multiline || borderless) ? nil : .infinity,
+        alignment: multiline ? .topLeading : .leading
+      )
     }
     .font(
       typeStyle.map { FieldStyle.font($0, mono: mono, vars: vars) }

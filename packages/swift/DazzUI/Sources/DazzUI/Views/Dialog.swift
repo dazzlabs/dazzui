@@ -146,7 +146,7 @@ public struct DialogHeader<Leading: View, Accessory: View>: View {
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     // Floored so a subtitle-less header still balances the footer.
-    .padding(.vertical, leading != nil ? vars.spacing4 : vars.spacing3)
+    .padding(.vertical, vars.spacing3)
     .padding(.horizontal, vars.spacing5)
     .frame(minHeight: vars.spacing11)
     .rule(vars.colorBorder, edge: .bottom, width: vars.strokeHairline)

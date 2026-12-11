@@ -207,6 +207,7 @@ public extension View {
     overlay(
       RoundedRectangle(cornerRadius: cornerRadius, style: .circular)
         .strokeBorder(color, lineWidth: width)
+        .allowsHitTesting(false)
     )
   }
 
@@ -220,6 +221,7 @@ public extension View {
           width: edge == .leading || edge == .trailing ? width : nil,
           height: edge == .top || edge == .bottom ? width : nil
         )
+        .allowsHitTesting(false)
     }
   }
 }
