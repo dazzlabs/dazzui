@@ -5,11 +5,6 @@ import SwiftUI
   import AppKit
 #elseif (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
   import NativeAPI
-  #if os(Windows) && canImport(WinSDK)
-    import WinSDK
-  #elseif os(Linux) && canImport(CGTK3)
-    import CGTK3
-  #endif
 #endif
 
 // MARK: - AppearanceMode
@@ -123,9 +118,9 @@ public final class ThemeAppearanceController: ObservableObject {
   /// Updates the active appearance mode and synchronizes native windows.
   public func apply(_ mode: AppearanceMode) {
     self.mode = mode
-    refreshSystemAppearance()
 
     #if os(macOS)
+      refreshSystemAppearance()
       guard let app = NSApp else { return }
       let appearance = Self.nsAppearance(for: mode)
       app.appearance = appearance
@@ -133,13 +128,16 @@ public final class ThemeAppearanceController: ObservableObject {
         window.appearance = appearance
       }
     #elseif (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
+      refreshSystemAppearance()
       let brightness: Brightness
       switch mode {
       case .light: brightness = .light
       case .dark: brightness = .dark
-      case .system: brightness = .system
+      case .system: brightness = systemColorScheme == .dark ? .dark : .light
       }
       _ = Application.shared.setBrightness(brightness)
+    #else
+      refreshSystemAppearance()
     #endif
   }
 
@@ -235,13 +233,41 @@ public final class ThemeAppearanceController: ObservableObject {
       }
     #elseif (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
       appListenerId = Application.shared.addListener { [weak self] event in
-        guard case .activated = event else { return }
-        MainActor.assumeIsolated {
-          self?.refreshSystemAppearance()
+        switch event {
+        case .systemBrightnessChanged(let brightness):
+          MainActor.assumeIsolated {
+            self?.handleSystemBrightnessChange(brightness)
+          }
+        case .activated:
+          MainActor.assumeIsolated {
+            self?.refreshSystemAppearance()
+          }
+        default:
+          break
         }
       }
     #endif
   }
+
+  #if (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
+    private func handleSystemBrightnessChange(_ brightness: Brightness) {
+      let detected: ColorScheme
+      switch brightness {
+      case .dark:
+        detected = .dark
+      case .light:
+        detected = .light
+      case .system:
+        detected = Self.detectSystemColorScheme()
+      }
+      if systemColorScheme != detected {
+        systemColorScheme = detected
+      }
+      if mode == .system {
+        _ = Application.shared.setBrightness(detected == .dark ? .dark : .light)
+      }
+    }
+  #endif
 
   /// Reads the current operating system color scheme.
   public static func detectSystemColorScheme() -> ColorScheme {
@@ -258,48 +284,22 @@ public final class ThemeAppearanceController: ObservableObject {
           ? .dark : .light
       }
       return .light
-    #elseif os(Windows) && !CROSS_SWIFTUI_HARMONY
-      #if canImport(WinSDK)
-        var light: DWORD = 1
-        var size = DWORD(MemoryLayout<DWORD>.size)
-        let hkcu = HKEY(bitPattern: UInt(bitPattern: Int(Int32(bitPattern: 0x8000_0001))))
-        let status = "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"
-          .withCString(encodedAs: UTF16.self) { subkey in
-            "AppsUseLightTheme".withCString(encodedAs: UTF16.self) { name in
-              RegGetValueW(hkcu, subkey, name, DWORD(RRF_RT_REG_DWORD), nil, &light, &size)
-            }
-          }
-        return (status == ERROR_SUCCESS && light == 0) ? .dark : .light
-      #else
+    #elseif (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
+      switch Application.shared.getSystemBrightness() {
+      case .dark:
+        return .dark
+      case .light:
         return .light
-      #endif
-    #elseif os(Linux) && !CROSS_SWIFTUI_HARMONY
-      #if canImport(CGTK3)
-        if let settings = gtk_settings_get_default() {
-          let object = UnsafeMutableRawPointer(settings).assumingMemoryBound(to: GObject.self)
-          var preferDark = GValue()
-          g_value_init(&preferDark, g_type_from_name("gboolean"))
-          g_object_get_property(object, "gtk-application-prefer-dark-theme", &preferDark)
-          let isDark = g_value_get_boolean(&preferDark) != 0
-          g_value_unset(&preferDark)
-          if isDark { return .dark }
-
-          var themeValue = GValue()
-          g_value_init(&themeValue, g_type_from_name("gchararray"))
-          g_object_get_property(object, "gtk-theme-name", &themeValue)
-          let themeName = g_value_get_string(&themeValue).map { String(cString: $0) }
-          g_value_unset(&themeValue)
-          if let themeName, themeName.lowercased().contains("dark") {
+      case .system:
+        #if os(Linux)
+          if let gtkTheme = ProcessInfo.processInfo.environment["GTK_THEME"],
+            gtkTheme.lowercased().contains("dark")
+          {
             return .dark
           }
-        }
-      #endif
-      if let gtkTheme = ProcessInfo.processInfo.environment["GTK_THEME"],
-        gtkTheme.lowercased().contains("dark")
-      {
-        return .dark
+        #endif
+        return .light
       }
-      return .light
     #else
       return .light
     #endif
@@ -456,6 +456,7 @@ public extension SwiftUI.View {
     }
 
     private func sync() {
+      _ = Application.shared.setBrightness(theme.colorScheme == .dark ? .dark : .light)
       ThemeAppearanceController.syncWindowChrome(
         nativeWindow,
         surface: theme.vars.colorSurface,
