@@ -52,10 +52,9 @@ final class PerformanceTests: XCTestCase {
       _ = vars.dangerSurface
       _ = vars.warnSurface
       _ = vars.successSurface
-      _ = vars.railSurface
     }
 
-    XCTAssertEqual(ColorMathCache.shared.totalComputations, 5)
+    XCTAssertEqual(ColorMathCache.shared.totalComputations, 4)
   }
 
   func testTypeStyleCssBaselineSharesTypeMetricsCache() {

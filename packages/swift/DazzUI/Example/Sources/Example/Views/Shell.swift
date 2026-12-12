@@ -107,45 +107,48 @@ private struct ComponentList: View {
   var body: some View {
     let vars = theme.vars
     Sidebar(
+      collapsed: collapsed,
       resizable: true,
       width: $width,
       defaultWidth: listWidth.initial,
       minWidth: listWidth.min,
       maxWidth: listWidth.max,
-      collapsed: collapsed,
       onCollapse: onCollapse,
       resizeLabel: "Resize the component list"
     ) {
-      Brand { page = nil }
-    } content: {
-      SidebarGroup {
-        SearchField(
-          value: query,
-          onValueChange: { query = $0 },
-          placeholder: "Search",
-          size: .small
-        ) {
-          EmptyView()
-        }
+      SidebarHeader {
+        Brand { page = nil }
       }
-      SidebarGroup {
-        NavItem(active: page == nil, size: .small, action: { page = nil }) {
-          Icon(.home20Regular)
-        } label: {
-          Text("Overview")
+      SidebarContent {
+        SidebarGroup {
+          SearchField(
+            value: query,
+            onValueChange: { query = $0 },
+            placeholder: "Search",
+            size: .small
+          ) {
+            EmptyView()
+          }
         }
-        .overlay(alignment: .trailing) {
-          Text("\(Stories.all.count)")
-            .font(vars.labelSmall.font)
-            .foregroundStyle(page == nil ? vars.colorOnAccent : vars.colorContentSubtle)
-            .padding(.trailing, vars.spacing2)
-            .allowsHitTesting(false)
+        SidebarGroup {
+          NavItem(active: page == nil, size: .small, action: { page = nil }) {
+            Icon(.home20Regular)
+          } label: {
+            Text("Overview")
+          }
+          .overlay(alignment: .trailing) {
+            Text("\(Stories.all.count)")
+              .font(vars.labelSmall.font)
+              .foregroundStyle(page == nil ? vars.colorOnAccent : vars.colorContentSubtle)
+              .padding(.trailing, vars.spacing2)
+              .allowsHitTesting(false)
+          }
         }
-      }
-      SidebarGroup("Components") {
-        ForEach(Stories.matching(query)) { story in
-          NavItem(active: story.id == page, size: .small, action: { page = story.id }) {
-            Text(story.name)
+        SidebarGroup("Components") {
+          ForEach(Stories.matching(query)) { story in
+            NavItem(active: story.id == page, size: .small, action: { page = story.id }) {
+              Text(story.name)
+            }
           }
         }
       }

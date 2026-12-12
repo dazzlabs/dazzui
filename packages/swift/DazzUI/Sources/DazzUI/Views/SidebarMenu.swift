@@ -100,6 +100,7 @@ public struct SidebarMenuButton<Leading: View, Label: View, Badge: View, RowActi
   @Environment(\.theme) private var theme
   @Environment(\.sidebarCollapsed) private var sidebarCollapsed
   @Environment(\.sidebarCollapsible) private var sidebarCollapsible
+  @Environment(\.sidebarDensity) private var density
   @FocusState private var focused: Bool
   @State private var rowHovered = false
 
@@ -179,7 +180,10 @@ public struct SidebarMenuButton<Leading: View, Label: View, Badge: View, RowActi
   private var compactBody: some View {
     let vars = theme.vars
     let radius = vars.radiusSmall
-    let boxSize = vars.metrics(.medium).size
+    let boxSize =
+      density == .comfortable
+      ? vars.iconMedium + vars.spacing2 * 2
+      : vars.metrics(.medium).size
 
     let button = Pressable(action: action, enabled: enabled, cornerRadius: radius) { state in
       Group {
@@ -246,11 +250,17 @@ public struct SidebarMenuButton<Leading: View, Label: View, Badge: View, RowActi
       // as its face's leading, and the row would stand three points proud.
       .frame(height: vars.labelQuiet.size)
       .foregroundStyle(foreground(state))
-      .padding(.vertical, paddingBlock)
-      .padding(.leading, vars.spacing25)
+      .padding(.vertical, density == .comfortable && size == .medium ? 0 : paddingBlock)
+      .padding(.leading, density == .comfortable && size == .medium ? vars.spacing2 : vars.spacing25)
       // A row with a count or action keeps its label clear of it.
-      .padding(.trailing, hasTrailing ? vars.spacing8 : vars.spacing25)
-      .frame(maxWidth: .infinity, minHeight: size == .large ? vars.spacing12 : nil, alignment: .leading)
+      .padding(.trailing, hasTrailing ? vars.spacing8 : (density == .comfortable && size == .medium ? vars.spacing2 : vars.spacing25))
+      .frame(
+        maxWidth: .infinity,
+        minHeight: size == .large
+          ? vars.spacing12
+          : (density == .comfortable && size == .medium ? vars.iconMedium + vars.spacing2 * 2 : nil),
+        alignment: .leading
+      )
       .background(background(state))
       .clipShape(RoundedRectangle(cornerRadius: radius, style: .circular))
       .overlay {
@@ -511,6 +521,253 @@ public extension SidebarMenuBadge where Content == Text {
   /// A count from a string.
   init(_ text: String) {
     self.init { Text(text) }
+  }
+}
+
+// MARK: - SidebarMenu / SidebarMenuItem / SidebarMenuSub / SidebarMenuSkeleton
+
+/// A vertical list of navigation rows inside a ``SidebarGroup``.
+public struct SidebarMenu<Content: View>: View {
+  @ViewBuilder public var content: () -> Content
+
+  @Environment(\.theme) private var theme
+  @Environment(\.sidebarCollapsed) private var sidebarCollapsed
+  @Environment(\.sidebarCollapsible) private var sidebarCollapsible
+
+  public init(@ViewBuilder content: @escaping () -> Content) {
+    self.content = content
+  }
+
+  private var isIconCompact: Bool {
+    sidebarCollapsed && sidebarCollapsible == .icon
+  }
+
+  public var body: some View {
+    VStack(alignment: isIconCompact ? .center : .leading, spacing: theme.vars.frameNavGap) {
+      content()
+    }
+    .frame(maxWidth: .infinity, alignment: isIconCompact ? .center : .leading)
+  }
+}
+
+/// A single entry inside a ``SidebarMenu``, holding a ``SidebarMenuButton`` and
+/// optional ``SidebarMenuSub`` or sibling decorations.
+public struct SidebarMenuItem<Content: View>: View {
+  @ViewBuilder public var content: () -> Content
+
+  @Environment(\.sidebarCollapsed) private var sidebarCollapsed
+  @Environment(\.sidebarCollapsible) private var sidebarCollapsible
+
+  public init(@ViewBuilder content: @escaping () -> Content) {
+    self.content = content
+  }
+
+  private var isIconCompact: Bool {
+    sidebarCollapsed && sidebarCollapsible == .icon
+  }
+
+  public var body: some View {
+    VStack(alignment: isIconCompact ? .center : .leading, spacing: 0) {
+      content()
+    }
+    .frame(maxWidth: .infinity, alignment: isIconCompact ? .center : .leading)
+  }
+}
+
+/// Nested rows indented under a parent ``SidebarMenuItem`` behind a hairline.
+/// Hidden automatically when the enclosing sidebar collapses to its icons.
+public struct SidebarMenuSub<Content: View>: View {
+  @ViewBuilder public var content: () -> Content
+
+  @Environment(\.theme) private var theme
+  @Environment(\.sidebarCollapsed) private var sidebarCollapsed
+  @Environment(\.sidebarCollapsible) private var sidebarCollapsible
+
+  public init(@ViewBuilder content: @escaping () -> Content) {
+    self.content = content
+  }
+
+  private var isIconCompact: Bool {
+    sidebarCollapsed && sidebarCollapsible == .icon
+  }
+
+  public var body: some View {
+    if !isIconCompact {
+      let vars = theme.vars
+      VStack(alignment: .leading, spacing: vars.frameNavGap) {
+        content()
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(.vertical, vars.spacing05)
+      .padding(.leading, vars.spacing25)
+      .rule(vars.colorBorder, edge: .leading, width: vars.strokeHairline)
+      .padding(.horizontal, vars.spacing35)
+    }
+  }
+}
+
+/// A single entry inside a ``SidebarMenuSub``.
+public struct SidebarMenuSubItem<Content: View>: View {
+  @ViewBuilder public var content: () -> Content
+
+  public init(@ViewBuilder content: @escaping () -> Content) {
+    self.content = content
+  }
+
+  public var body: some View {
+    content()
+      .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
+/// Size axis for a ``SidebarMenuSubButton``.
+public enum SidebarMenuSubButtonSize: String, CaseIterable, Sendable {
+  case small
+  case medium
+
+  var buttonSize: SidebarMenuButtonSize {
+    switch self {
+    case .small: .small
+    case .medium: .medium
+    }
+  }
+}
+
+/// A nested navigation row inside a ``SidebarMenuSub`` — a ``SidebarMenuButton``
+/// at `.small` size by default.
+public struct SidebarMenuSubButton<Leading: View, Label: View>: View {
+  public var active: Bool
+  public var size: SidebarMenuSubButtonSize
+  public var variant: SidebarMenuButtonVariant
+  public var tint: Tint
+  public var enabled: Bool
+  public var action: () -> Void
+  public var icon: (() -> Leading)?
+  @ViewBuilder public var label: () -> Label
+
+  public init(
+    active: Bool = false,
+    size: SidebarMenuSubButtonSize = .small,
+    variant: SidebarMenuButtonVariant = .filled,
+    tint: Tint = .primary,
+    enabled: Bool = true,
+    action: @escaping () -> Void,
+    @ViewBuilder icon: @escaping () -> Leading,
+    @ViewBuilder label: @escaping () -> Label
+  ) {
+    self.active = active
+    self.size = size
+    self.variant = variant
+    self.tint = tint
+    self.enabled = enabled
+    self.action = action
+    self.icon = icon
+    self.label = label
+  }
+
+  init(
+    active: Bool,
+    size: SidebarMenuSubButtonSize,
+    variant: SidebarMenuButtonVariant,
+    tint: Tint,
+    enabled: Bool,
+    action: @escaping () -> Void,
+    iconBuilder: (() -> Leading)?,
+    label: @escaping () -> Label
+  ) {
+    self.active = active
+    self.size = size
+    self.variant = variant
+    self.tint = tint
+    self.enabled = enabled
+    self.action = action
+    self.icon = iconBuilder
+    self.label = label
+  }
+
+  public var body: some View {
+    if let icon {
+      SidebarMenuButton(
+        active: active,
+        size: size.buttonSize,
+        variant: variant,
+        tint: tint,
+        enabled: enabled,
+        action: action,
+        icon: icon,
+        label: label
+      )
+    } else {
+      SidebarMenuButton(
+        active: active,
+        size: size.buttonSize,
+        variant: variant,
+        tint: tint,
+        enabled: enabled,
+        action: action,
+        label: label
+      )
+    }
+  }
+}
+
+public extension SidebarMenuSubButton where Leading == EmptyView {
+  init(
+    active: Bool = false,
+    size: SidebarMenuSubButtonSize = .small,
+    variant: SidebarMenuButtonVariant = .filled,
+    tint: Tint = .primary,
+    enabled: Bool = true,
+    action: @escaping () -> Void,
+    @ViewBuilder label: @escaping () -> Label
+  ) {
+    self.init(
+      active: active,
+      size: size,
+      variant: variant,
+      tint: tint,
+      enabled: enabled,
+      action: action,
+      iconBuilder: nil,
+      label: label
+    )
+  }
+}
+
+/// Loading placeholder for a sidebar menu row.
+public struct SidebarMenuSkeleton: View {
+  public var showIcon: Bool
+  public var barWidth: CGFloat?
+
+  @Environment(\.theme) private var theme
+  @Environment(\.sidebarCollapsed) private var sidebarCollapsed
+  @Environment(\.sidebarCollapsible) private var sidebarCollapsible
+
+  public init(showIcon: Bool = false, barWidth: CGFloat? = nil) {
+    self.showIcon = showIcon
+    self.barWidth = barWidth
+  }
+
+  private var isIconCompact: Bool {
+    sidebarCollapsed && sidebarCollapsible == .icon
+  }
+
+  public var body: some View {
+    let vars = theme.vars
+    HStack(spacing: vars.spacing15) {
+      if showIcon {
+        Skeleton(shape: .rect, width: vars.iconMedium, height: vars.iconMedium)
+      }
+      if !isIconCompact {
+        Skeleton(shape: .text, width: barWidth)
+      }
+    }
+    .padding(.horizontal, isIconCompact ? 0 : vars.spacing25)
+    .frame(
+      maxWidth: isIconCompact ? vars.metrics(.medium).size : .infinity,
+      minHeight: vars.metrics(.medium).size,
+      alignment: isIconCompact ? .center : .leading
+    )
   }
 }
 

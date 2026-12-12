@@ -1,7 +1,8 @@
+import FluentIcons
 import SwiftUI
 
 #if os(macOS)
-import AppKit
+  import AppKit
 #endif
 
 /// How far the divider may travel. Below the floor the labels stop fitting
@@ -26,13 +27,106 @@ private let coarseKeyStep: CGFloat = 32
 /// The separator lights up under the pointer and goes solid while dragging.
 private let resizerHintOpacity: Double = 0.6
 
-/// How a ``Sidebar`` collapses when ``Sidebar/collapsed`` is true.
+// MARK: - Enums
+
+/// Which side of the window a ``Sidebar`` attaches to.
+public enum SidebarSide: String, CaseIterable, Sendable {
+  case left
+  case right
+}
+
+/// How a ``Sidebar`` relates visually to the window and ``SidebarInset``.
+public enum SidebarVariant: String, CaseIterable, Sendable {
+  /// Full-height column with a hairline on its inner edge.
+  case sidebar
+  /// Elevated card set in from the window edge.
+  case floating
+  /// Column resting on the window ground with ``SidebarInset`` raised beside it.
+  case inset
+}
+
+/// How a ``Sidebar`` collapses when closed.
 public enum SidebarCollapsible: String, CaseIterable, Sendable {
   /// Slides completely out of view (0pt width, non-interactive).
   case offcanvas
   /// Collapses to the compact icon rail (`frameSidebarIconWidth`, 48pt),
   /// keeping navigation icons interactive with tooltips.
   case icon
+  /// Stays visible and cannot collapse (used for a secondary navigation column
+  /// or pinned inspector column).
+  case none
+}
+
+/// How tightly a ``Sidebar`` packs its rows and gutters.
+public enum SidebarDensity: String, CaseIterable, Sendable {
+  case `default`
+  case comfortable
+}
+
+/// Expanded or collapsed state of a ``SidebarProvider``.
+public enum SidebarState: String, CaseIterable, Sendable {
+  case expanded
+  case collapsed
+}
+
+// MARK: - Context & Environment
+
+/// Shared state published by ``SidebarProvider``, analogous to shadcn's
+/// `useSidebar()` hook. Read it via `@Environment(\.sidebar)`.
+public struct SidebarContext: Sendable {
+  public var open: Bool
+  public var state: SidebarState { open ? .expanded : .collapsed }
+  public var setOpen: @Sendable @MainActor (Bool) -> Void
+  public var toggleSidebar: @Sendable @MainActor () -> Void
+  public var isInset: Bool
+  var isProvided: Bool
+
+  public init(
+    open: Bool = true,
+    isInset: Bool = false,
+    setOpen: @escaping @Sendable @MainActor (Bool) -> Void = { _ in },
+    toggleSidebar: @escaping @Sendable @MainActor () -> Void = {}
+  ) {
+    self.open = open
+    self.isInset = isInset
+    self.setOpen = setOpen
+    self.toggleSidebar = toggleSidebar
+    self.isProvided = true
+  }
+
+  static let unprovided = SidebarContext(
+    open: true,
+    isInset: false,
+    isProvided: false,
+    setOpen: { _ in },
+    toggleSidebar: {}
+  )
+
+  init(
+    open: Bool,
+    isInset: Bool,
+    isProvided: Bool,
+    setOpen: @escaping @Sendable @MainActor (Bool) -> Void,
+    toggleSidebar: @escaping @Sendable @MainActor () -> Void
+  ) {
+    self.open = open
+    self.isInset = isInset
+    self.isProvided = isProvided
+    self.setOpen = setOpen
+    self.toggleSidebar = toggleSidebar
+  }
+}
+
+private struct SidebarContextKey: EnvironmentKey {
+  static let defaultValue = SidebarContext.unprovided
+}
+
+private struct SidebarSideKey: EnvironmentKey {
+  static let defaultValue: SidebarSide = .left
+}
+
+private struct SidebarVariantKey: EnvironmentKey {
+  static let defaultValue: SidebarVariant = .sidebar
 }
 
 private struct SidebarCollapsedKey: EnvironmentKey {
@@ -43,7 +137,36 @@ private struct SidebarCollapsibleKey: EnvironmentKey {
   static let defaultValue: SidebarCollapsible = .offcanvas
 }
 
+private struct SidebarDensityKey: EnvironmentKey {
+  static let defaultValue: SidebarDensity = .default
+}
+
+private struct SidebarUsesInsetPreferenceKey: PreferenceKey {
+  static let defaultValue = false
+  static func reduce(value: inout Bool, nextValue: () -> Bool) {
+    value = value || nextValue()
+  }
+}
+
 public extension EnvironmentValues {
+  /// The nearest ``SidebarProvider`` context (`useSidebar()`).
+  var sidebar: SidebarContext {
+    get { self[SidebarContextKey.self] }
+    set { self[SidebarContextKey.self] = newValue }
+  }
+
+  /// Side of the enclosing ``Sidebar``.
+  var sidebarSide: SidebarSide {
+    get { self[SidebarSideKey.self] }
+    set { self[SidebarSideKey.self] = newValue }
+  }
+
+  /// Visual variant of the enclosing ``Sidebar``.
+  var sidebarVariant: SidebarVariant {
+    get { self[SidebarVariantKey.self] }
+    set { self[SidebarVariantKey.self] = newValue }
+  }
+
   /// Whether the enclosing ``Sidebar`` is currently collapsed.
   var sidebarCollapsed: Bool {
     get { self[SidebarCollapsedKey.self] }
@@ -55,217 +178,210 @@ public extension EnvironmentValues {
     get { self[SidebarCollapsibleKey.self] }
     set { self[SidebarCollapsibleKey.self] = newValue }
   }
+
+  /// Row and gutter density of the enclosing ``Sidebar``.
+  var sidebarDensity: SidebarDensity {
+    get { self[SidebarDensityKey.self] }
+    set { self[SidebarDensityKey.self] = newValue }
+  }
 }
 
-/// The left workspace column.
+// MARK: - SidebarProvider
+
+/// The window row coordinating a collapsible ``Sidebar`` and ``SidebarInset``.
 ///
-/// Its width is a token rather than a layout choice because the columns of a
-/// desktop shell have to agree with each other: the header strip is exactly
-/// the titlebar's height, so it lines up with the toolbar in the pane beside
-/// it.
+/// Holds open/collapsed state (controlled or uncontrolled), binds `⌘B` on
+/// macOS, and supplies ``SidebarContext`` through `@Environment(\.sidebar)`.
+public struct SidebarProvider<Content: View>: View {
+  public var defaultOpen: Bool
+  public var open: Binding<Bool>?
+  public var onOpenChange: ((Bool) -> Void)?
+  @ViewBuilder public var content: () -> Content
+
+  @Environment(\.theme) private var theme
+  @State private var ownOpen: Bool
+  @State private var usesInset = false
+
+  public init(
+    defaultOpen: Bool = true,
+    open: Binding<Bool>? = nil,
+    onOpenChange: ((Bool) -> Void)? = nil,
+    @ViewBuilder content: @escaping () -> Content
+  ) {
+    self.defaultOpen = defaultOpen
+    self.open = open
+    self.onOpenChange = onOpenChange
+    self.content = content
+    self._ownOpen = State(initialValue: defaultOpen)
+  }
+
+  private var isOpen: Bool {
+    open?.wrappedValue ?? ownOpen
+  }
+
+  private func updateOpen(_ next: Bool) {
+    guard next != isOpen else { return }
+    let motion = theme.vars.motion
+    withAnimation(motion) {
+      if let open {
+        open.wrappedValue = next
+      } else {
+        ownOpen = next
+      }
+    }
+    onOpenChange?(next)
+  }
+
+  public var body: some View {
+    let vars = theme.vars
+    let currentOpen = isOpen
+    let context = SidebarContext(
+      open: currentOpen,
+      isInset: usesInset,
+      isProvided: true,
+      setOpen: { next in updateOpen(next) },
+      toggleSidebar: { updateOpen(!currentOpen) }
+    )
+
+    HStack(spacing: 0) {
+      content()
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    .background(usesInset ? vars.colorSurfaceColumn : .clear)
+    .environment(\.sidebar, context)
+    .onPreferenceChange(SidebarUsesInsetPreferenceKey.self) { next in
+      if usesInset != next { usesInset = next }
+    }
+    #if os(macOS)
+      .background {
+        SwiftUI.Button("") { updateOpen(!currentOpen) }
+          .keyboardShortcut("b", modifiers: .command)
+          .hidden()
+      }
+    #endif
+  }
+}
+
+// MARK: - Sidebar
+
+/// A collapsible or pinned navigation column, after shadcn's `Sidebar`.
 ///
-/// A column put away with ``collapsed`` is not unmounted: in `.offcanvas` mode
-/// it keeps its width behind a clip anchored to the leading edge; in `.icon`
-/// mode it shrinks to `frameSidebarIconWidth` (48pt) so icon destinations stay
-/// reachable while preserving the expanded width across round trips.
-public struct Sidebar<Header: View, Content: View, Footer: View>: View {
-  /// Content for the strip above the row list, held at exactly the titlebar's
-  /// height.
-  public var header: (() -> Header)?
-  /// Optional content pinned below the scrolling row list.
-  public var footer: (() -> Footer)?
-  /// Let the separator on the trailing edge be dragged. Off by default: a
-  /// sidebar standing on its own has no pane to trade width with, and a handle
-  /// that leads nowhere is worse than no handle.
+/// Compose its interior with ``SidebarHeader``, ``SidebarContent``,
+/// ``SidebarFooter``, ``SidebarSeparator``, ``SidebarInput``, and
+/// ``SidebarGroup`` / ``SidebarMenu``.
+///
+/// A secondary navigation column is a ``Sidebar`` with `collapsible: .none`
+/// (taking `frameRailWidth` and `colorSurface` by default); a trailing column
+/// uses `side: .right`.
+public struct Sidebar<Content: View>: View {
+  public var side: SidebarSide
+  public var variant: SidebarVariant
+  public var collapsible: SidebarCollapsible
+  /// Explicit collapsed override. When `nil`, follows ``SidebarProvider`` if
+  /// present, or stays expanded when used standalone.
+  public var collapsed: Bool?
+  public var density: SidebarDensity
+  /// Let the inner edge separator be dragged to resize the column.
   public var resizable: Bool
-  /// Controlled width. Leave it out and the sidebar owns its own.
+  /// Controlled width. Leave `nil` and the sidebar manages its own width.
   public var width: Binding<CGFloat>?
-  /// Starting width for the uncontrolled case; defaults to the token.
+  /// Starting width for the uncontrolled case; defaults to the frame token for
+  /// this `side` and `collapsible` mode.
   public var defaultWidth: CGFloat?
   public var minWidth: CGFloat
   public var maxWidth: CGFloat
-  /// Whether the column is put away.
-  public var collapsed: Bool
-  /// Whether collapsing slides the column off-canvas (`0pt`) or compacts it to
-  /// its icon rail (`frameSidebarIconWidth`).
-  public var collapsible: SidebarCollapsible
-  /// Called when the divider is dragged past the floor. Left out, the drag
-  /// simply stops at `minWidth` — pass it only where collapsing is a state the
-  /// window can actually be in.
+  /// Called when a drag past `minWidth` collapses the column. When `nil` and
+  /// inside a ``SidebarProvider``, closes the provider.
   public var onCollapse: (() -> Void)?
-  /// Accessible name for the divider.
+  /// Accessible name for the resize handle.
   public var resizeLabel: String
   public var tint: Tint
   @ViewBuilder public var content: () -> Content
 
   @Environment(\.theme) private var theme
-
+  @Environment(\.sidebar) private var provider
   @State private var ownWidth: CGFloat?
 
   public init(
+    side: SidebarSide = .left,
+    variant: SidebarVariant = .sidebar,
+    collapsible: SidebarCollapsible = .offcanvas,
+    collapsed: Bool? = nil,
+    density: SidebarDensity = .default,
     resizable: Bool = false,
     width: Binding<CGFloat>? = nil,
     defaultWidth: CGFloat? = nil,
     minWidth: CGFloat = sidebarMinimumWidth,
     maxWidth: CGFloat = sidebarMaximumWidth,
-    collapsed: Bool = false,
-    collapsible: SidebarCollapsible = .offcanvas,
     onCollapse: (() -> Void)? = nil,
     resizeLabel: String = "Resize sidebar",
     tint: Tint = .primary,
-    @ViewBuilder header: @escaping () -> Header,
-    @ViewBuilder content: @escaping () -> Content,
-    @ViewBuilder footer: @escaping () -> Footer
+    @ViewBuilder content: @escaping () -> Content
   ) {
-    self.init(
-      headerBuilder: header,
-      footerBuilder: footer,
-      resizable: resizable,
-      width: width,
-      defaultWidth: defaultWidth,
-      minWidth: minWidth,
-      maxWidth: maxWidth,
-      collapsed: collapsed,
-      collapsible: collapsible,
-      onCollapse: onCollapse,
-      resizeLabel: resizeLabel,
-      tint: tint,
-      content: content
-    )
-  }
-
-  init(
-    headerBuilder: (() -> Header)?,
-    footerBuilder: (() -> Footer)?,
-    resizable: Bool,
-    width: Binding<CGFloat>?,
-    defaultWidth: CGFloat?,
-    minWidth: CGFloat,
-    maxWidth: CGFloat,
-    collapsed: Bool,
-    collapsible: SidebarCollapsible,
-    onCollapse: (() -> Void)?,
-    resizeLabel: String,
-    tint: Tint,
-    content: @escaping () -> Content
-  ) {
-    self.header = headerBuilder
-    self.footer = footerBuilder
+    self.side = side
+    self.variant = variant
+    self.collapsible = collapsible
+    self.collapsed = collapsed
+    self.density = density
     self.resizable = resizable
     self.width = width
     self.defaultWidth = defaultWidth
     self.minWidth = minWidth
     self.maxWidth = maxWidth
-    self.collapsed = collapsed
-    self.collapsible = collapsible
     self.onCollapse = onCollapse
     self.resizeLabel = resizeLabel
     self.tint = tint
     self.content = content
   }
 
+  private var isCollapsed: Bool {
+    guard collapsible != .none else { return false }
+    if let collapsed { return collapsed }
+    return provider.isProvided ? !provider.open : false
+  }
+
   private var isOffcanvasHidden: Bool {
-    collapsed && collapsible == .offcanvas
+    isCollapsed && collapsible == .offcanvas
   }
 
   private var isIconCompact: Bool {
-    collapsed && collapsible == .icon
+    isCollapsed && collapsible == .icon
   }
 
-  public var body: some View {
-    let vars = theme.vars
-    let targetWidth: CGFloat = collapsed
-      ? (collapsible == .icon ? vars.frameSidebarIconWidth : 0)
-      : resolvedWidth
-
-    column(vars: vars, innerWidth: isIconCompact ? vars.frameSidebarIconWidth : resolvedWidth)
-      .environment(\.sidebarCollapsed, collapsed)
-      .environment(\.sidebarCollapsible, collapsible)
-      // Put away offcanvas, the column keeps the width it has when open and is
-      // cut by its own leading edge as it shuts, so a width the divider was
-      // dragged to survives the round trip. In icon mode it compacts to
-      // `frameSidebarIconWidth` while staying interactive.
-      .frame(width: targetWidth, alignment: .leading)
-      .clipped()
-      .overlay(alignment: .trailing) {
-        if resizable && !collapsed {
-          SidebarResizer(
-            vars: vars,
-            tint: tint,
-            minWidth: minWidth,
-            maxWidth: maxWidth,
-            naturalWidth: naturalWidth,
-            resolvedWidth: resolvedWidth,
-            resizeLabel: resizeLabel,
-            onCollapse: onCollapse,
-            commit: commit
-          )
-        }
-      }
-      .allowsHitTesting(!isOffcanvasHidden)
-      .accessibilityHidden(isOffcanvasHidden)
-  }
-
-  /// The column itself, at the open width (or icon rail width when icon-collapsed).
-  private func column(vars: ThemeVariables, innerWidth: CGFloat) -> some View {
-    let hairline = vars.strokeHairline
-    return VStack(spacing: 0) {
-      if let header {
-        HStack(spacing: 0) {
-          header()
-          if !isIconCompact {
-            Spacer(minLength: 0)
-          }
-        }
-        .padding(.horizontal, isIconCompact ? vars.spacing15 : vars.spacing4)
-        .frame(maxWidth: .infinity, alignment: isIconCompact ? .center : .leading)
-        .frame(height: vars.frameTitlebarSize)
-      }
-      rowList(vars: vars)
-      if let footer {
-        footer()
-          .frame(maxWidth: .infinity, alignment: isIconCompact ? .center : .leading)
-          .fixedSize(horizontal: false, vertical: true)
-          .padding(.horizontal, isIconCompact ? vars.spacing15 : vars.spacing25)
-          .padding(.vertical, vars.spacing2)
-          .rule(isIconCompact ? vars.colorBorder : .clear, edge: .top, width: hairline)
-      }
-    }
-    // The edge's hairline is drawn inside the column, as CSS's border is.
-    .padding(.trailing, hairline)
-    .frame(width: innerWidth)
-    .background(vars.colorSurfaceColumn)
-    .rule(vars.colorBorder, edge: .trailing, width: hairline)
-  }
-
-  /// Only the row list scrolls, so a pinned card stays put. Groups carry
-  /// their own inset (`.dz-sidebar__group`); the list adds only the content's
-  /// block padding (`.dz-sidebar__content`).
-  private func rowList(vars: ThemeVariables) -> some View {
-    let token = SidebarContentToken()
-    return GeometryReader { proxy in
-      ScrollView(.vertical) {
-        SidebarRowContent(token: token, verticalPadding: vars.spacing2, content: content)
-          .equatable()
-          // A short list still has to let a pinned card — or a trailing
-          // `NavAction` — sink to the foot, which needs a height to sink through.
-          .frame(minHeight: proxy.size.height, alignment: .top)
-      }
-    }
+  private var isFramed: Bool {
+    variant != .sidebar
   }
 
   private var resolvedWidth: CGFloat {
     width?.wrappedValue ?? ownWidth ?? naturalWidth
   }
 
-  /// Where a double-click sends the divider home to.
-  ///
-  /// React measures this off the rendered element, because there CSS owns the
-  /// width and reading `--frame-sidebar-width` would mean agreeing with
-  /// whatever unit the token carries forever. Here the token is already a
-  /// number in points, so it can simply be read.
   private var naturalWidth: CGFloat {
-    defaultWidth ?? theme.vars.frameSidebarWidth
+    if let defaultWidth { return defaultWidth }
+    let vars = theme.vars
+    if side == .right { return vars.frameAsideWidth }
+    if collapsible == .none { return vars.frameRailWidth }
+    return vars.frameSidebarWidth
+  }
+
+  private var surfaceColor: Color {
+    let vars = theme.vars
+    if side == .left && collapsible == .none {
+      return vars.colorSurface
+    }
+    return vars.colorSurfaceColumn
+  }
+
+  private var innerEdge: Edge {
+    side == .left ? .trailing : .leading
+  }
+
+  private var innerAlignment: Alignment {
+    side == .left ? .trailing : .leading
+  }
+
+  private var outerAlignment: Alignment {
+    side == .left ? .leading : .trailing
   }
 
   private func commit(_ next: CGFloat) {
@@ -276,12 +392,598 @@ public struct Sidebar<Header: View, Content: View, Footer: View>: View {
       ownWidth = next
     }
   }
+
+  private var effectiveCollapseHandler: (() -> Void)? {
+    guard collapsible != .none else { return nil }
+    if let onCollapse { return onCollapse }
+    if provider.isProvided {
+      return { provider.setOpen(false) }
+    }
+    return nil
+  }
+
+  public var body: some View {
+    let vars = theme.vars
+    let hairline = vars.strokeHairline
+    let pad = isFramed ? vars.spacing2 : 0
+    let iconTarget = vars.frameSidebarIconWidth + (isFramed ? vars.spacing4 : 0)
+    let targetWidth: CGFloat =
+      isOffcanvasHidden ? 0 : (isIconCompact ? iconTarget : resolvedWidth)
+    let innerEdgeInset =
+      variant == .sidebar ? hairline : (variant == .floating ? hairline * 2 : 0)
+    let innerWidth = max(0, (isIconCompact ? iconTarget : resolvedWidth) - pad * 2)
+
+    let innerStack = VStack(alignment: .leading, spacing: 0) {
+      content()
+    }
+    .frame(width: max(0, innerWidth - innerEdgeInset), alignment: .leading)
+    .frame(maxHeight: .infinity, alignment: .top)
+    .padding(side == .left ? .trailing : .leading, variant == .sidebar ? hairline : 0)
+    .frame(width: innerWidth, alignment: outerAlignment)
+    .environment(\.sidebarSide, side)
+    .environment(\.sidebarVariant, variant)
+    .environment(\.sidebarCollapsed, isCollapsed)
+    .environment(\.sidebarCollapsible, collapsible)
+    .environment(\.sidebarDensity, density)
+
+    let framedColumn: AnyView = {
+      switch variant {
+      case .sidebar:
+        return AnyView(
+          innerStack
+            .background(surfaceColor)
+            .rule(vars.colorBorder, edge: innerEdge, width: hairline)
+        )
+      case .floating:
+        return AnyView(
+          innerStack
+            .background(surfaceColor)
+            .clipShape(RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular))
+            .border(vars.colorBorder, width: hairline, cornerRadius: vars.radiusLarge)
+            .tokenShadow(vars.shadowSm)
+            .padding(pad)
+        )
+      case .inset:
+        return AnyView(
+          innerStack
+            .padding(pad)
+        )
+      }
+    }()
+
+    framedColumn
+      .frame(width: targetWidth, alignment: outerAlignment)
+      .clipped()
+      .overlay(alignment: innerAlignment) {
+        if resizable && !isCollapsed {
+          SidebarResizer(
+            vars: vars,
+            side: side,
+            tint: tint,
+            minWidth: minWidth,
+            maxWidth: maxWidth,
+            naturalWidth: naturalWidth,
+            resolvedWidth: resolvedWidth,
+            resizeLabel: resizeLabel,
+            onCollapse: effectiveCollapseHandler,
+            commit: commit
+          )
+        }
+      }
+      .allowsHitTesting(!isOffcanvasHidden)
+      .accessibilityHidden(isOffcanvasHidden)
+      .preference(key: SidebarUsesInsetPreferenceKey.self, value: variant == .inset)
+  }
 }
+
+// MARK: - SidebarTrigger
+
+/// The toolbar button that toggles the nearest ``SidebarProvider``.
+public struct SidebarTrigger<IconContent: View>: View {
+  public var label: String
+  public var size: ControlSize
+  public var variant: ControlVariant
+  public var tint: Tint
+  public var action: (() -> Void)?
+  @ViewBuilder public var icon: () -> IconContent
+
+  @Environment(\.sidebar) private var sidebar
+
+  public init(
+    label: String = "Toggle sidebar",
+    size: ControlSize = .tiny,
+    variant: ControlVariant = .plain,
+    tint: Tint = .neutral,
+    action: (() -> Void)? = nil,
+    @ViewBuilder icon: @escaping () -> IconContent
+  ) {
+    self.label = label
+    self.size = size
+    self.variant = variant
+    self.tint = tint
+    self.action = action
+    self.icon = icon
+  }
+
+  public var body: some View {
+    IconButton(
+      label: label,
+      size: size,
+      variant: variant,
+      tint: tint,
+      action: {
+        action?()
+        sidebar.toggleSidebar()
+      }
+    ) {
+      icon()
+    }
+    .accessibilityValue(Text(sidebar.open ? "Expanded" : "Collapsed"))
+  }
+}
+
+public extension SidebarTrigger where IconContent == Icon {
+  /// A sidebar trigger with the default panel-left glyph.
+  init(
+    label: String = "Toggle sidebar",
+    size: ControlSize = .tiny,
+    variant: ControlVariant = .plain,
+    tint: Tint = .neutral,
+    action: (() -> Void)? = nil
+  ) {
+    self.init(
+      label: label,
+      size: size,
+      variant: variant,
+      tint: tint,
+      action: action,
+      icon: { Icon(.panelLeft20Regular) }
+    )
+  }
+}
+
+// MARK: - SidebarRail
+
+/// Thin clickable edge strip that toggles the nearest ``SidebarProvider`` on
+/// click, matching shadcn's `SidebarRail`.
+public struct SidebarRail: View {
+  public var label: String
+
+  @Environment(\.theme) private var theme
+  @Environment(\.sidebar) private var sidebar
+  @State private var hovering = false
+
+  public init(label: String = "Toggle sidebar") {
+    self.label = label
+  }
+
+  public var body: some View {
+    let vars = theme.vars
+    Color.clear
+      .frame(width: vars.spacing4)
+      .frame(maxHeight: .infinity)
+      .contentShape(Rectangle())
+      .overlay {
+        Rectangle()
+          .fill(hovering ? vars.colorBorder : .clear)
+          .frame(width: vars.spacing05)
+          .animation(vars.motion, value: hovering)
+      }
+      .onTapGesture {
+        sidebar.toggleSidebar()
+      }
+      .onHover { inside in
+        if hovering != inside { hovering = inside }
+        #if os(macOS)
+          if inside {
+            NSCursor.resizeLeftRight.push()
+          } else {
+            NSCursor.pop()
+          }
+        #endif
+      }
+      .onDisappear {
+        #if os(macOS)
+          if hovering {
+            NSCursor.pop()
+            hovering = false
+          }
+        #endif
+      }
+      .accessibilityLabel(label)
+      .accessibilityAddTraits(.isButton)
+  }
+}
+
+// MARK: - SidebarInset
+
+/// Main content container sitting beside a ``Sidebar``.
+///
+/// When paired with a `Sidebar(variant: .inset)` inside a ``SidebarProvider``,
+/// draws as the elevated rounded sheet over the sidebar ground.
+public struct SidebarInset<Content: View>: View {
+  @ViewBuilder public var content: () -> Content
+
+  @Environment(\.theme) private var theme
+  @Environment(\.sidebar) private var sidebar
+
+  public init(@ViewBuilder content: @escaping () -> Content) {
+    self.content = content
+  }
+
+  public var body: some View {
+    let vars = theme.vars
+    let sheet = VStack(alignment: .leading, spacing: 0) {
+      content()
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    .background(vars.colorSurface)
+
+    if sidebar.isInset {
+      sheet
+        .clipShape(RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular))
+        .tokenShadow(vars.shadowSm)
+        .padding(.vertical, vars.spacing2)
+        .padding(.trailing, vars.spacing2)
+        .padding(.leading, sidebar.open ? 0 : vars.spacing2)
+    } else {
+      sheet
+    }
+  }
+}
+
+// MARK: - SidebarHeader / SidebarFooter / SidebarContent / SidebarInput / SidebarSeparator
+
+/// Pinned top strip of a ``Sidebar``, held at the titlebar height so it aligns
+/// with the toolbar beside it.
+public struct SidebarHeader<Content: View>: View {
+  @ViewBuilder public var content: () -> Content
+
+  @Environment(\.theme) private var theme
+  @Environment(\.sidebarCollapsed) private var sidebarCollapsed
+  @Environment(\.sidebarCollapsible) private var sidebarCollapsible
+  @Environment(\.sidebarDensity) private var density
+
+  public init(@ViewBuilder content: @escaping () -> Content) {
+    self.content = content
+  }
+
+  private var isIconCompact: Bool {
+    sidebarCollapsed && sidebarCollapsible == .icon
+  }
+
+  public var body: some View {
+    let vars = theme.vars
+    let horizontal =
+      isIconCompact
+      ? vars.spacing15
+      : (density == .comfortable ? vars.spacing2 : vars.spacing25)
+
+    VStack(alignment: isIconCompact ? .center : .leading, spacing: vars.spacing2) {
+      content()
+    }
+    .frame(
+      maxWidth: .infinity,
+      minHeight: vars.frameTitlebarSize,
+      alignment: isIconCompact ? .center : .leading
+    )
+    .padding(.vertical, vars.spacing2)
+    .padding(.horizontal, horizontal)
+    .background(isIconCompact ? vars.colorSurfaceChrome : .clear)
+  }
+}
+
+/// Pinned bottom strip of a ``Sidebar``.
+public struct SidebarFooter<Content: View>: View {
+  @ViewBuilder public var content: () -> Content
+
+  @Environment(\.theme) private var theme
+  @Environment(\.sidebarCollapsed) private var sidebarCollapsed
+  @Environment(\.sidebarCollapsible) private var sidebarCollapsible
+  @Environment(\.sidebarDensity) private var density
+
+  public init(@ViewBuilder content: @escaping () -> Content) {
+    self.content = content
+  }
+
+  private var isIconCompact: Bool {
+    sidebarCollapsed && sidebarCollapsible == .icon
+  }
+
+  public var body: some View {
+    let vars = theme.vars
+    let horizontal =
+      isIconCompact
+      ? vars.spacing15
+      : (density == .comfortable ? vars.spacing2 : vars.spacing25)
+
+    VStack(alignment: isIconCompact ? .center : .leading, spacing: vars.spacing2) {
+      content()
+    }
+    .frame(maxWidth: .infinity, alignment: isIconCompact ? .center : .leading)
+    .fixedSize(horizontal: false, vertical: true)
+    .padding(.vertical, vars.spacing2)
+    .padding(.horizontal, horizontal)
+    .rule(isIconCompact ? vars.colorBorder : .clear, edge: .top, width: vars.strokeHairline)
+  }
+}
+
+/// The scrollable body of a ``Sidebar``.
+public struct SidebarContent<Content: View>: View {
+  @ViewBuilder public var content: () -> Content
+
+  @Environment(\.theme) private var theme
+  @Environment(\.sidebarCollapsed) private var sidebarCollapsed
+  @Environment(\.sidebarCollapsible) private var sidebarCollapsible
+
+  public init(@ViewBuilder content: @escaping () -> Content) {
+    self.content = content
+  }
+
+  private var isIconCompact: Bool {
+    sidebarCollapsed && sidebarCollapsible == .icon
+  }
+
+  public var body: some View {
+    let vars = theme.vars
+    let verticalPadding = sidebarCollapsible == .none ? vars.spacing25 : vars.spacing2
+    let token = SidebarContentToken()
+
+    if isIconCompact {
+      SidebarRowContent(token: token, verticalPadding: verticalPadding, content: content)
+        .equatable()
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .clipped()
+    } else {
+      GeometryReader { proxy in
+        ScrollView(.vertical) {
+          SidebarRowContent(token: token, verticalPadding: verticalPadding, content: content)
+            .equatable()
+            .frame(minHeight: proxy.size.height, alignment: .top)
+        }
+      }
+    }
+  }
+}
+
+/// A text field sized to the sidebar's own scale.
+public struct SidebarInput: View {
+  @Binding public var text: String
+  public var placeholder: String
+  public var enabled: Bool
+  public var onSubmit: (() -> Void)?
+
+  public init(
+    text: Binding<String>,
+    placeholder: String = "",
+    enabled: Bool = true,
+    onSubmit: (() -> Void)? = nil
+  ) {
+    self._text = text
+    self.placeholder = placeholder
+    self.enabled = enabled
+    self.onSubmit = onSubmit
+  }
+
+  public var body: some View {
+    TextField(
+      text: $text,
+      placeholder: placeholder,
+      size: .small,
+      enabled: enabled,
+      onSubmit: onSubmit
+    )
+    .frame(maxWidth: .infinity)
+  }
+}
+
+/// A horizontal divider inset to the sidebar's gutter.
+public struct SidebarSeparator: View {
+  public var tone: DividerTone
+
+  @Environment(\.theme) private var theme
+
+  public init(tone: DividerTone = .default) {
+    self.tone = tone
+  }
+
+  public var body: some View {
+    Divider(tone: tone)
+      .padding(.horizontal, theme.vars.spacing25)
+  }
+}
+
+// MARK: - Groups
+
+/// A section heading inside a ``SidebarGroup``. Hidden automatically when the
+/// enclosing sidebar collapses to its icons.
+public struct SidebarGroupLabel<Content: View>: View {
+  @ViewBuilder public var content: () -> Content
+
+  @Environment(\.theme) private var theme
+  @Environment(\.sidebarCollapsed) private var sidebarCollapsed
+  @Environment(\.sidebarCollapsible) private var sidebarCollapsible
+  @Environment(\.sidebarDensity) private var density
+
+  public init(@ViewBuilder content: @escaping () -> Content) {
+    self.content = content
+  }
+
+  private var isIconCompact: Bool {
+    sidebarCollapsed && sidebarCollapsible == .icon
+  }
+
+  public var body: some View {
+    if !isIconCompact {
+      let vars = theme.vars
+      let horizontal = density == .comfortable ? vars.spacing2 : vars.spacing25
+      HStack(spacing: 0) {
+        SectionLabel(faint: true) { content() }
+        Spacer(minLength: 0)
+      }
+      .padding(.vertical, vars.spacing1)
+      .padding(.horizontal, horizontal)
+      .frame(minHeight: vars.sidebarGroupLabelHeight)
+    }
+  }
+}
+
+public extension SidebarGroupLabel where Content == Text {
+  init(_ title: String) {
+    self.init { Text(title) }
+  }
+}
+
+/// Trailing action button paired with a ``SidebarGroupLabel``. Hidden
+/// automatically when the enclosing sidebar collapses to its icons.
+public struct SidebarGroupAction<Content: View>: View {
+  @ViewBuilder public var content: () -> Content
+
+  @Environment(\.theme) private var theme
+  @Environment(\.sidebarCollapsed) private var sidebarCollapsed
+  @Environment(\.sidebarCollapsible) private var sidebarCollapsible
+
+  public init(@ViewBuilder content: @escaping () -> Content) {
+    self.content = content
+  }
+
+  private var isIconCompact: Bool {
+    sidebarCollapsed && sidebarCollapsible == .icon
+  }
+
+  public var body: some View {
+    if !isIconCompact {
+      content()
+        .padding(.leading, theme.vars.spacing1)
+    }
+  }
+}
+
+/// Content wrapper inside a ``SidebarGroup``.
+public struct SidebarGroupContent<Content: View>: View {
+  @ViewBuilder public var content: () -> Content
+
+  @Environment(\.sidebarCollapsed) private var sidebarCollapsed
+  @Environment(\.sidebarCollapsible) private var sidebarCollapsible
+
+  public init(@ViewBuilder content: @escaping () -> Content) {
+    self.content = content
+  }
+
+  private var isIconCompact: Bool {
+    sidebarCollapsed && sidebarCollapsible == .icon
+  }
+
+  public var body: some View {
+    VStack(alignment: isIconCompact ? .center : .leading, spacing: 0) {
+      content()
+    }
+    .frame(maxWidth: .infinity, alignment: isIconCompact ? .center : .leading)
+  }
+}
+
+/// A labelled or unlabelled section of rows inside ``SidebarContent``.
+///
+/// Supports both shadcn composable children (`SidebarGroupLabel`,
+/// `SidebarGroupContent`, `SidebarMenu`) and shorthand `SidebarGroup("Title")`.
+public struct SidebarGroup<Label: View, Action: View, Content: View>: View {
+  public var label: (() -> Label)?
+  public var action: (() -> Action)?
+  @ViewBuilder public var content: () -> Content
+
+  @Environment(\.theme) private var theme
+  @Environment(\.sidebarCollapsed) private var sidebarCollapsed
+  @Environment(\.sidebarCollapsible) private var sidebarCollapsible
+  @Environment(\.sidebarDensity) private var density
+
+  public init(
+    @ViewBuilder label: @escaping () -> Label,
+    @ViewBuilder action: @escaping () -> Action,
+    @ViewBuilder content: @escaping () -> Content
+  ) {
+    self.init(labelBuilder: label, actionBuilder: action, content: content)
+  }
+
+  init(
+    labelBuilder: (() -> Label)?,
+    actionBuilder: (() -> Action)?,
+    content: @escaping () -> Content
+  ) {
+    self.label = labelBuilder
+    self.action = actionBuilder
+    self.content = content
+  }
+
+  private var isIconCompact: Bool {
+    sidebarCollapsed && sidebarCollapsible == .icon
+  }
+
+  public var body: some View {
+    let vars = theme.vars
+    let horizontal =
+      isIconCompact
+      ? vars.spacing15
+      : (density == .comfortable ? vars.spacing2 : vars.spacing25)
+
+    VStack(alignment: isIconCompact ? .center : .leading, spacing: 0) {
+      if let label, !isIconCompact {
+        HStack(spacing: 0) {
+          SidebarGroupLabel { label() }
+          if let action {
+            SidebarGroupAction { action() }
+          }
+        }
+      }
+      VStack(alignment: isIconCompact ? .center : .leading, spacing: vars.frameNavGap) {
+        content()
+      }
+      .frame(maxWidth: .infinity, alignment: isIconCompact ? .center : .leading)
+    }
+    .frame(maxWidth: .infinity, alignment: isIconCompact ? .center : .leading)
+    .padding(.vertical, vars.spacing15)
+    .padding(.horizontal, horizontal)
+  }
+}
+
+public extension SidebarGroup where Label == Text, Action == EmptyView {
+  /// A group whose label is a plain string.
+  init(_ title: String, @ViewBuilder content: @escaping () -> Content) {
+    self.init(labelBuilder: { Text(title) }, actionBuilder: nil, content: content)
+  }
+}
+
+public extension SidebarGroup where Label == Text {
+  /// A group whose label is a plain string, with a trailing header action.
+  init(
+    _ title: String,
+    @ViewBuilder action: @escaping () -> Action,
+    @ViewBuilder content: @escaping () -> Content
+  ) {
+    self.init(labelBuilder: { Text(title) }, actionBuilder: action, content: content)
+  }
+}
+
+public extension SidebarGroup where Label == EmptyView, Action == EmptyView {
+  /// An unlabelled group, or a composable shadcn group holding
+  /// ``SidebarGroupLabel`` and ``SidebarGroupContent``.
+  init(@ViewBuilder content: @escaping () -> Content) {
+    self.init(labelBuilder: nil, actionBuilder: nil, content: content)
+  }
+}
+
+public extension SidebarGroup where Action == EmptyView {
+  /// A group with a custom label view.
+  init(@ViewBuilder label: @escaping () -> Label, @ViewBuilder content: @escaping () -> Content) {
+    self.init(labelBuilder: label, actionBuilder: nil, content: content)
+  }
+}
+
+// MARK: - Internal helpers & Resizer
 
 private final class SidebarContentToken: @unchecked Sendable {}
 
 /// Isolates the sidebar's row tree from `GeometryReader` viewport-height
-/// updates while re-evaluating whenever `Sidebar.body` runs with new inputs.
+/// updates while re-evaluating whenever `SidebarContent.body` runs with new inputs.
 private struct SidebarRowContent<Content: View>: View, Equatable {
   let token: SidebarContentToken
   let verticalPadding: CGFloat
@@ -306,9 +1008,10 @@ private final class SidebarDragState {
 }
 
 /// Isolated resizer handle so hover, focus, and drag state updates never
-/// re-evaluate the sidebar's `header`, `content`, or `footer` subtrees.
+/// re-evaluate the sidebar's content subtree.
 private struct SidebarResizer: View {
   let vars: ThemeVariables
+  let side: SidebarSide
   let tint: Tint
   let minWidth: CGFloat
   let maxWidth: CGFloat
@@ -333,32 +1036,27 @@ private struct SidebarResizer: View {
     min(maxWidth, max(minWidth, value)).rounded()
   }
 
-  /// Discrete jumps — a double-click home, an arrow-key step, an accessibility
-  /// nudge — settle over the motion token, reflowing the column the way a short
-  /// smooth drag would. A drag keeps applying its width on the spot so the
-  /// divider never trails the pointer.
   private func settle(_ change: () -> Void) {
     withAnimation(vars.motion, change)
   }
 
   var body: some View {
     let hitWidth = isTouchDevice ? max(vars.spacing2, 24) : vars.spacing2
+    let isLeft = side == .left
     withResizerFocus(
       Color.clear
         .frame(width: hitWidth)
         .contentShape(Rectangle())
-        .overlay(alignment: .trailing) {
+        .overlay(alignment: isLeft ? .trailing : .leading) {
           Rectangle()
             .fill(vars.ramp(tint)[600])
             .frame(width: vars.spacingPx)
-            .padding(.trailing, hitWidth / 2)
+            .padding(isLeft ? .trailing : .leading, hitWidth / 2)
             .opacity(lineOpacity)
             .animation(vars.motion, value: lineOpacity)
         }
-        .offset(x: hitWidth / 2)
+        .offset(x: isLeft ? hitWidth / 2 : -hitWidth / 2)
         .onTapGesture(count: 2) {
-          // Double-clicking a divider puts it back where it started, the same
-          // thing every split view does.
           settle { commit(clamp(naturalWidth)) }
         }
         .gesture(drag)
@@ -366,8 +1064,6 @@ private struct SidebarResizer: View {
           guard hovering != inside else { return }
           hovering = inside
           #if os(macOS)
-            // The cursor belongs to whatever the pointer is over, so it is
-            // pinned for as long as the pointer is over the handle.
             if inside {
               NSCursor.resizeLeftRight.push()
             } else {
@@ -402,21 +1098,15 @@ private struct SidebarResizer: View {
   }
 
   private var drag: some Gesture {
-    // Measured in the window, not in the handle: the handle rides the edge
-    // it moves, so a translation taken in its own space would lose every
-    // point the previous frame moved it and the sidebar would shudder
-    // between two widths under the pointer.
     DragGesture(minimumDistance: 1, coordinateSpace: .global)
       .onChanged { value in
         guard !dragState.collapsedByThisDrag else { return }
         let from = dragState.origin ?? resolvedWidth
         dragState.origin = from
 
-        let raw = from + value.translation.width
+        let delta = side == .left ? value.translation.width : -value.translation.width
+        let raw = from + delta
         if let onCollapse, raw < minWidth - collapseSlop {
-          // Collapsed is not a width. Hand back the one the drag started
-          // from, so re-opening the sidebar does not inherit a half-dragged
-          // number.
           commit(clamp(from))
           dragState.collapsedByThisDrag = true
           if dragging { dragging = false }
@@ -433,19 +1123,10 @@ private struct SidebarResizer: View {
       }
   }
 
-  /// Arrow keys walk the divider. Keyboard focus and move commands are a
-  /// desktop affordance and only exist there, so the handle is otherwise
-  /// reached through its adjustable accessibility action.
   @ViewBuilder
   private func withResizerFocus<V: View>(_ view: V) -> some View {
     #if os(macOS)
       if #available(macOS 14.0, *) {
-        // A control, not a field: it takes focus only when the reader tabs to
-        // it with keyboard navigation on, never as the window's first
-        // responder — a divider that lit up on every window the moment it
-        // opened read as already being dragged. The separator already marks
-        // keyboard focus, so the system ring, which would outline the whole
-        // grab area with a blue line on each side, stays off.
         withResizerMoveCommands(view.focusable(true, interactions: .activate))
           .focusEffectDisabled()
       } else {
@@ -462,271 +1143,16 @@ private struct SidebarResizer: View {
         .focused($focused)
         .onMoveCommand { direction in
           let step = NSEvent.modifierFlags.contains(.shift) ? coarseKeyStep : keyStep
-          switch direction {
-          case .left: settle { commit(clamp(resolvedWidth - step)) }
-          case .right: settle { commit(clamp(resolvedWidth + step)) }
-          default: break
+          let delta: CGFloat? =
+            switch (side, direction) {
+            case (.left, .left), (.right, .right): -step
+            case (.left, .right), (.right, .left): step
+            default: nil
+            }
+          if let delta {
+            settle { commit(clamp(resolvedWidth + delta)) }
           }
         }
     }
   #endif
 }
-
-public extension Sidebar where Footer == EmptyView {
-  /// A sidebar with a header strip and no pinned footer.
-  init(
-    resizable: Bool = false,
-    width: Binding<CGFloat>? = nil,
-    defaultWidth: CGFloat? = nil,
-    minWidth: CGFloat = sidebarMinimumWidth,
-    maxWidth: CGFloat = sidebarMaximumWidth,
-    collapsed: Bool = false,
-    collapsible: SidebarCollapsible = .offcanvas,
-    onCollapse: (() -> Void)? = nil,
-    resizeLabel: String = "Resize sidebar",
-    tint: Tint = .primary,
-    @ViewBuilder header: @escaping () -> Header,
-    @ViewBuilder content: @escaping () -> Content
-  ) {
-    self.init(
-      headerBuilder: header,
-      footerBuilder: nil,
-      resizable: resizable,
-      width: width,
-      defaultWidth: defaultWidth,
-      minWidth: minWidth,
-      maxWidth: maxWidth,
-      collapsed: collapsed,
-      collapsible: collapsible,
-      onCollapse: onCollapse,
-      resizeLabel: resizeLabel,
-      tint: tint,
-      content: content
-    )
-  }
-}
-
-public extension Sidebar where Header == EmptyView {
-  /// A sidebar with no header strip and a pinned footer.
-  init(
-    resizable: Bool = false,
-    width: Binding<CGFloat>? = nil,
-    defaultWidth: CGFloat? = nil,
-    minWidth: CGFloat = sidebarMinimumWidth,
-    maxWidth: CGFloat = sidebarMaximumWidth,
-    collapsed: Bool = false,
-    collapsible: SidebarCollapsible = .offcanvas,
-    onCollapse: (() -> Void)? = nil,
-    resizeLabel: String = "Resize sidebar",
-    tint: Tint = .primary,
-    @ViewBuilder content: @escaping () -> Content,
-    @ViewBuilder footer: @escaping () -> Footer
-  ) {
-    self.init(
-      headerBuilder: nil,
-      footerBuilder: footer,
-      resizable: resizable,
-      width: width,
-      defaultWidth: defaultWidth,
-      minWidth: minWidth,
-      maxWidth: maxWidth,
-      collapsed: collapsed,
-      collapsible: collapsible,
-      onCollapse: onCollapse,
-      resizeLabel: resizeLabel,
-      tint: tint,
-      content: content
-    )
-  }
-}
-
-public extension Sidebar where Header == EmptyView, Footer == EmptyView {
-  /// A sidebar with neither a header strip nor a pinned footer.
-  init(
-    resizable: Bool = false,
-    width: Binding<CGFloat>? = nil,
-    defaultWidth: CGFloat? = nil,
-    minWidth: CGFloat = sidebarMinimumWidth,
-    maxWidth: CGFloat = sidebarMaximumWidth,
-    collapsed: Bool = false,
-    collapsible: SidebarCollapsible = .offcanvas,
-    onCollapse: (() -> Void)? = nil,
-    resizeLabel: String = "Resize sidebar",
-    tint: Tint = .primary,
-    @ViewBuilder content: @escaping () -> Content
-  ) {
-    self.init(
-      headerBuilder: nil,
-      footerBuilder: nil,
-      resizable: resizable,
-      width: width,
-      defaultWidth: defaultWidth,
-      minWidth: minWidth,
-      maxWidth: maxWidth,
-      collapsed: collapsed,
-      collapsible: collapsible,
-      onCollapse: onCollapse,
-      resizeLabel: resizeLabel,
-      tint: tint,
-      content: content
-    )
-  }
-}
-
-/// A labelled run of rows — `SidebarGroup` with its `SidebarGroupLabel` and
-/// `SidebarGroupAction`.
-///
-/// The first run usually goes unlabelled — it is what the column is already
-/// about — and the gap between groups does most of the work. The label sits on
-/// the rows' own inset, in the faint tone, so it reads as the heading of the
-/// labels under it rather than of the column.
-public struct SidebarGroup<Label: View, Action: View, Content: View>: View {
-  public var label: (() -> Label)?
-  public var action: (() -> Action)?
-  @ViewBuilder public var content: () -> Content
-
-  @Environment(\.theme) private var theme
-  @Environment(\.sidebarCollapsed) private var sidebarCollapsed
-  @Environment(\.sidebarCollapsible) private var sidebarCollapsible
-
-  public init(
-    @ViewBuilder label: @escaping () -> Label,
-    @ViewBuilder action: @escaping () -> Action,
-    @ViewBuilder content: @escaping () -> Content
-  ) {
-    self.init(labelBuilder: label, actionBuilder: action, content: content)
-  }
-
-  init(labelBuilder: (() -> Label)?, actionBuilder: (() -> Action)?, content: @escaping () -> Content) {
-    self.label = labelBuilder
-    self.action = actionBuilder
-    self.content = content
-  }
-
-  private var isIconCompact: Bool {
-    sidebarCollapsed && sidebarCollapsible == .icon
-  }
-
-  public var body: some View {
-    let vars = theme.vars
-
-    VStack(alignment: isIconCompact ? .center : .leading, spacing: 0) {
-      if let label, !isIconCompact {
-        // A heading carrying a button is a row of two columns — the label
-        // taking what is left, the button a column of its own — both on the
-        // row's centre. The label's line reserves `sidebar.group-label-height`,
-        // the button's height, so a heading is as tall with one as without.
-        HStack(spacing: 0) {
-          HStack(spacing: 0) {
-            SectionLabel(faint: true) { label() }
-            Spacer(minLength: 0)
-          }
-          .padding(.vertical, vars.spacing1)
-          .padding(.horizontal, vars.spacing25)
-          .frame(minHeight: vars.sidebarGroupLabelHeight)
-          if let action {
-            action()
-              .padding(.leading, vars.spacing1)
-          }
-        }
-      }
-      VStack(alignment: isIconCompact ? .center : .leading, spacing: vars.frameNavGap) {
-        content()
-      }
-      .frame(maxWidth: .infinity, alignment: isIconCompact ? .center : .leading)
-    }
-    .frame(maxWidth: .infinity, alignment: isIconCompact ? .center : .leading)
-    .padding(.vertical, vars.spacing15)
-    .padding(.horizontal, isIconCompact ? vars.spacing15 : vars.spacing25)
-  }
-}
-
-public extension SidebarGroup where Label == Text, Action == EmptyView {
-  /// A group whose label is a plain string.
-  init(_ title: String, @ViewBuilder content: @escaping () -> Content) {
-    self.init(labelBuilder: { Text(title) }, actionBuilder: nil, content: content)
-  }
-}
-
-public extension SidebarGroup where Label == Text {
-  /// A group whose label is a plain string, with a button on it — "add",
-  /// "collapse".
-  init(
-    _ title: String,
-    @ViewBuilder action: @escaping () -> Action,
-    @ViewBuilder content: @escaping () -> Content
-  ) {
-    self.init(labelBuilder: { Text(title) }, actionBuilder: action, content: content)
-  }
-}
-
-public extension SidebarGroup where Label == EmptyView, Action == EmptyView {
-  /// An unnamed run of rows.
-  init(@ViewBuilder content: @escaping () -> Content) {
-    self.init(labelBuilder: nil, actionBuilder: nil, content: content)
-  }
-}
-
-public extension SidebarGroup where Action == EmptyView {
-  /// A group with a label of its own making.
-  init(@ViewBuilder label: @escaping () -> Label, @ViewBuilder content: @escaping () -> Content) {
-    self.init(labelBuilder: label, actionBuilder: nil, content: content)
-  }
-}
-
-/// The card pinned to the foot of a sidebar — a count, a version, a queue.
-public struct SidebarCard<Label: View, Content: View>: View {
-  public var label: (() -> Label)?
-  @ViewBuilder public var content: () -> Content
-
-  @Environment(\.theme) private var theme
-
-  public init(
-    @ViewBuilder label: @escaping () -> Label,
-    @ViewBuilder content: @escaping () -> Content
-  ) {
-    self.init(labelBuilder: label, content: content)
-  }
-
-  init(labelBuilder: (() -> Label)?, content: @escaping () -> Content) {
-    self.label = labelBuilder
-    self.content = content
-  }
-
-  public var body: some View {
-    let vars = theme.vars
-
-    // `margin-top: auto` — a flexible leading spacer is how a stack hands its
-    // slack to one child, so the card sinks to the foot of the column
-    // whatever the list above it does.
-    VStack(spacing: 0) {
-      Spacer(minLength: 0)
-      VStack(alignment: .leading, spacing: vars.spacing2) {
-        if let label {
-          SectionLabel { label() }
-        }
-        content()
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(vars.spacing3)
-      .background(vars.colorSurface)
-      .clipShape(RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular))
-      .border(vars.colorBorder, width: vars.strokeHairline, cornerRadius: vars.radiusLarge)
-    }
-  }
-}
-
-public extension SidebarCard where Label == Text {
-  /// A card whose label is a plain string.
-  init(_ title: String, @ViewBuilder content: @escaping () -> Content) {
-    self.init(labelBuilder: { Text(title) }, content: content)
-  }
-}
-
-public extension SidebarCard where Label == EmptyView {
-  /// An unlabelled card.
-  init(@ViewBuilder content: @escaping () -> Content) {
-    self.init(labelBuilder: nil, content: content)
-  }
-}
-

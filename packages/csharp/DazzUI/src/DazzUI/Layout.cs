@@ -390,17 +390,23 @@ public sealed class Preferences : Surface
         if (IsIconOnly && labelText is not null) Tooltip.Set(this, labelText);
     }
 }
-public enum SidebarCollapsible { None, Offcanvas, Icons }
+public enum SidebarSide { Left, Right }
+public enum SidebarVariant { Sidebar, Floating, Inset }
+public enum SidebarCollapsible { Offcanvas, Icon, None, Icons = Icon }
 public class Sidebar : Surface
 {
+    private readonly ObservableCollection<UIElement> items = [];
     private bool collapsed;
+    private bool dirty;
     private bool animatingWidth;
     private Storyboard? widthTween;
     private int widthVersion;
     private readonly HashSet<NavItem> wired = [];
+    public SidebarSide Side { get; set; } = SidebarSide.Left;
+    public SidebarVariant Variant { get; set; } = SidebarVariant.Sidebar;
     public bool IsCollapsed
     {
-        get => collapsed;
+        get => Collapsible != SidebarCollapsible.None && collapsed;
         set
         {
             if (collapsed == value) return;
@@ -411,12 +417,13 @@ public class Sidebar : Surface
             if (IsLoaded) AnimateWidth(from, to);
         }
     }
-    public SidebarCollapsible Collapsible { get; set; }
+    public SidebarCollapsible Collapsible { get; set; } = SidebarCollapsible.Offcanvas;
     public UIElement? Header { get; set; }
     public UIElement? Footer { get; set; }
-    public IList<UIElement> Items { get; } = new List<UIElement>();
+    public IList<UIElement> Items => items;
     public Sidebar()
     {
+        items.CollectionChanged += (_, _) => Prepare();
         // A collapsed column is narrower than its contents; the clip keeps
         // them from drawing over the page while they slide away.
         SizeChanged += (_, args) => Clip = new RectangleGeometry
@@ -424,9 +431,31 @@ public class Sidebar : Surface
             Rect = new Windows.Foundation.Rect(0, 0, args.NewSize.Width, args.NewSize.Height),
         };
         Unloaded += (_, _) => { widthTween?.Stop(); widthTween = null; animatingWidth = false; };
+        Prepare();
+    }
+    public void Prepare()
+    {
+        dirty = true;
+        if (XamlRoot is not null)
+        {
+            dirty = false;
+            RefreshAppearance();
+        }
+    }
+    protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
+    {
+        if (dirty && XamlRoot is not null)
+        {
+            dirty = false;
+            RefreshAppearance();
+        }
+        return base.MeasureOverride(availableSize);
     }
     private double TargetWidth => IsCollapsed && Collapsible == SidebarCollapsible.Offcanvas ? 0
-        : Theme.Number(IsCollapsed && Collapsible == SidebarCollapsible.Icons ? "frame.sidebar.icon-width" : "frame.sidebar.width");
+        : IsCollapsed && Collapsible == SidebarCollapsible.Icon ? Theme.Number("frame.sidebar.icon-width")
+        : Side == SidebarSide.Right ? Theme.Number("frame.aside.width")
+        : Collapsible == SidebarCollapsible.None ? Theme.Number("frame.rail.width")
+        : Theme.Number("frame.sidebar.width");
     private void AnimateWidth(double from, double to)
     {
         widthTween?.Stop();
@@ -462,10 +491,13 @@ public class Sidebar : Surface
     }
     protected override void RefreshAppearance()
     {
+        dirty = false;
         var target = TargetWidth;
         if (!animatingWidth) Width = target;
-        Background = Theme.Brush("color.surface-column");
-        var icons = IsCollapsed && Collapsible == SidebarCollapsible.Icons;
+        Background = Theme.Brush(Side == SidebarSide.Left && Collapsible == SidebarCollapsible.None
+            ? "color.surface"
+            : "color.surface-column");
+        var icons = IsCollapsed && Collapsible == SidebarCollapsible.Icon;
         foreach (var group in Items.OfType<SidebarGroup>()) group.IsIconOnly = icons;
         var navigation = Items.OfType<NavItem>().Concat(Items.OfType<SidebarGroup>().SelectMany(group => group.Items.OfType<NavItem>())).ToArray();
         foreach (var item in navigation)
@@ -481,7 +513,7 @@ public class Sidebar : Surface
         var scroll = new ScrollViewer { Content = Skin.Column(Theme, Items.ToArray()), HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         Grid.SetRow(scroll, 1); grid.Children.Add(scroll);
         if (Footer is not null && !icons) { Skin.Detach(Footer); Footer.SetValue(Grid.RowProperty, 2); grid.Children.Add(Footer); }
-        Padding = new Thickness(Theme.Number("spacing.2")); Content = grid;
+        Padding = new Thickness(Theme.Number(Collapsible == SidebarCollapsible.None ? "spacing.2.5" : "spacing.2")); Content = grid;
     }
 }
 /// <summary>
@@ -621,47 +653,80 @@ public sealed class Aside : Card
 {
     protected override void RefreshAppearance() { base.RefreshAppearance(); Width = Theme.Number("frame.aside.width"); Background = Theme.Brush("color.surface-column"); }
 }
-/// <summary>
-/// The narrow column beside a page. Its content is built before attachment,
-/// and rebuilt synchronously as its rows change, so replacing the rows never
-/// leaves an empty intermediate measure.
-/// </summary>
-public sealed class Rail : Surface
+/// <summary>Composable shadcn-aligned sidebar parts.</summary>
+public sealed class SidebarHeader : Surface
 {
-    private readonly ObservableCollection<UIElement> items = [];
-    private bool dirty;
-    public IList<UIElement> Items => items;
-    public Rail()
-    {
-        items.CollectionChanged += (_, _) => Prepare();
-        Prepare();
-    }
-    /// <summary>
-    /// Build the rail's content before it is attached, or at its next measure
-    /// when it has no XAML root yet.
-    /// </summary>
-    public void Prepare()
-    {
-        dirty = true;
-        if (XamlRoot is not null)
-        {
-            dirty = false;
-            RefreshAppearance();
-        }
-    }
-    protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
-    {
-        if (dirty && XamlRoot is not null)
-        {
-            dirty = false;
-            RefreshAppearance();
-        }
-        return base.MeasureOverride(availableSize);
-    }
+    public UIElement? Child { get; set; }
     protected override void RefreshAppearance()
     {
-        dirty = false;
-        Width = Theme.Number("frame.rail.width"); Background = Theme.Brush("color.surface-column");
-        Content = Skin.Column(Theme, items.ToArray()); Padding = new Thickness(Theme.Number("spacing.2.5"));
+        MinHeight = Theme.Number("frame.titlebar.size");
+        Padding = new Thickness(Theme.Number("spacing.2.5"), Theme.Number("spacing.2"), Theme.Number("spacing.2.5"), Theme.Number("spacing.2"));
+        Content = Child;
+    }
+}
+public sealed class SidebarFooter : Surface
+{
+    public UIElement? Child { get; set; }
+    protected override void RefreshAppearance()
+    {
+        Padding = new Thickness(Theme.Number("spacing.2.5"), Theme.Number("spacing.2"), Theme.Number("spacing.2.5"), Theme.Number("spacing.2"));
+        Content = Child;
+    }
+}
+public sealed class SidebarContent : Surface
+{
+    public IList<UIElement> Items { get; } = new List<UIElement>();
+    protected override void RefreshAppearance()
+    {
+        Padding = new Thickness(0, Theme.Number("spacing.2"), 0, Theme.Number("spacing.2"));
+        Content = new ScrollViewer { Content = Skin.Column(Theme, Items.ToArray()), HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+    }
+}
+public sealed class SidebarSeparator : Divider { }
+public sealed class SidebarGroupLabel : SidebarHeading { }
+public sealed class SidebarMenu : Surface
+{
+    public IList<UIElement> Items { get; } = new List<UIElement>();
+    protected override void RefreshAppearance() => Content = Skin.Column(Theme, Items.ToArray());
+}
+public sealed class SidebarMenuItem : Surface
+{
+    public UIElement? Child { get; set; }
+    protected override void RefreshAppearance() => Content = Child;
+}
+public sealed class SidebarMenuButton : NavItem { }
+public sealed class SidebarMenuBadge : SidebarBadge { }
+public sealed class SidebarMenuSub : Surface
+{
+    public IList<UIElement> Items { get; } = new List<UIElement>();
+    protected override void RefreshAppearance()
+    {
+        Margin = new Thickness(Theme.Number("spacing.3.5"), 0, Theme.Number("spacing.3.5"), 0);
+        Padding = new Thickness(Theme.Number("spacing.2.5"), Theme.Number("spacing.0.5"), 0, Theme.Number("spacing.0.5"));
+        BorderThickness = new Thickness(Theme.Number("stroke.hairline"), 0, 0, 0);
+        BorderBrush = Theme.Brush("color.border");
+        Content = Skin.Column(Theme, Items.ToArray());
+    }
+}
+public sealed class SidebarMenuSubItem : Surface
+{
+    public UIElement? Child { get; set; }
+    protected override void RefreshAppearance() => Content = Child;
+}
+public sealed class SidebarMenuSubButton : NavItem
+{
+    public SidebarMenuSubButton() { Size = ControlSize.Small; }
+}
+public sealed class SidebarMenuSkeleton : Surface
+{
+    public bool ShowIcon { get; set; }
+    protected override void RefreshAppearance()
+    {
+        Height = Theme.Number("control.medium.size");
+        Padding = new Thickness(Theme.Number("spacing.2.5"), 0, Theme.Number("spacing.2.5"), 0);
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Theme.Number("spacing.1.5"), VerticalAlignment = VerticalAlignment.Center };
+        if (ShowIcon) row.Children.Add(new Skeleton { Shape = SkeletonShape.Rect, Width = Theme.Number("icon.medium"), Height = Theme.Number("icon.medium") });
+        row.Children.Add(new Skeleton { Shape = SkeletonShape.Text, Width = 120 });
+        Content = row;
     }
 }

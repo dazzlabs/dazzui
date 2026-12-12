@@ -810,8 +810,31 @@
 /* Nothing on a row's edge, and nothing under it, once only the glyphs show. */
 .dz-sidebar[data-collapsible='icon'] .dz-sidebar__menu-action,
 .dz-sidebar[data-collapsible='icon'] .dz-sidebar__menu-badge,
-.dz-sidebar[data-collapsible='icon'] .dz-sidebar__menu-sub {
+.dz-sidebar[data-collapsible='icon'] .dz-sidebar__menu-sub,
+.dz-sidebar[data-collapsible='icon'] .dz-sidebar__menu-skeleton-text {
   display: none;
+}
+
+/* Skeleton ---------------------------------------------------------------- */
+
+.dz-sidebar__menu-skeleton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1-5);
+  height: var(--control-medium-size);
+  padding-inline: var(--spacing-2-5);
+  border-radius: var(--radius-small);
+}
+
+.dz-sidebar__menu-skeleton-icon {
+  flex-shrink: 0;
+  width: var(--icon-medium);
+  height: var(--icon-medium);
+  border-radius: var(--radius-small);
+}
+
+.dz-sidebar__menu-skeleton-text {
+  flex: 1;
 }
 
 /* Comfortable --------------------------------------------------------------

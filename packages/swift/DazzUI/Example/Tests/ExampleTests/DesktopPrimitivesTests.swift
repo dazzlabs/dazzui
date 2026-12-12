@@ -131,7 +131,6 @@ final class DesktopPrimitivesTests: XCTestCase {
         XCTAssertEqual(vars.dangerSurface.srgbComponents.a, 1.0, accuracy: 0.01)
         XCTAssertEqual(vars.warnSurface.srgbComponents.a, 1.0, accuracy: 0.01)
         XCTAssertEqual(vars.successSurface.srgbComponents.a, 1.0, accuracy: 0.01)
-        XCTAssertEqual(vars.railSurface.srgbComponents.a, 1.0, accuracy: 0.01)
         XCTAssertGreaterThan(vars.accentHairline.srgbComponents.a, 0)
         XCTAssertGreaterThan(vars.dangerHairline.srgbComponents.a, 0)
         XCTAssertGreaterThan(vars.warnHairline.srgbComponents.a, 0)
@@ -229,24 +228,29 @@ final class DesktopPrimitivesTests: XCTestCase {
     let height: CGFloat = 120
     let root = HStack(spacing: 0) {
       Sidebar(
-        collapsed: true,
         collapsible: .icon,
-        header: { Icon(.panelLeft20Regular) },
-        content: {
+        collapsed: true
+      ) {
+        SidebarHeader { Icon(.panelLeft20Regular) }
+        SidebarContent {
           SidebarGroup("Main") {
-            SidebarMenuButton(
-              active: true,
-              tooltip: "Home",
-              action: {},
-              icon: { Icon(.home20Regular) },
-              label: { Text("Home") }
-            )
+            SidebarMenu {
+              SidebarMenuItem {
+                SidebarMenuButton(
+                  active: true,
+                  tooltip: "Home",
+                  action: {},
+                  icon: { Icon(.home20Regular) },
+                  label: { Text("Home") }
+                )
+              }
+            }
           }
-        },
-        footer: {
+        }
+        SidebarFooter {
           IconButton(label: "Help", icon: .questionCircle20Regular) {}
         }
-      )
+      }
       Rectangle()
         .fill(Color.red)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -375,28 +379,55 @@ final class DesktopPrimitivesTests: XCTestCase {
   func testNewComponentInitializersRenderCleanly() {
     var text = "Hello"
     let textBinding = Binding(get: { text }, set: { text = $0 })
-    var railWidth: CGFloat = 160
-    let railBinding = Binding(get: { railWidth }, set: { railWidth = $0 })
+    var sidebarWidth: CGFloat = 160
+    let sidebarBinding = Binding(get: { sidebarWidth }, set: { sidebarWidth = $0 })
+    var filterQuery = ""
+    let filterBinding = Binding(get: { filterQuery }, set: { filterQuery = $0 })
 
-    let root = HStack(spacing: 0) {
-      Rail(resizable: true, width: railBinding, surface: .rail) {
-        RailGroup("Section") {
-          SidebarMenuButton(
-            active: true,
-            showActionOnHover: true,
-            action: {},
-            icon: { Icon(.folder20Regular) },
-            label: { Text("Projects") },
-            badge: { SidebarMenuBadge("3") },
-            rowAction: {
-              SidebarMenuAction(showOnHover: true) {
-                IconButton(label: "More", icon: .moreHorizontal16Regular) {}
+    let root = SidebarProvider {
+      Sidebar(collapsible: .none, resizable: true, width: sidebarBinding) {
+        SidebarHeader {
+          SidebarInput(text: filterBinding, placeholder: "Filter")
+        }
+        SidebarContent {
+          SidebarGroup {
+            SidebarGroupLabel("Section")
+            SidebarGroupContent {
+              SidebarMenu {
+                SidebarMenuItem {
+                  SidebarMenuButton(
+                    active: true,
+                    showActionOnHover: true,
+                    action: {},
+                    icon: { Icon(.folder20Regular) },
+                    label: { Text("Projects") },
+                    badge: { SidebarMenuBadge("3") },
+                    rowAction: {
+                      SidebarMenuAction(showOnHover: true) {
+                        IconButton(label: "More", icon: .moreHorizontal16Regular) {}
+                      }
+                    }
+                  )
+                  SidebarMenuSub {
+                    SidebarMenuSubItem {
+                      SidebarMenuSubButton(active: true, action: {}) { Text("Active") }
+                    }
+                  }
+                }
+                SidebarMenuItem {
+                  SidebarMenuSkeleton(showIcon: true)
+                }
               }
             }
-          )
+          }
+          SidebarSeparator()
+        }
+        SidebarFooter {
+          SidebarTrigger()
         }
       }
-      SettingsPage {
+      SidebarInset {
+        SettingsPage {
         PreferenceBackButton("All Settings") {}
         PreferenceSection(label: "Account", variant: .card) {
           PreferenceRow(
@@ -474,6 +505,7 @@ final class DesktopPrimitivesTests: XCTestCase {
             Button("Close") {}
           }
         }
+      }
       }
       Aside(width: 200) {
         Text("Inspector")

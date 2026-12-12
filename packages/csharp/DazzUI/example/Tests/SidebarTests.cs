@@ -4,7 +4,7 @@ using UI = DazzUI;
 
 namespace DazzUI.Example;
 
-/// <summary>A rail and a group must measure complete before they are attached, and on every row change.</summary>
+/// <summary>A non-collapsible sidebar and a group must measure complete before they are attached, and on every row change.</summary>
 internal static class SidebarTests
 {
     private static void Check(bool condition, string message)
@@ -35,19 +35,19 @@ internal static class SidebarTests
         shell.UpdateLayout();
         Check(group.ActualHeight > 0, "Clearing and refilling a sidebar group left it with no height.");
 
-        var rail = new UI.Rail();
-        rail.Items.Add(new UI.NavItem { Content = "One" });
-        rail.Prepare();
-        shell.ShowFixture(rail);
+        var secondary = new UI.Sidebar { Collapsible = UI.SidebarCollapsible.None };
+        secondary.Items.Add(new UI.NavItem { Content = "One" });
+        secondary.Prepare();
+        shell.ShowFixture(secondary);
         await Task.Delay(80);
         shell.UpdateLayout();
-        var before = rail.ActualHeight;
-        Check(before > 0, "A rail measured no height before its first theme pass.");
+        var before = secondary.ActualHeight;
+        Check(before > 0, "A non-collapsible sidebar measured no height before its first theme pass.");
 
-        rail.Items.Clear();
-        rail.Items.Add(new UI.NavItem { Content = "Two" });
+        secondary.Items.Clear();
+        secondary.Items.Add(new UI.NavItem { Content = "Two" });
         shell.UpdateLayout();
-        Check(rail.ActualHeight > 0 && Math.Abs(rail.ActualHeight - before) < 1,
-            $"Replacing a rail's rows changed its height from {before}px to {rail.ActualHeight}px.");
+        Check(secondary.ActualHeight > 0 && Math.Abs(secondary.ActualHeight - before) < 1,
+            $"Replacing a sidebar's rows changed its height from {before}px to {secondary.ActualHeight}px.");
     }
 }

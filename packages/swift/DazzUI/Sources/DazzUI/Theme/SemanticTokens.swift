@@ -270,12 +270,6 @@ public extension ThemeVariables {
     colorSuccess[600].opacity(washEdge)
   }
 
-  /// Second-column navigation rail surface: halfway between `colorSurfaceColumn`
-  /// and `colorSurface`, reading as one step closer to the content pane.
-  var railSurface: Color {
-    colorSurfaceColumn.lerp(to: colorSurface, t: 0.5)
-  }
-
   /// Emphasized selection highlight for active list rows and selected blocks.
   var selection: Color {
     controlColor(.tinted, .surface, tint: .primary, state: .normal)

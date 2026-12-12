@@ -6,7 +6,7 @@ import SwiftUI
 ///
 /// Desktop layouts keep their design-system geometry unchanged in both modes;
 /// touch mode widens invisible hit targets on thin handles (`Splitter`,
-/// `Sidebar`, `Rail`, `Slider`) and enables touch affordances such as
+/// `Sidebar`, `Slider`) and enables touch affordances such as
 /// swipe-to-dismiss drawers and tap-to-toggle preview cards.
 public enum InputModality: String, CaseIterable, Sendable {
   case pointer

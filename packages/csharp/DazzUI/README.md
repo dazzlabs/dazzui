@@ -70,8 +70,12 @@ geometry tolerances and read actual rendered bounds.
 - Feedback: Progress, Meter, Slider, RangeSlider, Spinner, Skeleton,
   SkeletonText, Step, StepList, Toast and ToastViewport.
 - Layout and navigation: ActionBar, Accordion, Collapsible, Preferences,
-  PreferenceSection, PreferenceGroup, PreferenceRow, Sidebar, SidebarGroup,
-  NavItem, Aside, Rail, Splitter, Tree, Table, TableHead, TableRow and TableCell.
+  PreferenceSection, PreferenceGroup, PreferenceRow, Sidebar, SidebarHeader,
+  SidebarContent, SidebarFooter, SidebarSeparator, SidebarGroup,
+  SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton,
+  SidebarMenuBadge, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton,
+  SidebarMenuSkeleton, NavItem, Aside, Splitter, Tree, Table, TableHead,
+  TableRow and TableCell.
 - Overlays: Menu, ContextMenu, Menubar, Popover, PreviewCard, Tooltip,
   Dialog and Drawer.
 - Window chrome: WindowTitlebar with its leading, title, toolbar, trailing and

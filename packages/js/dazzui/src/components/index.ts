@@ -173,6 +173,8 @@ export {
   type SidebarMenuButtonSize,
   type SidebarMenuButtonVariant,
   SidebarMenuItem,
+  SidebarMenuSkeleton,
+  type SidebarMenuSkeletonProps,
   SidebarMenuSub,
   SidebarMenuSubButton,
   type SidebarMenuSubButtonProps,

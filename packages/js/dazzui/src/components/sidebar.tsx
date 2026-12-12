@@ -26,19 +26,19 @@ import { Divider, type DividerProps } from './divider'
 import { Icon } from './icon'
 import { IconButton, type IconButtonProps } from './icon-button'
 import { SectionLabel } from './section-label'
+import { Skeleton } from './skeleton'
 import { TextField, type TextFieldProps } from './text-field'
 import { Tooltip, TooltipProvider } from './tooltip'
 
 /*
  * The sidebar, after shadcn's: one column and the parts it is built from,
  * rather than a component per place a column can stand. A second navigation
- * column is a second `Sidebar` with a narrower `--sidebar-width`; the
- * information column on the far edge is a `Sidebar` with `side="right"`.
- * What differs between them is what is put inside, not the column.
+ * column is a second `Sidebar` with `collapsible="none"` (or a narrower
+ * `width`); the information column on the far edge is a `Sidebar` with
+ * `side="right"`. What differs between them is what is put inside, not the
+ * column.
  *
- * Two of shadcn's parts are not here. The mobile `Sheet` is a phone's
- * concern and this is a desktop kit; and `SidebarMenuSkeleton` needs a
- * skeleton primitive the system does not have yet.
+ * The mobile `Sheet` is omitted because this is a desktop kit.
  */
 
 /** ⌘B, as every editor with a sidebar has it. */
@@ -789,5 +789,33 @@ export function SidebarMenuSubButton({
       className={cx('dz-sidebar__menu-sub-button', className)}
       {...props}
     />
+  )
+}
+
+export interface SidebarMenuSkeletonProps extends ComponentPropsWithoutRef<'div'> {
+  /** Reserve a leading icon placeholder beside the label bar. */
+  showIcon?: boolean
+  /** Width of the text bar; defaults to a deterministic width. */
+  barWidth?: string | number
+}
+
+/** Loading placeholder for a sidebar menu row. */
+export function SidebarMenuSkeleton({
+  showIcon = false,
+  barWidth = '70%',
+  className,
+  ...props
+}: SidebarMenuSkeletonProps) {
+  return (
+    <div className={cx('dz-sidebar__menu-skeleton', className)} {...props}>
+      {showIcon ? (
+        <Skeleton shape="rect" className="dz-sidebar__menu-skeleton-icon" />
+      ) : null}
+      <Skeleton
+        shape="text"
+        width={barWidth}
+        className="dz-sidebar__menu-skeleton-text"
+      />
+    </div>
   )
 }
