@@ -77,6 +77,7 @@ impl RenderOnce for PreferenceThemeSwatches {
         });
         let current = self.value.or_else(|| own.read(cx).clone());
         let mut buttons = Vec::with_capacity(self.options.len());
+        let mut widths = Vec::with_capacity(self.options.len());
         for option in self.options {
             let name = option.theme.as_ref().unwrap_or(&option.value);
             // Bright Light is :root, with no data-theme selector. Explicit
@@ -105,6 +106,7 @@ impl RenderOnce for PreferenceThemeSwatches {
                 .map_or(host.control_small_size, |entry| {
                     entry.tokens.control_small_size
                 });
+            widths.push(size * 1.5);
             let palette = if name.is_empty() {
                 Theme::named("bright-light").unwrap().tokens
             } else {
@@ -209,13 +211,56 @@ impl RenderOnce for PreferenceThemeSwatches {
                 ),
             );
         }
+        let gap = host.preferences_theme_swatches_gap;
+        let limit = window.use_keyed_state(part_id(&self.id, "limit"), cx, |_, _| None::<f32>);
+        let current_limit = *limit.read(cx);
+        // Measure the available width independently of the balanced run, so
+        // resizing back to one line never depends on the previous cap.
         div()
             .id(self.id)
             .flex()
-            .flex_wrap()
+            .w_full()
+            .min_w_0()
             .justify_end()
-            .gap(px(host.spacing_1_5))
-            .children(buttons)
+            .py(px(host.preferences_theme_swatches_padding))
+            .child(
+                gpui::canvas(
+                    move |bounds, _, cx| {
+                        let available = f32::from(bounds.size.width);
+                        let next = widths.first().and_then(|&width| {
+                            if widths.iter().any(|&w| w != width) {
+                                return None;
+                            }
+                            let capacity =
+                                (((available + gap) / (width + gap)).floor() as usize).max(1);
+                            let rows = widths.len().div_ceil(capacity);
+                            let columns = widths.len().div_ceil(rows);
+                            (rows > 1).then_some(columns as f32 * (width + gap) - gap)
+                        });
+                        if next != current_limit {
+                            cx.defer(move |cx| {
+                                limit.update(cx, |state, cx| {
+                                    *state = next;
+                                    cx.notify();
+                                })
+                            });
+                        }
+                    },
+                    |_, _, _, _| {},
+                )
+                .absolute()
+                .size_full(),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_wrap()
+                    .min_w_0()
+                    .when_some(current_limit, |run, width| run.max_w(px(width)))
+                    .justify_end()
+                    .gap(px(gap))
+                    .children(buttons),
+            )
     }
 }
 

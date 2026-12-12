@@ -177,7 +177,7 @@ pub fn PreferenceRow(p: PreferenceRowProps, cx: Scope<PreferenceRowEvent>) -> im
             .flex_row()
             .items_center()
             .w_full()
-            .min_h(move || px(theme.tokens().control_medium_size))
+            .min_h(move || px(theme.tokens().preferences_row_min_height))
             .gap(move || px(theme.tokens().spacing_2_5))
             .child(p.icon.place(|s| s.flex_shrink_0()))
             .child(
@@ -207,6 +207,7 @@ pub fn PreferenceRow(p: PreferenceRowProps, cx: Scope<PreferenceRowEvent>) -> im
                     .flex_row()
                     .items_center()
                     .flex_shrink_0()
+                    .py(move || px(theme.tokens().preferences_row_control_padding))
                     .gap(move || px(theme.tokens().spacing_2_5))
                     .child(p.children)
                     .child(when(p.interactive, || crate::icon("ChevronRight12Regular"))),

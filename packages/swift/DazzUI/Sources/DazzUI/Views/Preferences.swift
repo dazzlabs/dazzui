@@ -309,10 +309,8 @@ public enum PreferenceRowAlign: String, CaseIterable, Sendable {
 
 /// One preference row: title and optional subtitle left, control right.
 ///
-/// A row's height is a minimum plus a pad on its text, never a fixed height.
-/// The minimum keeps the text column in one rhythm whatever control sits on
-/// the right; the pad rides on the text so a row grows for content — a
-/// subtitle, a wrapped title — and never for a control.
+/// Both columns reserve vertical space. The taller column sets the row's
+/// height when a subtitle or a wrapped control exceeds the minimum.
 public struct PreferenceRow<Icon: View, Trailing: View>: View {
   public var title: String
   /// The second line, for what the title cannot say in three words.
@@ -441,11 +439,12 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
               .foregroundStyle(vars.colorContentSubtle)
           }
         }
-        .padding(.vertical, align == .top ? vars.preferencesRowPadding : 0)
+        .padding(.top, align == .top ? vars.preferencesRowPadding : vars.preferencesRowControlPadding)
+        .padding(.bottom, vars.preferencesRowControlPadding)
       }
     }
     .multilineTextAlignment(.leading)
-    .frame(maxWidth: .infinity, minHeight: vars.controlMediumSize, alignment: .leading)
+    .frame(maxWidth: .infinity, minHeight: vars.preferencesRowMinHeight, alignment: .leading)
   }
 
   /// The wash previews selection — the accent at 8% — because an interactive
@@ -601,7 +600,7 @@ public struct PreferenceThemeSwatches<Value: Hashable>: View {
   }
 
   public var body: some View {
-    PreferenceSwatchLayout(spacing: page.vars.spacing15) {
+    PreferenceSwatchLayout(spacing: page.vars.preferencesThemeSwatchesGap) {
       ForEach(options) { option in
         PreferenceSwatch(
           option: option, selected: option.value == (value ?? own)
@@ -611,6 +610,7 @@ public struct PreferenceThemeSwatches<Value: Hashable>: View {
         }
       }
     }
+    .padding(.vertical, page.vars.preferencesThemeSwatchesPadding)
     .accessibilityElement(children: .contain)
   }
 }
@@ -702,10 +702,22 @@ private struct PreferenceSwatchLayout: Layout {
     cache.sizes = subviews.map { $0.sizeThatFits(.unspecified) }
   }
 
+  // Keep the minimum number of lines, then distribute equal-size previews
+  // across them. A mixed set keeps its intrinsic widths and natural wrapping.
+  private func balancedWidth(_ limit: CGFloat, sizes: [CGSize]) -> CGFloat {
+    guard let width = sizes.first?.width, width > 0,
+      sizes.allSatisfy({ $0.width == width }) else { return limit }
+    let stride = width + spacing
+    let count = CGFloat(sizes.count)
+    let capacity = max(1, floor((limit + spacing) / stride))
+    let lines = max(1, ceil(count / capacity))
+    return ceil(count / lines) * stride - spacing
+  }
+
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
     let sizes = cache.sizes
     guard !sizes.isEmpty else { return .zero }
-    let limit = proposal.width ?? .infinity
+    let limit = balancedWidth(proposal.width ?? .infinity, sizes: sizes)
     var totalWidth: CGFloat = 0
     var totalHeight: CGFloat = 0
     var rowWidth: CGFloat = 0
@@ -733,7 +745,7 @@ private struct PreferenceSwatchLayout: Layout {
     let sizes = cache.sizes
     let count = sizes.count
     guard count > 0 else { return }
-    let limit = bounds.width
+    let limit = balancedWidth(bounds.width, sizes: sizes)
     var y = bounds.minY
     var start = 0
     while start < count {

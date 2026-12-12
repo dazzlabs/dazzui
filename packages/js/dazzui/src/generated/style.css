@@ -1136,9 +1136,13 @@
   --preferences-footer-gap: var(--spacing-1);
   --preferences-group-gap: var(--spacing-10);
   --preferences-heading-gap: var(--spacing-2);
+  --preferences-row-control-padding: var(--spacing-1);
   --preferences-row-gap: var(--spacing-1);
+  --preferences-row-min-height: var(--spacing-8);
   --preferences-row-padding: var(--spacing-1-5);
   --preferences-section-gap: var(--spacing-6);
+  --preferences-theme-swatches-gap: var(--spacing-1-5);
+  --preferences-theme-swatches-padding: var(--spacing-0-5);
   --preferences-title-gap: var(--spacing-4);
   --preferences-width: 30rem;
   --preview-card-close-delay: 300ms;

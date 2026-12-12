@@ -192,10 +192,11 @@
 .dz-empty-state { padding: var(--spacing-14) var(--spacing-8); }
 .dz-empty-state-title { color: var(--color-content-subtle); }
 .dz-preferences { min-width: var(--preferences-width); }
-.dz-preference-row { min-height: var(--control-medium-size); padding: 0; }
+.dz-preference-row { min-height: var(--preferences-row-min-height); padding: 0; }
 button.dz-preference-row { margin: 0 calc(var(--spacing-2) * -1); padding: 0 var(--spacing-2); border: 0; border-radius: var(--control-container-radius); background: none; background-image: none; box-shadow: none; color: inherit; text-shadow: none; }
 button.dz-preference-row:hover { background-color: var(--recipe-plain-surface-hovered); }
 button.dz-preference-row:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.dz-preference-trailing { padding: var(--preferences-row-control-padding) 0; }
 .dz-preference-text { padding: var(--preferences-row-padding) 0; }
 .dz-preference-subtitle { color: var(--color-content-subtle); }
 .dz-option-card { padding: var(--spacing-3-5) var(--spacing-3); border: var(--stroke-hairline) solid var(--color-border); border-radius: var(--radius-large); background: var(--color-surface-muted); border-spacing: 0; }

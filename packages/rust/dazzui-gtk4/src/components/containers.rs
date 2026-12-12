@@ -175,8 +175,12 @@ pub fn preference_row(
         column.append(&hint);
     }
     w.append(&column);
+    let trailing = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    trailing.add_css_class("dz-preference-trailing");
+    trailing.set_valign(gtk::Align::Center);
     control.set_valign(gtk::Align::Center);
-    w.append(control);
+    trailing.append(control);
+    w.append(&trailing);
     crate::DazzWidgetExt::set_dazz_label(control, text);
     w
 }

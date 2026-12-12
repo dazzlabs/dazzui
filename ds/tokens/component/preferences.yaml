@@ -6,10 +6,23 @@ preferences:
     $type: dimension
     $value: 30rem
 
+  row-min-height:
+    $type: dimension
+    $value: "{spacing.8}"
+  # Controls get their own breathing room even when they set the row height.
+  row-control-padding:
+    $type: dimension
+    $value: "{spacing.1}"
+  # Extra space above and below a swatch run for its outward selection ring.
+  theme-swatches-padding:
+    $type: dimension
+    $value: "{spacing.0.5}"
+  theme-swatches-gap:
+    $type: dimension
+    $value: "{spacing.1.5}"
+
   # The pad a row's text wears above and below, so a row that grows a second
-  # line keeps air over its title and under its subtitle rather than closing
-  # to the run between rows. A single line is shorter than the control
-  # height with this on, and the row's minimum still centres it.
+  # line keeps air over its title and under its subtitle.
   row-padding:
     $type: dimension
     $value: "{spacing.1.5}"
@@ -28,8 +41,7 @@ preferences:
   row-gap:
     $type: dimension
     $value: "{spacing.1}"
-  # Under a section's label. The first row's pad brings it to sixteen, under
-  # what two rows keep between them.
+  # Under a section's label, before the first row's own padding.
   heading-gap:
     $type: dimension
     $value: "{spacing.2}"

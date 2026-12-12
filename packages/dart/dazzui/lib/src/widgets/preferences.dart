@@ -335,7 +335,7 @@ enum PreferenceRowTint with WidgetTint {
   danger,
 }
 
-/// One decision. Text sets the minimum height; an opening row owns its
+/// One decision. An opening row owns its
 /// expanded border box, hover wash, focus ring and button semantics.
 class PreferenceRow extends StatelessWidget {
   const PreferenceRow({
@@ -372,6 +372,10 @@ class PreferenceRow extends StatelessWidget {
     final bool wraps =
         trailing != null &&
         (wrapControl || trailing is PreferenceThemeSwatches);
+
+    final controlPadding = EdgeInsets.symmetric(
+      vertical: vars.preferencesRowControlPadding,
+    );
 
     Widget content(Set<WidgetState> states) {
       final bool hovered = states.contains(WidgetState.hovered);
@@ -425,34 +429,41 @@ class PreferenceRow extends StatelessWidget {
             ),
           ),
           if (wraps)
-            Expanded(child: trailing!)
+            Expanded(
+              child: Padding(padding: controlPadding, child: trailing!),
+            )
           else if (trailing != null || interactive)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: vars.spacing25,
-              children: [
-                ?trailing,
-                if (interactive)
-                  ExcludeSemantics(
-                    child: Text(
-                      '›',
-                      style: vars.bodyMedium.copyWith(color: vars.colorContent),
+            Padding(
+              padding: controlPadding,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: vars.spacing25,
+                children: [
+                  ?trailing,
+                  if (interactive)
+                    ExcludeSemantics(
+                      child: Text(
+                        '›',
+                        style: vars.bodyMedium.copyWith(
+                          color: vars.colorContent,
+                        ),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
         ],
       );
 
       if (!interactive) {
         return ConstrainedBox(
-          constraints: BoxConstraints(minHeight: vars.controlMediumSize),
+          constraints: BoxConstraints(minHeight: vars.preferencesRowMinHeight),
           child: row,
         );
       }
 
       return ConstrainedBox(
-        constraints: BoxConstraints(minHeight: vars.controlMediumSize),
+        constraints: BoxConstraints(minHeight: vars.preferencesRowMinHeight),
         child: TweenAnimationBuilder<Color?>(
           duration: vars.motionDuration,
           curve: vars.motionEasing,
@@ -551,48 +562,82 @@ class _PreferenceThemeSwatchesState<T>
   Widget build(BuildContext context) {
     final ThemeVariables page = Theme.of(context).vars;
     final T? current = widget.value ?? _own;
-    return Semantics(
-      container: true,
-      label: widget.semanticsLabel,
-      child: Wrap(
-        alignment: WrapAlignment.end,
-        spacing: page.spacing15,
-        runSpacing: page.spacing15,
-        children: [
-          for (final option in widget.options)
-            Tooltip(
-              key: ValueKey(option.value),
-              label: option.label,
-              child: MergeSemantics(
-                child: Semantics(
-                  inMutuallyExclusiveGroup: true,
-                  child: Pressable(
-                    semanticsLabel: option.label,
-                    checked: option.value == current,
-                    borderRadius: const BorderRadius.all(
-                      Radius.circular(_themeSwatchRadius),
+    final gap = page.preferencesThemeSwatchesGap;
+    final options = widget.options;
+    final swatches = Wrap(
+      alignment: WrapAlignment.end,
+      spacing: gap,
+      runSpacing: gap,
+      children: [
+        for (final option in options)
+          Tooltip(
+            key: ValueKey(option.value),
+            label: option.label,
+            child: MergeSemantics(
+              child: Semantics(
+                inMutuallyExclusiveGroup: true,
+                child: Pressable(
+                  semanticsLabel: option.label,
+                  checked: option.value == current,
+                  borderRadius: const BorderRadius.all(
+                    Radius.circular(_themeSwatchRadius),
+                  ),
+                  onPressed: () {
+                    setState(() => _own = option.value);
+                    widget.onValueChange?.call(option.value);
+                  },
+                  builder: (context, states) => CustomPaint(
+                    painter: _ThemeSwatchPainter(
+                      vars: option.variables,
+                      page: page,
+                      selected: option.value == current,
+                      direction: Directionality.of(context),
                     ),
-                    onPressed: () {
-                      setState(() => _own = option.value);
-                      widget.onValueChange?.call(option.value);
-                    },
-                    builder: (context, states) => CustomPaint(
-                      painter: _ThemeSwatchPainter(
-                        vars: option.variables,
-                        page: page,
-                        selected: option.value == current,
-                        direction: Directionality.of(context),
-                      ),
-                      child: SizedBox(
-                        width: option.variables.controlSmallSize * 1.5,
-                        height: option.variables.controlSmallSize,
-                      ),
+                    child: SizedBox(
+                      width: option.variables.controlSmallSize * 1.5,
+                      height: option.variables.controlSmallSize,
                     ),
                   ),
                 ),
               ),
             ),
-        ],
+          ),
+      ],
+    );
+    return Semantics(
+      container: true,
+      label: widget.semanticsLabel,
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          vertical: page.preferencesThemeSwatchesPadding,
+        ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            double limit = constraints.maxWidth;
+            // Keep natural wrapping for previews with different dimensions.
+            if (limit.isFinite && options.isNotEmpty) {
+              final size = options.first.variables.controlSmallSize;
+              if (options.every((o) => o.variables.controlSmallSize == size)) {
+                final stride = size * 1.5 + gap;
+                final capacity = ((limit + gap) / stride).floor().clamp(
+                  1,
+                  options.length,
+                );
+                final rows = (options.length / capacity).ceil();
+                limit = (options.length / rows).ceil() * stride - gap;
+              }
+            }
+            return Align(
+              alignment: AlignmentDirectional.centerEnd,
+              widthFactor: 1,
+              heightFactor: 1,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: limit),
+                child: swatches,
+              ),
+            );
+          },
+        ),
       ),
     );
   }

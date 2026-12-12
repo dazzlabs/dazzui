@@ -140,7 +140,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(
         tester.getSize(find.byType(PreferenceRow)).height,
-        themeVariables.controlMediumSize,
+        themeVariables.preferencesRowMinHeight,
       );
     },
   );

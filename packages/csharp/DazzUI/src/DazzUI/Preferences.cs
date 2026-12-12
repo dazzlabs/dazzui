@@ -27,7 +27,7 @@ public sealed class PreferenceThemeSwatches : Surface
 
     public PreferenceThemeSwatches()
     {
-        panel.Spacing = Theme.Number("spacing.1.5");
+        panel.Spacing = Theme.Number("preferences.theme-swatches-gap");
         Content = panel;
         HorizontalAlignment = HorizontalAlignment.Right;
         Options.CollectionChanged += (_, _) => Rebuild();
@@ -63,7 +63,7 @@ public sealed class PreferenceThemeSwatches : Surface
 
     protected override void RefreshAppearance()
     {
-        panel.Spacing = Theme.Number("spacing.1.5");
+        panel.Spacing = Theme.Number("preferences.theme-swatches-gap");
         foreach (var (_, swatch) in swatches) swatch.Paint();
     }
 }
@@ -162,6 +162,17 @@ internal sealed class SwatchPanel : Panel
     private List<List<UIElement>> Rows(double width)
     {
         var rows = new List<List<UIElement>>();
+        // Keep natural wrapping for mixed-size previews.
+        if (Children.Count > 1 && double.IsFinite(width))
+        {
+            var size = Children[0].DesiredSize.Width;
+            if (size > 0 && Children.All(child => child.DesiredSize.Width == size))
+            {
+                var capacity = Math.Max(1, Math.Floor((width + Spacing) / (size + Spacing)));
+                var lines = Math.Ceiling(Children.Count / capacity);
+                width = Math.Ceiling(Children.Count / lines) * (size + Spacing) - Spacing;
+            }
+        }
         var row = new List<UIElement>();
         double run = 0;
         foreach (var child in Children)

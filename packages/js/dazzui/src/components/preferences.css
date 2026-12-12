@@ -208,17 +208,12 @@
   margin-block: calc(var(--preferences-group-gap) / -2);
 }
 
-/*
- * A row's height is a minimum plus a pad on its text, never a fixed height.
- * The minimum keeps the text column in one rhythm whatever control sits on the
- * right; the pad rides on the text so a row grows for content — a subtitle, a
- * wrapped title — and never for a control.
- */
+/* Both columns reserve vertical space, including when controls wrap. */
 .dz-preference-row {
   display: flex;
   align-items: center;
   gap: var(--spacing-2-5);
-  min-height: var(--control-medium-size);
+  min-height: var(--preferences-row-min-height);
   width: 100%;
   border: 0;
   /* An interactive row is a button, and the reset has to reach its own
@@ -322,6 +317,7 @@
   flex-shrink: 0;
   align-items: center;
   gap: var(--spacing-2-5);
+  padding-block: var(--preferences-row-control-padding);
   margin-inline-start: auto;
 }
 
@@ -341,17 +337,27 @@
  * a select would. Every surface inside a swatch reads the theme it nests. */
 .dz-preference-themes {
   display: flex;
+  min-width: 0;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.dz-preference-themes__options {
+  display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--spacing-1-5);
+  gap: var(--preferences-theme-swatches-gap);
 }
 
 /* A run of swatches is the one control in a row that can give way: in a
    column too narrow for the run, it wraps under itself rather than pushing
    past the row's edge or squeezing the title out. */
 .dz-preference-row__trailing:has(> .dz-preference-themes) {
-  flex-shrink: 1;
+  flex: 1;
   min-width: 0;
+  padding-block: calc(
+    var(--preferences-row-control-padding) + var(--preferences-theme-swatches-padding)
+  );
 }
 
 .dz-preference-row:has(.dz-preference-themes) .dz-preference-row__text {

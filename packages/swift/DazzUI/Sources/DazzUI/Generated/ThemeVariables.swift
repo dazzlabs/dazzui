@@ -2876,6 +2876,10 @@ public struct ThemeVariables: Sendable {
   public var checkboxLargeBox: CGFloat { spacing5 }
   public var dialogScrimColor: Color { colorContent }
   public var iconButtonTinyIconSize: CGFloat { spacing4 }
+  public var preferencesRowMinHeight: CGFloat { spacing8 }
+  public var preferencesRowControlPadding: CGFloat { spacing1 }
+  public var preferencesThemeSwatchesPadding: CGFloat { spacing05 }
+  public var preferencesThemeSwatchesGap: CGFloat { spacing15 }
   public var preferencesRowPadding: CGFloat { spacing15 }
   public var preferencesRowGap: CGFloat { spacing1 }
   public var preferencesHeadingGap: CGFloat { spacing2 }

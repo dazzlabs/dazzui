@@ -169,14 +169,14 @@ public sealed class Accordion : Surface
 }
 /// <summary>
 /// One setting: its title over an optional subtitle, and the control at the
-/// row's end. The row's height is a floor plus a pad on its text, never a
-/// height, so it grows for a second line and never for a control. A row that
+/// row's end. Both columns reserve vertical space above and below. A row that
 /// opens something washes under the pointer and ends in a chevron.
 /// </summary>
 public sealed class PreferenceRow : Surface
 {
     private const string ActionTemplate = "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='Button'><Border Background='Transparent' CornerRadius='{TemplateBinding CornerRadius}' Padding='{TemplateBinding Padding}'><ContentPresenter Content='{TemplateBinding Content}' HorizontalContentAlignment='Stretch' VerticalContentAlignment='Center'/></Border></ControlTemplate>";
     private readonly Microsoft.UI.Xaml.Controls.Button action = new() { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, MinHeight = 0, MinWidth = 0 };
+    private readonly Grid controlSlot = new() { VerticalAlignment = VerticalAlignment.Center };
     private bool hovered;
     public string Label { get; set; } = "";
     public string? Description { get; set; }
@@ -240,10 +240,16 @@ public sealed class PreferenceRow : Surface
             if (swatches) grid.ColumnDefinitions[Leading is null ? 0 : 1].Width = GridLength.Auto;
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = swatches ? new GridLength(1, GridUnitType.Star) : GridLength.Auto });
             end.VerticalAlignment = VerticalAlignment.Center;
-            Grid.SetColumn(end, grid.ColumnDefinitions.Count - 1); children.Add(end);
+            var pad = Theme.Number("preferences.row-control-padding");
+            if (swatches) pad += Theme.Number("preferences.theme-swatches-padding");
+            controlSlot.Padding = new Thickness(0, pad, 0, pad);
+            Skin.Children(controlSlot, [end]);
+            Grid.SetColumn(controlSlot, grid.ColumnDefinitions.Count - 1);
+            children.Add(controlSlot);
         }
+        else controlSlot.Children.Clear();
         Skin.Children(grid, children);
-        MinHeight = Theme.Number("control.medium.size");
+        MinHeight = Theme.Number("preferences.row-min-height");
         var inset = Interactive ? Theme.Number("spacing.2") : 0;
         Padding = new Thickness(0);
         Margin = new Thickness(-inset, 0, -inset, 0);

@@ -140,6 +140,70 @@ void main() {
     expect(changed, 'paper');
   });
 
+  testWidgets('adjacent theme rows balance their lines and clear both rings', (
+    tester,
+  ) async {
+    final vars = ThemeData.brightLight().vars;
+    final gap = vars.preferencesThemeSwatchesGap;
+    final stride = vars.controlSmallSize * 1.5 + gap;
+    const titleWidth = 50.0;
+    for (final capacity in [6, 5, 4, 3, 2, 1, 6]) {
+      await tester.pumpWidget(
+        host(
+          Center(
+            child: SizedBox(
+              width: titleWidth + vars.spacing25 + stride * capacity - gap,
+              child: PreferenceSection(
+                children: [
+                  for (int row = 0; row < 2; row++)
+                    PreferenceRow(
+                      title: const SizedBox(
+                        width: titleWidth,
+                        child: Text('A'),
+                      ),
+                      trailing: PreferenceThemeSwatches(
+                        value: '$row-5',
+                        options: [
+                          for (int i = 0; i < 6; i++)
+                            PreferenceThemeOption(
+                              value: '$row-$i',
+                              label: 'Theme $i',
+                              theme: 'studio-light',
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      Rect box(int row, int index) =>
+          tester.getRect(find.byKey(ValueKey('$row-$index')));
+      final columns = (6 / (6 / capacity).ceil()).ceil();
+      for (int i = 0; i < 6; i++) {
+        expect(
+          box(0, i).top - box(0, 0).top,
+          (i ~/ columns) * (vars.controlSmallSize + gap),
+        );
+      }
+      final separation = box(1, 0).top - box(0, 5).bottom;
+      expect(
+        separation,
+        vars.preferencesRowGap +
+            2 *
+                (vars.preferencesRowControlPadding +
+                    vars.preferencesThemeSwatchesPadding),
+      );
+      expect(
+        separation - 2 * (vars.strokeHairline + vars.strokeControl),
+        greaterThan(gap),
+      );
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('a narrow preference row wraps swatches and retains its label', (
     tester,
   ) async {

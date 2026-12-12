@@ -3,6 +3,8 @@ import {
   type ComponentPropsWithoutRef,
   type CSSProperties,
   type ReactNode,
+  useLayoutEffect,
+  useRef,
   useState,
 } from 'react'
 
@@ -304,44 +306,77 @@ export function PreferenceThemeSwatches<T extends string = string>({
 }: PreferenceThemeSwatchesProps<T>) {
   const [own, setOwn] = useState(defaultValue)
   const current = value ?? own
+  const run = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const list = run.current!
+    const container = list.parentElement!
+    const buttons = Array.from(list.querySelectorAll('[role="radio"]'))
+    // Observe the available width independently of the capped run, so it
+    // can expand again on resize. Mixed-size previews keep natural wrapping.
+    function balance() {
+      const width = container.getBoundingClientRect().width
+      const size = buttons[0]?.getBoundingClientRect().width
+      const gap = parseFloat(getComputedStyle(list).columnGap)
+      let limit = ''
+      if (
+        size &&
+        buttons.every(b => b.getBoundingClientRect().width === size)
+      ) {
+        const capacity = Math.max(1, Math.floor((width + gap) / (size + gap)))
+        const rows = Math.ceil(buttons.length / capacity)
+        if (rows > 1) {
+          const columns = Math.ceil(buttons.length / rows)
+          limit = (size + gap) * columns - gap + 'px'
+        }
+      }
+      list.style.maxWidth = limit
+    }
+    balance()
+    const observer = new ResizeObserver(balance)
+    observer.observe(container)
+    buttons.forEach(button => observer.observe(button))
+    return () => observer.disconnect()
+  }, [options])
   return (
     <div
       role="radiogroup"
       className={cx('dz-preference-themes', className)}
       {...props}
     >
-      {options.map(option => {
-        const theme = option.theme ?? option.value
-        const atRoot = theme === ''
-        return (
-          <Tooltip key={option.value} label={option.label}>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={option.value === current}
-              aria-label={option.label}
-              className="dz-preference-themes__swatch"
-              onClick={() => {
-                setOwn(option.value)
-                onValueChange?.(option.value)
-              }}
-            >
-              <span
-                className="dz-preference-themes__window"
-                data-theme={atRoot ? undefined : theme}
-                style={atRoot ? readRootTheme() : undefined}
-                aria-hidden
+      <div ref={run} className="dz-preference-themes__options">
+        {options.map(option => {
+          const theme = option.theme ?? option.value
+          const atRoot = theme === ''
+          return (
+            <Tooltip key={option.value} label={option.label}>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={option.value === current}
+                aria-label={option.label}
+                className="dz-preference-themes__swatch"
+                onClick={() => {
+                  setOwn(option.value)
+                  onValueChange?.(option.value)
+                }}
               >
-                <span className="dz-preference-themes__column" />
-                <span className="dz-preference-themes__paper">
-                  <span className="dz-preference-themes__ink" />
-                  <span className="dz-preference-themes__accent" />
+                <span
+                  className="dz-preference-themes__window"
+                  data-theme={atRoot ? undefined : theme}
+                  style={atRoot ? readRootTheme() : undefined}
+                  aria-hidden
+                >
+                  <span className="dz-preference-themes__column" />
+                  <span className="dz-preference-themes__paper">
+                    <span className="dz-preference-themes__ink" />
+                    <span className="dz-preference-themes__accent" />
+                  </span>
                 </span>
-              </span>
-            </button>
-          </Tooltip>
-        )
-      })}
+              </button>
+            </Tooltip>
+          )
+        })}
+      </div>
     </div>
   )
 }

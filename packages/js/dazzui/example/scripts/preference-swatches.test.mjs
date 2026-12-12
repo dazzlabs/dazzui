@@ -21,7 +21,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
         import {createElement as h} from 'react'
         import {createRoot} from 'react-dom/client'
         import {flushSync} from 'react-dom'
-        import {PreferenceRow, PreferenceThemeSwatches, Button} from '@dazzlabs/dazzui'
+        import {PreferenceRow, PreferenceSection, PreferenceThemeSwatches, Button} from '@dazzlabs/dazzui'
         const host=document.createElement('div')
         host.id='swatches-fixture'
         host.style.cssText='position:fixed;left:24px;top:64px;width:320px'
@@ -30,7 +30,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
         let key=0
         export const changes=[]
         const options=['bright','studio','frost','graphite','ember','nocturne'].map(name=>({value:name+'-light',label:name,...(name==='bright'?{theme:''}:{})}))
-        export function mount({value, defaultValue, width=320, row=false, special=false, reset=false}={}) {
+        export function mount({value, defaultValue, width=320, row=false, pair=false, special=false, reset=false}={}) {
           if(reset)key++
           host.style.width=width+'px'
           const choices=special?[
@@ -40,7 +40,13 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
             {value:'alias',label:'Alias',theme:'studio-light'},
           ]:options
           const swatches=h(PreferenceThemeSwatches,{key,options:choices,value,defaultValue,onValueChange(value){changes.push(value)}})
-          flushSync(()=>root.render(h('div',null,row?h(PreferenceRow,{title:'Theme'},swatches):swatches,h(Button,null,'Next'))))
+          const content=pair?h(PreferenceSection,null,
+            h(PreferenceRow,{title:'Light'},swatches),
+            h(PreferenceRow,{title:'Dark'},h(PreferenceThemeSwatches,{options,value})),
+            h(PreferenceRow,{title:'Button'},h(Button,null,'Button')),
+            h(PreferenceRow,{title:'Text'})
+          ):row?h(PreferenceRow,{title:'Theme'},swatches):swatches
+          flushSync(()=>root.render(h('div',null,content,h(Button,null,'Next'))))
         }
       `
             : undefined,
@@ -171,6 +177,54 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
       assert.ok(actual.boxes.every(box => box.right <= actual.right + 0.5))
       assert.ok(actual.titleWidth > 20)
       if (width < 300) assert.ok(actual.boxes.at(-1).top > actual.boxes[0].top)
+    }
+    await page.evaluate(() =>
+      window.conformance.show('preferences/3', 'bright-light')
+    )
+    await mount({
+      reset: true,
+      pair: true,
+      width: 480,
+      value: 'nocturne-light',
+    })
+    // Resize the same mounted rows to check both wrapping and expansion.
+    for (const [width, columns] of [
+      [480, 6],
+      [280, 3],
+      [230, 3],
+      [160, 2],
+      [100, 1],
+      [480, 6],
+    ]) {
+      const layout = await fixture.evaluate(async (host, width) => {
+        host.style.width = width + 'px'
+        await new Promise(resolve =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve))
+        )
+        const rows = host.querySelectorAll('.dz-preference-row')
+        const boxes = Array.from(
+          rows[0].querySelectorAll('[role="radio"]'),
+          n => n.getBoundingClientRect()
+        )
+        const next = rows[1]
+          .querySelector('[role="radio"]')
+          .getBoundingClientRect()
+        return {
+          offsets: boxes.map(b => b.top - boxes[0].top),
+          separation: next.top - boxes.at(-1).bottom,
+          minHeight: rows[3].getBoundingClientRect().height,
+          controlPad:
+            rows[2].getBoundingClientRect().height -
+            rows[2].querySelector('button').getBoundingClientRect().height,
+        }
+      }, width)
+      assert.deepEqual(
+        layout.offsets,
+        Array.from({ length: 6 }, (_, i) => Math.floor(i / columns) * 32)
+      )
+      assert.equal(layout.separation, 16)
+      assert.equal(layout.minHeight, 32)
+      assert.equal(layout.controlPad, 8)
     }
   } finally {
     await browser.close()

@@ -7,6 +7,7 @@ import {
   DazzSwatchPalette,
   resolveSwatchPalette,
   resolveSwatchThemeName,
+  swatchRunWidth,
 } from '../foundation/PreferenceSwatchesData'
 
 @Component
@@ -109,13 +110,18 @@ export struct DazzPreferenceRow {
       }
         .alignItems(HorizontalAlign.Start)
         .layoutWeight(1)
+        .padding({
+          top: this.tokens.metric('preferences.row-padding') - this.tokens.metric('preferences.row-control-padding'),
+          bottom: this.tokens.metric('preferences.row-padding') - this.tokens.metric('preferences.row-control-padding'),
+        })
       this.content()
       if (this.onOpen) { DazzIcon({ name: 'ChevronRight12Regular', iconSize: this.tokens.metric('icon.small'), color: this.tokens.color('content-faint') }) }
     }
       .padding({
-        top: this.tokens.metric('preferences.row-padding'),
-        bottom: this.tokens.metric('preferences.row-padding'),
+        top: this.tokens.metric('preferences.row-control-padding'),
+        bottom: this.tokens.metric('preferences.row-control-padding'),
       })
+      .constraintSize({ minHeight: this.tokens.metric('preferences.row-min-height') })
       .width('100%').focusable(this.onOpen !== undefined)
       .accessibilityRole(this.onOpen ? AccessibilityRoleType.BUTTON : AccessibilityRoleType.TEXT)
       .onClick(() => this.onOpen?.())
@@ -272,13 +278,24 @@ export struct DazzPreferenceThemeSwatches {
     if (this.value === undefined) this.localValue = option.value
     this.onValueChange(option.value)
   }
+  onMeasureSize(_self: GeometryInfo, children: Measurable[], constraint: ConstraintSizeOptions): SizeResult {
+    const available = Number(constraint.maxWidth ?? Infinity)
+    const widths = this.options.map((option: DazzPreferenceThemeOption): number =>
+      resolveSwatchPalette(option, this.tokens).swatchWidth
+    )
+    const limit = swatchRunWidth(widths, this.tokens.metric('preferences.theme-swatches-gap'), available)
+    return children[0].measure({ maxWidth: limit, maxHeight: constraint.maxHeight })
+  }
+  onPlaceChildren(_self: GeometryInfo, children: Layoutable[], _constraint: ConstraintSizeOptions): void {
+    children[0].layout({ x: 0, y: 0 })
+  }
   build() {
     Flex({
       wrap: FlexWrap.Wrap,
       justifyContent: FlexAlign.End,
       space: {
-        main: LengthMetrics.vp(this.tokens.metric('spacing.1.5')),
-        cross: LengthMetrics.vp(this.tokens.metric('spacing.1.5')),
+        main: LengthMetrics.vp(this.tokens.metric('preferences.theme-swatches-gap')),
+        cross: LengthMetrics.vp(this.tokens.metric('preferences.theme-swatches-gap')),
       },
     }) {
       ForEach(
@@ -295,6 +312,10 @@ export struct DazzPreferenceThemeSwatches {
         (option: DazzPreferenceThemeOption) => option.value
       )
     }
+      .padding({
+        top: this.tokens.metric('preferences.theme-swatches-padding'),
+        bottom: this.tokens.metric('preferences.theme-swatches-padding'),
+      })
       .width(LayoutPolicy.wrapContent)
       .height(LayoutPolicy.wrapContent)
       .flexShrink(1)

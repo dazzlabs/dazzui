@@ -872,6 +872,10 @@ class ThemeVariables {
 
   // Preferences
   final double preferencesWidth;
+  double get preferencesRowMinHeight => spacing8;
+  double get preferencesRowControlPadding => spacing1;
+  double get preferencesThemeSwatchesPadding => spacing05;
+  double get preferencesThemeSwatchesGap => spacing15;
   double get preferencesRowPadding => spacing15;
   double get preferencesRowGap => spacing1;
   double get preferencesHeadingGap => spacing2;

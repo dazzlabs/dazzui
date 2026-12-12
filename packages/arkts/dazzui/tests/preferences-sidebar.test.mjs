@@ -54,8 +54,12 @@ const {
   isAppearanceMode,
   isDarkTheme,
 } = load('src/main/ets/foundation/ThemeAppearance.ets')
-const { SWATCH_CORNER_RADIUS, resolveSwatchThemeName, resolveSwatchPalette } =
-  load('src/main/ets/foundation/PreferenceSwatchesData.ets')
+const {
+  SWATCH_CORNER_RADIUS,
+  resolveSwatchThemeName,
+  resolveSwatchPalette,
+  swatchRunWidth,
+} = load('src/main/ets/foundation/PreferenceSwatchesData.ets')
 const {
   clampSidebarWidth,
   resolveSidebarBounds,
@@ -278,4 +282,23 @@ test('Index.ets exports new theme, swatch and sidebar symbols without ArkUI rese
       )
     }
   }
+})
+
+test('equal theme previews balance without adding lines', () => {
+  const theme = new DazzTokens('bright-light')
+  const gap = theme.metric('preferences.theme-swatches-gap')
+  const width = theme.size('small') * 1.5
+  const run = n => (width + gap) * n - gap
+  const widths = Array(6).fill(width)
+  for (const [capacity, columns] of [
+    [6, 6],
+    [5, 3],
+    [4, 3],
+    [3, 3],
+    [2, 2],
+    [1, 1],
+  ]) {
+    assert.equal(swatchRunWidth(widths, gap, run(capacity)), run(columns))
+  }
+  assert.equal(swatchRunWidth([width, width + 1], gap, 80), 80)
 })

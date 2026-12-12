@@ -77,3 +77,13 @@ export function resolveSwatchPalette(
     ringColor: outerTokens.paint('outlined', 'border', 'normal', 'primary'),
   }
 }
+
+// Fit the fewest lines first, then avoid a short final line for equal previews.
+export function swatchRunWidth(widths: number[], gap: number, available: number): number {
+  if (widths.length === 0) return 0
+  const width = widths[0]
+  if (!widths.every((item: number): boolean => item === width)) return available
+  const capacity = Math.max(1, Math.floor((available + gap) / (width + gap)))
+  const lines = Math.max(1, Math.ceil(widths.length / capacity))
+  return Math.min(available, Math.ceil(widths.length / lines) * (width + gap) - gap)
+}

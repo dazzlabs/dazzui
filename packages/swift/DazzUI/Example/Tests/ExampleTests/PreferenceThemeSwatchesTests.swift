@@ -73,6 +73,27 @@ final class PreferenceThemeSwatchesTests: XCTestCase {
     XCTAssertTrue(Stories.story("preferences")!.examples.contains { $0.title == "Choosing a theme" })
   }
 
+  func testAdjacentRowsReserveSpaceForBothSelectionRings() {
+    let vars = ThemeName.studioLight.variables
+    let choices = (0..<6).map {
+      PreferenceThemeOption(value: $0, label: "Theme \($0)", theme: .studioLight)
+    }
+    for (width, lines) in [(480, 1), (260, 2), (150, 3)] {
+      let host = NSHostingView(rootView: PreferenceSection {
+        ForEach(0..<2) { _ in
+          PreferenceRow(title: "Theme", trailing: {
+            PreferenceThemeSwatches(options: choices, value: 5)
+          })
+        }
+      }.frame(width: CGFloat(width)).theme(.studioLight))
+      let height = CGFloat(lines) * vars.controlSmallSize
+        + CGFloat(lines - 1) * vars.preferencesThemeSwatchesGap
+        + 2 * (vars.preferencesRowControlPadding + vars.preferencesThemeSwatchesPadding)
+      XCTAssertEqual(host.fittingSize.height, 2 * height + vars.preferencesRowGap,
+        accuracy: 0.5, "width \(width)")
+    }
+  }
+
   func testControlledSelectionAndNarrowPreferenceRow() throws {
     var changed: String?
     let control = PreferenceThemeSwatches(options: options, value: "paper",

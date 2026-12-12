@@ -282,7 +282,7 @@ fn previews_keep_own_colours_but_empty_and_unknown_theme_names_inherit_metrics(
 #[gpui::test]
 fn swatches_wrap_inside_a_preference_row_without_squeezing_its_label(cx: &mut TestAppContext) {
     let (view, cx) = setup(cx);
-    for width in [320., 200., 140.] {
+    for width in [480., 280., 200., 140., 480.] {
         view.update(cx, |view, cx| {
             view.row = true;
             view.width = width;
@@ -295,6 +295,14 @@ fn swatches_wrap_inside_a_preference_row_without_squeezing_its_label(cx: &mut Te
         for preview in &previews {
             assert!(preview.bounds.right() <= px(24. + width + 0.5));
             assert!(preview.bounds.left() > px(24.));
+        }
+        if width == 280. {
+            assert_eq!(previews[0].bounds.top(), previews[2].bounds.top());
+            assert!(previews[3].bounds.top() > previews[2].bounds.top());
+            assert_eq!(previews[3].bounds.top(), previews[5].bounds.top());
+        }
+        if width == 480. {
+            assert_eq!(previews[0].bounds.top(), previews[5].bounds.top());
         }
         if width < 300. {
             assert!(previews.last().unwrap().bounds.top() > previews[0].bounds.top());

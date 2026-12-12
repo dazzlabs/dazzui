@@ -496,8 +496,9 @@ impl RenderOnce for PreferenceRow {
             div()
                 .flex()
                 .when(!wraps, |trailing| trailing.flex_none())
-                .when(wraps, |trailing| trailing.flex_shrink().min_w_0())
+                .when(wraps, |trailing| trailing.flex_1().min_w_0())
                 .items_center()
+                .py(px(t.preferences_row_control_padding))
                 .when(top_aligned, |this| this.pt(px(t.preferences_row_padding)))
                 .gap(px(t.spacing_2_5))
                 .ml_auto()
@@ -519,7 +520,7 @@ impl RenderOnce for PreferenceRow {
             .min_h(px(if card_row.is_some() {
                 t.spacing_11
             } else {
-                t.control_medium_size
+                t.preferences_row_min_height
             }))
             .when_some(card_row, |this, card| {
                 this.py(px(t.spacing_2))
