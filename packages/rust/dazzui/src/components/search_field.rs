@@ -218,7 +218,7 @@ impl RenderOnce for SearchField {
             .items_center()
             .h(px(profile.size))
             .gap(px(profile.gap))
-            .px(px(t.spacing_3))
+            .px(px(profile.padding_inline))
             .rounded(px(t.radius_medium))
             .font_family(profile.content.face.family())
             .text_size(px(profile.content.size))

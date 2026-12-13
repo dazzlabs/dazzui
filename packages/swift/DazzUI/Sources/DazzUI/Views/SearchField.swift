@@ -86,7 +86,7 @@ public struct SearchField<Hint: View>: View {
       }
     }
     .font(FieldStyle.font(size: metrics.content.size, mono: false, vars: vars))
-    .padding(.horizontal, vars.spacing3)
+    .padding(.horizontal, metrics.paddingInline)
     .frame(height: metrics.size)
     .fieldChrome(style, cornerRadius: vars.radiusMedium, vars: vars)
     .onAppear { if autoFocus { focused = true } }

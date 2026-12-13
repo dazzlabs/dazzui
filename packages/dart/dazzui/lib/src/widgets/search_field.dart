@@ -152,7 +152,7 @@ class _SearchFieldState extends State<SearchField> {
         duration: vars.motionDuration,
         curve: vars.motionEasing,
         height: height,
-        padding: EdgeInsets.symmetric(horizontal: vars.spacing3),
+        padding: EdgeInsets.symmetric(horizontal: vars.controlPaddingInline(widget.size)),
         decoration: BoxDecoration(
           // Focus lifts the card to the paper behind a soft accent wash — the
           // same move every text control makes.

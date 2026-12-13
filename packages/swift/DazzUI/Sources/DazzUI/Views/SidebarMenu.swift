@@ -101,6 +101,8 @@ public struct SidebarMenuButton<Leading: View, Label: View, Badge: View, RowActi
   @Environment(\.sidebarCollapsed) private var sidebarCollapsed
   @Environment(\.sidebarCollapsible) private var sidebarCollapsible
   @Environment(\.sidebarDensity) private var density
+  @Environment(\.sidebarSide) private var side
+  @Environment(\.layoutDirection) private var direction
   @FocusState private var focused: Bool
   @State private var rowHovered = false
 
@@ -169,77 +171,37 @@ public struct SidebarMenuButton<Leading: View, Label: View, Badge: View, RowActi
   }
 
   public var body: some View {
-    if isIconCompact {
-      compactBody
-    } else {
-      expandedBody
-    }
-  }
-
-  @ViewBuilder
-  private var compactBody: some View {
-    let vars = theme.vars
-    let radius = vars.radiusSmall
-    let boxSize =
-      density == .comfortable
-      ? vars.iconMedium + vars.spacing2 * 2
-      : vars.metrics(.medium).size
-
-    let button = Pressable(action: action, enabled: enabled, cornerRadius: radius) { state in
-      Group {
-        if let icon {
-          icon().environment(\.dazzIconSize, vars.iconMedium)
-        } else {
-          label().lineLimit(1)
-        }
-      }
-      .foregroundStyle(foreground(state))
-      .frame(width: boxSize, height: boxSize)
-      .background(background(state))
-      .clipShape(RoundedRectangle(cornerRadius: radius, style: .circular))
-      .overlay {
-        if let ring = ring(state) {
-          RoundedRectangle(cornerRadius: radius, style: .circular)
-            .strokeBorder(ring, lineWidth: vars.strokeHairline)
-        }
-      }
-      .animation(vars.motion, value: state.controlState)
-      .animation(vars.motion, value: active)
-    }
-    .focused($focused)
-    .focusRing(
-      visible: focused && enabled,
-      color: vars.focusRing,
-      cornerRadius: radius,
-      width: vars.focusWidth
-    )
-    .accessibilityAddTraits(active ? [.isSelected] : [])
-
+    let trailing = sidebarCollapsible == .icon && side == .right
+    let reversed: LayoutDirection = direction == .leftToRight ? .rightToLeft : .leftToRight
+    let row = rowBody.environment(\.layoutDirection, trailing ? reversed : direction)
     if let tooltip, !tooltip.isEmpty {
-      Tooltip(tooltip, side: .right, disabled: !enabled, presented: focused) {
-        button
-      }
+      Tooltip(tooltip, side: trailing ? .left : .right, disabled: !enabled || !isIconCompact,
+              presented: focused && isIconCompact) { row }
     } else {
-      button
+      row
     }
   }
 
-  private var expandedBody: some View {
+  private var rowBody: some View {
     let vars = theme.vars
     let radius = size == .large ? vars.radiusLarge : vars.radiusSmall
-    let hasTrailing = badge != nil || rowAction != nil
+    let hasTrailing = !isIconCompact && (badge != nil || rowAction != nil)
 
     return Pressable(action: action, enabled: enabled, cornerRadius: radius) { state in
-      HStack(spacing: vars.spacing15) {
+      HStack(spacing: isIconCompact ? 0 : vars.spacing15) {
         if let icon {
           // The glyph is taller than the label, so it is boxed to the row's
           // line height and allowed to overflow rather than stretching it.
           icon()
+            .environment(\.layoutDirection, direction)
             .environment(\.dazzIconSize, vars.iconMedium)
             .frame(width: vars.iconMedium, height: vars.labelQuiet.size)
         }
-        label()
-          .truncationMode(.tail)
+        if !isIconCompact || icon == nil {
+          label()
+            .environment(\.layoutDirection, direction)
+            .truncationMode(.tail)
+        }
         Spacer(minLength: 0)
       }
       .font(vars.labelQuiet.font)
@@ -251,11 +213,11 @@ public struct SidebarMenuButton<Leading: View, Label: View, Badge: View, RowActi
       .frame(height: vars.labelQuiet.size)
       .foregroundStyle(foreground(state))
       .padding(.vertical, density == .comfortable && size == .medium ? 0 : paddingBlock)
-      .padding(.leading, density == .comfortable && size == .medium ? vars.spacing2 : vars.spacing25)
+      .padding(.leading, vars.sidebarItemPaddingInline)
       // A row with a count or action keeps its label clear of it.
-      .padding(.trailing, hasTrailing ? vars.spacing8 : (density == .comfortable && size == .medium ? vars.spacing2 : vars.spacing25))
+      .padding(.trailing, hasTrailing ? vars.spacing8 : vars.sidebarItemPaddingInline)
       .frame(
-        maxWidth: .infinity,
+        maxWidth: isIconCompact ? vars.iconMedium + 2 * vars.sidebarItemPaddingInline : .infinity,
         minHeight: size == .large
           ? vars.spacing12
           : (density == .comfortable && size == .medium ? vars.iconMedium + vars.spacing2 * 2 : nil),
@@ -270,7 +232,7 @@ public struct SidebarMenuButton<Leading: View, Label: View, Badge: View, RowActi
         }
       }
       .overlay(alignment: .trailing) {
-        if let badge, !(showActionOnHover && isActionVisible) {
+        if !isIconCompact, let badge, !(showActionOnHover && isActionVisible) {
           badge()
             .environment(\.sidebarBadgeInk, badgeColor(state))
             .padding(.trailing, rowAction != nil && !showActionOnHover ? vars.spacing7 : vars.spacing1)
@@ -284,7 +246,7 @@ public struct SidebarMenuButton<Leading: View, Label: View, Badge: View, RowActi
     }
     .modifier(
       SidebarRowActionModifier(
-        rowAction: rowAction,
+        rowAction: isIconCompact ? nil : rowAction,
         rowHovered: $rowHovered,
         keepActionVisible: keepActionVisible,
         isActionVisible: isActionVisible,
@@ -300,6 +262,7 @@ public struct SidebarMenuButton<Leading: View, Label: View, Badge: View, RowActi
       width: vars.focusWidth
     )
     .accessibilityAddTraits(active ? [.isSelected] : [])
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 
   /// 12 on 8 pads — 28, the regular control height; the small row is a step
@@ -531,22 +494,16 @@ public struct SidebarMenu<Content: View>: View {
   @ViewBuilder public var content: () -> Content
 
   @Environment(\.theme) private var theme
-  @Environment(\.sidebarCollapsed) private var sidebarCollapsed
-  @Environment(\.sidebarCollapsible) private var sidebarCollapsible
 
   public init(@ViewBuilder content: @escaping () -> Content) {
     self.content = content
   }
 
-  private var isIconCompact: Bool {
-    sidebarCollapsed && sidebarCollapsible == .icon
-  }
-
   public var body: some View {
-    VStack(alignment: isIconCompact ? .center : .leading, spacing: theme.vars.frameNavGap) {
+    VStack(alignment: .leading, spacing: theme.vars.frameNavGap) {
       content()
     }
-    .frame(maxWidth: .infinity, alignment: isIconCompact ? .center : .leading)
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
 
@@ -555,22 +512,16 @@ public struct SidebarMenu<Content: View>: View {
 public struct SidebarMenuItem<Content: View>: View {
   @ViewBuilder public var content: () -> Content
 
-  @Environment(\.sidebarCollapsed) private var sidebarCollapsed
-  @Environment(\.sidebarCollapsible) private var sidebarCollapsible
 
   public init(@ViewBuilder content: @escaping () -> Content) {
     self.content = content
   }
 
-  private var isIconCompact: Bool {
-    sidebarCollapsed && sidebarCollapsible == .icon
-  }
-
   public var body: some View {
-    VStack(alignment: isIconCompact ? .center : .leading, spacing: 0) {
+    VStack(alignment: .leading, spacing: 0) {
       content()
     }
-    .frame(maxWidth: .infinity, alignment: isIconCompact ? .center : .leading)
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
 
@@ -592,17 +543,17 @@ public struct SidebarMenuSub<Content: View>: View {
   }
 
   public var body: some View {
-    if !isIconCompact {
-      let vars = theme.vars
-      VStack(alignment: .leading, spacing: vars.frameNavGap) {
-        content()
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(.vertical, vars.spacing05)
-      .padding(.leading, vars.spacing25)
-      .rule(vars.colorBorder, edge: .leading, width: vars.strokeHairline)
-      .padding(.horizontal, vars.spacing35)
+    let vars = theme.vars
+    VStack(alignment: .leading, spacing: vars.frameNavGap) {
+      content()
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(.vertical, vars.spacing05)
+    .padding(.leading, vars.sidebarItemPaddingInline)
+    .rule(vars.colorBorder, edge: .leading, width: vars.strokeHairline)
+    .padding(.horizontal, vars.spacing35)
+    .environment(\.sidebarCollapsed, false)
+    .sidebarPlaceholder(isIconCompact)
   }
 }
 
@@ -743,6 +694,9 @@ public struct SidebarMenuSkeleton: View {
   @Environment(\.sidebarCollapsed) private var sidebarCollapsed
   @Environment(\.sidebarCollapsible) private var sidebarCollapsible
 
+  @Environment(\.sidebarSide) private var side
+  @Environment(\.layoutDirection) private var direction
+
   public init(showIcon: Bool = false, barWidth: CGFloat? = nil) {
     self.showIcon = showIcon
     self.barWidth = barWidth
@@ -754,6 +708,7 @@ public struct SidebarMenuSkeleton: View {
 
   public var body: some View {
     let vars = theme.vars
+    let reversed: LayoutDirection = direction == .leftToRight ? .rightToLeft : .leftToRight
     HStack(spacing: vars.spacing15) {
       if showIcon {
         Skeleton(shape: .rect, width: vars.iconMedium, height: vars.iconMedium)
@@ -762,12 +717,13 @@ public struct SidebarMenuSkeleton: View {
         Skeleton(shape: .text, width: barWidth)
       }
     }
-    .padding(.horizontal, isIconCompact ? 0 : vars.spacing25)
+    .padding(.horizontal, vars.sidebarItemPaddingInline)
     .frame(
-      maxWidth: isIconCompact ? vars.metrics(.medium).size : .infinity,
+      maxWidth: .infinity,
       minHeight: vars.metrics(.medium).size,
-      alignment: isIconCompact ? .center : .leading
+      alignment: .leading
     )
+    .environment(\.layoutDirection, sidebarCollapsible == .icon && side == .right ? reversed : direction)
   }
 }
 

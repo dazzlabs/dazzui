@@ -39,7 +39,7 @@
   justify-content: center;
   gap: var(--control-gap);
   height: calc(var(--control-size) - 2 * var(--segmented-control-inset));
-  padding-inline: var(--spacing-3);
+  padding-inline: var(--control-padding-inline);
   /* The rest of the button reset: an engine leaves 1px on each block edge,
      which an explicit height hides until the box stops being explicit. */
   padding-block: 0;
@@ -108,7 +108,7 @@
     var(--control-icon-size) - var(--control-label-glyph-shrink)
   );
   padding-inline-start: calc(
-    var(--spacing-3) - var(--control-label-glyph-inset)
+    var(--control-padding-inline) - var(--control-label-glyph-inset)
   );
 }
 

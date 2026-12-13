@@ -187,7 +187,7 @@ pub fn SegmentedControl(
                                     };
                                     let s = styles::typography(s, face)
                                         .h(px(profile.size - 2.0 * inset))
-                                        .px(px(t.spacing_3))
+                                        .px(px(profile.padding_inline))
                                         .gap(px(profile.gap))
                                         .rounded(px(radius - inset))
                                         .text_color(t.color_content_secondary.hsla())
@@ -195,7 +195,7 @@ pub fn SegmentedControl(
                                         .style_when(p.stretch, |s| s.flex_1());
                                     let s = s.style_when(
                                         p.leading_icon.get() && !p.icon_only.get(),
-                                        |s| s.pl(px(t.spacing_3 - t.control_label_glyph_inset)),
+                                        |s| s.pl(px(profile.padding_inline - t.control_label_glyph_inset)),
                                     );
                                     if active.get() {
                                         let s = s.shadow(crate::tokens::shadows(t.shadow_2xs));

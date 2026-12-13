@@ -136,7 +136,7 @@
       </ControlTemplate>
     </Setter.Value></Setter>
   </Style>
-  <Style TargetType="ui:NavItem">
+  <Style x:Key="NavItemStyle" TargetType="ui:NavItem">
     <Setter Property="Template"><Setter.Value>
       <ControlTemplate TargetType="ui:NavItem">
         <Grid Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
@@ -148,6 +148,9 @@
       </ControlTemplate>
     </Setter.Value></Setter>
   </Style>
+  <Style TargetType="ui:NavItem" BasedOn="{StaticResource NavItemStyle}" />
+  <Style TargetType="ui:SidebarMenuButton" BasedOn="{StaticResource NavItemStyle}" />
+  <Style TargetType="ui:SidebarMenuSubButton" BasedOn="{StaticResource NavItemStyle}" />
   <Style TargetType="ui:RangeEndpoint">
     <Setter Property="Template"><Setter.Value>
       <ControlTemplate TargetType="ui:RangeEndpoint">

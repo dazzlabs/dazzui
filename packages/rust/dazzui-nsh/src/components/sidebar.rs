@@ -71,6 +71,11 @@ pub fn Sidebar(p: SidebarProps) -> impl IntoElement {
                 0.0
             } else if collapsed.get() {
                 t.frame_sidebar_icon_width
+                    + if p.variant.get() == SidebarVariant::Sidebar {
+                        0.
+                    } else {
+                        t.spacing_4
+                    }
             } else if p.collapsible.get() == SidebarCollapse::None {
                 t.frame_rail_width
             } else {
@@ -99,7 +104,29 @@ pub fn Sidebar(p: SidebarProps) -> impl IntoElement {
                                 .shadow(crate::tokens::shadows(t.shadow_sm))
                         })
                 })
-                .child(p.children),
+                // Keep the expanded measure for headings and multiline rows.
+                // Only the viewport narrows, so no text can reflow the icons.
+                .overflow_hidden()
+                .child(
+                    view()
+                        .flex_1()
+                        .min_h(px(0.0))
+                        .style_when(
+                            move || collapsed.get() && p.collapsible.get() == SidebarCollapse::Icon,
+                            move |s| {
+                                let t = theme.tokens();
+                                let inset = match p.variant.get() {
+                                    SidebarVariant::Sidebar => t.stroke_hairline,
+                                    SidebarVariant::Floating => {
+                                        2.0 * (t.spacing_2 + t.stroke_hairline)
+                                    }
+                                    SidebarVariant::Inset => 2.0 * t.spacing_2,
+                                };
+                                s.w(px(t.frame_sidebar_width - inset))
+                            },
+                        )
+                        .child(p.children),
+                ),
         )
 }
 pub fn sidebar_header() -> nsh_core::element::View {
@@ -108,7 +135,7 @@ pub fn sidebar_header() -> nsh_core::element::View {
         .min_h(move || px(t.tokens().frame_titlebar_size))
         .justify_center()
         .py(move || px(t.tokens().spacing_2))
-        .px(move || px(t.tokens().spacing_2_5))
+        .px(move || px(t.tokens().sidebar_padding_inline))
         .gap(move || px(t.tokens().spacing_2))
 }
 pub fn sidebar_content() -> nsh_core::element::Scroll {
@@ -132,7 +159,7 @@ pub fn sidebar_group() -> nsh_core::element::View {
         .w_full()
         .min_w(px(0.0))
         .py(move || px(t.tokens().spacing_1_5))
-        .px(move || px(t.tokens().spacing_2_5))
+        .px(move || px(t.tokens().sidebar_padding_inline))
         .app_class(move || {
             context
                 .is_some_and(|c| c.rail.get())
@@ -185,10 +212,11 @@ pub fn SidebarGroupLabel(p: SidebarGroupLabelProps) -> impl IntoElement {
     let theme = Theme::current();
     crate::section_label()
         .py(move || px(theme.tokens().spacing_1))
-        .px(move || px(theme.tokens().spacing_2_5))
+        .min_h(move || px(theme.tokens().sidebar_group_label_height))
+        .px(move || px(theme.tokens().sidebar_item_padding_inline))
         .style_when(
             move || context.is_some_and(|c| c.collapsed.get()),
-            |s| s.hidden(),
+            |s| s.invisible(),
         )
         .child(p.children)
 }
@@ -234,7 +262,7 @@ pub fn SidebarMenuButton(
                 })
                 .line_height(px(t.label_quiet.size))
                 .justify_start()
-                .px(px(t.spacing_2_5))
+                .px(px(t.sidebar_item_padding_inline))
                 .py(px(t.spacing_2))
                 .gap(px(t.spacing_1_5))
                 .rounded(px(t.radius_small));
@@ -271,7 +299,7 @@ pub fn SidebarMenuButton(
             view()
                 .style_when(
                     move || context.is_some_and(|c| c.collapsed.get()),
-                    |s| s.hidden(),
+                    |s| s.invisible(),
                 )
                 .child(p.children),
         )

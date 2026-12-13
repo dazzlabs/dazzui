@@ -152,7 +152,7 @@ public struct Combobox<Value: Hashable>: View {
         if open { focused = true }
       }
     }
-    .padding(.leading, vars.spacing3)
+    .padding(.leading, metrics.paddingInline)
     .padding(.trailing, vars.spacing1)
     .frame(height: metrics.size)
     .fieldChrome(

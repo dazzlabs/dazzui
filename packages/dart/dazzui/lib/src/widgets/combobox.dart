@@ -237,7 +237,7 @@ class _ComboboxState<T> extends State<Combobox<T>> {
                 enabled: enabled,
               ),
               padding: EdgeInsetsDirectional.fromSTEB(
-                vars.spacing3,
+                vars.controlPaddingInline(widget.size),
                 0,
                 vars.spacing1,
                 0,

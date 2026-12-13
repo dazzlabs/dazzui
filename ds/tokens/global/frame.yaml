@@ -36,7 +36,7 @@ frame:
       $type: dimension
       $value: 10.75rem
     # The width a sidebar keeps once it has collapsed to its icons: one
-    # medium row (28px) square, plus the group's 10px inset on either side.
+    # 16px glyph with an 8px item inset and an 8px gutter on either side.
     icon-width:
       $type: dimension
       $value: 3rem

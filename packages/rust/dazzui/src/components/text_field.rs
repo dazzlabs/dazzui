@@ -227,7 +227,7 @@ impl FieldBox {
             .paint(element, t)
             .w_full()
             .flex()
-            .px(px(t.spacing_3))
+            .px(px(profile.padding_inline))
             .font_family(content.face.family())
             .text_size(px(content.size))
             .font_weight(t.body_small.font_weight());
@@ -523,6 +523,7 @@ impl RenderOnce for TextField {
             .mono(self.mono)
             .multiline(self.multiline);
 
+        let profile = self.size.profile(t);
         let mut text = TextInput::new(self.id.clone())
             .state(input.clone())
             .placeholder(self.placeholder)
@@ -532,7 +533,7 @@ impl RenderOnce for TextField {
             .read_only(self.read_only)
             .disabled(self.disabled)
             .multiline(self.multiline)
-            .scroll_padding(gpui::size(px(t.spacing_3), px(t.spacing_2_5)))
+            .scroll_padding(gpui::size(px(profile.padding_inline), px(t.spacing_2_5)))
             .rows(self.rows);
         if let Some(value) = self.value {
             text = text.value(value);
@@ -551,7 +552,6 @@ impl RenderOnce for TextField {
         }
 
         let disabled = self.disabled;
-        let profile = self.size.profile(t);
         let adorned = !self.multiline && (self.leading.is_some() || self.trailing.is_some());
         let field = chrome
             .animated_style(div().id(part_id(&self.id, "field")), self.id, t, window, cx)

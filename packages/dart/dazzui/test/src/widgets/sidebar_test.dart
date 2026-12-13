@@ -191,96 +191,211 @@ void main() {
     expect(tester.getSize(find.byType(Sidebar)).width, 0);
   });
 
-  testWidgets('SidebarProvider coordinates Sidebar, SidebarTrigger, and SidebarInset', (
-    tester,
-  ) async {
-    const ThemeVariables vars = themeVariables;
-    await tester.pumpWidget(
-      app.host(
-        SidebarProvider(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Sidebar(
-                collapsible: SidebarCollapsible.icon,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SidebarHeader(child: Text('Workspace')),
-                    Expanded(
-                      child: SidebarContent(
-                        children: [
-                          SidebarGroup(
-                            children: [
-                              const SidebarGroupLabel('Library'),
-                              SidebarGroupContent(
-                                child: SidebarMenu(
-                                  children: [
-                                    SidebarMenuItem(
-                                      child: SidebarMenuButton(
-                                        active: true,
-                                        tooltip: 'Documents',
-                                        label: const Text('Documents'),
-                                        badge: const SidebarMenuBadge(
-                                          child: Text('3'),
-                                        ),
-                                        onPressed: () {},
-                                      ),
-                                      sub: SidebarMenuSub(
-                                        children: [
-                                          SidebarMenuSubItem(
-                                            child: SidebarMenuSubButton(
-                                              label: const Text('Inbox'),
-                                              onPressed: () {},
+  testWidgets(
+    'SidebarProvider coordinates Sidebar, SidebarTrigger, and SidebarInset',
+    (
+      tester,
+    ) async {
+      const ThemeVariables vars = themeVariables;
+      await tester.pumpWidget(
+        app.host(
+          SidebarProvider(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Sidebar(
+                  collapsible: SidebarCollapsible.icon,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SidebarHeader(child: Text('Workspace')),
+                      Expanded(
+                        child: SidebarContent(
+                          children: [
+                            SidebarGroup(
+                              children: [
+                                const SidebarGroupLabel('Library'),
+                                SidebarGroupContent(
+                                  child: SidebarMenu(
+                                    children: [
+                                      SidebarMenuItem(
+                                        sub: SidebarMenuSub(
+                                          children: [
+                                            SidebarMenuSubItem(
+                                              child: SidebarMenuSubButton(
+                                                label: const Text('Inbox'),
+                                                onPressed: () {},
+                                              ),
                                             ),
+                                          ],
+                                        ),
+                                        child: SidebarMenuButton(
+                                          active: true,
+                                          tooltip: 'Documents',
+                                          label: const Text('Documents'),
+                                          badge: const SidebarMenuBadge(
+                                            child: Text('3'),
                                           ),
-                                        ],
+                                          onPressed: () {},
+                                        ),
                                       ),
-                                    ),
-                                    const SidebarMenuItem(
-                                      child: SidebarMenuSkeleton(showIcon: true),
-                                    ),
-                                  ],
+                                      const SidebarMenuItem(
+                                        child: SidebarMenuSkeleton(
+                                          showIcon: true,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SidebarSeparator(),
-                        ],
+                              ],
+                            ),
+                            const SidebarSeparator(),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SidebarFooter(child: Text('v1.0')),
-                  ],
-                ),
-              ),
-              const Expanded(
-                child: SidebarInset(
-                  child: Align(
-                    alignment: Alignment.topLeft,
-                    child: SidebarTrigger(),
+                      const SidebarFooter(child: Text('v1.0')),
+                    ],
                   ),
                 ),
-              ),
-            ],
+                const Expanded(
+                  child: SidebarInset(
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      child: SidebarTrigger(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    expect(tester.getSize(find.byType(Sidebar)).width, vars.frameSidebarWidth);
-    expect(find.text('Library'), findsOneWidget);
-    expect(find.text('Inbox'), findsOneWidget);
+      expect(
+        tester.getSize(find.byType(Sidebar)).width,
+        vars.frameSidebarWidth,
+      );
+      expect(find.text('Library'), findsOneWidget);
+      expect(find.text('Inbox'), findsOneWidget);
 
-    await tester.tap(find.byType(SidebarTrigger));
-    await tester.pump();
-    await tester.pump(vars.motionDuration + const Duration(milliseconds: 50));
+      await tester.tap(find.byType(SidebarTrigger));
+      await tester.pump();
+      await tester.pump(vars.motionDuration + const Duration(milliseconds: 50));
 
-    expect(
-      tester.getSize(find.byType(Sidebar)).width,
-      vars.frameSidebarIconWidth,
-    );
-    expect(find.text('Library'), findsNothing);
-    expect(find.text('Inbox'), findsNothing);
+      expect(
+        tester.getSize(find.byType(Sidebar)).width,
+        vars.frameSidebarIconWidth,
+      );
+      expect(find.text('Library').hitTestable(), findsNothing);
+      expect(find.text('Inbox').hitTestable(), findsNothing);
+    },
+  );
+
+  testWidgets('icons stay anchored throughout both directions of the sweep', (
+    tester,
+  ) async {
+    const vars = themeVariables;
+    for (final side in SidebarSide.values) {
+      for (final density in SidebarDensity.values) {
+        Widget window(bool closed) {
+          final rail = Sidebar(
+            side: side,
+            density: density,
+            collapsible: SidebarCollapsible.icon,
+            collapsed: closed,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SidebarHeader(child: Text('Workspace')),
+                Expanded(
+                  child: SidebarContent(
+                    children: [
+                      SidebarGroup(
+                        label: 'A long group heading to wrap',
+                        children: [
+                          NavItem(
+                            label: 'Legacy',
+                            icon: const IconData(0x41),
+                            onPressed: () {},
+                          ),
+                          const SidebarMenuSkeleton(showIcon: true),
+                          for (final size in SidebarMenuButtonSize.values)
+                            SidebarMenuItem(
+                              sub: size == SidebarMenuButtonSize.small
+                                  ? SidebarMenuSub(
+                                      children: [
+                                        SidebarMenuSubButton(
+                                          label: const Text('Nested'),
+                                          onPressed: () {},
+                                        ),
+                                      ],
+                                    )
+                                  : null,
+                              child: SidebarMenuButton(
+                                size: size,
+                                icon: SizedBox.square(
+                                  key: ValueKey(size),
+                                  dimension: vars.iconMedium,
+                                ),
+                                label: const Text('Inbox'),
+                                badge: const SidebarMenuBadge(child: Text('3')),
+                                onPressed: () {},
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+          return app.host(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (side == SidebarSide.right) const Spacer(),
+                rail,
+                if (side == SidebarSide.left) const Spacer(),
+              ],
+            ),
+          );
+        }
+
+        List<Offset> centers() => [
+          tester.getCenter(find.byIcon(const IconData(0x41))),
+          tester.getCenter(find.byType(Skeleton).first),
+          for (final size in SidebarMenuButtonSize.values)
+            tester.getCenter(find.byKey(ValueKey(size))),
+        ];
+        // The skeleton keeps animating after the width settles.
+        await tester.pumpWidget(window(false));
+        await tester.pump(vars.motionDuration);
+        final expected = centers();
+        final rect = tester.getRect(find.byType(Sidebar));
+        for (final center in expected) {
+          expect(
+            side == SidebarSide.left
+                ? center.dx - rect.left
+                : rect.right - center.dx,
+            24,
+          );
+        }
+        for (final closed in [true, false]) {
+          await tester.pumpWidget(window(closed));
+          for (var frame = 0; frame <= 6; frame++) {
+            await tester.pump(vars.motionDuration ~/ 6);
+            expect(
+              centers(),
+              expected,
+              reason: '$side $density closed=$closed frame=$frame',
+            );
+          }
+          await tester.pump(vars.motionDuration);
+          expect(centers(), expected);
+        }
+      }
+    }
   });
 
   testWidgets('non-collapsible left sidebar uses secondary width and surface', (

@@ -27,6 +27,10 @@ final class SidebarCollapseTests: XCTestCase {
     .theme(.studioLight)
     .frame(width: width, height: height)
 
+    return try render(root)
+  }
+
+  private func render<V: View>(_ root: V) throws -> NSBitmapImageRep {
     let host = NSHostingView(rootView: root)
     host.frame = NSRect(x: 0, y: 0, width: width, height: height)
     let panel = NSWindow(
@@ -73,5 +77,48 @@ final class SidebarCollapseTests: XCTestCase {
     // The pane starts at the window's leading edge, not a column's width in.
     XCTAssertTrue(try isPane(bitmap, atX: 2))
     XCTAssertTrue(try isPane(bitmap, atX: bitmap.pixelsWide - 4))
+  }
+
+  func testIconCenterIsFixedOnBothWindowEdges() throws {
+    func marker(_ side: SidebarSide, collapsed: Bool) throws -> CGRect {
+      let root = HStack(spacing: 0) {
+        if side == .right { Spacer(minLength: 0) }
+        Sidebar(side: side, collapsible: .icon, collapsed: collapsed) {
+          SidebarContent {
+            SidebarGroup("Library") {
+              SidebarMenu {
+                SidebarMenuButton(
+                  size: .small, action: {},
+                  icon: { Rectangle().fill(Color.red).frame(width: 8, height: 8) },
+                  label: { Text("Documents") }
+                )
+              }
+            }
+          }
+        }
+        if side == .left { Spacer(minLength: 0) }
+      }
+      .theme(.brightLight)
+      .frame(width: width, height: height)
+
+      let image = try render(root)
+      var bounds = CGRect.null
+      for y in 0..<image.pixelsHigh {
+        for x in 0..<image.pixelsWide {
+          guard let color = image.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB),
+            color.redComponent > 0.9, color.greenComponent < 0.35, color.blueComponent < 0.35
+          else { continue }
+          bounds = bounds.union(CGRect(x: x, y: y, width: 1, height: 1))
+        }
+      }
+      XCTAssertFalse(bounds.isNull)
+      return bounds
+    }
+
+    for side in [SidebarSide.left, .right] {
+      let open = try marker(side, collapsed: false)
+      XCTAssertEqual(open.midX / 2, side == .left ? 24 : width - 24, accuracy: 0.5)
+      XCTAssertEqual(try marker(side, collapsed: true), open)
+    }
   }
 }

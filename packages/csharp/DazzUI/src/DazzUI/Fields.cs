@@ -197,7 +197,7 @@ public sealed class SearchField : TextField
     }
     private void ApplySearchInsets()
     {
-        var inset = Theme.Number("spacing.3");
+        var inset = Theme.Number($"control.{Theme.Key(Size)}.padding.inline");
         var glyph = Theme.Number($"control.{Theme.Key(Size)}.icon-size");
         var gap = Theme.Number($"control.{Theme.Key(Size)}.gap");
         var trailing = inset;
@@ -586,7 +586,7 @@ public class Autocomplete : Surface
     }
 
     protected virtual void RefreshActions() { }
-    protected virtual double TrailingInset => Theme.Number("spacing.3");
+    protected virtual double TrailingInset => Theme.Number($"control.{Theme.Key(Size)}.padding.inline");
 
     protected void RefreshInput()
     {
@@ -598,7 +598,7 @@ public class Autocomplete : Surface
         editor.IsReadOnly = ReadOnly;
         editor.IsEnabled = IsEnabled;
         if (Mono) editor.FontFamily = Theme.CodeFont;
-        editor.Padding = new Thickness(Theme.Number("spacing.3"), editor.Padding.Top, TrailingInset, editor.Padding.Bottom);
+        editor.Padding = new Thickness(Theme.Number($"control.{Theme.Key(Size)}.padding.inline"), editor.Padding.Top, TrailingInset, editor.Padding.Bottom);
         QueryPopupSkin.HideNativeActions(editor);
         RefreshActions();
     }
@@ -782,7 +782,7 @@ public sealed class NumberField : Surface
         box.CornerRadius = new CornerRadius(Math.Min(Theme.Number("control.field.radius"), height / 2));
         box.Height = height;
         var block = Theme.Number($"control.{Theme.Key(Size)}.padding.block");
-        box.Padding = new Thickness(Theme.Number("spacing.3"), block, Theme.Number("spacing.1"), block);
+        box.Padding = new Thickness(Theme.Number($"control.{Theme.Key(Size)}.padding.inline"), block, Theme.Number("spacing.1"), block);
         row.ColumnSpacing = Theme.Number("spacing.1");
         var columns = Unit is null ? 2 : 3;
         while (row.ColumnDefinitions.Count > columns) row.ColumnDefinitions.RemoveAt(row.ColumnDefinitions.Count - 1);

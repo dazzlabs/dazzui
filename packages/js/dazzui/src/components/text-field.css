@@ -183,7 +183,7 @@
 .dz-number-field__group,
 .dz-combobox__group {
   padding-block: var(--control-padding-block);
-  padding-inline: var(--spacing-3);
+  padding-inline: var(--control-padding-inline);
   border-radius: var(--control-field-radius);
   font-family: var(--control-font-family);
   font-size: var(--control-font-size);

@@ -325,7 +325,7 @@
   flex-shrink: 0;
   gap: var(--spacing-2);
   padding-block: var(--spacing-2);
-  padding-inline: var(--spacing-2-5);
+  padding-inline: var(--sidebar-padding-inline);
 }
 
 /* Exactly the titlebar's height, so it lines up with the toolbar beside it. */
@@ -344,18 +344,9 @@
   overflow: hidden auto;
 }
 
-.dz-sidebar[data-collapsible='icon'] .dz-sidebar__content {
-  overflow: hidden;
-}
-
 /*
- * A rail — `collapsible: none`, the second column and the information column —
- * is the column that stays. Its inset is one value: the content's block inset
- * is the group's inline one, so the column's top edge sits on the same 10 as
- * its sides. The first and last runs drop their own block padding at those
- * edges, because that padding spaces runs apart and would otherwise stack on
- * the column's inset — a rail that opens with a group started 6px lower than
- * one that opens with bare rows.
+ * A fixed column keeps its block inset. The first and last groups
+ * omit their own block padding where they meet that inset.
  */
 .dz-sidebar[data-collapsible='none'] .dz-sidebar__content {
   padding-block: var(--spacing-2-5);
@@ -375,7 +366,7 @@
 
 .dz-sidebar__separator {
   width: auto;
-  margin-inline: var(--spacing-2-5);
+  margin-inline: var(--sidebar-padding-inline);
 }
 
 /* Groups ------------------------------------------------------------------ */
@@ -387,7 +378,7 @@
   width: 100%;
   min-width: 0;
   padding-block: var(--spacing-1-5);
-  padding-inline: var(--spacing-2-5);
+  padding-inline: var(--sidebar-padding-inline);
 }
 
 /* On the rows' own inset, so the label reads as the heading of the labels
@@ -401,7 +392,7 @@
   flex-shrink: 0;
   min-height: var(--sidebar-group-label-height);
   padding-block: var(--spacing-1);
-  padding-inline: var(--spacing-2-5);
+  padding-inline: var(--sidebar-item-padding-inline);
 }
 
 /*
@@ -436,10 +427,21 @@
   width: 100%;
 }
 
-/* With only the glyphs showing there is nothing to head and nothing to act on. */
+/* Keep the scroll offset and every row's block position. The heading,
+   action and submenu still participate in layout, without focus stops. */
+.dz-sidebar[data-icon-rail] :is(.dz-sidebar__header, .dz-sidebar__footer, .dz-sidebar__group-label) {
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.dz-sidebar[data-icon-rail] .dz-sidebar__group {
+  flex-shrink: 0;
+}
+
+.dz-sidebar[data-collapsible='icon'] .dz-sidebar__menu-sub,
 .dz-sidebar[data-collapsible='icon'] .dz-sidebar__group-label,
 .dz-sidebar[data-collapsible='icon'] .dz-sidebar__group-action {
-  display: none;
+  visibility: hidden;
 }
 
 /* Menus ------------------------------------------------------------------- */
@@ -650,17 +652,15 @@
   flex-shrink: 0;
 }
 
-/* 12px on 8px pads — 28px, the regular control height. The small row is a
-   step tighter on both axes; the large one is the two-line row an account
-   or a workspace takes, at the twelfth step of the grid. */
+/* All sizes share an icon column. Only the block padding varies. */
 .dz-sidebar__menu-button[data-size='medium'] {
   padding-block: var(--spacing-2);
-  padding-inline: var(--spacing-2-5);
+  padding-inline: var(--sidebar-item-padding-inline);
 }
 
 .dz-sidebar__menu-button[data-size='small'] {
   padding-block: var(--menu-item-padding);
-  padding-inline: var(--spacing-2-5);
+  padding-inline: var(--sidebar-item-padding-inline);
 }
 
 /* The container corner rather than the control one: a two-line row is a box
@@ -668,34 +668,44 @@
 .dz-sidebar__menu-button[data-size='large'] {
   min-height: var(--spacing-12);
   padding-block: var(--spacing-2);
-  padding-inline: var(--spacing-2-5);
+  padding-inline: var(--sidebar-item-padding-inline);
   border-radius: var(--radius-large);
 }
 
-/* A row with something on its trailing edge keeps the label clear of it. */
-.dz-sidebar__menu-item:has(.dz-sidebar__menu-action) > .dz-sidebar__menu-button,
-.dz-sidebar__menu-item:has(.dz-sidebar__menu-badge) > .dz-sidebar__menu-button {
-  padding-inline-end: var(--spacing-8);
+/* Reserve trailing space on the label. Padding on the button would force
+   it wider than the rail on the first frame of expansion. */
+.dz-sidebar__menu-item:has(> :is(.dz-sidebar__menu-action, .dz-sidebar__menu-badge))
+  > .dz-sidebar__menu-button > .dz-sidebar__menu-label {
+  margin-inline-end: calc(var(--spacing-8) - var(--sidebar-item-padding-inline));
 }
 
-/*
- * Collapsed to its icons, every row is the same square — the regular control
- * height on a side, which is what the icon width was sized around — with the
- * glyph centred and the label cut off past it.
- */
+/* Mirror only icon rails. Their glyph stays against the window edge as
+   the opposite edge moves. Keep each size's original line and block pads. */
+.dz-sidebar[data-icon-rail][data-side='right'] :is(.dz-sidebar__menu-button, .dz-sidebar__menu-skeleton) {
+  flex-direction: row-reverse;
+}
+
+.dz-sidebar[data-icon-rail][data-side='right'] :is(.dz-sidebar__menu-action, .dz-sidebar__menu-badge) {
+  inset-inline: var(--spacing-1) auto;
+}
+
+.dz-sidebar[data-icon-rail][data-side='right']
+  .dz-sidebar__menu-item:has(> :is(.dz-sidebar__menu-action, .dz-sidebar__menu-badge))
+  > .dz-sidebar__menu-button > .dz-sidebar__menu-label {
+  margin-inline: calc(var(--spacing-8) - var(--sidebar-item-padding-inline)) 0;
+}
+
 .dz-sidebar[data-collapsible='icon'] .dz-sidebar__menu-label {
-  display: none;
+  width: 0;
 }
 
-.dz-sidebar[data-collapsible='icon'] .dz-sidebar__menu-button {
-  width: var(--control-medium-size);
-  height: var(--control-medium-size);
-  padding: 0
-    calc((var(--control-medium-size) - var(--icon-medium)) / 2);
+.dz-sidebar[data-collapsible='icon'] .dz-sidebar__menu-button[data-size] {
+  gap: 0;
+  padding-inline: var(--sidebar-item-padding-inline);
   overflow: hidden;
 }
 
-/* And nothing wider than that square shows past the column's edge. */
+/* Clip content at the edge of the rail. */
 .dz-sidebar[data-collapsible='icon'] .dz-sidebar__inner {
   overflow: hidden;
 }
@@ -796,7 +806,7 @@
   margin: 0;
   margin-inline: var(--spacing-3-5);
   padding-block: var(--spacing-0-5);
-  padding-inline: var(--spacing-2-5);
+  padding-inline: var(--sidebar-item-padding-inline);
   padding-inline-end: 0;
   border-inline-start: var(--stroke-hairline) solid var(--color-border);
   list-style: none;
@@ -810,7 +820,6 @@
 /* Nothing on a row's edge, and nothing under it, once only the glyphs show. */
 .dz-sidebar[data-collapsible='icon'] .dz-sidebar__menu-action,
 .dz-sidebar[data-collapsible='icon'] .dz-sidebar__menu-badge,
-.dz-sidebar[data-collapsible='icon'] .dz-sidebar__menu-sub,
 .dz-sidebar[data-collapsible='icon'] .dz-sidebar__menu-skeleton-text {
   display: none;
 }
@@ -822,7 +831,7 @@
   align-items: center;
   gap: var(--spacing-1-5);
   height: var(--control-medium-size);
-  padding-inline: var(--spacing-2-5);
+  padding-inline: var(--sidebar-item-padding-inline);
   border-radius: var(--radius-small);
 }
 
@@ -837,44 +846,11 @@
   flex: 1;
 }
 
-/* Comfortable --------------------------------------------------------------
- * The workspace column the desktop shell uses: a 32px row on 8px gutters,
- * with the icon rail keeping the same 32px mark. It is opt-in so the control
- * scale stays the default for the rest of the kit.
- */
-.dz-sidebar[data-density='comfortable'] {
-  --sidebar-gutter: var(--spacing-2);
-  --sidebar-item-size: calc(var(--icon-medium) + var(--spacing-2) * 2);
-}
-
-.dz-sidebar[data-density='comfortable'] .dz-sidebar__header,
-.dz-sidebar[data-density='comfortable'] .dz-sidebar__footer,
-.dz-sidebar[data-density='comfortable'] .dz-sidebar__group {
-  padding-inline: var(--sidebar-gutter);
-}
-
-.dz-sidebar[data-density='comfortable'] .dz-sidebar__group-label {
-  padding-inline: var(--sidebar-gutter);
-}
-
+/* Comfortable changes the row height alone. */
 .dz-sidebar[data-density='comfortable']
   .dz-sidebar__menu-button[data-size='medium'] {
-  min-height: var(--sidebar-item-size);
+  min-height: calc(var(--icon-medium) + var(--spacing-2) * 2);
   padding-block: 0;
-  padding-inline: var(--sidebar-gutter);
-}
-
-.dz-sidebar[data-density='comfortable'][data-collapsible='icon']
-  .dz-sidebar__menu-button {
-  width: var(--sidebar-item-size);
-  height: var(--sidebar-item-size);
-  padding: 0;
-  justify-content: center;
-  gap: 0;
-}
-
-.dz-sidebar[data-density='comfortable'] .dz-sidebar__footer {
-  padding-block: var(--spacing-2);
 }
 
 /* Collapsed, the head belongs to the window's chrome band rather than the

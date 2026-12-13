@@ -92,7 +92,7 @@
 .dz-search-field {
   height: var(--control-size);
   gap: var(--control-gap);
-  padding-inline: var(--spacing-3);
+  padding-inline: var(--control-padding-inline);
   border-radius: var(--radius-medium);
   font-family: var(--control-font-family);
   font-size: var(--control-font-size);

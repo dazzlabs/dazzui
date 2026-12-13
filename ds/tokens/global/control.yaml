@@ -91,7 +91,7 @@ control:
       block:
         $value: "{spacing.1}"
       inline:
-        $value: "{spacing.2.5}"
+        $value: "{spacing.1.5}"
     size:
       $value: "{base.control-height.tiny}"
     radius:
@@ -108,7 +108,7 @@ control:
       block:
         $value: "{spacing.1}"
       inline:
-        $value: "{spacing.3}"
+        $value: "{spacing.2}"
     size:
       $value: "{base.control-height.small}"
     radius:
@@ -125,7 +125,7 @@ control:
       block:
         $value: "{spacing.1.5}"
       inline:
-        $value: "{spacing.4}"
+        $value: "{spacing.2.5}"
     size:
       $value: "{base.control-height.medium}"
     radius:
@@ -142,7 +142,7 @@ control:
       block:
         $value: "{spacing.1.5}"
       inline:
-        $value: "{spacing.4}"
+        $value: "{spacing.3}"
     size:
       $value: "{base.control-height.large}"
     radius:

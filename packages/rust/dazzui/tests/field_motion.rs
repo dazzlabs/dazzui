@@ -216,9 +216,9 @@ fn shared_field_focus_transitions_keep_text_and_caret_geometry(cx: &mut TestAppC
             assert_eq!(
                 caret.left() - rest.bounds.left(),
                 px(match kind {
-                    1 => 39.,
+                    1 => 37.,
                     7 => 14.,
-                    _ => 13.,
+                    _ => 11.,
                 })
             );
             let quads: Vec<_> = first

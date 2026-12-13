@@ -52,10 +52,10 @@ fn reported_values_keep_block_baselines_and_are_not_editors(cx: &mut TestAppCont
                 Theme::set(&format!("{family}-{mode}"), cx);
                 Motion::freeze_at(Duration::ZERO, cx);
             });
-            for (size, height, baseline) in [
-                (Size::Small, 26., 15.),
-                (Size::Medium, 28., 17.),
-                (Size::Large, 32., 17.),
+            for (size, height, baseline, inset) in [
+                (Size::Small, 26., 15., 9.),
+                (Size::Medium, 28., 17., 11.),
+                (Size::Large, 32., 17., 13.),
             ] {
                 for mono in [false, true] {
                     view.update(cx, |view, cx| {
@@ -69,11 +69,11 @@ fn reported_values_keep_block_baselines_and_are_not_editors(cx: &mut TestAppCont
                     let surface = paint.decorated_surface.unwrap();
                     let text = paint.text.unwrap();
                     // Chromium's dz-field-value, at width 240px, in all twelve
-                    // drawn themes. Large uses the same padding as medium;
+                    // drawn themes. Large uses the same block padding as medium;
                     // centering its line like an input would shift it by 3px.
                     assert_eq!(surface.bounds.size, gpui::size(px(240.), px(height)));
                     assert_eq!(text.baseline.y - surface.bounds.top(), px(baseline));
-                    assert_eq!(text.baseline.x - surface.bounds.left(), px(13.));
+                    assert_eq!(text.baseline.x - surface.bounds.left(), px(inset));
                     assert_eq!(text.font_size, px(12.));
                     assert_eq!(text.line_height, px(12.));
                     assert!(surface.style.box_shadow.is_empty());

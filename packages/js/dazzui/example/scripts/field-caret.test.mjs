@@ -22,29 +22,29 @@ test('single-line field carets use actual font height and explicit input insets'
     )
     await page.waitForFunction(() => window.conformance)
     for (const [scene, selector, rootSelector, left, height] of [
-      ['text-field/preview', '.dz-text-field', '.dz-text-field', 13, 15],
+      ['text-field/preview', '.dz-text-field', '.dz-text-field', 11, 15],
       [
         'search-field/preview',
         '.dz-search-field__input',
         '.dz-search-field',
-        39,
+        37,
         15,
       ],
       [
         'number-field/preview',
         '.dz-number-field__input',
         '.dz-number-field__group',
-        13,
+        11,
         15,
       ],
       [
         'combobox/preview',
         '.dz-combobox__input',
         '.dz-combobox__group',
-        13,
+        11,
         15,
       ],
-      ['combobox/2', '.dz-text-field', '.dz-text-field', 13, 15],
+      ['combobox/2', '.dz-text-field', '.dz-text-field', 11, 15],
       [
         'otp-field/preview',
         '.dz-otp-field__cell',

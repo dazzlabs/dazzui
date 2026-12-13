@@ -239,6 +239,13 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   `IgnorePointer` — because a column put away still holding a tab stop is a
   control a reader can reach and not see.
 
+- **Collapsing to icons keeps each glyph fixed in both axes.** Anchor the
+  icon column to the outer edge throughout the width transition. The default
+  centre is 24px from that edge, given by `sidebar.padding.inline` +
+  `sidebar.item.padding.inline` + half of `icon.medium`. Keep the scroll
+  offset, row heights and space for hidden headings and submenus. Hidden
+  content must leave the focus order and accessibility tree.
+
 ## HarmonyOS desktop
 
 `packages/arkts/dazzui` implements a native ArkTS/ArkUI desktop HAR. ArkUI

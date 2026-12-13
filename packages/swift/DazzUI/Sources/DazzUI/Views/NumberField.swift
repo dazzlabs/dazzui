@@ -102,7 +102,7 @@ public struct NumberField: View {
     }
     // The trailing step is the stepper's own inset: it is a control rather
     // than text, so it sits closer to the edge than a value.
-    .padding(.leading, vars.spacing3)
+    .padding(.leading, metrics.paddingInline)
     .padding(.trailing, vars.spacing1)
     .frame(height: metrics.size)
     .fieldChrome(

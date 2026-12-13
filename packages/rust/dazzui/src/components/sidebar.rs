@@ -164,12 +164,14 @@ fn sidebar_density(cx: &App) -> SidebarDensity {
     scoped::<SidebarDensity>(cx).unwrap_or(SidebarDensity::Default)
 }
 
-fn sidebar_gutter(cx: &App) -> f32 {
-    let t = cx.theme();
-    match sidebar_density(cx) {
-        SidebarDensity::Default => t.spacing_2_5,
-        SidebarDensity::Comfortable => t.spacing_2,
-    }
+#[derive(Clone, Copy)]
+struct IconRail {
+    trailing: bool,
+    content_width: f32,
+}
+
+fn trailing_rail(cx: &App) -> bool {
+    scoped::<IconRail>(cx).is_some_and(|rail| rail.trailing)
 }
 
 // The window ------------------------------------------------------------------
@@ -766,6 +768,16 @@ impl RenderOnce for Sidebar {
             .then(|| make_resizer(width, window, cx))
             .flatten();
 
+        let rail = IconRail {
+            trailing: !left && self.collapsible == SidebarCollapsible::Icon,
+            content_width: full
+                - if inset_by { t.spacing_4 } else { 0. }
+                - match self.variant {
+                    SidebarVariant::Sidebar => t.stroke_hairline,
+                    SidebarVariant::Floating => t.stroke_hairline * 2.,
+                    SidebarVariant::Inset => 0.,
+                },
+        };
         let inner = div()
             .flex()
             .flex_col()
@@ -781,7 +793,7 @@ impl RenderOnce for Sidebar {
             .children(
                 self.children
                     .into_iter()
-                    .map(|child| provide(FixedColumn(false), child)),
+                    .map(|child| provide(rail, provide(FixedColumn(false), child))),
             );
 
         let container_width = width
@@ -888,7 +900,7 @@ fn edge_strip(cx: &App) -> gpui::Div {
         .flex_none()
         .gap(px(t.spacing_2))
         .py(px(t.spacing_2))
-        .px(px(sidebar_gutter(cx)))
+        .px(px(t.sidebar_padding_inline))
 }
 
 /// The strip above the rows, held at the titlebar's height so it lines up
@@ -978,7 +990,6 @@ impl ParentElement for SidebarContent {
 impl RenderOnce for SidebarContent {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = cx.theme();
-        let icon = icon_column(cx);
         let fixed = scoped::<FixedColumn>(cx).is_some_and(|column| column.0);
         let count = self.children.len();
         div()
@@ -991,13 +1002,7 @@ impl RenderOnce for SidebarContent {
             .flex_1()
             .min_h_0()
             .py(px(if fixed { t.spacing_2_5 } else { t.spacing_2 }))
-            .map(|this| {
-                if icon {
-                    this.overflow_hidden()
-                } else {
-                    this.overflow_y_scroll()
-                }
-            })
+            .overflow_y_scroll()
             .children(self.children.into_iter().enumerate().map(|(index, child)| {
                 provide(
                     ContentEdge {
@@ -1026,7 +1031,7 @@ impl RenderOnce for SidebarSeparator {
         div()
             .flex_none()
             .h(px(t.stroke_hairline))
-            .mx(px(t.spacing_2_5))
+            .mx(px(t.sidebar_padding_inline))
             .bg(t.color_border.hsla())
     }
 }
@@ -1065,7 +1070,7 @@ impl RenderOnce for SidebarGroup {
             .py(px(t.spacing_1_5))
             .when(edge.is_some_and(|edge| edge.first), |this| this.pt_0())
             .when(edge.is_some_and(|edge| edge.last), |this| this.pb_0())
-            .px(px(sidebar_gutter(cx)))
+            .px(px(t.sidebar_padding_inline))
             .children(self.children.into_iter().map(|child| {
                 provide(
                     ContentEdge {
@@ -1114,16 +1119,15 @@ impl ParentElement for SidebarGroupLabel {
 impl RenderOnce for SidebarGroupLabel {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = cx.theme();
-        if icon_column(cx) {
-            return div().into_any_element();
-        }
+        let compact = icon_column(cx);
+        let width = scoped::<IconRail>(cx).map(|r| r.content_width - 2. * t.sidebar_padding_inline);
         let label = div()
             .flex()
             .flex_none()
             .items_center()
             .min_h(px(t.sidebar_group_label_height))
             .py(px(t.spacing_1))
-            .px(px(sidebar_gutter(cx)))
+            .px(px(t.sidebar_item_padding_inline))
             .type_style(t.label_small)
             .text_color(t.color_content_faint.hsla())
             // A column, so the text is handed the label's width and wraps
@@ -1136,15 +1140,21 @@ impl RenderOnce for SidebarGroupLabel {
                     .min_w_0()
                     .children(self.children),
             );
-        let Some(action) = self.action else {
-            return label.into_any_element();
+        let heading = if let Some(action) = self.action {
+            div()
+                .flex()
+                .flex_none()
+                .items_center()
+                .child(label.flex_1().min_w_0())
+                .child(div().flex().flex_none().ml(px(t.spacing_1)).child(action))
+        } else {
+            label
         };
-        div()
-            .flex()
-            .flex_none()
-            .items_center()
-            .child(label.flex_1().min_w_0())
-            .child(div().flex().flex_none().ml(px(t.spacing_1)).child(action))
+        // Keep even a wrapped heading at its expanded height.
+        heading
+            .when(compact, |this| {
+                this.invisible().when_some(width, |this, w| this.w(px(w)))
+            })
             .into_any_element()
     }
 }
@@ -1329,7 +1339,13 @@ impl RenderOnce for SidebarMenuItem {
                     .absolute()
                     .top_0()
                     .bottom_0()
-                    .right(px(t.spacing_1))
+                    .map(|this| {
+                        if trailing_rail(cx) {
+                            this.left(px(t.spacing_1))
+                        } else {
+                            this.right(px(t.spacing_1))
+                        }
+                    })
                     .flex()
                     .items_center()
                     .child(badge)
@@ -1643,7 +1659,7 @@ impl RenderOnce for SidebarMenuButton {
 
         let comfortable = sidebar_density(cx) == SidebarDensity::Comfortable;
         let comfortable_item = t.icon_medium + t.spacing_2 * 2.0;
-        let gutter = sidebar_gutter(cx);
+        let gutter = t.sidebar_item_padding_inline;
         row = match self.size {
             SidebarMenuButtonSize::Medium if comfortable => {
                 row.min_h(px(comfortable_item)).py(px(0.)).px(px(gutter))
@@ -1656,27 +1672,18 @@ impl RenderOnce for SidebarMenuButton {
                 .px(px(gutter))
                 .rounded(px(t.radius_large)),
         };
-        if has_badge {
+        if trailing_rail(cx) {
+            row = row.flex_row_reverse();
+            if has_badge && !icon_mode {
+                row = row.pl(px(t.spacing_8));
+            }
+        } else if has_badge && !icon_mode {
             row = row.pr(px(t.spacing_8));
         }
         if icon_mode {
-            // Every row the same square, the glyph centred and the label
-            // dropped so no clipped text leaks past the rail edge.
-            if comfortable {
-                row = row
-                    .w(px(comfortable_item))
-                    .h(px(comfortable_item))
-                    .p(px(0.))
-                    .justify_center()
-                    .gap(px(0.))
-                    .overflow_hidden();
-            } else {
-                row = row
-                    .w(px(t.control_medium_size))
-                    .h(px(t.control_medium_size))
-                    .py(px(0.))
-                    .px(px((t.control_medium_size - t.icon_medium) / 2.0))
-                    .overflow_hidden();
+            row = row.gap(px(0.)).overflow_hidden();
+            if self.icon.is_none() {
+                row = row.child(div().h(px(t.label_quiet.size)));
             }
         }
         if self.variant == Variant::Plain {
@@ -1943,18 +1950,16 @@ impl ParentElement for SidebarMenuSub {
 }
 impl RenderOnce for SidebarMenuSub {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-        if icon_column(cx) {
-            return div().into_any_element();
-        }
         let t = cx.theme();
         div()
+            .when(icon_column(cx), |this| this.invisible())
             .flex()
             .flex_col()
             .min_w_0()
             .gap(px(t.frame_nav_gap))
             .mx(px(t.spacing_3_5))
             .py(px(t.spacing_0_5))
-            .pl(px(t.spacing_2_5))
+            .pl(px(t.sidebar_item_padding_inline))
             .border_l(px(t.stroke_hairline))
             .border_color(t.color_border.hsla())
             .children(self.children)

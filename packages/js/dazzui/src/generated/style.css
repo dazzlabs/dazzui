@@ -1031,7 +1031,7 @@
   --control-large-gap: var(--spacing-2);
   --control-large-icon-size: var(--icon-large);
   --control-large-padding-block: var(--spacing-1-5);
-  --control-large-padding-inline: var(--spacing-4);
+  --control-large-padding-inline: var(--spacing-3);
   --control-large-radius: var(--radius-medium);
   --control-large-size: var(--base-control-height-large);
   --control-medium-content-font-family: var(--label-medium-font-family);
@@ -1041,7 +1041,7 @@
   --control-medium-gap: var(--spacing-2);
   --control-medium-icon-size: var(--icon-medium);
   --control-medium-padding-block: var(--spacing-1-5);
-  --control-medium-padding-inline: var(--spacing-4);
+  --control-medium-padding-inline: var(--spacing-2-5);
   --control-medium-radius: var(--radius-small);
   --control-medium-size: var(--base-control-height-medium);
   --control-small-content-font-family: var(--label-medium-font-family);
@@ -1051,7 +1051,7 @@
   --control-small-gap: var(--spacing-1-5);
   --control-small-icon-size: var(--icon-medium);
   --control-small-padding-block: var(--spacing-1);
-  --control-small-padding-inline: var(--spacing-3);
+  --control-small-padding-inline: var(--spacing-2);
   --control-small-radius: var(--radius-small);
   --control-small-size: var(--base-control-height-small);
   --control-tiny-content-font-family: var(--label-small-font-family);
@@ -1061,7 +1061,7 @@
   --control-tiny-gap: var(--spacing-1);
   --control-tiny-icon-size: var(--icon-small);
   --control-tiny-padding-block: var(--spacing-1);
-  --control-tiny-padding-inline: var(--spacing-2-5);
+  --control-tiny-padding-inline: var(--spacing-1-5);
   --control-tiny-radius: var(--radius-small);
   --control-tiny-size: var(--base-control-height-tiny);
   --date-range-picker-key-tracking: 0.06;
@@ -1179,6 +1179,8 @@
   --shortcut-recorder-reject-duration: 360ms;
   --shortcut-recorder-width: 8.25rem;
   --sidebar-group-label-height: var(--base-control-height-tiny);
+  --sidebar-item-padding-inline: var(--spacing-2);
+  --sidebar-padding-inline: var(--spacing-2);
   --skeleton-last-line-width: 0.6; /* The final paragraph bar occupies three fifths of its measure. */
   --skeleton-sweep-duration: 1600ms; /* A slow sweep behind content that has not arrived. */
   --slider-large-thumb: var(--spacing-5);

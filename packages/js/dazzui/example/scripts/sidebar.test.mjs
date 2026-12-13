@@ -21,7 +21,7 @@ test('sidebar geometry, hints and keyboard activation follow React', async () =>
         import {createElement as h} from 'react'
         import {createRoot} from 'react-dom/client'
         import {flushSync} from 'react-dom'
-        import {SidebarProvider, Sidebar, SidebarInset, SidebarMenu, SidebarMenuItem, SidebarMenuButton, Button} from '@dazzlabs/dazzui'
+        import {SidebarProvider, Sidebar, SidebarInset, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarMenuBadge, SidebarMenu, SidebarMenuItem, SidebarMenuButton, Button} from '@dazzlabs/dazzui'
         const host = document.createElement('div')
         host.id = 'sidebar-fixture'
         host.style.cssText = 'position:fixed;left:24px;top:24px;width:420px;height:180px;display:flex'
@@ -29,6 +29,19 @@ test('sidebar geometry, hints and keyboard activation follow React', async () =>
         const root = createRoot(host)
         export const changes = []
         export const nextChanges = []
+        export function mountRail(side, open) {
+          const column = h(Sidebar, {side, collapsible:'icon'},
+            h(SidebarContent, null,
+              h(SidebarGroup, null,
+                h(SidebarGroupLabel, null, 'Workspace'),
+                h(SidebarMenu, null, ['small','medium','large'].map(size =>
+                  h(SidebarMenuItem, {key:size},
+                    h(SidebarMenuButton, {size, icon:h('svg')}, 'Documents'),
+                    h(SidebarMenuBadge, null, '2')))))))
+          const inset = h(SidebarInset)
+          flushSync(() => root.render(h(SidebarProvider, {key:side, open},
+            side === 'left' ? column : inset, side === 'left' ? inset : column)))
+        }
         export function mount({open, rowDisabled = false, hint = true, preventDown = false, preventUp = false, ...props}) {
           flushSync(() => root.render(h(SidebarProvider, {open,
             onKeyDownCapture(event) { if (preventDown && ['Enter', ' '].includes(event.key)) event.preventDefault() },
@@ -58,6 +71,64 @@ test('sidebar geometry, hints and keyboard activation follow React', async () =>
       window.sidebarFixture = await import('/sidebar-fixture.js')
       document.getElementById('root').style.visibility = 'hidden'
     })
+    await page.evaluate(() =>
+      window.conformance.show('sidebar/1', 'bright-light')
+    )
+    // The conformance stage disables motion. Give this sweep a real timeline
+    // and seek it deterministically, including the first and last frames.
+    const motion = await page.addStyleTag({
+      content: `
+        #sidebar-fixture .dz-sidebar, #sidebar-fixture .dz-sidebar__container {
+          transition: width 1s linear !important;
+        }
+      `,
+    })
+    for (const side of ['left', 'right']) {
+      const readings = await page.evaluate(async side => {
+        window.sidebarFixture.mountRail(side, true)
+        const column = document.querySelector('#sidebar-fixture .dz-sidebar')
+        const edge = column.getBoundingClientRect()[side]
+        const icons = [...column.querySelectorAll('.dz-sidebar__menu-icon')]
+        const sample = () => {
+          const box = column.getBoundingClientRect()
+          return {
+            width: box.width,
+            centers: icons.map(icon => {
+              const r = icon.getBoundingClientRect()
+              return [Math.abs(r.x + r.width / 2 - edge), r.y + r.height / 2]
+            }),
+          }
+        }
+        const frames = [sample()]
+        for (const closed of [true, false]) {
+          window.sidebarFixture.mountRail(side, !closed)
+          await new Promise(resolve => requestAnimationFrame(resolve))
+          if ((column.dataset.state === 'collapsed') !== closed)
+            throw new Error('sidebar did not toggle')
+          const transitions = column
+            .getAnimations({ subtree: true })
+            .filter(a => a.transitionProperty === 'width')
+          for (const animation of transitions) animation.pause()
+          for (let ms = 0; ms <= 1000; ms += 100) {
+            for (const animation of transitions) animation.currentTime = ms
+            frames.push(sample())
+          }
+          for (const animation of transitions) animation.finish()
+        }
+        return frames
+      }, side)
+      assert.equal(readings[0].centers.length, 3)
+      assert.deepEqual(
+        readings[0].centers.map(([x]) => x),
+        [24, 24, 24]
+      )
+      assert.equal(readings[11].width, 48)
+      assert.equal(readings[22].width, readings[0].width)
+      assert.ok(readings[6].width > 48 && readings[6].width < readings[0].width)
+      for (const frame of readings)
+        assert.deepEqual(frame.centers, readings[0].centers)
+    }
+    await motion.evaluate(style => style.remove())
     for (const theme of ['bright-light', 'studio-dark']) {
       await page.evaluate(
         theme => window.conformance.show('sidebar/2', theme),

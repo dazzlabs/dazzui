@@ -319,7 +319,9 @@ public sealed class Preferences : Surface
         column.Spacing = Theme.Number("preferences.group-gap");
         Content = column;
     }
-}public class NavItem : Toggle
+}
+
+public class NavItem : Toggle
 {
     public string? Count { get; set; }
     /// <summary>The element at the row's end — a count badge, an action.</summary>
@@ -332,6 +334,7 @@ public sealed class Preferences : Surface
     /// </summary>
     public UIElement? Leading { get; set; }
     public bool IsIconOnly { get; set; }
+    internal bool TrailingIcon { get; set; }
     public NavItem() { DefaultStyleKey = typeof(NavItem); Size = ControlSize.Medium; HorizontalContentAlignment = HorizontalAlignment.Left; HorizontalAlignment = HorizontalAlignment.Stretch; Variant = ControlVariant.Normal; }
     protected override void OnApplyTemplate() { base.OnApplyTemplate(); Apply(); }
     protected override void Apply()
@@ -362,24 +365,33 @@ public sealed class Preferences : Surface
         // pixels the sidebar's rows never had.
         Height = line + 2 * Theme.Number("spacing.1.5");
         MinHeight = 0;
-        // The row's own inset, not the button profile's: a navigation row is
-        // ten inline and six block, with a six-pixel gap to its glyph. Icon
-        // mode keeps its six pixels on the sides only, as the web does.
-        Padding = IsIconOnly
-            ? new Thickness(Theme.Number("spacing.1.5"), 0, Theme.Number("spacing.1.5"), 0)
-            : new Thickness(Theme.Number("spacing.2.5"), Theme.Number("spacing.1.5"), Theme.Number("spacing.2.5"), Theme.Number("spacing.1.5"));
-        Width = IsIconOnly ? Height : double.NaN;
-        HorizontalContentAlignment = IsIconOnly ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        // The leading slot keeps its inset while the viewport narrows.
+        var inset = Theme.Number("sidebar.item.padding.inline");
+        var block = Theme.Number("spacing.1.5");
+        Padding = new Thickness(inset, block, inset, block);
+        Width = IsIconOnly ? Theme.Number("icon.medium") + 2 * inset : double.NaN;
+        HorizontalAlignment = !IsIconOnly ? HorizontalAlignment.Stretch :
+            TrailingIcon ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+        HorizontalContentAlignment = HorizontalAlignment.Left;
         if (GetTemplateChild("Leading") is ContentControl leading)
         {
-            if (Leading is not null) { Skin.Detach(Leading); leading.Content = Leading; }
+            if (Leading is not null)
+            {
+                if (!ReferenceEquals(leading.Content, Leading)) { Skin.Detach(Leading); leading.Content = Leading; }
+            }
             else if (Glyph is Glyph glyph) { if (leading.Content is not Icon current || current.Glyph != glyph) leading.Content = new Icon { Glyph = glyph }; }
             else leading.Content = null;
-            leading.Margin = new Thickness(0, 0, IsIconOnly || leading.Content is null ? 0 : Theme.Number("spacing.1.5"), 0);
+            Grid.SetColumn(leading, TrailingIcon ? 2 : 0);
+            var gap = IsIconOnly || leading.Content is null ? 0 : Theme.Number("spacing.1.5");
+            leading.Margin = new Thickness(TrailingIcon ? gap : 0, 0, TrailingIcon ? 0 : gap, 0);
         }
         if (GetTemplateChild("Trailing") is ContentControl trailing)
         {
-            if (Trailing is not null) { Skin.Detach(Trailing); trailing.Content = Trailing; }
+            Grid.SetColumn(trailing, TrailingIcon ? 0 : 2);
+            if (Trailing is not null)
+            {
+                if (!ReferenceEquals(trailing.Content, Trailing)) { Skin.Detach(Trailing); trailing.Content = Trailing; }
+            }
             else if (Count is not null)
             {
                 var count = Theme.Text(Count, "captionSmall");
@@ -419,8 +431,13 @@ public class Sidebar : Surface
             var from = IsLoaded ? ActualWidth : double.NaN;
             collapsed = value;
             var to = TargetWidth;
-            RefreshAppearance();
-            if (IsLoaded) AnimateWidth(from, to);
+            if (IsLoaded)
+            {
+                // Keep the scroll viewer and its offset across the sweep.
+                UpdateRows();
+                AnimateWidth(from, to);
+            }
+            else Prepare();
         }
     }
     public SidebarCollapsible Collapsible { get; set; } = SidebarCollapsible.Offcanvas;
@@ -495,6 +512,19 @@ public class Sidebar : Surface
         };
         widthTween.Begin();
     }
+    private void UpdateRows()
+    {
+        var icons = IsCollapsed && Collapsible == SidebarCollapsible.Icon;
+        foreach (var group in Items.OfType<SidebarGroup>()) group.IsIconOnly = icons;
+        var navigation = Items.OfType<NavItem>().Concat(Items.OfType<SidebarGroup>().SelectMany(group => group.Items.OfType<NavItem>())).ToArray();
+        foreach (var item in navigation)
+        {
+            item.IsIconOnly = icons;
+            item.TrailingIcon = Collapsible == SidebarCollapsible.Icon && Side == SidebarSide.Right;
+            Appearance.Refresh(item);
+            if (wired.Add(item)) item.Checked += (_, _) => { foreach (var other in navigation.Where(other => other != item)) other.IsChecked = false; };
+        }
+    }
     protected override void RefreshAppearance()
     {
         dirty = false;
@@ -503,23 +533,39 @@ public class Sidebar : Surface
         Background = Theme.Brush(Side == SidebarSide.Left && Collapsible == SidebarCollapsible.None
             ? "color.surface"
             : "color.surface-column");
-        var icons = IsCollapsed && Collapsible == SidebarCollapsible.Icon;
-        foreach (var group in Items.OfType<SidebarGroup>()) group.IsIconOnly = icons;
-        var navigation = Items.OfType<NavItem>().Concat(Items.OfType<SidebarGroup>().SelectMany(group => group.Items.OfType<NavItem>())).ToArray();
-        foreach (var item in navigation)
-        {
-            item.IsIconOnly = icons;
-            if (wired.Add(item)) item.Checked += (_, _) => { foreach (var other in navigation.Where(other => other != item)) other.IsChecked = false; };
-        }
+        UpdateRows();
         var grid = new Grid();
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        if (Header is not null && !icons) { Skin.Detach(Header); grid.Children.Add(Header); }
+        if (Header is not null) { Skin.Detach(Header); grid.Children.Add(Header); }
         var scroll = new ScrollViewer { Content = Skin.Column(Theme, Items.ToArray()), HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         Grid.SetRow(scroll, 1); grid.Children.Add(scroll);
-        if (Footer is not null && !icons) { Skin.Detach(Footer); Footer.SetValue(Grid.RowProperty, 2); grid.Children.Add(Footer); }
-        Padding = new Thickness(Theme.Number(Collapsible == SidebarCollapsible.None ? "spacing.2.5" : "spacing.2")); Content = grid;
+        if (Footer is not null) { Skin.Detach(Footer); Footer.SetValue(Grid.RowProperty, 2); grid.Children.Add(Footer); }
+        var inset = Theme.Number("sidebar.padding.inline");
+        var block = Theme.Number(Collapsible == SidebarCollapsible.None ? "spacing.2.5" : "spacing.2");
+        Padding = new Thickness(inset, block, inset, block);
+        Content = Collapsible == SidebarCollapsible.Icon
+            ? new IconViewport(Theme.Number(Side == SidebarSide.Right ? "frame.aside.width" : "frame.sidebar.width") - 2 * inset,
+                Side == SidebarSide.Right) { Children = { grid } }
+            : grid;
+    }
+
+    // The ScrollViewer must never remeasure at an intermediate width. Its
+    // native viewport otherwise follows a trailing edge one frame late.
+    private sealed class IconViewport(double width, bool trailing) : Panel
+    {
+        protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size available)
+        {
+            Children[0].Measure(new Windows.Foundation.Size(width, available.Height));
+            return new Windows.Foundation.Size(Math.Min(width, available.Width), Children[0].DesiredSize.Height);
+        }
+
+        protected override Windows.Foundation.Size ArrangeOverride(Windows.Foundation.Size size)
+        {
+            Children[0].Arrange(new Windows.Foundation.Rect(trailing ? size.Width - width : 0, 0, width, size.Height));
+            return size;
+        }
     }
 }
 /// <summary>
@@ -540,7 +586,11 @@ public sealed class SidebarGroup : Surface
         {
             if (iconOnly == value) return;
             iconOnly = value;
-            Prepare();
+            if (Content is StackPanel panel && panel.Children.FirstOrDefault() is SectionLabel heading)
+            {
+                heading.Opacity = value ? 0 : 1;
+                heading.IsHitTestVisible = !value;
+            }
         }
     }
     public string Label
@@ -585,7 +635,8 @@ public sealed class SidebarGroup : Surface
     protected override void RefreshAppearance()
     {
         dirty = false;
-        Content = Skin.Column(Theme, (IsIconOnly ? Array.Empty<UIElement>() : new UIElement[] { new SectionLabel(label, Theme) }).Concat(items).ToArray());
+        var heading = new SectionLabel(label, Theme) { Opacity = IsIconOnly ? 0 : 1, IsHitTestVisible = !IsIconOnly };
+        Content = Skin.Column(Theme, new UIElement[] { heading }.Concat(items).ToArray());
     }
 }
 /// <summary>
@@ -593,7 +644,7 @@ public sealed class SidebarGroup : Surface
 /// ink, the caption at the label's weight, tabular figures, and the small
 /// corner — the web's <c>sidebar-menu-badge</c>.
 /// </summary>
-public sealed class SidebarBadge : Surface
+public class SidebarBadge : Surface
 {
     public string Text { get; set; } = "";
     /// <summary>The row's ink, when the badge follows a selected row; null for the navigation ink.</summary>
@@ -613,11 +664,10 @@ public sealed class SidebarBadge : Surface
     }
 }
 /// <summary>
-/// A group's heading, on the rows' own inset: the faint section label with
-/// the sidebar's four-block, ten-inline padding around it, which is what
-/// gives the heading its nineteen-pixel row.
+/// A faint group heading aligned with the menu rows. Its height stays
+/// reserved when the sidebar collapses to icons.
 /// </summary>
-public sealed class SidebarHeading : Surface
+public class SidebarHeading : Surface
 {
     private string label = "";
     private bool dirty = true;
@@ -648,7 +698,7 @@ public sealed class SidebarHeading : Surface
     protected override void RefreshAppearance()
     {
         dirty = false;
-        Padding = new Thickness(Theme.Number("spacing.2.5"), Theme.Number("spacing.1"), Theme.Number("spacing.2.5"), Theme.Number("spacing.1"));
+        Padding = new Thickness(Theme.Number("sidebar.item.padding.inline"), Theme.Number("spacing.1"), Theme.Number("sidebar.item.padding.inline"), Theme.Number("spacing.1"));
         Foreground = Theme.Brush("color.content-faint");
         Theme.Typography(this, "labelSmall");
         Skin.TextLine(this, Theme.Text("", "labelSmall").LineHeight);
@@ -666,7 +716,7 @@ public sealed class SidebarHeader : Surface
     protected override void RefreshAppearance()
     {
         MinHeight = Theme.Number("frame.titlebar.size");
-        Padding = new Thickness(Theme.Number("spacing.2.5"), Theme.Number("spacing.2"), Theme.Number("spacing.2.5"), Theme.Number("spacing.2"));
+        Padding = new Thickness(Theme.Number("sidebar.padding.inline"), Theme.Number("spacing.2"), Theme.Number("sidebar.padding.inline"), Theme.Number("spacing.2"));
         Content = Child;
     }
 }
@@ -675,7 +725,7 @@ public sealed class SidebarFooter : Surface
     public UIElement? Child { get; set; }
     protected override void RefreshAppearance()
     {
-        Padding = new Thickness(Theme.Number("spacing.2.5"), Theme.Number("spacing.2"), Theme.Number("spacing.2.5"), Theme.Number("spacing.2"));
+        Padding = new Thickness(Theme.Number("sidebar.padding.inline"), Theme.Number("spacing.2"), Theme.Number("sidebar.padding.inline"), Theme.Number("spacing.2"));
         Content = Child;
     }
 }
@@ -700,7 +750,10 @@ public sealed class SidebarMenuItem : Surface
     public UIElement? Child { get; set; }
     protected override void RefreshAppearance() => Content = Child;
 }
-public sealed class SidebarMenuButton : NavItem { }
+public sealed class SidebarMenuButton : NavItem
+{
+    public SidebarMenuButton() { DefaultStyleKey = typeof(SidebarMenuButton); }
+}
 public sealed class SidebarMenuBadge : SidebarBadge { }
 public sealed class SidebarMenuSub : Surface
 {
@@ -708,7 +761,7 @@ public sealed class SidebarMenuSub : Surface
     protected override void RefreshAppearance()
     {
         Margin = new Thickness(Theme.Number("spacing.3.5"), 0, Theme.Number("spacing.3.5"), 0);
-        Padding = new Thickness(Theme.Number("spacing.2.5"), Theme.Number("spacing.0.5"), 0, Theme.Number("spacing.0.5"));
+        Padding = new Thickness(Theme.Number("sidebar.item.padding.inline"), Theme.Number("spacing.0.5"), 0, Theme.Number("spacing.0.5"));
         BorderThickness = new Thickness(Theme.Number("stroke.hairline"), 0, 0, 0);
         BorderBrush = Theme.Brush("color.border");
         Content = Skin.Column(Theme, Items.ToArray());
@@ -721,7 +774,7 @@ public sealed class SidebarMenuSubItem : Surface
 }
 public sealed class SidebarMenuSubButton : NavItem
 {
-    public SidebarMenuSubButton() { Size = ControlSize.Small; }
+    public SidebarMenuSubButton() { DefaultStyleKey = typeof(SidebarMenuSubButton); Size = ControlSize.Small; }
 }
 public sealed class SidebarMenuSkeleton : Surface
 {
@@ -729,7 +782,7 @@ public sealed class SidebarMenuSkeleton : Surface
     protected override void RefreshAppearance()
     {
         Height = Theme.Number("control.medium.size");
-        Padding = new Thickness(Theme.Number("spacing.2.5"), 0, Theme.Number("spacing.2.5"), 0);
+        Padding = new Thickness(Theme.Number("sidebar.item.padding.inline"), 0, Theme.Number("sidebar.item.padding.inline"), 0);
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Theme.Number("spacing.1.5"), VerticalAlignment = VerticalAlignment.Center };
         if (ShowIcon) row.Children.Add(new Skeleton { Shape = SkeletonShape.Rect, Width = Theme.Number("icon.medium"), Height = Theme.Number("icon.medium") });
         row.Children.Add(new Skeleton { Shape = SkeletonShape.Text, Width = 120 });

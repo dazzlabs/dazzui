@@ -141,6 +141,7 @@ export struct DazzSidebar {
   }
   sync(): void {
     const snapshot = new DazzSidebarColumnContext()
+    snapshot.trailing = this.side === 'right' && this.collapsible === 'icon'
     snapshot.icon = !this.sidebar.open && this.collapsible === 'icon'
     snapshot.offcanvas = !this.sidebar.open && this.collapsible === 'offcanvas'
     snapshot.expandedWidth = this.baseWidth()
@@ -151,7 +152,8 @@ export struct DazzSidebar {
   rootWidth(): number {
     const iconWidth = this.tokens.systemStyle
       ? Math.max(this.tokens.metric('frame.sidebar.icon-width'),
-        this.tokens.size('medium') + 2 * this.tokens.metric('spacing.2.5') +
+        this.tokens.metric('icon.medium') + 2 * (this.tokens.metric('sidebar.padding.inline') +
+          this.tokens.metric('sidebar.item.padding.inline')) +
           this.tokens.metric('stroke.hairline'))
       : this.tokens.metric('frame.sidebar.icon-width')
     return this.column.offcanvas ? 0 : this.column.icon
@@ -324,7 +326,7 @@ export struct DazzSidebarHeader {
       .width(this.column.icon ? this.column.expandedWidth : '100%')
       .constraintSize({ minHeight: this.tokens.metric('frame.titlebar.size') })
       .padding({ top: this.tokens.metric('spacing.2'), bottom: this.tokens.metric('spacing.2'),
-        left: this.tokens.metric('spacing.2.5'), right: this.tokens.metric('spacing.2.5') })
+        left: this.tokens.metric('sidebar.padding.inline'), right: this.tokens.metric('sidebar.padding.inline') })
   }
 }
 
@@ -352,7 +354,7 @@ export struct DazzSidebarGroup {
   build() {
     Column() { this.content() }.width('100%').alignItems(HorizontalAlign.Start)
       .padding({ top: this.tokens.metric('spacing.1.5'), bottom: this.tokens.metric('spacing.1.5'),
-        left: this.tokens.metric('spacing.2.5'), right: this.tokens.metric('spacing.2.5') })
+        left: this.tokens.metric('sidebar.padding.inline'), right: this.tokens.metric('sidebar.padding.inline') })
   }
 }
 
@@ -362,12 +364,12 @@ export struct DazzSidebarGroupLabel {
   @Consume('dazzui.sidebar.column') column: DazzSidebarColumnContext = new DazzSidebarColumnContext()
   @Prop label: string = ''
   build() {
-    if (!this.column.icon) {
-      Row() { DazzSectionLabel({ label: this.label, faint: true }) }
-        .width('100%')
-        .padding({ top: this.tokens.metric('spacing.1'), bottom: this.tokens.metric('spacing.1'),
-          left: this.tokens.metric('spacing.2.5'), right: this.tokens.metric('spacing.2.5') })
-    }
+    Row() { DazzSectionLabel({ label: this.label, faint: true }) }
+      .width(this.column.icon ? this.column.expandedWidth - 2 * this.tokens.metric('sidebar.padding.inline') : '100%')
+      .constraintSize({ minHeight: this.tokens.metric('sidebar.group-label-height') })
+      .padding({ top: this.tokens.metric('spacing.1'), bottom: this.tokens.metric('spacing.1'),
+        left: this.tokens.metric('sidebar.item.padding.inline'), right: this.tokens.metric('sidebar.item.padding.inline') })
+      .visibility(this.column.icon ? Visibility.Hidden : Visibility.Visible)
   }
 }
 
@@ -470,24 +472,24 @@ export struct DazzSidebarMenuButton {
       ? this.tokens.paint('outlined', 'border', 'hovered', this.ramp()) : this.tokens.color('border')
   }
   rowHeight(): number {
-    if (this.column.icon) return this.tokens.size('medium')
     const height = this.controlSize === 'large'
       ? this.tokens.metric('spacing.12') : this.tokens.type('labelQuiet').size +
         2 * this.tokens.metric(this.controlSize === 'small' ? 'menu.item-padding' : 'spacing.2')
     return this.tokens.systemStyle
       ? Math.max(height, this.tokens.size(this.controlSize === 'small' ? 'small' : 'medium')) : height
   }
+  @LocalBuilder glyphSlot() {
+    Stack() {
+      DazzIcon({ name: this.icon, iconSize: this.iconSize ?? this.tokens.metric('icon.medium'), color: this.ink() })
+        .id(this.iconID)
+    }
+    .width(this.tokens.metric('icon.medium')).height(this.tokens.type('labelQuiet').size).flexShrink(0)
+  }
   @LocalBuilder tooltipSurface() { DazzTooltipLabel({ label: this.tooltip }) }
   build() {
     Button({ type: ButtonType.Normal }) {
       Row({ space: this.tokens.metric('spacing.1.5') }) {
-        if (this.icon) {
-          Stack() {
-            DazzIcon({ name: this.icon, iconSize: this.iconSize ?? this.tokens.metric('icon.medium'), color: this.ink() })
-              .id(this.iconID)
-          }
-            .width(this.tokens.metric('icon.medium')).height(this.tokens.type('labelQuiet').size).flexShrink(0)
-        }
+        if (this.icon && !this.column.trailing) { this.glyphSlot() }
         if (!this.column.icon) {
           Text(this.label).fontSize(this.tokens.fontSize(this.tokens.type('labelQuiet').size))
             .fontWeight(this.tokens.type(this.recipe() === 'plain' ? 'labelMedium' : 'labelQuiet').weight)
@@ -498,13 +500,13 @@ export struct DazzSidebarMenuButton {
             // the trailing space reserved for the sibling count.
             .layoutWeight(1)
         }
-      }.width('100%').justifyContent(FlexAlign.Start)
-    }.width(this.column.icon ? this.tokens.size('medium') : '100%')
+        if (this.icon && this.column.trailing) { this.glyphSlot() }
+      }.width('100%').justifyContent(this.column.trailing ? FlexAlign.End : FlexAlign.Start)
+    }.width('100%')
       .height(this.rowHeight()).flexShrink(0).stateEffect(false).focusOnTouch(true)
       .padding({ top: 0, bottom: 0,
-        left: this.column.icon ? (this.tokens.size('medium') - this.tokens.metric('icon.medium')) / 2 : this.tokens.metric('spacing.2.5'),
-        right: this.column.icon ? (this.tokens.size('medium') - this.tokens.metric('icon.medium')) / 2
-          : this.row.badge ? this.tokens.metric('spacing.8') : this.tokens.metric('spacing.2.5') })
+        left: this.tokens.metric(this.column.trailing && this.row.badge && !this.column.icon ? 'spacing.8' : 'sidebar.item.padding.inline'),
+        right: this.tokens.metric(!this.column.trailing && this.row.badge && !this.column.icon ? 'spacing.8' : 'sidebar.item.padding.inline') })
       .borderRadius(this.tokens.metric(this.controlSize === 'large' && !this.column.icon ? 'radius.large' : 'radius.small'))
       .backgroundColor(this.surface())
       // React uses a spread shadow for these row edges, which consumes no
@@ -554,9 +556,10 @@ export struct DazzSidebarMenuBadge {
           .fontSize(this.tokens.fontSize(this.tokens.type('captionSmall').size))
           .fontWeight(this.tokens.type('labelMedium').weight).textAlign(TextAlign.Center)
           .fontColor(this.ink()).fontFeature('"tnum" 1')
-          .margin({ right: this.tokens.metric('spacing.1') }).id(this.badgeID)
+          .margin({ right: this.column.trailing ? 0 : this.tokens.metric('spacing.1'),
+            left: this.column.trailing ? this.tokens.metric('spacing.1') : 0 }).id(this.badgeID)
           .hitTestBehavior(HitTestMode.None).touchable(false).focusable(false)
-      }.width('100%').height(LayoutPolicy.wrapContent).justifyContent(FlexAlign.End)
+      }.width('100%').height(LayoutPolicy.wrapContent).justifyContent(this.column.trailing ? FlexAlign.Start : FlexAlign.End)
         .hitTestBehavior(HitTestMode.None).touchable(false).focusable(false)
     }
   }

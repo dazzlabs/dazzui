@@ -416,7 +416,9 @@ public struct Sidebar<Content: View>: View {
     let innerStack = VStack(alignment: .leading, spacing: 0) {
       content()
     }
-    .frame(width: max(0, innerWidth - innerEdgeInset), alignment: .leading)
+    // Animate the viewport alone. Rows, headings and the scroll view
+    // keep their expanded proposal throughout an icon collapse.
+    .frame(width: max(0, resolvedWidth - pad * 2 - innerEdgeInset), alignment: outerAlignment)
     .frame(maxHeight: .infinity, alignment: .top)
     .padding(side == .left ? .trailing : .leading, variant == .sidebar ? hairline : 0)
     .frame(width: innerWidth, alignment: outerAlignment)
@@ -642,7 +644,6 @@ public struct SidebarHeader<Content: View>: View {
   @Environment(\.theme) private var theme
   @Environment(\.sidebarCollapsed) private var sidebarCollapsed
   @Environment(\.sidebarCollapsible) private var sidebarCollapsible
-  @Environment(\.sidebarDensity) private var density
 
   public init(@ViewBuilder content: @escaping () -> Content) {
     self.content = content
@@ -654,21 +655,17 @@ public struct SidebarHeader<Content: View>: View {
 
   public var body: some View {
     let vars = theme.vars
-    let horizontal =
-      isIconCompact
-      ? vars.spacing15
-      : (density == .comfortable ? vars.spacing2 : vars.spacing25)
 
-    VStack(alignment: isIconCompact ? .center : .leading, spacing: vars.spacing2) {
+    VStack(alignment: .leading, spacing: vars.spacing2) {
       content()
     }
     .frame(
       maxWidth: .infinity,
       minHeight: vars.frameTitlebarSize,
-      alignment: isIconCompact ? .center : .leading
+      alignment: .leading
     )
     .padding(.vertical, vars.spacing2)
-    .padding(.horizontal, horizontal)
+    .padding(.horizontal, vars.sidebarPaddingInline)
     .background(isIconCompact ? vars.colorSurfaceChrome : .clear)
   }
 }
@@ -680,7 +677,6 @@ public struct SidebarFooter<Content: View>: View {
   @Environment(\.theme) private var theme
   @Environment(\.sidebarCollapsed) private var sidebarCollapsed
   @Environment(\.sidebarCollapsible) private var sidebarCollapsible
-  @Environment(\.sidebarDensity) private var density
 
   public init(@ViewBuilder content: @escaping () -> Content) {
     self.content = content
@@ -692,18 +688,14 @@ public struct SidebarFooter<Content: View>: View {
 
   public var body: some View {
     let vars = theme.vars
-    let horizontal =
-      isIconCompact
-      ? vars.spacing15
-      : (density == .comfortable ? vars.spacing2 : vars.spacing25)
 
-    VStack(alignment: isIconCompact ? .center : .leading, spacing: vars.spacing2) {
+    VStack(alignment: .leading, spacing: vars.spacing2) {
       content()
     }
-    .frame(maxWidth: .infinity, alignment: isIconCompact ? .center : .leading)
+    .frame(maxWidth: .infinity, alignment: .leading)
     .fixedSize(horizontal: false, vertical: true)
     .padding(.vertical, vars.spacing2)
-    .padding(.horizontal, horizontal)
+    .padding(.horizontal, vars.sidebarPaddingInline)
     .rule(isIconCompact ? vars.colorBorder : .clear, edge: .top, width: vars.strokeHairline)
   }
 }
@@ -729,19 +721,13 @@ public struct SidebarContent<Content: View>: View {
     let verticalPadding = sidebarCollapsible == .none ? vars.spacing25 : vars.spacing2
     let token = SidebarContentToken()
 
-    if isIconCompact {
-      SidebarRowContent(token: token, verticalPadding: verticalPadding, content: content)
-        .equatable()
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .clipped()
-    } else {
-      GeometryReader { proxy in
-        ScrollView(.vertical) {
-          SidebarRowContent(token: token, verticalPadding: verticalPadding, content: content)
-            .equatable()
-            .frame(minHeight: proxy.size.height, alignment: .top)
-        }
+    GeometryReader { proxy in
+      ScrollView(.vertical) {
+        SidebarRowContent(token: token, verticalPadding: verticalPadding, content: content)
+          .equatable()
+          .frame(minHeight: proxy.size.height, alignment: .top)
       }
+      .scrollDisabled(isIconCompact)
     }
   }
 }
@@ -789,7 +775,7 @@ public struct SidebarSeparator: View {
 
   public var body: some View {
     Divider(tone: tone)
-      .padding(.horizontal, theme.vars.spacing25)
+      .padding(.horizontal, theme.vars.sidebarPaddingInline)
   }
 }
 
@@ -803,7 +789,6 @@ public struct SidebarGroupLabel<Content: View>: View {
   @Environment(\.theme) private var theme
   @Environment(\.sidebarCollapsed) private var sidebarCollapsed
   @Environment(\.sidebarCollapsible) private var sidebarCollapsible
-  @Environment(\.sidebarDensity) private var density
 
   public init(@ViewBuilder content: @escaping () -> Content) {
     self.content = content
@@ -814,17 +799,15 @@ public struct SidebarGroupLabel<Content: View>: View {
   }
 
   public var body: some View {
-    if !isIconCompact {
-      let vars = theme.vars
-      let horizontal = density == .comfortable ? vars.spacing2 : vars.spacing25
-      HStack(spacing: 0) {
-        SectionLabel(faint: true) { content() }
-        Spacer(minLength: 0)
-      }
-      .padding(.vertical, vars.spacing1)
-      .padding(.horizontal, horizontal)
-      .frame(minHeight: vars.sidebarGroupLabelHeight)
+    let vars = theme.vars
+    HStack(spacing: 0) {
+      SectionLabel(faint: true) { content() }
+      Spacer(minLength: 0)
     }
+    .padding(.vertical, vars.spacing1)
+    .padding(.horizontal, vars.sidebarItemPaddingInline)
+    .frame(minHeight: vars.sidebarGroupLabelHeight)
+    .sidebarPlaceholder(isIconCompact)
   }
 }
 
@@ -852,10 +835,9 @@ public struct SidebarGroupAction<Content: View>: View {
   }
 
   public var body: some View {
-    if !isIconCompact {
-      content()
-        .padding(.leading, theme.vars.spacing1)
-    }
+    content()
+      .padding(.leading, theme.vars.spacing1)
+      .sidebarPlaceholder(isIconCompact)
   }
 }
 
@@ -863,22 +845,16 @@ public struct SidebarGroupAction<Content: View>: View {
 public struct SidebarGroupContent<Content: View>: View {
   @ViewBuilder public var content: () -> Content
 
-  @Environment(\.sidebarCollapsed) private var sidebarCollapsed
-  @Environment(\.sidebarCollapsible) private var sidebarCollapsible
 
   public init(@ViewBuilder content: @escaping () -> Content) {
     self.content = content
   }
 
-  private var isIconCompact: Bool {
-    sidebarCollapsed && sidebarCollapsible == .icon
-  }
-
   public var body: some View {
-    VStack(alignment: isIconCompact ? .center : .leading, spacing: 0) {
+    VStack(alignment: .leading, spacing: 0) {
       content()
     }
-    .frame(maxWidth: .infinity, alignment: isIconCompact ? .center : .leading)
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
 
@@ -892,9 +868,6 @@ public struct SidebarGroup<Label: View, Action: View, Content: View>: View {
   @ViewBuilder public var content: () -> Content
 
   @Environment(\.theme) private var theme
-  @Environment(\.sidebarCollapsed) private var sidebarCollapsed
-  @Environment(\.sidebarCollapsible) private var sidebarCollapsible
-  @Environment(\.sidebarDensity) private var density
 
   public init(
     @ViewBuilder label: @escaping () -> Label,
@@ -914,19 +887,11 @@ public struct SidebarGroup<Label: View, Action: View, Content: View>: View {
     self.content = content
   }
 
-  private var isIconCompact: Bool {
-    sidebarCollapsed && sidebarCollapsible == .icon
-  }
-
   public var body: some View {
     let vars = theme.vars
-    let horizontal =
-      isIconCompact
-      ? vars.spacing15
-      : (density == .comfortable ? vars.spacing2 : vars.spacing25)
 
-    VStack(alignment: isIconCompact ? .center : .leading, spacing: 0) {
-      if let label, !isIconCompact {
+    VStack(alignment: .leading, spacing: 0) {
+      if let label {
         HStack(spacing: 0) {
           SidebarGroupLabel { label() }
           if let action {
@@ -934,14 +899,14 @@ public struct SidebarGroup<Label: View, Action: View, Content: View>: View {
           }
         }
       }
-      VStack(alignment: isIconCompact ? .center : .leading, spacing: vars.frameNavGap) {
+      VStack(alignment: .leading, spacing: vars.frameNavGap) {
         content()
       }
-      .frame(maxWidth: .infinity, alignment: isIconCompact ? .center : .leading)
+      .frame(maxWidth: .infinity, alignment: .leading)
     }
-    .frame(maxWidth: .infinity, alignment: isIconCompact ? .center : .leading)
+    .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.vertical, vars.spacing15)
-    .padding(.horizontal, horizontal)
+    .padding(.horizontal, vars.sidebarPaddingInline)
   }
 }
 
@@ -979,6 +944,15 @@ public extension SidebarGroup where Action == EmptyView {
 }
 
 // MARK: - Internal helpers & Resizer
+
+extension View {
+  /// Retain the measured height without exposing hidden controls.
+  func sidebarPlaceholder(_ hidden: Bool) -> some View {
+    opacity(hidden ? 0 : 1)
+      .allowsHitTesting(!hidden)
+      .accessibilityHidden(hidden)
+  }
+}
 
 private final class SidebarContentToken: @unchecked Sendable {}
 

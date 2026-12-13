@@ -70,7 +70,9 @@ impl SidebarMenuAction {
 impl RenderOnce for SidebarGroupAction {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         if icon_column(cx) {
-            return div().into_any_element();
+            return div()
+                .size(px(self.action.size.profile(cx.theme()).size))
+                .into_any_element();
         }
         self.action.button.into_any_element()
     }
@@ -81,6 +83,7 @@ impl RenderOnce for SidebarMenuAction {
             return div().into_any_element();
         }
         let right = cx.theme().spacing_1;
+        let trailing = super::trailing_rail(cx);
         let half_height = self.action.size.profile(cx.theme()).size / 2.;
         let focus = kept_focus(part_id(&self.action.id, "focus"), window, cx);
         let owner = scoped::<ItemSlot>(cx);
@@ -100,7 +103,13 @@ impl RenderOnce for SidebarMenuAction {
                     .absolute()
                     .top(gpui::relative(0.5))
                     .mt(px(-half_height))
-                    .right(px(right));
+                    .map(|this| {
+                        if trailing {
+                            this.left(px(right))
+                        } else {
+                            this.right(px(right))
+                        }
+                    });
                 if !show {
                     return button;
                 }

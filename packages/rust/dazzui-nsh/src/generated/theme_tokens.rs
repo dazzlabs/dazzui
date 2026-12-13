@@ -270,6 +270,8 @@ pub struct ThemeTokens {
     pub shortcut_recorder_reject_duration: f32,
     pub shortcut_recorder_width: f32,
     pub sidebar_group_label_height: f32,
+    pub sidebar_item_padding_inline: f32,
+    pub sidebar_padding_inline: f32,
     pub skeleton_last_line_width: f32,
     pub skeleton_sweep_duration: f32,
     pub slider_large_thumb: f32,
@@ -580,7 +582,7 @@ pub const BRIGHT_LIGHT: ThemeTokens = ThemeTokens {
     control_large_gap: 8.0,
     control_large_icon_size: 20.0,
     control_large_padding_block: 6.0,
-    control_large_padding_inline: 16.0,
+    control_large_padding_inline: 12.0,
     control_large_radius: 9999.0,
     control_large_size: 32.0,
     control_medium_content: TypeStyle {
@@ -592,7 +594,7 @@ pub const BRIGHT_LIGHT: ThemeTokens = ThemeTokens {
     control_medium_gap: 8.0,
     control_medium_icon_size: 16.0,
     control_medium_padding_block: 6.0,
-    control_medium_padding_inline: 16.0,
+    control_medium_padding_inline: 10.0,
     control_medium_radius: 9999.0,
     control_medium_size: 28.0,
     control_pressed_alpha: 0.9,
@@ -605,7 +607,7 @@ pub const BRIGHT_LIGHT: ThemeTokens = ThemeTokens {
     control_small_gap: 6.0,
     control_small_icon_size: 16.0,
     control_small_padding_block: 4.0,
-    control_small_padding_inline: 12.0,
+    control_small_padding_inline: 8.0,
     control_small_radius: 9999.0,
     control_small_size: 26.0,
     control_tiny_content: TypeStyle {
@@ -617,7 +619,7 @@ pub const BRIGHT_LIGHT: ThemeTokens = ThemeTokens {
     control_tiny_gap: 4.0,
     control_tiny_icon_size: 12.0,
     control_tiny_padding_block: 4.0,
-    control_tiny_padding_inline: 10.0,
+    control_tiny_padding_inline: 6.0,
     control_tiny_radius: 9999.0,
     control_tiny_size: 24.0,
     date_range_picker_key_tracking: 0.06,
@@ -792,6 +794,8 @@ pub const BRIGHT_LIGHT: ThemeTokens = ThemeTokens {
     shortcut_recorder_reject_duration: 360.0,
     shortcut_recorder_width: 132.0,
     sidebar_group_label_height: 24.0,
+    sidebar_item_padding_inline: 8.0,
+    sidebar_padding_inline: 8.0,
     skeleton_last_line_width: 0.6,
     skeleton_sweep_duration: 1600.0,
     slider_large_thumb: 20.0,
@@ -2549,7 +2553,6 @@ pub const OMARCHY_TOKYO_NIGHT_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -2814,7 +2817,6 @@ pub const OMARCHY_TOKYO_NIGHT_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -3026,7 +3028,6 @@ pub const OMARCHY_CATPPUCCIN_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -3291,7 +3292,6 @@ pub const OMARCHY_CATPPUCCIN_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -3503,7 +3503,6 @@ pub const OMARCHY_CATPPUCCIN_LATTE_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -3768,7 +3767,6 @@ pub const OMARCHY_CATPPUCCIN_LATTE_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -3980,7 +3978,6 @@ pub const OMARCHY_ETHEREAL_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -4245,7 +4242,6 @@ pub const OMARCHY_ETHEREAL_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -4457,7 +4453,6 @@ pub const OMARCHY_EVERFOREST_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -4722,7 +4717,6 @@ pub const OMARCHY_EVERFOREST_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -4934,7 +4928,6 @@ pub const OMARCHY_FLEXOKI_LIGHT_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -5199,7 +5192,6 @@ pub const OMARCHY_FLEXOKI_LIGHT_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -5411,7 +5403,6 @@ pub const OMARCHY_GRUVBOX_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -5676,7 +5667,6 @@ pub const OMARCHY_GRUVBOX_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -5888,7 +5878,6 @@ pub const OMARCHY_HACKERMAN_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -6153,7 +6142,6 @@ pub const OMARCHY_HACKERMAN_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -6365,7 +6353,6 @@ pub const OMARCHY_KANAGAWA_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -6630,7 +6617,6 @@ pub const OMARCHY_KANAGAWA_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -6842,7 +6828,6 @@ pub const OMARCHY_LAST_HORIZON_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -7107,7 +7092,6 @@ pub const OMARCHY_LAST_HORIZON_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -7319,7 +7303,6 @@ pub const OMARCHY_LUMON_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -7584,7 +7567,6 @@ pub const OMARCHY_LUMON_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -7796,7 +7778,6 @@ pub const OMARCHY_LUPINE_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -8061,7 +8042,6 @@ pub const OMARCHY_LUPINE_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -8273,7 +8253,6 @@ pub const OMARCHY_MATTE_BLACK_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -8538,7 +8517,6 @@ pub const OMARCHY_MATTE_BLACK_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -8750,7 +8728,6 @@ pub const OMARCHY_MIASMA_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -9015,7 +8992,6 @@ pub const OMARCHY_MIASMA_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -9227,7 +9203,6 @@ pub const OMARCHY_NORD_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -9492,7 +9467,6 @@ pub const OMARCHY_NORD_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -9704,7 +9678,6 @@ pub const OMARCHY_OSAKA_JADE_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -9969,7 +9942,6 @@ pub const OMARCHY_OSAKA_JADE_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -10181,7 +10153,6 @@ pub const OMARCHY_RETRO_82_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -10446,7 +10417,6 @@ pub const OMARCHY_RETRO_82_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -10658,7 +10628,6 @@ pub const OMARCHY_RISTRETTO_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -10923,7 +10892,6 @@ pub const OMARCHY_RISTRETTO_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -11135,7 +11103,6 @@ pub const OMARCHY_ROSE_PINE_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -11400,7 +11367,6 @@ pub const OMARCHY_ROSE_PINE_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -11612,7 +11578,6 @@ pub const OMARCHY_SOLITUDE_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -11877,7 +11842,6 @@ pub const OMARCHY_SOLITUDE_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -12088,7 +12052,6 @@ pub const OMARCHY_VANTABLACK_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -12353,7 +12316,6 @@ pub const OMARCHY_VANTABLACK_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -12564,7 +12526,6 @@ pub const OMARCHY_WHITE_LIGHT: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {
@@ -12829,7 +12790,6 @@ pub const OMARCHY_WHITE_DARK: ThemeTokens = ThemeTokens {
     control_container_radius: 0.0,
     control_field_radius: 0.0,
     control_large_radius: 0.0,
-    control_medium_padding_inline: 10.0,
     control_medium_radius: 0.0,
     control_small_radius: 0.0,
     control_tiny_content: TypeStyle {

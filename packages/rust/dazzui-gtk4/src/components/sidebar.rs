@@ -233,11 +233,24 @@ mod imp {
         }
         fn allocate(&self, widget: &gtk::Widget, width: i32, height: i32, baseline: i32) {
             let children = column_children(widget);
+            // Measure the contents at the open width and only clip the
+            // viewport. Neither wrapping nor the inner hairline moves a glyph.
+            let rail = widget
+                .has_css_class("dz-sidebar-inner")
+                .then(|| widget.ancestor(super::Sidebar::static_type()))
+                .flatten()
+                .and_then(|w| w.downcast::<super::Sidebar>().ok())
+                .filter(|w| w.options().collapsible == SidebarCollapsible::Icon);
+            let trailing = rail
+                .as_ref()
+                .is_some_and(|w| w.options().side == SidebarSide::Right);
+            let content_width = rail.map_or(width, |w| w.open_content_width());
             let gap = column_gap(widget);
             let mut rows: Vec<_> = children
                 .iter()
                 .map(|child| {
-                    let actual = width.max(child.measure(gtk::Orientation::Horizontal, -1).0);
+                    let actual =
+                        content_width.max(child.measure(gtk::Orientation::Horizontal, -1).0);
                     let (minimum, natural, _, _) =
                         child.measure(gtk::Orientation::Vertical, actual);
                     (
@@ -264,7 +277,7 @@ mod imp {
             }
             let mut y = 0;
             for (child, (actual, _, allocated, _)) in children.iter().zip(rows) {
-                let x = if widget.direction() == gtk::TextDirection::Rtl {
+                let x = if trailing != (widget.direction() == gtk::TextDirection::Rtl) {
                     width - actual
                 } else {
                     0
@@ -333,7 +346,9 @@ mod imp {
             let options = self.options.get();
             let leading =
                 (options.side == SidebarSide::Left) != (obj.direction() == gtk::TextDirection::Rtl);
-            let x = if leading && options.collapsible == SidebarCollapsible::Offcanvas {
+            let x = if (leading && options.collapsible == SidebarCollapsible::Offcanvas)
+                || (!leading && options.collapsible == SidebarCollapsible::Icon)
+            {
                 root - column
             } else {
                 0.
@@ -581,6 +596,7 @@ impl Sidebar {
     }
     pub fn append(&self, child: &impl IsA<gtk::Widget>) {
         self.imp().body.get().unwrap().append(child);
+        self.refresh(false);
     }
     pub fn is_collapsed(&self) -> bool {
         !self.imp().open.get()
@@ -593,10 +609,9 @@ impl Sidebar {
     pub fn options(&self) -> SidebarOptions {
         self.imp().options.get()
     }
-    fn widths(&self) -> (f64, f64) {
+    fn open_width(&self, theme: Theme) -> f64 {
         let options = self.options();
-        let theme = Theme::of(self).unwrap_or_default();
-        let full = options.width.unwrap_or_else(|| {
+        options.width.unwrap_or_else(|| {
             theme
                 .dimension(if options.side == SidebarSide::Right {
                     "frame-aside-width"
@@ -606,7 +621,23 @@ impl Sidebar {
                     "frame-sidebar-width"
                 })
                 .unwrap()
-        });
+        })
+    }
+    fn open_content_width(&self) -> i32 {
+        let theme = Theme::of(self).unwrap_or_default();
+        let edge = theme.dimension("stroke-hairline").unwrap();
+        let pad = theme.dimension("spacing-4").unwrap();
+        let inset = match self.options().variant {
+            SidebarVariant::Sidebar => edge,
+            SidebarVariant::Floating => pad + 2. * edge,
+            SidebarVariant::Inset => pad,
+        };
+        (self.open_width(theme) - inset).round() as i32
+    }
+    fn widths(&self) -> (f64, f64) {
+        let options = self.options();
+        let theme = Theme::of(self).unwrap_or_default();
+        let full = self.open_width(theme);
         let small = if options.collapsible == SidebarCollapsible::Icon {
             theme.dimension("frame-sidebar-icon-width").unwrap()
                 + if options.variant != SidebarVariant::Sidebar {
@@ -664,13 +695,47 @@ impl Sidebar {
         container.set_can_focus(!away);
         container.update_state(&[gtk::accessible::State::Hidden(away)]);
         container.set_visible(true);
-        fn hide_parts(widget: &gtk::Widget, icon: bool) {
-            for class in [
-                "dz-sidebar-caption",
+        fn hide_parts(widget: &gtk::Widget, icon: bool, trailing: bool) {
+            if widget.has_css_class("dz-sidebar-menu-button") {
+                widget.set_halign(if !icon {
+                    gtk::Align::Fill
+                } else if trailing {
+                    gtk::Align::End
+                } else {
+                    gtk::Align::Start
+                });
+            }
+            if widget.has_css_class("dz-sidebar-row-content") {
+                // Mirror only the slot order, leaving the label's text direction alone.
+                if let Some(row) = widget.downcast_ref::<gtk::Box>() {
+                    let first = row.first_child();
+                    let last = row.last_child();
+                    if first != last
+                        && first
+                            .as_ref()
+                            .is_some_and(|w| w.has_css_class("dz-sidebar-menu-icon") == trailing)
+                    {
+                        row.reorder_child_after(first.as_ref().unwrap(), last.as_ref());
+                    }
+                }
+            }
+            if [
                 "dz-sidebar-group-label",
-                "dz-sidebar-badge",
                 "dz-sidebar-menu-sub",
                 "dz-sidebar-group-action",
+            ]
+            .iter()
+            .any(|class| widget.has_css_class(class))
+            {
+                widget.set_opacity(if icon { 0. } else { 1. });
+                widget.set_can_target(!icon);
+                widget.set_can_focus(!icon);
+                widget.update_state(&[gtk::accessible::State::Hidden(icon)]);
+                return;
+            }
+            for class in [
+                "dz-sidebar-caption",
+                "dz-sidebar-badge",
                 "dz-sidebar-menu-action",
             ] {
                 if widget.has_css_class(class) {
@@ -682,11 +747,15 @@ impl Sidebar {
             while let Some(w) = child {
                 child = w.next_sibling();
                 if !w.is::<gtk::Popover>() {
-                    hide_parts(&w, icon);
+                    hide_parts(&w, icon, trailing);
                 }
             }
         }
-        hide_parts(container.upcast_ref(), icon);
+        hide_parts(
+            container.upcast_ref(),
+            icon,
+            options.collapsible == SidebarCollapsible::Icon && options.side == SidebarSide::Right,
+        );
         let target = if open { 1. } else { 0. };
         if let Some(tick) = self.imp().tick.borrow_mut().take() {
             tick.remove();

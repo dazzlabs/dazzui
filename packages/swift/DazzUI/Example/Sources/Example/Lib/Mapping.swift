@@ -535,7 +535,7 @@ let components: [String: ComponentBuilder] = [
   "SidebarContent": { n in AnyView(SidebarContentNode(node: n)) },
   "SidebarGroup": { n in AnyView(SidebarGroupNode(node: n)) },
   "SidebarGroupContent": { n in AnyView(VStack(alignment: .leading, spacing: 0) { n.kids }) },
-  "SidebarGroupLabel": { n in AnyView(SidebarLabelNode(node: n)) },
+  "SidebarGroupLabel": { n in AnyView(SidebarGroupLabel(n.text)) },
   "SidebarHeader": { n in AnyView(SidebarHeaderNode(node: n)) },
   "SidebarInset": { n in AnyView(SidebarInsetNode(node: n)) },
   "SidebarMenu": { n in AnyView(SidebarMenuNode(node: n)) },
@@ -1050,7 +1050,6 @@ private struct SidebarState {
   var rail = false
   var dropGroupTop = false
   var dropGroupBottom = false
-  var showsLabels = true
   var badge: Value?
 }
 
@@ -1076,66 +1075,27 @@ private struct SidebarProviderNode: View {
     }
     HStack(spacing: 0) { node.kids }
       .background(inset ? theme.vars.colorSurfaceColumn : .clear)
-      .environment(\.sidebar, SidebarState(open: open, toggle: { open.toggle() }, inset: inset))
+      .environment(\.sidebar, SidebarState(open: open, toggle: { withAnimation(theme.vars.motion) { open.toggle() } }, inset: inset))
   }
 }
 
 private struct SidebarColumn: View {
   let node: Node
   @Environment(\.sidebar) private var sidebar
-  @Environment(\.theme) private var theme
 
   var body: some View {
-    let vars = theme.vars
-    let hairline = vars.strokeHairline
-    let variant = node.string("variant") ?? "sidebar"
-    let collapsible = node.string("collapsible") ?? "offcanvas"
-    let framed = variant != "sidebar"
-    let icons = collapsible == "icon" && !sidebar.open
-    let pad = framed ? vars.spacing2 : 0
-    let width: CGFloat =
-      switch collapsible {
-      case "none": vars.frameRailWidth
-      case "offcanvas" where !sidebar.open: 0
-      case "icon" where !sidebar.open: vars.frameSidebarIconWidth + (framed ? vars.spacing4 : 0)
-      default: vars.frameSidebarWidth
-      }
-    let full = collapsible == "none" ? vars.frameRailWidth : vars.frameSidebarWidth
-    let surface = collapsible == "none" ? vars.colorSurface : vars.colorSurfaceColumn
+    let collapsible = node.option("collapsible", SidebarCollapsible.offcanvas)
     var state = sidebar
-    state.rail = collapsible == "none"
-    state.showsLabels = !icons
-
-    // A plain sidebar's edge is a border, and a border takes its width from
-    // the content box.
-    // A floating card's own hairline is on both sides of it.
-    let edge = variant == "sidebar" ? hairline : variant == "floating" ? hairline * 2 : 0
-    let column = VStack(alignment: .leading, spacing: 0) { node.kids }
-      .frame(width: max(0, (icons ? width : full) - pad * 2 - edge), alignment: .leading)
-      .frame(maxHeight: .infinity, alignment: .top)
-      .environment(\.sidebar, state)
-
-    return Group {
-      if variant == "floating" {
-        column
-          .background(surface)
-          .clipShape(RoundedRectangle(cornerRadius: vars.radiusLarge))
-          .border(vars.colorBorder, width: hairline, cornerRadius: vars.radiusLarge)
-          .tokenShadow(vars.shadowSm)
-      } else {
-        column
-      }
+    state.rail = collapsible == .none
+    return Sidebar(
+      side: node.option("side", SidebarSide.left),
+      variant: node.option("variant", SidebarVariant.sidebar),
+      collapsible: collapsible,
+      collapsed: !sidebar.open
+    ) {
+      VStack(alignment: .leading, spacing: 0) { node.kids }
+        .environment(\.sidebar, state)
     }
-    .frame(width: max(0, width - pad * 2), alignment: .leading)
-    .clipped()
-    .padding(pad)
-    .background(variant == "sidebar" ? surface : .clear)
-    .overlay(alignment: .trailing) {
-      if variant == "sidebar" && width > 0 {
-        Rectangle().fill(vars.colorBorder).frame(width: hairline)
-      }
-    }
-    .animation(vars.motion, value: width)
   }
 }
 
@@ -1180,7 +1140,7 @@ private struct SidebarHeaderNode: View {
     let vars = theme.vars
     VStack(alignment: .leading, spacing: vars.spacing2) { node.kids }
       .padding(.vertical, vars.spacing2)
-      .padding(.horizontal, vars.spacing25)
+      .padding(.horizontal, vars.sidebarPaddingInline)
       .frame(maxWidth: .infinity, minHeight: vars.frameTitlebarSize, alignment: .leading)
   }
 }
@@ -1220,29 +1180,8 @@ private struct SidebarGroupNode: View {
     VStack(alignment: .leading, spacing: 0) { node.kids }
       .padding(.top, sidebar.dropGroupTop ? 0 : vars.spacing15)
       .padding(.bottom, sidebar.dropGroupBottom ? 0 : vars.spacing15)
-      .padding(.horizontal, vars.spacing25)
+      .padding(.horizontal, vars.sidebarPaddingInline)
       .frame(maxWidth: .infinity, alignment: .leading)
-  }
-}
-
-private struct SidebarLabelNode: View {
-  let node: Node
-  @Environment(\.sidebar) private var sidebar
-  @Environment(\.theme) private var theme
-
-  var body: some View {
-    if sidebar.showsLabels {
-      // `SidebarGroupLabel` is the faint section label, stretched to the
-      // group the way a flex row is, on the line `sidebar.group-label-height`
-      // reserves.
-      HStack(spacing: 0) {
-        SectionLabel(faint: true) { Text(node.text) }
-        Spacer(minLength: 0)
-      }
-      .padding(.vertical, theme.vars.spacing1)
-      .padding(.horizontal, theme.vars.spacing25)
-      .frame(minHeight: theme.vars.sidebarGroupLabelHeight)
-    }
   }
 }
 
@@ -1265,7 +1204,7 @@ private struct SidebarItem: View {
     let badge = node.children.first { $0["$el"]?.string == "SidebarMenuBadge" }
     let rows = node.children.filter { $0["$el"]?.string != "SidebarMenuBadge" }
     var state = sidebar
-    state.badge = sidebar.showsLabels ? badge : nil
+    state.badge = badge
     return VStack(alignment: .leading, spacing: 0) {
       ForEach(Array(rows.enumerated()), id: \.offset) { NodeView($0.element) }
     }
@@ -1279,42 +1218,33 @@ private struct SidebarRow: View {
   @Environment(\.theme) private var theme
 
   var body: some View {
-    if let tooltip = node.string("tooltip"), !sidebar.showsLabels {
-      Tooltip(side: .right) { Text(tooltip) } content: { row }
-    } else {
-      row
-    }
-  }
-
-  /// The row, made with only the slots it fills: an absent glyph or count
-  /// takes no room, so they are left out rather than passed empty.
-  private var row: AnyView {
+    let tooltip = node.string("tooltip")
     let active = node.flag("active")
     let size = node.string("size").flatMap(SidebarMenuButtonSize.init(rawValue:)) ?? .medium
     let variant = node.string("variant").flatMap(SidebarMenuButtonVariant.init(rawValue:)) ?? .filled
     let tint = node.string("tint").flatMap(Tint.init(rawValue:)) ?? .primary
     let press = node.press()
-    let text = sidebar.showsLabels ? node.text : ""
+    let text = node.text
     // Drawn through the scene, so the glyph and the count are specimens.
     switch (node.props["icon"], sidebar.badge) {
     case (let icon?, let badge?):
       return AnyView(
-        SidebarMenuButton(active: active, size: size, variant: variant, tint: tint, action: press) {
+        SidebarMenuButton(active: active, size: size, variant: variant, tint: tint, tooltip: tooltip, action: press) {
           NodeView(icon)
         } label: { Text(text) } badge: { NodeView(badge) })
     case (let icon?, nil):
       return AnyView(
-        SidebarMenuButton(active: active, size: size, variant: variant, tint: tint, action: press) {
+        SidebarMenuButton(active: active, size: size, variant: variant, tint: tint, tooltip: tooltip, action: press) {
           NodeView(icon)
         } label: { Text(text) })
     case (nil, let badge?):
       return AnyView(
-        SidebarMenuButton(active: active, size: size, variant: variant, tint: tint, action: press) {
+        SidebarMenuButton(active: active, size: size, variant: variant, tint: tint, tooltip: tooltip, action: press) {
           Text(text)
         } badge: { NodeView(badge) })
     case (nil, nil):
       return AnyView(
-        SidebarMenuButton(active: active, size: size, variant: variant, tint: tint, action: press) {
+        SidebarMenuButton(active: active, size: size, variant: variant, tint: tint, tooltip: tooltip, action: press) {
           Text(text)
         })
     }

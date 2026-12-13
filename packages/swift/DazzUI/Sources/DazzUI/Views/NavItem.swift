@@ -35,6 +35,10 @@ public struct NavItem<Leading: View, Label: View>: View {
   var role: NavItemRole = .item
 
   @Environment(\.theme) private var theme
+  @Environment(\.sidebarCollapsible) private var collapsible
+  @Environment(\.sidebarCollapsed) private var collapsed
+  @Environment(\.sidebarSide) private var side
+  @Environment(\.layoutDirection) private var direction
   @FocusState private var focused: Bool
 
   public init(
@@ -80,6 +84,8 @@ public struct NavItem<Leading: View, Label: View>: View {
 
   public var body: some View {
     let vars = theme.vars
+    let rail = collapsible == .icon && icon != nil
+    let reversed: LayoutDirection = direction == .leftToRight ? .rightToLeft : .leftToRight
 
     Pressable(action: action, enabled: enabled, cornerRadius: vars.radiusSmall) { state in
       HStack(spacing: vars.spacing15) {
@@ -87,10 +93,13 @@ public struct NavItem<Leading: View, Label: View>: View {
           // The glyph is taller than the label, so it is boxed to the row's
           // line height and allowed to overflow rather than stretching the row.
           icon()
+            .environment(\.layoutDirection, direction)
             .environment(\.dazzIconSize, vars.iconMedium)
             .frame(width: vars.iconMedium, height: vars.labelQuiet.size)
         }
         label()
+          .environment(\.layoutDirection, direction)
+          .opacity(rail && collapsed ? 0 : 1)
         Spacer(minLength: 0)
       }
       .font(vars.labelQuiet.font)
@@ -104,7 +113,7 @@ public struct NavItem<Leading: View, Label: View>: View {
       .frame(height: vars.labelQuiet.size)
       .foregroundStyle(foreground(state: state))
       .padding(.vertical, paddingBlock)
-      .padding(.horizontal, vars.spacing25)
+      .padding(.horizontal, vars.sidebarItemPaddingInline)
       .frame(maxWidth: .infinity, alignment: .leading)
       .background(background(state: state))
       .clipShape(RoundedRectangle(cornerRadius: vars.radiusSmall, style: .circular))
@@ -115,6 +124,7 @@ public struct NavItem<Leading: View, Label: View>: View {
       .animation(vars.motion, value: state.controlState)
       .animation(vars.motion, value: active)
     }
+    .environment(\.layoutDirection, rail && side == .right ? reversed : direction)
     .focused($focused)
     .focusRing(
       visible: focused && enabled,
@@ -126,7 +136,7 @@ public struct NavItem<Leading: View, Label: View>: View {
   }
 
   /// The sidebar row: 12px on 8px pads — 28px, the regular control height. The
-  /// rail row is a step tighter on both axes.
+  /// rail row is a step tighter vertically.
   private var paddingBlock: CGFloat {
     size == .medium ? theme.vars.spacing2 : theme.vars.menuItemPadding
   }

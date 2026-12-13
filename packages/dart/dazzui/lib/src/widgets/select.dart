@@ -327,9 +327,9 @@ class _SelectState<T> extends State<Select<T>> with NativeMenuOwner<Select<T>> {
         enabled: enabled,
       ),
       padding: EdgeInsetsDirectional.fromSTEB(
-        vars.spacing3,
+        vars.controlPaddingInline(widget.size),
         metrics.paddingBlock,
-        vars.spacing3,
+        vars.controlPaddingInline(widget.size),
         metrics.paddingBlock,
       ),
       child: Row(

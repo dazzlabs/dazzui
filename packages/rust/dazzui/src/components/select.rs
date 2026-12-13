@@ -468,7 +468,7 @@ impl RenderOnce for Select {
 
                 // `alignItemWithTrigger`: the chosen row's label over the value.
                 let label_inset = t.spacing_1 + t.spacing_2 + t.icon_small + t.spacing_2;
-                let shift_x = t.spacing_3 - label_inset;
+                let shift_x = self.size.profile(t).padding_inline - label_inset;
                 let shift_y = (self.size.profile(t).size - row_height(t)) / 2.
                     - chosen_top.unwrap_or(t.stroke_hairline + t.spacing_1);
                 let trigger_width = anchor

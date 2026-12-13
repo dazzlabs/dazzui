@@ -341,6 +341,13 @@ extension ThemeVariablesX on ThemeVariables {
         NamedSize.large => controlLargeIconSize,
       };
 
+  double controlPaddingInline(WidgetSize size) => switch (size.namedSize) {
+    NamedSize.tiny => controlTinyPaddingInline,
+    NamedSize.small => controlSmallPaddingInline,
+    NamedSize.medium => controlMediumPaddingInline,
+    NamedSize.large => controlLargePaddingInline,
+  };
+
   /// The control seed color.
   WidgetProperty<ColorSwatch<int>> get controlColor {
     return TintedWidgetProperty<ColorSwatch<int>>(

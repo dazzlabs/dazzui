@@ -12,6 +12,7 @@ export class DazzSidebarContext {
 
 export class DazzSidebarColumnContext {
   icon: boolean = false
+  trailing: boolean = false
   offcanvas: boolean = false
   expandedWidth: number = 0
 }

@@ -49,5 +49,40 @@ internal static class SidebarTests
         shell.UpdateLayout();
         Check(secondary.ActualHeight > 0 && Math.Abs(secondary.ActualHeight - before) < 1,
             $"Replacing a sidebar's rows changed its height from {before}px to {secondary.ActualHeight}px.");
+
+        foreach (var side in new[] { UI.SidebarSide.Left, UI.SidebarSide.Right })
+        {
+            var marker = new Border { Width = 16, Height = 16 };
+            var section = new UI.SidebarGroup { Label = "Library" };
+            section.Items.Add(new UI.SidebarMenuButton { Content = "Documents", Leading = marker });
+            var rail = new UI.Sidebar
+            {
+                Side = side, Collapsible = UI.SidebarCollapsible.Icon,
+                HorizontalAlignment = side == UI.SidebarSide.Left ? HorizontalAlignment.Left : HorizontalAlignment.Right,
+                Header = new TextBlock { Text = "Workspace" },
+            };
+            rail.Items.Add(section);
+            var host = new Grid { Width = 400, Height = 280, Children = { rail } };
+            shell.ShowFixture(host);
+            await Task.Delay(100);
+            shell.UpdateLayout();
+            Check(marker.IsLoaded, "The sidebar row template did not attach its leading icon.");
+            Windows.Foundation.Point Center() => marker.TransformToVisual(host).TransformPoint(new Windows.Foundation.Point(8, 8));
+            var start = Center();
+            Check(Math.Abs(start.X - (side == UI.SidebarSide.Left ? 24 : 376)) < 0.5, $"Unexpected {side} inset: {start.X}");
+            foreach (var closed in new[] { true, false })
+            {
+                rail.IsCollapsed = closed;
+                for (var frame = 0; frame < 12; frame++)
+                {
+                    await Task.Delay(18);
+                    shell.UpdateLayout();
+                    var current = Center();
+                    Check(Math.Abs(current.X - start.X) < 0.5 && Math.Abs(current.Y - start.Y) < 0.5,
+                        $"{side} icon moved from {start} to {current} at frame {frame}");
+                }
+                Check(closed ? Math.Abs(rail.ActualWidth - 48) < 0.5 : rail.ActualWidth > 48, $"Unexpected rail width {rail.ActualWidth}");
+            }
+        }
     }
 }

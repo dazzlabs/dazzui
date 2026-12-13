@@ -195,7 +195,7 @@ export struct DazzSelect {
         .fillColor(this.tokens.color('content-subtle')).objectFit(ImageFit.Contain)
         .hitTestBehavior(HitTestMode.None).touchable(false).focusable(false).accessibilityLevel('no')
     }.height('100%').width('100%').id(this.owner + '-surface')
-      .padding({ left: this.tokens.fieldPadding(), right: this.tokens.fieldPadding(), top: 0, bottom: 0 })
+      .padding({ left: this.tokens.fieldPadding(this.controlSize), right: this.tokens.fieldPadding(this.controlSize), top: 0, bottom: 0 })
       .backgroundColor(this.disabled ? this.tokens.paint('normal', 'surface', 'disabled', 'neutral') :
         this.tokens.color(this.active() ? 'surface' : 'surface-muted'))
       .border({ width: this.tokens.metric('stroke.hairline'),

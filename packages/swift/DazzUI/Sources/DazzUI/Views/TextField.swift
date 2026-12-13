@@ -427,12 +427,12 @@ public struct TextField: View {
           .lineBox(line)
           .frame(maxWidth: .infinity, alignment: .topLeading)
           .padding(.vertical, borderless ? 0 : vars.spacing25)
-          .padding(.horizontal, borderless ? 0 : vars.spacing3)
+          .padding(.horizontal, borderless ? 0 : metrics.paddingInline)
           .frame(minHeight: borderless ? line.lineHeight * CGFloat(max(1, rows)) : height, alignment: .topLeading)
       } else {
         adorned
           .lineLimit(1)
-          .padding(.horizontal, borderless ? 0 : vars.spacing3)
+          .padding(.horizontal, borderless ? 0 : metrics.paddingInline)
           // Single-line controls take the shared control height, so a form can
           // mix them with buttons without the rows stepping. It wins over the
           // profile's block padding, which is what the stylesheet's `height`
@@ -682,7 +682,7 @@ public struct Select<Value: Hashable>: View {
           .foregroundStyle(vars.colorContentSubtle)
       }
       .font(FieldStyle.font(size: metrics.content.size, mono: false, vars: vars))
-      .padding(.horizontal, vars.spacing3)
+      .padding(.horizontal, metrics.paddingInline)
       .frame(height: metrics.size)
       // The trigger of an open list is not idle, so it lifts while the list
       // is open as well as while it holds the focus.
@@ -828,7 +828,7 @@ public struct FieldValue<Content: View>: View {
       .font(FieldStyle.font(size: metrics.content.size, mono: mono, vars: vars))
       .lineLimit(1)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(.horizontal, vars.spacing3)
+      .padding(.horizontal, metrics.paddingInline)
       .frame(height: metrics.size)
       .fieldChrome(
         FieldStyle(vars: vars, tint: .primary, invalid: false, enabled: true, focused: false),

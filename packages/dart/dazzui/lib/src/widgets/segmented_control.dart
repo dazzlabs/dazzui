@@ -256,9 +256,9 @@ class _Segment<T> extends StatelessWidget {
               curve: vars.motionEasing,
               padding: EdgeInsetsDirectional.only(
                 start: labelled
-                    ? vars.spacing3 - vars.controlLabelGlyphInset
-                    : vars.spacing3,
-                end: vars.spacing3,
+                    ? vars.controlPaddingInline(size) - vars.controlLabelGlyphInset
+                    : vars.controlPaddingInline(size),
+                end: vars.controlPaddingInline(size),
               ),
               alignment: Alignment.center,
               decoration: BoxDecoration(

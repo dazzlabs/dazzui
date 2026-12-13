@@ -154,7 +154,10 @@ internal static class BehaviorTests
                 input.Size = size; input.Width = 240; input.PlaceholderText = "Placeholder";
                 shell.ShowFixture(input); await Settle(shell);
                 if (input is not UI.SearchField)
-                    Check(input.Padding.Left == input.Theme.Number("spacing.3") && input.Padding.Right == input.Theme.Number("spacing.3"), $"{input.GetType().Name} {size}: field inherited a button inset.");
+                {
+                    var inset = input.Theme.Number($"control.{size.ToString().ToLowerInvariant()}.padding.inline");
+                    Check(input.Padding.Left == inset && input.Padding.Right == inset, $"{input.GetType().Name} {size}: wrong field inset.");
+                }
                 Check(input.IsLoaded && ReferenceEquals(shell.CurrentPage, input), "Input fixture was replaced before layout checks.");
                 foreach (var value in new[] { "", "Ag 文本" })
                 {

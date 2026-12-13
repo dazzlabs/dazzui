@@ -157,7 +157,7 @@ export class DazzTokens {
   fieldWeight(): number {
     return this.system?.fieldFontWeight ?? this.type('bodySmall').weight
   }
-  fieldPadding(): number {
-    return this.system?.fieldPadding ?? this.metric('spacing.3')
+  fieldPadding(size?: DazzSize): number {
+    return this.system?.fieldPadding ?? (size ? this.size(size, 'padding.inline') : this.metric('spacing.3'))
   }
 }

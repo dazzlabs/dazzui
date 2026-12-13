@@ -61,7 +61,7 @@ export struct DazzSegmentedControl {
         fontWeight: this.tokens.type(this.selected(item) ? 'labelMedium' : 'labelQuiet').weight,
       }).width
     ))
-    return label + 2 * this.tokens.metric('spacing.3') +
+    return label + 2 * this.tokens.size(this.controlSize, 'padding.inline') +
       (item.icon ? this.glyphSize() + (this.iconOnly ? 0 : this.tokens.size(this.controlSize, 'gap') - this.tokens.metric('control.label-glyph.inset')) : 0)
   }
   innerWidth(): number { return this.items.reduce((width: number, item: DazzItem) => width + this.itemWidth(item), 0) }
@@ -108,7 +108,7 @@ export struct DazzSegmentedControl {
             .fontColor(this.ink(item))
         }
       }.justifyContent(FlexAlign.Center)
-    }.padding({ left: this.tokens.metric('spacing.3') - (item.icon && !this.iconOnly ? this.tokens.metric('control.label-glyph.inset') : 0), right: this.tokens.metric('spacing.3'), top: 0, bottom: 0 })
+    }.padding({ left: this.tokens.size(this.controlSize, 'padding.inline') - (item.icon && !this.iconOnly ? this.tokens.metric('control.label-glyph.inset') : 0), right: this.tokens.size(this.controlSize, 'padding.inline'), top: 0, bottom: 0 })
       .width(this.itemWidth(item))
       .height(this.tokens.size(this.controlSize) - 2 * this.tokens.metric('segmented-control.inset'))
       .borderRadius(Math.max(0, this.radius() - this.tokens.metric('segmented-control.inset')))

@@ -2,8 +2,8 @@
 //! carries one gives the button a column of its own beside the label.
 
 use dazzui::{
-    ActiveTheme, Sidebar, SidebarGroup, SidebarGroupAction, SidebarGroupLabel, SidebarMenu,
-    SidebarMenuButton, SidebarMenuItem, SidebarProvider, Theme,
+    ActiveTheme, Sidebar, SidebarCollapsible, SidebarGroup, SidebarGroupAction, SidebarGroupLabel,
+    SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, Theme,
 };
 use gpui::{
     Bounds, Context, InteractiveElement, IntoElement, ParentElement, Pixels, Render, Styled,
@@ -14,6 +14,7 @@ struct Harness {
     title: &'static str,
     action: bool,
     width: f32,
+    open: bool,
 }
 
 impl Render for Harness {
@@ -28,17 +29,27 @@ impl Render for Harness {
             );
         }
         div().size_full().flex().child(
-            SidebarProvider::new("provider").open(true).child(
-                Sidebar::new().width(self.width).child(
-                    SidebarGroup::new()
-                        .child(div().debug_selector(|| "heading".into()).child(label))
-                        .child(
-                            SidebarMenu::new().child(
-                                SidebarMenuItem::new()
-                                    .child(SidebarMenuButton::new("row").child("Documents")),
+            SidebarProvider::new("provider").open(self.open).child(
+                Sidebar::new()
+                    .collapsible(SidebarCollapsible::Icon)
+                    .width(self.width)
+                    .child(
+                        SidebarGroup::new()
+                            .child(div().debug_selector(|| "heading".into()).child(label))
+                            .child(
+                                SidebarMenu::new().child(
+                                    SidebarMenuItem::new().child(
+                                        SidebarMenuButton::new("row")
+                                            .icon(
+                                                div()
+                                                    .debug_selector(|| "glyph".into())
+                                                    .size(px(12.)),
+                                            )
+                                            .child("Documents"),
+                                    ),
+                                ),
                             ),
-                        ),
-                ),
+                    ),
             ),
         )
     }
@@ -58,6 +69,7 @@ fn setup<'a>(
         title,
         action,
         width,
+        open: true,
     });
     cx.run_until_parked();
     cx
@@ -85,7 +97,11 @@ fn a_heading_gives_its_button_a_column_of_its_own(cx: &mut TestAppContext) {
     let cx = setup("Library", true, 220., cx);
     let (line, gap, inset) = cx.update(|_, cx| {
         let t = cx.theme();
-        (t.sidebar_group_label_height, t.spacing_1, t.spacing_2_5)
+        (
+            t.sidebar_group_label_height,
+            t.spacing_1,
+            t.sidebar_item_padding_inline,
+        )
     });
     let heading = bounds(cx, "heading");
     let action = bounds(cx, "action");
@@ -104,7 +120,11 @@ fn a_long_label_wraps_before_the_button(cx: &mut TestAppContext) {
     let cx = setup("A label long enough to reach the button", true, 160., cx);
     let (line, gap, inset) = cx.update(|_, cx| {
         let t = cx.theme();
-        (t.sidebar_group_label_height, t.spacing_1, t.spacing_2_5)
+        (
+            t.sidebar_group_label_height,
+            t.spacing_1,
+            t.sidebar_item_padding_inline,
+        )
     });
     let heading = bounds(cx, "heading");
     let action = bounds(cx, "action");
@@ -115,4 +135,29 @@ fn a_long_label_wraps_before_the_button(cx: &mut TestAppContext) {
         "never under the button"
     );
     assert_eq!(action.center().y, heading.center().y);
+}
+
+#[gpui::test]
+fn icon_stays_below_the_same_wrapped_heading(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        dazzui::init(cx);
+        Theme::set("bright-light", cx);
+    });
+    let (view, cx) = cx.add_window_view(|_, _| Harness {
+        title: "A label long enough to reach the button",
+        action: true,
+        width: 160.,
+        open: true,
+    });
+    cx.run_until_parked();
+    let center = bounds(cx, "glyph").center();
+    assert_eq!(center.x, px(24.));
+    for open in [false, true] {
+        view.update(cx, |view, cx| {
+            view.open = open;
+            cx.notify();
+        });
+        cx.run_until_parked();
+        assert_eq!(bounds(cx, "glyph").center(), center);
+    }
 }

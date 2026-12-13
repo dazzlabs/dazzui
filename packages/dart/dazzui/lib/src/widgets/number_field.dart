@@ -190,7 +190,7 @@ class _NumberFieldState extends State<NumberField> {
           // The trailing step is the stepper's own inset: it is a control
           // rather than text, so it sits closer to the edge than a value.
           padding: EdgeInsetsDirectional.fromSTEB(
-            vars.spacing3,
+            vars.controlPaddingInline(widget.size),
             metrics.paddingBlock,
             vars.spacing1,
             metrics.paddingBlock,

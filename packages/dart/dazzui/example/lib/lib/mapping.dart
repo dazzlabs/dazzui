@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:dazzui/dazzui.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 
@@ -479,23 +477,13 @@ final Map<String, ComponentBuilder> components = {
     ),
   ),
   'Sidebar': _sidebar,
-  'SidebarContent': (n) => Expanded(
-    child: SingleChildScrollView(
-      padding: EdgeInsets.symmetric(
-        vertical: Theme.of(n.context).vars.spacing2,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: n.kids,
-      ),
-    ),
-  ),
+  'SidebarContent': (n) => Expanded(child: SidebarContent(children: n.kids)),
   'SidebarGroup': (n) {
     final ThemeVariables vars = Theme.of(n.context).vars;
     return Padding(
       padding: EdgeInsets.symmetric(
         vertical: vars.spacing15,
-        horizontal: vars.spacing25,
+        horizontal: vars.sidebarPaddingInline,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -505,37 +493,15 @@ final Map<String, ComponentBuilder> components = {
   },
   'SidebarGroupContent': (n) =>
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: n.kids),
-  'SidebarGroupLabel': (n) {
-    if (!_SidebarColumn.of(n.context).showsLabels) {
-      return const SizedBox.shrink();
-    }
-    final ThemeVariables vars = Theme.of(n.context).vars;
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        vertical: vars.spacing1,
-        horizontal: vars.spacing25,
-      ),
-      child: SectionLabel(n.text),
-    );
-  },
-  'SidebarHeader': (n) {
-    final ThemeVariables vars = Theme.of(n.context).vars;
-    return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: vars.frameTitlebarSize),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          vertical: vars.spacing2,
-          horizontal: vars.spacing25,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: vars.spacing2,
-          children: n.kids,
-        ),
-      ),
-    );
-  },
+  'SidebarGroupLabel': (n) => SidebarGroupLabel(n.text),
+  'SidebarHeader': (n) => SidebarHeader(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: Theme.of(n.context).vars.spacing2,
+      children: n.kids,
+    ),
+  ),
   'SidebarInset': _inset,
   'SidebarMenu': (n) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -547,17 +513,19 @@ final Map<String, ComponentBuilder> components = {
     final Map<Object?, Object?>? icon =
         n.props['icon'] as Map<Object?, Object?>?;
     final IconData? glyph = icon == null ? null : _iconData(icon);
-    final Widget item = NavItem(
-      label: _SidebarColumn.of(n.context).showsLabels ? n.text : '',
-      icon: glyph,
-      trailing: _SidebarBadge.of(n.context),
-      current: n.flag('active'),
+    return SidebarMenuButton(
+      label: Text(n.text),
+      icon: glyph == null ? null : Icon(glyph),
+      badge: _SidebarBadge.of(n.context),
+      active: n.flag('active'),
+      tooltip: n.string('tooltip'),
+      size: switch (n.string('size')) {
+        'small' => SidebarMenuButtonSize.small,
+        'large' => SidebarMenuButtonSize.large,
+        _ => SidebarMenuButtonSize.medium,
+      },
       onPressed: n.action('onClick') ?? () {},
     );
-    final String? tooltip = n.string('tooltip');
-    return tooltip != null && !_SidebarColumn.of(n.context).showsLabels
-        ? Tooltip(label: tooltip, side: PopoverSide.right, child: item)
-        : item;
   },
   'SidebarMenuItem': (n) {
     // A badge is the item's, and the row draws it at its end.
@@ -570,7 +538,7 @@ final Map<String, ComponentBuilder> components = {
         if (!badges.contains(child)) child,
     ];
     return _SidebarBadge(
-      badge: badges.isEmpty || !_SidebarColumn.of(n.context).showsLabels
+      badge: badges.isEmpty
           ? null
           : buildNode(n.context, badges.single),
       child: Column(
@@ -1176,20 +1144,6 @@ class _InsetVariant extends InheritedWidget {
   bool updateShouldNotify(_InsetVariant old) => old.inset != inset;
 }
 
-/// What a column is showing: every label, or only the glyphs.
-class _SidebarColumn extends InheritedWidget {
-  const _SidebarColumn({required this.showsLabels, required super.child});
-
-  final bool showsLabels;
-
-  static _SidebarColumn of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_SidebarColumn>() ??
-      const _SidebarColumn(showsLabels: true, child: SizedBox.shrink());
-
-  @override
-  bool updateShouldNotify(_SidebarColumn old) => old.showsLabels != showsLabels;
-}
-
 class _SidebarBadge extends InheritedWidget {
   const _SidebarBadge({required this.badge, required super.child});
 
@@ -1202,74 +1156,24 @@ class _SidebarBadge extends InheritedWidget {
   bool updateShouldNotify(_SidebarBadge old) => old.badge != badge;
 }
 
-Widget _sidebar(Node n) {
-  final ThemeVariables vars = Theme.of(n.context).vars;
-  final bool open = _SidebarState.of(n.context).open;
-  final String variant = n.string('variant') ?? 'sidebar';
-  final String collapsible = n.string('collapsible') ?? 'offcanvas';
-  final bool framed = variant != 'sidebar';
-  final bool icons = collapsible == 'icon' && !open;
-  final double pad = framed ? vars.spacing2 : 0;
-
-  final double width = switch (collapsible) {
-    'none' => vars.frameRailWidth,
-    'offcanvas' when !open => 0,
-    'icon' when !open =>
-      vars.frameSidebarIconWidth + (framed ? vars.spacing4 : 0),
-    _ => vars.frameSidebarWidth,
-  };
-  final Color surface = collapsible == 'none'
-      ? vars.colorSurface
-      : vars.colorSurfaceColumn;
-  final BorderSide edge = BorderSide(
-    color: vars.colorBorder,
-    width: n.context.hairlineWidth,
-  );
-
-  Widget column = Column(
+Widget _sidebar(Node n) => Sidebar(
+  side: n.string('side') == 'right' ? SidebarSide.right : SidebarSide.left,
+  variant: switch (n.string('variant')) {
+    'floating' => SidebarVariant.floating,
+    'inset' => SidebarVariant.inset,
+    _ => SidebarVariant.sidebar,
+  },
+  collapsible: switch (n.string('collapsible')) {
+    'none' => SidebarCollapsible.none,
+    'icon' => SidebarCollapsible.icon,
+    _ => SidebarCollapsible.offcanvas,
+  },
+  collapsed: !_SidebarState.of(n.context).open,
+  child: Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: n.kids,
-  );
-  column = _SidebarColumn(showsLabels: !icons, child: column);
-
-  // The column's content keeps its open width and is cut by the column's
-  // edge as it closes, the way the web's container slides under it.
-  final double full = collapsible == 'none'
-      ? vars.frameRailWidth
-      : vars.frameSidebarWidth;
-  final double content = math.max(0, (icons ? width : full) - pad * 2);
-
-  return AnimatedContainer(
-    duration: vars.motionDuration,
-    curve: vars.motionEasing,
-    width: width,
-    padding: EdgeInsets.all(pad),
-    decoration: variant == 'sidebar'
-        ? BoxDecoration(
-            color: surface,
-            border: BorderDirectional(end: edge),
-          )
-        : const BoxDecoration(),
-    child: ClipRect(
-      child: OverflowBox(
-        alignment: AlignmentDirectional.centerStart,
-        minWidth: content,
-        maxWidth: content,
-        child: variant == 'floating'
-            ? DecoratedBox(
-                decoration: BoxDecoration(
-                  color: surface,
-                  border: Border.fromBorderSide(edge),
-                  borderRadius: BorderRadius.circular(vars.radiusLarge),
-                  boxShadow: vars.shadowSm,
-                ),
-                child: column,
-              )
-            : column,
-      ),
-    ),
-  );
-}
+  ),
+);
 
 Widget _inset(Node n) {
   final ThemeVariables vars = Theme.of(n.context).vars;

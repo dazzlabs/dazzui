@@ -70,7 +70,7 @@ export 'src/widgets/section_label.dart';
 export 'src/widgets/segmented_control.dart';
 export 'src/widgets/select.dart';
 export 'src/widgets/shortcut_recorder.dart';
-export 'src/widgets/sidebar.dart';
+export 'src/widgets/sidebar.dart' hide sidebarIconRailSide;
 export 'src/widgets/skeleton.dart';
 export 'src/widgets/slider.dart';
 export 'src/widgets/spinner.dart';

@@ -313,10 +313,8 @@ internal static class Skin
         Control(control, theme, size);
         SetCorner(control, theme.Number("control.field.radius"));
         control.BorderThickness = new Thickness(theme.Number("stroke.hairline"));
-        // Fields use spacing.3 at every size, rather than a button's profile
-        // inset. ComboBox positions its value from the outside of its border;
-        // TextBox's native viewport already accounts for that border itself.
-        var inline = theme.Number("spacing.3") + (control is ComboBox ? control.BorderThickness.Left : 0);
+        // ComboBox measures from the outside of its border.
+        var inline = control.Padding.Left + (control is ComboBox ? control.BorderThickness.Left : 0);
         control.Padding = new Thickness(inline, control.Padding.Top, inline, control.Padding.Bottom);
         // In error the whole field is re-tinted to danger: edge, wash and ink together.
         control.BorderBrush = invalid ? theme.Brush("color.danger.600") : theme.Brush("color.border-strong");

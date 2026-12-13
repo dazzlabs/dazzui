@@ -70,11 +70,11 @@ internal static class SearchFieldTests
         await Settle(shell);
         Check(keycap.Visibility == Visibility.Visible && Walk(keycap).OfType<TextBlock>().Any(text => text.Text == search.Hint),
             "A hint added after the native template loaded was not displayed.");
-        Check(search.Padding.Right >= keycap.ActualWidth + search.Theme.Number("spacing.3") + search.Theme.Number("control.medium.gap") - .5,
+        Check(search.Padding.Right >= keycap.ActualWidth + search.Theme.Number("control.medium.padding.inline") + search.Theme.Number("control.medium.gap") - .5,
             "The search editor did not reserve the full shortcut hint width.");
         search.Text = "query";
         await Settle(shell);
-        Check(keycap.Visibility == Visibility.Collapsed && Math.Abs(search.Padding.Right - search.Theme.Number("spacing.3") - search.Theme.Number("icon.small") - search.Theme.Number("control.medium.gap")) < .01,
+        Check(keycap.Visibility == Visibility.Collapsed && Math.Abs(search.Padding.Right - search.Theme.Number("control.medium.padding.inline") - search.Theme.Number("icon.small") - search.Theme.Number("control.medium.gap")) < .01,
             "A populated search must replace the hint inset with its clear glyph and gap.");
         Check(after.Focus(FocusState.Programmatic), "The following control could not receive focus.");
         await Settle(shell);
@@ -130,7 +130,7 @@ internal static class SearchFieldTests
             "Clearing a search or changing theme lost its hint.");
         search.Hint = null;
         await Settle(shell);
-        Check(keycap.Visibility == Visibility.Collapsed && Math.Abs(search.Padding.Right - search.Theme.Number("spacing.3")) < .01,
+        Check(keycap.Visibility == Visibility.Collapsed && Math.Abs(search.Padding.Right - search.Theme.Number("control.medium.padding.inline")) < .01,
             "Removing a live search hint left a key cap or extra inset.");
     }
 }

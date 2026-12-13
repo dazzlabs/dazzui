@@ -1,4 +1,15 @@
 sidebar:
+  # The column gutter and the inset within a row share the default grid
+  # step. Their sum plus half the glyph anchors the icon in both states.
+  padding:
+    inline:
+      $type: dimension
+      $value: "{spacing.2}"
+  item:
+    padding:
+      inline:
+        $type: dimension
+        $value: "{spacing.2}"
   # The line the group's label sits on — "Library", the heading of a section.
   # It can carry the small button a group is given ("add", "collapse"), and
   # that button is taller than the label alone: sized to the label it hung

@@ -987,7 +987,7 @@ public struct ThemeVariables: Sendable {
     controlContainerRadius: CGFloat = 14.0,
     controlTinySize: CGFloat = 24.0,
     controlSmallSize: CGFloat = 26.0,
-    controlMediumPaddingInline: CGFloat = 16.0,
+    controlMediumPaddingInline: CGFloat = 10.0,
     controlMediumSize: CGFloat = 28.0,
     controlLargeSize: CGFloat = 32.0,
     shadow2xs: [TokenShadow] = [TokenShadow(x: 0.0, y: 1.0, blur: 2.0, spread: 0.0, color: Color(argb: 0x1F11_1C2E))],
@@ -2848,13 +2848,13 @@ public struct ThemeVariables: Sendable {
   public var controlTinyIconSize: CGFloat { iconSmall }
   public var controlTinyGap: CGFloat { spacing1 }
   public var controlTinyPaddingBlock: CGFloat { spacing1 }
-  public var controlTinyPaddingInline: CGFloat { spacing25 }
+  public var controlTinyPaddingInline: CGFloat { spacing15 }
   public var controlTinyRadius: CGFloat { radiusSmall }
   public var controlTinyContent: TypeStyle { systemSizing?.content(.tiny, design: labelSmall) ?? labelSmall }
   public var controlSmallIconSize: CGFloat { iconMedium }
   public var controlSmallGap: CGFloat { spacing15 }
   public var controlSmallPaddingBlock: CGFloat { spacing1 }
-  public var controlSmallPaddingInline: CGFloat { spacing3 }
+  public var controlSmallPaddingInline: CGFloat { spacing2 }
   public var controlSmallRadius: CGFloat { radiusSmall }
   public var controlSmallContent: TypeStyle { systemSizing?.content(.small, design: labelMedium) ?? labelMedium }
   public var controlMediumIconSize: CGFloat { iconMedium }
@@ -2865,7 +2865,7 @@ public struct ThemeVariables: Sendable {
   public var controlLargeIconSize: CGFloat { iconLarge }
   public var controlLargeGap: CGFloat { spacing2 }
   public var controlLargePaddingBlock: CGFloat { spacing15 }
-  public var controlLargePaddingInline: CGFloat { spacing4 }
+  public var controlLargePaddingInline: CGFloat { spacing3 }
   public var controlLargeRadius: CGFloat { radiusMedium }
   public var controlLargeContent: TypeStyle { systemSizing?.content(.large, design: labelMedium) ?? labelMedium }
   public var calendarMediumCellSize: CGFloat { controlMediumSize }
@@ -2894,6 +2894,8 @@ public struct ThemeVariables: Sendable {
   public var radioMediumDot: CGFloat { spacing2 }
   public var radioLargeBox: CGFloat { spacing5 }
   public var radioLargeDot: CGFloat { spacing25 }
+  public var sidebarPaddingInline: CGFloat { spacing2 }
+  public var sidebarItemPaddingInline: CGFloat { spacing2 }
   public var sliderSmallTrack: CGFloat { spacing1 }
   public var sliderSmallThumb: CGFloat { spacing35 }
   public var sliderLargeTrack: CGFloat { spacing2 }

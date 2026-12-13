@@ -403,6 +403,7 @@ export function Sidebar({
     <div
       ref={rootRef}
       data-state={state}
+      data-icon-rail={collapsible === 'icon' || undefined}
       data-collapsible={state === 'collapsed' ? collapsible : ''}
       data-variant={variant}
       data-side={side}

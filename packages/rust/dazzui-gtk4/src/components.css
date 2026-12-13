@@ -91,7 +91,7 @@
   border: var(--stroke-hairline) solid var(--color-border-strong);
   border-radius: var(--control-field-radius);
   min-height: calc(var(--control-size) - 2 * var(--control-padding-block) - 2 * var(--stroke-hairline));
-  padding: var(--control-padding-block) var(--spacing-3);
+  padding: var(--control-padding-block) var(--control-padding-inline);
   font-family: var(--control-font-family);
   font-size: var(--control-font-size);
   font-weight: var(--body-small-font-weight);
@@ -213,7 +213,7 @@ button.dz-preference-row:focus-visible { outline: var(--focus-width) solid var(-
 .dz-segmented-control.dz-size-medium { --control-radius: var(--radius-medium); }
 /* A segment pads `spacing-3`; a glyph beside its label is drawn as Button
    draws one, and a glyph alone keeps the full icon size. */
-.dz-segmented-control > button { min-width: 0; min-height: calc(var(--control-size) - 2 * var(--segmented-control-inset)); padding: 0 var(--spacing-3); border: none; border-radius: calc(var(--control-radius) - var(--segmented-control-inset)); background: none; background-image: none; box-shadow: none; color: var(--color-content-secondary); font-family: var(--label-quiet-font-family); font-size: var(--control-font-size); font-weight: var(--label-quiet-font-weight); }
+.dz-segmented-control > button { min-width: 0; min-height: calc(var(--control-size) - 2 * var(--segmented-control-inset)); padding: 0 var(--control-padding-inline); border: none; border-radius: calc(var(--control-radius) - var(--segmented-control-inset)); background: none; background-image: none; box-shadow: none; color: var(--color-content-secondary); font-family: var(--label-quiet-font-family); font-size: var(--control-font-size); font-weight: var(--label-quiet-font-weight); }
 .dz-segmented-control > button:hover { color: var(--color-content); }
 .dz-segmented-control > button:checked { color: var(--color-content); background: var(--color-surface-raised); font-weight: var(--label-medium-font-weight); box-shadow: var(--shadow-2xs); }
 .dz-segments-filled > button:checked { color: var(--recipe-filled-content-normal); background: var(--recipe-filled-surface-normal); }
@@ -222,8 +222,8 @@ button.dz-preference-row:focus-visible { outline: var(--focus-width) solid var(-
 .dz-segment-content { border-spacing: var(--control-gap); }
 .dz-segment-glyph { -gtk-icon-size: calc(var(--control-icon-size) - var(--control-label-glyph-shrink)); }
 .dz-segment-glyph-only { -gtk-icon-size: var(--control-icon-size); }
-.dz-segmented-control > button.dz-segment-glyph-leading { padding-left: calc(var(--spacing-3) - var(--control-label-glyph-inset)); }
-.dz-segmented-control > button.dz-segment-glyph-leading:dir(rtl) { padding-left: var(--spacing-3); padding-right: calc(var(--spacing-3) - var(--control-label-glyph-inset)); }
+.dz-segmented-control > button.dz-segment-glyph-leading { padding-left: calc(var(--control-padding-inline) - var(--control-label-glyph-inset)); }
+.dz-segmented-control > button.dz-segment-glyph-leading:dir(rtl) { padding-left: var(--control-padding-inline); padding-right: calc(var(--control-padding-inline) - var(--control-label-glyph-inset)); }
 .dz-tabs button { background: none; border: none; box-shadow: none; padding: var(--spacing-2) var(--spacing-3); color: var(--color-content-muted); }
 .dz-tabs button:checked { color: var(--color-content); background: var(--color-surface); border-radius: var(--radius-medium); }
 .dz-popover > contents, .dz-menu-button popover > contents, .dz-select popover > contents { padding: var(--spacing-1); background: var(--color-surface-overlay); color: var(--color-content); border: var(--stroke-hairline) solid var(--color-border-strong); border-radius: var(--radius-large); box-shadow: var(--shadow-lg); }
@@ -432,7 +432,7 @@ button.dz-preference-row:focus-visible { outline: var(--focus-width) solid var(-
 .dz-number-stepper button:hover:not(:disabled) { background-color: var(--recipe-normal-surface-hovered); color: var(--color-content); }
 .dz-number-stepper button:disabled { color: var(--recipe-normal-content-disabled); }
 .dz-number-stepper button:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: 0; }
-.dz-number-field:dir(rtl) { padding-right: var(--spacing-3); padding-left: var(--spacing-1); }
+.dz-number-field:dir(rtl) { padding-right: var(--control-padding-inline); padding-left: var(--spacing-1); }
 .dz-number-stepper:dir(rtl) { border-left: 0; border-right: var(--stroke-hairline) solid var(--color-border); padding-left: 0; padding-right: var(--spacing-1); }
 .dz-menu > contents { min-width: calc(var(--menu-min-width) - 2 * var(--spacing-1) - 2 * var(--stroke-hairline)); }
 .dz-menu-row { min-width: 0; min-height: 0; margin: 0; padding: var(--menu-item-padding) var(--spacing-2); border: 0; border-radius: calc(var(--radius-large) - var(--spacing-1)); background: none; background-image: none; box-shadow: none; outline: none; border-spacing: var(--spacing-2); color: var(--color-content); font-family: var(--label-quiet-font-family); font-size: var(--label-quiet-font-size); font-weight: var(--label-quiet-font-weight); line-height: var(--label-quiet-font-size); }
@@ -529,8 +529,8 @@ button.dz-preference-row:focus-visible { outline: var(--focus-width) solid var(-
 .dz-slider.dz-range-hover slider { transform: scale(var(--slider-thumb-hot-scale)); border-color: color-mix(in srgb, var(--color-surface) calc(var(--slider-thumb-ink) * 100%), var(--tint-600)); }
 
 /* Editable choices use the field box and the shared popup row recipes. */
-.dz-combobox { padding-left: var(--spacing-3); padding-right: var(--spacing-1); border-spacing: var(--spacing-1); }
-.dz-combobox:dir(rtl) { padding-left: var(--spacing-1); padding-right: var(--spacing-3); }
+.dz-combobox { padding-left: var(--control-padding-inline); padding-right: var(--spacing-1); border-spacing: var(--spacing-1); }
+.dz-combobox:dir(rtl) { padding-left: var(--spacing-1); padding-right: var(--control-padding-inline); }
 .dz-combobox-input { min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; outline: none; font: inherit; color: inherit; }
 .dz-combobox-input:focus { background: none; box-shadow: none; outline: none; }
 .dz-field .dz-combobox-action { min-width: var(--spacing-5); min-height: var(--spacing-5); padding: 0; margin: 0; border: 0; background: none; box-shadow: none; border-radius: var(--radius-small); color: var(--color-content-subtle); }
@@ -571,17 +571,17 @@ button.dz-preference-row:focus-visible { outline: var(--focus-width) solid var(-
 .dz-sidebar-inset { min-width: 0; background: var(--color-surface); }
 .dz-sidebar-inset-variant ~ .dz-sidebar-inset { margin: var(--spacing-2); margin-left: 0; border-radius: var(--radius-large); box-shadow: var(--shadow-sm); }
 .dz-sidebar-inset-variant.dz-sidebar-away ~ .dz-sidebar-inset, .dz-sidebar-inset-variant.dz-sidebar-icons ~ .dz-sidebar-inset { margin-left: var(--spacing-2); }
-.dz-sidebar-header, .dz-sidebar-footer { padding: var(--spacing-2) var(--spacing-2-5); border-spacing: var(--spacing-2); }
+.dz-sidebar-header, .dz-sidebar-footer { padding: var(--spacing-2) var(--sidebar-padding-inline); border-spacing: var(--spacing-2); }
 .dz-sidebar-header { min-height: calc(var(--frame-titlebar-size) - 2 * var(--spacing-2)); }
 .dz-sidebar-header > box { border-spacing: var(--spacing-2); }
 .dz-sidebar-content { min-height: 0; padding: var(--spacing-2) 0; background: none; border: 0; }
 .dz-sidebar-none .dz-sidebar-content { padding: var(--spacing-2-5) 0; }
-.dz-sidebar-group { min-width: 0; padding: var(--spacing-1-5) var(--spacing-2-5); }
+.dz-sidebar-group { min-width: 0; padding: var(--spacing-1-5) var(--sidebar-padding-inline); }
 .dz-sidebar-none .dz-sidebar-content-body > .dz-sidebar-group:first-child { padding-top: 0; }
 .dz-sidebar-none .dz-sidebar-content-body > .dz-sidebar-group:last-child { padding-bottom: 0; }
-.dz-sidebar-group-label { padding: var(--spacing-1) var(--spacing-2-5); color: var(--color-content-faint); }
+.dz-sidebar-group-label { padding: var(--spacing-1) var(--sidebar-item-padding-inline); color: var(--color-content-faint); }
 .dz-sidebar-menu { border-spacing: var(--frame-nav-gap); }
-.dz-sidebar-menu-button { min-width: 0; min-height: 0; margin: 0; padding: var(--spacing-2) var(--spacing-2-5); border: 0; border-radius: var(--radius-small); background: none; background-image: none; box-shadow: none; outline: none; color: var(--color-content-nav); font-family: var(--label-quiet-font-family); font-size: var(--label-quiet-font-size); font-weight: var(--label-quiet-font-weight); line-height: var(--label-quiet-font-size); }
+.dz-sidebar-menu-button { min-width: 0; min-height: 0; margin: 0; padding: var(--spacing-2) var(--sidebar-item-padding-inline); border: 0; border-radius: var(--radius-small); background: none; background-image: none; box-shadow: none; outline: none; color: var(--color-content-nav); font-family: var(--label-quiet-font-family); font-size: var(--label-quiet-font-size); font-weight: var(--label-quiet-font-weight); line-height: var(--label-quiet-font-size); }
 .dz-sidebar-menu-button label { color: inherit; font: inherit; line-height: var(--label-quiet-font-size); }
 .dz-sidebar-menu-button.dz-size-small { padding-top: var(--menu-item-padding); padding-bottom: var(--menu-item-padding); }
 .dz-sidebar-menu-button.dz-size-large { min-height: calc(var(--spacing-12) - 2 * var(--spacing-2)); border-radius: var(--radius-large); }
@@ -589,10 +589,8 @@ button.dz-preference-row:focus-visible { outline: var(--focus-width) solid var(-
 .dz-sidebar-menu-icon { min-width: var(--icon-medium); min-height: var(--label-quiet-font-size); }
 .dz-sidebar-menu-icon image { -gtk-icon-size: var(--icon-medium); color: inherit; }
 .dz-sidebar-menu-button.dz-has-trailing { padding-right: var(--spacing-8); }
-.dz-sidebar-menu-button.dz-has-trailing:dir(rtl) { padding-right: var(--spacing-2-5); padding-left: var(--spacing-8); }
-.dz-sidebar-icons .dz-sidebar-menu-button { min-width: var(--icon-medium); min-height: var(--control-medium-size); padding: 0 calc((var(--control-medium-size) - var(--icon-medium)) / 2); }
-.dz-sidebar-icons .dz-sidebar-menu-button.dz-size-large { min-height: var(--spacing-12); }
-.dz-sidebar-icons .dz-sidebar-menu-button:dir(rtl) { padding: 0 calc((var(--control-medium-size) - var(--icon-medium)) / 2); }
+.dz-sidebar-menu-button.dz-has-trailing:dir(rtl) { padding-right: var(--sidebar-item-padding-inline); padding-left: var(--spacing-8); }
+.dz-sidebar-icons .dz-sidebar-menu-button, .dz-sidebar-icons .dz-sidebar-menu-button:dir(rtl) { padding-left: var(--sidebar-item-padding-inline); padding-right: var(--sidebar-item-padding-inline); }
 .dz-sidebar-menu-button.dz-variant-filled:hover:not(:disabled):not(.dz-active) { background: var(--recipe-plain-surface-hovered); color: var(--color-content); }
 .dz-sidebar-menu-button.dz-variant-filled.dz-active { background: var(--recipe-filled-surface-normal); color: var(--recipe-filled-content-normal); }
 .dz-sidebar-menu-button.dz-variant-tinted.dz-active { background: var(--recipe-tinted-surface-normal); color: var(--recipe-tinted-content-normal); }

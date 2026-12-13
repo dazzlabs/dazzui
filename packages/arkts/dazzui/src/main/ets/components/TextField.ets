@@ -90,8 +90,8 @@ export struct DazzTextField {
             : this.tokens.fieldSize(this.controlSize)
         )
         .padding({
-          left: this.tokens.fieldPadding(),
-          right: this.tokens.fieldPadding(),
+          left: this.tokens.fieldPadding(this.controlSize),
+          right: this.tokens.fieldPadding(this.controlSize),
         })
         .backgroundColor(this.fieldBackground())
         .border({
@@ -120,7 +120,8 @@ export struct DazzTextField {
           this.tokens.fieldLineHeight() * this.rows +
             this.tokens.metric('spacing.5')
         )
-        .padding(this.tokens.fieldPadding())
+        .padding({ left: this.tokens.fieldPadding(this.controlSize), right: this.tokens.fieldPadding(this.controlSize),
+          top: this.tokens.fieldPadding(), bottom: this.tokens.fieldPadding() })
         .backgroundColor(this.fieldBackground())
         .border({
           width: this.tokens.metric('stroke.hairline'),
@@ -160,8 +161,8 @@ export struct DazzTextField {
         .caretColor(this.tokens.color('primary.600'))
         .height(this.tokens.fieldSize(this.controlSize))
         .padding({
-          left: this.tokens.fieldPadding(),
-          right: this.tokens.fieldPadding(),
+          left: this.tokens.fieldPadding(this.controlSize),
+          right: this.tokens.fieldPadding(this.controlSize),
           top: 0,
           bottom: 0,
         })
@@ -221,7 +222,7 @@ export struct DazzSearchField {
   change(value: string): void { if (this.disabled) return; if (this.value === undefined) this.localValue = value; this.onValueChange(value) }
   naturalWidth(): number {
     return this.tokens.metric('search-field.input-width') + this.tokens.size(this.controlSize, 'icon-size') + this.tokens.size(this.controlSize, 'gap') +
-      2 * this.tokens.fieldPadding() + 2 * this.tokens.metric('stroke.hairline') + (this.text() ? this.tokens.metric('icon.small') + this.tokens.size(this.controlSize, 'gap') : 0)
+      2 * this.tokens.fieldPadding(this.controlSize) + 2 * this.tokens.metric('stroke.hairline') + (this.text() ? this.tokens.metric('icon.small') + this.tokens.size(this.controlSize, 'gap') : 0)
   }
   build() {
     Row({ space: this.tokens.size(this.controlSize, 'gap') }) {
@@ -252,7 +253,7 @@ export struct DazzSearchField {
       } else { this.hint() }
     }.width(this.stretch ? '100%' : this.naturalWidth()).constraintSize({ maxWidth: '100%' })
       .height(this.tokens.fieldSize(this.controlSize))
-      .padding({ left: this.tokens.fieldPadding(), right: this.tokens.fieldPadding() })
+      .padding({ left: this.tokens.fieldPadding(this.controlSize), right: this.tokens.fieldPadding(this.controlSize) })
       .backgroundColor(this.tokens.color(this.focused ? 'surface' : 'surface-muted'))
       .border({ width: this.tokens.metric('stroke.hairline'), color: this.tokens.color(this.focused ? this.tint + '.600' : 'border-strong'), radius: this.tokens.metric('control.field.radius') })
       .outline({ width: this.focused ? this.tokens.metric('focus.width') : 0, color: this.tokens.focusGlow(this.tint), radius: this.tokens.metric('control.field.radius') })

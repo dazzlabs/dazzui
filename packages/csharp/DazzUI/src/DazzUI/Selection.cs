@@ -385,7 +385,7 @@ public class SegmentedControl : Surface
             // A glyph beside a label: drawn `control.label-glyph.shrink` under
             // the profile's icon, spaced the profile's gap, and the end it
             // sits at `control.label-glyph.inset` closer. Alone it is full size.
-            var pad = Theme.Number("spacing.3");
+            var pad = Theme.Number($"control.{Theme.Key(Size)}.padding.inline");
             var iconSize = Theme.Number($"control.{Theme.Key(Size)}.icon-size");
             var lead = pad;
             if (segment.Content is Icon only) Lay(only, iconSize);

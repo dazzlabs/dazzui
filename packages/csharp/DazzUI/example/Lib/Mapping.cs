@@ -638,9 +638,9 @@ public static class Mapping
                     {
                         var siblings = n.Source.Parent as JsonArray;
                         var index = siblings?.IndexOf(n.Source) ?? -1;
-                        return new Thickness(theme.Number("spacing.2.5"), index == 0 ? 0 : theme.Number("spacing.1.5"), theme.Number("spacing.2.5"), index == siblings?.Count - 1 ? 0 : theme.Number("spacing.1.5"));
+                        return new Thickness(theme.Number("sidebar.padding.inline"), index == 0 ? 0 : theme.Number("spacing.1.5"), theme.Number("sidebar.padding.inline"), index == siblings?.Count - 1 ? 0 : theme.Number("spacing.1.5"));
                     }
-                    return Inset(theme, "spacing.1.5", "spacing.2.5");
+                    return Inset(theme, "spacing.1.5", "sidebar.padding.inline");
                 });
                 foreach (var kid in n.Kids()) group.Add(kid);
                 return group;
@@ -656,12 +656,12 @@ public static class Mapping
                 // The group heading is the faint section label on the rows'
                 // inset — its own padded row, not a margin above one.
                 var label = new SidebarHeading { Label = n.Text };
-                n.Context.Sidebar?.Follow(label, sidebar => label.Visibility = sidebar.ShowsLabels ? Visibility.Visible : Visibility.Collapsed);
+                n.Context.Sidebar?.Follow(label, sidebar => label.Opacity = sidebar.ShowsLabels ? 1 : 0);
                 return label;
             },
             ["SidebarHeader"] = n =>
             {
-                var header = new Stack(Orientation.Vertical, "spacing.2", theme => Inset(theme, "spacing.2", "spacing.2.5"))
+                var header = new Stack(Orientation.Vertical, "spacing.2", theme => Inset(theme, "spacing.2", "sidebar.padding.inline"))
                 {
                     VerticalContentAlignment = VerticalAlignment.Center,
                     MinHeightToken = "frame.titlebar.size",
@@ -1501,9 +1501,12 @@ public sealed class SidebarColumn : Grid
         var framed = variant != "sidebar";
         var collapsible = sidebar.Collapsible;
         var icons = collapsible == "icon" && !sidebar.Open;
-        // A header or footer has no room in a forty-eight-pixel rail; the
-        // web cuts its text at the edge, which reads as a clipped word.
-        foreach (var element in chrome) element.Visibility = icons ? Visibility.Collapsed : Visibility.Visible;
+        // Keep the chrome's height while its text is hidden.
+        foreach (var element in chrome)
+        {
+            element.Opacity = icons ? 0 : 1;
+            element.IsHitTestVisible = !icons;
+        }
         var pad = framed ? theme.Number("spacing.2") : 0;
         var full = theme.Number(collapsible == "none" ? "frame.rail.width" : "frame.sidebar.width");
         var width = collapsible == "none" ? full
@@ -1518,9 +1521,7 @@ public sealed class SidebarColumn : Grid
         var edge = variant == "sidebar" && width > 0 ? theme.Number("stroke.hairline") : 0;
         // Closing slides the column shut over content that keeps its width;
         // the layout clips what no longer fits.
-        // In icon mode the frame keeps the full icon width: its 28px rows and
-        // the group's ten-pixel insets need all forty-eight, and the column's
-        // hairline paints over the frame's last pixel rather than eating it.
+        // The rail keeps both gutters. The hairline overlays the last pixel.
         frame.Width = Math.Max(0, (icons ? width : full) - pad * 2 - (icons ? 0 : edge));
         var surface = theme.Brush(collapsible == "none" ? "color.surface" : "color.surface-column");
         Background = variant == "sidebar" ? surface : null;

@@ -10,7 +10,7 @@
   gap: var(--spacing-1);
   /* The trailing step is the stepper's own inset: it is a control rather than
      text, so it sits closer to the edge than a value would. */
-  padding-inline: var(--spacing-3) var(--spacing-1);
+  padding-inline: var(--control-padding-inline) var(--spacing-1);
 }
 
 /* The input is the box's inside rather than a box of its own — everything

@@ -95,7 +95,7 @@ pub fn field(
     let s = typography(s, face)
         .h(px(size.profile(t).size))
         .w_full()
-        .px(px(t.spacing_3))
+        .px(px(size.profile(t).padding_inline))
         .py(px(size.profile(t).padding_block))
         .rounded(px(t.control_field_radius))
         .border(px(t.stroke_hairline))

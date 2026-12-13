@@ -4,6 +4,7 @@ import '../foundation/widget_size.dart';
 import '../generated/theme_variables.dart';
 import '../theme/theme.dart';
 import 'pressable.dart';
+import 'sidebar.dart';
 
 /// One row of a navigation column, in a sidebar or a rail.
 ///
@@ -31,13 +32,25 @@ class NavItem extends StatelessWidget {
   final bool current;
 
   /// The sidebar row is the regular control height; the rail row is a step
-  /// tighter on both axes.
+  /// tighter vertically.
   final WidgetSize size;
 
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
+    if (icon != null && sidebarIconRailSide(context) != null) {
+      return SidebarMenuButton(
+        label: Text(label),
+        icon: Icon(icon),
+        active: current,
+        size: size == WidgetSize.small
+            ? SidebarMenuButtonSize.small
+            : SidebarMenuButtonSize.medium,
+        badge: trailing,
+        onPressed: onPressed,
+      );
+    }
     final ThemeVariables vars = Theme.of(context).vars;
     final BorderRadius radius = BorderRadius.circular(vars.radiusSmall);
     final bool enabled = onPressed != null;
@@ -83,7 +96,7 @@ class NavItem extends StatelessWidget {
                 vertical: size == WidgetSize.small
                     ? vars.menuItemPadding
                     : vars.spacing2,
-                horizontal: vars.spacing25,
+                horizontal: vars.sidebarItemPaddingInline,
               ),
               decoration: BoxDecoration(color: surface, borderRadius: radius),
               child: Row(

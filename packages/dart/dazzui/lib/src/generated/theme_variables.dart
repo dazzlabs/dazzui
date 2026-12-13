@@ -230,7 +230,7 @@ class ThemeVariables {
     this.controlContainerRadius = 14,
     this.controlTinySize = 24,
     this.controlSmallSize = 26,
-    this.controlMediumPaddingInline = 16,
+    this.controlMediumPaddingInline = 10,
     this.controlMediumSize = 28,
     this.controlLargeSize = 32,
     this.calendarCellGap = 2,
@@ -794,14 +794,14 @@ class ThemeVariables {
   double get controlTinyIconSize => iconSmall;
   double get controlTinyGap => spacing1;
   double get controlTinyPaddingBlock => spacing1;
-  double get controlTinyPaddingInline => spacing25;
+  double get controlTinyPaddingInline => spacing15;
   final double controlTinySize;
   double get controlTinyRadius => radiusSmall;
   TextStyle get controlTinyContent => labelSmall;
   double get controlSmallIconSize => iconMedium;
   double get controlSmallGap => spacing15;
   double get controlSmallPaddingBlock => spacing1;
-  double get controlSmallPaddingInline => spacing3;
+  double get controlSmallPaddingInline => spacing2;
   final double controlSmallSize;
   double get controlSmallRadius => radiusSmall;
   TextStyle get controlSmallContent => labelMedium;
@@ -815,7 +815,7 @@ class ThemeVariables {
   double get controlLargeIconSize => iconLarge;
   double get controlLargeGap => spacing2;
   double get controlLargePaddingBlock => spacing15;
-  double get controlLargePaddingInline => spacing4;
+  double get controlLargePaddingInline => spacing3;
   final double controlLargeSize;
   double get controlLargeRadius => radiusMedium;
   TextStyle get controlLargeContent => labelMedium;
@@ -916,6 +916,8 @@ class ThemeVariables {
   final Duration shortcutRecorderRejectDuration;
 
   // Sidebar
+  double get sidebarPaddingInline => spacing2;
+  double get sidebarItemPaddingInline => spacing2;
   final double sidebarGroupLabelHeight;
 
   // Skeleton

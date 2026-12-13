@@ -171,7 +171,7 @@ impl RenderOnce for SegmentedControl {
         let font_size = profile.content.size;
         let icon_only = self.icon_only;
         let label_glyph = profile.icon_size - t.control_label_glyph_shrink;
-        let glyph_padding = px(t.spacing_3 - t.control_label_glyph_inset);
+        let glyph_padding = px(profile.padding_inline - t.control_label_glyph_inset);
 
         let segments = self
             .items
@@ -200,7 +200,7 @@ impl RenderOnce for SegmentedControl {
                     .justify_center()
                     .gap(px(profile.gap))
                     .h(px(profile.size - 2. * inset))
-                    .px(px(t.spacing_3))
+                    .px(px(profile.padding_inline))
                     .when(leading, |this| this.pl(glyph_padding))
                     .rounded(px(radius - inset))
                     .font_family(quiet.face.family())

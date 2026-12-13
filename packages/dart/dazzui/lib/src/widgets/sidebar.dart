@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -138,6 +139,12 @@ class _SidebarColumnScope extends InheritedWidget {
       old.density != density;
 }
 
+// Shared with NavItem, which can also be used outside a sidebar.
+SidebarSide? sidebarIconRailSide(BuildContext context) {
+  final scope = _SidebarColumnScope.maybeOf(context);
+  return scope?.collapsible == SidebarCollapsible.icon ? scope?.side : null;
+}
+
 /// Window-level coordinator for a collapsible [Sidebar] and [SidebarInset].
 ///
 /// Holds open/collapsed state (controlled or uncontrolled), binds `⌘B` /
@@ -167,13 +174,15 @@ class SidebarProvider extends StatefulWidget {
 
   static SidebarContext of(BuildContext context) {
     final SidebarContext? data = maybeOf(context);
-    assert(data != null, 'SidebarProvider.of() called without a SidebarProvider.');
+    assert(
+      data != null,
+      'SidebarProvider.of() called without a SidebarProvider.',
+    );
     return data!;
   }
 
-  static SidebarContext? maybeOf(BuildContext context) => context
-      .dependOnInheritedWidgetOfExactType<_SidebarProviderScope>()
-      ?.data;
+  static SidebarContext? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_SidebarProviderScope>()?.data;
 
   @override
   State<SidebarProvider> createState() => _SidebarProviderState();
@@ -343,12 +352,13 @@ class _SidebarState extends State<Sidebar> with SingleTickerProviderStateMixin {
     final bool isFramed = widget.variant != SidebarVariant.sidebar;
     final double pad = isFramed ? vars.spacing2 : 0;
 
-    final double openWidth = widget.width ??
+    final double openWidth =
+        widget.width ??
         (widget.side == SidebarSide.right
             ? vars.frameAsideWidth
             : (widget.collapsible == SidebarCollapsible.none
-                ? vars.frameRailWidth
-                : vars.frameSidebarWidth));
+                  ? vars.frameRailWidth
+                  : vars.frameSidebarWidth));
 
     final double closedWidth = switch (widget.collapsible) {
       SidebarCollapsible.offcanvas => 0,
@@ -368,7 +378,8 @@ class _SidebarState extends State<Sidebar> with SingleTickerProviderStateMixin {
         ? hairline
         : (widget.variant == SidebarVariant.floating ? hairline * 2 : 0);
 
-    final Widget body = widget.child ??
+    final Widget body =
+        widget.child ??
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -376,7 +387,9 @@ class _SidebarState extends State<Sidebar> with SingleTickerProviderStateMixin {
               Container(
                 height: vars.frameTitlebarSize,
                 alignment: AlignmentDirectional.centerStart,
-                padding: EdgeInsets.symmetric(horizontal: vars.spacing4),
+                padding: EdgeInsets.symmetric(
+                  horizontal: vars.sidebarPaddingInline,
+                ),
                 child: widget.header!,
               ),
             Expanded(
@@ -385,12 +398,23 @@ class _SidebarState extends State<Sidebar> with SingleTickerProviderStateMixin {
                   vertical: widget.collapsible == SidebarCollapsible.none
                       ? vars.spacing25
                       : vars.spacing2,
-                  horizontal: vars.spacing25,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
-                  children: widget.children,
+                  children: [
+                    // A group already supplies its own gutter.
+                    for (final child in widget.children)
+                      if (child is SidebarGroup)
+                        child
+                      else
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: vars.sidebarPaddingInline,
+                          ),
+                          child: child,
+                        ),
+                  ],
                 ),
               ),
             ),
@@ -398,7 +422,7 @@ class _SidebarState extends State<Sidebar> with SingleTickerProviderStateMixin {
               Padding(
                 padding: EdgeInsets.symmetric(
                   vertical: vars.spacing2,
-                  horizontal: vars.spacing25,
+                  horizontal: vars.sidebarPaddingInline,
                 ),
                 child: widget.footer!,
               ),
@@ -430,17 +454,16 @@ class _SidebarState extends State<Sidebar> with SingleTickerProviderStateMixin {
               final double t = vars.motionEasing.transform(_sweep.value);
               final double currentWidth =
                   closedWidth + (openWidth - closedWidth) * t;
-              final double innerTargetWidth =
-                  widget.collapsible == SidebarCollapsible.icon && isCollapsed
-                      ? closedWidth
-                      : openWidth;
+              // Only the viewport moves. Measuring the content at its open
+              // width keeps wrapping, scroll offsets and row heights stable.
               final double contentWidth = math.max(
                 0,
-                innerTargetWidth - pad * 2 - edgeReserve,
+                openWidth - pad * 2 - edgeReserve,
               );
               final BorderSide borderSide = BorderSide(
                 color: vars.colorBorder.withValues(
-                  alpha: vars.colorBorder.a *
+                  alpha:
+                      vars.colorBorder.a *
                       (widget.collapsible == SidebarCollapsible.offcanvas
                           ? t
                           : 1.0),
@@ -641,16 +664,13 @@ class SidebarHeader extends StatelessWidget {
     final ThemeVariables vars = Theme.of(context).vars;
     final _SidebarColumnScope? scope = _SidebarColumnScope.maybeOf(context);
     final bool compact = scope?.isIconCompact ?? false;
-    final bool comfortable = scope?.density == SidebarDensity.comfortable;
 
     return Container(
       constraints: BoxConstraints(minHeight: vars.frameTitlebarSize),
-      alignment: compact ? Alignment.center : AlignmentDirectional.centerStart,
+      alignment: AlignmentDirectional.centerStart,
       padding: EdgeInsets.symmetric(
         vertical: vars.spacing2,
-        horizontal: compact
-            ? vars.spacing15
-            : (comfortable ? vars.spacing2 : vars.spacing25),
+        horizontal: vars.sidebarPaddingInline,
       ),
       color: compact ? vars.colorSurfaceChrome : null,
       child: child,
@@ -672,17 +692,14 @@ class SidebarFooter extends StatelessWidget {
     final ThemeVariables vars = Theme.of(context).vars;
     final _SidebarColumnScope? scope = _SidebarColumnScope.maybeOf(context);
     final bool compact = scope?.isIconCompact ?? false;
-    final bool comfortable = scope?.density == SidebarDensity.comfortable;
 
     return Container(
-      alignment: compact ? Alignment.center : AlignmentDirectional.centerStart,
+      alignment: AlignmentDirectional.centerStart,
       padding: EdgeInsets.symmetric(
         vertical: vars.spacing2,
-        horizontal: compact
-            ? vars.spacing15
-            : (comfortable ? vars.spacing2 : vars.spacing25),
+        horizontal: vars.sidebarPaddingInline,
       ),
-      decoration: compact
+      foregroundDecoration: compact
           ? BoxDecoration(
               border: Border(
                 top: BorderSide(
@@ -725,11 +742,10 @@ class SidebarContent extends StatelessWidget {
       ),
     );
 
-    if (compact) {
-      return ClipRect(child: column);
-    }
-
-    return SingleChildScrollView(child: column);
+    return SingleChildScrollView(
+      physics: compact ? const NeverScrollableScrollPhysics() : null,
+      child: column,
+    );
   }
 }
 
@@ -776,7 +792,7 @@ class SidebarSeparator extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeVariables vars = Theme.of(context).vars;
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: vars.spacing25),
+      padding: EdgeInsets.symmetric(horizontal: vars.sidebarPaddingInline),
       child: Divider(tone: tone),
     );
   }
@@ -806,25 +822,18 @@ class SidebarGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeVariables vars = Theme.of(context).vars;
     final _SidebarColumnScope? scope = _SidebarColumnScope.maybeOf(context);
-    final bool compact = scope?.isIconCompact ?? false;
-    final bool comfortable = scope?.density == SidebarDensity.comfortable;
     final bool insideContent = scope != null;
 
     return Padding(
       padding: EdgeInsets.symmetric(
         vertical: vars.spacing15,
-        horizontal: insideContent
-            ? (compact
-                ? vars.spacing15
-                : (comfortable ? vars.spacing2 : vars.spacing25))
-            : 0,
+        horizontal: insideContent ? vars.sidebarPaddingInline : 0,
       ),
       child: Column(
-        crossAxisAlignment:
-            compact ? CrossAxisAlignment.center : CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (label != null && !compact)
+          if (label != null)
             Row(
               children: [
                 Expanded(child: SidebarGroupLabel(label!)),
@@ -832,9 +841,7 @@ class SidebarGroup extends StatelessWidget {
               ],
             ),
           Column(
-            crossAxisAlignment: compact
-                ? CrossAxisAlignment.center
-                : CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             spacing: vars.frameNavGap,
             children: children,
@@ -845,6 +852,15 @@ class SidebarGroup extends StatelessWidget {
   }
 }
 
+// Hidden parts keep their measured height but have no focus or semantics.
+Widget _sidebarPlaceholder(bool compact, Widget child) => Visibility(
+  visible: !compact,
+  maintainState: true,
+  maintainAnimation: true,
+  maintainSize: true,
+  child: child,
+);
+
 /// Section heading inside a [SidebarGroup]. Hidden when collapsed to icons.
 class SidebarGroupLabel extends StatelessWidget {
   const SidebarGroupLabel(this.label, {super.key});
@@ -854,18 +870,19 @@ class SidebarGroupLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final _SidebarColumnScope? scope = _SidebarColumnScope.maybeOf(context);
-    if (scope?.isIconCompact ?? false) return const SizedBox.shrink();
 
     final ThemeVariables vars = Theme.of(context).vars;
-    final bool comfortable = scope?.density == SidebarDensity.comfortable;
-    return Container(
-      constraints: BoxConstraints(minHeight: vars.sidebarGroupLabelHeight),
-      alignment: AlignmentDirectional.centerStart,
-      padding: EdgeInsets.symmetric(
-        horizontal: comfortable ? vars.spacing2 : vars.spacing25,
-        vertical: vars.spacing1,
+    return _sidebarPlaceholder(
+      scope?.isIconCompact ?? false,
+      Container(
+        constraints: BoxConstraints(minHeight: vars.sidebarGroupLabelHeight),
+        alignment: AlignmentDirectional.centerStart,
+        padding: EdgeInsets.symmetric(
+          horizontal: vars.sidebarItemPaddingInline,
+          vertical: vars.spacing1,
+        ),
+        child: SectionLabel(label, tone: SectionLabelTone.faint),
       ),
-      child: SectionLabel(label, tone: SectionLabelTone.faint),
     );
   }
 }
@@ -879,12 +896,14 @@ class SidebarGroupAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final _SidebarColumnScope? scope = _SidebarColumnScope.maybeOf(context);
-    if (scope?.isIconCompact ?? false) return const SizedBox.shrink();
 
     final ThemeVariables vars = Theme.of(context).vars;
-    return Padding(
-      padding: EdgeInsetsDirectional.only(start: vars.spacing1),
-      child: child,
+    return _sidebarPlaceholder(
+      scope?.isIconCompact ?? false,
+      Padding(
+        padding: EdgeInsetsDirectional.only(start: vars.spacing1),
+        child: child,
+      ),
     );
   }
 }
@@ -912,11 +931,8 @@ class SidebarMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeVariables vars = Theme.of(context).vars;
-    final bool compact =
-        _SidebarColumnScope.maybeOf(context)?.isIconCompact ?? false;
     return Column(
-      crossAxisAlignment:
-          compact ? CrossAxisAlignment.center : CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       spacing: vars.frameNavGap,
       children: children,
@@ -938,15 +954,15 @@ class SidebarMenuItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (sub == null) return child;
-    final bool compact =
-        _SidebarColumnScope.maybeOf(context)?.isIconCompact ?? false;
     return Column(
-      crossAxisAlignment:
-          compact ? CrossAxisAlignment.center : CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         child,
-        if (!compact) sub!,
+        _sidebarPlaceholder(
+          _SidebarColumnScope.maybeOf(context)?.isIconCompact ?? false,
+          sub!,
+        ),
       ],
     );
   }
@@ -989,13 +1005,13 @@ class _SidebarMenuButtonState extends State<SidebarMenuButton> {
   bool _rowHovered = false;
 
   ColorSwatch<int> _ramp(ThemeVariables vars) => switch (widget.tint) {
-        NamedTint.primary => vars.colorPrimary,
-        NamedTint.neutral => vars.colorNeutral,
-        NamedTint.info => vars.colorInfo,
-        NamedTint.success => vars.colorSuccess,
-        NamedTint.warning => vars.colorWarning,
-        NamedTint.danger => vars.colorDanger,
-      };
+    NamedTint.primary => vars.colorPrimary,
+    NamedTint.neutral => vars.colorNeutral,
+    NamedTint.info => vars.colorInfo,
+    NamedTint.success => vars.colorSuccess,
+    NamedTint.warning => vars.colorWarning,
+    NamedTint.danger => vars.colorDanger,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -1003,6 +1019,7 @@ class _SidebarMenuButtonState extends State<SidebarMenuButton> {
     final _SidebarColumnScope? scope = _SidebarColumnScope.maybeOf(context);
     final bool compact = scope?.isIconCompact ?? false;
     final bool comfortable = scope?.density == SidebarDensity.comfortable;
+    final bool trailing = sidebarIconRailSide(context) == SidebarSide.right;
     final bool enabled = widget.onPressed != null;
     final ColorSwatch<int> ramp = _ramp(vars);
 
@@ -1018,7 +1035,8 @@ class _SidebarMenuButtonState extends State<SidebarMenuButton> {
       selected: widget.active,
       borderRadius: radius,
       builder: (BuildContext context, Set<WidgetState> states) {
-        final bool hovered = enabled &&
+        final bool hovered =
+            enabled &&
             (states.contains(WidgetState.hovered) ||
                 states.contains(WidgetState.pressed));
 
@@ -1054,7 +1072,8 @@ class _SidebarMenuButtonState extends State<SidebarMenuButton> {
               }
             case SidebarMenuButtonVariant.outlined:
               if (widget.active) {
-                borderColor = ramp[vars.controlColorOutlinedBorder.normalShade!]!;
+                borderColor =
+                    ramp[vars.controlColorOutlinedBorder.normalShade!]!;
                 ink = ramp[vars.controlColorOutlinedContent.normalShade!]!;
               } else if (hovered) {
                 surface = vars.colorSurfaceMuted;
@@ -1085,57 +1104,27 @@ class _SidebarMenuButtonState extends State<SidebarMenuButton> {
           }
         }
 
-        if (compact) {
-          final double boxSize = comfortable
-              ? vars.iconMedium + vars.spacing2 * 2
-              : vars.controlMediumSize;
-          return AnimatedContainer(
-            duration: vars.motionDuration,
-            curve: vars.motionEasing,
-            width: boxSize,
-            height: boxSize,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: surface,
-              borderRadius: radius,
-              border: borderColor != null
-                  ? Border.all(
-                      color: borderColor,
-                      width: context.hairlineWidth,
-                    )
-                  : null,
-            ),
-            child: IconTheme(
-              data: IconThemeData(color: ink, size: vars.iconMedium),
-              child: DefaultTextStyle(
-                style: vars.labelQuiet.copyWith(color: ink, height: 1),
-                maxLines: 1,
-                overflow: TextOverflow.clip,
-                child: widget.icon ?? widget.label,
-              ),
-            ),
-          );
-        }
-
-        final bool actionVisible = widget.action != null &&
-            (!widget.showActionOnHover || _rowHovered);
+        final bool actionVisible =
+            widget.action != null && (!widget.showActionOnHover || _rowHovered);
         final bool showBadge =
-            widget.badge != null && !(widget.showActionOnHover && actionVisible);
+            widget.badge != null &&
+            !(widget.showActionOnHover && actionVisible);
         final double padVertical =
             comfortable && widget.size == SidebarMenuButtonSize.medium
-                ? 0
-                : (widget.size == SidebarMenuButtonSize.small
-                    ? vars.menuItemPadding
-                    : vars.spacing2);
-        final double padHorizontal =
-            comfortable && widget.size == SidebarMenuButtonSize.medium
-                ? vars.spacing2
-                : vars.spacing25;
+            ? 0
+            : (widget.size == SidebarMenuButtonSize.small
+                  ? vars.menuItemPadding
+                  : vars.spacing2);
+        final double padHorizontal = vars.sidebarItemPaddingInline;
+        final double endPadding =
+            !compact && (widget.badge != null || widget.action != null)
+            ? vars.spacing1
+            : padHorizontal;
         final double? minHeight = widget.size == SidebarMenuButtonSize.large
             ? vars.spacing12
             : (comfortable && widget.size == SidebarMenuButtonSize.medium
-                ? vars.iconMedium + vars.spacing2 * 2
-                : null);
+                  ? vars.iconMedium + vars.spacing2 * 2
+                  : null);
 
         return AnimatedContainer(
           duration: vars.motionDuration,
@@ -1144,20 +1133,24 @@ class _SidebarMenuButtonState extends State<SidebarMenuButton> {
               ? BoxConstraints(minHeight: minHeight)
               : null,
           padding: EdgeInsetsDirectional.only(
-            start: padHorizontal,
-            end: (widget.badge != null || widget.action != null)
-                ? vars.spacing1
-                : padHorizontal,
+            start: trailing ? endPadding : padHorizontal,
+            end: trailing ? padHorizontal : endPadding,
             top: padVertical,
             bottom: padVertical,
           ),
           decoration: BoxDecoration(
             color: surface,
             borderRadius: radius,
-            border: borderColor != null
-                ? Border.all(color: borderColor, width: context.hairlineWidth)
-                : null,
           ),
+          foregroundDecoration: borderColor == null
+              ? null
+              : BoxDecoration(
+                  borderRadius: radius,
+                  border: Border.all(
+                    color: borderColor,
+                    width: context.hairlineWidth,
+                  ),
+                ),
           child: IconTheme(
             data: IconThemeData(color: ink, size: vars.iconMedium),
             child: DefaultTextStyle(
@@ -1170,22 +1163,41 @@ class _SidebarMenuButtonState extends State<SidebarMenuButton> {
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              child: Row(
-                spacing: vars.spacing15,
-                children: [
-                  if (widget.icon != null)
-                    SizedBox(
-                      width: vars.iconMedium,
-                      height: vars.labelQuiet.fontSize,
-                      child: OverflowBox(
-                        maxHeight: vars.iconMedium,
-                        child: widget.icon!,
+              child: SizedBox(
+                height: vars.labelQuiet.fontSize,
+                child: Row(
+                  textDirection: trailing
+                      ? (Directionality.of(context) == TextDirection.ltr
+                            ? TextDirection.rtl
+                            : TextDirection.ltr)
+                      : null,
+                  spacing: vars.spacing15,
+                  children: [
+                    if (widget.icon != null)
+                      SizedBox(
+                        width: vars.iconMedium,
+                        height: vars.labelQuiet.fontSize,
+                        child: OverflowBox(
+                          maxHeight: vars.iconMedium,
+                          child: widget.icon!,
+                        ),
                       ),
-                    ),
-                  Expanded(child: widget.label),
-                  if (showBadge) widget.badge!,
-                  if (actionVisible) widget.action!,
-                ],
+                    if (!compact || widget.icon == null)
+                      Expanded(child: widget.label),
+                    if (!compact && showBadge)
+                      OverflowBox(
+                        fit: OverflowBoxFit.deferToChild,
+                        maxHeight: double.infinity,
+                        child: widget.badge!,
+                      ),
+                    if (!compact && actionVisible)
+                      OverflowBox(
+                        fit: OverflowBoxFit.deferToChild,
+                        maxHeight: double.infinity,
+                        child: widget.action!,
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1201,16 +1213,27 @@ class _SidebarMenuButtonState extends State<SidebarMenuButton> {
       );
     }
 
-    if (compact && widget.tooltip != null && widget.tooltip!.isNotEmpty) {
-      return Tooltip(
+    if (widget.tooltip != null && widget.tooltip!.isNotEmpty) {
+      button = Tooltip(
+        enabled: compact,
         label: widget.tooltip!,
-        side: PopoverSide.right,
+        side: trailing ? PopoverSide.left : PopoverSide.right,
         delay: Duration.zero,
         child: button,
       );
     }
 
-    return button;
+    return Align(
+      alignment: trailing
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
+      child: SizedBox(
+        width: compact
+            ? vars.iconMedium + 2 * vars.sidebarItemPaddingInline
+            : double.infinity,
+        child: button,
+      ),
+    );
   }
 }
 
@@ -1276,30 +1299,32 @@ class SidebarMenuSub extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool compact =
         _SidebarColumnScope.maybeOf(context)?.isIconCompact ?? false;
-    if (compact) return const SizedBox.shrink();
 
     final ThemeVariables vars = Theme.of(context).vars;
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: vars.spacing35),
-      child: Container(
-        padding: EdgeInsetsDirectional.only(
-          start: vars.spacing25,
-          top: vars.spacing05,
-          bottom: vars.spacing05,
-        ),
-        decoration: BoxDecoration(
-          border: BorderDirectional(
-            start: BorderSide(
-              color: vars.colorBorder,
-              width: context.hairlineWidth,
+    return _sidebarPlaceholder(
+      compact,
+      Padding(
+        padding: EdgeInsets.symmetric(horizontal: vars.spacing35),
+        child: Container(
+          padding: EdgeInsetsDirectional.only(
+            start: vars.sidebarItemPaddingInline,
+            top: vars.spacing05,
+            bottom: vars.spacing05,
+          ),
+          decoration: BoxDecoration(
+            border: BorderDirectional(
+              start: BorderSide(
+                color: vars.colorBorder,
+                width: context.hairlineWidth,
+              ),
             ),
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          spacing: vars.frameNavGap,
-          children: children,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            spacing: vars.frameNavGap,
+            children: children,
+          ),
         ),
       ),
     );
@@ -1370,12 +1395,20 @@ class SidebarMenuSkeleton extends StatelessWidget {
     final bool compact =
         _SidebarColumnScope.maybeOf(context)?.isIconCompact ?? false;
 
+    final bool trailing = sidebarIconRailSide(context) == SidebarSide.right;
     return Container(
       height: vars.controlMediumSize,
-      padding: EdgeInsets.symmetric(horizontal: compact ? 0 : vars.spacing25),
-      alignment: compact ? Alignment.center : AlignmentDirectional.centerStart,
+      padding: EdgeInsets.symmetric(horizontal: vars.sidebarItemPaddingInline),
+      alignment: trailing
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
       child: Row(
         mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
+        textDirection: trailing
+            ? (Directionality.of(context) == TextDirection.ltr
+                  ? TextDirection.rtl
+                  : TextDirection.ltr)
+            : null,
         spacing: vars.spacing15,
         children: [
           if (showIcon)

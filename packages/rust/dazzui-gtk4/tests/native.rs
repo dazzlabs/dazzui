@@ -980,10 +980,68 @@ fn main() {
         "fractional native steps retain their precision"
     );
     window.destroy();
+    check_sidebar_icons();
     check_notes();
     tag_label_updates();
     println!(
         "CSS, {} themes, geometry, state, radio exclusivity, focus and modal ownership passed",
         THEMES.len()
     );
+}
+
+fn check_sidebar_icons() {
+    for side in [SidebarSide::Left, SidebarSide::Right] {
+        let window = gtk::Window::new();
+        let provider = SidebarProvider::new(true);
+        let column = Sidebar::new(
+            &provider,
+            SidebarOptions {
+                side,
+                collapsible: SidebarCollapsible::Icon,
+                ..Default::default()
+            },
+        );
+        let group = sidebar_box("group");
+        let heading = gtk::Label::new(Some("Library"));
+        heading.add_css_class("dz-sidebar-group-label");
+        group.append(&heading);
+        let glyph = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        glyph.set_size_request(12, 12);
+        group.append(&sidebar_menu_button(
+            "Documents",
+            Some(&glyph),
+            Variant::Filled,
+            Tint::Primary,
+            Size::Small,
+        ));
+        column.append(&group);
+        let pane = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        pane.set_hexpand(true);
+        if side == SidebarSide::Right {
+            provider.append(&pane);
+        }
+        provider.append(&column);
+        if side == SidebarSide::Left {
+            provider.append(&pane);
+        }
+        window.set_default_size(500, 220);
+        window.set_child(Some(&provider));
+        Theme::new("bright-light").unwrap().apply(&window);
+        window.present();
+        drain();
+        let center = || {
+            let rect = glyph.compute_bounds(&provider).unwrap();
+            (rect.x() + rect.width() / 2., rect.y() + rect.height() / 2.)
+        };
+        let before = center();
+        assert_eq!(before.0, if side == SidebarSide::Left { 24. } else { 476. });
+        provider.toggle();
+        drain();
+        assert_eq!(column.width(), 48);
+        assert_eq!(center(), before, "{side:?} collapsed");
+        provider.toggle();
+        drain();
+        assert_eq!(center(), before, "{side:?} reopened");
+        window.destroy();
+    }
 }

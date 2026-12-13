@@ -1675,7 +1675,7 @@ class _TextFieldState extends State<TextField>
     final EdgeInsetsGeometry padding =
         widget.padding ??
         EdgeInsets.symmetric(
-          horizontal: vars.spacing3,
+          horizontal: vars.controlPaddingInline(widget.size),
           vertical: widget.maxLines == 1 ? padBlock : vars.spacing25,
         );
 
