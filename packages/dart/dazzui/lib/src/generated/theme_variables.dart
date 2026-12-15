@@ -142,6 +142,12 @@ class ThemeVariables {
     this.spacing20 = 80,
     this.strokeHairline = 1,
     this.strokeControl = 1.5,
+    this.headlineSmallFontSize = 20,
+    this.headlineSmallLineHeight = 26,
+    this.headlineMediumFontSize = 24,
+    this.headlineMediumLineHeight = 30,
+    this.headlineLargeFontSize = 28,
+    this.headlineLargeLineHeight = 34,
     this.titleSmallFontSize = 13,
     this.titleSmallLineHeight = 20,
     this.titleMediumFontSize = 15,
@@ -429,28 +435,45 @@ class ThemeVariables {
   final double strokeControl;
 
   // Typography
+  /// The size `headlineSmall` is set at; a theme re-points it.
+  final double headlineSmallFontSize;
+
+  /// The line height `headlineSmall` is set at; a theme re-points it.
+  final double headlineSmallLineHeight;
   TextStyle get headlineSmall => TextStyle(
     fontFamily: fontDisplay.resolvedFamily,
     fontFamilyFallback: fontDisplay.fallback,
-    fontSize: 20,
+    fontSize: headlineSmallFontSize,
     fontWeight: FontWeight.w600,
-    height: 26 / 20,
+    height: headlineSmallLineHeight / headlineSmallFontSize,
     leadingDistribution: TextLeadingDistribution.even,
   );
+
+  /// The size `headlineMedium` is set at; a theme re-points it.
+  final double headlineMediumFontSize;
+
+  /// The line height `headlineMedium` is set at; a theme re-points it.
+  final double headlineMediumLineHeight;
   TextStyle get headlineMedium => TextStyle(
     fontFamily: fontDisplay.resolvedFamily,
     fontFamilyFallback: fontDisplay.fallback,
-    fontSize: 24,
+    fontSize: headlineMediumFontSize,
     fontWeight: FontWeight.w600,
-    height: 30 / 24,
+    height: headlineMediumLineHeight / headlineMediumFontSize,
     leadingDistribution: TextLeadingDistribution.even,
   );
+
+  /// The size `headlineLarge` is set at; a theme re-points it.
+  final double headlineLargeFontSize;
+
+  /// The line height `headlineLarge` is set at; a theme re-points it.
+  final double headlineLargeLineHeight;
   TextStyle get headlineLarge => TextStyle(
     fontFamily: fontDisplay.resolvedFamily,
     fontFamilyFallback: fontDisplay.fallback,
-    fontSize: 28,
+    fontSize: headlineLargeFontSize,
     fontWeight: FontWeight.w600,
-    height: 34 / 28,
+    height: headlineLargeLineHeight / headlineLargeFontSize,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -1027,6 +1050,120 @@ class ThemeVariables {
   /// directly — so a host re-points the face rather than each of them.
   final FontFace fontUi;
 
+  /// Scales stored layout and type metrics. Apply once to the original theme.
+  ThemeVariables scaled(double factor) {
+    if (factor == 1 || factor <= 0 || !factor.isFinite) return this;
+    double corner(double value) => value == radiusFull ? value : value * factor;
+    return copyWith(
+      frameWindowRadius: corner(frameWindowRadius),
+      frameWindowWidth: frameWindowWidth * factor,
+      framePopoverRadius: corner(framePopoverRadius),
+      frameTitlebarSize: frameTitlebarSize * factor,
+      frameSidebarWidth: frameSidebarWidth * factor,
+      frameSidebarIconWidth: frameSidebarIconWidth * factor,
+      frameRailWidth: frameRailWidth * factor,
+      frameAsideWidth: frameAsideWidth * factor,
+      frameNavGap: frameNavGap * factor,
+      iconSmall: iconSmall * factor,
+      iconMedium: iconMedium * factor,
+      iconLarge: iconLarge * factor,
+      radiusNone: corner(radiusNone),
+      radiusTiny: corner(radiusTiny),
+      radiusSmall: corner(radiusSmall),
+      radiusMedium: corner(radiusMedium),
+      radiusLarge: corner(radiusLarge),
+      radiusBig: corner(radiusBig),
+      spacing0: spacing0 * factor,
+      spacing05: spacing05 * factor,
+      spacing1: spacing1 * factor,
+      spacing15: spacing15 * factor,
+      spacing2: spacing2 * factor,
+      spacing25: spacing25 * factor,
+      spacing3: spacing3 * factor,
+      spacing35: spacing35 * factor,
+      spacing4: spacing4 * factor,
+      spacing5: spacing5 * factor,
+      spacing6: spacing6 * factor,
+      spacing7: spacing7 * factor,
+      spacing8: spacing8 * factor,
+      spacing9: spacing9 * factor,
+      spacing10: spacing10 * factor,
+      spacing11: spacing11 * factor,
+      spacing12: spacing12 * factor,
+      spacing14: spacing14 * factor,
+      spacing16: spacing16 * factor,
+      spacing20: spacing20 * factor,
+      headlineSmallFontSize: headlineSmallFontSize * factor,
+      headlineSmallLineHeight: headlineSmallLineHeight * factor,
+      headlineMediumFontSize: headlineMediumFontSize * factor,
+      headlineMediumLineHeight: headlineMediumLineHeight * factor,
+      headlineLargeFontSize: headlineLargeFontSize * factor,
+      headlineLargeLineHeight: headlineLargeLineHeight * factor,
+      titleSmallFontSize: titleSmallFontSize * factor,
+      titleSmallLineHeight: titleSmallLineHeight * factor,
+      titleMediumFontSize: titleMediumFontSize * factor,
+      titleMediumLineHeight: titleMediumLineHeight * factor,
+      titleLargeFontSize: titleLargeFontSize * factor,
+      titleLargeLineHeight: titleLargeLineHeight * factor,
+      bodySmallFontSize: bodySmallFontSize * factor,
+      bodySmallLineHeight: bodySmallLineHeight * factor,
+      bodyMediumFontSize: bodyMediumFontSize * factor,
+      bodyMediumLineHeight: bodyMediumLineHeight * factor,
+      bodyLargeFontSize: bodyLargeFontSize * factor,
+      bodyLargeLineHeight: bodyLargeLineHeight * factor,
+      labelQuietFontSize: labelQuietFontSize * factor,
+      labelQuietLineHeight: labelQuietLineHeight * factor,
+      labelStrongFontSize: labelStrongFontSize * factor,
+      labelStrongLineHeight: labelStrongLineHeight * factor,
+      labelSmallFontSize: labelSmallFontSize * factor,
+      labelSmallLineHeight: labelSmallLineHeight * factor,
+      labelMediumFontSize: labelMediumFontSize * factor,
+      labelMediumLineHeight: labelMediumLineHeight * factor,
+      labelLargeFontSize: labelLargeFontSize * factor,
+      labelLargeLineHeight: labelLargeLineHeight * factor,
+      captionSmallFontSize: captionSmallFontSize * factor,
+      captionSmallLineHeight: captionSmallLineHeight * factor,
+      captionMediumFontSize: captionMediumFontSize * factor,
+      captionMediumLineHeight: captionMediumLineHeight * factor,
+      captionLargeFontSize: captionLargeFontSize * factor,
+      captionLargeLineHeight: captionLargeLineHeight * factor,
+      controlFieldRadius: corner(controlFieldRadius),
+      controlContainerRadius: corner(controlContainerRadius),
+      controlTinySize: controlTinySize * factor,
+      controlSmallSize: controlSmallSize * factor,
+      controlMediumPaddingInline: controlMediumPaddingInline * factor,
+      controlMediumSize: controlMediumSize * factor,
+      controlLargeSize: controlLargeSize * factor,
+      calendarCellGap: calendarCellGap * factor,
+      checkboxRadius: corner(checkboxRadius),
+      dateRangePickerSideWidth: dateRangePickerSideWidth * factor,
+      dateRangePickerTriggerMinWidth: dateRangePickerTriggerMinWidth * factor,
+      dateRangePickerTimeMinWidth: dateRangePickerTimeMinWidth * factor,
+      dialogWidth: dialogWidth * factor,
+      drawerSize: drawerSize * factor,
+      menuMinWidth: menuMinWidth * factor,
+      menuItemPadding: menuItemPadding * factor,
+      preferencesWidth: preferencesWidth * factor,
+      preferencesGroupedInset: preferencesGroupedInset * factor,
+      preferencesGroupedMinHeight: preferencesGroupedMinHeight * factor,
+      preferencesGroupedPadding: preferencesGroupedPadding * factor,
+      preferencesGroupedControlPadding:
+          preferencesGroupedControlPadding * factor,
+      preferencesGroupedCardGap: preferencesGroupedCardGap * factor,
+      previewCardWidth: previewCardWidth * factor,
+      searchFieldInputWidth: searchFieldInputWidth * factor,
+      segmentedControlInset: segmentedControlInset * factor,
+      shortcutRecorderWidth: shortcutRecorderWidth * factor,
+      sidebarGroupLabelHeight: sidebarGroupLabelHeight * factor,
+      sliderMediumTrack: sliderMediumTrack * factor,
+      sliderMediumThumb: sliderMediumThumb * factor,
+      switchMediumWidth: switchMediumWidth * factor,
+      switchMediumHeight: switchMediumHeight * factor,
+      switchMediumThumb: switchMediumThumb * factor,
+      toastMaxWidth: toastMaxWidth * factor,
+    );
+  }
+
   /// This theme with the named values replaced.
   ///
   /// Everything derived — the type styles, the interactive recipes — reads
@@ -1118,6 +1255,12 @@ class ThemeVariables {
     double? spacing20,
     double? strokeHairline,
     double? strokeControl,
+    double? headlineSmallFontSize,
+    double? headlineSmallLineHeight,
+    double? headlineMediumFontSize,
+    double? headlineMediumLineHeight,
+    double? headlineLargeFontSize,
+    double? headlineLargeLineHeight,
     double? titleSmallFontSize,
     double? titleSmallLineHeight,
     double? titleMediumFontSize,
@@ -1343,6 +1486,18 @@ class ThemeVariables {
       spacing20: spacing20 ?? this.spacing20,
       strokeHairline: strokeHairline ?? this.strokeHairline,
       strokeControl: strokeControl ?? this.strokeControl,
+      headlineSmallFontSize:
+          headlineSmallFontSize ?? this.headlineSmallFontSize,
+      headlineSmallLineHeight:
+          headlineSmallLineHeight ?? this.headlineSmallLineHeight,
+      headlineMediumFontSize:
+          headlineMediumFontSize ?? this.headlineMediumFontSize,
+      headlineMediumLineHeight:
+          headlineMediumLineHeight ?? this.headlineMediumLineHeight,
+      headlineLargeFontSize:
+          headlineLargeFontSize ?? this.headlineLargeFontSize,
+      headlineLargeLineHeight:
+          headlineLargeLineHeight ?? this.headlineLargeLineHeight,
       titleSmallFontSize: titleSmallFontSize ?? this.titleSmallFontSize,
       titleSmallLineHeight: titleSmallLineHeight ?? this.titleSmallLineHeight,
       titleMediumFontSize: titleMediumFontSize ?? this.titleMediumFontSize,

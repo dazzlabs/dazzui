@@ -13,6 +13,11 @@ pnpm example:deploy   # build, then publish dist/ as the dazzui-example Worker
 The deploy is static assets only (`wrangler.jsonc`): the address lives in
 the query and the hash, so every path serves `index.html`.
 
+Choose 85%, 100% (default), 110% or 115% under **Theme → Scaling**.
+The address keeps the selection, for example `?theme=studio-light&scaling=110#/button`.
+The example scales rem lengths at the root and uses a Vite PostCSS plugin
+to apply the same factor to desktop themes with explicit pixel dimensions.
+
 ## Layout
 
 ```

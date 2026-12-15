@@ -116,6 +116,40 @@ modifier for automatic updates. A nested `.theme(name)` retains design sizing.
 The interactive gallery starts in system sizing and offers **Follow system
 sizing** in its theme panel; `-design-sizing` starts it in design mode.
 
+## UI scaling
+
+Apply one scale to the root of a window. Bind it to a setting to update the
+layout in place, including open DazzUI dialogs and floating panels.
+
+```swift
+struct WindowContent: View {
+  @State private var scale: CGFloat = 1
+
+  var body: some View {
+    VStack {
+      SwiftUI.Slider(value: $scale, in: 0.85...1.15)
+      DazzUI.Button(action: { scale = 1 }) { Text("Reset size") }
+    }
+    .theme(.studioLight, sizing: .system, scaling: scale)
+    .overlayHost()
+  }
+}
+```
+
+Use `.theme(.studioLight, scaling: 1.15)` for design sizing or
+`.theme(family: .studio, mode: .system, scaling: 1.15)` to follow the system
+appearance. The default is 1. The factor applies once, after resolving the
+selected sizing mode. It changes text, line heights, icons, spacing, controls,
+panel dimensions and ordinary corners. Full-radius shapes, one-point rules,
+focus rings, colors, ratios and timings keep their original values. Explicit
+SwiftUI frames and OS-drawn menus remain under their owner's control.
+
+Read `@Environment(\.theme)` for already scaled `theme.vars`. For a custom
+length in points, multiply the original length by `theme.scaling` once.
+Use `.theme(theme.scaled(to: 0.85))` to give a subtree its own absolute
+scale, even if the parent already uses 1.15. Passing 1, a nonpositive value
+or a nonfinite value restores the original sizing snapshot.
+
 ## Menu presentation
 
 Set `.menuPresentation(.native)` at the app's root to use nativeapi menus on

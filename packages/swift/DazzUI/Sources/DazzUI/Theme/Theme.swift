@@ -4,14 +4,29 @@ import SwiftUI
 /// The active theme: which one it is, and the variables it resolved to.
 ///
 /// Equal themes share one resolved token table: a design theme is resolved
-/// once per name, a system-sized one once per name and metrics snapshot. So a
+/// once per name, a system-sized one once per name and metrics snapshot. Each
+/// scale reuses a cached copy of that snapshot. A
 /// `Theme(name)` rebuilt on every redraw hands the environment the same value
 /// as before, and the subtree reading it is not invalidated.
 public struct Theme: Sendable, Equatable {
   public let name: ThemeName?
   public let colorScheme: ColorScheme
   public let sizing: ThemeSizing
-  private let resolved: ResolvedTheme
+  private var resolved: ResolvedTheme
+
+  /// Absolute UI scale applied after design or system sizing.
+  public var scaling: CGFloat { resolved.scaling }
+
+  /// Replaces the scale, always starting from the original sizing snapshot.
+  /// Nonpositive or nonfinite values restore the unscaled snapshot.
+  public func scaled(to factor: CGFloat) -> Theme {
+    let scale = factor.isFinite && factor > 0 ? factor : 1
+    guard scale != scaling else { return self }
+    let base = resolved.base ?? resolved
+    var copy = self
+    copy.resolved = scale == 1 ? base : ResolvedTheme.cache.scaled(base, to: scale)
+    return copy
+  }
 
   // Each themed view captures the environment. Share the token table across
   // those captures, including the resolved system-sizing snapshot.
@@ -26,12 +41,17 @@ public struct Theme: Sendable, Equatable {
     self.resolved = ResolvedTheme.cache.design(name)
   }
 
-  @MainActor public init(_ name: ThemeName, sizing: ThemeSizing) {
+  public init(_ name: ThemeName, scaling: CGFloat) {
+    self = Theme(name).scaled(to: scaling)
+  }
+
+  @MainActor public init(_ name: ThemeName, sizing: ThemeSizing, scaling: CGFloat = 1) {
     if sizing == .system {
       self.init(name, sizing: .system, metrics: SystemSizingMetrics.current())
     } else {
       self.init(name)
     }
+    self = scaled(to: scaling)
   }
 
   internal init(_ name: ThemeName, sizing: ThemeSizing, metrics: SystemSizingMetrics) {
@@ -59,6 +79,8 @@ public struct Theme: Sendable, Equatable {
 
   public static func == (lhs: Theme, rhs: Theme) -> Bool {
     if lhs.resolved === rhs.resolved { return lhs.colorScheme == rhs.colorScheme }
+    guard lhs.scaling == rhs.scaling else { return false }
+    if let base = lhs.resolved.base, base === rhs.resolved.base { return true }
     if let omarchy = lhs.resolved.omarchy {
       return omarchy == rhs.resolved.omarchy && lhs.colorScheme == rhs.colorScheme
     }
@@ -77,10 +99,23 @@ private final class ResolvedTheme: Sendable {
   /// The runtime Omarchy palette this table was derived from, if any.
   let omarchy: OmarchyPalette?
 
+  let base: ResolvedTheme?
+  let scaling: CGFloat
+
   init(_ variables: ThemeVariables, metrics: SystemSizingMetrics?, omarchy: OmarchyPalette? = nil) {
+    self.base = nil
+    self.scaling = 1
     self.variables = variables
     self.metrics = metrics
     self.omarchy = omarchy
+  }
+
+  init(base: ResolvedTheme, scaling: CGFloat) {
+    self.base = base
+    self.scaling = scaling
+    self.variables = base.variables.scaled(by: scaling)
+    self.metrics = base.metrics
+    self.omarchy = base.omarchy
   }
 
   static let cache = ResolvedThemeCache()
@@ -98,11 +133,36 @@ private final class ResolvedThemeCache: @unchecked Sendable {
   /// scales from growing it without end.
   private static let systemLimit = 64
   private static let omarchyLimit = 64
+  private static let scalingLimit = 64
 
   private let lock = NSLock()
   private var designTables: [ThemeName: ResolvedTheme] = [:]
   private var systemTables: [SystemKey: ResolvedTheme] = [:]
   private var omarchyTables: [OmarchyPalette: ResolvedTheme] = [:]
+
+  // Each cached value retains its base, so its identifier cannot be reused.
+  private struct ScaleKey: Hashable {
+    let base: ObjectIdentifier
+    let factor: CGFloat
+  }
+  private var scaledTables: [ScaleKey: ResolvedTheme] = [:]
+
+  func scaled(_ base: ResolvedTheme, to factor: CGFloat) -> ResolvedTheme {
+    let key = ScaleKey(base: ObjectIdentifier(base), factor: factor)
+    lock.lock()
+    if let hit = scaledTables[key] {
+      lock.unlock()
+      return hit
+    }
+    lock.unlock()
+    let made = ResolvedTheme(base: base, scaling: factor)
+    lock.lock()
+    defer { lock.unlock() }
+    if let raced = scaledTables[key] { return raced }
+    if scaledTables.count >= Self.scalingLimit { scaledTables.removeAll() }
+    scaledTables[key] = made
+    return made
+  }
 
   func design(_ name: ThemeName) -> ResolvedTheme {
     lock.lock()
@@ -179,9 +239,11 @@ public extension View {
       .environment(\.colorScheme, theme.colorScheme)
   }
 
-  /// Follows macOS typography and control metrics independently from color.
-  @MainActor func theme(_ name: ThemeName, sizing: ThemeSizing) -> some View {
-    modifier(SystemThemeModifier(name: name, sizing: sizing))
+  /// Applies an absolute UI scale after resolving design or live macOS sizing.
+  @MainActor func theme(
+    _ name: ThemeName, sizing: ThemeSizing = .design, scaling: CGFloat = 1
+  ) -> some View {
+    modifier(SystemThemeModifier(name: name, sizing: sizing, scaling: scaling))
   }
 }
 

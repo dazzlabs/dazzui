@@ -393,6 +393,7 @@ public extension SwiftUI.View {
     family: ThemeFamily,
     mode: AppearanceMode = .system,
     sizing: ThemeSizing = .design,
+    scaling: CGFloat = 1,
     followOmarchy: Bool = false,
     controller: ThemeAppearanceController = .shared
   ) -> some SwiftUI.View {
@@ -400,6 +401,7 @@ public extension SwiftUI.View {
       family: family.rawValue,
       mode: mode,
       sizing: sizing,
+      scaling: scaling,
       followOmarchy: followOmarchy,
       controller: controller
     )
@@ -411,6 +413,7 @@ public extension SwiftUI.View {
     family: String,
     mode: AppearanceMode = .system,
     sizing: ThemeSizing = .design,
+    scaling: CGFloat = 1,
     followOmarchy: Bool = false,
     controller: ThemeAppearanceController = .shared
   ) -> some SwiftUI.View {
@@ -419,6 +422,7 @@ public extension SwiftUI.View {
         family: family,
         mode: mode,
         sizing: sizing,
+        scaling: scaling,
         followOmarchy: followOmarchy,
         controller: controller
       )
@@ -472,6 +476,7 @@ private struct FamilyAppearanceThemeModifier: ViewModifier {
   let family: String
   let mode: AppearanceMode
   let sizing: ThemeSizing
+  let scaling: CGFloat
   let followOmarchy: Bool
   @ObservedObject var controller: ThemeAppearanceController
   @Environment(\.colorScheme) private var envScheme
@@ -488,11 +493,13 @@ private struct FamilyAppearanceThemeModifier: ViewModifier {
     let effective = mode.effectiveColorScheme(system: systemScheme)
     let resolvedName = ThemeName.resolve(family: family, scheme: effective)
     if followOmarchy {
-      content.omarchyTheme(fallback: resolvedName, colorScheme: mode.colorScheme)
+      content.omarchyTheme(
+        fallback: Theme(resolvedName, scaling: scaling), colorScheme: mode.colorScheme)
     } else if sizing == .system {
-      content.theme(resolvedName, sizing: .system)
+      content.theme(resolvedName, sizing: .system, scaling: scaling)
     } else {
-      content.theme(resolvedName)
+      // Design family scopes preserve the host's ambient font.
+      content.theme(Theme(resolvedName, scaling: scaling))
     }
   }
 }

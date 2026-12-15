@@ -4,12 +4,14 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 
 import 'theme_preview.dart';
 
-/// The theme, and nothing else: which half of it, then which family.
+/// Appearance, scaling, menu presentation and theme families.
 class ThemePanel extends StatelessWidget {
   const ThemePanel({
     super.key,
     required this.theme,
     required this.onChanged,
+    required this.scaling,
+    required this.onScalingChanged,
     required this.width,
     required this.collapsed,
     this.omarchy,
@@ -21,6 +23,8 @@ class ThemePanel extends StatelessWidget {
 
   final ThemeChoice theme;
   final ValueChanged<ThemeChoice> onChanged;
+  final double scaling;
+  final ValueChanged<double> onScalingChanged;
 
   /// The width it has when open; put away, the panel keeps this one.
   final double width;
@@ -79,6 +83,32 @@ class ThemePanel extends StatelessWidget {
                           : FluentIcons.weather_sunny_20_regular,
                     ),
                   ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              vars.spacing4,
+              vars.spacing3,
+              vars.spacing4,
+              vars.spacing2,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: vars.spacing2,
+              children: [
+                const SectionLabel('Scaling'),
+                SegmentedControl<double>(
+                  items: const [
+                    SegmentedItem(value: 0.85, label: '85%'),
+                    SegmentedItem(value: 1, label: '100%'),
+                    SegmentedItem(value: 1.10, label: '110%'),
+                    SegmentedItem(value: 1.15, label: '115%'),
+                  ],
+                  value: scaling,
+                  onChanged: onScalingChanged,
+                  stretch: true,
                 ),
               ],
             ),

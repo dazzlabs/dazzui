@@ -14,6 +14,7 @@ struct Shell: View {
   @Binding var page: String?
   @Binding var theme: ThemeChoice
   @Binding var sizing: ThemeSizing
+  @Binding var scaling: CGFloat
   @Binding var menuPresentation: MenuPresentation
   var omarchy: OmarchyPalette?
   var followingOmarchy = false
@@ -65,6 +66,7 @@ struct Shell: View {
         ThemePanel(
           theme: $theme,
           sizing: $sizing,
+          scaling: $scaling,
           menuPresentation: $menuPresentation,
           omarchy: omarchy,
           followingOmarchy: followingOmarchy,

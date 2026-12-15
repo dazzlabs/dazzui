@@ -5,6 +5,7 @@ import {
 import {
   Icon,
   OptionCard,
+  SegmentedControl,
   Sidebar,
   SidebarContent,
   SidebarGroup,
@@ -13,8 +14,9 @@ import {
   SidebarHeader,
   Toggle,
 } from '@dazzlabs/dazzui'
-import { type ReactNode, useEffect } from 'react'
+import { type ReactNode, useEffect, useLayoutEffect } from 'react'
 
+import { useQuery } from '../lib/location'
 import { FAMILY_GROUPS, type Theme } from '../lib/themes'
 import { ThemePreview } from './theme-preview'
 
@@ -29,7 +31,38 @@ interface Props {
   resizer: ReactNode
 }
 
-/** The theme, and nothing else: which half of it, then which family. */
+const scales = ['85', '100', '110', '115'].map(value => ({
+  value,
+  label: `${value}%`,
+}))
+
+/** The root also covers menus and dialogs rendered through a portal. */
+function Scaling() {
+  const [requested, setScale] = useQuery('scaling')
+  const scale = scales.find(item => item.value === requested)?.value ?? '100'
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.style.setProperty('--gallery-scale', String(Number(scale) / 100))
+    return () => {
+      root.style.removeProperty('--gallery-scale')
+    }
+  }, [scale])
+
+  return (
+    <SidebarGroup>
+      <SidebarGroupLabel>Scaling</SidebarGroupLabel>
+      <SegmentedControl
+        aria-label="Scaling"
+        items={scales}
+        value={scale}
+        onValueChange={setScale}
+        size="small"
+        stretch
+      />
+    </SidebarGroup>
+  )
+}
+
 export function ThemePanel({
   theme,
   setTheme,
@@ -69,6 +102,7 @@ export function ThemePanel({
           <Icon icon={dark ? Moon : Sun} />
         </Toggle>
       </SidebarHeader>
+      <Scaling />
       <SidebarContent>
         {FAMILY_GROUPS.map(({ title, families }) => (
           <SidebarGroup key={title}>

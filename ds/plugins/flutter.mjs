@@ -1,4 +1,5 @@
 import YAML from 'yaml'
+import { scalingRole } from './scaling.mjs'
 
 /**
  * Terrazzo plugin to generate Flutter design tokens
@@ -215,7 +216,7 @@ ${initializers}
   });
 
 ${fields}
-${generateCopyWith(fields)}}
+${generateCopyWith(fields, tokens)}}
 
 /// Global instance of ${className}
 const ${className.charAt(0).toLowerCase() + className.slice(1)} = ${className}();
@@ -288,12 +289,32 @@ function generateFontFaces(tokens) {
  * parameter that silently goes missing. The derived getters need no entry:
  * they read these fields on whatever instance they are called against.
  */
-function generateCopyWith(fields) {
+function generateCopyWith(fields, tokens) {
   const declarations = [
     ...fields.matchAll(/^ {2}final ([A-Za-z0-9_<>, ]+) ([A-Za-z0-9_]+);$/gm),
   ].map(([, type, name]) => ({ type, name }))
 
   if (declarations.length === 0) return ''
+
+  const roles = new Map()
+  for (const [id, token] of Object.entries(tokens)) {
+    if (id.startsWith('base.')) continue
+    const name = tokenIdToVarName(id)
+    if (token.$type === 'typography') {
+      roles.set(name + 'FontSize', 'length')
+      roles.set(name + 'LineHeight', 'length')
+    } else {
+      roles.set(name, scalingRole(id, token.$type))
+    }
+  }
+  const scaled = declarations
+    .filter(({ name }) => roles.get(name))
+    .map(({ name }) => {
+      const value =
+        roles.get(name) === 'corner' ? `corner(${name})` : `${name} * factor`
+      return `      ${name}: ${value},`
+    })
+    .join('\n')
 
   const params = declarations
     .map(({ type, name }) => `    ${type}? ${name},`)
@@ -303,6 +324,15 @@ function generateCopyWith(fields) {
     .join('\n')
 
   return `
+  /// Scales stored layout and type metrics. Apply once to the original theme.
+  ThemeVariables scaled(double factor) {
+    if (factor == 1 || factor <= 0 || !factor.isFinite) return this;
+    double corner(double value) => value == radiusFull ? value : value * factor;
+    return copyWith(
+${scaled}
+    );
+  }
+
   /// This theme with the named values replaced.
   ///
   /// Everything derived — the type styles, the interactive recipes — reads
@@ -1358,7 +1388,11 @@ function generateClassContent(categories, allTokens) {
             }
             useGetter = false
           }
-          if (useGetter && themed && value.type === 'TextStyle') {
+          if (
+            useGetter &&
+            value.type === 'TextStyle' &&
+            value.value.startsWith('TextStyle(')
+          ) {
             value = storeTypeMetrics(
               token,
               varName,
@@ -1804,7 +1838,11 @@ function generateClassContent(categories, allTokens) {
           }
           useGetter = false
         }
-        if (useGetter && themed && value.type === 'TextStyle') {
+        if (
+          useGetter &&
+          value.type === 'TextStyle' &&
+          value.value.startsWith('TextStyle(')
+        ) {
           value = storeTypeMetrics(
             token,
             varName,

@@ -15,6 +15,10 @@ flutter analyze
 flutter test
 ```
 
+Choose 85%, 100% (default), 110% or 115% under **Theme → Scaling**.
+Each selection scales the original theme, including live Omarchy metrics.
+At narrow widths the toolbar switches between the list and the theme panel.
+
 ## Conformance
 
 `tool/conformance.sh --out <dir>` is the Flutter collector `pnpm conformance`

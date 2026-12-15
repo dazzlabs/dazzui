@@ -22,6 +22,13 @@ internal struct SystemSizingMetrics: Sendable, Hashable {
   let bodyFontSize: CGFloat
   let controls: [Control]
 
+  func scaled(by factor: CGFloat) -> Self {
+    Self(
+      bodyFontSize: bodyFontSize * factor,
+      controls: controls.map { Control(fontSize: $0.fontSize * factor, height: $0.height * factor) }
+    )
+  }
+
   func control(_ size: ControlSize) -> Control {
     switch size {
     case .tiny: return controls[0]
@@ -134,9 +141,11 @@ private final class SystemSizingCache: @unchecked Sendable {
   internal struct SystemThemeModifier: ViewModifier {
     let name: ThemeName
     let sizing: ThemeSizing
+    let scaling: CGFloat
     func body(content: Content) -> some View {
-      content.environment(\.theme, Theme(name))
-        .font(name.variables.bodyMedium.font)
+      let resolved = Theme(name, scaling: scaling)
+      content.environment(\.theme, resolved)
+        .font(resolved.vars.bodyMedium.font)
         .environment(\.colorScheme, name.colorScheme)
     }
   }
@@ -235,17 +244,19 @@ private final class SystemSizingCache: @unchecked Sendable {
   internal struct SystemThemeModifier: ViewModifier {
     let name: ThemeName
     let sizing: ThemeSizing
+    let scaling: CGFloat
     private let readMetrics: @MainActor () -> SystemSizingMetrics
     @State private var metrics: SystemSizingMetrics?
 
     init(
-      name: ThemeName, sizing: ThemeSizing,
+      name: ThemeName, sizing: ThemeSizing, scaling: CGFloat = 1,
       readMetrics: @escaping @MainActor () -> SystemSizingMetrics = {
         SystemSizingMetrics.current()
       }
     ) {
       self.name = name
       self.sizing = sizing
+      self.scaling = scaling
       self.readMetrics = readMetrics
       // Never probe platform metrics inside `init`: SwiftUI re-runs `init` on
       // every parent body evaluation and discards `State(initialValue:)` after
@@ -254,10 +265,11 @@ private final class SystemSizingCache: @unchecked Sendable {
     }
 
     func body(content: Content) -> some View {
-      let resolved =
+      let base =
         sizing == .system
         ? Theme(name, sizing: .system, metrics: metrics ?? readMetrics())
         : Theme(name)
+      let resolved = base.scaled(to: scaling)
       content
         .environment(\.theme, resolved)
         .font(resolved.vars.bodyMedium.font)

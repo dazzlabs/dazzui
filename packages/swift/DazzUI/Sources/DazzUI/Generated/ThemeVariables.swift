@@ -3085,7 +3085,21 @@ public struct ThemeVariables: Sendable {
 
   /// Resolves runtime system metrics without changing palette or recipe data.
   internal func resolvingSystemSizing(_ metrics: SystemSizingMetrics) -> ThemeVariables {
-    let scale = metrics.bodyFontSize / bodyMedium.size
+    resized(by: metrics.bodyFontSize / bodyMedium.size, metrics: metrics, cornerScale: 1)
+  }
+
+  /// User scaling operates on the already resolved design or system table.
+  internal func scaled(by factor: CGFloat) -> ThemeVariables {
+    resized(by: factor, metrics: systemSizing?.scaled(by: factor), cornerScale: factor)
+  }
+
+  private func resized(
+    by scale: CGFloat, metrics: SystemSizingMetrics?, cornerScale: CGFloat
+  ) -> ThemeVariables {
+    // Several themes also use the full-radius sentinel for ordinary roles.
+    func corner(_ value: CGFloat) -> CGFloat {
+      value == radiusFull ? value : value * cornerScale
+    }
     var result = ThemeVariables(
       colorPrimary: colorPrimary,
       colorNeutral: colorNeutral,
@@ -3114,13 +3128,13 @@ public struct ThemeVariables: Sendable {
       colorBorderMuted: colorBorderMuted,
       colorOnAccent: colorOnAccent,
       controlPressedAlpha: controlPressedAlpha,
-      controlFieldRadius: controlFieldRadius,
-      controlContainerRadius: controlContainerRadius,
-      controlTinySize: metrics.control(.tiny).height,
-      controlSmallSize: metrics.control(.small).height,
+      controlFieldRadius: corner(controlFieldRadius),
+      controlContainerRadius: corner(controlContainerRadius),
+      controlTinySize: metrics?.control(.tiny).height ?? controlTinySize * scale,
+      controlSmallSize: metrics?.control(.small).height ?? controlSmallSize * scale,
       controlMediumPaddingInline: controlMediumPaddingInline * scale,
-      controlMediumSize: metrics.control(.medium).height,
-      controlLargeSize: metrics.control(.large).height,
+      controlMediumSize: metrics?.control(.medium).height ?? controlMediumSize * scale,
+      controlLargeSize: metrics?.control(.large).height ?? controlLargeSize * scale,
       shadow2xs: shadow2xs,
       shadowXs: shadowXs,
       shadowSm: shadowSm,
@@ -3134,9 +3148,9 @@ public struct ThemeVariables: Sendable {
       focusGlowAlpha: focusGlowAlpha,
       focusRingShade: focusRingShade,
       focusRingAlpha: focusRingAlpha,
-      frameWindowRadius: frameWindowRadius,
+      frameWindowRadius: corner(frameWindowRadius),
       frameWindowWidth: frameWindowWidth * scale,
-      framePopoverRadius: framePopoverRadius,
+      framePopoverRadius: corner(framePopoverRadius),
       frameTitlebarSize: frameTitlebarSize * scale,
       frameSidebarWidth: frameSidebarWidth * scale,
       frameSidebarIconWidth: frameSidebarIconWidth * scale,
@@ -3150,12 +3164,12 @@ public struct ThemeVariables: Sendable {
       motionDuration: motionDuration,
       motionEasing: motionEasing,
       motionLoopEasing: motionLoopEasing,
-      radiusNone: radiusNone,
-      radiusTiny: radiusTiny,
-      radiusSmall: radiusSmall,
-      radiusMedium: radiusMedium,
-      radiusLarge: radiusLarge,
-      radiusBig: radiusBig,
+      radiusNone: corner(radiusNone),
+      radiusTiny: corner(radiusTiny),
+      radiusSmall: corner(radiusSmall),
+      radiusMedium: corner(radiusMedium),
+      radiusLarge: corner(radiusLarge),
+      radiusBig: corner(radiusBig),
       radiusFull: radiusFull,
       spacingPx: spacingPx,
       spacing0: spacing0 * scale,
@@ -3203,7 +3217,7 @@ public struct ThemeVariables: Sendable {
       washSurface: washSurface,
       washEdge: washEdge,
       calendarCellGap: calendarCellGap * scale,
-      checkboxRadius: checkboxRadius,
+      checkboxRadius: corner(checkboxRadius),
       codeBlockCopyFeedbackDuration: codeBlockCopyFeedbackDuration,
       dateRangePickerSideWidth: dateRangePickerSideWidth * scale,
       dateRangePickerTriggerMinWidth: dateRangePickerTriggerMinWidth * scale,

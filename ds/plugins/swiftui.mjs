@@ -1,4 +1,5 @@
 import YAML from 'yaml'
+import { scalingRole } from './scaling.mjs'
 import { buildCatalog } from './catalog.mjs'
 
 /**
@@ -570,23 +571,32 @@ function generateSystemSizing(stored) {
     const control = member.id?.match(
       /^control\.(tiny|small|medium|large)\.size$/
     )
-    if (control) value = `metrics.control(.${control[1]}).height`
+    const role = scalingRole(member.id, member.tokenType)
+    if (control)
+      value = `metrics?.control(.${control[1]}).height ?? ${value} * scale`
+    else if (role === 'corner') value = `corner(${value})`
     else if (member.type === 'TypeStyle') value += '.scaled(by: scale)'
-    else if (
-      ['dimension', 'spacing', 'fontSize', 'lineHeight'].includes(
-        member.tokenType
-      ) &&
-      !/^(radius\.|stroke\.|focus\.)|\.radius$|\.thickness$|\.edge-width$|^spacing\.px$/.test(
-        member.id
-      )
-    )
-      value += ' * scale'
+    else if (role === 'length') value += ' * scale'
     return `      ${member.name}: ${value}`
   })
   return `
   /// Resolves runtime system metrics without changing palette or recipe data.
   internal func resolvingSystemSizing(_ metrics: SystemSizingMetrics) -> ThemeVariables {
-    let scale = metrics.bodyFontSize / bodyMedium.size
+    resized(by: metrics.bodyFontSize / bodyMedium.size, metrics: metrics, cornerScale: 1)
+  }
+
+  /// User scaling operates on the already resolved design or system table.
+  internal func scaled(by factor: CGFloat) -> ThemeVariables {
+    resized(by: factor, metrics: systemSizing?.scaled(by: factor), cornerScale: factor)
+  }
+
+  private func resized(
+    by scale: CGFloat, metrics: SystemSizingMetrics?, cornerScale: CGFloat
+  ) -> ThemeVariables {
+    // Several themes also use the full-radius sentinel for ordinary roles.
+    func corner(_ value: CGFloat) -> CGFloat {
+      value == radiusFull ? value : value * cornerScale
+    }
     var result = ThemeVariables(
 ${args.join(',\n')}
     )

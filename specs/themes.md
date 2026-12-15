@@ -167,6 +167,17 @@ check the public font APIs periodically. Environment updates retain view
 identity and editing state. The macOS gallery defaults to system sizing and
 exposes an independent switch; conformance retains design metrics.
 
+**Desktop SwiftUI user scaling** applies a positive, finite `CGFloat` to the
+resolved theme. It defaults to 1, independently of appearance and sizing.
+`.theme(.studioLight, sizing: .system, scaling: 1.15)` resolves the live
+control profiles first. The Swift generator scales stored dimensions and
+type styles once, including control fonts and heights. Aliases continue to
+read their stored source. Ordinary corners scale with the UI while full
+corners, strokes, focus, the one-point step, ratios, colors and timings stay
+fixed. `Theme.scaled(to:)` replaces the previous scale using the original
+snapshot. Invalid factors restore 100%. The environment propagates changes
+to existing views and portals. Conformance uses 100%.
+
 **WinUI system sizing is independent from color.** `ThemeSizing.Design` is
 the library default and the conformance mode. `ThemeSizing.System` reads
 WinUI's text size and control minimum-height resources, falling back to the

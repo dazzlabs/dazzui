@@ -112,6 +112,10 @@ final class MenuPresentationTests: XCTestCase {
     XCTAssertEqual(read?.1.sizing, .system)
     XCTAssertEqual(read?.1.vars.bodyMedium.size, model.theme.vars.bodyMedium.size)
     XCTAssertEqual(windows[0].childWindows?.count, 1)
+    model.theme = model.theme.scaled(to: 1.15)
+    pump()
+    XCTAssertEqual(read?.1.scaling, 1.15)
+    XCTAssertEqual(read?.1.vars.controlMediumSize, model.theme.vars.controlMediumSize)
     model.presentation = .custom
     pump()
     XCTAssertEqual(read?.0, .custom)
@@ -136,6 +140,10 @@ final class MenuPresentationTests: XCTestCase {
     let model = Model()
     var read: (MenuPresentation, Theme)?
     _ = host(OverlayFixture(model: model) { read = ($0, $1) })
+    model.theme = model.theme.scaled(to: 1.15)
+    pump()
+    XCTAssertEqual(read?.1.scaling, 1.15)
+    XCTAssertEqual(read?.1.vars.controlMediumSize, model.theme.vars.controlMediumSize)
     XCTAssertEqual(read?.0, .native)
     XCTAssertEqual(read?.1.sizing, .system)
     model.presentation = .custom

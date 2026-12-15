@@ -7,6 +7,7 @@ struct AppView: View {
   @State private var page: String?
   @State private var theme: ThemeChoice
   @State private var sizing: ThemeSizing
+  @State private var scaling: CGFloat = 1
   @State private var menuPresentation: MenuPresentation = .custom
 
   /// On an Omarchy machine the window wears the machine's theme, and follows
@@ -51,6 +52,7 @@ struct AppView: View {
       page: $page,
       theme: $theme,
       sizing: $sizing,
+      scaling: $scaling,
       menuPresentation: $menuPresentation,
       omarchy: omarchy,
       followingOmarchy: omarchy != nil && followingOmarchy,
@@ -63,7 +65,7 @@ struct AppView: View {
     )
     .menuPresentation(menuPresentation)
     .modifier(OmarchyOverrideModifier(override: activeOmarchy))
-    .theme(theme.name, sizing: sizing)
+    .theme(theme.name, sizing: sizing, scaling: scaling)
     .overlayHost()
     .onAppear {
       applyOmarchy(readOmarchyPalette(directory: omarchyDirectory, config: omarchyConfig))
@@ -92,7 +94,7 @@ private struct OmarchyOverrideModifier: ViewModifier {
   @Environment(\.colorScheme) private var inheritedScheme
 
   func body(content: Content) -> some View {
-    let active = override ?? inherited
+    let active = override?.scaled(to: inherited.scaling) ?? inherited
     content
       .environment(\.theme, active)
       .font(active.vars.bodyMedium.font)

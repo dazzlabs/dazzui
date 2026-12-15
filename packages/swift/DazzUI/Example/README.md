@@ -35,6 +35,10 @@ declares its asset catalog as a resource, so SwiftPM alone leaves
 processes the catalog, which is why the project exists. The package README has
 the detail.
 
+In the theme panel, **Scaling** switches the entire gallery between 85%,
+100% (default), 110% and 115%. The selection survives changes to palette, appearance
+and sizing mode while the window is open.
+
 The gallery starts with system sizing: AppKit's preferred typography and native
 control measurements, independent from the selected palette. **Follow system
 sizing** in the theme panel switches back to the shared design geometry. Pass

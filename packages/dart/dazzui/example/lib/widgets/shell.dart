@@ -33,6 +33,8 @@ class Shell extends StatefulWidget {
     required this.open,
     required this.theme,
     required this.setTheme,
+    required this.scaling,
+    required this.setScaling,
     this.omarchy,
     this.followingOmarchy = false,
     this.setFollowingOmarchy,
@@ -43,6 +45,8 @@ class Shell extends StatefulWidget {
   final ValueChanged<String?> open;
   final ThemeChoice theme;
   final ValueChanged<ThemeChoice> setTheme;
+  final double scaling;
+  final ValueChanged<double> setScaling;
 
   /// The theme the Omarchy machine this runs on is wearing, if it is one;
   /// and whether the window is drawn in it rather than in [theme].
@@ -69,44 +73,50 @@ class _ShellState extends State<Shell> {
 
     return MenuConfiguration(
       presentation: _menus,
-      child: CallbackShortcuts(
-        bindings: {
-          const SingleActivator(LogicalKeyboardKey.keyB, meta: true): () =>
-              setState(() => _listOpen = !_listOpen),
-          const SingleActivator(LogicalKeyboardKey.keyB, control: true): () =>
-              setState(() => _listOpen = !_listOpen),
-        },
-        child: Focus(
-          autofocus: true,
-          child: ColoredBox(
-            color: vars.colorSurface,
-            child: DefaultTextStyle(
-              style: vars.bodyMedium.copyWith(color: vars.colorContent),
-              child: IconTheme(
-                data: IconThemeData(
-                  color: vars.colorContent,
-                  size: vars.iconMedium,
-                ),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final double document =
-                        _previewWidth(vars) +
-                        vars.spacing6 * 2 +
-                        vars.spacing4 * 2;
-                    final bool showList =
-                        _listOpen &&
-                        constraints.maxWidth >= _listWidth + document;
-                    final double list = showList ? _listWidth : 0;
-                    // The panel's room is measured against the window with the
-                    // list open, not with the list's animated width: a sidebar
-                    // the reader puts away must not make a second panel appear
-                    // behind it mid-sweep.
-                    final bool showThemes =
-                        _themesOpen &&
-                        constraints.maxWidth >=
-                            _listWidth + _themesWidth + document;
-                    final double themes = showThemes ? _themesWidth : 0;
-                    return Stack(
+      child: ColoredBox(
+        color: vars.colorSurface,
+        child: DefaultTextStyle(
+          style: vars.bodyMedium.copyWith(color: vars.colorContent),
+          child: IconTheme(
+            data: IconThemeData(
+              color: vars.colorContent,
+              size: vars.iconMedium,
+            ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final double document =
+                    _previewWidth(vars) + vars.spacing6 * 2 + vars.spacing4 * 2;
+                // When both panels no longer fit, keep the scaling
+                // controls available until the reader reopens the list.
+                final bool showThemes =
+                    _themesOpen &&
+                    constraints.maxWidth >= _themesWidth + document;
+                final bool showList =
+                    _listOpen &&
+                    constraints.maxWidth >=
+                        _listWidth + (showThemes ? _themesWidth : 0) + document;
+                final double list = showList ? _listWidth : 0;
+                final double themes = showThemes ? _themesWidth : 0;
+                final bothFit =
+                    constraints.maxWidth >=
+                    _listWidth + _themesWidth + document;
+                void toggleList() => setState(() {
+                  _listOpen = !showList;
+                  if (_listOpen && !bothFit) _themesOpen = false;
+                });
+
+                return CallbackShortcuts(
+                  bindings: {
+                    const SingleActivator(LogicalKeyboardKey.keyB, meta: true):
+                        toggleList,
+                    const SingleActivator(
+                      LogicalKeyboardKey.keyB,
+                      control: true,
+                    ): toggleList,
+                  },
+                  child: Focus(
+                    autofocus: true,
+                    child: Stack(
                       children: [
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -128,19 +138,10 @@ class _ShellState extends State<Shell> {
                                     story: story,
                                     listOpen: showList,
                                     themesOpen: showThemes,
-                                    onToggleList: () => setState(() {
-                                      _listOpen = !showList;
-                                      if (_listOpen && !showThemes) {
-                                        _themesOpen = false;
-                                      }
-                                    }),
+                                    onToggleList: toggleList,
                                     onToggleThemes: () => setState(() {
                                       _themesOpen = !showThemes;
-                                      if (_themesOpen &&
-                                          constraints.maxWidth <
-                                              _listWidth +
-                                                  _themesWidth +
-                                                  document) {
+                                      if (_themesOpen && !bothFit) {
                                         _listOpen = false;
                                       }
                                     }),
@@ -164,6 +165,8 @@ class _ShellState extends State<Shell> {
                             // still while its edge slides over it.
                             ThemePanel(
                               theme: widget.theme,
+                              scaling: widget.scaling,
+                              onScalingChanged: widget.setScaling,
                               width: _themesWidth,
                               collapsed: !showThemes,
                               onChanged: widget.setTheme,
@@ -210,10 +213,10 @@ class _ShellState extends State<Shell> {
                             ),
                           ),
                       ],
-                    );
-                  },
-                ),
-              ),
+                    ),
+                  ),
+                );
+              },
             ),
           ),
         ),
@@ -333,30 +336,35 @@ class _Toolbar extends StatelessWidget {
               onPressed: onToggleList,
             ),
           ),
-          Padding(
-            padding: EdgeInsetsDirectional.only(start: vars.spacing1),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              spacing: vars.spacing2,
-              children: [
-                Text(
-                  story?.name ?? 'Overview',
-                  style: TextStyle(fontWeight: vars.labelStrong.fontWeight),
-                ),
-                Text(
-                  story == null
-                      ? '${stories.length} components'
-                      : '${story.examples.length} examples',
-                  style: TextStyle(
-                    color: vars.colorContentSecondary,
-                    fontSize: vars.captionLarge.fontSize,
+          Expanded(
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(start: vars.spacing1),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                spacing: vars.spacing2,
+                children: [
+                  Flexible(
+                    child: Text(
+                      story?.name ?? 'Overview',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontWeight: vars.labelStrong.fontWeight),
+                    ),
                   ),
-                ),
-              ],
+                  Text(
+                    story == null
+                        ? '${stories.length} components'
+                        : '${story.examples.length} examples',
+                    style: TextStyle(
+                      color: vars.colorContentSecondary,
+                      fontSize: vars.captionLarge.fontSize,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-          const Spacer(),
           Tooltip(
             label: 'Toggle theme panel',
             side: PopoverSide.bottom,

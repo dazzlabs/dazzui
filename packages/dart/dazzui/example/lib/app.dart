@@ -4,6 +4,7 @@ import 'package:dazzui/dazzui.dart';
 
 import 'package:dazzui_example/host.dart';
 import 'package:dazzui_example/lib/themes.dart';
+
 import 'widgets/shell.dart';
 
 /// The page being read and the theme it is read in — the two things the
@@ -22,6 +23,7 @@ class App extends StatefulWidget {
 class _AppState extends State<App> {
   late String? _page = widget.page;
   late ThemeChoice _theme = widget.theme;
+  double _scaling = 1;
 
   /// On an Omarchy machine the window wears the machine's theme, and follows
   /// it, until another is picked.
@@ -57,14 +59,17 @@ class _AppState extends State<App> {
 
   @override
   Widget build(BuildContext context) {
+    final base = _data;
     return Host(
       title: 'DazzUI — Flutter example',
       home: Theme(
-        data: _data,
+        data: base.copyWith(vars: base.vars.scaled(_scaling)),
         child: Shell(
           page: _page,
           open: (page) => setState(() => _page = page),
           theme: _theme,
+          scaling: _scaling,
+          setScaling: (value) => setState(() => _scaling = value),
           setTheme: (theme) => setState(() => _theme = theme),
           omarchy: _omarchy,
           followingOmarchy: _omarchy != null && _followingOmarchy,

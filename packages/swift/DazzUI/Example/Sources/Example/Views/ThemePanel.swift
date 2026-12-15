@@ -1,10 +1,11 @@
 import DazzUI
 import SwiftUI
 
-/// The theme, and nothing else: which half of it, then which family.
+/// Appearance, UI scale, platform options and theme families for this window.
 struct ThemePanel: View, Equatable {
   @Binding var theme: ThemeChoice
   @Binding var sizing: ThemeSizing
+  @Binding var scaling: CGFloat
   @Binding var menuPresentation: MenuPresentation
   var omarchy: OmarchyPalette?
   var followingOmarchy = false
@@ -12,6 +13,7 @@ struct ThemePanel: View, Equatable {
 
   private let themeValue: ThemeChoice
   private let sizingValue: ThemeSizing
+  private let scalingValue: CGFloat
   private let menuPresentationValue: MenuPresentation
 
   @Environment(\.theme) private var current
@@ -19,6 +21,7 @@ struct ThemePanel: View, Equatable {
   init(
     theme: Binding<ThemeChoice>,
     sizing: Binding<ThemeSizing>,
+    scaling: Binding<CGFloat>,
     menuPresentation: Binding<MenuPresentation>,
     omarchy: OmarchyPalette? = nil,
     followingOmarchy: Bool = false,
@@ -26,18 +29,21 @@ struct ThemePanel: View, Equatable {
   ) {
     self._theme = theme
     self._sizing = sizing
+    self._scaling = scaling
     self._menuPresentation = menuPresentation
     self.omarchy = omarchy
     self.followingOmarchy = followingOmarchy
     self.onFollowOmarchy = onFollowOmarchy
     self.themeValue = theme.wrappedValue
     self.sizingValue = sizing.wrappedValue
+    self.scalingValue = scaling.wrappedValue
     self.menuPresentationValue = menuPresentation.wrappedValue
   }
 
   static func == (lhs: ThemePanel, rhs: ThemePanel) -> Bool {
     lhs.themeValue == rhs.themeValue
       && lhs.sizingValue == rhs.sizingValue
+      && lhs.scalingValue == rhs.scalingValue
       && lhs.menuPresentationValue == rhs.menuPresentationValue
       && lhs.omarchy == rhs.omarchy
       && lhs.followingOmarchy == rhs.followingOmarchy
@@ -74,6 +80,22 @@ struct ThemePanel: View, Equatable {
           count: 3
         )
         LazyVStack(alignment: .leading, spacing: 0) {
+          VStack(alignment: .leading, spacing: vars.spacing2) {
+            SectionLabel { Text("Scaling") }
+              .font(vars.labelSmall.font)
+            SegmentedControl(
+              items: [
+                SegmentedItem(value: 0.85, label: "85%"),
+                SegmentedItem(value: 1, label: "100%"),
+                SegmentedItem(value: 1.10, label: "110%"),
+                SegmentedItem(value: 1.15, label: "115%"),
+              ],
+              value: scaling, onValueChange: { scaling = $0 },
+              size: .small, stretch: true
+            )
+          }
+          .padding(.horizontal, vars.spacing4)
+          .padding(.bottom, vars.spacing3)
           #if os(macOS)
             DazzUI.Toggle(
               pressed: sizing == .system, size: .small,

@@ -89,7 +89,7 @@ private struct OmarchyThemeModifier: ViewModifier {
     guard let palette else { return fallback }
     let wanted = colorScheme ?? palette.colorScheme
     let half = wanted == palette.colorScheme ? palette : palette.opposite
-    return half.theme
+    return half.theme.scaled(to: fallback.scaling)
   }
 
   func body(content: Content) -> some View {

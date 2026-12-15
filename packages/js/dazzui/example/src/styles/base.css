@@ -1,3 +1,7 @@
+:root {
+  font-size: calc(100% * var(--gallery-scale, 1));
+}
+
 /*
  * The example's own ground. Everything reads from the tokens it shows, so a
  * theme change redraws the example along with the components in it.
