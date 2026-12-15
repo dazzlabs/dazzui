@@ -427,6 +427,266 @@ extension Stories {
               ]
             }
           }
+        },
+        {
+          "title": "Section variants",
+          "note": "Auto follows the theme. Try Windows 11 to see separate cards in Auto while Grouped keeps the rows together.",
+          "demo": {
+            "content": {
+              "$el": "Col",
+              "props": {
+                "width": "32rem"
+              },
+              "children": [
+                {
+                  "$el": "Preferences",
+                  "children": [
+                    {
+                      "$el": "PreferenceSection",
+                      "props": {
+                        "label": "Auto",
+                        "variant": "auto"
+                      },
+                      "children": [
+                        {
+                          "$el": "PreferenceRow",
+                          "props": {
+                            "title": "Play a sound",
+                            "subtitle": "When a new message arrives"
+                          },
+                          "children": [
+                            {
+                              "$el": "Switch",
+                              "props": {
+                                "defaultChecked": true,
+                                "aria-label": "Auto sound"
+                              },
+                              "$at": 3
+                            }
+                          ],
+                          "$at": 2
+                        },
+                        {
+                          "$el": "PreferenceRow",
+                          "props": {
+                            "title": "Show previews"
+                          },
+                          "children": [
+                            {
+                              "$el": "Select",
+                              "props": {
+                                "size": "small",
+                                "options": [
+                                  {
+                                    "value": "always",
+                                    "label": "Always"
+                                  },
+                                  {
+                                    "value": "unlocked",
+                                    "label": "When unlocked"
+                                  },
+                                  {
+                                    "value": "never",
+                                    "label": "Never"
+                                  }
+                                ],
+                                "defaultValue": "always",
+                                "aria-label": "Auto previews"
+                              },
+                              "$at": 5
+                            }
+                          ],
+                          "$at": 4
+                        }
+                      ],
+                      "$at": 1
+                    },
+                    {
+                      "$el": "PreferenceSection",
+                      "props": {
+                        "label": "Grouped",
+                        "variant": "grouped"
+                      },
+                      "children": [
+                        {
+                          "$el": "PreferenceRow",
+                          "props": {
+                            "title": "Play a sound",
+                            "subtitle": "When a new message arrives"
+                          },
+                          "children": [
+                            {
+                              "$el": "Switch",
+                              "props": {
+                                "defaultChecked": true,
+                                "aria-label": "Grouped sound"
+                              },
+                              "$at": 8
+                            }
+                          ],
+                          "$at": 7
+                        },
+                        {
+                          "$el": "PreferenceRow",
+                          "props": {
+                            "title": "Show previews"
+                          },
+                          "children": [
+                            {
+                              "$el": "Select",
+                              "props": {
+                                "size": "small",
+                                "options": [
+                                  {
+                                    "value": "always",
+                                    "label": "Always"
+                                  },
+                                  {
+                                    "value": "unlocked",
+                                    "label": "When unlocked"
+                                  },
+                                  {
+                                    "value": "never",
+                                    "label": "Never"
+                                  }
+                                ],
+                                "defaultValue": "always",
+                                "aria-label": "Grouped previews"
+                              },
+                              "$at": 10
+                            }
+                          ],
+                          "$at": 9
+                        }
+                      ],
+                      "$at": 6
+                    },
+                    {
+                      "$el": "PreferenceSection",
+                      "props": {
+                        "label": "Plain",
+                        "variant": "plain"
+                      },
+                      "children": [
+                        {
+                          "$el": "PreferenceRow",
+                          "props": {
+                            "title": "Play a sound",
+                            "subtitle": "When a new message arrives"
+                          },
+                          "children": [
+                            {
+                              "$el": "Switch",
+                              "props": {
+                                "defaultChecked": true,
+                                "aria-label": "Plain sound"
+                              },
+                              "$at": 13
+                            }
+                          ],
+                          "$at": 12
+                        },
+                        {
+                          "$el": "PreferenceRow",
+                          "props": {
+                            "title": "Show previews"
+                          },
+                          "children": [
+                            {
+                              "$el": "Select",
+                              "props": {
+                                "size": "small",
+                                "options": [
+                                  {
+                                    "value": "always",
+                                    "label": "Always"
+                                  },
+                                  {
+                                    "value": "unlocked",
+                                    "label": "When unlocked"
+                                  },
+                                  {
+                                    "value": "never",
+                                    "label": "Never"
+                                  }
+                                ],
+                                "defaultValue": "always",
+                                "aria-label": "Plain previews"
+                              },
+                              "$at": 15
+                            }
+                          ],
+                          "$at": 14
+                        }
+                      ],
+                      "$at": 11
+                    },
+                    {
+                      "$el": "PreferenceSection",
+                      "props": {
+                        "label": "Card",
+                        "variant": "card"
+                      },
+                      "children": [
+                        {
+                          "$el": "PreferenceRow",
+                          "props": {
+                            "title": "Play a sound",
+                            "subtitle": "When a new message arrives"
+                          },
+                          "children": [
+                            {
+                              "$el": "Switch",
+                              "props": {
+                                "defaultChecked": true,
+                                "aria-label": "Card sound"
+                              },
+                              "$at": 18
+                            }
+                          ],
+                          "$at": 17
+                        },
+                        {
+                          "$el": "PreferenceRow",
+                          "props": {
+                            "title": "Show previews"
+                          },
+                          "children": [
+                            {
+                              "$el": "Select",
+                              "props": {
+                                "size": "small",
+                                "options": [
+                                  {
+                                    "value": "always",
+                                    "label": "Always"
+                                  },
+                                  {
+                                    "value": "unlocked",
+                                    "label": "When unlocked"
+                                  },
+                                  {
+                                    "value": "never",
+                                    "label": "Never"
+                                  }
+                                ],
+                                "defaultValue": "always",
+                                "aria-label": "Card previews"
+                              },
+                              "$at": 20
+                            }
+                          ],
+                          "$at": 19
+                        }
+                      ],
+                      "$at": 16
+                    }
+                  ],
+                  "$at": 0
+                }
+              ]
+            }
+          }
         }
       ]
     }

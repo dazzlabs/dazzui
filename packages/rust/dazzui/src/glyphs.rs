@@ -10,6 +10,7 @@ pub const CHEVRON_LEFT_12_REGULAR: &str = "dazzui/ChevronLeft12Regular.svg";
 pub const CHEVRON_LEFT_16_REGULAR: &str = "dazzui/ChevronLeft16Regular.svg";
 pub const CHEVRON_RIGHT_12_REGULAR: &str = "dazzui/ChevronRight12Regular.svg";
 pub const CHEVRON_UP_12_REGULAR: &str = "dazzui/ChevronUp12Regular.svg";
+pub const CHEVRON_UP_DOWN_16_REGULAR: &str = "dazzui/ChevronUpDown16Regular.svg";
 pub const COPY_16_REGULAR: &str = "dazzui/Copy16Regular.svg";
 pub const DISMISS_12_REGULAR: &str = "dazzui/Dismiss12Regular.svg";
 pub const DISMISS_CIRCLE_12_FILLED: &str = "dazzui/DismissCircle12Filled.svg";
@@ -56,6 +57,10 @@ pub(crate) static SVGS: &[(&str, &str)] = &[
     (
         CHEVRON_UP_12_REGULAR,
         r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"><path fill="#000" d="M2.15 7.35c.2.2.5.2.7 0L6 4.21l3.15 3.14a.5.5 0 1 0 .7-.7l-3.5-3.5a.5.5 0 0 0-.7 0l-3.5 3.5a.5.5 0 0 0 0 .7"/></svg>"##,
+    ),
+    (
+        CHEVRON_UP_DOWN_16_REGULAR,
+        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="#000" d="M4.15 6.35c.2.2.5.2.7 0L8 3.21l3.15 3.14a.5.5 0 0 0 .7-.7l-3.5-3.5a.5.5 0 0 0-.7 0l-3.5 3.5a.5.5 0 0 0 0 .7m0 3.3c.2-.2.5-.2.7 0L8 12.79l3.15-3.14a.5.5 0 0 1 .7.7l-3.5 3.5a.5.5 0 0 1-.7 0l-3.5-3.5a.5.5 0 0 1 0-.7"/></svg>"##,
     ),
     (
         COPY_16_REGULAR,

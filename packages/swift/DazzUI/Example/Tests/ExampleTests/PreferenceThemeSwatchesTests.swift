@@ -78,19 +78,26 @@ final class PreferenceThemeSwatchesTests: XCTestCase {
     let choices = (0..<6).map {
       PreferenceThemeOption(value: $0, label: "Theme \($0)", theme: .studioLight)
     }
-    for (width, lines) in [(480, 1), (260, 2), (150, 3)] {
-      let host = NSHostingView(rootView: PreferenceSection {
-        ForEach(0..<2) { _ in
-          PreferenceRow(title: "Theme", trailing: {
-            PreferenceThemeSwatches(options: choices, value: 5)
-          })
-        }
-      }.frame(width: CGFloat(width)).theme(.studioLight))
-      let height = CGFloat(lines) * vars.controlSmallSize
-        + CGFloat(lines - 1) * vars.preferencesThemeSwatchesGap
-        + 2 * (vars.preferencesRowControlPadding + vars.preferencesThemeSwatchesPadding)
-      XCTAssertEqual(host.fittingSize.height, 2 * height + vars.preferencesRowGap,
-        accuracy: 0.5, "width \(width)")
+    for variant in [PreferenceSectionVariant.plain, .automatic] {
+      let grouped = variant == .automatic
+      let inset = grouped ? vars.preferencesGroupedInset + vars.preferencesGroupedEdgeWidth : 0
+      let padding = grouped ? vars.preferencesGroupedControlPadding : vars.preferencesRowControlPadding
+      let gap = grouped ? vars.strokeHairline : vars.preferencesRowGap
+      let edge = grouped ? vars.preferencesGroupedEdgeWidth : 0
+      for (width, lines) in [(480, 1), (260, 2), (150, 3)] {
+        let host = NSHostingView(rootView: PreferenceSection(variant: variant) {
+          ForEach(0..<2) { _ in
+            PreferenceRow(title: "Theme", trailing: {
+              PreferenceThemeSwatches(options: choices, value: 5)
+            })
+          }
+        }.frame(width: CGFloat(width) + 2 * inset).theme(.studioLight))
+        let height = CGFloat(lines) * vars.controlSmallSize
+          + CGFloat(lines - 1) * vars.preferencesThemeSwatchesGap
+          + 2 * (padding + vars.preferencesThemeSwatchesPadding)
+        XCTAssertEqual(host.fittingSize.height, 2 * (height + edge) + gap,
+          accuracy: 0.5, "width \(width), variant \(variant)")
+      }
     }
   }
 

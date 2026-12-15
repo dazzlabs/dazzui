@@ -30,7 +30,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
         let key=0
         export const changes=[]
         const options=['bright','studio','frost','graphite','ember','nocturne'].map(name=>({value:name+'-light',label:name,...(name==='bright'?{theme:''}:{})}))
-        export function mount({value, defaultValue, width=320, row=false, pair=false, special=false, reset=false}={}) {
+        export function mount({value, defaultValue, width=320, row=false, pair=false, variant, special=false, reset=false}={}) {
           if(reset)key++
           host.style.width=width+'px'
           const choices=special?[
@@ -40,7 +40,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
             {value:'alias',label:'Alias',theme:'studio-light'},
           ]:options
           const swatches=h(PreferenceThemeSwatches,{key,options:choices,value,defaultValue,onValueChange(value){changes.push(value)}})
-          const content=pair?h(PreferenceSection,null,
+          const content=pair?h(PreferenceSection,{variant},
             h(PreferenceRow,{title:'Light'},swatches),
             h(PreferenceRow,{title:'Dark'},h(PreferenceThemeSwatches,{options,value})),
             h(PreferenceRow,{title:'Button'},h(Button,null,'Button')),
@@ -184,6 +184,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
     await mount({
       reset: true,
       pair: true,
+      variant: 'plain',
       width: 480,
       value: 'nocturne-light',
     })
@@ -225,6 +226,130 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
       assert.equal(layout.separation, 16)
       assert.equal(layout.minHeight, 32)
       assert.equal(layout.controlPad, 8)
+    }
+    // The theme can change around a mounted section. Rows retain focus
+    // and their swatch selection across both kinds of frame.
+    await mount({
+      reset: true,
+      pair: true,
+      width: 480,
+      defaultValue: 'studio-light',
+    })
+    const section = fixture.locator('.dz-preference-section')
+    const rows = section.locator('.dz-preference-section__rows')
+    const first = section.locator('.dz-preference-row').first()
+    const geometry = () =>
+      rows.evaluate(node => {
+        const [a, b] = node.children
+        const group = getComputedStyle(node)
+        const row = getComputedStyle(a)
+        return [
+          group.borderTopWidth,
+          row.borderTopWidth,
+          row.minHeight,
+          b.getBoundingClientRect().top - a.getBoundingClientRect().bottom,
+        ]
+      })
+    assert.equal(await section.getAttribute('data-variant'), 'auto')
+    assert.deepEqual(await geometry(), ['1px', '0px', '40px', 1])
+    const selected = first.getByRole('radio', { checked: true })
+    await selected.focus()
+    await fixture.evaluate(node =>
+      node.setAttribute('data-theme', 'windows11-light')
+    )
+    assert.deepEqual(await geometry(), ['0px', '1px', '50px', 4])
+    await mount({ pair: true, variant: 'grouped', width: 480 })
+    assert.deepEqual(await geometry(), ['1px', '0px', '48px', 1])
+    assert.ok(await selected.evaluate(node => document.activeElement === node))
+    await mount({ pair: true, variant: 'auto', width: 480 })
+    await fixture.evaluate(node =>
+      node.setAttribute('data-theme', 'fedora-dark')
+    )
+    assert.deepEqual(await geometry(), ['1px', '0px', '48px', 1])
+    await fixture.evaluate(node => node.setAttribute('data-theme', 'kde-light'))
+    assert.deepEqual(await geometry(), ['1px', '0px', '36px', 1])
+    await fixture.evaluate(node => node.removeAttribute('data-theme'))
+    await mount({ pair: true, variant: 'auto', width: 160 })
+    const rings = await rows.evaluate(node => {
+      const [a, b] = node.children
+      const buttons = a.querySelectorAll('[role="radio"]')
+      return (
+        b.querySelector('[role="radio"]').getBoundingClientRect().top -
+        buttons[buttons.length - 1].getBoundingClientRect().bottom
+      )
+    })
+    assert.equal(rings, 21)
+
+    // The panel and swatches use the host card corner even when the
+    // nested preview is painted with a different theme.
+    await page.goto(
+      new URL('?theme=bright-light#/preferences', server.resolvedUrls.local[0])
+        .href
+    )
+    await page.locator('.dz-preference-section[data-variant="card"]').waitFor()
+    const variants = page
+      .locator('.gk-section')
+      .filter({ hasText: 'Section variants' })
+    assert.deepEqual(
+      await variants
+        .locator('.dz-preference-section')
+        .evaluateAll(nodes => nodes.map(node => node.dataset.variant)),
+      ['auto', 'grouped', 'plain', 'card']
+    )
+    for (const [theme, radius] of [
+      ['bright-light', '12px'],
+      ['windows11-light', '8px'],
+      ['macos15-light', '6px'],
+      ['macos27-light', '10px'],
+      ['omarchy-tokyo-night-light', '0px'],
+    ]) {
+      await page.evaluate(
+        name => document.documentElement.setAttribute('data-theme', name),
+        theme
+      )
+      for (const selector of [
+        '.gk-themes__tile',
+        '.dz-preference-themes__swatch',
+        '.dz-preference-themes__window',
+      ]) {
+        const corners = await page
+          .locator(selector)
+          .evaluateAll(nodes => [
+            ...new Set(nodes.map(node => getComputedStyle(node).borderRadius)),
+          ])
+        assert.deepEqual(corners, [radius], theme + ' ' + selector)
+      }
+      const columns = await page
+        .locator('.gk-section .dz-preferences')
+        .evaluateAll(nodes =>
+          nodes.map(node => {
+            const { left, width } = node.getBoundingClientRect()
+            return [left, width]
+          })
+        )
+      assert.equal(columns.length, 5)
+      for (const column of columns) assert.deepEqual(column, columns[0])
+      const edges = await variants
+        .locator('.dz-preferences')
+        .evaluate(section => {
+          const positions = (selector, edge) =>
+            Array.from(
+              section.querySelectorAll(selector),
+              node => node.getBoundingClientRect()[edge]
+            )
+          return {
+            leading: positions(
+              '.dz-section-label, .dz-preference-row__text',
+              'left'
+            ),
+            trailing: positions('.dz-preference-row__trailing', 'right'),
+          }
+        })
+      assert.equal(edges.leading.length, 12)
+      assert.equal(edges.trailing.length, 8)
+      for (const values of Object.values(edges)) {
+        assert.ok(Math.max(...values) - Math.min(...values) < 0.5, theme)
+      }
     }
   } finally {
     await browser.close()

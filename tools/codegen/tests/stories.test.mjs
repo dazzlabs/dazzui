@@ -61,13 +61,25 @@ test('theme swatches compile only for the native ports that opt in', async () =>
     const stories = await readStories(root, { platform })
     assert.deepEqual(check(stories), [])
     const native = preferences(stories)
-    assert.equal(native.examples.length, original.examples.length + 1)
-    const scene = native.examples.at(-1).scene
+    const [swatches, variants] = native.examples.slice(original.examples.length)
+    assert.equal(swatches.title, 'Choosing a theme')
+    const scene = swatches.scene
     const swatch = scene.content.children[0].children[0].children[0].children[0]
     assert.equal(swatch.$el, 'PreferenceThemeSwatches')
     assert.equal(swatch.props.options.length, 6)
     assert.equal(swatch.props.options[0].theme, '')
     assert.equal(swatch.props.defaultValue, 'bright-light')
+    if (platform === 'swiftui') {
+      assert.equal(variants.title, 'Section variants')
+      const column = variants.scene.content.children[0]
+      assert.equal(column.$el, 'Preferences')
+      assert.deepEqual(
+        column.children.map(section => section.props.variant),
+        ['auto', 'grouped', 'plain', 'card']
+      )
+    } else {
+      assert.equal(variants, undefined)
+    }
   }
 })
 

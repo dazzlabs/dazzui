@@ -420,6 +420,9 @@ public struct Sidebar<Content: View>: View {
     // keep their expanded proposal throughout an icon collapse.
     .frame(width: max(0, resolvedWidth - pad * 2 - innerEdgeInset), alignment: outerAlignment)
     .frame(maxHeight: .infinity, alignment: .top)
+    // The floating border is an overlay here. Reserve the same space
+    // inside it as the border-box on the web, including the outer edge.
+    .padding(variant == .floating && theme.usesMacControls ? hairline : 0)
     .padding(side == .left ? .trailing : .leading, variant == .sidebar ? hairline : 0)
     .frame(width: innerWidth, alignment: outerAlignment)
     .environment(\.sidebarSide, side)
@@ -801,7 +804,13 @@ public struct SidebarGroupLabel<Content: View>: View {
   public var body: some View {
     let vars = theme.vars
     HStack(spacing: 0) {
-      SectionLabel(faint: true) { content() }
+      if theme.usesMacControls {
+        content().font(vars.bodySmall.resolvedFont(weight: vars.labelSmall.weight))
+          .lineBox(vars.bodySmall)
+          .foregroundStyle(vars.colorContentMuted)
+      } else {
+        SectionLabel(faint: true) { content() }
+      }
       Spacer(minLength: 0)
     }
     .padding(.vertical, vars.spacing1)

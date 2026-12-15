@@ -1135,6 +1135,12 @@
   --preferences-description-leading: 1.7;
   --preferences-footer-gap: var(--spacing-1);
   --preferences-group-gap: var(--spacing-10);
+  --preferences-grouped-card-gap: var(--spacing-0);
+  --preferences-grouped-control-padding: var(--spacing-2);
+  --preferences-grouped-edge-width: var(--stroke-hairline);
+  --preferences-grouped-inset: var(--spacing-3);
+  --preferences-grouped-min-height: var(--spacing-10);
+  --preferences-grouped-padding: var(--spacing-2-5);
   --preferences-heading-gap: var(--spacing-2);
   --preferences-row-control-padding: var(--spacing-1);
   --preferences-row-gap: var(--spacing-1);
@@ -1758,6 +1764,9 @@
   --label-strong-font-size: 13px;
   --label-strong-font-weight: var(--base-font-weight-bold);
   --label-strong-line-height: 13px;
+  --preferences-grouped-edge-width: var(--spacing-0);
+  --preferences-grouped-inset: var(--spacing-2-5);
+  --preferences-grouped-min-height: var(--spacing-9);
   --radius-big: 16px;
   --radius-large: 10px;
   --radius-medium: 9999px;
@@ -1838,6 +1847,8 @@
   --label-strong-font-size: 13px;
   --label-strong-font-weight: var(--base-font-weight-bold);
   --label-strong-line-height: 13px;
+  --preferences-grouped-inset: var(--spacing-2-5);
+  --preferences-grouped-min-height: var(--spacing-9);
   --radius-big: 10px;
   --radius-large: 6px;
   --radius-medium: 6px;
@@ -1921,6 +1932,10 @@
   --label-strong-font-size: 14px;
   --label-strong-font-weight: var(--base-font-weight-bold);
   --label-strong-line-height: 14px;
+  --preferences-grouped-card-gap: var(--spacing-1);
+  --preferences-grouped-inset: var(--spacing-4);
+  --preferences-grouped-min-height: var(--spacing-12);
+  --preferences-grouped-padding: var(--spacing-3);
   --radius-big: 8px;
   --radius-large: 8px;
   --radius-medium: 4px;
@@ -2008,6 +2023,10 @@
   --label-strong-font-size: 14.5px;
   --label-strong-font-weight: var(--base-font-weight-bold);
   --label-strong-line-height: 14.5px;
+  --preferences-grouped-control-padding: var(--spacing-2-5);
+  --preferences-grouped-inset: var(--spacing-4);
+  --preferences-grouped-min-height: var(--spacing-12);
+  --preferences-grouped-padding: var(--spacing-3);
   --radius-big: 12px;
   --radius-large: 12px;
   --radius-medium: 9px;
@@ -2088,6 +2107,10 @@
   --label-strong-font-size: 13.33px;
   --label-strong-font-weight: var(--base-font-weight-bold);
   --label-strong-line-height: 13.33px;
+  --preferences-grouped-control-padding: var(--spacing-1-5);
+  --preferences-grouped-inset: var(--spacing-2-5);
+  --preferences-grouped-min-height: var(--spacing-9);
+  --preferences-grouped-padding: var(--spacing-2);
   --radius-big: 5px;
   --radius-large: 5px;
   --radius-medium: 5px;

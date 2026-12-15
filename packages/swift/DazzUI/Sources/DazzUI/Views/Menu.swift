@@ -285,13 +285,14 @@ struct MenuSheet<Content: View>: View {
 
   var body: some View {
     let vars = theme.vars
+    let inset = vars.spacing1 + (theme.usesMacControls ? vars.strokeHairline : 0)
 
     #if os(Windows) || os(Linux) || os(WASI)
       return ScrollView(.vertical, showsIndicators: false) {
         VStack(spacing: 0) {
           content()
         }
-        .padding(vars.spacing1)
+        .padding(inset)
         .frame(minWidth: minWidth ?? vars.menuMinWidth, alignment: .leading)
       }
       .onScrollGeometryChange(for: MenuScrollEdge.self) { geo in
@@ -331,8 +332,8 @@ struct MenuSheet<Content: View>: View {
         }
       }
       .background(vars.colorSurfaceOverlay)
-      .clipShape(RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular))
-      .border(vars.colorBorderStrong, width: vars.strokeHairline, cornerRadius: vars.radiusLarge)
+      .clipShape(RoundedRectangle(cornerRadius: theme.menuRadius, style: .circular))
+      .border(vars.colorBorderStrong, width: vars.strokeHairline, cornerRadius: theme.menuRadius)
       .tokenShadow(vars.shadowLg)
       .fixedSize(horizontal: minWidth == nil, vertical: false)
       .accessibilityElement(children: .contain)
@@ -340,11 +341,11 @@ struct MenuSheet<Content: View>: View {
       return VStack(spacing: 0) {
         content()
       }
-      .padding(vars.spacing1)
+      .padding(inset)
       .frame(minWidth: minWidth ?? vars.menuMinWidth, alignment: .leading)
       .background(vars.colorSurfaceOverlay)
-      .clipShape(RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular))
-      .border(vars.colorBorderStrong, width: vars.strokeHairline, cornerRadius: vars.radiusLarge)
+      .clipShape(RoundedRectangle(cornerRadius: theme.menuRadius, style: .circular))
+      .border(vars.colorBorderStrong, width: vars.strokeHairline, cornerRadius: theme.menuRadius)
       .tokenShadow(vars.shadowLg)
       .fixedSize(horizontal: minWidth == nil, vertical: true)
       .accessibilityElement(children: .contain)
@@ -477,7 +478,7 @@ struct MenuRow: View {
 
   var body: some View {
     let vars = theme.vars
-    let radius = vars.radiusLarge - vars.spacing1
+    let radius = max(0, theme.menuRadius - vars.spacing1)
 
     let row = Pressable(
       action: {
@@ -491,6 +492,8 @@ struct MenuRow: View {
       enabled: !item.disabled,
       cornerRadius: radius
     ) { state in
+      let highlighted = macHighlight(state)
+      let detail = highlighted ? vars.colorOnAccent : vars.colorContentMuted
       HStack(spacing: vars.spacing2) {
         if item.checked != nil || reserveCheckColumn {
           // `Checkmark12Filled`, the glyph `menu.tsx` names. The column holds
@@ -501,7 +504,7 @@ struct MenuRow: View {
             .opacity(item.checked == true ? 1 : 0)
         }
         if let icon = item.icon {
-          icon.environment(\.dazzIconSize, vars.iconMedium).foregroundStyle(vars.colorContentMuted)
+          icon.environment(\.dazzIconSize, vars.iconMedium).foregroundStyle(detail)
         }
         Text(item.label)
           .frame(maxWidth: .infinity, alignment: .leading)
@@ -509,25 +512,28 @@ struct MenuRow: View {
           // A faint hint in the display cut — never a boxed key cap; a cap in
           // a row this short would be furniture.
           shortcut
+            .environment(\.isHighlightedMenuItem, highlighted)
             .font(.system(size: vars.labelSmall.size, weight: vars.labelSmall.weight))
-            .foregroundStyle(vars.colorContentFaint)
+            .foregroundStyle(highlighted ? vars.colorOnAccent : vars.colorContentFaint)
         }
         if isBranch {
           // `.dz-popup__chevron`: the affordance a branch wears where a leaf
           // wears its shortcut.
           Icon(.chevronRight12Regular, size: vars.iconSmall)
-            .foregroundStyle(vars.colorContentMuted)
+            .foregroundStyle(detail)
         }
       }
-      .font(vars.labelQuiet.font)
+      .font(theme.usesMacControls ? vars.bodyMedium.font : vars.labelQuiet.font)
       .lineLimit(1)
       .foregroundStyle(content(state: state))
-      .padding(.vertical, vars.menuItemPadding)
+      // Match the one-em line box even when an icon overhangs into the padding.
+      .frame(height: theme.usesMacControls ? vars.bodyMedium.size : nil)
+      .padding(.vertical, theme.usesMacControls ? vars.spacing15 : vars.menuItemPadding)
       .padding(.horizontal, vars.spacing2)
       .frame(maxWidth: .infinity, alignment: .leading)
       .background(surface(state: state))
       .clipShape(RoundedRectangle(cornerRadius: radius, style: .circular))
-      .animation(vars.motion, value: state.controlState)
+      .animation(theme.usesMacControls ? nil : vars.motion, value: state.controlState)
     }
     .focused($focused)
     .focusRing(
@@ -557,12 +563,16 @@ struct MenuRow: View {
     }
   }
 
-  /// The `normal` recipe, not `plain`. Both have no resting fill, but `plain`
-  /// is the quiet *accent* control — its wash comes off the tinted ramp, which
-  /// on a row would land heavier than a tinted selection sitting one step
-  /// lower. A row's wash is neutral, and it holds while pressed: a menu item
-  /// has no pressed look of its own.
+  private func macHighlight(_ state: PressableState) -> Bool {
+    theme.usesMacControls && state.enabled
+      && (state.hovered || state.pressed || focused || childOpen?.wrappedValue == true)
+  }
+
   private func surface(state: PressableState) -> Color {
+    if macHighlight(state) {
+      return theme.vars.controlColor(
+        .filled, .surface, tint: tint == .neutral ? .primary : tint, state: .normal)
+    }
     guard state.enabled, state.hovered || state.pressed else { return .clear }
     return theme.vars.controlColor(.normal, .surface, tint: tint, state: .hovered)
   }
@@ -571,6 +581,6 @@ struct MenuRow: View {
     guard state.enabled else {
       return theme.vars.controlColor(.normal, .content, tint: tint, state: .disabled)
     }
-    return theme.vars.colorContent
+    return macHighlight(state) ? theme.vars.colorOnAccent : theme.vars.colorContent
   }
 }

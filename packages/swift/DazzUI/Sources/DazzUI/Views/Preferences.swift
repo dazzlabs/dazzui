@@ -39,6 +39,8 @@ public struct Preferences<Content: View>: View {
     // Full width up to the cap, so it fills a narrow pane and stops in a wide
     // one: `width: 100%; max-width` in the stylesheet.
     .frame(maxWidth: vars.preferencesWidth, alignment: .leading)
+    .environment(\.preferenceColumnInset,
+      vars.preferencesGroupedInset + vars.preferencesGroupedEdgeWidth)
   }
 }
 
@@ -129,11 +131,73 @@ public struct PreferenceBackButton: View {
   }
 }
 
+private struct PreferenceColumnInsetKey: EnvironmentKey {
+  static let defaultValue: CGFloat? = nil
+}
+
+private struct PreferenceAccessoryKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
+private enum PreferenceRowStyle: Sendable {
+  case plain, joined, separate, card
+
+  var isGrouped: Bool { self == .joined || self == .separate }
+}
+
+private struct PreferenceRowStyleKey: EnvironmentKey {
+  static let defaultValue = PreferenceRowStyle.plain
+}
+
+extension EnvironmentValues {
+  fileprivate var preferenceColumnInset: CGFloat? {
+    get { self[PreferenceColumnInsetKey.self] }
+    set { self[PreferenceColumnInsetKey.self] = newValue }
+  }
+
+  var isPreferenceAccessory: Bool {
+    get { self[PreferenceAccessoryKey.self] }
+    set { self[PreferenceAccessoryKey.self] = newValue }
+  }
+
+  fileprivate var preferenceRowStyle: PreferenceRowStyle {
+    get { self[PreferenceRowStyleKey.self] }
+    set { self[PreferenceRowStyleKey.self] = newValue }
+  }
+}
+
+private extension View {
+  // Fractional desktop font sizes can round down in SwiftUI. Keep at
+  // least one full line box, allowing descriptions to wrap beyond it.
+  func preferenceLine(_ style: TypeStyle) -> some View {
+    font(style.font).lineBox(style).frame(minHeight: style.lineHeight)
+  }
+
+  // Reserve the border inside the frame. Keeping the content in place
+  // preserves field focus when a theme moves the frame onto each row.
+  func preferenceFrame(_ vars: ThemeVariables, visible: Bool, hovered: Bool = false) -> some View {
+    let edge = vars.preferencesGroupedEdgeWidth
+    return padding(.horizontal, visible ? vars.preferencesGroupedInset : 0)
+      .padding(visible ? edge : 0)
+      .background {
+        if visible {
+          RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular)
+            .fill(hovered ? vars.colorSurfaceSubtle : vars.colorSurfaceMuted)
+            .border(vars.colorBorder, width: edge, cornerRadius: vars.radiusLarge)
+        }
+      }
+  }
+}
+
 /// Visual framing for a ``PreferenceSection``.
 public enum PreferenceSectionVariant: String, CaseIterable, Sendable {
+  /// Follow the theme, including separate row cards on Windows 11.
+  case automatic
+  /// Always join the rows in a single surface with inset separators.
+  case grouped
   /// Unboxed rows resting directly on the page surface.
   case plain
-  /// Bordered inset card grouping the section's rows on `colorSurface`.
+  /// Raised card with full-width separators between rows.
   case card
 }
 
@@ -143,18 +207,19 @@ public struct PreferenceSection<Content: View, Action: View>: View {
   public var label: String?
   /// A muted note under the rows, for what the section cannot fit.
   public var footer: String?
-  /// Framing style: `.plain` (default) or `.card` (bordered inset group).
+  /// Override the theme’s default grouping for this section.
   public var variant: PreferenceSectionVariant
   /// A control on the heading line, pushed to the trailing edge.
   @ViewBuilder public var action: () -> Action
   @ViewBuilder public var content: () -> Content
 
+  @Environment(\.preferenceColumnInset) private var columnInset
   @Environment(\.theme) private var theme
 
   public init(
     label: String? = nil,
     footer: String? = nil,
-    variant: PreferenceSectionVariant = .plain,
+    variant: PreferenceSectionVariant = .automatic,
     @ViewBuilder action: @escaping () -> Action,
     @ViewBuilder content: @escaping () -> Content
   ) {
@@ -168,42 +233,71 @@ public struct PreferenceSection<Content: View, Action: View>: View {
   public var body: some View {
     let vars = theme.vars
 
+    let style: PreferenceRowStyle = switch variant {
+    case .automatic: vars.preferencesGroupedCardGap > 0 ? .separate : .joined
+    case .grouped: .joined
+    case .plain: .plain
+    case .card: .card
+    }
+    let grouped = style.isGrouped
+    let inset = columnInset ?? (grouped ? vars.preferencesGroupedInset + vars.preferencesGroupedEdgeWidth : 0)
+    let gap = style == .separate ? vars.preferencesGroupedCardGap : vars.strokeHairline
+    let note = grouped ? vars.bodySmall : vars.captionSmall
+
     VStack(alignment: .leading, spacing: 0) {
       if label != nil || Action.self != EmptyView.self {
         HStack(spacing: vars.spacing4) {
           if let label {
-            SectionLabel(label)
+            if grouped {
+              Text(label)
+                .preferenceLine(vars.titleSmall)
+                .foregroundStyle(vars.colorContent)
+            } else {
+              SectionLabel(label)
+            }
           }
           Spacer(minLength: 0)
           HeadingAction { action() }
         }
+        .padding(.horizontal, inset)
         .padding(.bottom, vars.preferencesHeadingGap)
       }
 
-      if variant == .card {
-        VStack(alignment: .leading, spacing: vars.preferencesRowGap) {
+      if style == .card {
+        VStack(alignment: .leading, spacing: vars.strokeHairline) {
           content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, vars.spacing15)
-        .padding(.horizontal, vars.spacing35)
-        .background(vars.colorSurface)
+        .background(vars.colorBorder)
+        .padding(vars.strokeHairline)
+        .background(vars.colorSurfaceRaised)
         .clipShape(RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular))
         .border(vars.colorBorder, width: vars.strokeHairline, cornerRadius: vars.radiusLarge)
       } else {
-        VStack(alignment: .leading, spacing: vars.preferencesRowGap) {
+        VStack(alignment: .leading, spacing: grouped ? gap : vars.preferencesRowGap) {
           content()
         }
+        .padding(.horizontal, style == .plain ? inset : 0)
+        .background(style == .joined ? vars.colorBorder : .clear)
+        .preferenceFrame(vars, visible: style == .joined)
       }
 
       if let footer {
-        Text(footer)
-          .font(vars.captionSmall.font)
-          .lineSpacing(vars.captionSmall.size * PreferenceLeading.note - vars.captionSmall.size)
-          .foregroundStyle(vars.colorContentSubtle)
-          .padding(.top, vars.preferencesFooterGap)
+        Group {
+          if grouped {
+            Text(footer).preferenceLine(note)
+          } else {
+            Text(footer)
+              .font(note.font)
+              .lineSpacing(note.size * PreferenceLeading.note - note.size)
+          }
+        }
+        .foregroundStyle(grouped ? vars.colorContentMuted : vars.colorContentSubtle)
+        .padding(.horizontal, inset)
+        .padding(.top, grouped ? vars.preferencesGroupedPadding : vars.preferencesFooterGap)
       }
     }
+    .environment(\.preferenceRowStyle, style)
   }
 }
 
@@ -212,7 +306,7 @@ public extension PreferenceSection where Action == EmptyView {
   init(
     label: String? = nil,
     footer: String? = nil,
-    variant: PreferenceSectionVariant = .plain,
+    variant: PreferenceSectionVariant = .automatic,
     @ViewBuilder content: @escaping () -> Content
   ) {
     self.init(
@@ -254,6 +348,7 @@ public struct PreferenceGroup<Content: View, Action: View>: View {
   public var body: some View {
     let vars = theme.vars
 
+    let note = vars.bodySmall
     VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: vars.spacing4) {
         // Half a step: the title's leading and the description's already
@@ -266,16 +361,12 @@ public struct PreferenceGroup<Content: View, Action: View>: View {
           // face that stands over a row. A section heading stays a
           // SectionLabel.
           Text(title)
-            .font(vars.titleMedium.font)
-            .lineBox(vars.titleMedium)
+            .preferenceLine(vars.titleMedium)
             .foregroundStyle(vars.colorContent)
           if let description {
             Text(description)
-              .font(vars.captionSmall.font)
-              .lineSpacing(
-                vars.captionSmall.size * PreferenceLeading.note - vars.captionSmall.size
-              )
-              .foregroundStyle(vars.colorContentSubtle)
+              .preferenceLine(note)
+              .foregroundStyle(vars.colorContentMuted)
           }
         }
         Spacer(minLength: 0)
@@ -328,8 +419,12 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
   @ViewBuilder public var trailing: () -> Trailing
 
   @Environment(\.theme) private var theme
+  @Environment(\.preferenceColumnInset) private var columnInset
+  @Environment(\.preferenceRowStyle) private var rowStyle
   @Environment(\.openURL) private var openURL
   @FocusState private var focused: Bool
+
+  private var grouped: Bool { rowStyle.isGrouped }
 
   public init(
     title: String,
@@ -358,6 +453,24 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
   public var body: some View {
     let vars = theme.vars
 
+    // Row faces leave the stack background visible only between rows.
+    let surface: Color = switch rowStyle {
+    case .joined: vars.colorSurfaceMuted
+    case .card: vars.colorSurfaceRaised
+    case .plain, .separate: .clear
+    }
+    control.background(surface)
+  }
+
+  @ViewBuilder private var control: some View {
+    let vars = theme.vars
+    let hoverInset = rowStyle == .plain ? vars.spacing2 : 0
+    let separate = rowStyle == .separate
+    let radius: CGFloat = switch rowStyle {
+    case .separate: vars.radiusLarge
+    case .card: 0
+    case .joined, .plain: vars.controlContainerRadius
+    }
     if isInteractive {
       let trigger: () -> Void = {
         if let onOpen {
@@ -366,38 +479,43 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
           openURL(href)
         }
       }
-      // The row's corner is the shared one for a box that grows: the control
-      // step everywhere, the container step in Bright.
-      Pressable(action: trigger, cornerRadius: vars.controlContainerRadius) { state in
+      Pressable(action: trigger, cornerRadius: radius) { state in
+        let hovered = state.hovered || state.pressed
         row
-          .padding(.horizontal, vars.spacing2)
-          .background(background(hovered: state.hovered || state.pressed))
-          .clipShape(
-            RoundedRectangle(
-              cornerRadius: vars.controlContainerRadius,
-              style: .circular
-            )
-          )
+          .padding(.horizontal, hoverInset)
+          .background(background(hovered: hovered && !separate))
+          .clipShape(RoundedRectangle(cornerRadius: radius, style: .circular))
+          .preferenceFrame(vars, visible: separate, hovered: hovered)
           .animation(vars.motion, value: state.controlState)
       }
       // Pulled out and pushed back in, so the wash is wider than the text
       // while the row still starts on the same left edge as the inert rows
       // above it.
-      .padding(.horizontal, -vars.spacing2)
+      .padding(.horizontal, -hoverInset)
       .focused($focused)
       .focusRing(
         visible: focused,
         color: vars.focusRing,
-        cornerRadius: vars.controlContainerRadius,
+        cornerRadius: radius,
         width: vars.focusWidth
       )
     } else {
-      row
+      row.preferenceFrame(vars, visible: separate)
     }
   }
 
   private var row: some View {
     let vars = theme.vars
+    let minimum: CGFloat = switch rowStyle {
+    case .card: vars.spacing11
+    case .joined, .separate: vars.preferencesGroupedMinHeight
+    case .plain: vars.preferencesRowMinHeight
+    }
+    let cardInset = columnInset.map { $0 - vars.strokeHairline } ?? vars.spacing35
+    let titleStyle = grouped ? vars.bodyMedium : vars.labelQuiet
+    let note = grouped ? vars.bodySmall : vars.captionSmall
+    let pad = grouped ? vars.preferencesGroupedPadding : vars.preferencesRowPadding
+    let controlPad = grouped ? vars.preferencesGroupedControlPadding : vars.preferencesRowControlPadding
     let stackAlignment: VerticalAlignment = align == .top ? .top : .center
 
     return HStack(alignment: stackAlignment, spacing: vars.spacing25) {
@@ -405,33 +523,30 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
       // own ink rather than inheriting a wash.
       icon()
         .environment(\.dazzIconSize, vars.iconMedium)
-      VStack(alignment: .leading, spacing: vars.spacing1) {
-        // A row rests at `labelQuiet`, the way a list row does: every title at
-        // the label weight was a column of bold with nothing left to outrank
-        // it.
+      VStack(alignment: .leading, spacing: grouped ? vars.spacing05 : vars.spacing1) {
         Text(title)
-          .font(vars.labelQuiet.font)
-          .lineBox(vars.labelQuiet)
+          .preferenceLine(titleStyle)
           .foregroundStyle(vars.colorContent)
           .lineLimit(1)
           .truncationMode(.tail)
         if let subtitle {
           Text(subtitle)
-            .font(vars.captionSmall.font)
-            .lineBox(vars.captionSmall)
-            .foregroundStyle(vars.colorContentSubtle)
-            .lineLimit(1)
+            .preferenceLine(note)
+            .foregroundStyle(grouped ? vars.colorContentMuted : vars.colorContentSubtle)
+            .lineLimit(grouped ? nil : 1)
+            .fixedSize(horizontal: false, vertical: grouped)
             .truncationMode(.tail)
         }
       }
       // The pad rides on the text, so a row that grows a subtitle keeps air
       // above the title and below it. A single line padded this way is shorter
       // than the control height, and the row's minimum still centres it.
-      .padding(.vertical, vars.preferencesRowPadding)
+      .padding(.vertical, pad)
       Spacer(minLength: 0)
       if Trailing.self != EmptyView.self || isInteractive {
         HStack(spacing: vars.spacing25) {
           trailing()
+            .environment(\.isPreferenceAccessory, true)
           if onOpen != nil {
             Text("›")
           } else if href != nil {
@@ -439,12 +554,14 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
               .foregroundStyle(vars.colorContentSubtle)
           }
         }
-        .padding(.top, align == .top ? vars.preferencesRowPadding : vars.preferencesRowControlPadding)
-        .padding(.bottom, vars.preferencesRowControlPadding)
+        .padding(.top, align == .top ? pad : controlPad)
+        .padding(.bottom, controlPad)
       }
     }
     .multilineTextAlignment(.leading)
-    .frame(maxWidth: .infinity, minHeight: vars.preferencesRowMinHeight, alignment: .leading)
+    .padding(.horizontal, rowStyle == .card ? cardInset : 0)
+    .padding(.vertical, rowStyle == .card ? vars.spacing2 : 0)
+    .frame(maxWidth: .infinity, minHeight: minimum, alignment: .leading)
   }
 
   /// The wash previews selection — the accent at 8% — because an interactive
@@ -626,8 +743,7 @@ private struct PreferenceSwatch<Value: Hashable>: View {
   var body: some View {
     let outer = page.vars
     let vars = option.variables
-    // A swatch is a card, not a pill: Bright's radius-small is 9999.
-    let radius: CGFloat = 8
+    let radius = outer.radiusLarge
     Tooltip {
       Text(option.label)
     } content: {
@@ -657,7 +773,7 @@ private struct PreferenceSwatch<Value: Hashable>: View {
             width: width * 0.6, height: vars.spacing15), cornerRadius: vars.spacingPx),
             with: .color(vars.colorPrimary[500]))
         }
-        .frame(width: vars.controlSmallSize * 1.5, height: vars.controlSmallSize)
+        .frame(width: outer.controlSmallSize * 1.5, height: outer.controlSmallSize)
         .border(vars.colorBorderStrong, width: vars.strokeHairline,
           cornerRadius: radius)
         .overlay {

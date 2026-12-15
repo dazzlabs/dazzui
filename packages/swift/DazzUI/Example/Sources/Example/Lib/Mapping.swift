@@ -406,7 +406,13 @@ let components: [String: ComponentBuilder] = [
     )
   },
   "PreferenceSection": { n in
-    AnyView(PreferenceSection(label: n.string("label"), footer: n.string("footer")) { n.kids })
+    AnyView(
+      PreferenceSection(
+        label: n.string("label"),
+        footer: n.string("footer"),
+        variant: n.option("variant", PreferenceSectionVariant.automatic)
+      ) { n.kids }
+    )
   },
   "Preferences": { n in AnyView(Preferences { n.kids }) },
   "PreferenceThemeSwatches": { n in

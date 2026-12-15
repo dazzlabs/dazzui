@@ -33,6 +33,7 @@ public struct KeyCap<Label: View>: View {
   @ViewBuilder public var label: () -> Label
 
   @Environment(\.theme) private var theme
+  @Environment(\.isHighlightedMenuItem) private var highlighted
 
   public init(
     size: KeyCapSize = .medium,
@@ -75,6 +76,7 @@ public struct KeyCap<Label: View>: View {
   }
 
   private var content: Color {
+    if highlighted && variant != .key { return theme.vars.colorOnAccent }
     switch variant {
     case .hint: return theme.vars.colorContentFaint
     case .strong: return theme.vars.colorContentSubtle

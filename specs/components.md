@@ -150,6 +150,8 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   override; omitting that override uses the value as the theme name. The
   miniature window reads its own generated palette and geometry, while the
   selection ring and the gap between swatches use the surrounding theme.
+  In React and SwiftUI, the page sets the preview frame size and corner
+  radius so all options line up even when their palettes differ.
   Selecting reports a value rather than applying a theme to the app. Native
   previews wrap at the trailing edge of narrow preference rows. Flutter and
   SwiftUI accept controlled or default values; WinUI exposes a bindable
@@ -245,6 +247,53 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   `sidebar.item.padding.inline` + half of `icon.medium`. Keep the scroll
   offset, row heights and space for hidden headings and submenus. Hidden
   content must leave the focus order and accessibility tree.
+
+## Preference sections in React and SwiftUI
+
+`PreferenceSection` follows the active theme by default. React calls the
+default `auto`, SwiftUI calls it `.automatic`. Both accept explicit
+`grouped`, `plain` and `card` variants.
+
+- Automatic sections use one continuous group with inset separators
+  across the drawn and imported families. Windows 11 uses a separate
+  card for each row with a small gap between cards.
+- Grouped always uses the continuous layout, including on Windows 11.
+  Plain keeps the unboxed layout. Card uses a raised surface, a border
+  and full-width separators for dialog forms.
+
+Inside a `Preferences` column, all four variants share the same leading
+text edge and trailing control edge. Standalone plain and card sections
+retain their own spacing.
+
+The `preferences.grouped` tokens in `ds/tokens/component/preferences.yaml`
+set the horizontal inset, row minimum height, text and control padding,
+edge width and card gap. `ds/themes/desktops.yaml` adjusts these metrics
+for each desktop. The joined layout uses the theme's large radius, muted
+surface, border colour and hairline. A section title uses `titleSmall`,
+row titles use `bodyMedium`, and descriptions wrap in `bodySmall`. A
+trailing select fits its content. Standalone controls retain their sizing.
+
+## macOS appearance in React and SwiftUI
+
+The macOS 15 and 27 families opt into these controls in light and dark
+mode. Set `data-theme="macos27-light"` on the document element in React
+so portaled menus inherit the theme too. SwiftUI reads the family from
+`.theme(.macos27Light)`. System sizing, user scaling and SwiftUI's
+`.menuPresentation(.native)` remain independent choices.
+
+- A trailing `Select` shows its value and paired chevrons, and a recessed
+  `Button` uses the smaller accessory corner.
+- `Switch` slides a circular thumb on macOS 15 and a wider thumb on 27.
+  `SegmentedControl` lifts the selected segment. `TextField` and `Select`
+  use the focus ring and preserve their error and disabled states.
+- `Sidebar` mutes the filled selection when its window is inactive.
+  Drawn `Menu` rows highlight immediately with the accent and keep the
+  shortcut and icon legible on the same fill.
+
+React scopes these rules in `src/styles/macos.css` and stops at nested
+themes. SwiftUI resolves the same choices in `Theme/MacAppearance.swift`
+and the corresponding views. Both reuse the active theme's type, colour,
+spacing, motion and control recipes.
 
 ## HarmonyOS desktop
 

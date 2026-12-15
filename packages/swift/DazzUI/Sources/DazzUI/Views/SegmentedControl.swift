@@ -167,12 +167,13 @@ private struct Segment<Value: Hashable>: View {
       .padding(.trailing, metrics.paddingInline)
       .frame(maxWidth: stretch ? .infinity : nil)
       .frame(height: height)
-      .background(surface)
+      .background(theme.usesMacControls && state.pressed && !checked
+        ? vars.colorSurfaceSubtle : surface)
       .clipShape(RoundedRectangle(cornerRadius: radius, style: .circular))
       // Both active styles lift with the hairline shadow, and the label
       // takes the full label weight — selection is a weight shift as much
       // as a fill.
-      .tokenShadow(checked ? vars.shadow2xs : [.none])
+      .tokenShadow(checked ? (theme.usesMacControls ? vars.shadowXs : vars.shadow2xs) : [.none])
       .opacity(item.disabled ? Self.disabledOpacity : 1)
       .animation(vars.motion, value: state.controlState)
     }
@@ -200,7 +201,10 @@ private struct Segment<Value: Hashable>: View {
   }
 
   private var weight: Font.Weight {
-    checked ? theme.vars.labelMedium.weight : theme.vars.labelQuiet.weight
+    if theme.usesMacControls {
+      return checked ? theme.vars.labelQuiet.weight : theme.vars.bodyMedium.weight
+    }
+    return checked ? theme.vars.labelMedium.weight : theme.vars.labelQuiet.weight
   }
 
   private var surface: Color {

@@ -27,6 +27,9 @@ metrics:
   # macOS 27 Golden Gate, Liquid Glass: buttons are capsules at the large
   # size, and every other corner is concentric with the 16pt window.
   macos27:
+    preferences.grouped.inset: "{spacing.2.5}"
+    preferences.grouped.min-height: "{spacing.9}"
+    preferences.grouped.edge-width: "{spacing.0}"
     radius.tiny: 6px
     # A button, a search field and a segmented track are capsules at every
     # size; a text field is the rounded rectangle Liquid Glass draws it as.
@@ -56,6 +59,8 @@ metrics:
   # macOS 15 Sequoia: NSButton's rounded bezel at 6pt, NSBox at 6pt, a
   # window and a popover at 10pt.
   macos15:
+    preferences.grouped.inset: "{spacing.2.5}"
+    preferences.grouped.min-height: "{spacing.9}"
     radius.tiny: 4px
     radius.small: 6px
     radius.medium: 6px
@@ -80,6 +85,10 @@ metrics:
       label: 13
   # Windows 11: Fluent's ControlCornerRadius 4 and OverlayCornerRadius 8.
   windows11:
+    preferences.grouped.inset: "{spacing.4}"
+    preferences.grouped.min-height: "{spacing.12}"
+    preferences.grouped.padding: "{spacing.3}"
+    preferences.grouped.card-gap: "{spacing.1}"
     icon.small: "{spacing.3.5}"
     icon.medium: "{spacing.5}"
     icon.large: "{spacing.6}"
@@ -109,6 +118,10 @@ metrics:
   # Yaru keeps the geometry of: $button_radius 9, $card_radius 12, a window
   # at $button_radius + 6.
   adwaita:
+    preferences.grouped.inset: "{spacing.4}"
+    preferences.grouped.min-height: "{spacing.12}"
+    preferences.grouped.padding: "{spacing.3}"
+    preferences.grouped.control-padding: "{spacing.2.5}"
     icon.small: "{spacing.3.5}"
     icon.medium: "{spacing.5}"
     icon.large: "{spacing.6}"
@@ -136,6 +149,10 @@ metrics:
       label: 14.5
   # KDE Plasma's Breeze: Frame_FrameRadius 5 for every frame and button.
   kde:
+    preferences.grouped.inset: "{spacing.2.5}"
+    preferences.grouped.min-height: "{spacing.9}"
+    preferences.grouped.padding: "{spacing.2}"
+    preferences.grouped.control-padding: "{spacing.1.5}"
     radius.tiny: 3px
     radius.small: 5px
     radius.medium: 5px

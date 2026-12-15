@@ -35,6 +35,7 @@ public struct Button<Label: View>: View {
   @ViewBuilder public var label: () -> Label
 
   @Environment(\.theme) private var theme
+  @Environment(\.isPreferenceAccessory) private var accessory
   @FocusState private var focused: Bool
 
   public init(
@@ -124,6 +125,9 @@ public struct Button<Label: View>: View {
   public var body: some View {
     let vars = theme.vars
     let metrics = vars.metrics(size)
+    let inline = theme.usesMacControls && accessory && variant == .recessed
+    let radius = inline ? vars.radiusTiny : metrics.radius
+    let inset = inline ? vars.spacing3 : metrics.paddingInline
     let isInteractive = enabled && !loading
     let hasLeading = loading || leading != nil
     // A glyph beside a label is drawn `control.label-glyph.shrink` under the
@@ -131,13 +135,13 @@ public struct Button<Label: View>: View {
     // less. A stroke's width is reserved on both ends either way.
     let glyphSize = metrics.iconSize - vars.controlLabelGlyphShrink
     let leadingPadding =
-      metrics.paddingInline + vars.spacingPx
+      inset + vars.spacingPx
       - (hasLeading ? vars.controlLabelGlyphInset : 0)
     let trailingPadding =
-      metrics.paddingInline + vars.spacingPx
+      inset + vars.spacingPx
       - (trailing == nil ? 0 : vars.controlLabelGlyphInset)
 
-    Pressable(action: action, enabled: isInteractive, cornerRadius: metrics.radius) { state in
+    Pressable(action: action, enabled: isInteractive, cornerRadius: radius) { state in
       let colors = vars.controlColors(
         variant: variant,
         tint: tint,
@@ -145,7 +149,7 @@ public struct Button<Label: View>: View {
       )
       // The box, drawn twice: once filled behind the label and once stroked
       // over it, so each colour has a layer of its own to crossfade on.
-      let shape = RoundedRectangle(cornerRadius: metrics.radius, style: .circular)
+      let shape = RoundedRectangle(cornerRadius: radius, style: .circular)
 
       HStack(spacing: metrics.gap) {
         Group {
@@ -210,7 +214,7 @@ public struct Button<Label: View>: View {
     .focusRing(
       visible: focused && isInteractive,
       color: vars.focusRing,
-      cornerRadius: metrics.radius,
+      cornerRadius: radius,
       width: vars.focusWidth
     )
   }
@@ -218,6 +222,11 @@ public struct Button<Label: View>: View {
   /// The one action a view points at also carries the extra weight, and gives
   /// it up when it flattens.
   private func font(metrics: ControlMetrics, state: PressableState) -> Font {
+    if theme.usesMacControls {
+      let weight = variant == .filled && state.enabled
+        ? theme.vars.labelMedium.weight : theme.vars.bodyMedium.weight
+      return metrics.content.resolvedFont(weight: weight)
+    }
     guard variant == .filled, state.enabled else { return metrics.content.font }
     return .system(
       size: metrics.content.size,

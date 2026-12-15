@@ -1,0 +1,205 @@
+/* The trigger renders both glyphs so switching a theme keeps an open
+   select, its focus and its form value. */
+.dz-select__chevron > .dz-select__pair {
+  display: none;
+}
+
+/* Stop at a nested palette, including theme previews. All lengths come
+   from the active sheet so the gallery's scale applies exactly once. */
+@scope ([data-theme^='macos27-'], [data-theme^='macos15-']) to ([data-theme]) {
+  .dz-button,
+  .dz-button[data-variant='filled']:is(:disabled, [aria-disabled='true']) {
+    font-weight: var(--body-medium-font-weight);
+  }
+
+  .dz-button[data-variant='filled'] {
+    font-weight: var(--label-medium-font-weight);
+  }
+
+  .dz-preference-row__trailing .dz-button[data-variant='recessed'] {
+    border-radius: var(--radius-tiny);
+    --control-padding-inline: var(--spacing-3);
+  }
+
+  /* Keep invalid and disabled field recipes intact. */
+  .dz-text-field:not(:disabled, [aria-invalid='true']),
+  .dz-text-field__group:not([data-disabled], :has([aria-invalid='true'])),
+  .dz-select:not([data-disabled], [aria-invalid='true']) {
+    background-color: var(--color-surface);
+  }
+
+  .dz-text-field:focus:not(:disabled, [aria-invalid='true']),
+  .dz-text-field__group:focus-within:not([data-disabled], :has([aria-invalid='true'])),
+  .dz-select:is(:focus-visible, [data-popup-open]):not([data-disabled], [aria-invalid='true']) {
+    box-shadow: 0 0 0 var(--focus-width) var(--focus-ring);
+  }
+
+  .dz-select__chevron {
+    color: inherit;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dz-select__chevron > svg:first-child {
+    display: none;
+  }
+
+  .dz-select__chevron > .dz-select__pair {
+    display: block;
+    width: var(--icon-medium);
+    height: var(--icon-medium);
+  }
+
+  .dz-preference-row__trailing .dz-select {
+    width: auto;
+    gap: var(--spacing-3);
+    padding-inline: var(--spacing-1);
+    padding-block: 0;
+  }
+
+  .dz-preference-row__trailing .dz-select:not([aria-invalid='true'], [data-disabled]) {
+    background-color: transparent;
+    border-color: transparent;
+  }
+
+  .dz-preference-row__trailing .dz-select__chevron {
+    width: min(var(--spacing-5), var(--control-size));
+    height: min(var(--spacing-5), var(--control-size));
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface-inset);
+  }
+
+  .dz-preference-row__trailing .dz-select:is(:hover, [data-popup-open]):not([data-disabled]) .dz-select__chevron {
+    background-color: var(--color-surface-sunken);
+  }
+
+  .dz-switch {
+    --thumb-width: var(--switch-medium-thumb);
+  }
+
+  .dz-switch[data-size='small'] {
+    --thumb-width: var(--switch-small-thumb);
+  }
+
+  .dz-switch[data-size='large'] {
+    --thumb-width: var(--switch-large-thumb);
+  }
+
+  .dz-switch[data-checked] {
+    justify-content: flex-start;
+  }
+
+  .dz-switch[data-size] .dz-switch__thumb {
+    position: relative;
+    inset-inline-start: 0;
+    width: var(--thumb-width);
+    height: 100%;
+    background-color: var(--color-on-accent);
+    box-shadow: var(--shadow-xs);
+    transition:
+      inset-inline-start var(--motion-duration) var(--motion-easing),
+      width var(--motion-duration) var(--motion-easing);
+  }
+
+  .dz-switch[data-checked] .dz-switch__thumb {
+    inset-inline-start: calc(100% - var(--thumb-width));
+  }
+
+  .dz-switch:active:not([data-disabled]) .dz-switch__thumb {
+    width: calc(var(--thumb-width) + var(--spacing-0-5));
+  }
+
+  .dz-switch[data-checked]:active:not([data-disabled]) .dz-switch__thumb {
+    inset-inline-start: calc(100% - var(--thumb-width) - var(--spacing-0-5));
+  }
+
+  .dz-segmented-control__segment {
+    font-weight: var(--body-medium-font-weight);
+  }
+
+  .dz-segmented-control .dz-segmented-control__segment[data-pressed] {
+    font-weight: var(--label-quiet-font-weight);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .dz-segmented-control__segment:active:not([data-disabled], [data-pressed]) {
+    background-color: var(--color-surface-subtle);
+  }
+
+  .dz-sidebar__group-label.dz-section-label {
+    color: var(--color-content-muted);
+    font-size: var(--body-small-font-size);
+    line-height: var(--body-small-line-height);
+  }
+
+  .dz-sidebar__menu-button:not([data-size='large']) {
+    border-radius: var(--control-field-radius);
+  }
+
+  .dz-sidebar__menu-button:not([data-variant='plain']) {
+    font-weight: var(--body-medium-font-weight);
+  }
+
+  .dz-sidebar__menu-button[aria-current]:not([data-variant='plain']) {
+    font-weight: var(--label-quiet-font-weight);
+  }
+
+  .dz-window-frame[data-inactive] .dz-sidebar__menu-button[data-variant='filled'][aria-current] {
+    background-color: var(--color-surface-sunken);
+    color: var(--color-content);
+  }
+
+  .dz-window-frame[data-inactive] .dz-sidebar__menu-button[data-variant='filled'][aria-current] ~ .dz-sidebar__menu-badge {
+    color: var(--color-content);
+  }
+
+  /* A neutral menu still tracks the accent. Rebind both grades at the
+     tint scope so the filled recipe picks the right one for the mode. */
+  .dz-menu[data-tint='neutral'],
+  .dz-popup-positioner[data-tint='neutral']:has(> .dz-select__popup, > .dz-combobox__popup) {
+    --tint-500: var(--color-primary-500);
+    --tint-600: var(--color-primary-600);
+  }
+
+  :is(.dz-menu, .dz-select__popup, .dz-combobox__popup) {
+    border-radius: var(--frame-popover-radius);
+
+    .dz-popup__item {
+      border-radius: calc(var(--frame-popover-radius) - var(--spacing-1));
+      font-weight: var(--body-medium-font-weight);
+      padding-block: var(--spacing-1-5);
+      transition: none;
+    }
+
+    .dz-popup__item:is([data-highlighted], [data-popup-open]):not([data-disabled]) {
+      background-color: var(--control-color-filled-surface-normal);
+      color: var(--control-color-filled-content-normal);
+
+      :is(.dz-popup__icon, .dz-popup__shortcut, .dz-popup__chevron, .dz-key-cap:not([data-variant='key'])) {
+        color: inherit;
+      }
+    }
+  }
+}
+
+/* The newer switch has a wider thumb. Sequoia keeps a circle. */
+@scope ([data-theme^='macos27-']) to ([data-theme]) {
+  .dz-switch[data-size] {
+    padding: calc(var(--spacing-1-5) / 4);
+    height: var(--track-height);
+    --thumb-width: calc(var(--track-height) + var(--spacing-1));
+  }
+
+  .dz-switch[data-size='small'] {
+    --track-height: var(--spacing-3-5);
+  }
+
+  .dz-switch[data-size='medium'] {
+    --track-height: var(--spacing-4);
+    width: var(--spacing-9);
+  }
+
+  .dz-switch[data-size='large'] {
+    --track-height: var(--spacing-5);
+  }
+}

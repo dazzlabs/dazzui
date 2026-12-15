@@ -1,6 +1,10 @@
 import { Input } from '@base-ui/react/input'
 import { Select as Base } from '@base-ui/react/select'
-import { ChevronDown12Regular, Checkmark12Filled } from '@fluentui/react-icons'
+import {
+  ChevronDown12Regular,
+  ChevronUpDown16Regular,
+  Checkmark12Filled,
+} from '@fluentui/react-icons'
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 
 import { cx } from '../lib/cx'
@@ -240,6 +244,7 @@ export function Select<T extends string = string>({
         </Base.Value>
         <Base.Icon className="dz-select__chevron">
           <ChevronDown12Regular />
+          <ChevronUpDown16Regular className="dz-select__pair" />
         </Base.Icon>
       </Base.Trigger>
       <Base.Portal>

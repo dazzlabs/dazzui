@@ -163,7 +163,6 @@ struct ThemePanel: View, Equatable {
     return OptionCard(
       selected: selected,
       padding: EdgeInsets(),
-      cornerRadius: 8,
       action: action,
       title: {
         VStack(spacing: 0) {

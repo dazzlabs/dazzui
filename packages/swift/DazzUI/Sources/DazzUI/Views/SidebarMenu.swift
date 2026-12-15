@@ -104,6 +104,18 @@ public struct SidebarMenuButton<Leading: View, Label: View, Badge: View, RowActi
   @Environment(\.sidebarSide) private var side
   @Environment(\.layoutDirection) private var direction
   @FocusState private var focused: Bool
+  #if os(macOS)
+    @Environment(\.controlActiveState) private var windowState
+  #endif
+
+  private var inactiveSelection: Bool {
+    #if os(macOS)
+      theme.usesMacControls && windowState == .inactive && active && variant == .filled
+    #else
+      false
+    #endif
+  }
+
   @State private var rowHovered = false
 
   public init(
@@ -184,7 +196,9 @@ public struct SidebarMenuButton<Leading: View, Label: View, Badge: View, RowActi
 
   private var rowBody: some View {
     let vars = theme.vars
-    let radius = size == .large ? vars.radiusLarge : vars.radiusSmall
+    let corner = theme.usesMacControls ? vars.controlFieldRadius : vars.radiusSmall
+    let radius = size == .large ? vars.radiusLarge : corner
+    let weight = theme.usesMacControls && !active ? vars.bodyMedium.weight : vars.labelQuiet.weight
     let hasTrailing = !isIconCompact && (badge != nil || rowAction != nil)
 
     return Pressable(action: action, enabled: enabled, cornerRadius: radius) { state in
@@ -202,10 +216,12 @@ public struct SidebarMenuButton<Leading: View, Label: View, Badge: View, RowActi
             .environment(\.layoutDirection, direction)
             .truncationMode(.tail)
         }
-        Spacer(minLength: 0)
+        // The row's maxWidth already expands it. A second spacer adds
+        // another HStack gap and cuts off labels next to a badge.
+        if !theme.usesMacControls { Spacer(minLength: 0) }
       }
       .font(vars.labelQuiet.font)
-      .fontWeight(variant == .plain ? vars.labelMedium.weight : vars.labelQuiet.weight)
+      .fontWeight(variant == .plain ? vars.labelMedium.weight : weight)
       .lineLimit(1)
       // `line-height: 1`: the content box is one em, and the padding is what
       // makes the row a control height. Left to itself a `Text` is as tall
@@ -281,6 +297,7 @@ public struct SidebarMenuButton<Leading: View, Label: View, Badge: View, RowActi
 
   private func background(_ state: PressableState) -> Color {
     guard state.enabled else { return .clear }
+    if inactiveSelection { return theme.vars.colorSurfaceSunken }
     let hover = hovering(state) && !active
     switch variant {
     case .filled:
@@ -317,6 +334,7 @@ public struct SidebarMenuButton<Leading: View, Label: View, Badge: View, RowActi
   private func foreground(_ state: PressableState) -> Color {
     let vars = theme.vars
     if !state.enabled { return color(.normal, .content, .disabled) }
+    if inactiveSelection { return vars.colorContent }
     if active {
       switch variant {
       case .filled: return color(.filled, .content, .normal)
@@ -337,6 +355,7 @@ public struct SidebarMenuButton<Leading: View, Label: View, Badge: View, RowActi
   /// with it rather than staying grey on accent.
   private func badgeColor(_ state: PressableState) -> Color {
     let vars = theme.vars
+    if inactiveSelection { return vars.colorContent }
     if active {
       switch variant {
       case .filled: return color(.filled, .content, .normal)

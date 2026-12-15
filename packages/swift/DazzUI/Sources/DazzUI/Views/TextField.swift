@@ -97,7 +97,10 @@ struct FieldStyle: Equatable {
   let glow: Color
   let glowing: Bool
 
-  init(vars: ThemeVariables, tint: Tint, invalid: Bool, enabled: Bool, focused: Bool) {
+  init(
+    vars: ThemeVariables, tint: Tint, invalid: Bool, enabled: Bool, focused: Bool,
+    mac: Bool = false, inline: Bool = false
+  ) {
     let ramp = vars.ramp(tint)
 
     // The stylesheet writes base, `:focus`, `[aria-invalid]` and `:disabled`
@@ -110,14 +113,18 @@ struct FieldStyle: Equatable {
       self.surface = ramp[50]
       self.content = ramp[800]
     } else {
-      self.surface = focused ? vars.colorSurface : vars.colorSurfaceMuted
+      self.surface = inline ? .clear : (mac || focused ? vars.colorSurface : vars.colorSurfaceMuted)
       self.content = vars.colorContent
     }
 
-    self.border = invalid || (focused && enabled) ? ramp[600] : vars.colorBorderStrong
+    if inline && enabled && !invalid {
+      self.border = .clear
+    } else {
+      self.border = invalid || (focused && enabled) ? ramp[600] : vars.colorBorderStrong
+    }
     // The error rule replaces no box-shadow, so a focused field glows whatever
     // tone it is in — and erroring, it is already on the danger ramp.
-    self.glow = ramp[600].opacity(vars.focusGlowAlpha)
+    self.glow = mac && !invalid ? vars.focusRing : ramp[600].opacity(vars.focusGlowAlpha)
     self.glowing = focused && enabled
   }
 
@@ -466,7 +473,8 @@ public struct TextField: View {
             tint: ramp,
             invalid: state == .error,
             enabled: enabled,
-            focused: focused
+            focused: focused,
+            mac: theme.usesMacControls
           ),
           // A growing box takes the container corner; a single line takes the
           // field corner, one step above the buttons' in every drawn family.
@@ -577,6 +585,7 @@ public struct Select<Value: Hashable>: View {
 
   @Environment(\.theme) private var theme
   @Environment(\.menuPresentation) private var presentation
+  @Environment(\.isPreferenceAccessory) private var accessory
   @FocusState private var focused: Bool
   @State private var open = false
 
@@ -653,14 +662,16 @@ public struct Select<Value: Hashable>: View {
     let metrics = vars.metrics(size.controlSize)
     let chosen = selectedOption()
     let chosenLabel = chosen?.label ?? placeholder
+    let inline = theme.usesMacControls && accessory
+    let chevronSize = min(vars.spacing5, metrics.size)
 
     return Pressable(
       action: { open.toggle() },
       enabled: enabled,
       cornerRadius: vars.controlFieldRadius
-    ) { _ in
-      // The value takes the room and the chevron sits at the trailing edge.
-      HStack(spacing: vars.spacing2) {
+    ) { interaction in
+      let tracking = enabled && (interaction.hovered || open)
+      HStack(spacing: inline ? vars.spacing3 : vars.spacing2) {
         ZStack(alignment: .leading) {
           if width == .longestOption {
             // Every label, unseen, so the box is the longest one's width.
@@ -677,12 +688,22 @@ public struct Select<Value: Hashable>: View {
         }
         .lineLimit(1)
         .truncationMode(.tail)
-        .frame(maxWidth: width == .fill ? .infinity : nil, alignment: .leading)
-        Icon(.chevronDown12Regular, size: vars.iconSmall)
-          .foregroundStyle(vars.colorContentSubtle)
+        .frame(maxWidth: width == .fill && !accessory ? .infinity : nil, alignment: .leading)
+        if theme.usesMacControls {
+          Icon(.chevronUpDown16Regular, size: vars.iconMedium)
+            .frame(width: inline ? chevronSize : nil, height: inline ? chevronSize : nil)
+            .background {
+              if inline {
+                Circle().fill(tracking ? vars.colorSurfaceSunken : vars.colorSurfaceInset)
+              }
+            }
+        } else {
+          Icon(.chevronDown12Regular, size: vars.iconSmall)
+            .foregroundStyle(vars.colorContentSubtle)
+        }
       }
       .font(FieldStyle.font(size: metrics.content.size, mono: false, vars: vars))
-      .padding(.horizontal, metrics.paddingInline)
+      .padding(.horizontal, (inline ? vars.spacing1 : metrics.paddingInline) + (accessory ? vars.strokeHairline : 0))
       .frame(height: metrics.size)
       // The trigger of an open list is not idle, so it lifts while the list
       // is open as well as while it holds the focus.
@@ -692,7 +713,9 @@ public struct Select<Value: Hashable>: View {
           tint: tintFor(state, tint),
           invalid: state == .error,
           enabled: enabled,
-          focused: focused || open
+          focused: focused || open,
+          mac: theme.usesMacControls,
+          inline: inline
         ),
         cornerRadius: vars.controlFieldRadius,
         vars: vars
@@ -728,7 +751,7 @@ public struct Select<Value: Hashable>: View {
         checked: option.value == selection,
         disabled: !option.enabled
       ),
-      tint: .neutral
+      tint: theme.usesMacControls ? tint : .neutral
     ) {
       selection = option.value
       open = false

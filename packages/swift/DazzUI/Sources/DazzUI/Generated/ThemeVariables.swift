@@ -148,6 +148,12 @@ public struct ThemeVariables: Sendable {
     var menuMinWidth: CGFloat
     var menuItemPadding: CGFloat
     var preferencesWidth: CGFloat
+    var preferencesGroupedInset: CGFloat
+    var preferencesGroupedMinHeight: CGFloat
+    var preferencesGroupedPadding: CGFloat
+    var preferencesGroupedControlPadding: CGFloat
+    var preferencesGroupedEdgeWidth: CGFloat
+    var preferencesGroupedCardGap: CGFloat
     var previewCardOpenDelay: Double
     var previewCardCloseDelay: Double
     var previewCardWidth: CGFloat
@@ -438,6 +444,12 @@ public struct ThemeVariables: Sendable {
       menuMinWidth: CGFloat,
       menuItemPadding: CGFloat,
       preferencesWidth: CGFloat,
+      preferencesGroupedInset: CGFloat,
+      preferencesGroupedMinHeight: CGFloat,
+      preferencesGroupedPadding: CGFloat,
+      preferencesGroupedControlPadding: CGFloat,
+      preferencesGroupedEdgeWidth: CGFloat,
+      preferencesGroupedCardGap: CGFloat,
       previewCardOpenDelay: Double,
       previewCardCloseDelay: Double,
       previewCardWidth: CGFloat,
@@ -642,6 +654,12 @@ public struct ThemeVariables: Sendable {
       self.menuMinWidth = menuMinWidth
       self.menuItemPadding = menuItemPadding
       self.preferencesWidth = preferencesWidth
+      self.preferencesGroupedInset = preferencesGroupedInset
+      self.preferencesGroupedMinHeight = preferencesGroupedMinHeight
+      self.preferencesGroupedPadding = preferencesGroupedPadding
+      self.preferencesGroupedControlPadding = preferencesGroupedControlPadding
+      self.preferencesGroupedEdgeWidth = preferencesGroupedEdgeWidth
+      self.preferencesGroupedCardGap = preferencesGroupedCardGap
       self.previewCardOpenDelay = previewCardOpenDelay
       self.previewCardCloseDelay = previewCardCloseDelay
       self.previewCardWidth = previewCardWidth
@@ -849,6 +867,12 @@ public struct ThemeVariables: Sendable {
         menuMinWidth: menuMinWidth,
         menuItemPadding: menuItemPadding,
         preferencesWidth: preferencesWidth,
+        preferencesGroupedInset: preferencesGroupedInset,
+        preferencesGroupedMinHeight: preferencesGroupedMinHeight,
+        preferencesGroupedPadding: preferencesGroupedPadding,
+        preferencesGroupedControlPadding: preferencesGroupedControlPadding,
+        preferencesGroupedEdgeWidth: preferencesGroupedEdgeWidth,
+        preferencesGroupedCardGap: preferencesGroupedCardGap,
         previewCardOpenDelay: previewCardOpenDelay,
         previewCardCloseDelay: previewCardCloseDelay,
         previewCardWidth: previewCardWidth,
@@ -1091,6 +1115,12 @@ public struct ThemeVariables: Sendable {
     menuMinWidth: CGFloat = 176.0,
     menuItemPadding: CGFloat = 7.0,
     preferencesWidth: CGFloat = 480.0,
+    preferencesGroupedInset: CGFloat = 12.0,
+    preferencesGroupedMinHeight: CGFloat = 40.0,
+    preferencesGroupedPadding: CGFloat = 10.0,
+    preferencesGroupedControlPadding: CGFloat = 8.0,
+    preferencesGroupedEdgeWidth: CGFloat = 1.0,
+    preferencesGroupedCardGap: CGFloat = 0.0,
     previewCardOpenDelay: Double = 0.6,
     previewCardCloseDelay: Double = 0.3,
     previewCardWidth: CGFloat = 320.0,
@@ -1331,6 +1361,12 @@ public struct ThemeVariables: Sendable {
       menuMinWidth: menuMinWidth,
       menuItemPadding: menuItemPadding,
       preferencesWidth: preferencesWidth,
+      preferencesGroupedInset: preferencesGroupedInset,
+      preferencesGroupedMinHeight: preferencesGroupedMinHeight,
+      preferencesGroupedPadding: preferencesGroupedPadding,
+      preferencesGroupedControlPadding: preferencesGroupedControlPadding,
+      preferencesGroupedEdgeWidth: preferencesGroupedEdgeWidth,
+      preferencesGroupedCardGap: preferencesGroupedCardGap,
       previewCardOpenDelay: previewCardOpenDelay,
       previewCardCloseDelay: previewCardCloseDelay,
       previewCardWidth: previewCardWidth,
@@ -2350,6 +2386,48 @@ public struct ThemeVariables: Sendable {
       storage.preferencesWidth = newValue
     }
   }
+  public var preferencesGroupedInset: CGFloat {
+    get { storage.preferencesGroupedInset }
+    set {
+      ensureUnique()
+      storage.preferencesGroupedInset = newValue
+    }
+  }
+  public var preferencesGroupedMinHeight: CGFloat {
+    get { storage.preferencesGroupedMinHeight }
+    set {
+      ensureUnique()
+      storage.preferencesGroupedMinHeight = newValue
+    }
+  }
+  public var preferencesGroupedPadding: CGFloat {
+    get { storage.preferencesGroupedPadding }
+    set {
+      ensureUnique()
+      storage.preferencesGroupedPadding = newValue
+    }
+  }
+  public var preferencesGroupedControlPadding: CGFloat {
+    get { storage.preferencesGroupedControlPadding }
+    set {
+      ensureUnique()
+      storage.preferencesGroupedControlPadding = newValue
+    }
+  }
+  public var preferencesGroupedEdgeWidth: CGFloat {
+    get { storage.preferencesGroupedEdgeWidth }
+    set {
+      ensureUnique()
+      storage.preferencesGroupedEdgeWidth = newValue
+    }
+  }
+  public var preferencesGroupedCardGap: CGFloat {
+    get { storage.preferencesGroupedCardGap }
+    set {
+      ensureUnique()
+      storage.preferencesGroupedCardGap = newValue
+    }
+  }
   public var previewCardOpenDelay: Double {
     get { storage.previewCardOpenDelay }
     set {
@@ -3144,6 +3222,12 @@ public struct ThemeVariables: Sendable {
       menuMinWidth: menuMinWidth * scale,
       menuItemPadding: menuItemPadding * scale,
       preferencesWidth: preferencesWidth * scale,
+      preferencesGroupedInset: preferencesGroupedInset * scale,
+      preferencesGroupedMinHeight: preferencesGroupedMinHeight * scale,
+      preferencesGroupedPadding: preferencesGroupedPadding * scale,
+      preferencesGroupedControlPadding: preferencesGroupedControlPadding * scale,
+      preferencesGroupedEdgeWidth: preferencesGroupedEdgeWidth,
+      preferencesGroupedCardGap: preferencesGroupedCardGap * scale,
       previewCardOpenDelay: previewCardOpenDelay,
       previewCardCloseDelay: previewCardCloseDelay,
       previewCardWidth: previewCardWidth * scale,
@@ -7494,6 +7578,9 @@ public extension ThemeVariables {
     captionMedium: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 11.0, weight: .regular, lineHeight: 14.0),
     captionLarge: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 13.0, weight: .regular, lineHeight: 16.0),
     checkboxRadius: 4.0,
+    preferencesGroupedInset: 10.0,
+    preferencesGroupedMinHeight: 36.0,
+    preferencesGroupedEdgeWidth: 0.0,
     progressGradientFrom: Colors.macos27Light[600],
     progressGradientTo: Colors.macos27Light[300]
   )
@@ -7565,6 +7652,9 @@ public extension ThemeVariables {
     captionMedium: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 11.0, weight: .regular, lineHeight: 14.0),
     captionLarge: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 13.0, weight: .regular, lineHeight: 16.0),
     checkboxRadius: 4.0,
+    preferencesGroupedInset: 10.0,
+    preferencesGroupedMinHeight: 36.0,
+    preferencesGroupedEdgeWidth: 0.0,
     progressGradientFrom: Colors.macos27Dark[500],
     progressGradientTo: Colors.macos27Dark[300],
     controlColorFilledSurfaceNormalShade: 500,
@@ -7653,6 +7743,8 @@ public extension ThemeVariables {
     captionMedium: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 11.0, weight: .regular, lineHeight: 14.0),
     captionLarge: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 13.0, weight: .regular, lineHeight: 16.0),
     checkboxRadius: 3.0,
+    preferencesGroupedInset: 10.0,
+    preferencesGroupedMinHeight: 36.0,
     progressGradientFrom: Colors.macos15Light[600],
     progressGradientTo: Colors.macos15Light[300]
   )
@@ -7724,6 +7816,8 @@ public extension ThemeVariables {
     captionMedium: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 11.0, weight: .regular, lineHeight: 14.0),
     captionLarge: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 13.0, weight: .regular, lineHeight: 16.0),
     checkboxRadius: 3.0,
+    preferencesGroupedInset: 10.0,
+    preferencesGroupedMinHeight: 36.0,
     progressGradientFrom: Colors.macos15Dark[500],
     progressGradientTo: Colors.macos15Dark[300],
     controlColorFilledSurfaceNormalShade: 500,
@@ -7815,6 +7909,10 @@ public extension ThemeVariables {
     captionMedium: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 12.0, weight: .regular, lineHeight: 16.0),
     captionLarge: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 14.0, weight: .regular, lineHeight: 20.0),
     checkboxRadius: 4.0,
+    preferencesGroupedInset: 16.0,
+    preferencesGroupedMinHeight: 48.0,
+    preferencesGroupedPadding: 12.0,
+    preferencesGroupedCardGap: 4.0,
     progressGradientFrom: Colors.windows11Light[600],
     progressGradientTo: Colors.windows11Light[300]
   )
@@ -7889,6 +7987,10 @@ public extension ThemeVariables {
     captionMedium: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 12.0, weight: .regular, lineHeight: 16.0),
     captionLarge: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 14.0, weight: .regular, lineHeight: 20.0),
     checkboxRadius: 4.0,
+    preferencesGroupedInset: 16.0,
+    preferencesGroupedMinHeight: 48.0,
+    preferencesGroupedPadding: 12.0,
+    preferencesGroupedCardGap: 4.0,
     progressGradientFrom: Colors.windows11Dark[500],
     progressGradientTo: Colors.windows11Dark[300],
     controlColorFilledSurfaceNormalShade: 500,
@@ -7980,6 +8082,10 @@ public extension ThemeVariables {
     captionMedium: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 12.5, weight: .regular, lineHeight: 17.0),
     captionLarge: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 14.5, weight: .regular, lineHeight: 20.0),
     checkboxRadius: 6.0,
+    preferencesGroupedInset: 16.0,
+    preferencesGroupedMinHeight: 48.0,
+    preferencesGroupedPadding: 12.0,
+    preferencesGroupedControlPadding: 10.0,
     progressGradientFrom: Colors.ubuntuLight[600],
     progressGradientTo: Colors.ubuntuLight[300]
   )
@@ -8054,6 +8160,10 @@ public extension ThemeVariables {
     captionMedium: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 12.5, weight: .regular, lineHeight: 17.0),
     captionLarge: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 14.5, weight: .regular, lineHeight: 20.0),
     checkboxRadius: 6.0,
+    preferencesGroupedInset: 16.0,
+    preferencesGroupedMinHeight: 48.0,
+    preferencesGroupedPadding: 12.0,
+    preferencesGroupedControlPadding: 10.0,
     progressGradientFrom: Colors.ubuntuDark[500],
     progressGradientTo: Colors.ubuntuDark[300],
     controlColorFilledSurfaceNormalShade: 500,
@@ -8145,6 +8255,10 @@ public extension ThemeVariables {
     captionMedium: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 12.5, weight: .regular, lineHeight: 17.0),
     captionLarge: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 14.5, weight: .regular, lineHeight: 20.0),
     checkboxRadius: 6.0,
+    preferencesGroupedInset: 16.0,
+    preferencesGroupedMinHeight: 48.0,
+    preferencesGroupedPadding: 12.0,
+    preferencesGroupedControlPadding: 10.0,
     progressGradientFrom: Colors.debianLight[600],
     progressGradientTo: Colors.debianLight[300]
   )
@@ -8219,6 +8333,10 @@ public extension ThemeVariables {
     captionMedium: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 12.5, weight: .regular, lineHeight: 17.0),
     captionLarge: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 14.5, weight: .regular, lineHeight: 20.0),
     checkboxRadius: 6.0,
+    preferencesGroupedInset: 16.0,
+    preferencesGroupedMinHeight: 48.0,
+    preferencesGroupedPadding: 12.0,
+    preferencesGroupedControlPadding: 10.0,
     progressGradientFrom: Colors.debianDark[500],
     progressGradientTo: Colors.debianDark[300],
     controlColorFilledSurfaceNormalShade: 500,
@@ -8310,6 +8428,10 @@ public extension ThemeVariables {
     captionMedium: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 12.5, weight: .regular, lineHeight: 17.0),
     captionLarge: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 14.5, weight: .regular, lineHeight: 20.0),
     checkboxRadius: 6.0,
+    preferencesGroupedInset: 16.0,
+    preferencesGroupedMinHeight: 48.0,
+    preferencesGroupedPadding: 12.0,
+    preferencesGroupedControlPadding: 10.0,
     progressGradientFrom: Colors.fedoraLight[600],
     progressGradientTo: Colors.fedoraLight[300]
   )
@@ -8384,6 +8506,10 @@ public extension ThemeVariables {
     captionMedium: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 12.5, weight: .regular, lineHeight: 17.0),
     captionLarge: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 14.5, weight: .regular, lineHeight: 20.0),
     checkboxRadius: 6.0,
+    preferencesGroupedInset: 16.0,
+    preferencesGroupedMinHeight: 48.0,
+    preferencesGroupedPadding: 12.0,
+    preferencesGroupedControlPadding: 10.0,
     progressGradientFrom: Colors.fedoraDark[500],
     progressGradientTo: Colors.fedoraDark[300],
     controlColorFilledSurfaceNormalShade: 500,
@@ -8472,6 +8598,10 @@ public extension ThemeVariables {
     captionMedium: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 11.5, weight: .regular, lineHeight: 15.0),
     captionLarge: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 13.33, weight: .regular, lineHeight: 18.0),
     checkboxRadius: 3.0,
+    preferencesGroupedInset: 10.0,
+    preferencesGroupedMinHeight: 36.0,
+    preferencesGroupedPadding: 8.0,
+    preferencesGroupedControlPadding: 6.0,
     progressGradientFrom: Colors.kdeLight[600],
     progressGradientTo: Colors.kdeLight[300]
   )
@@ -8543,6 +8673,10 @@ public extension ThemeVariables {
     captionMedium: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 11.5, weight: .regular, lineHeight: 15.0),
     captionLarge: TypeStyle(family: ["-apple-system", "SF Pro Text", "system-ui", "PingFang SC", "Noto Sans CJK SC", "sans-serif"], size: 13.33, weight: .regular, lineHeight: 18.0),
     checkboxRadius: 3.0,
+    preferencesGroupedInset: 10.0,
+    preferencesGroupedMinHeight: 36.0,
+    preferencesGroupedPadding: 8.0,
+    preferencesGroupedControlPadding: 6.0,
     progressGradientFrom: Colors.kdeDark[500],
     progressGradientTo: Colors.kdeDark[300],
     controlColorFilledSurfaceNormalShade: 500,

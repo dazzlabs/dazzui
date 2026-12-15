@@ -29,7 +29,7 @@ export function Preferences({ className, ...props }: PreferencesProps) {
   return <div className={cx('dz-preferences', className)} {...props} />
 }
 
-export type PreferenceSectionVariant = 'plain' | 'card'
+export type PreferenceSectionVariant = 'auto' | 'plain' | 'grouped' | 'card'
 
 export interface PreferenceSectionProps extends Omit<
   ComponentPropsWithoutRef<'div'>,
@@ -41,7 +41,7 @@ export interface PreferenceSectionProps extends Omit<
   action?: ReactNode
   /** A muted note under the rows, for what the section cannot fit. */
   footer?: ReactNode
-  /** `'card'` wraps the rows in a bordered inset surface, suited for dialogs. */
+  /** Auto follows the theme. Grouped always joins rows with inset separators. */
   variant?: PreferenceSectionVariant
 }
 
@@ -50,14 +50,14 @@ export function PreferenceSection({
   label,
   action,
   footer,
-  variant = 'plain',
+  variant = 'auto',
   className,
   children,
   ...props
 }: PreferenceSectionProps) {
   return (
     <div
-      data-variant={variant === 'card' ? 'card' : undefined}
+      data-variant={variant}
       className={cx('dz-preference-section', className)}
       {...props}
     >
