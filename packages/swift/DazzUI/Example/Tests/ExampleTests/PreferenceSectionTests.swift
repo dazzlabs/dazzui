@@ -18,16 +18,12 @@ final class PreferenceSectionTests: XCTestCase {
 
       let plain = 2 * vars.preferencesRowMinHeight + vars.preferencesRowGap
       XCTAssertEqual(height(.plain), plain, accuracy: 0.5, name.rawValue)
-      let cardRow = max(vars.spacing11,
-        vars.labelQuiet.lineHeight + 2 * (vars.preferencesRowPadding + vars.spacing2))
-      XCTAssertEqual(height(.card), ceil(2 * cardRow + 3 * vars.strokeHairline),
-        accuracy: 0.5, name.rawValue)
       let row = max(vars.preferencesGroupedMinHeight,
         vars.bodyMedium.lineHeight + 2 * vars.preferencesGroupedPadding)
       let edge = vars.preferencesGroupedEdgeWidth
-      let joined = 2 * (row + edge) + vars.strokeHairline
-      XCTAssertEqual(height(.grouped), ceil(joined), accuracy: 0.5, name.rawValue)
-      let expected = name.family == .windows11 ? 2 * (row + 2 * edge) + vars.spacing1 : joined
+      let groupedHeight = 2 * (row + edge) + vars.strokeHairline
+      XCTAssertEqual(height(.grouped), ceil(groupedHeight), accuracy: 0.5, name.rawValue)
+      let expected = name.family == .windows11 ? 2 * (row + 2 * edge) + vars.spacing1 : groupedHeight
       XCTAssertEqual(height(.automatic), ceil(expected), accuracy: 0.5, name.rawValue)
     }
   }

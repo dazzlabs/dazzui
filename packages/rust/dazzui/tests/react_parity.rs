@@ -268,7 +268,7 @@ impl Render for ParityShowcase {
                                         .child(
                                             PreferenceSection::new()
                                                 .label("Appearance")
-                                                .variant(PreferenceSectionVariant::Card)
+                                                .variant(PreferenceSectionVariant::Grouped)
                                                 .child(
                                                     PreferenceRow::new("pref-row", "Docs")
                                                         .align(PreferenceRowAlign::Top)

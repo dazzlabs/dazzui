@@ -75,7 +75,7 @@ test('theme swatches compile only for the native ports that opt in', async () =>
       assert.equal(column.$el, 'Preferences')
       assert.deepEqual(
         column.children.map(section => section.props.variant),
-        ['auto', 'grouped', 'plain', 'card']
+        ['auto', 'grouped', 'plain']
       )
     } else {
       assert.equal(variants, undefined)

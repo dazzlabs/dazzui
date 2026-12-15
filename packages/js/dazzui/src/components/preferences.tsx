@@ -29,7 +29,7 @@ export function Preferences({ className, ...props }: PreferencesProps) {
   return <div className={cx('dz-preferences', className)} {...props} />
 }
 
-export type PreferenceSectionVariant = 'auto' | 'plain' | 'grouped' | 'card'
+export type PreferenceSectionVariant = 'auto' | 'plain' | 'grouped'
 
 export interface PreferenceSectionProps extends Omit<
   ComponentPropsWithoutRef<'div'>,

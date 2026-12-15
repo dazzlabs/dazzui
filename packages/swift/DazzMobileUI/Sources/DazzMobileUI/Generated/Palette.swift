@@ -34,6 +34,7 @@ public struct Palette: Sendable, Equatable {
     var colorBorderStrong: Color
     var colorBorderMuted: Color
     var colorOnAccent: Color
+    var colorSurfaceGrouped: Color
     var nativeTintShade: Int
 
     init(
@@ -63,6 +64,7 @@ public struct Palette: Sendable, Equatable {
       colorBorderStrong: Color,
       colorBorderMuted: Color,
       colorOnAccent: Color,
+      colorSurfaceGrouped: Color,
       nativeTintShade: Int
     ) {
       self.colorPrimary = colorPrimary
@@ -91,6 +93,7 @@ public struct Palette: Sendable, Equatable {
       self.colorBorderStrong = colorBorderStrong
       self.colorBorderMuted = colorBorderMuted
       self.colorOnAccent = colorOnAccent
+      self.colorSurfaceGrouped = colorSurfaceGrouped
       self.nativeTintShade = nativeTintShade
     }
 
@@ -122,6 +125,7 @@ public struct Palette: Sendable, Equatable {
         colorBorderStrong: colorBorderStrong,
         colorBorderMuted: colorBorderMuted,
         colorOnAccent: colorOnAccent,
+        colorSurfaceGrouped: colorSurfaceGrouped,
         nativeTintShade: nativeTintShade
       )
       return duplicate
@@ -153,6 +157,7 @@ public struct Palette: Sendable, Equatable {
       colorBorderStrong == other.colorBorderStrong &&
       colorBorderMuted == other.colorBorderMuted &&
       colorOnAccent == other.colorOnAccent &&
+      colorSurfaceGrouped == other.colorSurfaceGrouped &&
       nativeTintShade == other.nativeTintShade
     }
   }
@@ -196,6 +201,7 @@ public struct Palette: Sendable, Equatable {
     colorBorderStrong: Color = Color(argb: 0x1711_1C2E),
     colorBorderMuted: Color = Color(argb: 0x4011_1C2E),
     colorOnAccent: Color = Color(argb: 0xFFD6_FF3F),
+    colorSurfaceGrouped: Color = Color(argb: 0xFFFF_FFFF),
     nativeTintShade: Int = 600
   ) {
     self.storage = Storage(
@@ -225,6 +231,7 @@ public struct Palette: Sendable, Equatable {
       colorBorderStrong: colorBorderStrong,
       colorBorderMuted: colorBorderMuted,
       colorOnAccent: colorOnAccent,
+      colorSurfaceGrouped: colorSurfaceGrouped,
       nativeTintShade: nativeTintShade
     )
   }
@@ -411,6 +418,13 @@ public struct Palette: Sendable, Equatable {
       storage.colorOnAccent = newValue
     }
   }
+  public var colorSurfaceGrouped: Color {
+    get { storage.colorSurfaceGrouped }
+    set {
+      ensureUnique()
+      storage.colorSurfaceGrouped = newValue
+    }
+  }
   public var nativeTintShade: Int {
     get { storage.nativeTintShade }
     set {
@@ -452,7 +466,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x1214_162A),
     colorBorderStrong: Color(argb: 0x1714_162A),
     colorBorderMuted: Color(argb: 0xFF5F_6478),
-    colorOnAccent: Color(argb: 0xFFFF_FFFF)
+    colorOnAccent: Color(argb: 0xFFFF_FFFF),
+    colorSurfaceGrouped: Color(argb: 0xFFFD_FDFE)
   )
 
   /// The `studio-dark` counterpart of ``brightLight``.
@@ -485,6 +500,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x17FF_FFFF),
     colorBorderMuted: Color(argb: 0xFF36_3C4D),
     colorOnAccent: Color(argb: 0xFFFF_FFFF),
+    colorSurfaceGrouped: Color(argb: 0xFF17_191D),
     nativeTintShade: 500
   )
 
@@ -514,7 +530,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x210E_1F26),
     colorBorderStrong: Color(argb: 0x2B0E_1F26),
     colorBorderMuted: Color(argb: 0xFF45_6573),
-    colorOnAccent: Color(argb: 0xFFFF_FFFF)
+    colorOnAccent: Color(argb: 0xFFFF_FFFF),
+    colorSurfaceGrouped: Color(argb: 0xFFF9_FBFC)
   )
 
   /// The `frost-dark` counterpart of ``brightLight``.
@@ -547,6 +564,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33FF_FFFF),
     colorBorderMuted: Color(argb: 0xFF32_454F),
     colorOnAccent: Color(argb: 0xFF04_171D),
+    colorSurfaceGrouped: Color(argb: 0xFF17_1E23),
     nativeTintShade: 500
   )
 
@@ -576,7 +594,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x2117_171B),
     colorBorderStrong: Color(argb: 0x2B17_171B),
     colorBorderMuted: Color(argb: 0xFF57_575F),
-    colorOnAccent: Color(argb: 0xFFFA_FAFA)
+    colorOnAccent: Color(argb: 0xFFFA_FAFA),
+    colorSurfaceGrouped: Color(argb: 0xFFFB_FBFC)
   )
 
   /// The `graphite-dark` counterpart of ``brightLight``.
@@ -609,6 +628,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33FF_FFFF),
     colorBorderMuted: Color(argb: 0xFF38_383F),
     colorOnAccent: Color(argb: 0xFF13_1316),
+    colorSurfaceGrouped: Color(argb: 0xFF19_191B),
     nativeTintShade: 500
   )
 
@@ -638,7 +658,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x2124_1A11),
     colorBorderStrong: Color(argb: 0x2B24_1A11),
     colorBorderMuted: Color(argb: 0xFF6A_5747),
-    colorOnAccent: Color(argb: 0xFFFF_FAF3)
+    colorOnAccent: Color(argb: 0xFFFF_FAF3),
+    colorSurfaceGrouped: Color(argb: 0xFFFB_F7F1)
   )
 
   /// The `ember-dark` counterpart of ``brightLight``.
@@ -671,6 +692,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33FF_FFFF),
     colorBorderMuted: Color(argb: 0xFF44_3A2D),
     colorOnAccent: Color(argb: 0xFF24_1206),
+    colorSurfaceGrouped: Color(argb: 0xFF1D_1A15),
     nativeTintShade: 500
   )
 
@@ -700,7 +722,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x2123_242E),
     colorBorderStrong: Color(argb: 0x2B23_242E),
     colorBorderMuted: Color(argb: 0xFFD8_D9E4),
-    colorOnAccent: Color(argb: 0xFFFF_FFFF)
+    colorOnAccent: Color(argb: 0xFFFF_FFFF),
+    colorSurfaceGrouped: Color(argb: 0xFFFB_FBFD)
   )
 
   /// The `nocturne-dark` counterpart of ``brightLight``.
@@ -733,6 +756,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33E9_E9ED),
     colorBorderMuted: Color(argb: 0xFF3F_424D),
     colorOnAccent: Color(argb: 0xFF16_1826),
+    colorSurfaceGrouped: Color(argb: 0xFF1F_212F),
     nativeTintShade: 500
   )
 
@@ -762,7 +786,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x211A_1B26),
     colorBorderStrong: Color(argb: 0x2B1A_1B26),
     colorBorderMuted: Color(argb: 0xFF9C_9EA7),
-    colorOnAccent: Color(argb: 0xFFEC_EEF6)
+    colorOnAccent: Color(argb: 0xFFEC_EEF6),
+    colorSurfaceGrouped: Color(argb: 0xFFEA_ECF4)
   )
 
   /// The `omarchy-tokyo-night-dark` counterpart of ``brightLight``.
@@ -795,6 +820,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33A9_B1D6),
     colorBorderMuted: Color(argb: 0xFF50_5469),
     colorOnAccent: Color(argb: 0xFF1A_1B26),
+    colorSurfaceGrouped: Color(argb: 0xFF23_242F),
     nativeTintShade: 500
   )
 
@@ -824,7 +850,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x211E_1E2E),
     colorBorderStrong: Color(argb: 0x2B1E_1E2E),
     colorBorderMuted: Color(argb: 0xFFA3_A4AE),
-    colorOnAccent: Color(argb: 0xFFF4_F6FD)
+    colorOnAccent: Color(argb: 0xFFF4_F6FD),
+    colorSurfaceGrouped: Color(argb: 0xFFF2_F4FB)
   )
 
   /// The `omarchy-catppuccin-dark` counterpart of ``brightLight``.
@@ -857,6 +884,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33CD_D6F4),
     colorBorderMuted: Color(argb: 0xFF61_6479),
     colorOnAccent: Color(argb: 0xFF1E_1E2E),
+    colorSurfaceGrouped: Color(argb: 0xFF27_2736),
     nativeTintShade: 500
   )
 
@@ -886,7 +914,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x214C_4F69),
     colorBorderStrong: Color(argb: 0x2B4C_4F69),
     colorBorderMuted: Color(argb: 0xFFB1_B3C0),
-    colorOnAccent: Color(argb: 0xFFEF_F1F5)
+    colorOnAccent: Color(argb: 0xFFEF_F1F5),
+    colorSurfaceGrouped: Color(argb: 0xFFED_EFF3)
   )
 
   /// The `omarchy-catppuccin-latte-dark` counterpart of ``brightLight``.
@@ -919,6 +948,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33EF_F1F5),
     colorBorderMuted: Color(argb: 0xFF70_727A),
     colorOnAccent: Color(argb: 0xFF22_242F),
+    colorSurfaceGrouped: Color(argb: 0xFF2B_2D37),
     nativeTintShade: 500
   )
 
@@ -948,7 +978,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x2106_0B1E),
     colorBorderStrong: Color(argb: 0x2B06_0B1E),
     colorBorderMuted: Color(argb: 0xFFA0_9B9E),
-    colorOnAccent: Color(argb: 0xFFFF_F4ED)
+    colorOnAccent: Color(argb: 0xFFFF_F4ED),
+    colorSurfaceGrouped: Color(argb: 0xFFFD_F2EB)
   )
 
   /// The `omarchy-ethereal-dark` counterpart of ``brightLight``.
@@ -981,6 +1012,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33FF_CEAD),
     colorBorderMuted: Color(argb: 0xFF65_5554),
     colorOnAccent: Color(argb: 0xFF06_0B1E),
+    colorSurfaceGrouped: Color(argb: 0xFF10_1527),
     nativeTintShade: 500
   )
 
@@ -1010,7 +1042,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x212D_353B),
     colorBorderStrong: Color(argb: 0x2B2D_353B),
     colorBorderMuted: Color(argb: 0xFFA9_AAA9),
-    colorOnAccent: Color(argb: 0xFFF5_F2EC)
+    colorOnAccent: Color(argb: 0xFFF5_F2EC),
+    colorSurfaceGrouped: Color(argb: 0xFFF3_F0EA)
   )
 
   /// The `omarchy-everforest-dark` counterpart of ``brightLight``.
@@ -1043,6 +1076,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33D3_C6AA),
     colorBorderMuted: Color(argb: 0xFF6C_6C65),
     colorOnAccent: Color(argb: 0xFF2D_353B),
+    colorSurfaceGrouped: Color(argb: 0xFF35_3D43),
     nativeTintShade: 500
   )
 
@@ -1072,7 +1106,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x2110_0F0F),
     colorBorderStrong: Color(argb: 0x2B10_0F0F),
     colorBorderMuted: Color(argb: 0xFFA4_A29B),
-    colorOnAccent: Color(argb: 0xFFFF_FCF0)
+    colorOnAccent: Color(argb: 0xFFFF_FCF0),
+    colorSurfaceGrouped: Color(argb: 0xFFFD_FAEE)
   )
 
   /// The `omarchy-flexoki-light-dark` counterpart of ``brightLight``.
@@ -1105,6 +1140,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33FF_FCF0),
     colorBorderMuted: Color(argb: 0xFF65_6460),
     colorOnAccent: Color(argb: 0xFF07_0707),
+    colorSurfaceGrouped: Color(argb: 0xFF11_1111),
     nativeTintShade: 500
   )
 
@@ -1134,7 +1170,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x2128_2828),
     colorBorderStrong: Color(argb: 0x2B28_2828),
     colorBorderMuted: Color(argb: 0xFFA8_A59F),
-    colorOnAccent: Color(argb: 0xFFF6_F1E8)
+    colorOnAccent: Color(argb: 0xFFF6_F1E8),
+    colorSurfaceGrouped: Color(argb: 0xFFF4_EFE6)
   )
 
   /// The `omarchy-gruvbox-dark` counterpart of ``brightLight``.
@@ -1167,6 +1204,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33D4_BE98),
     colorBorderMuted: Color(argb: 0xFF69_6153),
     colorOnAccent: Color(argb: 0xFF28_2828),
+    colorSurfaceGrouped: Color(argb: 0xFF31_3131),
     nativeTintShade: 500
   )
 
@@ -1196,7 +1234,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x210B_0C16),
     colorBorderStrong: Color(argb: 0x2B0B_0C16),
     colorBorderMuted: Color(argb: 0xFF9E_A1A6),
-    colorOnAccent: Color(argb: 0xFFF8_FDFF)
+    colorOnAccent: Color(argb: 0xFFF8_FDFF),
+    colorSurfaceGrouped: Color(argb: 0xFFF6_FBFD)
   )
 
   /// The `omarchy-hackerman-dark` counterpart of ``brightLight``.
@@ -1229,6 +1268,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33DD_F7FF),
     colorBorderMuted: Color(argb: 0xFF5B_656F),
     colorOnAccent: Color(argb: 0xFF0B_0C16),
+    colorSurfaceGrouped: Color(argb: 0xFF15_161F),
     nativeTintShade: 500
   )
 
@@ -1258,7 +1298,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x211F_1F28),
     colorBorderStrong: Color(argb: 0x2B1F_1F28),
     colorBorderMuted: Color(argb: 0xFFA5_A4A4),
-    colorOnAccent: Color(argb: 0xFFF7_F6F0)
+    colorOnAccent: Color(argb: 0xFFF7_F6F0),
+    colorSurfaceGrouped: Color(argb: 0xFFF5_F4EE)
   )
 
   /// The `omarchy-kanagawa-dark` counterpart of ``brightLight``.
@@ -1291,6 +1332,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33DC_D7BA),
     colorBorderMuted: Color(argb: 0xFF67_655F),
     colorOnAccent: Color(argb: 0xFF1F_1F28),
+    colorSurfaceGrouped: Color(argb: 0xFF28_2831),
     nativeTintShade: 500
   )
 
@@ -1320,7 +1362,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x210C_0B0C),
     colorBorderStrong: Color(argb: 0x2B0C_0B0C),
     colorBorderMuted: Color(argb: 0xFFA2_A2A2),
-    colorOnAccent: Color(argb: 0xFFFE_FEFE)
+    colorOnAccent: Color(argb: 0xFFFE_FEFE),
+    colorSurfaceGrouped: Color(argb: 0xFFFC_FCFC)
   )
 
   /// The `omarchy-last-horizon-dark` counterpart of ``brightLight``.
@@ -1353,6 +1396,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33FA_FCFB),
     colorBorderMuted: Color(argb: 0xFF66_6767),
     colorOnAccent: Color(argb: 0xFF0C_0B0C),
+    colorSurfaceGrouped: Color(argb: 0xFF16_1516),
     nativeTintShade: 500
   )
 
@@ -1382,7 +1426,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x2116_242D),
     colorBorderStrong: Color(argb: 0x2B16_242D),
     colorBorderMuted: Color(argb: 0xFFA1_A8AD),
-    colorOnAccent: Color(argb: 0xFFF6_F9FB)
+    colorOnAccent: Color(argb: 0xFFF6_F9FB),
+    colorSurfaceGrouped: Color(argb: 0xFFF4_F7F9)
   )
 
   /// The `omarchy-lumon-dark` counterpart of ``brightLight``.
@@ -1415,6 +1460,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33D6_E2EE),
     colorBorderMuted: Color(argb: 0xFF5F_6C76),
     colorOnAccent: Color(argb: 0xFF16_242D),
+    colorSurfaceGrouped: Color(argb: 0xFF1F_2D35),
     nativeTintShade: 500
   )
 
@@ -1444,7 +1490,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x2121_2121),
     colorBorderStrong: Color(argb: 0x2B21_2121),
     colorBorderMuted: Color(argb: 0xFFA8_A8A8),
-    colorOnAccent: Color(argb: 0xFFFA_FAFA)
+    colorOnAccent: Color(argb: 0xFFFA_FAFA),
+    colorSurfaceGrouped: Color(argb: 0xFFF8_F8F8)
   )
 
   /// The `omarchy-lupine-dark` counterpart of ``brightLight``.
@@ -1477,6 +1524,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33FA_FAFA),
     colorBorderMuted: Color(argb: 0xFF68_6868),
     colorOnAccent: Color(argb: 0xFF0F_0F0F),
+    colorSurfaceGrouped: Color(argb: 0xFF19_1919),
     nativeTintShade: 500
   )
 
@@ -1506,7 +1554,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x2112_1212),
     colorBorderStrong: Color(argb: 0x2B12_1212),
     colorBorderMuted: Color(argb: 0xFF9C_9C9C),
-    colorOnAccent: Color(argb: 0xFFF1_F1F1)
+    colorOnAccent: Color(argb: 0xFFF1_F1F1),
+    colorSurfaceGrouped: Color(argb: 0xFFEF_EFEF)
   )
 
   /// The `omarchy-matte-black-dark` counterpart of ``brightLight``.
@@ -1539,6 +1588,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33BE_BEBE),
     colorBorderMuted: Color(argb: 0xFF53_5353),
     colorOnAccent: Color(argb: 0xFF12_1212),
+    colorSurfaceGrouped: Color(argb: 0xFF1B_1B1B),
     nativeTintShade: 500
   )
 
@@ -1568,7 +1618,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x2122_2222),
     colorBorderStrong: Color(argb: 0x2B22_2222),
     colorBorderMuted: Color(argb: 0xFFA3_A3A0),
-    colorOnAccent: Color(argb: 0xFFF2_F2EE)
+    colorOnAccent: Color(argb: 0xFFF2_F2EE),
+    colorSurfaceGrouped: Color(argb: 0xFFF0_F0EC)
   )
 
   /// The `omarchy-miasma-dark` counterpart of ``brightLight``.
@@ -1601,6 +1652,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33C2_C2B0),
     colorBorderMuted: Color(argb: 0xFF5F_5F58),
     colorOnAccent: Color(argb: 0xFF22_2222),
+    colorSurfaceGrouped: Color(argb: 0xFF2B_2B2B),
     nativeTintShade: 500
   )
 
@@ -1630,7 +1682,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x212E_3440),
     colorBorderStrong: Color(argb: 0x2B2E_3440),
     colorBorderMuted: Color(argb: 0xFFAA_AEB3),
-    colorOnAccent: Color(argb: 0xFFF6_F8FA)
+    colorOnAccent: Color(argb: 0xFFF6_F8FA),
+    colorSurfaceGrouped: Color(argb: 0xFFF4_F6F8)
   )
 
   /// The `omarchy-nord-dark` counterpart of ``brightLight``.
@@ -1663,6 +1716,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33D8_DEE9),
     colorBorderMuted: Color(argb: 0xFF6F_7580),
     colorOnAccent: Color(argb: 0xFF2E_3440),
+    colorSurfaceGrouped: Color(argb: 0xFF36_3C48),
     nativeTintShade: 500
   )
 
@@ -1692,7 +1746,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x2111_1C18),
     colorBorderStrong: Color(argb: 0x2B11_1C18),
     colorBorderMuted: Color(argb: 0xFF9C_A199),
-    colorOnAccent: Color(argb: 0xFFF1_F2E8)
+    colorOnAccent: Color(argb: 0xFFF1_F2E8),
+    colorSurfaceGrouped: Color(argb: 0xFFEF_F0E6)
   )
 
   /// The `omarchy-osaka-jade-dark` counterpart of ``brightLight``.
@@ -1725,6 +1780,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33C1_C497),
     colorBorderMuted: Color(argb: 0xFF54_5C48),
     colorOnAccent: Color(argb: 0xFF11_1C18),
+    colorSurfaceGrouped: Color(argb: 0xFF1B_2521),
     nativeTintShade: 500
   )
 
@@ -1754,7 +1810,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x2105_182E),
     colorBorderStrong: Color(argb: 0x2B05_182E),
     colorBorderMuted: Color(argb: 0xFF9F_A2A4),
-    colorOnAccent: Color(argb: 0xFFFD_F7ED)
+    colorOnAccent: Color(argb: 0xFFFD_F7ED),
+    colorSurfaceGrouped: Color(argb: 0xFFFB_F5EB)
   )
 
   /// The `omarchy-retro-82-dark` counterpart of ``brightLight``.
@@ -1787,6 +1844,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33F6_DCAC),
     colorBorderMuted: Color(argb: 0xFF61_625E),
     colorOnAccent: Color(argb: 0xFF05_182E),
+    colorSurfaceGrouped: Color(argb: 0xFF0F_2136),
     nativeTintShade: 500
   )
 
@@ -1816,7 +1874,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x212C_2525),
     colorBorderStrong: Color(argb: 0x2B2C_2525),
     colorBorderMuted: Color(argb: 0xFFAC_A7A7),
-    colorOnAccent: Color(argb: 0xFFFA_F7F7)
+    colorOnAccent: Color(argb: 0xFFFA_F7F7),
+    colorSurfaceGrouped: Color(argb: 0xFFF8_F5F5)
   )
 
   /// The `omarchy-ristretto-dark` counterpart of ``brightLight``.
@@ -1849,6 +1908,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33E6_D9DB),
     colorBorderMuted: Color(argb: 0xFF73_696A),
     colorOnAccent: Color(argb: 0xFF2C_2525),
+    colorSurfaceGrouped: Color(argb: 0xFF34_2E2E),
     nativeTintShade: 500
   )
 
@@ -1878,7 +1938,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x2157_5279),
     colorBorderStrong: Color(argb: 0x2B57_5279),
     colorBorderMuted: Color(argb: 0xFFBC_B6C1),
-    colorOnAccent: Color(argb: 0xFFFA_F4ED)
+    colorOnAccent: Color(argb: 0xFFFA_F4ED),
+    colorSurfaceGrouped: Color(argb: 0xFFF8_F2EC)
   )
 
   /// The `omarchy-rose-pine-dark` counterpart of ``brightLight``.
@@ -1911,6 +1972,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33FA_F4ED),
     colorBorderMuted: Color(argb: 0xFF77_747C),
     colorOnAccent: Color(argb: 0xFF27_2536),
+    colorSurfaceGrouped: Color(argb: 0xFF30_2E3E),
     nativeTintShade: 500
   )
 
@@ -1940,7 +2002,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x2110_1315),
     colorBorderStrong: Color(argb: 0x2B10_1315),
     colorBorderMuted: Color(argb: 0xFF9D_9F9F),
-    colorOnAccent: Color(argb: 0xFFF3_F4F4)
+    colorOnAccent: Color(argb: 0xFFF3_F4F4),
+    colorSurfaceGrouped: Color(argb: 0xFFF1_F2F2)
   )
 
   /// The `omarchy-solitude-dark` counterpart of ``brightLight``.
@@ -1973,6 +2036,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33CA_CCCC),
     colorBorderMuted: Color(argb: 0xFF57_595B),
     colorOnAccent: Color(argb: 0xFF10_1315),
+    colorSurfaceGrouped: Color(argb: 0xFF1A_1C1E),
     nativeTintShade: 500
   )
 
@@ -2002,7 +2066,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x2100_0000),
     colorBorderStrong: Color(argb: 0x2B00_0000),
     colorBorderMuted: Color(argb: 0xFF9E_9E9E),
-    colorOnAccent: Color(argb: 0xFFFF_FFFF)
+    colorOnAccent: Color(argb: 0xFFFF_FFFF),
+    colorSurfaceGrouped: Color(argb: 0xFFFD_FDFD)
   )
 
   /// The `omarchy-vantablack-dark` counterpart of ``brightLight``.
@@ -2035,6 +2100,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33FF_FFFF),
     colorBorderMuted: Color(argb: 0xFF61_6161),
     colorOnAccent: Color(argb: 0xFF00_0000),
+    colorSurfaceGrouped: Color(argb: 0xFF0A_0A0A),
     nativeTintShade: 500
   )
 
@@ -2064,7 +2130,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x2100_0000),
     colorBorderStrong: Color(argb: 0x2B00_0000),
     colorBorderMuted: Color(argb: 0xFF9E_9E9E),
-    colorOnAccent: Color(argb: 0xFFFF_FFFF)
+    colorOnAccent: Color(argb: 0xFFFF_FFFF),
+    colorSurfaceGrouped: Color(argb: 0xFFFD_FDFD)
   )
 
   /// The `omarchy-white-dark` counterpart of ``brightLight``.
@@ -2097,6 +2164,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33FF_FFFF),
     colorBorderMuted: Color(argb: 0xFF61_6161),
     colorOnAccent: Color(argb: 0xFF00_0000),
+    colorSurfaceGrouped: Color(argb: 0xFF0A_0A0A),
     nativeTintShade: 500
   )
 
@@ -2126,7 +2194,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x1225_2525),
     colorBorderStrong: Color(argb: 0x1A25_2525),
     colorBorderMuted: Color(argb: 0xFFA6_A6A7),
-    colorOnAccent: Color(argb: 0xFFFF_FFFF)
+    colorOnAccent: Color(argb: 0xFFFF_FFFF),
+    colorSurfaceGrouped: Color(argb: 0xFFF3_F3F5)
   )
 
   /// The `macos27-dark` counterpart of ``brightLight``.
@@ -2159,6 +2228,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x1CDE_DEDF),
     colorBorderMuted: Color(argb: 0xFF6A_6A6C),
     colorOnAccent: Color(argb: 0xFFFF_FFFF),
+    colorSurfaceGrouped: Color(argb: 0xFF2C_2C2F),
     nativeTintShade: 500
   )
 
@@ -2188,7 +2258,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x1A23_2323),
     colorBorderStrong: Color(argb: 0x2123_2323),
     colorBorderMuted: Color(argb: 0xFFA0_A0A0),
-    colorOnAccent: Color(argb: 0xFFFF_FFFF)
+    colorOnAccent: Color(argb: 0xFFFF_FFFF),
+    colorSurfaceGrouped: Color(argb: 0xFFEA_EAEA)
   )
 
   /// The `macos15-dark` counterpart of ``brightLight``.
@@ -2221,6 +2292,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x21E0_E0E0),
     colorBorderMuted: Color(argb: 0xFF74_7474),
     colorOnAccent: Color(argb: 0xFFFF_FFFF),
+    colorSurfaceGrouped: Color(argb: 0xFF3A_3A3A),
     nativeTintShade: 500
   )
 
@@ -2250,7 +2322,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x1418_1818),
     colorBorderStrong: Color(argb: 0x1C18_1818),
     colorBorderMuted: Color(argb: 0xFFA0_A0A0),
-    colorOnAccent: Color(argb: 0xFFFF_FFFF)
+    colorOnAccent: Color(argb: 0xFFFF_FFFF),
+    colorSurfaceGrouped: Color(argb: 0xFFF1_F1F1)
   )
 
   /// The `windows11-dark` counterpart of ``brightLight``.
@@ -2283,6 +2356,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x1CFF_FFFF),
     colorBorderMuted: Color(argb: 0xFF75_7575),
     colorOnAccent: Color(argb: 0xFF00_0000),
+    colorSurfaceGrouped: Color(argb: 0xFF29_2929),
     nativeTintShade: 500
   )
 
@@ -2312,7 +2386,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x1A3D_3D3D),
     colorBorderStrong: Color(argb: 0x213D_3D3D),
     colorBorderMuted: Color(argb: 0xFFB2_B2B2),
-    colorOnAccent: Color(argb: 0xFFFF_FFFF)
+    colorOnAccent: Color(argb: 0xFFFF_FFFF),
+    colorSurfaceGrouped: Color(argb: 0xFFF8_F8F8)
   )
 
   /// The `ubuntu-dark` counterpart of ``brightLight``.
@@ -2345,6 +2420,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x21F7_F7F7),
     colorBorderMuted: Color(argb: 0xFF79_7979),
     colorOnAccent: Color(argb: 0xFFFF_FFFF),
+    colorSurfaceGrouped: Color(argb: 0xFF34_3434),
     nativeTintShade: 500
   )
 
@@ -2374,7 +2450,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x1A32_3237),
     colorBorderStrong: Color(argb: 0x2132_3237),
     colorBorderMuted: Color(argb: 0xFFAE_AEB1),
-    colorOnAccent: Color(argb: 0xFFFF_FFFF)
+    colorOnAccent: Color(argb: 0xFFFF_FFFF),
+    colorSurfaceGrouped: Color(argb: 0xFFF8_F8F9)
   )
 
   /// The `debian-dark` counterpart of ``brightLight``.
@@ -2407,6 +2484,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x21FF_FFFF),
     colorBorderMuted: Color(argb: 0xFF76_7678),
     colorOnAccent: Color(argb: 0xFFFF_FFFF),
+    colorSurfaceGrouped: Color(argb: 0xFF2B_2B2F),
     nativeTintShade: 500
   )
 
@@ -2436,7 +2514,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x1A32_3237),
     colorBorderStrong: Color(argb: 0x2132_3237),
     colorBorderMuted: Color(argb: 0xFFAE_AEB1),
-    colorOnAccent: Color(argb: 0xFFFF_FFFF)
+    colorOnAccent: Color(argb: 0xFFFF_FFFF),
+    colorSurfaceGrouped: Color(argb: 0xFFF8_F8F9)
   )
 
   /// The `fedora-dark` counterpart of ``brightLight``.
@@ -2469,6 +2548,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x21FF_FFFF),
     colorBorderMuted: Color(argb: 0xFF76_7678),
     colorOnAccent: Color(argb: 0xFFFF_FFFF),
+    colorSurfaceGrouped: Color(argb: 0xFF2B_2B2F),
     nativeTintShade: 500
   )
 
@@ -2498,7 +2578,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x2123_2629),
     colorBorderStrong: Color(argb: 0x2B23_2629),
     colorBorderMuted: Color(argb: 0xFFA1_A3A5),
-    colorOnAccent: Color(argb: 0xFF23_2629)
+    colorOnAccent: Color(argb: 0xFF23_2629),
+    colorSurfaceGrouped: Color(argb: 0xFFED_EEEF)
   )
 
   /// The `kde-dark` counterpart of ``brightLight``.
@@ -2531,6 +2612,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x33FC_FCFC),
     colorBorderMuted: Color(argb: 0xFF74_7577),
     colorOnAccent: Color(argb: 0xFF20_2326),
+    colorSurfaceGrouped: Color(argb: 0xFF29_2C2F),
     nativeTintShade: 500
   )
 
@@ -2560,7 +2642,8 @@ public extension Palette {
     colorBorder: Color(argb: 0x1A12_1212),
     colorBorderStrong: Color(argb: 0x2112_1212),
     colorBorderMuted: Color(argb: 0xFFA5_A5A5),
-    colorOnAccent: Color(argb: 0xFFFF_FFFF)
+    colorOnAccent: Color(argb: 0xFFFF_FFFF),
+    colorSurfaceGrouped: Color(argb: 0xFFFD_FDFD)
   )
 
   /// The `spotify-dark` counterpart of ``brightLight``.
@@ -2593,6 +2676,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x21FF_FFFF),
     colorBorderMuted: Color(argb: 0xFF6C_6C6C),
     colorOnAccent: Color(argb: 0xFF00_0000),
+    colorSurfaceGrouped: Color(argb: 0xFF1B_1B1B),
     nativeTintShade: 500
   )
 
@@ -2626,6 +2710,7 @@ public extension Palette {
     colorBorderStrong: Color(argb: 0x17F2_F4EF),
     colorBorderMuted: Color(argb: 0xFF35_414F),
     colorOnAccent: Color(argb: 0xFF11_1C2E),
+    colorSurfaceGrouped: Color(argb: 0xFF14_1D29),
     nativeTintShade: 500
   )
 }

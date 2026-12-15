@@ -14,7 +14,6 @@ const VARIANTS: { value: PreferenceSectionVariant; label: string }[] = [
   { value: 'auto', label: 'Auto' },
   { value: 'grouped', label: 'Grouped' },
   { value: 'plain', label: 'Plain' },
-  { value: 'card', label: 'Card' },
 ]
 
 const PREVIEWS = [

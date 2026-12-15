@@ -73,7 +73,7 @@ export struct DazzPreferenceSection {
         .padding(
           this.tokens.metric('spacing.4') + this.tokens.metric('spacing.0.5')
         )
-        .backgroundColor(this.tokens.color('surface-muted'))
+        .backgroundColor(this.tokens.color('surface-grouped'))
         .borderRadius(this.tokens.metric('control.container.radius'))
         .width('100%')
       if (this.footer) {

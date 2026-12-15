@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
+import { THEMES } from '@dazzlabs/dazzui'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 
@@ -286,7 +287,9 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
       new URL('?theme=bright-light#/preferences', server.resolvedUrls.local[0])
         .href
     )
-    await page.locator('.dz-preference-section[data-variant="card"]').waitFor()
+    await page
+      .locator('.dz-preference-section[data-variant="grouped"]')
+      .waitFor()
     const variants = page
       .locator('.gk-section')
       .filter({ hasText: 'Section variants' })
@@ -294,8 +297,47 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
       await variants
         .locator('.dz-preference-section')
         .evaluateAll(nodes => nodes.map(node => node.dataset.variant)),
-      ['auto', 'grouped', 'plain', 'card']
+      ['auto', 'grouped', 'plain']
     )
+    const fills = await variants.evaluate((node, themes) => {
+      const root = document.documentElement
+      const background = selector =>
+        getComputedStyle(node.querySelector(selector)).backgroundColor
+      return themes.map(theme => {
+        root.dataset.theme = theme
+        const style = getComputedStyle(root)
+        const rgb = role =>
+          style
+            .getPropertyValue('--color-' + role)
+            .trim()
+            .slice(1)
+            .match(/../g)
+            .map(byte => parseInt(byte, 16))
+        const paper = rgb('surface')
+        const column = rgb('surface-column')
+        const channels = theme.startsWith('bright-')
+          ? rgb('surface-muted')
+          : paper.map((v, i) =>
+              theme.endsWith('-dark')
+                ? Math.round(v * 0.96 + 255 * 0.04)
+                : Math.round((v + column[i]) / 2)
+            )
+        const rows = '.dz-preference-section__rows'
+        const auto = theme.startsWith('windows11-')
+          ? '.dz-preference-row'
+          : rows
+        return {
+          theme,
+          expected: 'rgb(' + channels.join(', ') + ')',
+          automatic: background('[data-variant="auto"] ' + auto),
+          grouped: background('[data-variant="grouped"] ' + rows),
+        }
+      })
+    }, THEMES)
+    for (const { theme, expected, automatic, grouped } of fills) {
+      assert.equal(automatic, expected, theme + ' auto')
+      assert.equal(grouped, expected, theme + ' grouped')
+    }
     for (const [theme, radius] of [
       ['bright-light', '12px'],
       ['windows11-light', '8px'],
@@ -345,8 +387,8 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
             trailing: positions('.dz-preference-row__trailing', 'right'),
           }
         })
-      assert.equal(edges.leading.length, 12)
-      assert.equal(edges.trailing.length, 8)
+      assert.equal(edges.leading.length, 9)
+      assert.equal(edges.trailing.length, 6)
       for (const values of Object.values(edges)) {
         assert.ok(Math.max(...values) - Math.min(...values) < 0.5, theme)
       }

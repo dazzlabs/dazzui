@@ -620,66 +620,6 @@ extension Stories {
                         }
                       ],
                       "$at": 11
-                    },
-                    {
-                      "$el": "PreferenceSection",
-                      "props": {
-                        "label": "Card",
-                        "variant": "card"
-                      },
-                      "children": [
-                        {
-                          "$el": "PreferenceRow",
-                          "props": {
-                            "title": "Play a sound",
-                            "subtitle": "When a new message arrives"
-                          },
-                          "children": [
-                            {
-                              "$el": "Switch",
-                              "props": {
-                                "defaultChecked": true,
-                                "aria-label": "Card sound"
-                              },
-                              "$at": 18
-                            }
-                          ],
-                          "$at": 17
-                        },
-                        {
-                          "$el": "PreferenceRow",
-                          "props": {
-                            "title": "Show previews"
-                          },
-                          "children": [
-                            {
-                              "$el": "Select",
-                              "props": {
-                                "size": "small",
-                                "options": [
-                                  {
-                                    "value": "always",
-                                    "label": "Always"
-                                  },
-                                  {
-                                    "value": "unlocked",
-                                    "label": "When unlocked"
-                                  },
-                                  {
-                                    "value": "never",
-                                    "label": "Never"
-                                  }
-                                ],
-                                "defaultValue": "always",
-                                "aria-label": "Card previews"
-                              },
-                              "$at": 20
-                            }
-                          ],
-                          "$at": 19
-                        }
-                      ],
-                      "$at": 16
                     }
                   ],
                   "$at": 0

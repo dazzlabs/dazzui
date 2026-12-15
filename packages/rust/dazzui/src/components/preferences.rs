@@ -97,23 +97,18 @@ fn heading_action(action: AnyElement) -> impl IntoElement {
 pub enum PreferenceSectionVariant {
     #[default]
     Plain,
-    /// Wraps the rows in a bordered inset surface, suited for dialogs.
-    Card,
+    /// Joins rows on one surface with inset separators.
+    Grouped,
 }
 
 impl PreferenceSectionVariant {
     pub fn parse(name: &str) -> Option<Self> {
         Some(match name {
             "plain" => Self::Plain,
-            "card" => Self::Card,
+            "grouped" => Self::Grouped,
             _ => return None,
         })
     }
-}
-
-#[derive(Clone, Copy)]
-struct PreferenceCardRow {
-    first: bool,
 }
 
 /// A labelled run of preference rows.
@@ -149,7 +144,7 @@ impl PreferenceSection {
         self
     }
 
-    /// [`PreferenceSectionVariant::Card`] wraps the rows in a bordered inset surface.
+    /// [`PreferenceSectionVariant::Grouped`] joins the rows on one surface.
     pub fn variant(mut self, variant: PreferenceSectionVariant) -> Self {
         self.variant = variant;
         self
@@ -166,7 +161,8 @@ impl ParentElement for PreferenceSection {
 impl RenderOnce for PreferenceSection {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = cx.theme();
-        let card = self.variant == PreferenceSectionVariant::Card;
+        let grouped = self.variant == PreferenceSectionVariant::Grouped;
+        let inset = t.preferences_grouped_inset + t.preferences_grouped_edge_width;
         let heading = (self.label.is_some() || self.action.is_some()).then(|| {
             div()
                 .flex()
@@ -174,47 +170,67 @@ impl RenderOnce for PreferenceSection {
                 .justify_between()
                 .gap(px(t.spacing_4))
                 .mb(px(t.preferences_heading_gap))
-                // A SectionLabel: the labelling ink at `labelSmall`.
+                .when(grouped, |this| this.px(px(inset)))
                 .child(
                     div()
-                        .type_style(t.label_small)
-                        .text_color(t.color_content_subtle.hsla())
+                        .type_style(if grouped {
+                            t.title_small
+                        } else {
+                            t.label_small
+                        })
+                        .text_color(if grouped {
+                            t.color_content.hsla()
+                        } else {
+                            t.color_content_subtle.hsla()
+                        })
                         .children(self.label),
                 )
                 .children(self.action.map(heading_action))
         });
-        let rows =
-            if card {
-                div()
-                    .flex()
-                    .flex_col()
-                    .overflow_hidden()
-                    .border(px(t.stroke_hairline))
-                    .border_color(t.color_border.hsla())
-                    .rounded(px(t.radius_large))
-                    .bg(t.color_surface_raised.hsla())
-                    .children(self.children.into_iter().enumerate().map(|(index, child)| {
-                        provide(PreferenceCardRow { first: index == 0 }, child)
-                    }))
-            } else {
-                div()
-                    .flex()
-                    .flex_col()
-                    .gap(px(t.preferences_row_gap))
-                    .children(self.children)
-            };
+        let mut rows = div().flex().flex_col();
+        if grouped {
+            rows = rows
+                .overflow_hidden()
+                .border(px(t.preferences_grouped_edge_width))
+                .border_color(t.color_border.hsla())
+                .rounded(px(t.radius_large))
+                .bg(t.color_surface_grouped.hsla());
+            for (index, child) in self.children.into_iter().enumerate() {
+                if index > 0 {
+                    rows = rows.child(
+                        div()
+                            .mx(px(t.preferences_grouped_inset))
+                            .h(px(t.stroke_hairline))
+                            .bg(t.color_border.hsla()),
+                    );
+                }
+                rows = rows.child(child);
+            }
+        } else {
+            rows = rows.gap(px(t.preferences_row_gap)).children(self.children);
+        }
         div()
             .flex()
             .flex_col()
             .children(heading)
-            .child(rows)
+            .child(provide(self.variant, rows))
             .when_some(self.footer, |this, footer| {
                 this.child(
                     div()
-                        .mt(px(t.preferences_footer_gap))
-                        .text_color(t.color_content_subtle.hsla())
-                        .type_style(t.caption_small)
-                        .line_height(px(t.caption_small.size * t.preferences_description_leading))
+                        .when(grouped, |this| {
+                            this.px(px(inset))
+                                .mt(px(t.preferences_grouped_padding))
+                                .text_color(t.color_content_muted.hsla())
+                                .type_style(t.body_small)
+                        })
+                        .when(!grouped, |this| {
+                            this.mt(px(t.preferences_footer_gap))
+                                .text_color(t.color_content_subtle.hsla())
+                                .type_style(t.caption_small)
+                                .line_height(px(
+                                    t.caption_small.size * t.preferences_description_leading
+                                ))
+                        })
                         .child(footer),
                 )
             })
@@ -488,7 +504,21 @@ impl ParentElement for PreferenceRow {
 impl RenderOnce for PreferenceRow {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = cx.theme();
-        let card_row = scoped::<PreferenceCardRow>(cx);
+        let grouped =
+            scoped::<PreferenceSectionVariant>(cx) == Some(PreferenceSectionVariant::Grouped);
+        let (padding, control_padding, minimum) = if grouped {
+            (
+                t.preferences_grouped_padding,
+                t.preferences_grouped_control_padding,
+                t.preferences_grouped_min_height,
+            )
+        } else {
+            (
+                t.preferences_row_padding,
+                t.preferences_row_control_padding,
+                t.preferences_row_min_height,
+            )
+        };
         let top_aligned = self.align == PreferenceRowAlign::Top;
         let interactive = self.on_open.is_some() || self.href.is_some();
         let wraps = self.children.iter_mut().any(swatches::is_swatches);
@@ -498,8 +528,8 @@ impl RenderOnce for PreferenceRow {
                 .when(!wraps, |trailing| trailing.flex_none())
                 .when(wraps, |trailing| trailing.flex_1().min_w_0())
                 .items_center()
-                .py(px(t.preferences_row_control_padding))
-                .when(top_aligned, |this| this.pt(px(t.preferences_row_padding)))
+                .py(px(control_padding))
+                .when(top_aligned, |this| this.pt(px(padding)))
                 .gap(px(t.spacing_2_5))
                 .ml_auto()
                 .children(self.children)
@@ -517,19 +547,8 @@ impl RenderOnce for PreferenceRow {
                 }
             })
             .gap(px(t.spacing_2_5))
-            .min_h(px(if card_row.is_some() {
-                t.spacing_11
-            } else {
-                t.preferences_row_min_height
-            }))
-            .when_some(card_row, |this, card| {
-                this.py(px(t.spacing_2))
-                    .px(px(t.spacing_3_5))
-                    .when(!card.first, |this| {
-                        this.border_t(px(t.stroke_hairline))
-                            .border_color(t.color_border.hsla())
-                    })
-            })
+            .min_h(px(minimum))
+            .when(grouped, |this| this.px(px(t.preferences_grouped_inset)))
             .when_some(self.icon, |this, icon| {
                 this.child(crate::components::icon::icon_slot(
                     t.icon_medium,
@@ -537,7 +556,7 @@ impl RenderOnce for PreferenceRow {
                         .flex()
                         .flex_none()
                         .items_center()
-                        .when(top_aligned, |this| this.pt(px(t.preferences_row_padding)))
+                        .when(top_aligned, |this| this.pt(px(padding)))
                         .child(icon),
                 ))
             })
@@ -545,27 +564,37 @@ impl RenderOnce for PreferenceRow {
                 div()
                     .flex()
                     .flex_col()
-                    .gap(px(t.spacing_1))
+                    .gap(px(if grouped { t.spacing_0_5 } else { t.spacing_1 }))
                     .min_w_0()
                     .when(wraps, |text| text.flex_none())
-                    .py(px(t.preferences_row_padding))
+                    .py(px(padding))
                     .child(
                         div()
                             .overflow_hidden()
                             .whitespace_nowrap()
                             .text_ellipsis()
                             .text_color(t.color_content.hsla())
-                            .type_style(t.label_quiet)
+                            .type_style(if grouped {
+                                t.body_medium
+                            } else {
+                                t.label_quiet
+                            })
                             .child(crate::foundation::text_child(self.title)),
                     )
                     .when_some(self.subtitle, |this, subtitle| {
                         this.child(
                             div()
-                                .overflow_hidden()
-                                .whitespace_nowrap()
-                                .text_ellipsis()
-                                .text_color(t.color_content_subtle.hsla())
-                                .type_style(t.caption_small)
+                                .when(grouped, |this| {
+                                    this.text_color(t.color_content_muted.hsla())
+                                        .type_style(t.body_small)
+                                })
+                                .when(!grouped, |this| {
+                                    this.overflow_hidden()
+                                        .whitespace_nowrap()
+                                        .text_ellipsis()
+                                        .text_color(t.color_content_subtle.hsla())
+                                        .type_style(t.caption_small)
+                                })
                                 .child(crate::foundation::text_child(subtitle)),
                         )
                     }),
@@ -581,7 +610,7 @@ impl RenderOnce for PreferenceRow {
             .resolve(self.tint.ramp(t));
         let on_open = self.on_open;
         let href = self.href;
-        let row = if card_row.is_some() {
+        let row = if grouped {
             row.w_full()
         } else {
             // Pulled out and pushed back in, so the wash is wider than

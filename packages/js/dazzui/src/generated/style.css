@@ -1003,6 +1003,7 @@
   --color-surface: #fbfaf7;
   --color-surface-chrome: #ffffff;
   --color-surface-column: #f4f3ee;
+  --color-surface-grouped: #ffffff;
   --color-surface-inset: #f0efe9;
   --color-surface-muted: #ffffff;
   --color-surface-overlay: #fbfaf7;
@@ -1369,6 +1370,7 @@
   --color-surface: #ffffff;
   --color-surface-chrome: #f7f7fa;
   --color-surface-column: #fafafc;
+  --color-surface-grouped: #fdfdfe;
   --color-surface-inset: #f0f0f5;
   --color-surface-muted: #f7f7fa;
   --color-surface-overlay: #ffffff;
@@ -1426,6 +1428,7 @@
   --color-surface: #ffffff;
   --color-surface-chrome: #f2f6f8;
   --color-surface-column: #f2f6f8;
+  --color-surface-grouped: #f9fbfc;
   --color-surface-inset: #ecf2f4;
   --color-surface-muted: #f2f6f8;
   --color-surface-overlay: #ffffff;
@@ -1465,6 +1468,7 @@
   --color-surface: #ffffff;
   --color-surface-chrome: #f6f6f8;
   --color-surface-column: #f6f6f8;
+  --color-surface-grouped: #fbfbfc;
   --color-surface-inset: #efeff2;
   --color-surface-muted: #f6f6f8;
   --color-surface-overlay: #ffffff;
@@ -1516,6 +1520,7 @@
   --color-surface: #fffdf9;
   --color-surface-chrome: #f6f1e8;
   --color-surface-column: #f6f1e8;
+  --color-surface-grouped: #fbf7f1;
   --color-surface-inset: #f2ebdf;
   --color-surface-muted: #f6f1e8;
   --color-surface-overlay: #fffdf9;
@@ -1555,6 +1560,7 @@
   --color-surface: #ffffff;
   --color-surface-chrome: #f6f6fa;
   --color-surface-column: #f6f6fa;
+  --color-surface-grouped: #fbfbfd;
   --color-surface-inset: #eeeef5;
   --color-surface-muted: #f6f6fa;
   --color-surface-overlay: #ffffff;
@@ -2285,6 +2291,7 @@
   --color-surface: #0d0f14;
   --color-surface-chrome: #12141a;
   --color-surface-column: #0a0c11;
+  --color-surface-grouped: #17191d;
   --color-surface-inset: #1b1e26;
   --color-surface-muted: #12141a;
   --color-surface-overlay: #12141a;
@@ -2341,6 +2348,7 @@
   --color-surface: #0c141e;
   --color-surface-chrome: #111a26;
   --color-surface-column: #0a111a;
+  --color-surface-grouped: #141d29;
   --color-surface-inset: #16202c;
   --color-surface-muted: #141d29;
   --color-surface-overlay: #111a26;
@@ -2368,6 +2376,7 @@
   --color-surface: #0d151a;
   --color-surface-chrome: #111a20;
   --color-surface-column: #111a20;
+  --color-surface-grouped: #171e23;
   --color-surface-inset: #18262e;
   --color-surface-muted: #111a20;
   --color-surface-overlay: #111a20;
@@ -2406,6 +2415,7 @@
   --color-surface: #0f0f12;
   --color-surface-chrome: #141417;
   --color-surface-column: #141417;
+  --color-surface-grouped: #19191b;
   --color-surface-inset: #1c1c21;
   --color-surface-muted: #141417;
   --color-surface-overlay: #141417;
@@ -2444,6 +2454,7 @@
   --color-surface: #14100b;
   --color-surface-chrome: #191410;
   --color-surface-column: #191410;
+  --color-surface-grouped: #1d1a15;
   --color-surface-inset: #231d16;
   --color-surface-muted: #191410;
   --color-surface-overlay: #191410;
@@ -2471,6 +2482,7 @@
   --color-surface: #161826;
   --color-surface-chrome: #1c1e2c;
   --color-surface-column: #232532;
+  --color-surface-grouped: #1f212f;
   --color-surface-inset: #292b31;
   --color-surface-muted: #232532;
   --color-surface-overlay: #232532;
@@ -2509,6 +2521,7 @@
   --color-surface: #eceef6;
   --color-surface-chrome: #e5e6ef;
   --color-surface-column: #e8e9f2;
+  --color-surface-grouped: #eaecf4;
   --color-surface-inset: #dddee7;
   --color-surface-muted: #e5e6ef;
   --color-surface-overlay: #eceef6;
@@ -2547,6 +2560,7 @@
   --color-surface: #1a1b26;
   --color-surface-chrome: #20212d;
   --color-surface-column: #171822;
+  --color-surface-grouped: #23242f;
   --color-surface-inset: #262835;
   --color-surface-muted: #20212d;
   --color-surface-overlay: #20212d;
@@ -2585,6 +2599,7 @@
   --color-surface: #f4f6fd;
   --color-surface-chrome: #edeef6;
   --color-surface-column: #f0f1f9;
+  --color-surface-grouped: #f2f4fb;
   --color-surface-inset: #e4e6ee;
   --color-surface-muted: #edeef6;
   --color-surface-overlay: #f4f6fd;
@@ -2623,6 +2638,7 @@
   --color-surface: #1e1e2e;
   --color-surface-chrome: #242535;
   --color-surface-column: #1b1b2a;
+  --color-surface-grouped: #272736;
   --color-surface-inset: #2a2b3b;
   --color-surface-muted: #242535;
   --color-surface-overlay: #242535;
@@ -2661,6 +2677,7 @@
   --color-surface: #eff1f5;
   --color-surface-chrome: #e7e9ef;
   --color-surface-column: #eaecf1;
+  --color-surface-grouped: #edeff3;
   --color-surface-inset: #dfe1e8;
   --color-surface-muted: #e7e9ef;
   --color-surface-overlay: #eff1f5;
@@ -2699,6 +2716,7 @@
   --color-surface: #22242f;
   --color-surface-chrome: #292b35;
   --color-surface-column: #1f212a;
+  --color-surface-grouped: #2b2d37;
   --color-surface-inset: #2f313b;
   --color-surface-muted: #292b35;
   --color-surface-overlay: #292b35;
@@ -2737,6 +2755,7 @@
   --color-surface: #fff4ed;
   --color-surface-chrome: #f7ede6;
   --color-surface-column: #faefe9;
+  --color-surface-grouped: #fdf2eb;
   --color-surface-inset: #eee4df;
   --color-surface-muted: #f7ede6;
   --color-surface-overlay: #fff4ed;
@@ -2775,6 +2794,7 @@
   --color-surface: #060b1e;
   --color-surface-chrome: #111324;
   --color-surface-column: #040612;
+  --color-surface-grouped: #101527;
   --color-surface-inset: #181929;
   --color-surface-muted: #111324;
   --color-surface-overlay: #111324;
@@ -2813,6 +2833,7 @@
   --color-surface: #f5f2ec;
   --color-surface-chrome: #edebe5;
   --color-surface-column: #f0ede8;
+  --color-surface-grouped: #f3f0ea;
   --color-surface-inset: #e5e2dd;
   --color-surface-muted: #edebe5;
   --color-surface-overlay: #f5f2ec;
@@ -2851,6 +2872,7 @@
   --color-surface: #2d353b;
   --color-surface-chrome: #343c40;
   --color-surface-column: #2a3137;
+  --color-surface-grouped: #353d43;
   --color-surface-inset: #3c4345;
   --color-surface-muted: #343c40;
   --color-surface-overlay: #343c40;
@@ -2889,6 +2911,7 @@
   --color-surface: #fffcf0;
   --color-surface-chrome: #f7f5e9;
   --color-surface-column: #faf7ec;
+  --color-surface-grouped: #fdfaee;
   --color-surface-inset: #efece1;
   --color-surface-muted: #f7f5e9;
   --color-surface-overlay: #fffcf0;
@@ -2927,6 +2950,7 @@
   --color-surface: #070707;
   --color-surface-chrome: #111110;
   --color-surface-column: #010101;
+  --color-surface-grouped: #111111;
   --color-surface-inset: #181817;
   --color-surface-muted: #111110;
   --color-surface-overlay: #111110;
@@ -2965,6 +2989,7 @@
   --color-surface: #f6f1e8;
   --color-surface-chrome: #eeeae1;
   --color-surface-column: #f1ece4;
+  --color-surface-grouped: #f4efe6;
   --color-surface-inset: #e6e1d9;
   --color-surface-muted: #eeeae1;
   --color-surface-overlay: #f6f1e8;
@@ -3003,6 +3028,7 @@
   --color-surface: #282828;
   --color-surface-chrome: #2f2f2d;
   --color-surface-column: #242424;
+  --color-surface-grouped: #313131;
   --color-surface-inset: #363531;
   --color-surface-muted: #2f2f2d;
   --color-surface-overlay: #2f2f2d;
@@ -3041,6 +3067,7 @@
   --color-surface: #f8fdff;
   --color-surface-chrome: #f1f5f8;
   --color-surface-column: #f4f8fb;
+  --color-surface-grouped: #f6fbfd;
   --color-surface-inset: #e8edf0;
   --color-surface-muted: #f1f5f8;
   --color-surface-overlay: #f8fdff;
@@ -3079,6 +3106,7 @@
   --color-surface: #0b0c16;
   --color-surface-chrome: #13141e;
   --color-surface-column: #06070d;
+  --color-surface-grouped: #15161f;
   --color-surface-inset: #181b24;
   --color-surface-muted: #13141e;
   --color-surface-overlay: #13141e;
@@ -3117,6 +3145,7 @@
   --color-surface: #f7f6f0;
   --color-surface-chrome: #efefe9;
   --color-surface-column: #f2f1ec;
+  --color-surface-grouped: #f5f4ee;
   --color-surface-inset: #e7e6e2;
   --color-surface-muted: #efefe9;
   --color-surface-overlay: #f7f6f0;
@@ -3155,6 +3184,7 @@
   --color-surface: #1f1f28;
   --color-surface-chrome: #26262d;
   --color-surface-column: #1c1c24;
+  --color-surface-grouped: #282831;
   --color-surface-inset: #2c2c32;
   --color-surface-muted: #26262d;
   --color-surface-overlay: #26262d;
@@ -3193,6 +3223,7 @@
   --color-surface: #fefefe;
   --color-surface-chrome: #f7f6f7;
   --color-surface-column: #faf9fa;
+  --color-surface-grouped: #fcfcfc;
   --color-surface-inset: #eeeeee;
   --color-surface-muted: #f7f6f7;
   --color-surface-overlay: #fefefe;
@@ -3231,6 +3262,7 @@
   --color-surface: #0c0b0c;
   --color-surface-chrome: #141414;
   --color-surface-column: #060506;
+  --color-surface-grouped: #161516;
   --color-surface-inset: #1a1a1a;
   --color-surface-muted: #141414;
   --color-surface-overlay: #141414;
@@ -3269,6 +3301,7 @@
   --color-surface: #f6f9fb;
   --color-surface-chrome: #eef2f4;
   --color-surface-column: #f1f4f7;
+  --color-surface-grouped: #f4f7f9;
   --color-surface-inset: #e6e9ec;
   --color-surface-muted: #eef2f4;
   --color-surface-overlay: #f6f9fb;
@@ -3307,6 +3340,7 @@
   --color-surface: #16242d;
   --color-surface-chrome: #1d2b34;
   --color-surface-column: #142029;
+  --color-surface-grouped: #1f2d35;
   --color-surface-inset: #23313a;
   --color-surface-muted: #1d2b34;
   --color-surface-overlay: #1d2b34;
@@ -3345,6 +3379,7 @@
   --color-surface: #fafafa;
   --color-surface-chrome: #f2f2f2;
   --color-surface-column: #f5f5f5;
+  --color-surface-grouped: #f8f8f8;
   --color-surface-inset: #eaeaea;
   --color-surface-muted: #f2f2f2;
   --color-surface-overlay: #fafafa;
@@ -3383,6 +3418,7 @@
   --color-surface: #0f0f0f;
   --color-surface-chrome: #171717;
   --color-surface-column: #0a0a0a;
+  --color-surface-grouped: #191919;
   --color-surface-inset: #1d1d1d;
   --color-surface-muted: #171717;
   --color-surface-overlay: #171717;
@@ -3421,6 +3457,7 @@
   --color-surface: #f1f1f1;
   --color-surface-chrome: #e9e9e9;
   --color-surface-column: #ececec;
+  --color-surface-grouped: #efefef;
   --color-surface-inset: #e1e1e1;
   --color-surface-muted: #e9e9e9;
   --color-surface-overlay: #f1f1f1;
@@ -3459,6 +3496,7 @@
   --color-surface: #121212;
   --color-surface-chrome: #191919;
   --color-surface-column: #0d0d0d;
+  --color-surface-grouped: #1b1b1b;
   --color-surface-inset: #1f1f1f;
   --color-surface-muted: #191919;
   --color-surface-overlay: #191919;
@@ -3497,6 +3535,7 @@
   --color-surface: #f2f2ee;
   --color-surface-chrome: #eaeae7;
   --color-surface-column: #ededea;
+  --color-surface-grouped: #f0f0ec;
   --color-surface-inset: #e2e2df;
   --color-surface-muted: #eaeae7;
   --color-surface-overlay: #f2f2ee;
@@ -3535,6 +3574,7 @@
   --color-surface: #222222;
   --color-surface-chrome: #292928;
   --color-surface-column: #1e1e1e;
+  --color-surface-grouped: #2b2b2b;
   --color-surface-inset: #2f2f2d;
   --color-surface-muted: #292928;
   --color-surface-overlay: #292928;
@@ -3573,6 +3613,7 @@
   --color-surface: #f6f8fa;
   --color-surface-chrome: #eef1f3;
   --color-surface-column: #f1f3f6;
+  --color-surface-grouped: #f4f6f8;
   --color-surface-inset: #e6e8eb;
   --color-surface-muted: #eef1f3;
   --color-surface-overlay: #f6f8fa;
@@ -3611,6 +3652,7 @@
   --color-surface: #2e3440;
   --color-surface-chrome: #353b46;
   --color-surface-column: #2b303c;
+  --color-surface-grouped: #363c48;
   --color-surface-inset: #3c424d;
   --color-surface-muted: #353b46;
   --color-surface-overlay: #353b46;
@@ -3649,6 +3691,7 @@
   --color-surface: #f1f2e8;
   --color-surface-chrome: #e9ebe1;
   --color-surface-column: #ecede4;
+  --color-surface-grouped: #eff0e6;
   --color-surface-inset: #e1e2d9;
   --color-surface-muted: #e9ebe1;
   --color-surface-overlay: #f1f2e8;
@@ -3687,6 +3730,7 @@
   --color-surface: #111c18;
   --color-surface-chrome: #18221d;
   --color-surface-column: #0f1815;
+  --color-surface-grouped: #1b2521;
   --color-surface-inset: #1e2921;
   --color-surface-muted: #18221d;
   --color-surface-overlay: #18221d;
@@ -3725,6 +3769,7 @@
   --color-surface: #fdf7ed;
   --color-surface-chrome: #f5efe7;
   --color-surface-column: #f8f2e9;
+  --color-surface-grouped: #fbf5eb;
   --color-surface-inset: #ece7e0;
   --color-surface-muted: #f5efe7;
   --color-surface-overlay: #fdf7ed;
@@ -3763,6 +3808,7 @@
   --color-surface: #05182e;
   --color-surface-chrome: #0d1f32;
   --color-surface-column: #041528;
+  --color-surface-grouped: #0f2136;
   --color-surface-inset: #142536;
   --color-surface-muted: #0d1f32;
   --color-surface-overlay: #0d1f32;
@@ -3801,6 +3847,7 @@
   --color-surface: #faf7f7;
   --color-surface-chrome: #f3efef;
   --color-surface-column: #f6f2f2;
+  --color-surface-grouped: #f8f5f5;
   --color-surface-inset: #ebe7e7;
   --color-surface-muted: #f3efef;
   --color-surface-overlay: #faf7f7;
@@ -3839,6 +3886,7 @@
   --color-surface: #2c2525;
   --color-surface-chrome: #332c2c;
   --color-surface-column: #282222;
+  --color-surface-grouped: #342e2e;
   --color-surface-inset: #393232;
   --color-surface-muted: #332c2c;
   --color-surface-overlay: #332c2c;
@@ -3877,6 +3925,7 @@
   --color-surface: #faf4ed;
   --color-surface-chrome: #f2ece8;
   --color-surface-column: #f5efea;
+  --color-surface-grouped: #f8f2ec;
   --color-surface-inset: #e9e4e1;
   --color-surface-muted: #f2ece8;
   --color-surface-overlay: #faf4ed;
@@ -3915,6 +3964,7 @@
   --color-surface: #272536;
   --color-surface-chrome: #2e2c3c;
   --color-surface-column: #242231;
+  --color-surface-grouped: #302e3e;
   --color-surface-inset: #343242;
   --color-surface-muted: #2e2c3c;
   --color-surface-overlay: #2e2c3c;
@@ -3953,6 +4003,7 @@
   --color-surface: #f3f4f4;
   --color-surface-chrome: #ebeded;
   --color-surface-column: #eeeff0;
+  --color-surface-grouped: #f1f2f2;
   --color-surface-inset: #e3e4e5;
   --color-surface-muted: #ebeded;
   --color-surface-overlay: #f3f4f4;
@@ -3991,6 +4042,7 @@
   --color-surface: #101315;
   --color-surface-chrome: #171a1b;
   --color-surface-column: #0c0f10;
+  --color-surface-grouped: #1a1c1e;
   --color-surface-inset: #1d2021;
   --color-surface-muted: #171a1b;
   --color-surface-overlay: #171a1b;
@@ -4029,6 +4081,7 @@
   --color-surface: #ffffff;
   --color-surface-chrome: #f7f7f7;
   --color-surface-column: #fafafa;
+  --color-surface-grouped: #fdfdfd;
   --color-surface-inset: #efefef;
   --color-surface-muted: #f7f7f7;
   --color-surface-overlay: #ffffff;
@@ -4067,6 +4120,7 @@
   --color-surface: #000000;
   --color-surface-chrome: #0b0b0b;
   --color-surface-column: #060606;
+  --color-surface-grouped: #0a0a0a;
   --color-surface-inset: #141414;
   --color-surface-muted: #0b0b0b;
   --color-surface-overlay: #0b0b0b;
@@ -4105,6 +4159,7 @@
   --color-surface: #ffffff;
   --color-surface-chrome: #f7f7f7;
   --color-surface-column: #fafafa;
+  --color-surface-grouped: #fdfdfd;
   --color-surface-inset: #efefef;
   --color-surface-muted: #f7f7f7;
   --color-surface-overlay: #ffffff;
@@ -4143,6 +4198,7 @@
   --color-surface: #000000;
   --color-surface-chrome: #0b0b0b;
   --color-surface-column: #060606;
+  --color-surface-grouped: #0a0a0a;
   --color-surface-inset: #141414;
   --color-surface-muted: #0b0b0b;
   --color-surface-overlay: #0b0b0b;
@@ -4181,6 +4237,7 @@
   --color-surface: #f5f5f7;
   --color-surface-chrome: #ededef;
   --color-surface-column: #f0f0f2;
+  --color-surface-grouped: #f3f3f5;
   --color-surface-inset: #e5e5e7;
   --color-surface-muted: #ededef;
   --color-surface-overlay: #f5f5f7;
@@ -4219,6 +4276,7 @@
   --color-surface: #232326;
   --color-surface-chrome: #2a2a2c;
   --color-surface-column: #202022;
+  --color-surface-grouped: #2c2c2f;
   --color-surface-inset: #303032;
   --color-surface-muted: #2a2a2c;
   --color-surface-overlay: #2a2a2c;
@@ -4257,6 +4315,7 @@
   --color-surface: #ececec;
   --color-surface-chrome: #e4e4e4;
   --color-surface-column: #e7e7e7;
+  --color-surface-grouped: #eaeaea;
   --color-surface-inset: #dcdcdc;
   --color-surface-muted: #e4e4e4;
   --color-surface-overlay: #ececec;
@@ -4295,6 +4354,7 @@
   --color-surface: #323232;
   --color-surface-chrome: #393939;
   --color-surface-column: #2e2e2e;
+  --color-surface-grouped: #3a3a3a;
   --color-surface-inset: #404040;
   --color-surface-muted: #393939;
   --color-surface-overlay: #393939;
@@ -4333,6 +4393,7 @@
   --color-surface: #f3f3f3;
   --color-surface-chrome: #ebebeb;
   --color-surface-column: #eeeeee;
+  --color-surface-grouped: #f1f1f1;
   --color-surface-inset: #e3e3e3;
   --color-surface-muted: #ebebeb;
   --color-surface-overlay: #f3f3f3;
@@ -4371,6 +4432,7 @@
   --color-surface: #202020;
   --color-surface-chrome: #272727;
   --color-surface-column: #1c1c1c;
+  --color-surface-grouped: #292929;
   --color-surface-inset: #2d2d2d;
   --color-surface-muted: #272727;
   --color-surface-overlay: #272727;
@@ -4409,6 +4471,7 @@
   --color-surface: #fafafa;
   --color-surface-chrome: #f2f2f2;
   --color-surface-column: #f5f5f5;
+  --color-surface-grouped: #f8f8f8;
   --color-surface-inset: #eaeaea;
   --color-surface-muted: #f2f2f2;
   --color-surface-overlay: #fafafa;
@@ -4447,6 +4510,7 @@
   --color-surface: #2c2c2c;
   --color-surface-chrome: #333333;
   --color-surface-column: #282828;
+  --color-surface-grouped: #343434;
   --color-surface-inset: #3a3a3a;
   --color-surface-muted: #333333;
   --color-surface-overlay: #333333;
@@ -4485,6 +4549,7 @@
   --color-surface: #fafafb;
   --color-surface-chrome: #f2f2f4;
   --color-surface-column: #f5f5f7;
+  --color-surface-grouped: #f8f8f9;
   --color-surface-inset: #eaeaec;
   --color-surface-muted: #f2f2f4;
   --color-surface-overlay: #fafafb;
@@ -4523,6 +4588,7 @@
   --color-surface: #222226;
   --color-surface-chrome: #29292c;
   --color-surface-column: #1f1f22;
+  --color-surface-grouped: #2b2b2f;
   --color-surface-inset: #2f2f32;
   --color-surface-muted: #29292c;
   --color-surface-overlay: #29292c;
@@ -4561,6 +4627,7 @@
   --color-surface: #fafafb;
   --color-surface-chrome: #f2f2f4;
   --color-surface-column: #f5f5f7;
+  --color-surface-grouped: #f8f8f9;
   --color-surface-inset: #eaeaec;
   --color-surface-muted: #f2f2f4;
   --color-surface-overlay: #fafafb;
@@ -4599,6 +4666,7 @@
   --color-surface: #222226;
   --color-surface-chrome: #29292c;
   --color-surface-column: #1f1f22;
+  --color-surface-grouped: #2b2b2f;
   --color-surface-inset: #2f2f32;
   --color-surface-muted: #29292c;
   --color-surface-overlay: #29292c;
@@ -4637,6 +4705,7 @@
   --color-surface: #eff0f1;
   --color-surface-chrome: #e7e9ea;
   --color-surface-column: #eaebed;
+  --color-surface-grouped: #edeeef;
   --color-surface-inset: #dfe0e2;
   --color-surface-muted: #e7e9ea;
   --color-surface-overlay: #eff0f1;
@@ -4675,6 +4744,7 @@
   --color-surface: #202326;
   --color-surface-chrome: #272a2c;
   --color-surface-column: #1d2022;
+  --color-surface-grouped: #292c2f;
   --color-surface-inset: #2d3032;
   --color-surface-muted: #272a2c;
   --color-surface-overlay: #272a2c;
@@ -4713,6 +4783,7 @@
   --color-surface: #ffffff;
   --color-surface-chrome: #f7f7f7;
   --color-surface-column: #fafafa;
+  --color-surface-grouped: #fdfdfd;
   --color-surface-inset: #efefef;
   --color-surface-muted: #f7f7f7;
   --color-surface-overlay: #ffffff;
@@ -4751,6 +4822,7 @@
   --color-surface: #121212;
   --color-surface-chrome: #1f1f1f;
   --color-surface-column: #0a0a0a;
+  --color-surface-grouped: #1b1b1b;
   --color-surface-inset: #2a2a2a;
   --color-surface-muted: #1f1f1f;
   --color-surface-overlay: #282828;

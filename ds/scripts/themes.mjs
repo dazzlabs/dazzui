@@ -217,6 +217,31 @@ export function expandThemes(source) {
       put(path, theme.name, value)
     }
   }
+
+  // Grouped surfaces keep Bright's card colour. Derive the rest
+  // from the final surfaces, including imported palette overrides.
+  const colors = document.color
+  if (colors?.['surface-muted']) {
+    const muted = colors['surface-muted']
+    const columns = colors['surface-column'].$extensions.mode
+    const surfaces = colors.surface.$extensions.mode
+    colors['surface-grouped'] = { $type: 'color', $value: muted.$value }
+    // Average bytes before normalising so half steps round consistently.
+    const midpoint = (a, b) => {
+      const column = parse(b)
+      return parse(a).map((v, i) => (v * 255 + column[i] * 255) / 510)
+    }
+    for (const [mode, paper] of Object.entries(surfaces)) {
+      const dark = mode === 'dark' || mode.endsWith('-dark')
+      const fill =
+        mode === 'bright-dark'
+          ? muted.$extensions.mode[mode]
+          : dark
+            ? hex(mix(parse(paper), [1, 1, 1], 0.04))
+            : hex(midpoint(paper, columns[mode]))
+      put('color.surface-grouped', mode, fill)
+    }
+  }
   return touched ? document : source
 }
 

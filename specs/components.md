@@ -252,24 +252,27 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
 
 `PreferenceSection` follows the active theme by default. React calls the
 default `auto`, SwiftUI calls it `.automatic`. Both accept explicit
-`grouped`, `plain` and `card` variants.
+`grouped` and `plain` variants.
 
 - Automatic sections use one continuous group with inset separators
   across the drawn and imported families. Windows 11 uses a separate
   card for each row with a small gap between cards.
 - Grouped always uses the continuous layout, including on Windows 11.
-  Plain keeps the unboxed layout. Card uses a raised surface, a border
-  and full-width separators for dialog forms.
+  Plain keeps the unboxed layout.
 
-Inside a `Preferences` column, all four variants share the same leading
-text edge and trailing control edge. Standalone plain and card sections
+Inside a `Preferences` column, all three variants share the same leading
+text edge and trailing control edge. Standalone plain sections
 retain their own spacing.
 
 The `preferences.grouped` tokens in `ds/tokens/component/preferences.yaml`
 set the horizontal inset, row minimum height, text and control padding,
 edge width and card gap. `ds/themes/desktops.yaml` adjusts these metrics
-for each desktop. The joined layout uses the theme's large radius, muted
-surface, border colour and hairline. A section title uses `titleSmall`,
+for each desktop. Grouped sections and separate automatic rows use
+`color.surface-grouped` with the theme's large radius, border colour
+and hairline. Bright keeps `surface-muted` in both appearances. Other
+light themes use the sRGB midpoint of `surface-column` and `surface`,
+even with a single sidebar. Other dark themes mix 4% white into `surface`.
+A section title uses `titleSmall`,
 row titles use `bodyMedium`, and descriptions wrap in `bodySmall`. A
 trailing select fits its content. Standalone controls retain their sizing.
 

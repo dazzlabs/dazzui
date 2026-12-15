@@ -429,7 +429,7 @@ final class DesktopPrimitivesTests: XCTestCase {
       SidebarInset {
         SettingsPage {
         PreferenceBackButton("All Settings") {}
-        PreferenceSection(label: "Account", variant: .card) {
+        PreferenceSection(label: "Account", variant: .grouped) {
           PreferenceRow(
             title: "Documentation",
             subtitle: "Opens in browser",

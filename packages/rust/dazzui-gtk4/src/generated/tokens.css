@@ -108,6 +108,7 @@
   --color-surface: rgba(251, 250, 247, 1);
   --color-surface-chrome: rgba(255, 255, 255, 1);
   --color-surface-column: rgba(244, 243, 238, 1);
+  --color-surface-grouped: rgba(255, 255, 255, 1);
   --color-surface-inset: rgba(240, 239, 233, 1);
   --color-surface-muted: rgba(255, 255, 255, 1);
   --color-surface-overlay: rgba(251, 250, 247, 1);
@@ -921,6 +922,7 @@
   --color-surface: rgba(255, 255, 255, 1);
   --color-surface-chrome: rgba(247, 247, 250, 1);
   --color-surface-column: rgba(250, 250, 252, 1);
+  --color-surface-grouped: rgba(253, 253, 254, 1);
   --color-surface-inset: rgba(240, 240, 245, 1);
   --color-surface-muted: rgba(247, 247, 250, 1);
   --color-surface-overlay: rgba(255, 255, 255, 1);
@@ -1734,6 +1736,7 @@
   --color-surface: rgba(13, 15, 20, 1);
   --color-surface-chrome: rgba(18, 20, 26, 1);
   --color-surface-column: rgba(10, 12, 17, 1);
+  --color-surface-grouped: rgba(23, 25, 29, 1);
   --color-surface-inset: rgba(27, 30, 38, 1);
   --color-surface-muted: rgba(18, 20, 26, 1);
   --color-surface-overlay: rgba(18, 20, 26, 1);
@@ -2547,6 +2550,7 @@
   --color-surface: rgba(255, 255, 255, 1);
   --color-surface-chrome: rgba(242, 246, 248, 1);
   --color-surface-column: rgba(242, 246, 248, 1);
+  --color-surface-grouped: rgba(249, 251, 252, 1);
   --color-surface-inset: rgba(236, 242, 244, 1);
   --color-surface-muted: rgba(242, 246, 248, 1);
   --color-surface-overlay: rgba(255, 255, 255, 1);
@@ -3360,6 +3364,7 @@
   --color-surface: rgba(13, 21, 26, 1);
   --color-surface-chrome: rgba(17, 26, 32, 1);
   --color-surface-column: rgba(17, 26, 32, 1);
+  --color-surface-grouped: rgba(23, 30, 35, 1);
   --color-surface-inset: rgba(24, 38, 46, 1);
   --color-surface-muted: rgba(17, 26, 32, 1);
   --color-surface-overlay: rgba(17, 26, 32, 1);
@@ -4173,6 +4178,7 @@
   --color-surface: rgba(255, 255, 255, 1);
   --color-surface-chrome: rgba(246, 246, 248, 1);
   --color-surface-column: rgba(246, 246, 248, 1);
+  --color-surface-grouped: rgba(251, 251, 252, 1);
   --color-surface-inset: rgba(239, 239, 242, 1);
   --color-surface-muted: rgba(246, 246, 248, 1);
   --color-surface-overlay: rgba(255, 255, 255, 1);
@@ -4986,6 +4992,7 @@
   --color-surface: rgba(15, 15, 18, 1);
   --color-surface-chrome: rgba(20, 20, 23, 1);
   --color-surface-column: rgba(20, 20, 23, 1);
+  --color-surface-grouped: rgba(25, 25, 27, 1);
   --color-surface-inset: rgba(28, 28, 33, 1);
   --color-surface-muted: rgba(20, 20, 23, 1);
   --color-surface-overlay: rgba(20, 20, 23, 1);
@@ -5799,6 +5806,7 @@
   --color-surface: rgba(255, 253, 249, 1);
   --color-surface-chrome: rgba(246, 241, 232, 1);
   --color-surface-column: rgba(246, 241, 232, 1);
+  --color-surface-grouped: rgba(251, 247, 241, 1);
   --color-surface-inset: rgba(242, 235, 223, 1);
   --color-surface-muted: rgba(246, 241, 232, 1);
   --color-surface-overlay: rgba(255, 253, 249, 1);
@@ -6612,6 +6620,7 @@
   --color-surface: rgba(20, 16, 11, 1);
   --color-surface-chrome: rgba(25, 20, 16, 1);
   --color-surface-column: rgba(25, 20, 16, 1);
+  --color-surface-grouped: rgba(29, 26, 21, 1);
   --color-surface-inset: rgba(35, 29, 22, 1);
   --color-surface-muted: rgba(25, 20, 16, 1);
   --color-surface-overlay: rgba(25, 20, 16, 1);
@@ -7425,6 +7434,7 @@
   --color-surface: rgba(255, 255, 255, 1);
   --color-surface-chrome: rgba(246, 246, 250, 1);
   --color-surface-column: rgba(246, 246, 250, 1);
+  --color-surface-grouped: rgba(251, 251, 253, 1);
   --color-surface-inset: rgba(238, 238, 245, 1);
   --color-surface-muted: rgba(246, 246, 250, 1);
   --color-surface-overlay: rgba(255, 255, 255, 1);
@@ -8238,6 +8248,7 @@
   --color-surface: rgba(22, 24, 38, 1);
   --color-surface-chrome: rgba(28, 30, 44, 1);
   --color-surface-column: rgba(35, 37, 50, 1);
+  --color-surface-grouped: rgba(31, 33, 47, 1);
   --color-surface-inset: rgba(41, 43, 49, 1);
   --color-surface-muted: rgba(35, 37, 50, 1);
   --color-surface-overlay: rgba(35, 37, 50, 1);
@@ -9051,6 +9062,7 @@
   --color-surface: rgba(236, 238, 246, 1);
   --color-surface-chrome: rgba(229, 230, 239, 1);
   --color-surface-column: rgba(232, 233, 242, 1);
+  --color-surface-grouped: rgba(234, 236, 244, 1);
   --color-surface-inset: rgba(221, 222, 231, 1);
   --color-surface-muted: rgba(229, 230, 239, 1);
   --color-surface-overlay: rgba(236, 238, 246, 1);
@@ -9864,6 +9876,7 @@
   --color-surface: rgba(26, 27, 38, 1);
   --color-surface-chrome: rgba(32, 33, 45, 1);
   --color-surface-column: rgba(23, 24, 34, 1);
+  --color-surface-grouped: rgba(35, 36, 47, 1);
   --color-surface-inset: rgba(38, 40, 53, 1);
   --color-surface-muted: rgba(32, 33, 45, 1);
   --color-surface-overlay: rgba(32, 33, 45, 1);
@@ -10677,6 +10690,7 @@
   --color-surface: rgba(244, 246, 253, 1);
   --color-surface-chrome: rgba(237, 238, 246, 1);
   --color-surface-column: rgba(240, 241, 249, 1);
+  --color-surface-grouped: rgba(242, 244, 251, 1);
   --color-surface-inset: rgba(228, 230, 238, 1);
   --color-surface-muted: rgba(237, 238, 246, 1);
   --color-surface-overlay: rgba(244, 246, 253, 1);
@@ -11490,6 +11504,7 @@
   --color-surface: rgba(30, 30, 46, 1);
   --color-surface-chrome: rgba(36, 37, 53, 1);
   --color-surface-column: rgba(27, 27, 42, 1);
+  --color-surface-grouped: rgba(39, 39, 54, 1);
   --color-surface-inset: rgba(42, 43, 59, 1);
   --color-surface-muted: rgba(36, 37, 53, 1);
   --color-surface-overlay: rgba(36, 37, 53, 1);
@@ -12303,6 +12318,7 @@
   --color-surface: rgba(239, 241, 245, 1);
   --color-surface-chrome: rgba(231, 233, 239, 1);
   --color-surface-column: rgba(234, 236, 241, 1);
+  --color-surface-grouped: rgba(237, 239, 243, 1);
   --color-surface-inset: rgba(223, 225, 232, 1);
   --color-surface-muted: rgba(231, 233, 239, 1);
   --color-surface-overlay: rgba(239, 241, 245, 1);
@@ -13116,6 +13132,7 @@
   --color-surface: rgba(34, 36, 47, 1);
   --color-surface-chrome: rgba(41, 43, 53, 1);
   --color-surface-column: rgba(31, 33, 42, 1);
+  --color-surface-grouped: rgba(43, 45, 55, 1);
   --color-surface-inset: rgba(47, 49, 59, 1);
   --color-surface-muted: rgba(41, 43, 53, 1);
   --color-surface-overlay: rgba(41, 43, 53, 1);
@@ -13929,6 +13946,7 @@
   --color-surface: rgba(255, 244, 237, 1);
   --color-surface-chrome: rgba(247, 237, 230, 1);
   --color-surface-column: rgba(250, 239, 233, 1);
+  --color-surface-grouped: rgba(253, 242, 235, 1);
   --color-surface-inset: rgba(238, 228, 223, 1);
   --color-surface-muted: rgba(247, 237, 230, 1);
   --color-surface-overlay: rgba(255, 244, 237, 1);
@@ -14742,6 +14760,7 @@
   --color-surface: rgba(6, 11, 30, 1);
   --color-surface-chrome: rgba(17, 19, 36, 1);
   --color-surface-column: rgba(4, 6, 18, 1);
+  --color-surface-grouped: rgba(16, 21, 39, 1);
   --color-surface-inset: rgba(24, 25, 41, 1);
   --color-surface-muted: rgba(17, 19, 36, 1);
   --color-surface-overlay: rgba(17, 19, 36, 1);
@@ -15555,6 +15574,7 @@
   --color-surface: rgba(245, 242, 236, 1);
   --color-surface-chrome: rgba(237, 235, 229, 1);
   --color-surface-column: rgba(240, 237, 232, 1);
+  --color-surface-grouped: rgba(243, 240, 234, 1);
   --color-surface-inset: rgba(229, 226, 221, 1);
   --color-surface-muted: rgba(237, 235, 229, 1);
   --color-surface-overlay: rgba(245, 242, 236, 1);
@@ -16368,6 +16388,7 @@
   --color-surface: rgba(45, 53, 59, 1);
   --color-surface-chrome: rgba(52, 60, 64, 1);
   --color-surface-column: rgba(42, 49, 55, 1);
+  --color-surface-grouped: rgba(53, 61, 67, 1);
   --color-surface-inset: rgba(60, 67, 69, 1);
   --color-surface-muted: rgba(52, 60, 64, 1);
   --color-surface-overlay: rgba(52, 60, 64, 1);
@@ -17181,6 +17202,7 @@
   --color-surface: rgba(255, 252, 240, 1);
   --color-surface-chrome: rgba(247, 245, 233, 1);
   --color-surface-column: rgba(250, 247, 236, 1);
+  --color-surface-grouped: rgba(253, 250, 238, 1);
   --color-surface-inset: rgba(239, 236, 225, 1);
   --color-surface-muted: rgba(247, 245, 233, 1);
   --color-surface-overlay: rgba(255, 252, 240, 1);
@@ -17994,6 +18016,7 @@
   --color-surface: rgba(7, 7, 7, 1);
   --color-surface-chrome: rgba(17, 17, 16, 1);
   --color-surface-column: rgba(1, 1, 1, 1);
+  --color-surface-grouped: rgba(17, 17, 17, 1);
   --color-surface-inset: rgba(24, 24, 23, 1);
   --color-surface-muted: rgba(17, 17, 16, 1);
   --color-surface-overlay: rgba(17, 17, 16, 1);
@@ -18807,6 +18830,7 @@
   --color-surface: rgba(246, 241, 232, 1);
   --color-surface-chrome: rgba(238, 234, 225, 1);
   --color-surface-column: rgba(241, 236, 228, 1);
+  --color-surface-grouped: rgba(244, 239, 230, 1);
   --color-surface-inset: rgba(230, 225, 217, 1);
   --color-surface-muted: rgba(238, 234, 225, 1);
   --color-surface-overlay: rgba(246, 241, 232, 1);
@@ -19620,6 +19644,7 @@
   --color-surface: rgba(40, 40, 40, 1);
   --color-surface-chrome: rgba(47, 47, 45, 1);
   --color-surface-column: rgba(36, 36, 36, 1);
+  --color-surface-grouped: rgba(49, 49, 49, 1);
   --color-surface-inset: rgba(54, 53, 49, 1);
   --color-surface-muted: rgba(47, 47, 45, 1);
   --color-surface-overlay: rgba(47, 47, 45, 1);
@@ -20433,6 +20458,7 @@
   --color-surface: rgba(248, 253, 255, 1);
   --color-surface-chrome: rgba(241, 245, 248, 1);
   --color-surface-column: rgba(244, 248, 251, 1);
+  --color-surface-grouped: rgba(246, 251, 253, 1);
   --color-surface-inset: rgba(232, 237, 240, 1);
   --color-surface-muted: rgba(241, 245, 248, 1);
   --color-surface-overlay: rgba(248, 253, 255, 1);
@@ -21246,6 +21272,7 @@
   --color-surface: rgba(11, 12, 22, 1);
   --color-surface-chrome: rgba(19, 20, 30, 1);
   --color-surface-column: rgba(6, 7, 13, 1);
+  --color-surface-grouped: rgba(21, 22, 31, 1);
   --color-surface-inset: rgba(24, 27, 36, 1);
   --color-surface-muted: rgba(19, 20, 30, 1);
   --color-surface-overlay: rgba(19, 20, 30, 1);
@@ -22059,6 +22086,7 @@
   --color-surface: rgba(247, 246, 240, 1);
   --color-surface-chrome: rgba(239, 239, 233, 1);
   --color-surface-column: rgba(242, 241, 236, 1);
+  --color-surface-grouped: rgba(245, 244, 238, 1);
   --color-surface-inset: rgba(231, 230, 226, 1);
   --color-surface-muted: rgba(239, 239, 233, 1);
   --color-surface-overlay: rgba(247, 246, 240, 1);
@@ -22872,6 +22900,7 @@
   --color-surface: rgba(31, 31, 40, 1);
   --color-surface-chrome: rgba(38, 38, 45, 1);
   --color-surface-column: rgba(28, 28, 36, 1);
+  --color-surface-grouped: rgba(40, 40, 49, 1);
   --color-surface-inset: rgba(44, 44, 50, 1);
   --color-surface-muted: rgba(38, 38, 45, 1);
   --color-surface-overlay: rgba(38, 38, 45, 1);
@@ -23685,6 +23714,7 @@
   --color-surface: rgba(254, 254, 254, 1);
   --color-surface-chrome: rgba(247, 246, 247, 1);
   --color-surface-column: rgba(250, 249, 250, 1);
+  --color-surface-grouped: rgba(252, 252, 252, 1);
   --color-surface-inset: rgba(238, 238, 238, 1);
   --color-surface-muted: rgba(247, 246, 247, 1);
   --color-surface-overlay: rgba(254, 254, 254, 1);
@@ -24498,6 +24528,7 @@
   --color-surface: rgba(12, 11, 12, 1);
   --color-surface-chrome: rgba(20, 20, 20, 1);
   --color-surface-column: rgba(6, 5, 6, 1);
+  --color-surface-grouped: rgba(22, 21, 22, 1);
   --color-surface-inset: rgba(26, 26, 26, 1);
   --color-surface-muted: rgba(20, 20, 20, 1);
   --color-surface-overlay: rgba(20, 20, 20, 1);
@@ -25311,6 +25342,7 @@
   --color-surface: rgba(246, 249, 251, 1);
   --color-surface-chrome: rgba(238, 242, 244, 1);
   --color-surface-column: rgba(241, 244, 247, 1);
+  --color-surface-grouped: rgba(244, 247, 249, 1);
   --color-surface-inset: rgba(230, 233, 236, 1);
   --color-surface-muted: rgba(238, 242, 244, 1);
   --color-surface-overlay: rgba(246, 249, 251, 1);
@@ -26124,6 +26156,7 @@
   --color-surface: rgba(22, 36, 45, 1);
   --color-surface-chrome: rgba(29, 43, 52, 1);
   --color-surface-column: rgba(20, 32, 41, 1);
+  --color-surface-grouped: rgba(31, 45, 53, 1);
   --color-surface-inset: rgba(35, 49, 58, 1);
   --color-surface-muted: rgba(29, 43, 52, 1);
   --color-surface-overlay: rgba(29, 43, 52, 1);
@@ -26937,6 +26970,7 @@
   --color-surface: rgba(250, 250, 250, 1);
   --color-surface-chrome: rgba(242, 242, 242, 1);
   --color-surface-column: rgba(245, 245, 245, 1);
+  --color-surface-grouped: rgba(248, 248, 248, 1);
   --color-surface-inset: rgba(234, 234, 234, 1);
   --color-surface-muted: rgba(242, 242, 242, 1);
   --color-surface-overlay: rgba(250, 250, 250, 1);
@@ -27750,6 +27784,7 @@
   --color-surface: rgba(15, 15, 15, 1);
   --color-surface-chrome: rgba(23, 23, 23, 1);
   --color-surface-column: rgba(10, 10, 10, 1);
+  --color-surface-grouped: rgba(25, 25, 25, 1);
   --color-surface-inset: rgba(29, 29, 29, 1);
   --color-surface-muted: rgba(23, 23, 23, 1);
   --color-surface-overlay: rgba(23, 23, 23, 1);
@@ -28563,6 +28598,7 @@
   --color-surface: rgba(241, 241, 241, 1);
   --color-surface-chrome: rgba(233, 233, 233, 1);
   --color-surface-column: rgba(236, 236, 236, 1);
+  --color-surface-grouped: rgba(239, 239, 239, 1);
   --color-surface-inset: rgba(225, 225, 225, 1);
   --color-surface-muted: rgba(233, 233, 233, 1);
   --color-surface-overlay: rgba(241, 241, 241, 1);
@@ -29376,6 +29412,7 @@
   --color-surface: rgba(18, 18, 18, 1);
   --color-surface-chrome: rgba(25, 25, 25, 1);
   --color-surface-column: rgba(13, 13, 13, 1);
+  --color-surface-grouped: rgba(27, 27, 27, 1);
   --color-surface-inset: rgba(31, 31, 31, 1);
   --color-surface-muted: rgba(25, 25, 25, 1);
   --color-surface-overlay: rgba(25, 25, 25, 1);
@@ -30189,6 +30226,7 @@
   --color-surface: rgba(242, 242, 238, 1);
   --color-surface-chrome: rgba(234, 234, 231, 1);
   --color-surface-column: rgba(237, 237, 234, 1);
+  --color-surface-grouped: rgba(240, 240, 236, 1);
   --color-surface-inset: rgba(226, 226, 223, 1);
   --color-surface-muted: rgba(234, 234, 231, 1);
   --color-surface-overlay: rgba(242, 242, 238, 1);
@@ -31002,6 +31040,7 @@
   --color-surface: rgba(34, 34, 34, 1);
   --color-surface-chrome: rgba(41, 41, 40, 1);
   --color-surface-column: rgba(30, 30, 30, 1);
+  --color-surface-grouped: rgba(43, 43, 43, 1);
   --color-surface-inset: rgba(47, 47, 45, 1);
   --color-surface-muted: rgba(41, 41, 40, 1);
   --color-surface-overlay: rgba(41, 41, 40, 1);
@@ -31815,6 +31854,7 @@
   --color-surface: rgba(246, 248, 250, 1);
   --color-surface-chrome: rgba(238, 241, 243, 1);
   --color-surface-column: rgba(241, 243, 246, 1);
+  --color-surface-grouped: rgba(244, 246, 248, 1);
   --color-surface-inset: rgba(230, 232, 235, 1);
   --color-surface-muted: rgba(238, 241, 243, 1);
   --color-surface-overlay: rgba(246, 248, 250, 1);
@@ -32628,6 +32668,7 @@
   --color-surface: rgba(46, 52, 64, 1);
   --color-surface-chrome: rgba(53, 59, 70, 1);
   --color-surface-column: rgba(43, 48, 60, 1);
+  --color-surface-grouped: rgba(54, 60, 72, 1);
   --color-surface-inset: rgba(60, 66, 77, 1);
   --color-surface-muted: rgba(53, 59, 70, 1);
   --color-surface-overlay: rgba(53, 59, 70, 1);
@@ -33441,6 +33482,7 @@
   --color-surface: rgba(241, 242, 232, 1);
   --color-surface-chrome: rgba(233, 235, 225, 1);
   --color-surface-column: rgba(236, 237, 228, 1);
+  --color-surface-grouped: rgba(239, 240, 230, 1);
   --color-surface-inset: rgba(225, 226, 217, 1);
   --color-surface-muted: rgba(233, 235, 225, 1);
   --color-surface-overlay: rgba(241, 242, 232, 1);
@@ -34254,6 +34296,7 @@
   --color-surface: rgba(17, 28, 24, 1);
   --color-surface-chrome: rgba(24, 34, 29, 1);
   --color-surface-column: rgba(15, 24, 21, 1);
+  --color-surface-grouped: rgba(27, 37, 33, 1);
   --color-surface-inset: rgba(30, 41, 33, 1);
   --color-surface-muted: rgba(24, 34, 29, 1);
   --color-surface-overlay: rgba(24, 34, 29, 1);
@@ -35067,6 +35110,7 @@
   --color-surface: rgba(253, 247, 237, 1);
   --color-surface-chrome: rgba(245, 239, 231, 1);
   --color-surface-column: rgba(248, 242, 233, 1);
+  --color-surface-grouped: rgba(251, 245, 235, 1);
   --color-surface-inset: rgba(236, 231, 224, 1);
   --color-surface-muted: rgba(245, 239, 231, 1);
   --color-surface-overlay: rgba(253, 247, 237, 1);
@@ -35880,6 +35924,7 @@
   --color-surface: rgba(5, 24, 46, 1);
   --color-surface-chrome: rgba(13, 31, 50, 1);
   --color-surface-column: rgba(4, 21, 40, 1);
+  --color-surface-grouped: rgba(15, 33, 54, 1);
   --color-surface-inset: rgba(20, 37, 54, 1);
   --color-surface-muted: rgba(13, 31, 50, 1);
   --color-surface-overlay: rgba(13, 31, 50, 1);
@@ -36693,6 +36738,7 @@
   --color-surface: rgba(250, 247, 247, 1);
   --color-surface-chrome: rgba(243, 239, 239, 1);
   --color-surface-column: rgba(246, 242, 242, 1);
+  --color-surface-grouped: rgba(248, 245, 245, 1);
   --color-surface-inset: rgba(235, 231, 231, 1);
   --color-surface-muted: rgba(243, 239, 239, 1);
   --color-surface-overlay: rgba(250, 247, 247, 1);
@@ -37506,6 +37552,7 @@
   --color-surface: rgba(44, 37, 37, 1);
   --color-surface-chrome: rgba(51, 44, 44, 1);
   --color-surface-column: rgba(40, 34, 34, 1);
+  --color-surface-grouped: rgba(52, 46, 46, 1);
   --color-surface-inset: rgba(57, 50, 50, 1);
   --color-surface-muted: rgba(51, 44, 44, 1);
   --color-surface-overlay: rgba(51, 44, 44, 1);
@@ -38319,6 +38366,7 @@
   --color-surface: rgba(250, 244, 237, 1);
   --color-surface-chrome: rgba(242, 236, 232, 1);
   --color-surface-column: rgba(245, 239, 234, 1);
+  --color-surface-grouped: rgba(248, 242, 236, 1);
   --color-surface-inset: rgba(233, 228, 225, 1);
   --color-surface-muted: rgba(242, 236, 232, 1);
   --color-surface-overlay: rgba(250, 244, 237, 1);
@@ -39132,6 +39180,7 @@
   --color-surface: rgba(39, 37, 54, 1);
   --color-surface-chrome: rgba(46, 44, 60, 1);
   --color-surface-column: rgba(36, 34, 49, 1);
+  --color-surface-grouped: rgba(48, 46, 62, 1);
   --color-surface-inset: rgba(52, 50, 66, 1);
   --color-surface-muted: rgba(46, 44, 60, 1);
   --color-surface-overlay: rgba(46, 44, 60, 1);
@@ -39945,6 +39994,7 @@
   --color-surface: rgba(243, 244, 244, 1);
   --color-surface-chrome: rgba(235, 237, 237, 1);
   --color-surface-column: rgba(238, 239, 240, 1);
+  --color-surface-grouped: rgba(241, 242, 242, 1);
   --color-surface-inset: rgba(227, 228, 229, 1);
   --color-surface-muted: rgba(235, 237, 237, 1);
   --color-surface-overlay: rgba(243, 244, 244, 1);
@@ -40758,6 +40808,7 @@
   --color-surface: rgba(16, 19, 21, 1);
   --color-surface-chrome: rgba(23, 26, 27, 1);
   --color-surface-column: rgba(12, 15, 16, 1);
+  --color-surface-grouped: rgba(26, 28, 30, 1);
   --color-surface-inset: rgba(29, 32, 33, 1);
   --color-surface-muted: rgba(23, 26, 27, 1);
   --color-surface-overlay: rgba(23, 26, 27, 1);
@@ -41571,6 +41622,7 @@
   --color-surface: rgba(255, 255, 255, 1);
   --color-surface-chrome: rgba(247, 247, 247, 1);
   --color-surface-column: rgba(250, 250, 250, 1);
+  --color-surface-grouped: rgba(253, 253, 253, 1);
   --color-surface-inset: rgba(239, 239, 239, 1);
   --color-surface-muted: rgba(247, 247, 247, 1);
   --color-surface-overlay: rgba(255, 255, 255, 1);
@@ -42384,6 +42436,7 @@
   --color-surface: rgba(0, 0, 0, 1);
   --color-surface-chrome: rgba(11, 11, 11, 1);
   --color-surface-column: rgba(6, 6, 6, 1);
+  --color-surface-grouped: rgba(10, 10, 10, 1);
   --color-surface-inset: rgba(20, 20, 20, 1);
   --color-surface-muted: rgba(11, 11, 11, 1);
   --color-surface-overlay: rgba(11, 11, 11, 1);
@@ -43197,6 +43250,7 @@
   --color-surface: rgba(255, 255, 255, 1);
   --color-surface-chrome: rgba(247, 247, 247, 1);
   --color-surface-column: rgba(250, 250, 250, 1);
+  --color-surface-grouped: rgba(253, 253, 253, 1);
   --color-surface-inset: rgba(239, 239, 239, 1);
   --color-surface-muted: rgba(247, 247, 247, 1);
   --color-surface-overlay: rgba(255, 255, 255, 1);
@@ -44010,6 +44064,7 @@
   --color-surface: rgba(0, 0, 0, 1);
   --color-surface-chrome: rgba(11, 11, 11, 1);
   --color-surface-column: rgba(6, 6, 6, 1);
+  --color-surface-grouped: rgba(10, 10, 10, 1);
   --color-surface-inset: rgba(20, 20, 20, 1);
   --color-surface-muted: rgba(11, 11, 11, 1);
   --color-surface-overlay: rgba(11, 11, 11, 1);
@@ -44823,6 +44878,7 @@
   --color-surface: rgba(245, 245, 247, 1);
   --color-surface-chrome: rgba(237, 237, 239, 1);
   --color-surface-column: rgba(240, 240, 242, 1);
+  --color-surface-grouped: rgba(243, 243, 245, 1);
   --color-surface-inset: rgba(229, 229, 231, 1);
   --color-surface-muted: rgba(237, 237, 239, 1);
   --color-surface-overlay: rgba(245, 245, 247, 1);
@@ -45636,6 +45692,7 @@
   --color-surface: rgba(35, 35, 38, 1);
   --color-surface-chrome: rgba(42, 42, 44, 1);
   --color-surface-column: rgba(32, 32, 34, 1);
+  --color-surface-grouped: rgba(44, 44, 47, 1);
   --color-surface-inset: rgba(48, 48, 50, 1);
   --color-surface-muted: rgba(42, 42, 44, 1);
   --color-surface-overlay: rgba(42, 42, 44, 1);
@@ -46449,6 +46506,7 @@
   --color-surface: rgba(236, 236, 236, 1);
   --color-surface-chrome: rgba(228, 228, 228, 1);
   --color-surface-column: rgba(231, 231, 231, 1);
+  --color-surface-grouped: rgba(234, 234, 234, 1);
   --color-surface-inset: rgba(220, 220, 220, 1);
   --color-surface-muted: rgba(228, 228, 228, 1);
   --color-surface-overlay: rgba(236, 236, 236, 1);
@@ -47262,6 +47320,7 @@
   --color-surface: rgba(50, 50, 50, 1);
   --color-surface-chrome: rgba(57, 57, 57, 1);
   --color-surface-column: rgba(46, 46, 46, 1);
+  --color-surface-grouped: rgba(58, 58, 58, 1);
   --color-surface-inset: rgba(64, 64, 64, 1);
   --color-surface-muted: rgba(57, 57, 57, 1);
   --color-surface-overlay: rgba(57, 57, 57, 1);
@@ -48075,6 +48134,7 @@
   --color-surface: rgba(243, 243, 243, 1);
   --color-surface-chrome: rgba(235, 235, 235, 1);
   --color-surface-column: rgba(238, 238, 238, 1);
+  --color-surface-grouped: rgba(241, 241, 241, 1);
   --color-surface-inset: rgba(227, 227, 227, 1);
   --color-surface-muted: rgba(235, 235, 235, 1);
   --color-surface-overlay: rgba(243, 243, 243, 1);
@@ -48888,6 +48948,7 @@
   --color-surface: rgba(32, 32, 32, 1);
   --color-surface-chrome: rgba(39, 39, 39, 1);
   --color-surface-column: rgba(28, 28, 28, 1);
+  --color-surface-grouped: rgba(41, 41, 41, 1);
   --color-surface-inset: rgba(45, 45, 45, 1);
   --color-surface-muted: rgba(39, 39, 39, 1);
   --color-surface-overlay: rgba(39, 39, 39, 1);
@@ -49701,6 +49762,7 @@
   --color-surface: rgba(250, 250, 250, 1);
   --color-surface-chrome: rgba(242, 242, 242, 1);
   --color-surface-column: rgba(245, 245, 245, 1);
+  --color-surface-grouped: rgba(248, 248, 248, 1);
   --color-surface-inset: rgba(234, 234, 234, 1);
   --color-surface-muted: rgba(242, 242, 242, 1);
   --color-surface-overlay: rgba(250, 250, 250, 1);
@@ -50514,6 +50576,7 @@
   --color-surface: rgba(44, 44, 44, 1);
   --color-surface-chrome: rgba(51, 51, 51, 1);
   --color-surface-column: rgba(40, 40, 40, 1);
+  --color-surface-grouped: rgba(52, 52, 52, 1);
   --color-surface-inset: rgba(58, 58, 58, 1);
   --color-surface-muted: rgba(51, 51, 51, 1);
   --color-surface-overlay: rgba(51, 51, 51, 1);
@@ -51327,6 +51390,7 @@
   --color-surface: rgba(250, 250, 251, 1);
   --color-surface-chrome: rgba(242, 242, 244, 1);
   --color-surface-column: rgba(245, 245, 247, 1);
+  --color-surface-grouped: rgba(248, 248, 249, 1);
   --color-surface-inset: rgba(234, 234, 236, 1);
   --color-surface-muted: rgba(242, 242, 244, 1);
   --color-surface-overlay: rgba(250, 250, 251, 1);
@@ -52140,6 +52204,7 @@
   --color-surface: rgba(34, 34, 38, 1);
   --color-surface-chrome: rgba(41, 41, 44, 1);
   --color-surface-column: rgba(31, 31, 34, 1);
+  --color-surface-grouped: rgba(43, 43, 47, 1);
   --color-surface-inset: rgba(47, 47, 50, 1);
   --color-surface-muted: rgba(41, 41, 44, 1);
   --color-surface-overlay: rgba(41, 41, 44, 1);
@@ -52953,6 +53018,7 @@
   --color-surface: rgba(250, 250, 251, 1);
   --color-surface-chrome: rgba(242, 242, 244, 1);
   --color-surface-column: rgba(245, 245, 247, 1);
+  --color-surface-grouped: rgba(248, 248, 249, 1);
   --color-surface-inset: rgba(234, 234, 236, 1);
   --color-surface-muted: rgba(242, 242, 244, 1);
   --color-surface-overlay: rgba(250, 250, 251, 1);
@@ -53766,6 +53832,7 @@
   --color-surface: rgba(34, 34, 38, 1);
   --color-surface-chrome: rgba(41, 41, 44, 1);
   --color-surface-column: rgba(31, 31, 34, 1);
+  --color-surface-grouped: rgba(43, 43, 47, 1);
   --color-surface-inset: rgba(47, 47, 50, 1);
   --color-surface-muted: rgba(41, 41, 44, 1);
   --color-surface-overlay: rgba(41, 41, 44, 1);
@@ -54579,6 +54646,7 @@
   --color-surface: rgba(239, 240, 241, 1);
   --color-surface-chrome: rgba(231, 233, 234, 1);
   --color-surface-column: rgba(234, 235, 237, 1);
+  --color-surface-grouped: rgba(237, 238, 239, 1);
   --color-surface-inset: rgba(223, 224, 226, 1);
   --color-surface-muted: rgba(231, 233, 234, 1);
   --color-surface-overlay: rgba(239, 240, 241, 1);
@@ -55392,6 +55460,7 @@
   --color-surface: rgba(32, 35, 38, 1);
   --color-surface-chrome: rgba(39, 42, 44, 1);
   --color-surface-column: rgba(29, 32, 34, 1);
+  --color-surface-grouped: rgba(41, 44, 47, 1);
   --color-surface-inset: rgba(45, 48, 50, 1);
   --color-surface-muted: rgba(39, 42, 44, 1);
   --color-surface-overlay: rgba(39, 42, 44, 1);
@@ -56205,6 +56274,7 @@
   --color-surface: rgba(255, 255, 255, 1);
   --color-surface-chrome: rgba(247, 247, 247, 1);
   --color-surface-column: rgba(250, 250, 250, 1);
+  --color-surface-grouped: rgba(253, 253, 253, 1);
   --color-surface-inset: rgba(239, 239, 239, 1);
   --color-surface-muted: rgba(247, 247, 247, 1);
   --color-surface-overlay: rgba(255, 255, 255, 1);
@@ -57018,6 +57088,7 @@
   --color-surface: rgba(18, 18, 18, 1);
   --color-surface-chrome: rgba(31, 31, 31, 1);
   --color-surface-column: rgba(10, 10, 10, 1);
+  --color-surface-grouped: rgba(27, 27, 27, 1);
   --color-surface-inset: rgba(42, 42, 42, 1);
   --color-surface-muted: rgba(31, 31, 31, 1);
   --color-surface-overlay: rgba(40, 40, 40, 1);
@@ -57831,6 +57902,7 @@
   --color-surface: rgba(12, 20, 30, 1);
   --color-surface-chrome: rgba(17, 26, 38, 1);
   --color-surface-column: rgba(10, 17, 26, 1);
+  --color-surface-grouped: rgba(20, 29, 41, 1);
   --color-surface-inset: rgba(22, 32, 44, 1);
   --color-surface-muted: rgba(20, 29, 41, 1);
   --color-surface-overlay: rgba(17, 26, 38, 1);

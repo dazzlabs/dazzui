@@ -140,9 +140,9 @@ private struct PreferenceAccessoryKey: EnvironmentKey {
 }
 
 private enum PreferenceRowStyle: Sendable {
-  case plain, joined, separate, card
+  case plain, grouped, separate
 
-  var isGrouped: Bool { self == .joined || self == .separate }
+  var usesGroupedMetrics: Bool { self != .plain }
 }
 
 private struct PreferenceRowStyleKey: EnvironmentKey {
@@ -182,7 +182,7 @@ private extension View {
       .background {
         if visible {
           RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular)
-            .fill(hovered ? vars.colorSurfaceSubtle : vars.colorSurfaceMuted)
+            .fill(hovered ? vars.colorSurfaceSubtle : vars.colorSurfaceGrouped)
             .border(vars.colorBorder, width: edge, cornerRadius: vars.radiusLarge)
         }
       }
@@ -197,8 +197,6 @@ public enum PreferenceSectionVariant: String, CaseIterable, Sendable {
   case grouped
   /// Unboxed rows resting directly on the page surface.
   case plain
-  /// Raised card with full-width separators between rows.
-  case card
 }
 
 /// A labelled run of preference rows.
@@ -234,21 +232,19 @@ public struct PreferenceSection<Content: View, Action: View>: View {
     let vars = theme.vars
 
     let style: PreferenceRowStyle = switch variant {
-    case .automatic: vars.preferencesGroupedCardGap > 0 ? .separate : .joined
-    case .grouped: .joined
+    case .automatic: vars.preferencesGroupedCardGap > 0 ? .separate : .grouped
+    case .grouped: .grouped
     case .plain: .plain
-    case .card: .card
     }
-    let grouped = style.isGrouped
-    let inset = columnInset ?? (grouped ? vars.preferencesGroupedInset + vars.preferencesGroupedEdgeWidth : 0)
-    let gap = style == .separate ? vars.preferencesGroupedCardGap : vars.strokeHairline
-    let note = grouped ? vars.bodySmall : vars.captionSmall
+    let usesGroupedMetrics = style.usesGroupedMetrics
+    let inset = columnInset ?? (usesGroupedMetrics ? vars.preferencesGroupedInset + vars.preferencesGroupedEdgeWidth : 0)
+    let note = usesGroupedMetrics ? vars.bodySmall : vars.captionSmall
 
     VStack(alignment: .leading, spacing: 0) {
       if label != nil || Action.self != EmptyView.self {
         HStack(spacing: vars.spacing4) {
           if let label {
-            if grouped {
+            if usesGroupedMetrics {
               Text(label)
                 .preferenceLine(vars.titleSmall)
                 .foregroundStyle(vars.colorContent)
@@ -263,17 +259,7 @@ public struct PreferenceSection<Content: View, Action: View>: View {
         .padding(.bottom, vars.preferencesHeadingGap)
       }
 
-      if style == .card {
-        VStack(alignment: .leading, spacing: vars.strokeHairline) {
-          content()
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(vars.colorBorder)
-        .padding(vars.strokeHairline)
-        .background(vars.colorSurfaceRaised)
-        .clipShape(RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular))
-        .border(vars.colorBorder, width: vars.strokeHairline, cornerRadius: vars.radiusLarge)
-      } else if style == .joined {
+      if style == .grouped {
         let edge = vars.preferencesGroupedEdgeWidth
         VStack(alignment: .leading, spacing: vars.strokeHairline) {
           content()
@@ -281,17 +267,17 @@ public struct PreferenceSection<Content: View, Action: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
           ZStack {
-            vars.colorSurfaceMuted
+            vars.colorSurfaceGrouped
             vars.colorBorder
               .padding(.horizontal, vars.preferencesGroupedInset)
           }
         }
         .padding(edge)
-        .background(vars.colorSurfaceMuted)
+        .background(vars.colorSurfaceGrouped)
         .clipShape(RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular))
         .border(vars.colorBorder, width: edge, cornerRadius: vars.radiusLarge)
       } else {
-        VStack(alignment: .leading, spacing: grouped ? gap : vars.preferencesRowGap) {
+        VStack(alignment: .leading, spacing: usesGroupedMetrics ? vars.preferencesGroupedCardGap : vars.preferencesRowGap) {
           content()
         }
         .padding(.horizontal, style == .plain ? inset : 0)
@@ -299,7 +285,7 @@ public struct PreferenceSection<Content: View, Action: View>: View {
 
       if let footer {
         Group {
-          if grouped {
+          if usesGroupedMetrics {
             Text(footer).preferenceLine(note)
           } else {
             Text(footer)
@@ -307,9 +293,9 @@ public struct PreferenceSection<Content: View, Action: View>: View {
               .lineSpacing(note.size * PreferenceLeading.note - note.size)
           }
         }
-        .foregroundStyle(grouped ? vars.colorContentMuted : vars.colorContentSubtle)
+        .foregroundStyle(usesGroupedMetrics ? vars.colorContentMuted : vars.colorContentSubtle)
         .padding(.horizontal, inset)
-        .padding(.top, grouped ? vars.preferencesGroupedPadding : vars.preferencesFooterGap)
+        .padding(.top, usesGroupedMetrics ? vars.preferencesGroupedPadding : vars.preferencesFooterGap)
       }
     }
     .environment(\.preferenceRowStyle, style)
@@ -434,12 +420,11 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
   @ViewBuilder public var trailing: () -> Trailing
 
   @Environment(\.theme) private var theme
-  @Environment(\.preferenceColumnInset) private var columnInset
   @Environment(\.preferenceRowStyle) private var rowStyle
   @Environment(\.openURL) private var openURL
   @FocusState private var focused: Bool
 
-  private var grouped: Bool { rowStyle.isGrouped }
+  private var usesGroupedMetrics: Bool { rowStyle.usesGroupedMetrics }
 
   public init(
     title: String,
@@ -470,8 +455,7 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
 
     // Row faces leave the stack background visible only between rows.
     let surface: Color = switch rowStyle {
-    case .joined: vars.colorSurfaceMuted
-    case .card: vars.colorSurfaceRaised
+    case .grouped: vars.colorSurfaceGrouped
     case .plain, .separate: .clear
     }
     control.background(surface)
@@ -483,7 +467,7 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
     let separate = rowStyle == .separate
     let radius: CGFloat = switch rowStyle {
     case .separate: vars.radiusLarge
-    case .card, .joined: 0
+    case .grouped: 0
     case .plain: vars.controlContainerRadius
     }
     if isInteractive {
@@ -521,29 +505,20 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
 
   private var row: some View {
     let vars = theme.vars
-    let minimum: CGFloat = switch rowStyle {
-    case .card: vars.spacing11
-    case .joined, .separate: vars.preferencesGroupedMinHeight
-    case .plain: vars.preferencesRowMinHeight
-    }
-    let cardInset = columnInset.map { $0 - vars.strokeHairline } ?? vars.spacing35
-    let titleStyle = grouped ? vars.bodyMedium : vars.labelQuiet
-    let note = grouped ? vars.bodySmall : vars.captionSmall
-    let pad = grouped ? vars.preferencesGroupedPadding : vars.preferencesRowPadding
-    let controlPad = grouped ? vars.preferencesGroupedControlPadding : vars.preferencesRowControlPadding
+    let minimum = usesGroupedMetrics ? vars.preferencesGroupedMinHeight : vars.preferencesRowMinHeight
+    let titleStyle = usesGroupedMetrics ? vars.bodyMedium : vars.labelQuiet
+    let note = usesGroupedMetrics ? vars.bodySmall : vars.captionSmall
+    let pad = usesGroupedMetrics ? vars.preferencesGroupedPadding : vars.preferencesRowPadding
+    let controlPad = usesGroupedMetrics ? vars.preferencesGroupedControlPadding : vars.preferencesRowControlPadding
     let stackAlignment: VerticalAlignment = align == .top ? .top : .center
 
-    let horizontalInset: CGFloat = switch rowStyle {
-    case .card: cardInset
-    case .joined: vars.preferencesGroupedInset
-    case .plain, .separate: 0
-    }
+    let horizontalInset = rowStyle == .grouped ? vars.preferencesGroupedInset : 0
     return HStack(alignment: stackAlignment, spacing: vars.spacing25) {
       // Uncoloured on purpose: a Badge or a Switch in these slots keeps its
       // own ink rather than inheriting a wash.
       icon()
         .environment(\.dazzIconSize, vars.iconMedium)
-      VStack(alignment: .leading, spacing: grouped ? vars.spacing05 : vars.spacing1) {
+      VStack(alignment: .leading, spacing: usesGroupedMetrics ? vars.spacing05 : vars.spacing1) {
         Text(title)
           .preferenceLine(titleStyle)
           .foregroundStyle(vars.colorContent)
@@ -552,9 +527,9 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
         if let subtitle {
           Text(subtitle)
             .preferenceLine(note)
-            .foregroundStyle(grouped ? vars.colorContentMuted : vars.colorContentSubtle)
-            .lineLimit(grouped ? nil : 1)
-            .fixedSize(horizontal: false, vertical: grouped)
+            .foregroundStyle(usesGroupedMetrics ? vars.colorContentMuted : vars.colorContentSubtle)
+            .lineLimit(usesGroupedMetrics ? nil : 1)
+            .fixedSize(horizontal: false, vertical: usesGroupedMetrics)
             .truncationMode(.tail)
         }
       }
@@ -580,7 +555,6 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
     }
     .multilineTextAlignment(.leading)
     .padding(.horizontal, horizontalInset)
-    .padding(.vertical, rowStyle == .card ? vars.spacing2 : 0)
     .frame(maxWidth: .infinity, minHeight: minimum, alignment: .leading)
   }
 
