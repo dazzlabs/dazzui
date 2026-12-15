@@ -273,13 +273,28 @@ public struct PreferenceSection<Content: View, Action: View>: View {
         .background(vars.colorSurfaceRaised)
         .clipShape(RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular))
         .border(vars.colorBorder, width: vars.strokeHairline, cornerRadius: vars.radiusLarge)
+      } else if style == .joined {
+        let edge = vars.preferencesGroupedEdgeWidth
+        VStack(alignment: .leading, spacing: vars.strokeHairline) {
+          content()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+          ZStack {
+            vars.colorSurfaceMuted
+            vars.colorBorder
+              .padding(.horizontal, vars.preferencesGroupedInset)
+          }
+        }
+        .padding(edge)
+        .background(vars.colorSurfaceMuted)
+        .clipShape(RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular))
+        .border(vars.colorBorder, width: edge, cornerRadius: vars.radiusLarge)
       } else {
         VStack(alignment: .leading, spacing: grouped ? gap : vars.preferencesRowGap) {
           content()
         }
         .padding(.horizontal, style == .plain ? inset : 0)
-        .background(style == .joined ? vars.colorBorder : .clear)
-        .preferenceFrame(vars, visible: style == .joined)
       }
 
       if let footer {
@@ -468,8 +483,8 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
     let separate = rowStyle == .separate
     let radius: CGFloat = switch rowStyle {
     case .separate: vars.radiusLarge
-    case .card: 0
-    case .joined, .plain: vars.controlContainerRadius
+    case .card, .joined: 0
+    case .plain: vars.controlContainerRadius
     }
     if isInteractive {
       let trigger: () -> Void = {
@@ -518,6 +533,11 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
     let controlPad = grouped ? vars.preferencesGroupedControlPadding : vars.preferencesRowControlPadding
     let stackAlignment: VerticalAlignment = align == .top ? .top : .center
 
+    let horizontalInset: CGFloat = switch rowStyle {
+    case .card: cardInset
+    case .joined: vars.preferencesGroupedInset
+    case .plain, .separate: 0
+    }
     return HStack(alignment: stackAlignment, spacing: vars.spacing25) {
       // Uncoloured on purpose: a Badge or a Switch in these slots keeps its
       // own ink rather than inheriting a wash.
@@ -559,7 +579,7 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
       }
     }
     .multilineTextAlignment(.leading)
-    .padding(.horizontal, rowStyle == .card ? cardInset : 0)
+    .padding(.horizontal, horizontalInset)
     .padding(.vertical, rowStyle == .card ? vars.spacing2 : 0)
     .frame(maxWidth: .infinity, minHeight: minimum, alignment: .leading)
   }

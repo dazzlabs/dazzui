@@ -373,19 +373,23 @@
 
   > .dz-preference-section__rows {
     gap: 0;
-    padding-inline: var(--preferences-grouped-inset);
+    padding-inline: 0;
+    overflow: hidden;
     border: var(--preferences-grouped-edge-width) solid var(--color-border);
     border-radius: var(--radius-large);
     background-color: var(--color-surface-muted);
 
     > .dz-preference-row {
+      box-sizing: border-box;
+      padding-inline: var(--preferences-grouped-inset);
       min-height: var(--preferences-grouped-min-height);
       --preferences-row-padding: var(--preferences-grouped-padding);
       --preferences-row-control-padding: var(--preferences-grouped-control-padding);
 
       &[data-interactive='true'] {
+        border-radius: 0;
         margin-inline: 0;
-        padding-inline: 0;
+        padding-inline: var(--preferences-grouped-inset);
         width: 100%;
       }
 
@@ -423,6 +427,13 @@
   }
 }
 
+.dz-preference-section:is([data-variant='auto'], [data-variant='grouped'])
+  > .dz-preference-section__rows
+  > .dz-preference-row
+  + .dz-preference-row::before {
+  inset-inline: var(--preferences-grouped-inset);
+}
+
 .dz-preference-group__description,
 .dz-preference-section:is([data-variant='auto'], [data-variant='grouped'])
   > .dz-preference-section__footer,
@@ -443,6 +454,7 @@
   .dz-preference-section[data-variant='auto'] > .dz-preference-section__rows {
     gap: var(--preferences-grouped-card-gap);
     padding-inline: 0;
+    overflow: visible;
     border: 0;
     background-color: transparent;
 
