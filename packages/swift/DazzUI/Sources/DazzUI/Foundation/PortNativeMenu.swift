@@ -17,6 +17,7 @@
     let hasEntries: Bool
     let entries: () -> [NativeMenuEntry]
     let theme: Theme
+    let side: PopoverSide
     let align: MenuAlign
     let point: CGPoint?
     let bar: NativeMenuBar?
@@ -46,7 +47,7 @@
       bar?.add(anchor)
       anchor.update(
         window: window, shown: geometry.shown, presentation: presentation,
-        entries: entries, theme: theme, align: align, point: point, bar: bar,
+        entries: entries, theme: theme, side: side, align: align, point: point, bar: bar,
         dismiss: { isPresented = false })
     }
   }
@@ -64,19 +65,19 @@
 
     func update(
       window: NativeAPI.Window?, shown: Bool, presentation: MenuPresentation,
-      entries: [NativeMenuEntry], theme: Theme, align: MenuAlign, point: CGPoint?,
-      bar: NativeMenuBar?, dismiss: @escaping () -> Void
+      entries: [NativeMenuEntry], theme: Theme, side: PopoverSide = .bottom, align: MenuAlign,
+      point: CGPoint?, bar: NativeMenuBar?, dismiss: @escaping () -> Void
     ) {
       update(
         window: window, shown: shown, presentation: presentation,
-        entries: { entries }, theme: theme, align: align, point: point, bar: bar,
+        entries: { entries }, theme: theme, side: side, align: align, point: point, bar: bar,
         dismiss: dismiss)
     }
 
     func update(
       window: NativeAPI.Window?, shown: Bool, presentation: MenuPresentation,
-      entries: () -> [NativeMenuEntry], theme: Theme, align: MenuAlign, point: CGPoint?,
-      bar: NativeMenuBar?, dismiss: @escaping () -> Void
+      entries: () -> [NativeMenuEntry], theme: Theme, side: PopoverSide = .bottom, align: MenuAlign,
+      point: CGPoint?, bar: NativeMenuBar?, dismiss: @escaping () -> Void
     ) {
       let changed = self.presentation != nil && self.presentation != presentation
       self.presentation = presentation
@@ -116,23 +117,46 @@
       session.whileTracking = { [weak self, weak bar] in
         if let self { bar?.switchAtPointer(from: self) }
       }
-      let alignOffset: CGFloat
-      switch align {
-      case .start: alignOffset = 0
-      case .center: alignOffset = frame.width / 2
-      case .end: alignOffset = frame.width
-      }
-      let x = frame.minX + (point?.x ?? alignOffset)
-      let y = frame.minY + (point?.y ?? frame.height)
+      let gap = theme.vars.spacing1
+      let x: CGFloat
+      let y: CGFloat
       let placement: NativeAPI.Placement
-      if point != nil {
+      if let point {
+        x = frame.minX + point.x
+        y = frame.minY + point.y
         placement = .bottomStart
       } else {
-        switch align {
-        case .start: placement = .bottomStart
-        case .center: placement = .bottom
-        case .end: placement = .bottomEnd
+        switch side {
+        case .bottom:
+          y = frame.maxY
+          switch align {
+          case .start: x = frame.minX
+          case .center: x = frame.midX
+          case .end: x = frame.maxX
+          }
+        case .top:
+          y = frame.minY - gap
+          switch align {
+          case .start: x = frame.minX
+          case .center: x = frame.midX
+          case .end: x = frame.maxX
+          }
+        case .leading:
+          x = frame.minX - gap
+          switch align {
+          case .start: y = frame.minY
+          case .center: y = frame.midY
+          case .end: y = frame.maxY
+          }
+        case .trailing:
+          x = frame.maxX + gap
+          switch align {
+          case .start: y = frame.minY
+          case .center: y = frame.midY
+          case .end: y = frame.maxY
+          }
         }
+        placement = NativeMenuSession.placement(side: side, align: align)
       }
       session.present(
         strategy: .relativeWithWindowAndOffset(window, offset: NativeAPI.Point(x: x, y: y)),

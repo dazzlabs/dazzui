@@ -172,6 +172,23 @@
       keepAlive = nil
     }
 
+    static func placement(side: PopoverSide, align: MenuAlign) -> NativeAPI.Placement {
+      switch (side, align) {
+      case (.top, .start): return .topStart
+      case (.top, .center): return .top
+      case (.top, .end): return .topEnd
+      case (.bottom, .start): return .bottomStart
+      case (.bottom, .center): return .bottom
+      case (.bottom, .end): return .bottomEnd
+      case (.leading, .start): return .leftStart
+      case (.leading, .center): return .left
+      case (.leading, .end): return .leftEnd
+      case (.trailing, .start): return .rightStart
+      case (.trailing, .center): return .right
+      case (.trailing, .end): return .rightEnd
+      }
+    }
+
     deinit {
       if let menuListener { _ = menu?.removeListener(menuListener) }
       for (item, listener) in listeners { _ = item.removeListener(listener) }
@@ -180,19 +197,15 @@
 
   #if os(macOS)
     extension NativeMenuSession {
-      func present(at point: NSPoint, in view: NSView, align: MenuAlign = .start) {
+      func present(
+        at point: NSPoint, in view: NSView, side: PopoverSide = .bottom, align: MenuAlign = .start
+      ) {
         guard let window = view.window else { return }
         let screen = window.convertPoint(toScreen: view.convert(point, to: nil))
         let top = NSScreen.screens.first?.frame.maxY ?? 0
-        let placement: NativeAPI.Placement
-        switch align {
-        case .start: placement = .bottomStart
-        case .center: placement = .bottom
-        case .end: placement = .bottomEnd
-        }
         present(
           strategy: .absolute(NativeAPI.Point(x: screen.x, y: top - screen.y)),
-          placement: placement)
+          placement: Self.placement(side: side, align: align))
       }
     }
   #endif

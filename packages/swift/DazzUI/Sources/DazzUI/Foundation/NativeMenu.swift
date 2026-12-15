@@ -17,6 +17,7 @@ extension SwiftUI.View {
   func nativeMenu(
     isPresented: Binding<Bool>,
     entries: [NativeMenuEntry],
+    side: PopoverSide = .bottom,
     align: MenuAlign = .start, point: CGPoint? = nil,
     bar: NativeMenuBar? = nil, menuID: String? = nil,
     switchMenu: @escaping () -> Void = {}
@@ -25,6 +26,7 @@ extension SwiftUI.View {
       isPresented: isPresented,
       hasEntries: !entries.isEmpty,
       entries: { entries },
+      side: side,
       align: align, point: point, bar: bar, menuID: menuID, switchMenu: switchMenu)
   }
 
@@ -32,6 +34,7 @@ extension SwiftUI.View {
     isPresented: Binding<Bool>,
     hasEntries: Bool = true,
     entries: @escaping () -> [NativeMenuEntry],
+    side: PopoverSide = .bottom,
     align: MenuAlign = .start, point: CGPoint? = nil,
     bar: NativeMenuBar? = nil, menuID: String? = nil,
     switchMenu: @escaping () -> Void = {}
@@ -39,7 +42,7 @@ extension SwiftUI.View {
     modifier(
       NativeMenuModifier(
         isPresented: isPresented, hasEntries: hasEntries, entries: entries,
-        align: align, point: point, bar: bar, menuID: menuID, switchMenu: switchMenu))
+        side: side, align: align, point: point, bar: bar, menuID: menuID, switchMenu: switchMenu))
   }
 }
 
@@ -47,6 +50,7 @@ private struct NativeMenuModifier: ViewModifier {
   @Binding var isPresented: Bool
   let hasEntries: Bool
   let entries: () -> [NativeMenuEntry]
+  let side: PopoverSide
   let align: MenuAlign
   let point: CGPoint?
   let bar: NativeMenuBar?
@@ -62,13 +66,13 @@ private struct NativeMenuModifier: ViewModifier {
           #if os(macOS)
             NativeMenuAnchor(
               isPresented: $isPresented, presentation: presentation,
-              hasEntries: hasEntries, entries: entries, theme: theme, align: align, point: point,
-              bar: bar, menuID: menuID, switchMenu: switchMenu)
+              hasEntries: hasEntries, entries: entries, theme: theme, side: side, align: align,
+              point: point, bar: bar, menuID: menuID, switchMenu: switchMenu)
           #elseif (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
             PortNativeMenuAnchor(
               isPresented: $isPresented, presentation: presentation,
-              hasEntries: hasEntries, entries: entries, theme: theme, align: align, point: point,
-              bar: bar, menuID: menuID, switchMenu: switchMenu)
+              hasEntries: hasEntries, entries: entries, theme: theme, side: side, align: align,
+              point: point, bar: bar, menuID: menuID, switchMenu: switchMenu)
           #endif
         }
       }
@@ -125,6 +129,7 @@ internal final class NativeMenuBar: ObservableObject {
     let hasEntries: Bool
     let entries: () -> [NativeMenuEntry]
     let theme: Theme
+    let side: PopoverSide
     let align: MenuAlign
     let point: CGPoint?
     let bar: NativeMenuBar?
@@ -138,7 +143,7 @@ internal final class NativeMenuBar: ObservableObject {
       bar?.add(view)
       view.update(
         shown: isPresented, presentation: presentation, entries: entries,
-        theme: theme, align: align, point: point, bar: bar,
+        theme: theme, side: side, align: align, point: point, bar: bar,
         dismiss: { isPresented = false })
     }
     static func dismantleNSView(_ view: NativeMenuAnchorView, coordinator: ()) { view.cancel() }
@@ -161,18 +166,18 @@ internal final class NativeMenuBar: ObservableObject {
 
     func update(
       shown: Bool, presentation: MenuPresentation, entries: [NativeMenuEntry],
-      theme: Theme, align: MenuAlign, point: CGPoint?, bar: NativeMenuBar?,
-      dismiss: @escaping () -> Void
+      theme: Theme, side: PopoverSide = .bottom, align: MenuAlign, point: CGPoint?,
+      bar: NativeMenuBar?, dismiss: @escaping () -> Void
     ) {
       update(
         shown: shown, presentation: presentation, entries: { entries },
-        theme: theme, align: align, point: point, bar: bar, dismiss: dismiss)
+        theme: theme, side: side, align: align, point: point, bar: bar, dismiss: dismiss)
     }
 
     func update(
       shown: Bool, presentation: MenuPresentation, entries: () -> [NativeMenuEntry],
-      theme: Theme, align: MenuAlign, point: CGPoint?, bar: NativeMenuBar?,
-      dismiss: @escaping () -> Void
+      theme: Theme, side: PopoverSide = .bottom, align: MenuAlign, point: CGPoint?,
+      bar: NativeMenuBar?, dismiss: @escaping () -> Void
     ) {
       let changed = self.presentation != nil && self.presentation != presentation
       self.presentation = presentation
@@ -196,6 +201,7 @@ internal final class NativeMenuBar: ObservableObject {
         guard let self else { return }
         bar?.switchAtPointer(from: self)
       }
+      let gap = theme.vars.spacing1
       DispatchQueue.main.async { [weak self] in
         guard let self, self.generation == token else { return }
         guard let window = self.window else {
@@ -215,13 +221,41 @@ internal final class NativeMenuBar: ObservableObject {
         if let point {
           location = NSPoint(x: point.x, y: self.bounds.height - point.y)
         } else {
-          switch align {
-          case .start: location.x = 0
-          case .center: location.x = self.bounds.midX
-          case .end: location.x = self.bounds.width
+          switch side {
+          case .bottom:
+            location.y = 0
+            switch align {
+            case .start: location.x = 0
+            case .center: location.x = self.bounds.midX
+            case .end: location.x = self.bounds.width
+            }
+          case .top:
+            location.y = self.bounds.height + gap
+            switch align {
+            case .start: location.x = 0
+            case .center: location.x = self.bounds.midX
+            case .end: location.x = self.bounds.width
+            }
+          case .leading:
+            location.x = -gap
+            switch align {
+            case .start: location.y = self.bounds.height
+            case .center: location.y = self.bounds.midY
+            case .end: location.y = 0
+            }
+          case .trailing:
+            location.x = self.bounds.width + gap
+            switch align {
+            case .start: location.y = self.bounds.height
+            case .center: location.y = self.bounds.midY
+            case .end: location.y = 0
+            }
           }
         }
-        session.present(at: location, in: self, align: point == nil ? align : .start)
+        session.present(
+          at: location, in: self,
+          side: point == nil ? side : .bottom,
+          align: point == nil ? align : .start)
       }
     }
 

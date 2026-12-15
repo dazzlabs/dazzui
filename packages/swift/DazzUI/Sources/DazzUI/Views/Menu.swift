@@ -131,6 +131,7 @@ public struct MenuItem: Identifiable {
 public struct Menu<Trigger: View>: View {
   @ViewBuilder public var trigger: (MenuTriggerState) -> Trigger
   public var items: [MenuItem]
+  public var side: PopoverSide
   public var align: MenuAlign
   /// Which colour ramp the row wash resolves against.
   public var tint: Tint
@@ -141,11 +142,13 @@ public struct Menu<Trigger: View>: View {
 
   public init(
     items: [MenuItem],
+    side: PopoverSide = .bottom,
     align: MenuAlign = .end,
     tint: Tint = .neutral,
     @ViewBuilder trigger: @escaping (MenuTriggerState) -> Trigger
   ) {
     self.items = items
+    self.side = side
     self.align = align
     self.tint = tint
     self.trigger = trigger
@@ -163,7 +166,7 @@ public struct Menu<Trigger: View>: View {
       // it, so pressing the trigger again closes rather than reopens.
       .floatingPanel(
         isPresented: Binding(get: { open && !presentation.usesNativeMenus }, set: { open = $0 }),
-        side: .bottom,
+        side: side,
         align: popoverAlign,
         gap: theme.vars.spacing1,
         modal: true
@@ -174,6 +177,7 @@ public struct Menu<Trigger: View>: View {
         isPresented: $open,
         hasEntries: !items.isEmpty,
         entries: { items.map(NativeMenuEntry.item) },
+        side: side,
         align: align
       )
   }
