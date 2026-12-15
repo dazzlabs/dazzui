@@ -370,7 +370,8 @@ class _SidebarState extends State<Sidebar> with SingleTickerProviderStateMixin {
     final Color surface =
         widget.side == SidebarSide.left &&
             widget.collapsible == SidebarCollapsible.none
-        ? vars.colorSurface
+        ? (Color.lerp(vars.colorSurfaceColumn, vars.colorSurface, 0.5) ??
+              vars.colorSurfaceColumn)
         : vars.colorSurfaceColumn;
 
     final double hairline = context.hairlineWidth;

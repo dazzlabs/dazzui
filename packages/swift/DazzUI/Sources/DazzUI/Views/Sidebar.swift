@@ -271,7 +271,7 @@ public struct SidebarProvider<Content: View>: View {
 /// ``SidebarGroup`` / ``SidebarMenu``.
 ///
 /// A secondary navigation column is a ``Sidebar`` with `collapsible: .none`
-/// (taking `frameRailWidth` and `colorSurface` by default); a trailing column
+/// (taking `frameRailWidth` and `railSurface` by default); a trailing column
 /// uses `side: .right`.
 public struct Sidebar<Content: View>: View {
   public var side: SidebarSide
@@ -367,7 +367,7 @@ public struct Sidebar<Content: View>: View {
   private var surfaceColor: Color {
     let vars = theme.vars
     if side == .left && collapsible == .none {
-      return vars.colorSurface
+      return vars.railSurface
     }
     return vars.colorSurfaceColumn
   }

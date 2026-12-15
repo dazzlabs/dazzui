@@ -706,7 +706,10 @@ impl RenderOnce for Sidebar {
         // takes the frame's width for where it stands.
         if self.collapsible == SidebarCollapsible::None {
             let (default_col_width, surface) = if left {
-                (t.frame_rail_width, t.color_surface.hsla())
+                (
+                    t.frame_rail_width,
+                    t.color_surface_column.mix(t.color_surface, 0.5),
+                )
             } else {
                 (t.frame_aside_width, t.color_surface_column.hsla())
             };

@@ -142,7 +142,11 @@
  */
 .dz-sidebar[data-side='left'][data-collapsible='none'] {
   --sidebar-width: var(--frame-rail-width);
-  background-color: var(--color-surface);
+  background-color: color-mix(
+    in srgb,
+    var(--color-surface-column) 50%,
+    var(--color-surface)
+  );
 }
 
 .dz-sidebar[data-side='right'] {
