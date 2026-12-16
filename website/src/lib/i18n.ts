@@ -254,7 +254,7 @@ const enMessages: SiteMessages = {
     stats: [
       { value: '12', label: 'Platform packages' },
       { value: '72', label: 'Built-in themes' },
-      { value: '50+', label: 'Desktop components' },
+      { value: '85+', label: 'Desktop components' },
       { value: '1', label: 'Token source (ds)' },
     ],
     featuresEyebrow: 'Architecture',
@@ -557,7 +557,7 @@ const zhMessages: SiteMessages = {
     stats: [
       { value: '12', label: '全平台包' },
       { value: '72', label: '内置主题' },
-      { value: '50+', label: '桌面端组件' },
+      { value: '85+', label: '桌面端组件' },
       { value: '1', label: '单一 Token 源 (ds)' },
     ],
     featuresEyebrow: '系统架构',

@@ -196,8 +196,8 @@ export function CommandSearch({
               }}
               placeholder={
                 isZh
-                  ? '搜索 55 个组件、72 套主题、平台与文档…'
-                  : 'Search 55 components, 72 themes, platforms, docs…'
+                  ? `搜索 ${CATALOG_STORIES.length} 个组件、72 套主题、平台与文档…`
+                  : `Search ${CATALOG_STORIES.length} components, 72 themes, platforms, docs…`
               }
               autoFocus
               onDismiss={() => onOpenChange(false)}

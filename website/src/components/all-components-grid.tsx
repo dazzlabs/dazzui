@@ -7,7 +7,17 @@ import { CATALOG_STORIES, getStoriesByCategory } from '@/lib/stories-catalog'
 
 const COMPACT_PREVIEW_IDS = new Set([
   'calendar',
+  'date-picker',
   'date-range-picker',
+  'color-picker',
+  'command-palette',
+  'data-grid',
+  'tree-data-grid',
+  'desktop-controls',
+  'dock-area',
+  'file-dropzone',
+  'inspector',
+  'list-view',
   'preferences',
   'sidebar',
   'window-frame',

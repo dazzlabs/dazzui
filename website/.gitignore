@@ -3,6 +3,7 @@
 /dist/
 /.wrangler/
 /.tanstack/
+/src/generated/
 .DS_Store
 *.tsbuildinfo
 .env*

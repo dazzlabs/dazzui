@@ -2,8 +2,30 @@ import type {
   Story,
   StoryExtension,
 } from '../../../packages/js/dazzui/example/src/lib/story'
+import componentApiData from '../generated/component-api.json'
 import type { Locale } from './i18n'
 import type { CodeToolkit } from './toolkit-context'
+
+export interface ComponentPropDoc {
+  name: string
+  type: string
+  required: boolean
+  defaultValue: string | null
+  description: string
+}
+
+export interface ComponentApiTable {
+  component: string
+  interfaceName: string
+  sourceFile: string
+  props: ComponentPropDoc[]
+}
+
+const COMPONENT_API = componentApiData as Record<string, ComponentApiTable[]>
+
+export function getComponentApi(storyId: string): ComponentApiTable[] {
+  return COMPONENT_API[storyId] ?? []
+}
 
 export type ComponentCategoryId =
   | 'inputs'
@@ -34,18 +56,28 @@ const CATEGORY_MAP: Record<string, ComponentCategoryId> = {
   // Inputs
   button: 'inputs',
   'icon-button': 'inputs',
+  'split-button': 'inputs',
+  'copy-button': 'inputs',
   checkbox: 'inputs',
   radio: 'inputs',
   switch: 'inputs',
   slider: 'inputs',
+  rating: 'inputs',
   'text-field': 'inputs',
+  'password-field': 'inputs',
   'search-field': 'inputs',
   'number-field': 'inputs',
+  'token-field': 'inputs',
+  'editable-text': 'inputs',
   select: 'inputs',
   combobox: 'inputs',
   'otp-field': 'inputs',
   calendar: 'inputs',
+  'date-picker': 'inputs',
   'date-range-picker': 'inputs',
+  'color-picker': 'inputs',
+  'font-picker': 'inputs',
+  'file-dropzone': 'inputs',
   'shortcut-recorder': 'inputs',
   form: 'inputs',
   'form-field': 'inputs',
@@ -57,15 +89,22 @@ const CATEGORY_MAP: Record<string, ComponentCategoryId> = {
   avatar: 'data-display',
   badge: 'data-display',
   tag: 'data-display',
+  'status-dot': 'data-display',
   table: 'data-display',
+  'data-grid': 'data-display',
+  'tree-data-grid': 'data-display',
+  'list-view': 'data-display',
+  'description-list': 'data-display',
   tree: 'data-display',
   code: 'data-display',
+  typography: 'data-display',
   icon: 'data-display',
   'key-cap': 'data-display',
   divider: 'data-display',
   'empty-state': 'data-display',
   'section-label': 'data-display',
   'step-list': 'data-display',
+  extras: 'data-display',
 
   // Feedback
   progress: 'feedback',
@@ -73,6 +112,8 @@ const CATEGORY_MAP: Record<string, ComponentCategoryId> = {
   spinner: 'feedback',
   skeleton: 'feedback',
   callout: 'feedback',
+  banner: 'feedback',
+  guidance: 'feedback',
   toast: 'feedback',
   dialog: 'feedback',
   drawer: 'feedback',
@@ -82,21 +123,33 @@ const CATEGORY_MAP: Record<string, ComponentCategoryId> = {
   accordion: 'surfaces',
   collapsible: 'surfaces',
   preferences: 'surfaces',
+  inspector: 'surfaces',
+  'desktop-controls': 'surfaces',
   'window-frame': 'surfaces',
 
   // Navigation
   tabs: 'navigation',
   'pill-tabs': 'navigation',
+  breadcrumb: 'navigation',
+  pagination: 'navigation',
   menu: 'navigation',
+  'command-palette': 'navigation',
   link: 'navigation',
   sidebar: 'navigation',
+  'activity-bar': 'navigation',
   'action-bar': 'navigation',
+  toolbar: 'navigation',
+  'filter-bar': 'navigation',
+  'find-replace-bar': 'navigation',
+  'status-bar': 'navigation',
 
   // Overlays & Layout
   popover: 'overlays-layout',
   'preview-card': 'overlays-layout',
   tooltip: 'overlays-layout',
   splitter: 'overlays-layout',
+  'dock-area': 'overlays-layout',
+  'scroll-area': 'overlays-layout',
 }
 
 type StoryModule = { default: Story }

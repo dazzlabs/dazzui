@@ -5,13 +5,14 @@
   "type": "module",
   "description": "Official website for the DazzUI design system",
   "scripts": {
-    "dev": "pnpm -w run packages && vite --port 3000",
+    "build:api": "node scripts/build-api.mjs",
+    "dev": "pnpm -w run packages && pnpm run build:api && vite --port 3000",
     "generate-routes": "tsr generate",
-    "build": "pnpm -w run packages && NODE_OPTIONS=--max-old-space-size=4096 vite build",
+    "build": "pnpm -w run packages && pnpm run build:api && NODE_OPTIONS=--max-old-space-size=4096 vite build",
     "deploy": "pnpm run build && wrangler deploy",
     "deploy:dry-run": "pnpm run build && wrangler deploy --dry-run",
     "preview": "vite preview --port 3000",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "pnpm run build:api && tsc --noEmit",
     "lint": "oxlint src",
     "format": "oxfmt src"
   },

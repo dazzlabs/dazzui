@@ -25,7 +25,11 @@ import {
   type CodeToolkit,
 } from '@/lib/toolkit-context'
 
-const LOCALE_SENSITIVE_STORIES = new Set(['calendar', 'date-range-picker'])
+const LOCALE_SENSITIVE_STORIES = new Set([
+  'calendar',
+  'date-picker',
+  'date-range-picker',
+])
 
 /**
  * MUI-style interactive component Demo Card:
