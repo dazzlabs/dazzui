@@ -1,0 +1,58 @@
+.dz-rating {
+  position: relative;
+  display: inline-flex;
+  width: max-content;
+  user-select: none;
+  touch-action: pan-y;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+
+.dz-rating[data-disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dz-rating[data-readonly] {
+  cursor: default;
+}
+
+.dz-rating input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dz-rating:has(input:focus-visible) {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.dz-rating__star,
+.dz-rating__star > span::before {
+  display: grid;
+  place-content: center;
+  width: var(--spacing-6);
+  height: var(--spacing-6);
+}
+
+.dz-rating__star {
+  position: relative;
+  font: var(--icon-large) / 1 var(--font-ui);
+  color: var(--color-border-muted);
+}
+
+.dz-rating__star > span {
+  position: absolute;
+  inset-inline-start: 0;
+  overflow: hidden;
+  color: var(--tint-600);
+}
+
+.dz-rating__star > span::before {
+  content: '★';
+}

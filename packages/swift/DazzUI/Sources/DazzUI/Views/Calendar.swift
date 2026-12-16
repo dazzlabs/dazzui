@@ -287,6 +287,7 @@ internal final class MonthGridCache: @unchecked Sendable {
 /// formatters for the one it speaks.
 public struct CalendarStrings: Sendable {
   /// The month's name over its grid, e.g. `October 2026`.
+  public var shortMonth: @Sendable (Date) -> String
   public var monthTitle: @Sendable (Date) -> String
   /// The narrow name over a column, from Foundation's weekday (1 is Sunday).
   public var weekday: @Sendable (Int) -> String
@@ -296,12 +297,14 @@ public struct CalendarStrings: Sendable {
   public var nextMonth: String
 
   public init(
+    shortMonth: @escaping @Sendable (Date) -> String = CalendarStrings.shortMonth,
     monthTitle: @escaping @Sendable (Date) -> String = CalendarStrings.monthTitle,
     weekday: @escaping @Sendable (Int) -> String = CalendarStrings.weekday,
     dayLabel: @escaping @Sendable (Date) -> String = CalendarStrings.dayLabel,
     previousMonth: String = "Previous month",
     nextMonth: String = "Next month"
   ) {
+    self.shortMonth = shortMonth
     self.monthTitle = monthTitle
     self.weekday = weekday
     self.dayLabel = dayLabel
@@ -310,6 +313,9 @@ public struct CalendarStrings: Sendable {
   }
 
   private static let english = Locale(identifier: "en_US_POSIX")
+
+  private static let shortFormatter = formatter("MMM")
+  @Sendable public static func shortMonth(_ date: Date) -> String { shortFormatter.string(from: date) }
 
   private static let monthFormatter = formatter("MMMM yyyy")
   private static let dayFormatter = formatter("EEEE, MMMM d, yyyy")
@@ -441,6 +447,9 @@ public struct Calendar: View {
   /// Whether the head carries the chevrons that move the month. Off for a
   /// calendar whose host moves it, which then shows the month's name alone.
   public var navigation: Bool
+  public var hasEvent: ((Date) -> Bool)?
+  private enum Zoom { case days, months, years }
+  @State private var zoom = Zoom.days
   public var tint: Tint
 
   @Environment(\.theme) private var theme
@@ -461,6 +470,7 @@ public struct Calendar: View {
     strings: CalendarStrings = CalendarStrings(),
     today: Date? = nil,
     navigation: Bool = true,
+    hasEvent: ((Date) -> Bool)? = nil,
     tint: Tint = .primary
   ) {
     self.mode = .single
@@ -475,6 +485,7 @@ public struct Calendar: View {
     self.strings = strings
     self.today = today
     self.navigation = navigation
+    self.hasEvent = hasEvent
     self.tint = tint
   }
 
@@ -490,6 +501,7 @@ public struct Calendar: View {
     strings: CalendarStrings = CalendarStrings(),
     today: Date? = nil,
     navigation: Bool = true,
+    hasEvent: ((Date) -> Bool)? = nil,
     tint: Tint = .primary
   ) {
     self.mode = .range
@@ -504,6 +516,7 @@ public struct Calendar: View {
     self.strings = strings
     self.today = today
     self.navigation = navigation
+    self.hasEvent = hasEvent
     self.tint = tint
   }
 
@@ -615,18 +628,73 @@ public struct Calendar: View {
       rangeEnd: mode == .range ? (preview ?? selection.end) : nil,
       preview: preview, focus: focus, min: min, max: max)
 
-    HStack(alignment: .top, spacing: vars.spacing4) {
-      ForEach(0..<months, id: \.self) { index in
-        monthView(index: index, month: month, cell: cell, vars: vars, state: days)
+    if navigation && months == 1 && zoom != .days {
+      quickPicker(month, cell: cell, vars: vars)
+    } else {
+      HStack(alignment: .top, spacing: vars.spacing4) {
+        ForEach(0..<months, id: \.self) { index in
+          monthView(index: index, month: month, cell: cell, vars: vars, state: days)
+        }
       }
+      .onHover { if !$0, hovered != nil { hovered = nil } }
+      // One focus stop for the whole grid, which lands on the day last reached.
+      .focusable()
+      .focused($gridFocused)
+      .onMoveCommand(perform: move)
+      .modifier(CalendarKeys(handle: key))
+      .accessibilityElement(children: .contain)
     }
-    .onHover { if !$0, hovered != nil { hovered = nil } }
-    // One focus stop for the whole grid, which lands on the day last reached.
-    .focusable()
-    .focused($gridFocused)
-    .onMoveCommand(perform: move)
-    .modifier(CalendarKeys(handle: key))
-    .accessibilityElement(children: .contain)
+  }
+
+  private func quickPicker(_ month: Date, cell: CGFloat, vars: ThemeVariables) -> some View {
+    let years = zoom == .years
+    let year = math.calendar.component(.year, from: month)
+    let first = year - year % 12
+    let index = math.calendar.component(.month, from: month) - 1
+    let step = years ? 144 : 12
+    let width = 7 * cell + 6 * vars.calendarCellGap
+    let height = vars.spacing5 + vars.spacing1 + 6 * cell + 5 * vars.calendarCellGap
+    return VStack(spacing: vars.spacing1) {
+      HStack {
+        IconButton(label: years ? "Previous twelve years" : "Previous year", icon: .chevronLeft12Regular) {
+          setMonth(math.addMonths(month, -step))
+        }
+        SwiftUI.Button(years ? "\(first) – \(first + 11)" : String(year)) {
+          zoom = years ? .days : .years
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
+        .font(.system(size: vars.labelMedium.size, weight: vars.labelMedium.weight))
+        IconButton(label: years ? "Next twelve years" : "Next year", icon: .chevronRight12Regular) {
+          setMonth(math.addMonths(month, step))
+        }
+      }
+      VStack(spacing: vars.calendarCellGap) {
+        ForEach(0..<4, id: \.self) { row in
+          HStack(spacing: vars.calendarCellGap) {
+            ForEach(0..<3, id: \.self) { column in
+              let i = row * 3 + column
+              let selected = years ? year == first + i : i == index
+              let label = years ? String(first + i) : strings.shortMonth(math.addMonths(month, i - index))
+              Pressable(action: {
+                setMonth(math.addMonths(month, years ? (first + i - year) * 12 : i - index))
+                zoom = years ? .months : .days
+              }) { state in
+                Text(label)
+                  .font(.system(size: vars.bodyMedium.size))
+                  .frame(maxWidth: .infinity, maxHeight: .infinity)
+                  .foregroundStyle(selected ? vars.ramp(tint)[600] : vars.colorContent)
+                  .background(selected ? vars.ramp(tint)[50] : state.hovered ? vars.colorSurfaceMuted : .clear,
+                              in: RoundedRectangle(cornerRadius: vars.radiusMedium))
+                  .contentShape(Rectangle())
+              }
+            }
+          }
+        }
+      }
+      .frame(height: height)
+    }
+    .frame(width: width)
   }
 
   private func monthView(
@@ -653,7 +721,13 @@ public struct Calendar: View {
             Color.clear.frame(width: vars.controlMediumSize, height: vars.controlMediumSize)
           }
         }
-        Text(strings.monthTitle(current))
+        Group {
+          if navigation && months == 1 {
+            SwiftUI.Button(strings.monthTitle(current)) { zoom = .months }.buttonStyle(.plain)
+          } else {
+            Text(strings.monthTitle(current))
+          }
+        }
           .font(.system(size: vars.labelMedium.size, weight: vars.labelMedium.weight))
           .monospacedDigit()
           .foregroundStyle(vars.colorContent)
@@ -777,6 +851,13 @@ public struct Calendar: View {
           DayBand(radius: radius, start: !inSpan || spanStart, end: !inSpan || spanEnd)
             .fill(colors.surface)
         )
+        .overlay(alignment: .top) {
+          if hasEvent?(day) == true {
+            Circle().fill(colors.content)
+              .frame(width: vars.spacing1, height: vars.spacing1)
+              .padding(.top, vars.spacing05)
+          }
+        }
         .overlay(alignment: .bottom) {
           // Today's dot, in whatever ink the recipe gave the label, so today
           // is never lost under a selection.

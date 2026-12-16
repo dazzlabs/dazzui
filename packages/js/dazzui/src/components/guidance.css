@@ -1,0 +1,86 @@
+.dz-guidance-actions,.dz-shortcuts section>div {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-2);
+}
+
+.dz-guidance-actions>span,.dz-shortcuts section>div>span:first-child {
+  margin-right: auto;
+}
+
+.dz-teaching-tip::before {
+  content: '';
+  position: absolute;
+  width: var(--spacing-2);
+  height: var(--spacing-2);
+  left: 50%;
+  top: 0;
+  background: var(--color-surface-overlay);
+  border-top: var(--stroke-hairline) solid var(--color-border-strong);
+  border-left: var(--stroke-hairline) solid var(--color-border-strong);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.dz-teaching-tip[data-side=top]::before {
+  top: 100%;
+  transform: translate(-50%, -50%) rotate(225deg);
+}
+
+.dz-wizard,.dz-shortcuts,.dz-shortcuts section {
+  display: grid;
+  gap: var(--spacing-3);
+  font-size: var(--body-small-font-size);
+  color: var(--color-content);
+}
+
+.dz-wizard {
+  padding: var(--spacing-4);
+  background: var(--color-surface);
+  border: var(--stroke-hairline) solid var(--color-border);
+  border-radius: var(--radius-large);
+}
+
+.dz-wizard [role=alert] {
+  color: var(--color-danger-500);
+}
+
+.dz-loading-overlay {
+  position: relative;
+  isolation: isolate;
+}
+
+.dz-loading-overlay>[role=status]:last-child {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  background: color-mix(in srgb, var(--color-surface) 65%, transparent);
+  color: var(--color-content);
+  font-size: var(--body-small-font-size);
+}
+
+.dz-shortcuts>div:last-child {
+  max-height: 45vh;
+  overflow: auto;
+}
+
+.dz-shortcuts section {
+  gap: var(--spacing-2);
+}
+
+.dz-shortcuts section+section {
+  margin-top: var(--spacing-4);
+}
+
+.dz-loading-overlay > [role='status'] > span {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-2) var(--spacing-3);
+  background: var(--color-surface-overlay);
+  border-radius: var(--radius-large);
+  border: var(--stroke-hairline) solid var(--color-border);
+}

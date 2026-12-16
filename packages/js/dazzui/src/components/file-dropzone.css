@@ -1,0 +1,76 @@
+.dz-file-dropzone,.dz-file-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  color: var(--color-content);
+  background-color: var(--color-surface-muted);
+  font-family: var(--font-ui);
+}
+
+.dz-file-dropzone {
+  flex-direction: column;
+  gap: var(--spacing-1);
+  padding: var(--spacing-4);
+  border: var(--stroke-hairline) dashed var(--color-border-strong);
+  border-radius: var(--radius-large);
+  font-weight: var(--label-medium-font-weight);
+  font-size: var(--label-medium-font-size);
+  line-height: var(--label-medium-line-height);
+  cursor: pointer;
+}
+
+.dz-file-dropzone > * {
+  pointer-events: none;
+}
+
+.dz-file-dropzone:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.dz-file-dropzone:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.dz-file-dropzone[data-targeted] {
+  background-color: var(--control-color-tinted-surface-normal);
+  color: var(--control-color-filled-surface-normal);
+  border-color: currentColor;
+}
+
+.dz-file-dropzone small,.dz-file-item {
+  font-size: var(--body-small-font-size);
+  font-weight: var(--body-small-font-weight);
+  line-height: var(--body-small-line-height);
+}
+
+.dz-file-dropzone small,.dz-file-item__metadata span:last-child {
+  color: var(--color-content-muted);
+}
+
+.dz-file-item {
+  padding: var(--spacing-2);
+  gap: var(--spacing-2);
+  border-radius: var(--radius-medium);
+}
+
+.dz-file-item > div {
+  display: grid;
+  flex: 1;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.dz-file-item__metadata {
+  display: flex;
+  gap: var(--spacing-2);
+  justify-content: space-between;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.dz-file-item__metadata span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

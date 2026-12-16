@@ -1,0 +1,30 @@
+.dz-date-picker.dz-text-field__group {
+  min-width: 0;
+  width: max-content;
+  gap: var(--spacing-1);
+  margin: 0;
+  padding-block: 0;
+}
+
+.dz-date-picker input,.dz-date-picker__period {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  background: none;
+  outline: none;
+  border: 0;
+  padding: 0;
+  text-align: center;
+}
+
+.dz-date-picker input {
+  width: 2ch;
+}
+
+.dz-date-picker input[data-digits='4'] {
+  width: 4ch;
+}
+
+.dz-date-picker__period:focus-visible,.dz-date-picker input:focus {
+  background: var(--color-surface-sunken);
+}

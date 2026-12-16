@@ -231,3 +231,26 @@
   height: var(--dz-icon-size);
   flex-shrink: 0;
 }
+
+.dz-text-field[data-grow] {
+  resize: none;
+  overflow-y: hidden;
+}
+
+.dz-text-field__counted {
+  display: grid;
+  position: relative;
+}
+
+.dz-text-field__counted .dz-text-field {
+  padding-bottom: var(--spacing-6);
+}
+
+.dz-text-field__counted > span {
+  position: absolute;
+  inset-inline-end: var(--spacing-3);
+  bottom: var(--spacing-1-5);
+  font-size: var(--caption-small-font-size);
+  color: var(--color-content-secondary);
+  pointer-events: none;
+}

@@ -1,0 +1,15 @@
+export const siteOrigin = 'https://dazzui.dev'
+export const siteName = 'DazzUI'
+export const organizationName = 'DazzLabs'
+export const githubRepoUrl = 'https://github.com/dazzlabs/dazzui'
+export const githubOrgUrl = 'https://github.com/dazzlabs'
+export const githubIssuesUrl = 'https://github.com/dazzlabs/dazzui/issues'
+export const githubDiscussionsUrl =
+  'https://github.com/dazzlabs/dazzui/discussions'
+export const specsUrl = 'https://github.com/dazzlabs/dazzui/tree/main/specs'
+export const playgroundUrl = 'https://dazzui-example.lijy91.workers.dev'
+export const siteScale = '100%'
+
+export const THEME_FAMILY_STORAGE_KEY = 'dazzui-site-family'
+export const THEME_MODE_STORAGE_KEY = 'dazzui-site-mode'
+export const LOCALE_STORAGE_KEY = 'dazzui-site-locale'
