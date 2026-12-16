@@ -52,6 +52,7 @@
 }
 
 /* Keep plain sections aligned with grouped sections in the same column. */
+.dz-preferences .dz-preference-group__heading,
 .dz-preferences .dz-preference-section[data-variant='plain']
   > :is(.dz-preference-section__heading, .dz-preference-section__rows, .dz-preference-section__footer) {
   padding-inline: var(--preferences-grouped-inset);

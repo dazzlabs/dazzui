@@ -15,9 +15,16 @@ struct ExampleApp: App {
 
   var body: some SwiftUI.Scene {
     WindowGroup("DazzUI — SwiftUI example") {
-      AppView(page: location.page, theme: location.theme, sizing: sizing)
-        .frame(minWidth: 960, minHeight: 600)
+      if location.page == "settings-demo" {
+        SettingsDemo()
+          .frame(minWidth: 740, minHeight: 560)
+          .theme(location.theme?.name ?? .brightLight, sizing: sizing, scaling: 1)
+          .overlayHost()
+      } else {
+        AppView(page: location.page, theme: location.theme, sizing: sizing)
+          .frame(minWidth: 960, minHeight: 600)
+      }
     }
-    .defaultSize(width: 1360, height: 860)
+    .defaultSize(width: location.page == "settings-demo" ? 900 : 1360, height: location.page == "settings-demo" ? 650 : 860)
   }
 }

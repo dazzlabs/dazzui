@@ -332,6 +332,7 @@ public struct PreferenceGroup<Content: View, Action: View>: View {
   public var action: () -> Action
   @ViewBuilder public var content: () -> Content
 
+  @Environment(\.preferenceColumnInset) private var columnInset
   @Environment(\.theme) private var theme
 
   public init(
@@ -373,6 +374,7 @@ public struct PreferenceGroup<Content: View, Action: View>: View {
         Spacer(minLength: 0)
         HeadingAction { action() }
       }
+      .padding(.horizontal, columnInset ?? 0)
       .padding(.bottom, vars.preferencesTitleGap)
 
       PreferencesColumnLayout(spacing: vars.preferencesSectionGap) {

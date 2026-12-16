@@ -27,13 +27,9 @@ preferences:
     $type: dimension
     $value: "{spacing.1.5}"
 
-  # The ladder the column climbs, one step per level of the tree, so a heading
-  # always reads as belonging to what follows it rather than floating between
-  # two blocks. It is read between runs of text rather than between boxes,
-  # since the row's pad lands on every run a row borders. Counted that way, a
-  # label is fourteen from its rows, two-line rows are sixteen from each
-  # other, a group's title twenty-two from its first section, sections thirty
-  # apart and groups forty-six — each wider than the one under it.
+  # Each level adds space so a heading stays close to its own content.
+  # Top-level sections share the group gap. Nested sections use the smaller
+  # section gap.
 
   # Between two rows. A run of two-line rows has to read as one row per
   # setting rather than one paragraph per two, and the pad each row wears is
@@ -51,21 +47,20 @@ preferences:
   footer-gap:
     $type: dimension
     $value: "{spacing.1}"
-  # Under a group's title. Twice the label's step: a title that outranks the
-  # labels under it stands off from them further.
+  # Under a group's title, before the first section.
   title-gap:
     $type: dimension
-    $value: "{spacing.4}"
+    $value: "{spacing.3}"
   # Between two sections of a group: wider than the run between rows,
   # narrower than the run between groups. A rule between two sections is
   # drawn in the middle of this run rather than added to it.
   section-gap:
     $type: dimension
-    $value: "{spacing.6}"
+    $value: "{spacing.4}"
   # Between two groups, the widest step of the ladder.
   group-gap:
     $type: dimension
-    $value: "{spacing.10}"
+    $value: "{spacing.6}"
 
   # Continuous sections use the theme's large corner, muted surface and
   # border ink. The inset aligns headings, separators and the row content.

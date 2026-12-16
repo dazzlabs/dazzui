@@ -1135,7 +1135,7 @@
   --option-card-description-leading: 1.5;
   --preferences-description-leading: 1.7;
   --preferences-footer-gap: var(--spacing-1);
-  --preferences-group-gap: var(--spacing-10);
+  --preferences-group-gap: var(--spacing-6);
   --preferences-grouped-card-gap: var(--spacing-0);
   --preferences-grouped-control-padding: var(--spacing-2);
   --preferences-grouped-edge-width: var(--stroke-hairline);
@@ -1147,10 +1147,10 @@
   --preferences-row-gap: var(--spacing-1);
   --preferences-row-min-height: var(--spacing-8);
   --preferences-row-padding: var(--spacing-1-5);
-  --preferences-section-gap: var(--spacing-6);
+  --preferences-section-gap: var(--spacing-4);
   --preferences-theme-swatches-gap: var(--spacing-1-5);
   --preferences-theme-swatches-padding: var(--spacing-0-5);
-  --preferences-title-gap: var(--spacing-4);
+  --preferences-title-gap: var(--spacing-3);
   --preferences-width: 30rem;
   --preview-card-close-delay: 300ms;
   --preview-card-open-delay: 600ms;

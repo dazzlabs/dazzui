@@ -2975,9 +2975,9 @@ public struct ThemeVariables: Sendable {
   public var preferencesRowGap: CGFloat { spacing1 }
   public var preferencesHeadingGap: CGFloat { spacing2 }
   public var preferencesFooterGap: CGFloat { spacing1 }
-  public var preferencesTitleGap: CGFloat { spacing4 }
-  public var preferencesSectionGap: CGFloat { spacing6 }
-  public var preferencesGroupGap: CGFloat { spacing10 }
+  public var preferencesTitleGap: CGFloat { spacing3 }
+  public var preferencesSectionGap: CGFloat { spacing4 }
+  public var preferencesGroupGap: CGFloat { spacing6 }
   public var radioThickness: CGFloat { strokeControl }
   public var radioSmallBox: CGFloat { spacing35 }
   public var radioSmallDot: CGFloat { spacing15 }

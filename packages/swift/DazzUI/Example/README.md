@@ -158,3 +158,10 @@ runs: `Tests/ExampleTests/ConformanceCollector.swift` draws every scene of
 `tools/conformance/scenes.json` and writes what it can read of them — their
 boxes and pictures. See [`specs/conformance.md`](../../../../specs/conformance.md).
 Run without it, the test skips itself.
+
+### Settings window
+
+Pass `-page settings-demo` to open the interactive settings layout. Use
+`-theme bright-light` or `-theme studio-dark` to compare palettes. The example
+keeps selections in memory. The license item opens a dialog over the current
+pane without changing the sidebar selection.

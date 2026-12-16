@@ -911,9 +911,9 @@ class ThemeVariables {
   double get preferencesRowGap => spacing1;
   double get preferencesHeadingGap => spacing2;
   double get preferencesFooterGap => spacing1;
-  double get preferencesTitleGap => spacing4;
-  double get preferencesSectionGap => spacing6;
-  double get preferencesGroupGap => spacing10;
+  double get preferencesTitleGap => spacing3;
+  double get preferencesSectionGap => spacing4;
+  double get preferencesGroupGap => spacing6;
   final double preferencesGroupedInset;
   final double preferencesGroupedMinHeight;
   final double preferencesGroupedPadding;

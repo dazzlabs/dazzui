@@ -261,7 +261,12 @@ default `auto`, SwiftUI calls it `.automatic`. Both accept explicit
   Plain keeps the unboxed layout.
 
 Inside a `Preferences` column, all three variants share the same leading
-text edge and trailing control edge. Standalone plain sections
+text edge and trailing control edge. Group titles, descriptions and heading
+actions align to these same edges. Top-level blocks use the group gap (24px),
+sections inside a group use the section gap (16px), and the first section
+follows its group heading by 12px at design scale. In a continuous group,
+hover fills the row edge to edge, clipped only by the outer group corners.
+Standalone plain sections
 retain their own spacing.
 
 The `preferences.grouped` tokens in `ds/tokens/component/preferences.yaml`
