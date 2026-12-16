@@ -34,8 +34,11 @@ other platforms' examples.
   and props their example maps; a story that sets one missing from a list
   fails `pnpm codegen`, naming it and the platform. The list and the
   mapping change together.
-- **A story outside the portable pipeline lives in `stories/react/`.**
-  The portable compiler reads the top level of `stories/` alone, so a story
+- **New component pages live directly in `stories/`.** A page that runs
+  only in the React gallery declares `export const portable = false`.
+  The React measurement page can still address its scenes. Remove the
+  declaration once all shared renderers support the page. Existing
+  `stories/react/` entries keep their platform-specific readers. A story
   there is not a shared conformance scene,
   and is not held to the portable subset. Tabs and WindowFrame live there.
   A platform may implement one of these components separately or opt into

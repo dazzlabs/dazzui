@@ -122,6 +122,13 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   attribute reveals the tick column. Gaps between a popup and its trigger are
   padding on the positioner rather than an offset passed in code, so the gap
   is a token and the collision logic counts it when the panel flips.
+- **DatePicker and TimePicker** expose local date and clock segments.
+  Typing replaces a segment, and Up or Down steps it. A month or year
+  change clamps the day to the end of the new month. The date button opens
+  a single Calendar. Its heading switches to twelve months, then twelve
+  years. Event dots sit above the day so today's mark stays below it.
+  Time can show seconds, a period and a menu of minute-of-day presets.
+
 - **Native dropdowns are an application preference on SwiftUI, Flutter and
   GPUI.** All three default to `MenuPresentation.custom`. SwiftUI's
   `.menuPresentation(.native)`, Flutter's `MenuConfiguration` and GPUI's
