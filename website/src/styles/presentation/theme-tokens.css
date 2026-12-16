@@ -1,0 +1,155 @@
+/*
+ * Maps every upstream @dazzlabs/dazzui theme onto the website's semantic token
+ * layer. Any ancestor carrying `data-theme="<name>"` automatically re-themes
+ * all Tailwind utilities and DazzUI controls inside it.
+ */
+:root,
+[data-theme] {
+  --canvas: var(--color-canvas);
+  --window: var(--color-surface);
+  --chrome: var(--color-surface-chrome);
+  --sidebar: var(--color-surface-column);
+  --rail: var(--color-surface-column);
+  --raised: var(--color-surface-raised);
+  --card: var(--color-surface-muted);
+  --subtle: var(--color-surface-subtle);
+  --inset: var(--color-surface-inset);
+  --control: var(--color-surface-inset);
+  --control-hover: color-mix(
+    in srgb,
+    var(--color-content) 10%,
+    var(--color-surface)
+  );
+  --track: var(--color-surface-sunken);
+  --control-outline: var(--color-border-muted);
+  --control-raised: var(--color-surface-raised);
+  --selection-unemphasized: var(--color-surface-subtle);
+  --tray: var(--color-surface-chrome);
+  --panel: var(--color-surface-overlay);
+
+  --hairline: var(--color-border);
+  --hairline-strong: var(--color-border-strong);
+  --hairline-soft: color-mix(in srgb, var(--color-border) 80%, transparent);
+
+  --fg: var(--color-content);
+  --fg-secondary: var(--color-content-secondary);
+  --fg-tertiary: var(--color-content-muted);
+  --fg-muted: var(--color-content-subtle);
+  --fg-subtle: var(--color-content-subtle);
+  --fg-faint: var(--color-content-faint);
+  --fg-nav: var(--color-content-nav);
+  --fg-control: var(--color-content-secondary);
+  --on-accent: var(--color-on-accent);
+
+  --accent: light-dark(var(--color-primary-600), var(--color-primary-500));
+  --accent-hover: light-dark(
+    var(--color-primary-700),
+    var(--color-primary-400)
+  );
+  --accent-text: light-dark(var(--color-primary-700), var(--color-primary-300));
+  --accent-text-strong: light-dark(
+    var(--color-primary-800),
+    var(--color-primary-200)
+  );
+  --highlight: var(--accent);
+  --selection: var(--accent);
+  --selection-fg: var(--on-accent);
+  --accent-surface: color-mix(in srgb, var(--accent) 10%, var(--window));
+  --accent-surface-alt: color-mix(in srgb, var(--accent) 14%, var(--window));
+  --accent-hairline: color-mix(in srgb, var(--accent) 24%, transparent);
+  --accent-ring: color-mix(in srgb, var(--accent) 18%, transparent);
+  --focus-ring: color-mix(in srgb, var(--accent) 45%, transparent);
+  --accent-mark: color-mix(in srgb, var(--accent) 16%, transparent);
+  --accent-mark-fg: var(--accent-text-strong);
+
+  --inverse: light-dark(var(--color-content), var(--color-surface-raised));
+  --inverse-fg: light-dark(var(--color-surface), var(--color-content));
+
+  --success: light-dark(var(--color-success-600), var(--color-success-500));
+  --success-surface: color-mix(in srgb, var(--success) 14%, transparent);
+  --warn: light-dark(var(--color-warning-600), var(--color-warning-500));
+  --warn-strong: light-dark(var(--color-warning-700), var(--color-warning-400));
+  --warn-fg: light-dark(var(--color-warning-800), var(--color-warning-300));
+  --warn-surface: color-mix(in srgb, var(--warn) 10%, var(--window));
+  --warn-hairline: color-mix(in srgb, var(--warn) 30%, transparent);
+  --warn-mark: color-mix(in srgb, var(--warn) 24%, transparent);
+  --danger: light-dark(var(--color-danger-600), var(--color-danger-500));
+  --danger-fg: light-dark(var(--color-danger-700), var(--color-danger-300));
+  --danger-deep: light-dark(var(--color-danger-900), var(--color-danger-200));
+  --danger-surface: color-mix(in srgb, var(--danger) 12%, var(--window));
+  --danger-hairline: color-mix(in srgb, var(--danger) 34%, transparent);
+
+  --corner-backdrop: var(--radius-big);
+  --corner-window: var(--frame-window-radius);
+  --corner-popover: var(--frame-popover-radius);
+  --corner-card: var(--radius-large);
+  --corner-box: var(--radius-large);
+  --corner-control: var(--control-medium-radius);
+  --corner-control-sm: var(--control-small-radius);
+  --corner-chip: var(--radius-small);
+  --corner-avatar: var(--radius-tiny);
+  --corner-pill: var(--radius-full);
+
+  --elevation-window: var(--shadow-xl);
+  --elevation-popover: var(--shadow-lg);
+  --elevation-float: var(--shadow-md);
+  --elevation-lift: var(--shadow-sm);
+  --elevation-accent: var(--shadow-2xs);
+  --elevation-accent-lg: var(--shadow-xs);
+  --elevation-ball: var(--shadow-sm);
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']),
+[data-theme$='-light'] {
+  color-scheme: light;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']),
+[data-theme$='-dark'] {
+  color-scheme: dark;
+}
+
+/* Bright Light — warm paper, ink navy, acid green marker, pill controls */
+:root:not([data-theme]),
+[data-theme='bright-light'] {
+  color-scheme: light;
+  --accent: #111c2e;
+  --accent-hover: #1c2a41;
+  --on-accent: #d6ff3f;
+  --accent-text: #111c2e;
+  --accent-text-strong: #111c2e;
+  --highlight: #d6ff3f;
+  --accent-surface: #f6fae2;
+  --accent-surface-alt: #f1f7d2;
+  --accent-hairline: #d6ff3f;
+  --accent-ring: color-mix(in srgb, var(--highlight) 50%, transparent);
+  --focus-ring: color-mix(in srgb, var(--accent) 45%, transparent);
+  --accent-mark: #e6f77a;
+  --accent-mark-fg: #111c2e;
+  --corner-box: 14px;
+  --corner-card: 12px;
+}
+
+/* Bright Dark — deep ink navy, warm paper text, acid green accent */
+[data-theme='bright-dark'] {
+  color-scheme: dark;
+  --accent: #d6ff3f;
+  --accent-hover: #c2ea2c;
+  --on-accent: #111c2e;
+  --accent-text: #d6ff3f;
+  --accent-text-strong: #e9ff8f;
+  --highlight: #d6ff3f;
+  --accent-surface: color-mix(in srgb, var(--accent) 8%, transparent);
+  --accent-surface-alt: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-hairline: #d6ff3f;
+  --accent-ring: color-mix(in srgb, var(--accent) 35%, transparent);
+  --focus-ring: color-mix(in srgb, var(--accent) 55%, transparent);
+  --accent-mark: color-mix(in srgb, var(--accent) 22%, transparent);
+  --accent-mark-fg: #e9ff8f;
+  --corner-box: 14px;
+  --corner-card: 12px;
+}

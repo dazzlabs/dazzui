@@ -37,7 +37,12 @@ public struct Slider: View {
   /// feel — a volume — does not.
   public var valueLabel: String?
   public var enabled: Bool
+  public var marks: [Double]
+  public var vertical: Bool
+  public var valueTooltip: Bool
+  @State private var dragging = false
 
+  @Environment(\.layoutDirection) private var direction
   @Environment(\.theme) private var theme
   @Environment(\.isTouchDevice) private var isTouchDevice
   /// Which thumb the pointer took hold of. A range whose thumbs sit on the
@@ -53,7 +58,10 @@ public struct Slider: View {
     size: SliderSize = .medium,
     tint: Tint = .primary,
     valueLabel: String? = nil,
-    enabled: Bool = true
+    enabled: Bool = true,
+    marks: [Double] = [],
+    vertical: Bool = false,
+    valueTooltip: Bool = false
   ) {
     self._values = values
     self.minimum = minimum
@@ -63,6 +71,9 @@ public struct Slider: View {
     self.tint = tint
     self.valueLabel = valueLabel
     self.enabled = enabled
+    self.marks = marks
+    self.vertical = vertical
+    self.valueTooltip = valueTooltip
   }
 
   public init(
@@ -73,7 +84,10 @@ public struct Slider: View {
     size: SliderSize = .medium,
     tint: Tint = .primary,
     valueLabel: String? = nil,
-    enabled: Bool = true
+    enabled: Bool = true,
+    marks: [Double] = [],
+    vertical: Bool = false,
+    valueTooltip: Bool = false
   ) {
     self.init(
       values: Binding(
@@ -86,42 +100,68 @@ public struct Slider: View {
       size: size,
       tint: tint,
       valueLabel: valueLabel,
-      enabled: enabled
+      enabled: enabled,
+      marks: marks,
+      vertical: vertical,
+      valueTooltip: valueTooltip
     )
   }
 
   public var body: some View {
     let vars = theme.vars
 
-    HStack(spacing: vars.spacing3) {
+    let layout = vertical
+      ? AnyLayout(VStackLayout(spacing: vars.spacing3))
+      : AnyLayout(HStackLayout(spacing: vars.spacing3))
+    layout {
       GeometryReader { geometry in
-        let width = geometry.size.width
-
-        ZStack(alignment: .leading) {
-          // The groove, and the filled run between the thumbs. Flat tint
-          // rather than the progress gradient: a gradient reads as travel, and
-          // a slider is not going anywhere on its own.
+        let length = vertical ? geometry.size.height : geometry.size.width
+        let filled = max(0, length * (end - start))
+        ZStack(alignment: vertical ? .bottom : .leading) {
           Capsule(style: .circular)
             .fill(vars.colorSurfaceSunken)
-            .frame(height: track)
-            .overlay(alignment: .leading) {
+            .frame(width: vertical ? track : nil, height: vertical ? nil : track)
+            .overlay(alignment: vertical ? .bottom : .leading) {
               Capsule(style: .circular)
                 .fill(fill)
-                .frame(width: max(0, width * (end - start)))
-                .offset(x: width * start)
+                .frame(width: vertical ? track : filled, height: vertical ? filled : track)
+                .offset(x: vertical ? 0 : length * start, y: vertical ? -length * start : 0)
             }
+          ForEach(marks.indices, id: \.self) { index in
+            let mark = marks[index]
+            if mark >= minimum && mark <= maximum {
+              let offset = length * fraction(mark) - vars.spacing05 / 2
+              Circle().fill(vars.colorContentMuted)
+                .frame(width: vars.spacing05, height: vars.spacing05)
+                .offset(x: vertical ? 0 : offset, y: vertical ? -offset : 0)
+            }
+          }
           ForEach(values.indices, id: \.self) { index in
+            let offset = length * fraction(values[index]) - thumb / 2
             thumbView
-              // The thumb's centre sits on the control's edge at either end,
-              // so half of it hangs outside the track's box.
-              .offset(x: width * fraction(values[index]) - thumb / 2)
+              .overlay {
+                if valueTooltip && dragging && active == index {
+                  Text(values[index].formatted())
+                    .font(vars.captionSmall.font)
+                    .foregroundStyle(vars.colorContent)
+                    .padding(.vertical, vars.spacing1)
+                    .padding(.horizontal, vars.spacing2)
+                    .background(vars.colorSurfaceOverlay)
+                    .cornerRadius(vars.radiusSmall)
+                    .tokenShadow(vars.shadowXs)
+                    .fixedSize()
+                    .offset(x: vertical ? vars.spacing8 : 0, y: vertical ? 0 : -vars.spacing6)
+                    .allowsHitTesting(false)
+                }
+              }
+              .offset(x: vertical ? 0 : offset, y: vertical ? -offset : 0)
           }
         }
-        .frame(height: geometry.size.height)
+        .frame(width: geometry.size.width, height: geometry.size.height)
         .contentShape(Rectangle())
-        .gesture(drag(width: width))
+        .gesture(drag(length: length))
       }
-      .frame(height: rowHeight)
+      .frame(width: vertical ? rowHeight : nil, height: vertical ? nil : rowHeight)
       if let valueLabel {
         // A reading rather than a label: the mono face, so the row does not
         // reflow as the digits change under the pointer.
@@ -152,21 +192,25 @@ public struct Slider: View {
       .tokenShadow(enabled ? vars.shadowXs : [.none])
   }
 
-  private func drag(width: CGFloat) -> some Gesture {
+  private func drag(length: CGFloat) -> some Gesture {
     DragGesture(minimumDistance: 0)
       .onChanged { gesture in
-        guard enabled, width > 0 else { return }
-        let ratio = min(1, max(0, gesture.location.x / width))
+        guard enabled, length > 0 else { return }
+        let horizontal = direction == .rightToLeft ? length - gesture.location.x : gesture.location.x
+        let position = vertical ? length - gesture.location.y : horizontal
+        let ratio = min(1, max(0, position / length))
         let raw = minimum + Double(ratio) * span
         let snapped = step > 0 ? minimum + (raw - minimum).rounded(toStep: step) : raw
 
         // The nearest thumb is chosen once, at the moment the press lands, so
         // a drag that crosses another thumb does not hand it over.
-        if gesture.translation == .zero {
+        if !dragging {
+          dragging = true
           active = nearest(to: snapped)
         }
         commit(snapped, at: active)
       }
+      .onEnded { _ in dragging = false }
   }
 
   private func commit(_ value: Double, at index: Int) {
@@ -205,7 +249,8 @@ public struct Slider: View {
   }
 
   private var edge: Color {
-    enabled ? theme.vars.colorBorderStrong : theme.vars.colorBorder
+    if dragging && enabled { return theme.vars.ramp(tint)[600] }
+    return enabled ? theme.vars.colorBorderStrong : theme.vars.colorBorder
   }
 
   private var track: CGFloat {

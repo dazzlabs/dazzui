@@ -1,0 +1,55 @@
+.dz-input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  background-color: var(--color-surface-muted);
+  border-radius: var(--control-field-radius);
+  overflow: hidden;
+}
+
+/* Draw the border above opaque actions so it surrounds the entire group. */
+.dz-input-group::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: var(--stroke-hairline) solid var(--color-border-strong);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.dz-input-group:is(:focus-within, :has([data-popup-open])) {
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 var(--focus-width) var(--focus-glow);
+}
+
+.dz-input-group:is(:focus-within, :has([data-popup-open]))::after {
+  border-color: var(--tint-600);
+}
+
+.dz-input-group > :is(.dz-text-field, .dz-text-field__group, .dz-select, .dz-button) {
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+}
+
+.dz-input-group > :is(.dz-text-field, .dz-text-field__group, .dz-select) {
+  min-width: 0;
+  background-color: transparent;
+}
+
+.dz-input-group > .dz-select {
+  width: auto;
+  flex: none;
+}
+
+.dz-input-group > span {
+  padding-inline: var(--spacing-2);
+  font-size: var(--body-small-font-size);
+  color: var(--color-content-muted);
+}
+
+.dz-input-group > :is(.dz-text-field, .dz-select, .dz-button, span):not(:first-child) {
+  border-inline-start: var(--stroke-hairline) solid var(--color-border-strong);
+}

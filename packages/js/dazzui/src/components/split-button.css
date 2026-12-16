@@ -1,0 +1,51 @@
+.dz-button-group {
+  display: inline-flex;
+  align-items: stretch;
+  vertical-align: middle;
+}
+
+.dz-button-group[data-orientation='vertical'] {
+  flex-direction: column;
+}
+
+.dz-button-group[data-orientation='horizontal'] > :is(.dz-button, .dz-icon-button) ~ :is(.dz-button, .dz-icon-button) {
+  margin-inline-start: calc(-1 * var(--spacing-px));
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.dz-button-group[data-orientation='horizontal'] > :is(.dz-button, .dz-icon-button):has(~ :is(.dz-button, .dz-icon-button)) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.dz-button-group[data-orientation='vertical'] > :is(.dz-button, .dz-icon-button) ~ :is(.dz-button, .dz-icon-button) {
+  margin-block-start: calc(-1 * var(--spacing-px));
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+.dz-button-group[data-orientation='vertical'] > :is(.dz-button, .dz-icon-button):has(~ :is(.dz-button, .dz-icon-button)) {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.dz-button-group > :is(:hover,:focus-visible,[data-popup-open]) {
+  position: relative;
+  z-index: 1;
+}
+
+.dz-split-button > .dz-icon-button {
+  position: relative;
+  --dz-icon-size: var(--icon-small);
+}
+
+.dz-split-button > .dz-icon-button:not([data-variant="normal"], [data-variant="outlined"])::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: var(--spacing-1);
+  width: var(--spacing-px);
+  background: var(--color-border-strong);
+  pointer-events: none;
+}

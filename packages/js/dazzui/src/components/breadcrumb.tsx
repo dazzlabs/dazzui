@@ -153,13 +153,11 @@ export function Breadcrumb({
                     <Icon icon={MoreHorizontalRegular} />
                   </IconButton>
                 }
-                items={items
-                  .slice(1, -1)
-                  .map(item => ({
-                    label: item.label,
-                    icon: item.icon,
-                    onSelect: () => onNavigate(item),
-                  }))}
+                items={items.slice(1, -1).map(item => ({
+                  label: item.label,
+                  icon: item.icon,
+                  onSelect: () => onNavigate(item),
+                }))}
               />
               {divider}
               {segment(current)}

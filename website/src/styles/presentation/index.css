@@ -1,0 +1,80 @@
+/* Application styles over upstream DazzUI tokens and controls. */
+@import 'tailwindcss' source(none);
+@import '@dazzlabs/dazzui/style.css';
+@import '@dazzlabs/dazzui/components.css' layer(components);
+@import './constants.css';
+@import './theme-tokens.css';
+@import './tailwind.css';
+
+@source '../../';
+
+@layer base {
+  .theme-root {
+    font-family: var(--font-sans);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .theme-root *,
+  .theme-root *::before,
+  .theme-root *::after {
+    box-sizing: border-box;
+  }
+
+  .theme-root button {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .theme-root input,
+  .theme-root textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  .theme-root :focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-root *,
+    .theme-root *::before,
+    .theme-root *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* One device pixel hairlines on Retina displays. */
+@media (min-resolution: 2dppx) {
+  .theme-root {
+    --hairline-width: 0.5px;
+    --stroke-hairline: 0.5px;
+  }
+
+  .theme-root .border {
+    border-width: var(--hairline-width);
+  }
+  .theme-root .border-t {
+    border-top-width: var(--hairline-width);
+  }
+  .theme-root .border-r {
+    border-right-width: var(--hairline-width);
+  }
+  .theme-root .border-b {
+    border-bottom-width: var(--hairline-width);
+  }
+  .theme-root .border-l {
+    border-left-width: var(--hairline-width);
+  }
+}

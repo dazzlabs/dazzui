@@ -107,3 +107,19 @@
     var(--control-padding-inline) - var(--control-label-glyph-inset)
   );
 }
+
+/* Keep the original flex items and intrinsic width while work is pending.
+   The ring replaces the ink and takes no space in the row. */
+.dz-button[data-loading] {
+  position: relative;
+  color: transparent;
+  transition: none;
+}
+
+.dz-button[data-loading] > :not(.dz-spinner) {
+  opacity: 0;
+}
+
+.dz-button[data-loading] > .dz-spinner {
+  position: absolute;
+}
