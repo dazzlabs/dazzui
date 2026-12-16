@@ -238,22 +238,20 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   `IgnorePointer` — because a column put away still holding a tab stop is a
   control a reader can reach and not see.
 
+- **ActivityBar in React and SwiftUI**
+  Use this icon rail before the Sidebar to select the main view. The Sidebar
+  can show the selected view's own navigation. The rail uses the frame's icon
+  width, column surface and inner hairline. Its first group scrolls while the
+  bottom group stays pinned. Up and Down select across both groups, wrapping
+  and skipping disabled entries. Each item supplies a unique value and a label
+  for assistive technology and its tooltip. The badge caps the visible count
+  at 99+ and announces the full count.
 - **Collapsing to icons keeps each glyph fixed in both axes.** Anchor the
   icon column to the outer edge throughout the width transition. The default
   centre is 24px from that edge, given by `sidebar.padding.inline` +
   `sidebar.item.padding.inline` + half of `icon.medium`. Keep the scroll
   offset, row heights and space for hidden headings and submenus. Hidden
   content must leave the focus order and accessibility tree.
-
-## ActivityBar in React and SwiftUI
-
-Use this icon rail before the Sidebar to select the main view. The Sidebar
-can show the selected view's own navigation. The rail uses the frame's icon
-width, column surface and inner hairline. Its first group scrolls while the
-bottom group stays pinned. Up and Down select across both groups, wrapping
-and skipping disabled entries. Each item supplies a unique value and a label
-for assistive technology and its tooltip. The badge caps the visible count
-at 99+ and announces the full count.
 
 ## Preference sections in React and SwiftUI
 

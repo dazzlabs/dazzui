@@ -6,6 +6,12 @@ export {
 } from './accordion'
 export { ActionBar, type ActionBarProps } from './action-bar'
 export {
+  ActivityBar,
+  type ActivityBarProps,
+  ActivityBarItem,
+  type ActivityBarItemProps,
+} from './activity-bar'
+export {
   Avatar,
   AvatarGroup,
   type AvatarGroupProps,
@@ -268,12 +274,6 @@ export {
   type ToggleItem,
   type ToggleProps,
 } from './toggle'
-export {
-  ActivityBar,
-  type ActivityBarProps,
-  ActivityBarItem,
-  type ActivityBarItemProps,
-} from './activity-bar'
 export { Tooltip, type TooltipProps, TooltipProvider } from './tooltip'
 export { Tree, type TreeNode, type TreeProps, type TreeSize } from './tree'
 export {
