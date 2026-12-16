@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client'
 import '@dazzlabs/dazzui/style.css'
 import '@dazzlabs/dazzui/components.css'
 
-import { COMPILED, STORIES } from '../stories'
+import { STORIES } from '../stories'
 import {
   applyTheme,
   FAMILIES,
@@ -28,11 +28,9 @@ import { walk } from './walk'
  */
 
 const SCENES = new Map<string, ComponentType>()
-const compiledIds = new Set(COMPILED.map(story => story.id))
-for (const story of STORIES.filter(
-  story =>
-    compiledIds.has(story.id) || ['tabs', 'window-frame'].includes(story.id)
-)) {
+// Local desktop stories are addressable here too. The shared collector
+// still selects only the scenes in its generated contract.
+for (const story of STORIES) {
   SCENES.set(`${story.id}/preview`, story.Preview)
   story.examples.forEach(({ Demo }, index) =>
     SCENES.set(`${story.id}/${index}`, Demo)

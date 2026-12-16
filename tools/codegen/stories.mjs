@@ -112,6 +112,35 @@ export class StoryCompiler {
     this.scene = null
   }
 
+  // Check the module declaration before evaluating imports or JSX. A local
+  // story can use browser APIs outside the portable compiler's grammar.
+  get portable() {
+    for (const statement of this.source.statements) {
+      if (
+        !ts.isVariableStatement(statement) ||
+        !statement.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword)
+      )
+        continue
+      for (const declaration of statement.declarationList.declarations) {
+        if (
+          !ts.isIdentifier(declaration.name) ||
+          declaration.name.text !== 'portable'
+        )
+          continue
+        if (
+          !(statement.declarationList.flags & ts.NodeFlags.Const) ||
+          declaration.initializer?.kind !== ts.SyntaxKind.FalseKeyword
+        )
+          this.fail(
+            declaration,
+            'Use export const portable = false to opt out of shared scenes'
+          )
+        return false
+      }
+    }
+    return true
+  }
+
   fail(node, message) {
     const { line, character } = this.source.getLineAndCharacterOfPosition(
       node.getStart(this.source)
@@ -837,7 +866,9 @@ export async function readStories(root, { platform } = {}) {
   const stories = []
   for (const file of files) {
     const source = await fs.readFile(path.join(dir, file), 'utf8')
-    const story = new StoryCompiler(`stories/${file}`, source, context).story()
+    const compiler = new StoryCompiler(`stories/${file}`, source, context)
+    if (!compiler.portable) continue
+    const story = compiler.story()
     if (`${story.id}.tsx` !== file)
       throw new StoryError(`stories/${file}: the id must be the file's name`)
     stories.push(story)

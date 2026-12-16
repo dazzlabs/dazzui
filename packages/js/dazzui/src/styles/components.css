@@ -95,6 +95,7 @@
 @import '../components/combobox.css';
 /* After popup.css and text-field.css: the sheet is the shared popup holding
    three columns, and the trigger wears the select's box. */
+@import '../components/data-grid.css';
 @import '../components/date-range-picker.css';
 @import '../components/toast.css';
 /* After button.css in spirit rather than in order: a toggle is that box
