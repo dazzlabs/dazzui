@@ -413,6 +413,21 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
 - `tint` is a prop only where a component genuinely re-tints. Components whose
   colors are already in the token graph (KeyCap, Progress's track) read those
   directly.
+- **Notification history in React and SwiftUI.**
+  NotificationCenter (NotificationPanel on macOS to keep Foundation's name
+  available) reads a caller-owned list of NotificationItem records. Keep the
+  list above a Popover or Drawer so its lifetime spans visits. Publish task
+  updates under the same id. A progress percentage keeps a task in the upper
+  section, with an optional Cancel action. Remove progress to move the result
+  into history. Each section scrolls independently below the fixed header.
+  The unread count, Read all and Clear history apply only to history. Neither
+  clearing nor reading an entry cancels a task. Disable unavailable actions.
+  Show a severity glyph alongside the title, optional detail and action.
+  In history, show the timestamp and reveal the dismiss button on hover or
+  keyboard focus. Show both controls on touch devices.
+
+  Pass a toast through retainToast before useToast().add to append a receipt
+  on close. The host decides how long to store it and how to deduplicate ids.
 - A `color` paired with an `alpha` anywhere else in the graph (`dialog.scrim`)
   is resolved by the same plugin onto `:root`, so no component has to apply an
   alpha in CSS.
