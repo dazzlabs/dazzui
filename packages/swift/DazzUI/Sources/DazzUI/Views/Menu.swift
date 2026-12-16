@@ -42,6 +42,8 @@ public struct MenuItem: Identifiable {
   public var disabled: Bool
   /// Whether this entry renders as a horizontal separator rule instead of a row.
   public var isSeparator: Bool
+  public private(set) var isGroup = false
+  public var tone: Tint?
   public var onSelect: (() -> Void)?
   /// What opens beside the row: the row becomes a branch wearing the
   /// chevron, and its list holds branches of its own — a menu nests as deep
@@ -55,6 +57,7 @@ public struct MenuItem: Identifiable {
     shortcut: AnyView? = nil,
     checked: Bool? = nil,
     disabled: Bool = false,
+    tone: Tint? = nil,
     onSelect: (() -> Void)? = nil,
     items: [MenuItem]? = nil
   ) {
@@ -64,6 +67,7 @@ public struct MenuItem: Identifiable {
     self.shortcut = shortcut
     self.checked = checked
     self.disabled = disabled
+    self.tone = tone
     self.isSeparator = false
     self.onSelect = onSelect
     self.items = items
@@ -77,6 +81,7 @@ public struct MenuItem: Identifiable {
     shortcut: String? = nil,
     checked: Bool? = nil,
     disabled: Bool = false,
+    tone: Tint? = nil,
     onSelect: (() -> Void)? = nil,
     items: [MenuItem]? = nil
   ) {
@@ -87,10 +92,18 @@ public struct MenuItem: Identifiable {
       shortcut: shortcut.map { AnyView(Text($0)) },
       checked: checked,
       disabled: disabled,
+      tone: tone,
       onSelect: onSelect,
       items: items
     )
     nativeShortcut = shortcut
+  }
+
+  /// A non-selectable heading. Use an explicit id for repeated titles.
+  public static func group(_ title: String, id: String? = nil) -> MenuItem {
+    var item = MenuItem(id: id ?? "group-" + title, label: title, disabled: true)
+    item.isGroup = true
+    return item
   }
 
   private init(separatorId: String) {
@@ -212,7 +225,9 @@ struct MenuRows: View {
   var body: some View {
     let reserveChecks = hasChecks
     ForEach(items) { item in
-      if item.isSeparator {
+      if item.isGroup {
+        MenuGroupLabel(title: item.label).accessibilityAddTraits(.isHeader)
+      } else if item.isSeparator {
         DazzUI.Divider()
           .padding(.vertical, theme.vars.spacing1)
           .padding(.horizontal, theme.vars.spacing1)
@@ -581,6 +596,8 @@ struct MenuRow: View {
     guard state.enabled else {
       return theme.vars.controlColor(.normal, .content, tint: tint, state: .disabled)
     }
-    return macHighlight(state) ? theme.vars.colorOnAccent : theme.vars.colorContent
+    if macHighlight(state) { return theme.vars.colorOnAccent }
+    if let tone = item.tone { return theme.vars.ramp(tone)[600] }
+    return theme.vars.colorContent
   }
 }

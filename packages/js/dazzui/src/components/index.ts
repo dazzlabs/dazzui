@@ -111,6 +111,7 @@ export {
   Menubar,
   type MenubarMenu,
   type MenubarProps,
+  type MenuAction,
   type MenuItem,
   type MenuProps,
   type MenuTrigger,
@@ -285,3 +286,8 @@ export {
   type WindowTitlebarProps,
   type WindowTitlebarSlots,
 } from './window-frame'
+export {
+  DirectionProvider,
+  type DirectionProviderProps,
+} from '@base-ui/react/direction-provider'
+export { CSPProvider, type CSPProviderProps } from '@base-ui/react/csp-provider'

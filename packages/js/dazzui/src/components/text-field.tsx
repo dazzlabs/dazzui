@@ -1,6 +1,9 @@
+import { useState, useRef, useLayoutEffect } from 'react'
+import { IconButton } from './icon-button'
 import { Input } from '@base-ui/react/input'
 import { Select as Base } from '@base-ui/react/select'
 import {
+  Dismiss12Regular,
   ChevronDown12Regular,
   ChevronUpDown16Regular,
   Checkmark12Filled,
@@ -44,6 +47,9 @@ type ControlBase = {
 export type TextFieldProps =
   | (ControlBase & {
       multiline?: false
+      clearable?: boolean
+      showCount?: never
+      autoGrow?: never
       /** Leading visual inside the field — an icon or prefix. */
       leading?: ReactNode
       /** Trailing visual or control inside the field — an action, badge, or unit. */
@@ -53,6 +59,9 @@ export type TextFieldProps =
     } & Omit<Input.Props, 'size' | 'className' | 'render'>)
   | (ControlBase & {
       multiline: true
+      clearable?: never
+      showCount?: boolean
+      autoGrow?: boolean
       leading?: never
       trailing?: never
       /** Whether the field fills its container width. Defaults to `true`. */
@@ -72,6 +81,9 @@ export function TextField({
   tint = 'primary',
   mono = false,
   multiline,
+  clearable,
+  autoGrow,
+  showCount,
   leading,
   trailing,
   fullWidth,
@@ -79,8 +91,36 @@ export function TextField({
   ...props
 }: TextFieldProps) {
   const resolvedTint = tintFor(state, tint)
+  const [local, setLocal] = useState(() => String(props.defaultValue ?? ''))
+  const value = String(props.value ?? local)
+  const area = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const el = area.current
+    if (!autoGrow || !el) return
+    function resize() {
+      if (!el) return
+      el.style.height = 'auto'
+      el.style.height =
+        el.scrollHeight + el.offsetHeight - el.clientHeight + 'px'
+    }
+    resize()
+    let width = el.clientWidth
+    const observer = new ResizeObserver(() => {
+      if (el.clientWidth === width) return
+      width = el.clientWidth
+      resize()
+    })
+    observer.observe(el)
+    return () => {
+      observer.disconnect()
+      el.style.height = ''
+    }
+  }, [autoGrow, value])
 
-  if (!multiline && (leading !== undefined || trailing !== undefined)) {
+  if (
+    !multiline &&
+    (clearable || leading !== undefined || trailing !== undefined)
+  ) {
     const { style, disabled, ...inputProps } = props as Input.Props
     const groupStyle = typeof style === 'function' ? undefined : style
     const inputStyle = typeof style === 'function' ? style : undefined
@@ -103,7 +143,36 @@ export function TextField({
           className="dz-text-field__input"
           style={inputStyle}
           {...inputProps}
+          onValueChange={(next, details) => {
+            inputProps.onValueChange?.(next, details)
+            if (clearable && !details.isCanceled) setLocal(next)
+          }}
         />
+        {clearable && value && !disabled && !inputProps.readOnly ? (
+          <IconButton
+            size="small"
+            label="Clear"
+            onMouseDown={event => event.preventDefault()}
+            onClick={event => {
+              const input =
+                event.currentTarget.parentElement?.querySelector<HTMLInputElement>(
+                  '.dz-text-field__input'
+                )
+              if (!input) return
+              // Route the edit through Base UI so form validation and controlled
+              // owners see the same events as a deletion from the keyboard.
+              const setter = Object.getOwnPropertyDescriptor(
+                HTMLInputElement.prototype,
+                'value'
+              )?.set
+              setter?.call(input, '')
+              input.dispatchEvent(new Event('input', { bubbles: true }))
+              input.focus()
+            }}
+          >
+            <Dismiss12Regular />
+          </IconButton>
+        ) : null}
         {trailing !== undefined ? (
           <span className="dz-text-field__trailing">{trailing}</span>
         ) : null}
@@ -120,15 +189,33 @@ export function TextField({
     className: cx('dz-text-field', className),
   }
 
-  return multiline ? (
+  if (!multiline) return <Input {...shared} {...(props as Input.Props)} />
+  const editor = (
     <Input
       data-multiline=""
+      data-grow={autoGrow || undefined}
       render={<textarea />}
       {...shared}
       {...(props as Input.Props)}
+      ref={area}
+      onValueChange={showCount || autoGrow ? setLocal : undefined}
     />
+  )
+  return showCount ? (
+    <div className="dz-text-field__counted">
+      {editor}
+      <span aria-live="polite">
+        {
+          Array.from(
+            new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(
+              value
+            )
+          ).length
+        }
+      </span>
+    </div>
   ) : (
-    <Input {...shared} {...(props as Input.Props)} />
+    editor
   )
 }
 
