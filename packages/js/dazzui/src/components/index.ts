@@ -70,6 +70,11 @@ export {
   type DateRangeValue,
 } from './date-range-picker'
 export {
+  DescriptionList,
+  type DescriptionItem,
+  type DescriptionListProps,
+} from './description-list'
+export {
   Dialog,
   DialogBody,
   DialogClose,
@@ -92,11 +97,6 @@ export {
   type DrawerProps,
   type DrawerSide,
 } from './drawer'
-export {
-  DescriptionList,
-  type DescriptionItem,
-  type DescriptionListProps,
-} from './description-list'
 export { EmptyState, type EmptyStateProps } from './empty-state'
 export { Fieldset, type FieldsetProps, Form, type FormProps } from './form'
 export { FormField, type FormFieldProps } from './form-field'
