@@ -49,6 +49,7 @@
 @import '../components/command-palette.css';
 @import '../components/collapsible.css';
 @import '../components/accordion.css';
+@import '../components/description-list.css';
 @import '../components/dialog.css';
 @import '../components/divider.css';
 /* After dialog.css: a drawer is the dialog's materials on an edge, and reads
@@ -68,6 +69,7 @@
 @import '../components/link.css';
 @import '../components/meter.css';
 @import '../components/option-card.css';
+@import '../components/pagination.css';
 @import '../components/otp-field.css';
 @import '../components/password-field.css';
 @import '../components/pill-tabs.css';

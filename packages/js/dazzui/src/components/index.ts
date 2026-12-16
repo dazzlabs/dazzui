@@ -95,6 +95,11 @@ export {
   type DateRangeValue,
 } from './date-range-picker'
 export {
+  DescriptionList,
+  type DescriptionItem,
+  type DescriptionListProps,
+} from './description-list'
+export {
   Dialog,
   DialogBody,
   DialogClose,
@@ -178,6 +183,7 @@ export {
 export { Meter, type MeterProps, type MeterSize } from './meter'
 export { NumberField, type NumberFieldProps } from './number-field'
 export { OptionCard, type OptionCardProps } from './option-card'
+export { Pagination, type PaginationProps } from './pagination'
 export { OtpField, type OtpFieldProps } from './otp-field'
 export { PasswordField, type PasswordFieldProps } from './password-field'
 export { PillTabs, type PillTabItem, type PillTabsProps } from './pill-tabs'
