@@ -57,6 +57,7 @@
 @import '../components/empty-state.css';
 @import '../components/file-dropzone.css';
 @import '../components/form.css';
+@import '../components/find-replace-bar.css';
 @import '../components/form-field.css';
 @import '../components/filter-bar.css';
 @import '../components/font-picker.css';

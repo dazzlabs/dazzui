@@ -1,0 +1,42 @@
+.dz-popup.dz-find-replace-bar {
+  position: fixed;
+  inset-block-start: var(--spacing-3);
+  inset-inline-end: var(--spacing-3);
+  z-index: var(--layer-popup);
+  width: calc(var(--dialog-width) + var(--spacing-8));
+  max-width: calc(100% - var(--spacing-6));
+  padding: var(--spacing-2);
+  display: grid;
+  gap: var(--spacing-1);
+  overflow: auto;
+}
+
+.dz-find-replace-bar[data-contained] {
+  position: absolute;
+}
+
+.dz-find-replace-bar > div {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.dz-find-replace-bar > div + div {
+  padding-inline-start: calc(var(--control-small-size) + var(--spacing-1));
+}
+
+.dz-find-replace-bar .dz-text-field {
+  min-width: var(--spacing-16);
+  flex: 1;
+}
+
+.dz-find-replace-bar [role="status"] {
+  color: var(--color-content-muted);
+  font-size: var(--body-small-font-size);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.dz-find-replace-bar [role="status"]:empty {
+  display: none;
+}

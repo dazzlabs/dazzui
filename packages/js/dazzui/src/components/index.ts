@@ -128,6 +128,12 @@ export {
   type FileItemProps,
 } from './file-dropzone'
 export { Fieldset, type FieldsetProps, Form, type FormProps } from './form'
+export {
+  FindReplaceBar,
+  type FindReplaceBarProps,
+  type FindReplaceAction,
+  type FindReplaceState,
+} from './find-replace-bar'
 export { FormField, type FormFieldProps } from './form-field'
 export {
   FilterBar,
