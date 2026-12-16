@@ -11,23 +11,35 @@ public struct CopyButton: View {
   public var value: String
   public var showLabel: Bool
   public var enabled: Bool
+  public var size: ControlSize
+  public var copyLabel: String
+  public var copiedLabel: String
+  /// Called after the platform confirms the clipboard write.
+  public var onCopy: (() -> Void)?
   #if os(macOS)
     public var pasteboard: NSPasteboard = .general
   #endif
   @State private var tick: UUID?
-  public init(value: String, showLabel: Bool = false, enabled: Bool = true) {
+  public init(
+    value: String, showLabel: Bool = false, enabled: Bool = true, size: ControlSize = .medium,
+    copyLabel: String = "Copy", copiedLabel: String = "Copied", onCopy: (() -> Void)? = nil
+  ) {
     self.value = value
     self.showLabel = showLabel
     self.enabled = enabled
+    self.size = size
+    self.copyLabel = copyLabel
+    self.copiedLabel = copiedLabel
+    self.onCopy = onCopy
   }
   public var body: some View {
-    let label = tick == nil ? "Copy" : "Copied"
+    let label = tick == nil ? copyLabel : copiedLabel
     let icon: FluentIcon = tick == nil ? .copy16Regular : .checkmark16Regular
     Group {
       if showLabel {
-        Button(leading: Icon(icon), enabled: enabled, action: copy) { Text(label) }
+        Button(size: size, leading: Icon(icon), enabled: enabled, action: copy) { Text(label) }
       } else {
-        IconButton(label: label, icon: icon, enabled: enabled, action: copy)
+        IconButton(label: label, icon: icon, size: size, enabled: enabled, action: copy)
       }
     }.task(id: tick) {
       guard tick != nil else { return }
@@ -49,12 +61,14 @@ public struct CopyButton: View {
       _ = JSPromise(unsafelyWrapping: promise).then(
         success: { _ in
           tick = UUID()
+          onCopy?()
           return .undefined
         }, failure: { _ in .undefined })
       return
     #endif
-    #if !os(WASI)
+    #if os(macOS) || os(Windows) || os(Linux) || CROSS_SWIFTUI_HARMONY
       tick = UUID()
+      onCopy?()
     #endif
   }
 

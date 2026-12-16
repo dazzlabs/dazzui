@@ -13,8 +13,14 @@ public struct StatusBar<Content: View>: View, WindowFooterStrip {
 
   public var body: some View {
     let vars = theme.vars
-    StatusLayout(height: interactive ? vars.controlLargeSize : vars.controlSmallSize) {
-      content
+    let height = interactive ? vars.controlLargeSize : vars.controlSmallSize
+    Group {
+      #if canImport(Darwin) && !canImport(CrossSwiftUIRuntime)
+      StatusLayout(height: height) { content }
+      #else
+      // CrossSwift has no LayoutValueKey. The sections align their own contents.
+      HStack(spacing: 0) { content }.frame(height: height)
+      #endif
     }
     .font(.system(size: vars.captionSmall.size))
     .foregroundStyle(vars.colorContentMuted)
@@ -26,6 +32,7 @@ public struct StatusBar<Content: View>: View, WindowFooterStrip {
   }
 }
 
+#if canImport(Darwin) && !canImport(CrossSwiftUIRuntime)
 private struct StatusAlignment: LayoutValueKey {
   static let defaultValue = HorizontalAlignment.leading
 }
@@ -48,6 +55,8 @@ private struct StatusLayout: Layout {
   }
 }
 
+#endif
+
 public struct StatusBarSection<Content: View>: View {
   private let alignment: HorizontalAlignment
   private let content: Content
@@ -62,7 +71,9 @@ public struct StatusBarSection<Content: View>: View {
       .frame(maxWidth: .infinity, maxHeight: .infinity,
              alignment: Alignment(horizontal: alignment, vertical: .center))
       .clipped()
+      #if canImport(Darwin) && !canImport(CrossSwiftUIRuntime)
       .layoutValue(key: StatusAlignment.self, value: alignment)
+      #endif
   }
 }
 

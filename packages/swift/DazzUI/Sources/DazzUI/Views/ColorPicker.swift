@@ -11,14 +11,17 @@ public struct PickerColor: Equatable, Sendable {
     self.a = min(1, max(0, a))
   }
 
-  public var color: Color { Color(hue: h / 360, saturation: s, brightness: v, opacity: a) }
+  public var color: Color {
+    Color(red: channel(5), green: channel(3), blue: channel(1), opacity: a)
+  }
+
+  private func channel(_ offset: Double) -> Double {
+    let k = (offset + h / 60).truncatingRemainder(dividingBy: 6)
+    return v - v * s * max(0, min(k, 4 - k, 1))
+  }
 
   fileprivate var rgb: [Int] {
-    [5.0, 3, 1].map { offset in
-      let k = (offset + h / 60).truncatingRemainder(dividingBy: 6)
-      let factor = max(0, min(k, 4 - k, 1))
-      return Int((255 * (v - v * s * factor)).rounded())
-    }
+    [5.0, 3, 1].map { Int((255 * channel($0)).rounded()) }
   }
 
   public func hex(alpha: Bool = false) -> String {
@@ -158,7 +161,7 @@ public struct ColorPicker: View {
 
   private func spectrum(_ axis: Axis) -> some View {
     let vars = theme.vars
-    let solid = Color(hue: value.h / 360, saturation: value.s, brightness: value.v)
+    let solid = PickerColor(h: value.h, s: value.s, v: value.v).color
     let x = axis == .area ? value.s : axis == .hue ? value.h / 360 : value.a
     let y = axis == .area ? 1 - value.v : 0.5
     return GeometryReader { proxy in
@@ -166,11 +169,11 @@ public struct ColorPicker: View {
         Group {
           switch axis {
           case .area:
-            Color(hue: value.h / 360, saturation: 1, brightness: 1)
+            PickerColor(h: value.h, s: 1, v: 1).color
               .overlay(LinearGradient(colors: [.white, .white.opacity(0)], startPoint: .leading, endPoint: .trailing))
               .overlay(LinearGradient(colors: [.black.opacity(0), .black], startPoint: .top, endPoint: .bottom))
           case .hue:
-            LinearGradient(colors: (0...6).map { Color(hue: Double($0) / 6, saturation: 1, brightness: 1) },
+            LinearGradient(colors: (0...6).map { PickerColor(h: Double($0) * 60, s: 1, v: 1).color },
                            startPoint: .leading, endPoint: .trailing)
           case .alpha:
             Checker().overlay(LinearGradient(colors: [solid.opacity(0), solid], startPoint: .leading, endPoint: .trailing))

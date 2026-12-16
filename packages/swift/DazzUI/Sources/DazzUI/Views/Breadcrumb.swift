@@ -115,8 +115,8 @@ public struct Breadcrumb: View {
       if let separator {
         separator
       } else {
-        Icon(.chevronRight12Regular, size: theme.vars.iconSmall)
-          .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
+        Icon(direction == .rightToLeft ? .chevronLeft12Regular : .chevronRight12Regular,
+             size: theme.vars.iconSmall)
       }
     }
     .foregroundStyle(theme.vars.colorContentFaint)
