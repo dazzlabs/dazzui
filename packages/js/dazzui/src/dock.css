@@ -1,0 +1,83 @@
+.dz-dock,.dz-dock-group {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  color: var(--color-content);
+  background: var(--color-surface);
+  font-size: var(--label-medium-font-size);
+}
+
+.dz-dock {
+  border: var(--stroke-hairline) solid var(--color-border);
+  box-sizing: border-box;
+}
+
+.dz-dock-head,.dz-dock-strip {
+  display: flex;
+  min-width: 0;
+  align-items: stretch;
+}
+
+.dz-dock-head,.dz-dock>button {
+  background: var(--color-surface-muted);
+  min-height: var(--control-medium-size);
+}
+
+.dz-dock-strip {
+  flex: 1;
+  cursor: grab;
+  overflow: hidden;
+}
+
+.dz-dock-head select,.dz-dock>button {
+  font: inherit;
+  color: var(--color-content-subtle);
+  border: none;
+  cursor: pointer;
+  text-align: start;
+  padding-inline: var(--spacing-2);
+}
+
+.dz-dock-head select {
+  width: var(--control-medium-size);
+  appearance: none;
+  background: none;
+}
+
+.dz-dock-content,.dz-dock-main {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.dz-dock-content {
+  padding: var(--spacing-3);
+  white-space: pre-wrap;
+}
+
+.dz-dock-group[data-zone]::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  background: var(--color-primary-500);
+  opacity: 0.22;
+}
+
+.dz-dock-group[data-zone=left]::after {
+  right: 50%;
+}
+
+.dz-dock-group[data-zone=right]::after {
+  left: 50%;
+}
+
+.dz-dock-group[data-zone=top]::after {
+  bottom: 50%;
+}
+
+.dz-dock-group[data-zone=bottom]::after {
+  top: 50%;
+}
