@@ -245,6 +245,19 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   offset, row heights and space for hidden headings and submenus. Hidden
   content must leave the focus order and accessibility tree.
 
+## Inspector in React and SwiftUI
+
+An Inspector edits the current selection. Preferences hold persistent settings,
+and a right Sidebar alone can hold arbitrary content. Inspector specializes
+that Sidebar with a header, independently collapsible sections and compact
+two-column rows. Use small controls and give each control its own accessible
+name. Mixed rows show “Mixed” in place of a single, misleading value.
+
+Place the inspector after the content in the frame's SidebarProvider. The
+trailing panel has its own open state and uses Sidebar's animated offcanvas
+transition and resize handle. When a Splitter already owns the seam, turn
+off the inspector handle with resizable set to false.
+
 ## Preference sections in React and SwiftUI
 
 `PreferenceSection` follows the active theme by default. React calls the
