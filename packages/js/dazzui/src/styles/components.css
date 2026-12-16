@@ -91,6 +91,7 @@
 @import '../components/segmented-control.css';
 @import '../components/shortcut-recorder.css';
 @import '../components/sidebar.css';
+@import '../components/inspector.css';
 @import '../components/skeleton.css';
 @import '../components/slider.css';
 @import '../components/guidance.css';
