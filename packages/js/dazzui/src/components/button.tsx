@@ -1,3 +1,5 @@
+import { Button as BaseButton } from '@base-ui/react/button'
+import { Spinner } from './spinner'
 import { useRender } from '@base-ui/react/use-render'
 import {
   Children,
@@ -36,6 +38,9 @@ export interface ButtonProps extends ComponentProps<'button'> {
    */
   tint?: Tint
   fullWidth?: boolean
+  loading?: boolean
+  /** Keep a disabled native button in the tab order for explanatory hints. */
+  focusableWhenDisabled?: boolean
   /** Trailing hint — the key that also triggers this action. */
   shortcut?: ReactNode
   /** Render as another element — an `<a>` or router `<Link>` where the button navigates. */
@@ -67,6 +72,9 @@ export function Button({
   variant = 'recessed',
   tint = 'primary',
   fullWidth = false,
+  loading = false,
+  focusableWhenDisabled = false,
+  disabled,
   shortcut,
   render,
   ref,
@@ -89,8 +97,11 @@ export function Button({
     children
   )
 
+  const blocked = loading || disabled
   return useRender({
-    render,
+    render: render ?? (
+      <BaseButton focusableWhenDisabled={focusableWhenDisabled} />
+    ),
     ref,
     defaultTagName: 'button',
     props: {
@@ -104,6 +115,23 @@ export function Button({
       className: cx('dz-button', className),
       ...(content !== undefined ? { children: content } : {}),
       ...props,
+      disabled: blocked,
+      ...(loading && {
+        'aria-busy': true,
+        'data-loading': '',
+        children: (
+          <>
+            {content ?? resolvedChildren}
+            <Spinner size="small" tint={tint} aria-hidden />
+          </>
+        ),
+      }),
+      ...(render &&
+        blocked && {
+          'aria-disabled': true,
+          tabIndex: focusableWhenDisabled ? 0 : -1,
+          onClick: (event: React.MouseEvent) => event.preventDefault(),
+        }),
     },
   })
 }

@@ -26,6 +26,7 @@ public struct IconButton<Content: View>: View {
   @ViewBuilder public var content: () -> Content
 
   @Environment(\.theme) private var theme
+  @Environment(\.buttonGroupAxis) private var groupAxis
   @FocusState private var focused: Bool
 
   public init(
@@ -66,10 +67,11 @@ public struct IconButton<Content: View>: View {
     let vars = theme.vars
     let metrics = vars.metrics(size)
 
+    let radius = groupAxis == nil ? metrics.radius : 0
     return Pressable(
       action: action,
       enabled: enabled,
-      cornerRadius: metrics.radius,
+      cornerRadius: radius,
       help: help
     ) { state in
       let colors = vars.controlColors(
@@ -82,23 +84,30 @@ public struct IconButton<Content: View>: View {
         .environment(\.dazzIconSize, glyphSize)
         .foregroundStyle(foreground(colors: colors, state: state))
         .frame(width: metrics.size, height: metrics.size)
+        .frame(maxWidth: groupAxis == .vertical ? .infinity : nil)
         .background(background(colors: colors, state: state))
         .clipShape(
-          RoundedRectangle(cornerRadius: metrics.radius, style: .circular)
+          RoundedRectangle(cornerRadius: radius, style: .circular)
         )
         .border(
           colors.border,
           width: vars.spacingPx,
-          cornerRadius: metrics.radius
+          cornerRadius: radius
         )
         .animation(vars.motion, value: state.controlState)
     }
     .accessibilityLabel(label)
     .focused($focused)
+    .overlay {
+      if groupAxis != nil && focused {
+        Rectangle().strokeBorder(vars.focusRing, lineWidth: vars.focusWidth).allowsHitTesting(false)
+      }
+    }
+    .zIndex(groupAxis != nil && focused ? 1 : 0)
     .focusRing(
-      visible: focused && enabled,
+      visible: groupAxis == nil && focused && enabled,
       color: vars.focusRing,
-      cornerRadius: metrics.radius,
+      cornerRadius: radius,
       width: vars.focusWidth
     )
   }

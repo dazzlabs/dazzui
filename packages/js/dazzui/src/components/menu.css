@@ -1,6 +1,6 @@
 /*
  * The panel and its rows are the shared popup sheet — see popup.css. What is
- * the menu's own is the checked row: a radio item carries `data-checked`, and
+ * the menu's own is the checked row: a checkbox carries `data-checked`, and
  * that is what reveals the column popup.css keeps hidden.
  */
 .dz-menu .dz-popup__item[data-checked] .dz-popup__check {
@@ -55,4 +55,14 @@
 .dz-menubar__item:focus-visible {
   outline: var(--focus-width) solid var(--focus-ring);
   outline-offset: var(--focus-offset);
+}
+
+.dz-menu__separator {
+  height: var(--stroke-hairline);
+  margin: var(--spacing-1);
+  background: var(--color-border);
+}
+
+.dz-menu .dz-popup__item[data-tone='danger']:not([data-disabled]):not([data-highlighted]) {
+  color: var(--color-danger-600);
 }
