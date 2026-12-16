@@ -82,6 +82,7 @@
 @import '../components/sidebar.css';
 @import '../components/skeleton.css';
 @import '../components/slider.css';
+@import '../components/guidance.css';
 @import '../components/spinner.css';
 @import '../components/splitter.css';
 @import '../components/step-list.css';

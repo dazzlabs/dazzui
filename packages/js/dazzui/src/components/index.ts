@@ -211,6 +211,19 @@ export {
   type SkeletonTextProps,
 } from './skeleton'
 export { Slider, type SliderProps, type SliderSize } from './slider'
+export {
+  Popconfirm,
+  TeachingTip,
+  Wizard,
+  LoadingOverlay,
+  ShortcutsDialog,
+  type PopconfirmProps,
+  type TeachingTipProps,
+  type WizardProps,
+  type LoadingOverlayProps,
+  type ShortcutsDialogProps,
+  type ShortcutGroup,
+} from './guidance'
 export { Spinner, type SpinnerProps, type SpinnerSize } from './spinner'
 export {
   Splitter,
