@@ -305,6 +305,9 @@ public extension WindowToolbar where Leading == EmptyView {
   }
 }
 
+// A structured status bar draws its own padding and top rule.
+protocol WindowFooterStrip {}
+
 /// Footer strip along the bottom of a window pane — summary on the left,
 /// actions pushed right with a `Spacer`.
 public struct WindowFooter<Content: View>: View {
@@ -319,13 +322,17 @@ public struct WindowFooter<Content: View>: View {
   public var body: some View {
     let vars = theme.vars
 
-    HStack(spacing: vars.spacing4) {
+    if Content.self is any WindowFooterStrip.Type {
       content()
+    } else {
+      HStack(spacing: vars.spacing4) {
+        content()
+      }
+      .padding(.horizontal, vars.spacing5)
+      .padding(.vertical, vars.spacing3)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background(vars.colorSurfaceChrome)
+      .rule(vars.colorBorder, edge: .top, width: vars.strokeHairline)
     }
-    .padding(.horizontal, vars.spacing5)
-    .padding(.vertical, vars.spacing3)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .background(vars.colorSurfaceChrome)
-    .rule(vars.colorBorder, edge: .top, width: vars.strokeHairline)
   }
 }

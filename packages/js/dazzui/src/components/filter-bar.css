@@ -1,0 +1,19 @@
+.dz-filter-bar,
+.dz-filter-bar__chip {
+  display: flex;
+  align-items: center;
+  width: max-content;
+}
+
+.dz-filter-bar {
+  max-width: 100%;
+  overflow-x: auto;
+  gap: var(--spacing-1-5);
+}
+
+.dz-filter-bar__chip {
+  flex: none;
+  border-radius: var(--radius-small);
+  background: var(--color-surface-muted);
+  color: var(--color-content-muted);
+}
