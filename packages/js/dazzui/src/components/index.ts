@@ -128,6 +128,12 @@ export {
 } from './key-cap'
 export { Link, type LinkProps, type LinkUnderline } from './link'
 export {
+  GridList,
+  type GridListProps,
+  ListView,
+  type ListViewProps,
+} from './list-view'
+export {
   ContextMenu,
   type ContextMenuProps,
   Menu,
