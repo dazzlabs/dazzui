@@ -213,6 +213,12 @@ export {
 export { Slider, type SliderProps, type SliderSize } from './slider'
 export { Spinner, type SpinnerProps, type SpinnerSize } from './spinner'
 export {
+  ButtonGroup,
+  type ButtonGroupProps,
+  SplitButton,
+  type SplitButtonProps,
+} from './split-button'
+export {
   Splitter,
   type SplitterOrientation,
   SplitterPanel,

@@ -8,7 +8,7 @@
    from the active sheet so the gallery's scale applies exactly once. */
 @scope ([data-theme^='macos27-'], [data-theme^='macos15-']) to ([data-theme]) {
   .dz-button,
-  .dz-button[data-variant='filled']:is(:disabled, [aria-disabled='true']) {
+  .dz-button[data-variant='filled']:is(:disabled, [aria-disabled='true']):not([data-loading]) {
     font-weight: var(--body-medium-font-weight);
   }
 

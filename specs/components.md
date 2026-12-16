@@ -94,6 +94,16 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   `--control-icon-size`; auxiliary chevrons, checks and dismiss glyphs use
   `--icon-small`. Keep explicit inline sizes as overrides and never size
   arbitrary descendants, avatars or spinners as glyphs.
+- **ButtonGroup** joins independent actions along an axis. Neighbours
+  share one border and only the outside corners curve. In SwiftUI, give
+  the group the size and variant of its members for that outer edge.
+  **SplitButton** joins a primary Button and a distinct Menu trigger.
+  Loading or disabling the split blocks both targets. The menu follows
+  the host's presentation preference. Loading keeps the button label in
+  layout behind a compact Spinner, preserving its measured width.
+  React's native Button also supports `focusableWhenDisabled` so a
+  keyboard user can reach an explanatory tooltip.
+
 - A glyph beside a label is not a glyph alone. The profile's icon size fills
   a square button, and next to a label it overtops the type, so Button draws
   its glyphs `control.label-glyph.shrink` under it. The end a glyph sits at
