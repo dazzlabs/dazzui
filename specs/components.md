@@ -195,6 +195,16 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   is a lone glyph is square at the control height, which is what lets the two
   sit in one toolbar without a seam. A trigger that opens something is neither
   — a disclosure is `aria-expanded` and a dialog trigger is the dialog.
+- **FindReplaceBar in React and SwiftUI**
+  The host opens the bar on its find command, owns the matching engine and
+  supplies the total and one-based current match. Anchor it at the top right
+  of the viewport or use contained inside a positioned parent. On macOS use
+  a top-trailing overlay and bind the search state.
+
+  Enter and Shift+Enter in Find request next and previous. In Replace, Enter
+  requests a single replacement. Escape requests dismissal. Empty queries
+  and zero matches disable navigation and replacement. Changing the search
+  options informs the host without parsing a regular expression in the bar.
 - Pick the recipe by what the part *is*, not by which colour looks right.
   `normal` is the neutral control — its hover wash is `surface-muted`, which is
   what a menu item, a table row, or a preference row wants. `plain` is the
@@ -213,16 +223,6 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   flipped to the other side and nudged along the edge when the side asked for
   would leave the window; ArkUI uses a passive native overlay. What it must
   never be is a child of the control's layout.
-- **FindReplaceBar in React and SwiftUI**
-  The host opens the bar on its find command, owns the matching engine and
-  supplies the total and one-based current match. Anchor it at the top right
-  of the viewport or use contained inside a positioned parent. On macOS use
-  a top-trailing overlay and bind the search state.
-
-  Enter and Shift+Enter in Find request next and previous. In Replace, Enter
-  requests a single replacement. Escape requests dismissal. Empty queries
-  and zero matches disable navigation and replacement. Changing the search
-  options informs the host without parsing a regular expression in the bar.
 - **Motion is the component's, and it is one token.** A state the reader
   toggles — a column collapsing on either edge, a row becoming the current
   page, a seam asked for a new width by a key rather than a drag — travels
