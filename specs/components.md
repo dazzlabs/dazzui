@@ -184,6 +184,12 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   previews wrap at the trailing edge of narrow preference rows. Flutter and
   SwiftUI accept controlled or default values; WinUI exposes a bindable
   `Value` and `ValueChanged` over native radio buttons.
+- **PasswordField** composes the single-line TextField with a trailing
+  disclosure action and optional Caps Lock hint. Keep the platform's secure
+  input while masked and preserve the host's password autofill purpose.
+  Visibility can be owned locally or by the caller. Revealing the value
+  draws plain text. The control cannot guarantee screen capture exclusion.
+
 - **A text control's family is one file per platform, and the three wear the
   same box.** React keeps `TextField`, `Select` and `FieldValue` in
   `text-field.tsx` because the box, the states and the tinting are one design

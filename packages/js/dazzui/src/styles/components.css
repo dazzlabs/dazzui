@@ -62,6 +62,7 @@
 @import '../components/meter.css';
 @import '../components/option-card.css';
 @import '../components/otp-field.css';
+@import '../components/password-field.css';
 @import '../components/pill-tabs.css';
 /* Out of order, and ahead of the four sheets that build on it: the floating
    panel a Menu, a Select's list, a Popover and a Tooltip all wear. */
