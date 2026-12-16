@@ -65,6 +65,12 @@ export {
   type ComboboxProps,
 } from './combobox'
 export {
+  DatePicker,
+  TimePicker,
+  type DatePickerProps,
+  type TimePickerProps,
+} from './date-picker'
+export {
   DATE_RANGE_DURATIONS,
   DATE_RANGE_PRESETS,
   DateRangePicker,
