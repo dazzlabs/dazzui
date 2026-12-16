@@ -55,6 +55,7 @@ interface CalendarBase {
    * bar — which then shows the month's name alone.
    */
   navigation?: boolean
+  hasEvent?: (day: Date) => boolean
   tint?: Tint
   className?: string
   'aria-label'?: string
@@ -119,6 +120,7 @@ export function Calendar(props: CalendarProps) {
     className,
     'aria-label': ariaLabel,
   } = props
+  const [zoom, setZoom] = useState<'days' | 'months' | 'years'>('days')
   const mode = props.mode ?? 'single'
 
   const today = useMemo(() => startOfDay(todayProp ?? new Date()), [todayProp])
@@ -315,6 +317,63 @@ export function Calendar(props: CalendarProps) {
     >
       {Array.from({ length: months }, (_, index) => {
         const current = addMonths(firstMonth, index)
+        if (navigation && months === 1 && zoom !== 'days') {
+          const years = zoom === 'years'
+          const year = current.getFullYear()
+          const first = year - (year % 12)
+          const step = years ? 144 : 12
+          const formatter = new Intl.DateTimeFormat(locale, { month: 'short' })
+          return (
+            <div className="dz-calendar__month" key={index}>
+              <div className="dz-calendar__head">
+                <IconButton
+                  label={years ? 'Previous twelve years' : 'Previous year'}
+                  onClick={() => setMonth(addMonths(current, -step))}
+                >
+                  <ChevronLeft12Regular />
+                </IconButton>
+                <button
+                  type="button"
+                  className="dz-calendar__title"
+                  onClick={() => setZoom(years ? 'days' : 'years')}
+                >
+                  {years ? first + ' – ' + (first + 11) : year}
+                </button>
+                <IconButton
+                  label={years ? 'Next twelve years' : 'Next year'}
+                  onClick={() => setMonth(addMonths(current, step))}
+                >
+                  <ChevronRight12Regular />
+                </IconButton>
+              </div>
+              <div className="dz-calendar__choices">
+                {Array.from({ length: 12 }, (_, i) => {
+                  const selected = years
+                    ? year === first + i
+                    : current.getMonth() === i
+                  const date = years
+                    ? new Date(first + i, current.getMonth(), 1)
+                    : new Date(year, i, 1)
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      data-control=""
+                      data-variant={selected ? 'tinted' : 'plain'}
+                      aria-pressed={selected}
+                      onClick={() => {
+                        setMonth(date)
+                        setZoom(years ? 'months' : 'days')
+                      }}
+                    >
+                      {years ? first + i : formatter.format(date)}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )
+        }
         const days = monthGrid(current, weekStartsOn)
         const rows = Array.from({ length: 6 }, (_, r) =>
           days.slice(r * 7, r * 7 + 7)
@@ -332,9 +391,20 @@ export function Calendar(props: CalendarProps) {
               ) : (
                 <span className="dz-calendar__spacer" />
               )}
-              <span className="dz-calendar__title" aria-live="polite">
-                {names.title.format(current)}
-              </span>
+              {navigation && months === 1 ? (
+                <button
+                  type="button"
+                  className="dz-calendar__title"
+                  aria-live="polite"
+                  onClick={() => setZoom('months')}
+                >
+                  {names.title.format(current)}
+                </button>
+              ) : (
+                <span className="dz-calendar__title" aria-live="polite">
+                  {names.title.format(current)}
+                </span>
+              )}
               {!navigation ? null : index === months - 1 ? (
                 <IconButton
                   label="Next month"
@@ -383,6 +453,7 @@ export function Calendar(props: CalendarProps) {
                                 : 'plain'
                           }
                           data-outside={outside || undefined}
+                          data-event={props.hasEvent?.(day) || undefined}
                           data-today={sameDay(day, today) || undefined}
                           data-selected={state.picked || undefined}
                           data-range={state.inSpan || undefined}

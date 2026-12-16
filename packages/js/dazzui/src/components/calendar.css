@@ -181,3 +181,48 @@
   outline: var(--stroke-hairline) dashed var(--tint-600);
   outline-offset: calc(-1 * var(--stroke-hairline));
 }
+
+button.dz-calendar__title {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+}
+
+button.dz-calendar__title:hover {
+  color: var(--tint-600);
+}
+
+.dz-calendar__choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--calendar-cell-gap);
+  height: calc(var(--spacing-5) + var(--spacing-1) + 6 * var(--dz-calendar-cell) + 5 * var(--calendar-cell-gap));
+}
+
+.dz-calendar__choices button {
+  border: 0;
+  font: inherit;
+  border-radius: var(--radius-medium);
+  color: var(--color-content);
+  background: none;
+}
+
+.dz-calendar__day[data-event]::before {
+  content: '';
+  position: absolute;
+  top: var(--spacing-0-5);
+  width: var(--spacing-1);
+  height: var(--spacing-1);
+  background: currentColor;
+  border-radius: var(--radius-full);
+}
+
+.dz-calendar__choices button:hover {
+  background: var(--color-surface-muted);
+}
+
+.dz-calendar__choices button[aria-pressed='true'] {
+  color: var(--control-color-tinted-content-normal);
+  background: var(--control-color-tinted-surface-normal);
+}

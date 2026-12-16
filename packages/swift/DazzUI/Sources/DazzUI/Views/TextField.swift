@@ -153,17 +153,18 @@ extension View {
   func fieldChrome(
     _ style: FieldStyle,
     cornerRadius: CGFloat,
-    vars: ThemeVariables
+    vars: ThemeVariables,
+    grouped: Bool = false
   ) -> some View {
     self
       .foregroundStyle(style.content)
-      .background(style.surface)
+      .background(grouped ? Color.clear : style.surface)
       .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .circular))
-      .border(style.border, width: vars.strokeHairline, cornerRadius: cornerRadius)
+      .border(grouped ? .clear : style.border, width: vars.strokeHairline, cornerRadius: cornerRadius)
       // A wash rather than the system ring: the field's focus signal is its
       // own tint, which is what makes an erroring field glow danger.
       .focusRing(
-        visible: style.glowing,
+        visible: !grouped && style.glowing,
         color: style.glow,
         cornerRadius: cornerRadius,
         width: vars.focusWidth
@@ -180,6 +181,9 @@ public struct TextField: View {
   /// Set the mono face — for a key, an ID, or a URL.
   public var mono: Bool
   public var enabled: Bool
+  public var clearable: Bool
+  public var showCount: Bool
+  public var autoGrow: Bool
   /// Draw as a box that grows rather than as a single line.
   public var multiline: Bool
   /// Hide what is typed — React's `type="password"`. A secure field is one
@@ -208,6 +212,7 @@ public struct TextField: View {
   public var onSubmit: (() -> Void)?
 
   @Environment(\.theme) private var theme
+  @Environment(\.inInputGroup) private var grouped
   @FocusState private var focused: Bool
 
   public init(
@@ -219,6 +224,9 @@ public struct TextField: View {
     mono: Bool = false,
     enabled: Bool = true,
     multiline: Bool = false,
+    clearable: Bool = false,
+    showCount: Bool = false,
+    autoGrow: Bool = false,
     secure: Bool = false,
     typeStyle: TypeStyle? = nil,
     rows: Int = 2,
@@ -236,6 +244,9 @@ public struct TextField: View {
     self.mono = mono
     self.enabled = enabled
     self.multiline = multiline
+    self.clearable = clearable
+    self.showCount = showCount
+    self.autoGrow = autoGrow
     self.secure = secure
     self.typeStyle = typeStyle
     self.rows = rows
@@ -256,6 +267,9 @@ public struct TextField: View {
     mono: Bool = false,
     enabled: Bool = true,
     multiline: Bool = false,
+    clearable: Bool = false,
+    showCount: Bool = false,
+    autoGrow: Bool = false,
     secure: Bool = false,
     typeStyle: TypeStyle? = nil,
     rows: Int = 2,
@@ -274,6 +288,9 @@ public struct TextField: View {
       mono: mono,
       enabled: enabled,
       multiline: multiline,
+      clearable: clearable,
+      showCount: showCount,
+      autoGrow: autoGrow,
       secure: secure,
       typeStyle: typeStyle,
       rows: rows,
@@ -295,6 +312,9 @@ public struct TextField: View {
     mono: Bool = false,
     enabled: Bool = true,
     multiline: Bool = false,
+    clearable: Bool = false,
+    showCount: Bool = false,
+    autoGrow: Bool = false,
     secure: Bool = false,
     typeStyle: TypeStyle? = nil,
     rows: Int = 2,
@@ -312,6 +332,9 @@ public struct TextField: View {
       mono: mono,
       enabled: enabled,
       multiline: multiline,
+      clearable: clearable,
+      showCount: showCount,
+      autoGrow: autoGrow,
       secure: secure,
       typeStyle: typeStyle,
       rows: rows,
@@ -333,6 +356,9 @@ public struct TextField: View {
     mono: Bool = false,
     enabled: Bool = true,
     multiline: Bool = false,
+    clearable: Bool = false,
+    showCount: Bool = false,
+    autoGrow: Bool = false,
     secure: Bool = false,
     typeStyle: TypeStyle? = nil,
     rows: Int = 2,
@@ -350,6 +376,9 @@ public struct TextField: View {
       mono: mono,
       enabled: enabled,
       multiline: multiline,
+      clearable: clearable,
+      showCount: showCount,
+      autoGrow: autoGrow,
       secure: secure,
       typeStyle: typeStyle,
       rows: rows,
@@ -401,8 +430,9 @@ public struct TextField: View {
         ?? FieldStyle.font(size: metrics.content.size, mono: mono, vars: vars)
     )
 
+    let canClear = clearable && !multiline && enabled && !text.isEmpty
     let adorned = Group {
-      if leading != nil || trailing != nil {
+      if leading != nil || trailing != nil || (clearable && !multiline) {
         HStack(alignment: multiline ? .top : .center, spacing: vars.spacing2) {
           if let leading {
             leading
@@ -410,6 +440,12 @@ public struct TextField: View {
               .foregroundStyle(vars.colorContentFaint)
           }
           editor
+          if canClear {
+            IconButton(label: "Clear", icon: .dismiss12Regular, size: .small) {
+              text = ""
+              focused = true
+            }
+          }
           if let trailing {
             trailing
               .environment(\.dazzIconSize, metrics.iconSize)
@@ -432,10 +468,23 @@ public struct TextField: View {
         )
         adorned
           .lineBox(line)
+          .fixedSize(horizontal: false, vertical: autoGrow)
           .frame(maxWidth: .infinity, alignment: .topLeading)
+          .padding(.bottom, showCount ? vars.captionSmall.lineHeight + vars.spacing1 : 0)
           .padding(.vertical, borderless ? 0 : vars.spacing25)
           .padding(.horizontal, borderless ? 0 : metrics.paddingInline)
           .frame(minHeight: borderless ? line.lineHeight * CGFloat(max(1, rows)) : height, alignment: .topLeading)
+          .overlay(alignment: .bottomTrailing) {
+            if showCount {
+              Text(String(text.count))
+                .font(vars.captionSmall.font)
+                .foregroundStyle(vars.colorContentSecondary)
+                .accessibilityLabel("\(text.count) characters")
+                .padding(.bottom, borderless ? 0 : vars.spacing15)
+                .padding(.trailing, borderless ? 0 : metrics.paddingInline)
+                .allowsHitTesting(false)
+            }
+          }
       } else {
         adorned
           .lineLimit(1)
@@ -479,10 +528,11 @@ public struct TextField: View {
           // A growing box takes the container corner; a single line takes the
           // field corner, one step above the buttons' in every drawn family.
           cornerRadius: multiline ? vars.radiusLarge : vars.controlFieldRadius,
-          vars: vars
+          vars: vars, grouped: grouped
         )
       }
     }
+    .preference(key: GroupFocus.self, value: grouped && focused)
   }
 
   private var nativePlaceholder: String {
@@ -586,6 +636,7 @@ public struct Select<Value: Hashable>: View {
   @Environment(\.theme) private var theme
   @Environment(\.menuPresentation) private var presentation
   @Environment(\.isPreferenceAccessory) private var accessory
+  @Environment(\.inInputGroup) private var grouped
   @FocusState private var focused: Bool
   @State private var open = false
 
@@ -718,10 +769,12 @@ public struct Select<Value: Hashable>: View {
           inline: inline
         ),
         cornerRadius: vars.controlFieldRadius,
-        vars: vars
+        vars: vars, grouped: grouped
       )
+      .rule(grouped ? vars.colorBorderStrong : .clear, edge: .trailing, width: vars.strokeHairline)
     }
     .focused($focused)
+    .preference(key: GroupFocus.self, value: grouped && (focused || open))
     .accessibilityValue(chosenLabel)
   }
 

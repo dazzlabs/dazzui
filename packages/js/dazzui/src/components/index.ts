@@ -13,6 +13,7 @@ export {
   type AvatarShape,
   type AvatarSize,
 } from './avatar'
+export { Banner, type BannerProps } from './banner'
 export {
   Badge,
   type BadgeProps,
@@ -49,7 +50,19 @@ export {
   type CheckboxSize,
 } from './checkbox'
 export { Code, CodeBlock, type CodeBlockProps, type CodeProps } from './code'
+export {
+  CommandPalette,
+  type CommandPaletteProps,
+  type CommandItem,
+} from './command-palette'
 export { Collapsible, type CollapsibleProps } from './collapsible'
+export {
+  ColorPicker,
+  ColorWell,
+  type PickerColor,
+  type ColorWellProps,
+  type ColorPickerProps,
+} from './color-picker'
 export {
   Autocomplete,
   type AutocompleteProps,
@@ -58,6 +71,12 @@ export {
   type ComboboxOptionGroup,
   type ComboboxProps,
 } from './combobox'
+export {
+  DatePicker,
+  TimePicker,
+  type DatePickerProps,
+  type TimePickerProps,
+} from './date-picker'
 export {
   DATE_RANGE_DURATIONS,
   DATE_RANGE_PRESETS,
@@ -97,11 +116,33 @@ export {
   type DrawerProps,
   type DrawerSide,
 } from './drawer'
+export { EditableText, type EditableTextProps } from './editable-text'
 export { EmptyState, type EmptyStateProps } from './empty-state'
+export {
+  FileDropzone,
+  type FileDropzoneProps,
+  FileTrigger,
+  type FileTriggerProps,
+  type FilePickerProps,
+  FileItem,
+  type FileItemProps,
+} from './file-dropzone'
 export { Fieldset, type FieldsetProps, Form, type FormProps } from './form'
 export { FormField, type FormFieldProps } from './form-field'
+export {
+  FilterBar,
+  type FilterBarProps,
+  type FilterCondition,
+  type FilterField,
+} from './filter-bar'
+export {
+  FontPicker,
+  type FontPickerProps,
+  type FontChoice,
+} from './font-picker'
 export { Icon, type IconGlyph, type IconProps } from './icon'
 export { IconButton, type IconButtonProps } from './icon-button'
+export { InputGroup } from './input-group'
 export {
   KeyCap,
   type KeyCapProps,
@@ -110,12 +151,19 @@ export {
 } from './key-cap'
 export { Link, type LinkProps, type LinkUnderline } from './link'
 export {
+  GridList,
+  type GridListProps,
+  ListView,
+  type ListViewProps,
+} from './list-view'
+export {
   ContextMenu,
   type ContextMenuProps,
   Menu,
   Menubar,
   type MenubarMenu,
   type MenubarProps,
+  type MenuAction,
   type MenuItem,
   type MenuProps,
   type MenuTrigger,
@@ -125,6 +173,7 @@ export { NumberField, type NumberFieldProps } from './number-field'
 export { OptionCard, type OptionCardProps } from './option-card'
 export { Pagination, type PaginationProps } from './pagination'
 export { OtpField, type OtpFieldProps } from './otp-field'
+export { PasswordField, type PasswordFieldProps } from './password-field'
 export { PillTabs, type PillTabItem, type PillTabsProps } from './pill-tabs'
 export { Popover, PopoverClose, type PopoverProps } from './popover'
 export {
@@ -148,6 +197,7 @@ export {
 } from './preferences'
 export { PreviewCard, type PreviewCardProps } from './preview-card'
 export { Progress, type ProgressProps, type ProgressSize } from './progress'
+export { Rating, type RatingProps } from './rating'
 export {
   Radio,
   RadioGroup,
@@ -156,6 +206,7 @@ export {
   type RadioProps,
   type RadioSize,
 } from './radio'
+export { ScrollArea, type ScrollAreaProps } from './scroll-area'
 export { SearchField, type SearchFieldProps } from './search-field'
 export {
   Sidebar,
@@ -217,7 +268,26 @@ export {
   type SkeletonTextProps,
 } from './skeleton'
 export { Slider, type SliderProps, type SliderSize } from './slider'
+export {
+  Popconfirm,
+  TeachingTip,
+  Wizard,
+  LoadingOverlay,
+  ShortcutsDialog,
+  type PopconfirmProps,
+  type TeachingTipProps,
+  type WizardProps,
+  type LoadingOverlayProps,
+  type ShortcutsDialogProps,
+  type ShortcutGroup,
+} from './guidance'
 export { Spinner, type SpinnerProps, type SpinnerSize } from './spinner'
+export {
+  ButtonGroup,
+  type ButtonGroupProps,
+  SplitButton,
+  type SplitButtonProps,
+} from './split-button'
 export {
   Splitter,
   type SplitterOrientation,
@@ -225,8 +295,23 @@ export {
   type SplitterPanelProps,
   type SplitterProps,
 } from './splitter'
+export {
+  StatusBar,
+  StatusBarSection,
+  StatusBarSeparator,
+  StatusBarItem,
+  type StatusBarProps,
+  type StatusBarItemProps,
+  type StatusBarSectionProps,
+} from './status-bar'
 export { Step, StepList, type StepProps, type StepStatus } from './step-list'
 export { Switch, type SwitchProps, type SwitchSize } from './switch'
+export {
+  DataGrid,
+  type DataGridProps,
+  type DataGridColumn,
+  type DataGridSort,
+} from './data-grid'
 export {
   Table,
   TableCell,
@@ -267,6 +352,7 @@ export {
   type ToastViewportProps,
   useToast,
 } from './toast'
+export { TokenField, type TokenFieldProps } from './token-field'
 export {
   Toggle,
   ToggleGroup,
@@ -274,6 +360,15 @@ export {
   type ToggleItem,
   type ToggleProps,
 } from './toggle'
+export {
+  Toolbar,
+  ToolbarButton,
+  ToolbarGroup,
+  ToolbarInput,
+  ToolbarSeparator,
+  type ToolbarAction,
+  type ToolbarProps,
+} from './toolbar'
 export { Tooltip, type TooltipProps, TooltipProvider } from './tooltip'
 export { Tree, type TreeNode, type TreeProps, type TreeSize } from './tree'
 export {
@@ -291,3 +386,8 @@ export {
   type WindowTitlebarProps,
   type WindowTitlebarSlots,
 } from './window-frame'
+export {
+  DirectionProvider,
+  type DirectionProviderProps,
+} from '@base-ui/react/direction-provider'
+export { CSPProvider, type CSPProviderProps } from '@base-ui/react/csp-provider'

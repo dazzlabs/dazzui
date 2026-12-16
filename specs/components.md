@@ -87,6 +87,12 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   read directly (`--spacing-4`, `--radius-medium`, `--label-small-font-size`,
   `--control-small-padding-block`); only a value no shared role covers becomes
   a token in `tokens/component/<name>.yaml`. Never a literal in the CSS.
+- **Banner** spans the top edge of a window or panel. It shares Callout's
+  wash, type and icon grades. A Callout sits inside content with rounded
+  corners. A Banner touches both edges and keeps only the bottom rule.
+  A trailing action does not dismiss the message. Dismissal is optional
+  and can be owned by the host.
+
 - A value the design lands between two steps of a scale is composed out of
   them rather than written down: the 18px a dialog body and a preference group
   both pad by is `calc(var(--spacing-4) + var(--spacing-0-5))`. That keeps the
@@ -106,6 +112,16 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   `--control-icon-size`; auxiliary chevrons, checks and dismiss glyphs use
   `--icon-small`. Keep explicit inline sizes as overrides and never size
   arbitrary descendants, avatars or spinners as glyphs.
+- **ButtonGroup** joins independent actions along an axis. Neighbours
+  share one border and only the outside corners curve. In SwiftUI, give
+  the group the size and variant of its members for that outer edge.
+  **SplitButton** joins a primary Button and a distinct Menu trigger.
+  Loading or disabling the split blocks both targets. The menu follows
+  the host's presentation preference. Loading keeps the button label in
+  layout behind a compact Spinner, preserving its measured width.
+  React's native Button also supports `focusableWhenDisabled` so a
+  keyboard user can reach an explanatory tooltip.
+
 - A glyph beside a label is not a glyph alone. The profile's icon size fills
   a square button, and next to a label it overtops the type, so Button draws
   its glyphs `control.label-glyph.shrink` under it. The end a glyph sits at
@@ -116,6 +132,13 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   both; a consumer passes a glyph and gets them. A SegmentedControl item's
   `icon` follows the same two trims beside its label, and an `iconOnly`
   segment draws the glyph alone at the full profile size.
+- **StatusBar** owns the top rule and chrome of a window footer. Its height
+  follows the small control for information and the large one for commands.
+  Start, centre and end sections reserve equal space. Keep captions on one
+  line and truncate the label before the dot or compact progress rule.
+  Only commands enter the tab order. A lone bar replaces WindowFooter's
+  padding and rule.
+
 - Sized controls read the `[data-size]` profile bindings — `--control-size`, `--control-icon-size`,
   `--control-gap`, `--control-padding-*`, `--control-radius`,
   `--control-font-*`, `--control-line-height` — once in their base rule
@@ -126,14 +149,37 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   Non-controls with sizes (Badge, KeyCap, Card) skip the bindings and
   read the profile steps and typography faces directly per size block —
   `badge.css` is that model.
+- **ColorWell and ColorPicker** store hue in degrees and saturation,
+  brightness and opacity as unit fractions. Keep hue through a neutral
+  edit. Hex uses sRGB bytes with optional trailing alpha. RGB channels
+  use bytes and HSL uses degrees and percentages. Only the spectrum and
+  the value preview draw literal colors. Panel chrome uses theme values.
+  Left and Right adjust saturation, Up and Down adjust brightness. A host
+  can delegate the well to its own system color panel.
+
 - Variants are `data-*` attributes, not classes, so the CSS selector names the
   axis (`[data-variant='tinted']`) and consumers can see the state in the DOM.
+- **CommandPalette** uses a dialog-width sheet near the top of the window.
+  Keep focus in the borderless search field and scroll the highlighted
+  option into view. Up and Down wrap, Return runs a command or enters a
+  level, Backspace in an empty query goes up and Escape closes the sheet.
+  A group label never receives focus. While loading or empty, no command is
+  active. Match labels, details and groups by default, or delegate filtering
+  to the host for asynchronous results.
+
 - **The floating sheet is one drawing, in `popup.css`.** A Menu's panel, a
   Select's list and a Tooltip all wear it, and `menu.css` and the select rules
   in `text-field.css` add only what is genuinely theirs — which check
   attribute reveals the tick column. Gaps between a popup and its trigger are
   padding on the positioner rather than an offset passed in code, so the gap
   is a token and the collision logic counts it when the panel flips.
+- **DatePicker and TimePicker** expose local date and clock segments.
+  Typing replaces a segment, and Up or Down steps it. A month or year
+  change clamps the day to the end of the new month. The date button opens
+  a single Calendar. Its heading switches to twelve months, then twelve
+  years. Event dots sit above the day so today's mark stays below it.
+  Time can show seconds, a period and a menu of minute-of-day presets.
+
 - **Native dropdowns are an application preference on SwiftUI, Flutter and
   GPUI.** All three default to `MenuPresentation.custom`. SwiftUI's
   `.menuPresentation(.native)`, Flutter's `MenuConfiguration` and GPUI's
@@ -154,6 +200,26 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   Rust binding behind its `native-menus` cargo feature, and its native rows
   carry no icon or key-cap slots, since gpui cannot rasterize an element
   into the bitmap a native row wears.
+- **Desktop controls in React and SwiftUI.**
+  Menu, ContextMenu and Menubar share rows. A group heading and separator
+  are skipped by navigation. Checks remain independent beside a submenu.
+  The danger tone applies to enabled custom rows. Native menus retain system
+  colors. Base UI 1.9.0 adds Menu.FilterProvider, Input, List and Empty. Using
+  them would introduce a searchable list interaction and require upgrading
+  the shared dependency. Keep the 1.7.0 contract for these unfiltered menus.
+
+  Tabs places pinned items first in source order, without close or drag.
+  The active item still wins a place when space runs out. Drop a movable tab
+  onto another to request onReorder(source, target) by value. The owner moves
+  source to the index previously occupied by target and supplies the new array.
+
+  Slider marks are values in the domain. Vertical scales run upward and take
+  their height from the host. valueTooltip displays the dragged thumb's
+  formatted value. TextField adds clearable to single-line input, autoGrow
+  and a grapheme count (showCount) to multiline input. Rows set a minimum.
+
+  React re-exports DirectionProvider and CSPProvider. Set dir on the host to
+  match the provider and supply a response-specific nonce for Base UI styles.
 - `PreferenceThemeSwatches` is also available on Flutter, macOS SwiftUI and
   WinUI 3. Each option has a value, an accessible label and an optional theme
   override; omitting that override uses the value as the theme name. The
@@ -165,6 +231,12 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   previews wrap at the trailing edge of narrow preference rows. Flutter and
   SwiftUI accept controlled or default values; WinUI exposes a bindable
   `Value` and `ValueChanged` over native radio buttons.
+- **PasswordField** composes the single-line TextField with a trailing
+  disclosure action and optional Caps Lock hint. Keep the platform's secure
+  input while masked and preserve the host's password autofill purpose.
+  Visibility can be owned locally or by the caller. Revealing the value
+  draws plain text. The control cannot guarantee screen capture exclusion.
+
 - **A text control's family is one file per platform, and the three wear the
   same box.** React keeps `TextField`, `Select` and `FieldValue` in
   `text-field.tsx` because the box, the states and the tinting are one design
@@ -181,6 +253,15 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   keep `radius.medium`. The Flutter port went without a `Select` for a
   long time; it is the reason `pending.txt` exists, and its stories left that
   list the day it landed.
+- **TokenField** is the multi-value member of the text-field family.
+  Combobox and Select keep their single-value APIs. A token is its own
+  label, and each distinct string appears once in insertion order.
+  `creatable` accepts new labels. Pasted lists split on commas, semicolons,
+  tabs and line breaks. Without creation, only known options are added.
+  `maxVisible` limits the resting view, expanding the chips on focus so
+  the keyboard can reach every value. An empty query lets the arrows
+  navigate the chips and Backspace remove the last or focused chip.
+
 - CSS cannot index a ramp by a variable, so the shade/alpha recipes are
   resolved in the token build instead — `plugins/control.mjs` emits both the
   `[data-tint]` ramp bindings (`--tint-50` … `--tint-950`) and a finished color
@@ -192,6 +273,19 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   `:root { --x: var(--tint-600) }` would resolve against a root with no ramp
   bound and every descendant would inherit the dead value. **Any component
   reading `--control-color-*` must therefore carry `data-tint`.**
+- **In-place editing and compound inputs in React and SwiftUI**
+  EditableText keeps one line box while a draft is active. A click or optional
+  double-click begins an edit. Return commits, Escape discards, and focus loss
+  commits by default. Set commitOnBlur to false for explicit confirmation.
+
+  InputGroup joins same-size TextField, Select and Button children under one
+  border and focus ring. Give the individual controls accessible names. A
+  suffix can be plain text. Keep unrelated controls outside the group.
+
+  NumberField optionally makes its prefix a horizontal scrub area. Dragging
+  right increases the number. Shift selects the large step (10), and Alt or
+  Option selects the fine step (0.1). The ordinary step, numeric bounds,
+  stepper and keyboard entry remain available.
 - An interactive control opts into the shared state machine with `data-control`
   plus `data-variant`, then reads `--control-surface` / `--control-content` /
   `--control-border` and gets hover, press, and disabled for free. Button and
@@ -199,6 +293,16 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   must stay out of it and read the `-normal` recipes directly — `:hover` would
   fire on it just the same, and a label that changes under the pointer reads as
   something you can press.
+- **Toolbar** is the keyboard command strip for a window, panel or table.
+  A window titlebar owns window chrome and `ActionBar` only arranges its
+  children. In a Toolbar, group related commands and separate groups with
+  `ToolbarSeparator`. React uses Base UI's single Tab stop, directional
+  arrows and input caret handling. Render a Button or Toggle through
+  `ToolbarButton`, and use `ToolbarInput` for a field. SwiftUI controls
+  participate through `.toolbarControl()`. Secondary actions move together
+  into the trailing Menu when their labels no longer fit on the chosen axis.
+  Reserve enough room for the primary controls and the overflow trigger.
+
 - **One drawing for "on".** A selection is a tinted wash and a heavier label,
   everywhere it appears — a sidebar row, a tree row, a pill tab, a `Tag`, a
   `Toggle`. So a glyph button that stays down is a `Toggle` and not an
@@ -212,12 +316,50 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   what a menu item, a table row, or a preference row wants. `plain` is the
   quiet *accent* control, so its wash comes off the tinted ramp and would sit
   heavier on a row than a `tinted` selection one step below it.
+- **DataGrid in React and macOS SwiftUI.**
+  Keep Table for static composition. Use DataGrid for an indexed array of
+  records with unique stable IDs. Base UI provides the checkbox, including
+  its mixed state, but has no virtual table primitive. React windows the
+  visible rows with overscan. SwiftUI uses a native scrolling lazy stack
+  with one child per row and optional pinned section headers. Sorting may
+  visit every record. Rendering cells must stay proportional to the viewport.
+
+  The header uses spacing.8 and the chrome surface. Rows default to 32
+  logical units, with the bottom hairline inside each fixed stride. Supply
+  one positive row height for all records. The leading checkbox column
+  uses spacing.10. Remaining columns share widths across header and body,
+  including spacing.3 horizontal insets. Align start or end. Drag a divider
+  to change its column up to the configured minimum (56 by default).
+  Horizontal overflow scrolls both bands together.
+
+  Activate a sortable heading to cycle ascending, descending, source order.
+  Selection follows IDs, never offsets. Shift extends from the anchor in
+  display order, Command (Control on Windows) toggles. The header checkbox
+  counts the entire source. Arrow keys move the active row independently.
+  React and macOS 14+ also accept Space to toggle the active row.
+
+  For conformance, compare the aligned edges, row pitch, header position and
+  selected IDs at the start and after 100 rows of scroll in the 10,000-row
+  build history. Repeat with the header unpinned. Check mixed and all,
+  reverse a sort then clear it, shrink a column, and verify the final
+  record remains keyboard reachable. Compare visible cells only, allowing
+  native prefetch to differ. Future ports should use their native recycling
+  tables or fixed-extent lists with these same checkpoints.
 - `tint` is a prop only where a component genuinely re-tints. Components whose
   colors are already in the token graph (KeyCap, Progress's track) read those
   directly.
 - A `color` paired with an `alpha` anywhere else in the graph (`dialog.scrim`)
   is resolved by the same plugin onto `:root`, so no component has to apply an
   alpha in CSS.
+- **ScrollArea** keeps a bounded native viewport on the requested axes.
+  Base UI owns the browser tracks. On macOS the overlay follows SwiftUI's
+  scroll geometry and only commands and dragging write to the native clip.
+  Both use a full-radius `spacing.1.5` thumb inset by `spacing.0.5`,
+  with faint, muted and secondary content ink at rest, on hover and during
+  dragging. The muted track appears on hover. Idle tracks fade over
+  `motion` unless `alwaysShow` is set. Optional `fadeEdges` masks only
+  obscured content, leaving the tracks and keyboard outline intact.
+
 - **A hint is presented over the window, not in the layout.** A tooltip is a
   remark about a control, and the layout that holds the control clips it (a
   sidebar's edge, a scrolling pane) or paints a later sibling over it. React
@@ -225,6 +367,20 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   flipped to the other side and nudged along the edge when the side asked for
   would leave the window; ArkUI uses a passive native overlay. What it must
   never be is a child of the control's layout.
+- **Popconfirm** anchors a nonmodal confirmation to the initiating control.
+  Escape, outside press and Cancel dismiss it. Only the explicit action
+  commits the change.
+- **TeachingTip** points to its trigger. Show a heading, explanation,
+  one-based progress, Skip and Next. The final step offers Done.
+- **Wizard** takes a nonempty ordered list of steps. Back never validates.
+  Next and Finish validate the current page and show any message inline.
+  Retain draft data outside the page so revisiting it preserves edits.
+- **LoadingOverlay** leaves its panel in place, disables the covered subtree
+  and announces progress with a labelled spinner. Adjacent panels stay live.
+- **ShortcutsDialog** lists commands by group, each chord drawn with KeyCap.
+  Filter on group, label or key text. Wire Command-? to the trigger at the
+  host window level. Escape and Done dismiss the dialog.
+
 - **Motion is the component's, and it is one token.** A state the reader
   toggles — a column collapsing on either edge, a row becoming the current
   page, a seam asked for a new width by a key rather than a drag — travels
@@ -256,6 +412,30 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   `sidebar.item.padding.inline` + half of `icon.medium`. Keep the scroll
   offset, row heights and space for hidden headings and submenus. Hidden
   content must leave the focus order and accessibility tree.
+
+## ListView and GridList in React and macOS SwiftUI
+
+A ListView is a one-column GridList. Supply an ordered collection with
+stable unique IDs and a non-interactive item renderer. A positive fixed
+row stride (32 by default) includes the entire cell. Cells share width
+equally and use spacing.3 inline insets. Consecutive equal section names
+form one group. Each group starts a new row with a pinned 28-unit label.
+The empty and trailing loading slots each take one stride. Loading takes
+precedence over empty. Opt into following the end for append-only streams.
+
+Use the normal hover surface, tinted selection and an inset focus ring.
+Arrow keys move focus. Space selects. Command (Control on Windows)
+toggles in multiple mode and Shift extends a range in source order.
+An incomplete last line clamps the column before moving to another group.
+
+Base UI has no grouped virtual listbox. React computes section offsets and
+mounts the viewport with overscan. SwiftUI uses LazyVGrid, including for
+one column. Native equivalents should use ItemsView on Windows, a GTK
+list or grid factory, fixed-extent Flutter slivers, GPUI uniform_list or
+ArkUI LazyForEach. Share selection IDs and heights, leaving prefetch and
+recycling to each platform. Compare the first and last of 10,000 frames,
+group boundaries, partial final rows, selection after scrolling away and
+back, empty and loading, and tail following when a record is appended.
 
 ## Preference sections in React and SwiftUI
 
@@ -290,6 +470,25 @@ A section title uses `titleSmall`,
 row titles use `bodyMedium`, and descriptions wrap in `bodySmall`. A
 trailing select fits its content. Standalone controls retain their sizing.
 
+## File selection in React and SwiftUI
+
+FileTrigger delegates selection to the browser file input or macOS NSOpenPanel.
+After confirmation, the callback receives a nonempty collection of File
+objects or file URLs. Cancellation leaves the existing selection alone.
+The callback can be asynchronous. The host owns reading, size limits, upload,
+error reporting and removal. FileItem takes a formatted size, optional
+percentage (0–100) and optional remove action.
+
+For files, single selection delivers the first accepted file. Multiple
+selection keeps all matches. Extensions are case-insensitive, with or without
+a leading dot. FileDropzone uses the same rules for files dropped or chosen.
+The detail line describes the host's restrictions and does not enforce them.
+
+For folders use FileTrigger. macOS returns folder URLs and ignores extension
+filters in directory mode. A browser supporting webkitdirectory returns
+the contained files with relative paths, subject to the extension filter.
+The browser cannot return a directory URL or represent an empty folder.
+
 ## macOS appearance in React and SwiftUI
 
 The macOS 15 and 27 families opt into these controls in light and dark
@@ -311,6 +510,31 @@ React scopes these rules in `src/styles/macos.css` and stops at nested
 themes. SwiftUI resolves the same choices in `Theme/MacAppearance.swift`
 and the corresponding views. Both reuse the active theme's type, colour,
 spacing, motion and control recipes.
+
+## FilterBar, FontPicker and Rating in React and macOS SwiftUI
+
+FilterBar is a horizontal sequence of conditions with stable IDs. Each
+chip has a field, operator and value menu followed by a remove action.
+Adding a field or switching fields starts at its first valid operator and
+value. Fields with no options cannot be added. Menus and buttons retain
+their usual keyboard behavior. Keep the horizontal gap at spacing.1.5.
+
+FontPicker accepts an application-provided list of available family names.
+The trigger previews the selected face, regular or bold weight and point
+size. A shared Popover lists family samples, two weight buttons and a size
+Menu. Each change immediately updates the bound value. Supplying the
+catalog keeps browser and native choices consistent without enumerating
+installed fonts.
+
+Rating exposes a single adjustable value from zero through a positive
+integer maximum, in steps of one or one half. Each star occupies a
+spacing.6 square. Fill from the leading edge and reverse horizontal input
+in right-to-left layouts. A pointer chooses the interval containing it.
+Use a native range for keyboard and accessibility on the web and an
+adjustable SwiftUI element on macOS. Read-only scores have no input.
+
+All three stories live in the React story root and opt out of portable
+generation until additional renderers support these interactions.
 
 ## HarmonyOS desktop
 
