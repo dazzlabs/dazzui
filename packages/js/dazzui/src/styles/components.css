@@ -38,11 +38,13 @@
    recipes the way a button does, but draws its own square. */
 @import '../components/calendar.css';
 @import '../components/callout.css';
+@import '../components/banner.css';
 @import '../components/card.css';
 @import '../components/checkbox.css';
 @import '../components/code.css';
 /* Out of order, ahead of the accordion: the disclosure — a header row and the
    panel it opens — is drawn once here, and an Accordion wears it. */
+@import '../components/command-palette.css';
 @import '../components/collapsible.css';
 @import '../components/accordion.css';
 @import '../components/dialog.css';
@@ -61,6 +63,7 @@
 @import '../components/meter.css';
 @import '../components/option-card.css';
 @import '../components/otp-field.css';
+@import '../components/password-field.css';
 @import '../components/pill-tabs.css';
 /* Out of order, and ahead of the four sheets that build on it: the floating
    panel a Menu, a Select's list, a Popover and a Tooltip all wear. */
@@ -76,6 +79,7 @@
 @import '../components/progress.css';
 /* After checkbox.css: the radio shares its row, box, and disabled rules. */
 @import '../components/radio.css';
+@import '../components/scroll-area.css';
 @import '../components/search-field.css';
 @import '../components/section-label.css';
 @import '../components/segmented-control.css';
@@ -84,7 +88,9 @@
 @import '../components/skeleton.css';
 @import '../components/slider.css';
 @import '../components/spinner.css';
+@import '../components/split-button.css';
 @import '../components/splitter.css';
+@import '../components/status-bar.css';
 @import '../components/step-list.css';
 @import '../components/switch.css';
 @import '../components/table.css';
@@ -97,12 +103,15 @@
 @import '../components/input-group.css';
 /* After popup.css and text-field.css: the sheet is the shared popup holding
    three columns, and the trigger wears the select's box. */
+@import '../components/date-picker.css';
 @import '../components/date-range-picker.css';
 @import '../components/toast.css';
 /* After button.css in spirit rather than in order: a toggle is that box
    with one state a button does not have, and it reads the same profile
    bindings. Nothing here overrides the button, so source order is free. */
+@import '../components/token-field.css';
 @import '../components/toggle.css';
+@import '../components/toolbar.css';
 @import '../components/tooltip.css';
 @import '../components/tree.css';
 @import '../components/window-frame.css';

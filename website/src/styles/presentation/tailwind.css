@@ -1,0 +1,121 @@
+/*
+ * Maps the semantic CSS custom properties onto Tailwind CSS v4 utilities via
+ * `@theme inline`, so flipping `data-theme` on `<html>` or any preview card
+ * re-themes everything immediately without duplicated CSS.
+ */
+@theme {
+  --font-display:
+    -apple-system, 'SF Pro Display', system-ui, 'PingFang SC', sans-serif;
+  --font-sans:
+    -apple-system, 'SF Pro Text', system-ui, 'PingFang SC', sans-serif;
+  --font-cjk: 'PingFang SC', -apple-system, system-ui, sans-serif;
+  --font-label: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --color-traffic-close: #ff5f57;
+  --color-traffic-minimize: #febc2e;
+  --color-traffic-zoom: #28c840;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-window: var(--window);
+  --color-chrome: var(--chrome);
+  --color-sidebar: var(--sidebar);
+  --color-rail: var(--rail);
+  --color-raised: var(--raised);
+  --color-card: var(--card);
+  --color-subtle: var(--subtle);
+  --color-inset: var(--inset);
+  --color-control: var(--control);
+  --color-control-hover: var(--control-hover);
+  --color-track: var(--track);
+  --color-control-outline: var(--control-outline);
+  --color-control-raised: var(--control-raised);
+  --color-selection: var(--selection);
+  --color-selection-fg: var(--selection-fg);
+  --color-selection-unemphasized: var(--selection-unemphasized);
+  --color-tray: var(--tray);
+  --color-panel: var(--panel);
+  --color-accent-surface: var(--accent-surface);
+  --color-accent-surface-alt: var(--accent-surface-alt);
+
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-hairline-soft: var(--hairline-soft);
+  --color-accent-hairline: var(--accent-hairline);
+
+  --color-fg: var(--fg);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-fg-tertiary: var(--fg-tertiary);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-fg-faint: var(--fg-faint);
+  --color-fg-nav: var(--fg-nav);
+  --color-fg-control: var(--fg-control);
+  --color-on-accent: var(--on-accent);
+  --color-inverse: var(--inverse);
+  --color-inverse-fg: var(--inverse-fg);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-accent-text-strong: var(--accent-text-strong);
+  --color-highlight: var(--highlight);
+  --color-accent-ring: var(--accent-ring);
+  --color-accent-mark: var(--accent-mark);
+  --color-accent-mark-fg: var(--accent-mark-fg);
+
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-warn: var(--warn);
+  --color-warn-strong: var(--warn-strong);
+  --color-warn-fg: var(--warn-fg);
+  --color-warn-surface: var(--warn-surface);
+  --color-warn-hairline: var(--warn-hairline);
+  --color-warn-mark: var(--warn-mark);
+  --color-danger: var(--danger);
+  --color-danger-fg: var(--danger-fg);
+  --color-danger-deep: var(--danger-deep);
+  --color-danger-surface: var(--danger-surface);
+  --color-danger-hairline: var(--danger-hairline);
+
+  --radius-backdrop: var(--corner-backdrop);
+  --radius-window: var(--corner-window);
+  --radius-popover: var(--corner-popover);
+  --radius-card: var(--corner-card);
+  --radius-box: var(--corner-box);
+  --radius-control: var(--corner-control);
+  --radius-control-sm: var(--corner-control-sm);
+  --radius-chip: var(--corner-chip);
+  --radius-avatar: var(--corner-avatar);
+  --radius-pill: var(--corner-pill);
+
+  --shadow-window: var(--elevation-window);
+  --shadow-popover: var(--elevation-popover);
+  --shadow-float: var(--elevation-float);
+  --shadow-lift: var(--elevation-lift);
+  --shadow-accent: var(--elevation-accent);
+  --shadow-accent-lg: var(--elevation-accent-lg);
+  --shadow-ball: var(--elevation-ball);
+
+  --spacing-sidebar: var(--sidebar-width);
+  --spacing-rail: var(--rail-width);
+  --spacing-aside: var(--aside-width);
+}
+
+@layer components {
+  .type-label {
+    font-family: var(--font-label);
+    font-weight: 600;
+    font-size: var(--type-caption);
+    line-height: 1;
+  }
+
+  .type-numeric {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+}

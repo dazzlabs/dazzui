@@ -13,6 +13,7 @@ export {
   type AvatarShape,
   type AvatarSize,
 } from './avatar'
+export { Banner, type BannerProps } from './banner'
 export {
   Badge,
   type BadgeProps,
@@ -49,6 +50,11 @@ export {
   type CheckboxSize,
 } from './checkbox'
 export { Code, CodeBlock, type CodeBlockProps, type CodeProps } from './code'
+export {
+  CommandPalette,
+  type CommandPaletteProps,
+  type CommandItem,
+} from './command-palette'
 export { Collapsible, type CollapsibleProps } from './collapsible'
 export {
   Autocomplete,
@@ -58,6 +64,12 @@ export {
   type ComboboxOptionGroup,
   type ComboboxProps,
 } from './combobox'
+export {
+  DatePicker,
+  TimePicker,
+  type DatePickerProps,
+  type TimePickerProps,
+} from './date-picker'
 export {
   DATE_RANGE_DURATIONS,
   DATE_RANGE_PRESETS,
@@ -121,6 +133,7 @@ export { Meter, type MeterProps, type MeterSize } from './meter'
 export { NumberField, type NumberFieldProps } from './number-field'
 export { OptionCard, type OptionCardProps } from './option-card'
 export { OtpField, type OtpFieldProps } from './otp-field'
+export { PasswordField, type PasswordFieldProps } from './password-field'
 export { PillTabs, type PillTabItem, type PillTabsProps } from './pill-tabs'
 export { Popover, PopoverClose, type PopoverProps } from './popover'
 export {
@@ -152,6 +165,7 @@ export {
   type RadioProps,
   type RadioSize,
 } from './radio'
+export { ScrollArea, type ScrollAreaProps } from './scroll-area'
 export { SearchField, type SearchFieldProps } from './search-field'
 export {
   Sidebar,
@@ -215,12 +229,27 @@ export {
 export { Slider, type SliderProps, type SliderSize } from './slider'
 export { Spinner, type SpinnerProps, type SpinnerSize } from './spinner'
 export {
+  ButtonGroup,
+  type ButtonGroupProps,
+  SplitButton,
+  type SplitButtonProps,
+} from './split-button'
+export {
   Splitter,
   type SplitterOrientation,
   SplitterPanel,
   type SplitterPanelProps,
   type SplitterProps,
 } from './splitter'
+export {
+  StatusBar,
+  StatusBarSection,
+  StatusBarSeparator,
+  StatusBarItem,
+  type StatusBarProps,
+  type StatusBarItemProps,
+  type StatusBarSectionProps,
+} from './status-bar'
 export { Step, StepList, type StepProps, type StepStatus } from './step-list'
 export { Switch, type SwitchProps, type SwitchSize } from './switch'
 export {
@@ -263,6 +292,7 @@ export {
   type ToastViewportProps,
   useToast,
 } from './toast'
+export { TokenField, type TokenFieldProps } from './token-field'
 export {
   Toggle,
   ToggleGroup,
@@ -270,6 +300,15 @@ export {
   type ToggleItem,
   type ToggleProps,
 } from './toggle'
+export {
+  Toolbar,
+  ToolbarButton,
+  ToolbarGroup,
+  ToolbarInput,
+  ToolbarSeparator,
+  type ToolbarAction,
+  type ToolbarProps,
+} from './toolbar'
 export { Tooltip, type TooltipProps, TooltipProvider } from './tooltip'
 export { Tree, type TreeNode, type TreeProps, type TreeSize } from './tree'
 export {
