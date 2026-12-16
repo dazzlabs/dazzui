@@ -92,11 +92,13 @@ export {
   type DrawerProps,
   type DrawerSide,
 } from './drawer'
+export { EditableText, type EditableTextProps } from './editable-text'
 export { EmptyState, type EmptyStateProps } from './empty-state'
 export { Fieldset, type FieldsetProps, Form, type FormProps } from './form'
 export { FormField, type FormFieldProps } from './form-field'
 export { Icon, type IconGlyph, type IconProps } from './icon'
 export { IconButton, type IconButtonProps } from './icon-button'
+export { InputGroup } from './input-group'
 export {
   KeyCap,
   type KeyCapProps,
@@ -268,8 +270,6 @@ export {
   type ToggleItem,
   type ToggleProps,
 } from './toggle'
-export { InputGroup } from './input-group'
-export { EditableText, type EditableTextProps } from './editable-text'
 export { Tooltip, type TooltipProps, TooltipProvider } from './tooltip'
 export { Tree, type TreeNode, type TreeProps, type TreeSize } from './tree'
 export {
