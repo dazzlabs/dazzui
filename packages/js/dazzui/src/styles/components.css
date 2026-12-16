@@ -80,6 +80,7 @@
 @import '../components/segmented-control.css';
 @import '../components/shortcut-recorder.css';
 @import '../components/sidebar.css';
+@import '../components/inspector.css';
 @import '../components/skeleton.css';
 @import '../components/slider.css';
 @import '../components/spinner.css';
@@ -101,7 +102,6 @@
    with one state a button does not have, and it reads the same profile
    bindings. Nothing here overrides the button, so source order is free. */
 @import '../components/toggle.css';
-@import '../components/inspector.css';
 @import '../components/tooltip.css';
 @import '../components/tree.css';
 @import '../components/window-frame.css';
