@@ -13,6 +13,7 @@ export {
   type AvatarShape,
   type AvatarSize,
 } from './avatar'
+export { Banner, type BannerProps } from './banner'
 export {
   Badge,
   type BadgeProps,

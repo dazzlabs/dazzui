@@ -38,6 +38,7 @@
    recipes the way a button does, but draws its own square. */
 @import '../components/calendar.css';
 @import '../components/callout.css';
+@import '../components/banner.css';
 @import '../components/card.css';
 @import '../components/checkbox.css';
 @import '../components/code.css';
