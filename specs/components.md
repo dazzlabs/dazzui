@@ -120,6 +120,13 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   both; a consumer passes a glyph and gets them. A SegmentedControl item's
   `icon` follows the same two trims beside its label, and an `iconOnly`
   segment draws the glyph alone at the full profile size.
+- **StatusBar** owns the top rule and chrome of a window footer. Its height
+  follows the small control for information and the large one for commands.
+  Start, centre and end sections reserve equal space. Keep captions on one
+  line and truncate the label before the dot or compact progress rule.
+  Only commands enter the tab order. A lone bar replaces WindowFooter's
+  padding and rule.
+
 - Sized controls read the `[data-size]` profile bindings — `--control-size`, `--control-icon-size`,
   `--control-gap`, `--control-padding-*`, `--control-radius`,
   `--control-font-*`, `--control-line-height` — once in their base rule
