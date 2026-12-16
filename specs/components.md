@@ -203,6 +203,17 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
 - `tint` is a prop only where a component genuinely re-tints. Components whose
   colors are already in the token graph (KeyCap, Progress's track) read those
   directly.
+- **Notification history in React and SwiftUI.**
+  NotificationCenter (NotificationPanel on macOS to keep Foundation's name
+  available) reads a caller-owned list of NotificationItem records. Keep the
+  list above a Popover or Drawer so its lifetime spans visits. Publish task
+  updates under the same id. Progress is a percentage. The caller supplies
+  the timestamp, severity label and tint, action and cancellation callbacks.
+  Clearing a record never cancels its task. Read all resets only unread flags.
+  The header remains above the scrolling history. An empty list disables clear.
+
+  Pass a toast through retainToast before useToast().add to append a receipt
+  on close. The host decides how long to store it and how to deduplicate ids.
 - A `color` paired with an `alpha` anywhere else in the graph (`dialog.scrim`)
   is resolved by the same plugin onto `:root`, so no component has to apply an
   alpha in CSS.
@@ -244,19 +255,6 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   `sidebar.item.padding.inline` + half of `icon.medium`. Keep the scroll
   offset, row heights and space for hidden headings and submenus. Hidden
   content must leave the focus order and accessibility tree.
-
-## Notification history in React and SwiftUI
-
-NotificationCenter (NotificationPanel on macOS to keep Foundation's name
-available) reads a caller-owned list of NotificationItem records. Keep the
-list above a Popover or Drawer so its lifetime spans visits. Publish task
-updates under the same id. Progress is a percentage. The caller supplies
-the timestamp, severity label and tint, action and cancellation callbacks.
-Clearing a record never cancels its task. Read all resets only unread flags.
-The header remains above the scrolling history. An empty list disables clear.
-
-Pass a toast through retainToast before useToast().add to append a receipt
-on close. The host decides how long to store it and how to deduplicate ids.
 
 ## Preference sections in React and SwiftUI
 
