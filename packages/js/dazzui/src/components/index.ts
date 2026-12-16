@@ -150,6 +150,7 @@ export {
   type RadioProps,
   type RadioSize,
 } from './radio'
+export { ScrollArea, type ScrollAreaProps } from './scroll-area'
 export { SearchField, type SearchFieldProps } from './search-field'
 export {
   Sidebar,
