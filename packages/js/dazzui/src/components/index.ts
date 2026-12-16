@@ -93,6 +93,15 @@ export {
   type DrawerSide,
 } from './drawer'
 export { EmptyState, type EmptyStateProps } from './empty-state'
+export {
+  FileDropzone,
+  type FileDropzoneProps,
+  FileTrigger,
+  type FileTriggerProps,
+  type FilePickerProps,
+  FileItem,
+  type FileItemProps,
+} from './file-dropzone'
 export { Fieldset, type FieldsetProps, Form, type FormProps } from './form'
 export { FormField, type FormFieldProps } from './form-field'
 export { Icon, type IconGlyph, type IconProps } from './icon'
@@ -268,15 +277,6 @@ export {
   type ToggleItem,
   type ToggleProps,
 } from './toggle'
-export {
-  FileDropzone,
-  type FileDropzoneProps,
-  FileTrigger,
-  type FileTriggerProps,
-  type FilePickerProps,
-  FileItem,
-  type FileItemProps,
-} from './file-dropzone'
 export { Tooltip, type TooltipProps, TooltipProvider } from './tooltip'
 export { Tree, type TreeNode, type TreeProps, type TreeSize } from './tree'
 export {

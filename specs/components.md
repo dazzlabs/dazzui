@@ -142,6 +142,23 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   Rust binding behind its `native-menus` cargo feature, and its native rows
   carry no icon or key-cap slots, since gpui cannot rasterize an element
   into the bitmap a native row wears.
+- **File selection in React and SwiftUI**
+  FileTrigger delegates selection to the browser file input or macOS NSOpenPanel.
+  After confirmation, the callback receives a nonempty collection of File
+  objects or file URLs. Cancellation leaves the existing selection alone.
+  The callback can be asynchronous. The host owns reading, size limits, upload,
+  error reporting and removal. FileItem takes a formatted size, optional
+  percentage (0–100) and optional remove action.
+
+  For files, single selection delivers the first accepted file. Multiple
+  selection keeps all matches. Extensions are case-insensitive, with or without
+  a leading dot. FileDropzone uses the same rules for files dropped or chosen.
+  The detail line describes the host's restrictions and does not enforce them.
+
+  For folders use FileTrigger. macOS returns folder URLs and ignores extension
+  filters in directory mode. A browser supporting webkitdirectory returns
+  the contained files with relative paths, subject to the extension filter.
+  The browser cannot return a directory URL or represent an empty folder.
 - `PreferenceThemeSwatches` is also available on Flutter, macOS SwiftUI and
   WinUI 3. Each option has a value, an accessible label and an optional theme
   override; omitting that override uses the value as the theme name. The
@@ -244,25 +261,6 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   `sidebar.item.padding.inline` + half of `icon.medium`. Keep the scroll
   offset, row heights and space for hidden headings and submenus. Hidden
   content must leave the focus order and accessibility tree.
-
-## File selection in React and SwiftUI
-
-FileTrigger delegates selection to the browser file input or macOS NSOpenPanel.
-After confirmation, the callback receives a nonempty collection of File
-objects or file URLs. Cancellation leaves the existing selection alone.
-The callback can be asynchronous. The host owns reading, size limits, upload,
-error reporting and removal. FileItem takes a formatted size, optional
-percentage (0–100) and optional remove action.
-
-For files, single selection delivers the first accepted file. Multiple
-selection keeps all matches. Extensions are case-insensitive, with or without
-a leading dot. FileDropzone uses the same rules for files dropped or chosen.
-The detail line describes the host's restrictions and does not enforce them.
-
-For folders use FileTrigger. macOS returns folder URLs and ignores extension
-filters in directory mode. A browser supporting webkitdirectory returns
-the contained files with relative paths, subject to the extension filter.
-The browser cannot return a directory URL or represent an empty folder.
 
 ## Preference sections in React and SwiftUI
 
