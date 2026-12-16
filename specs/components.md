@@ -417,10 +417,14 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   NotificationCenter (NotificationPanel on macOS to keep Foundation's name
   available) reads a caller-owned list of NotificationItem records. Keep the
   list above a Popover or Drawer so its lifetime spans visits. Publish task
-  updates under the same id. Progress is a percentage. The caller supplies
-  the timestamp, severity label and tint, action and cancellation callbacks.
-  Clearing a record never cancels its task. Read all resets only unread flags.
-  The header remains above the scrolling history. An empty list disables clear.
+  updates under the same id. A progress percentage keeps a task in the upper
+  section, with an optional Cancel action. Remove progress to move the result
+  into history. Each section scrolls independently below the fixed header.
+  The unread count, Read all and Clear history apply only to history. Neither
+  clearing nor reading an entry cancels a task. Disable unavailable actions.
+  Show a severity glyph alongside the title, optional detail and action.
+  In history, show the timestamp and reveal the dismiss button on hover or
+  keyboard focus. Show both controls on touch devices.
 
   Pass a toast through retainToast before useToast().add to append a receipt
   on close. The host decides how long to store it and how to deduplicate ids.

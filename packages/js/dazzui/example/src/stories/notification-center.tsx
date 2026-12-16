@@ -11,7 +11,13 @@ import {
 import { useEffect, useState } from 'react'
 import type { Story } from '../lib/story'
 export const portable = false
-function History({ anchored = false }: { anchored?: boolean }) {
+function History({
+  anchored = false,
+  long = false,
+}: {
+  anchored?: boolean
+  long?: boolean
+}) {
   const toast = useToast()
   const done: NotificationItem = {
     id: 'sync',
@@ -44,6 +50,7 @@ function History({ anchored = false }: { anchored?: boolean }) {
     {
       id: 'export',
       title: 'Export failed',
+      detail: 'Couldn’t write to Downloads.',
       timestamp: '10:40',
       severity: 'Error',
       tint: 'danger',
@@ -62,11 +69,21 @@ function History({ anchored = false }: { anchored?: boolean }) {
     {
       id: 'storage',
       title: 'Disk space is low',
+      detail: '1.8 GB remaining on Macintosh HD.',
       timestamp: '10:36',
       severity: 'Warning',
       tint: 'warning',
       unread: false,
     },
+    ...(long
+      ? Array.from({ length: 12 }, (_, index) => ({
+          ...done,
+          id: 'build-' + index,
+          title: 'Build ' + (12 - index) + ' finished',
+          timestamp: '10:' + String(34 - index),
+          unread: false,
+        }))
+      : []),
   ])
   useEffect(() => {
     if (!anchored) return
@@ -91,7 +108,7 @@ function History({ anchored = false }: { anchored?: boolean }) {
   }, [anchored])
   const panel = (
     <NotificationCenter
-      style={{ width: 336 }}
+      style={{ width: 344 }}
       items={items}
       onItemsChange={setItems}
     />
@@ -144,6 +161,14 @@ const story: Story = {
       Demo: () => (
         <ToastProvider>
           <History anchored />
+        </ToastProvider>
+      ),
+    },
+    {
+      title: 'Scrollable history',
+      Demo: () => (
+        <ToastProvider>
+          <History long />
         </ToastProvider>
       ),
     },
