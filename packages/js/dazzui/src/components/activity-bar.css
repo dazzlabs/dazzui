@@ -1,0 +1,41 @@
+.dz-activity-bar {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: var(--frame-sidebar-icon-width);
+  padding-block: var(--spacing-1);
+  background-color: var(--color-surface-column);
+  border-inline-end: var(--stroke-hairline) solid var(--color-border);
+}
+
+.dz-activity-bar__main {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.dz-activity-bar__item {
+  display: grid;
+  position: relative;
+  place-items: center;
+  height: calc(var(--spacing-4) * 2 + var(--spacing-2));
+}
+
+.dz-activity-bar__item[data-active]::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  width: var(--spacing-0-5);
+  height: calc(var(--spacing-3) * 2);
+  border-radius: var(--radius-tiny);
+  background-color: var(--control-color-filled-surface-normal);
+}
+
+.dz-activity-bar__item > .dz-badge {
+  position: absolute;
+  inset-inline-end: var(--spacing-1);
+  bottom: 0;
+  transform-origin: bottom right;
+  transform: scale(.75);
+  pointer-events: none;
+}
