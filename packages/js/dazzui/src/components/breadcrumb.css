@@ -1,0 +1,58 @@
+.dz-breadcrumb,
+.dz-breadcrumb__ruler {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.dz-breadcrumb {
+  position: relative;
+  width: 100%;
+}
+
+.dz-breadcrumb__ruler {
+  position: absolute;
+  inset-inline-end: 0;
+  visibility: hidden;
+  pointer-events: none;
+  width: max-content;
+}
+
+.dz-breadcrumb .dz-button {
+  min-width: 0;
+  color: var(--color-content-muted);
+  font-weight: var(--body-medium-font-weight);
+}
+
+.dz-breadcrumb .dz-button:is(:hover,[aria-current]) {
+  color: var(--color-content);
+}
+
+.dz-breadcrumb .dz-button[aria-current] {
+  font-weight: var(--control-font-weight);
+}
+
+.dz-breadcrumb__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dz-breadcrumb__separator {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-content-faint);
+}
+
+.dz-breadcrumb__edit {
+  flex: 1;
+  align-self: stretch;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: text;
+}
+
+.dz-breadcrumb__edit:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+}

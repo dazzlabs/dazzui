@@ -1,0 +1,15 @@
+.dz-callout.dz-banner[data-size] {
+  width: 100%;
+  border-radius: 0;
+  border-width: 0 0 var(--stroke-hairline);
+}
+
+.dz-banner > .dz-callout__body {
+  overflow-wrap: anywhere;
+}
+
+.dz-banner > .dz-callout__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}

@@ -8,10 +8,12 @@ export default defineConfig({
   build: {
     lib: {
       entry: {
+        dock: resolve(import.meta.dirname, 'src/dock.tsx'),
         index: resolve(import.meta.dirname, 'src/index.ts'),
         postcss: resolve(import.meta.dirname, 'src/postcss.ts'),
         // Separate entry so the stylesheet is emitted without the component
         // bundle carrying a CSS side effect.
+        extras: resolve(import.meta.dirname, 'src/extras.tsx'),
         styles: resolve(import.meta.dirname, 'src/styles.ts'),
       },
       formats: ['es'],

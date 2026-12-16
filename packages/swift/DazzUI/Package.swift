@@ -30,6 +30,7 @@ let package = Package(
   name: "DazzUI",
   platforms: [.macOS(.v13), .iOS(.v16)],
   products: [
+    .library(name: "DazzUIDock", targets: ["DazzUIDock"]),
     .library(name: "DazzUI", targets: ["DazzUI"])
   ],
   dependencies: [
@@ -40,6 +41,7 @@ let package = Package(
     ),
   ],
   targets: [
+    .target(name: "DazzUIDock", dependencies: ["DazzUI"]),
     .target(
       name: "DazzUI",
       dependencies: [
@@ -53,3 +55,7 @@ let package = Package(
     )
   ]
 )
+
+// Consumers opt into content views separately from the core component library.
+package.products.append(.library(name: "DazzUIExtras", targets: ["DazzUIExtras"]))
+package.targets.append(.target(name: "DazzUIExtras", dependencies: ["DazzUI"]))

@@ -96,41 +96,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The dot: a state that is there to be seen while another tab is showing. */
-.dz-tabs__status {
-  flex-shrink: 0;
-  width: var(--spacing-1-5);
-  height: var(--spacing-1-5);
-  border-radius: var(--radius-full);
-  background-color: var(--color-border-strong);
-}
-
-.dz-tabs__status[data-status='primary'] {
-  background-color: var(--color-primary-500);
-}
-
-.dz-tabs__status[data-status='success'] {
-  background-color: var(--color-success-500);
-}
-
-.dz-tabs__status[data-status='warning'] {
-  background-color: var(--color-warning-400);
-}
-
-.dz-tabs__status[data-status='danger'] {
-  background-color: var(--color-danger-500);
-}
-
-.dz-tabs__status[data-busy] {
-  animation: dz-tabs-pulse var(--tabs-pulse-duration) var(--motion-easing) infinite;
-}
-
-@keyframes dz-tabs-pulse {
-  50% {
-    opacity: var(--tabs-pulse-opacity);
-  }
-}
-
 /*
  * Closing is offered on the tab that is showing and under the pointer, never
  * on every tab at once. The button keeps its place either way, so a tab is

@@ -24,6 +24,10 @@ public struct TreeNode: Identifiable {
   /// difference between "nothing in here" and "not a folder".
   public var children: [TreeNode]?
   public var enabled: Bool
+  #if os(macOS)
+  /// While fetching children, use an empty branch with this flag set.
+  public var loading = false
+  #endif
 
   public init(
     id: String,
@@ -161,6 +165,22 @@ public struct Tree: View {
   public var onToggle: ((String) -> Void)?
   public var onExpandedChange: (([String]) -> Void)?
 
+  #if os(macOS)
+  private var interactions: TreeInteractions?
+
+  /// Opt into the interactive scrolling outline without additional columns.
+  public init(
+    items: [TreeNode], interactions: TreeInteractions,
+    initiallyExpanded: [String] = [], size: TreeSize = .medium,
+    tint: Tint = .primary, onExpandedChange: (([String]) -> Void)? = nil
+  ) {
+    self.init(
+      items: items, initiallyExpanded: initiallyExpanded, size: size,
+      tint: tint, onExpandedChange: onExpandedChange)
+    self.interactions = interactions
+  }
+  #endif
+
   @State private var ownExpanded: [String]
   @State private var rowCache = TreeRowsCache()
 
@@ -188,6 +208,21 @@ public struct Tree: View {
   }
 
   public var body: some View {
+    #if os(macOS)
+    if let interactions {
+      TreeDataGrid(
+        items: items, columns: [], interactions: interactions,
+        initiallyExpanded: initiallyExpanded, size: size, tint: tint,
+        onExpandedChange: onExpandedChange)
+    } else {
+      standardTree
+    }
+    #else
+    standardTree
+    #endif
+  }
+
+  private var standardTree: some View {
     LazyVStack(alignment: .leading, spacing: 0) {
       ForEach(rowCache.rows(for: items, expanded: expanded ?? ownExpanded)) { row in
         #if os(macOS)

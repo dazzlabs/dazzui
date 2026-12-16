@@ -1,10 +1,7 @@
-import { Checkmark16Regular, Copy16Regular } from '@fluentui/react-icons'
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
-import { useEffect, useState } from 'react'
 
 import { cx } from '../lib/cx'
-import { CODE_COPY_FEEDBACK_MS } from '../generated/runtime'
-import { IconButton } from './icon-button'
+import { CopyButton } from './copy-button'
 
 export interface CodeProps extends ComponentPropsWithoutRef<'code'> {}
 
@@ -66,19 +63,9 @@ export function CodeBlock({
   className,
   ...props
 }: CodeBlockProps) {
-  const [copied, setCopied] = useState(false)
   const body = code.replace(/\n+$/, '')
   const lines = body.split('\n')
   const head = title || language || actions || copyable
-
-  /* The tick is a state with a lifetime, so it has to be cleared when the
-     block unmounts between the copy and the timeout — otherwise React is set
-     on an element that has gone. */
-  useEffect(() => {
-    if (!copied) return
-    const timer = setTimeout(() => setCopied(false), CODE_COPY_FEEDBACK_MS)
-    return () => clearTimeout(timer)
-  }, [copied])
 
   return (
     <div
@@ -95,22 +82,7 @@ export function CodeBlock({
           ) : null}
           <span className="dz-code-block__actions">
             {actions}
-            {copyable ? (
-              <IconButton
-                label={copied ? 'Copied' : 'Copy'}
-                onClick={() => {
-                  void navigator.clipboard?.writeText(body).then(
-                    () => setCopied(true),
-                    /* A clipboard the browser refused is not an error the
-                       reader can act on, and a block that throws here would
-                       take the page with it. The tick simply never appears. */
-                    () => {}
-                  )
-                }}
-              >
-                {copied ? <Checkmark16Regular /> : <Copy16Regular />}
-              </IconButton>
-            ) : null}
+            {copyable ? <CopyButton value={body} /> : null}
           </span>
         </div>
       ) : null}

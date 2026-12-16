@@ -24,6 +24,8 @@ public struct TabItem<Value: Hashable>: Identifiable {
   public var busy: Bool
   /// A quiet second word after the label, e.g. the machine a terminal is on.
   public var detail: String?
+  /// Keep this tab ahead of movable tabs, without a close control.
+  public var pinned: Bool
   /// Whether the tab can be closed; `onClose` on the tabs is what closes it.
   public var closable: Bool
   /// The tooltip; the label by default.
@@ -41,6 +43,7 @@ public struct TabItem<Value: Hashable>: Identifiable {
     busy: Bool = false,
     detail: String? = nil,
     closable: Bool = false,
+    pinned: Bool = false,
     title: String? = nil,
     disabled: Bool = false
   ) {
@@ -52,6 +55,7 @@ public struct TabItem<Value: Hashable>: Identifiable {
     self.busy = busy
     self.detail = detail
     self.closable = closable
+    self.pinned = pinned
     self.title = title
     self.disabled = disabled
   }
@@ -75,6 +79,9 @@ public struct Tabs<Value: Hashable, Trailing: View>: View {
   public var items: [TabItem<Value>]
   public var value: Value?
   public var onValueChange: (Value) -> Void
+  /// Move the first value to the position occupied by the second.
+  public var onReorder: ((Value, Value) -> Void)?
+  @State private var dragScope = UUID().uuidString
   /// Closes a `closable` tab.
   public var onClose: ((Value) -> Void)?
   /// What the row is called — React's `aria-label` on the tab list.
@@ -102,6 +109,7 @@ public struct Tabs<Value: Hashable, Trailing: View>: View {
     value: Value?,
     onValueChange: @escaping (Value) -> Void,
     onClose: ((Value) -> Void)? = nil,
+    onReorder: ((Value, Value) -> Void)? = nil,
     accessibilityLabel: String? = nil,
     @ViewBuilder trailing: @escaping () -> Trailing
   ) {
@@ -109,12 +117,14 @@ public struct Tabs<Value: Hashable, Trailing: View>: View {
     self.value = value
     self.onValueChange = onValueChange
     self.onClose = onClose
+    self.onReorder = onReorder
     self.accessibilityLabel = accessibilityLabel
     self.trailing = trailing
   }
 
   public var body: some View {
     let vars = theme.vars
+    let items = self.items.filter(\.pinned) + self.items.filter { !$0.pinned }
     let active = items.firstIndex { $0.value == value }
     let ruler = TabsRulerPlan(items: items, active: active, canClose: onClose != nil)
     var signature = TabsRulerSignature(
@@ -151,13 +161,31 @@ public struct Tabs<Value: Hashable, Trailing: View>: View {
       HStack(spacing: 0) {
         ForEach(shown) { item in
           let selected = item.value == value
-          TabsTab(
+          let tab = TabsTab(
             item: item,
             selected: selected,
             compact: fit.compact && !selected,
             select: { onValueChange(item.value) },
             close: onClose.map { close in { close(item.value) } }
           )
+          #if os(macOS)
+            if let onReorder, !item.pinned, !item.disabled,
+               let index = items.firstIndex(where: { $0.value == item.value }) {
+              tab.draggable(dragScope + ":" + String(index))
+                .dropDestination(for: String.self) { payloads, _ in
+                  guard let token = payloads.first, token.hasPrefix(dragScope + ":"),
+                        let from = Int(token.dropFirst(dragScope.count + 1)),
+                        items.indices.contains(from), from != index,
+                        !items[from].pinned, !items[from].disabled else { return false }
+                  onReorder(items[from].value, item.value)
+                  return true
+                }
+            } else {
+              tab
+            }
+          #else
+            tab
+          #endif
         }
       }
       .fixedSize(horizontal: true, vertical: false)
@@ -219,7 +247,7 @@ public struct Tabs<Value: Hashable, Trailing: View>: View {
     // Intrinsic widths come from real labels laid out independently of the
     // visible row. Equal label geometry needs only one measurement.
     .background(alignment: .topLeading) {
-      measure(probes).frame(width: 0, alignment: .leading).clipped()
+      measure(probes, items: items).frame(width: 0, alignment: .leading).clipped()
     }
     .onPreferenceChange(TabsMeasureKey.self) { reading in
       let updated = measured.applying(reading, signature: signature, probes: probes)
@@ -227,7 +255,7 @@ public struct Tabs<Value: Hashable, Trailing: View>: View {
     }
   }
 
-  private func measure(_ probes: [TabsRulerPlan.Probe]) -> some View {
+  private func measure(_ probes: [TabsRulerPlan.Probe], items: [TabItem<Value>]) -> some View {
     HStack(spacing: 0) {
       ForEach(probes) { probe in
         TabsTab(
@@ -255,6 +283,7 @@ public extension Tabs where Trailing == EmptyView {
     value: Value?,
     onValueChange: @escaping (Value) -> Void,
     onClose: ((Value) -> Void)? = nil,
+    onReorder: ((Value, Value) -> Void)? = nil,
     accessibilityLabel: String? = nil
   ) {
     self.init(
@@ -262,6 +291,7 @@ public extension Tabs where Trailing == EmptyView {
       value: value,
       onValueChange: onValueChange,
       onClose: onClose,
+      onReorder: onReorder,
       accessibilityLabel: accessibilityLabel
     ) { EmptyView() }
   }
@@ -360,7 +390,7 @@ struct TabsRulerPlan {
       let selected = !compact && index == active
       let shape = Shape(label: showsText ? item.label : nil, detail: showsText ? item.detail : nil,
                         count: item.count, icon: item.icon != nil, dot: item.status != nil,
-                        strong: selected && showsText, close: !compact && canClose && item.closable)
+                        strong: selected && showsText, close: !compact && canClose && item.closable && !item.pinned)
       if let previous = measured[shape] { return previous }
       let id: TabsMeasureSlot = compact ? .compact(index) : .whole(index)
       measured[shape] = id
@@ -472,20 +502,12 @@ private struct TabsTab<Value: Hashable>: View {
 
   @Environment(\.theme) private var theme
   @State private var hovered = false
-  @State private var pulse = false
 
   var body: some View {
     let vars = theme.vars
     let labelStack = HStack(spacing: vars.spacing15) {
       if let status = item.status {
-        Circle()
-          .fill(dot(status, vars))
-          .frame(width: vars.spacing15, height: vars.spacing15)
-          .opacity(item.busy && pulse ? 0.35 : 1)
-          .onAppear {
-            guard !isRuler, item.busy else { return }
-            withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) { pulse = true }
-          }
+        StatusDot(status, busy: item.busy && !isRuler)
       }
       if let icon = item.icon {
         if isRuler {
@@ -517,7 +539,7 @@ private struct TabsTab<Value: Hashable>: View {
     if isRuler {
       HStack(spacing: 0) {
         labelStack
-        if item.closable, close != nil, !compact {
+        if item.closable, !item.pinned, close != nil, !compact {
           let closeSize = vars.metrics(.small).size
           Color.clear
             .frame(width: closeSize, height: closeSize)
@@ -539,7 +561,7 @@ private struct TabsTab<Value: Hashable>: View {
         // Drawn as its icon alone, the tab is still called by its name.
         .modifier(TabsListLabel(label: compact && item.icon != nil ? item.label : nil))
         .accessibilityAddTraits(selected ? [.isSelected] : [])
-        if item.closable, let close, !compact {
+        if item.closable, !item.pinned, let close, !compact {
           // Offered on the tab that is showing and under the pointer; it keeps
           // its place either way, so a tab is one width whether it shows or not.
           IconButton(label: "Close \(item.label)", action: close) {
@@ -570,14 +592,4 @@ private struct TabsTab<Value: Hashable>: View {
   }
 
   private var closeShown: Bool { selected || hovered }
-
-  private func dot(_ status: TabStatus, _ vars: ThemeVariables) -> Color {
-    switch status {
-    case .neutral: vars.colorBorderStrong
-    case .primary: vars.colorPrimary[500]
-    case .success: vars.colorSuccess[500]
-    case .warning: vars.colorWarning[400]
-    case .danger: vars.colorDanger[500]
-    }
-  }
 }

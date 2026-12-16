@@ -1,7 +1,9 @@
 import { ChevronRight12Regular } from '@fluentui/react-icons'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useId, useCallback, useMemo, useRef, useState } from 'react'
 
+import { Checkbox } from './checkbox'
+import type { TreeDataGridColumn } from './tree-data-grid'
 import { cx } from '../lib/cx'
 import type { Tint } from '../lib/tint'
 
@@ -18,6 +20,8 @@ export interface TreeNode<T extends string = string> {
   /** A trailing aside: a count, a change marker, a `Badge`. */
   meta?: ReactNode
   disabled?: boolean
+  /** Show a placeholder while the caller fetches children after expansion. */
+  loading?: boolean
   /**
    * Present at all — empty included — marks the node as a branch. An empty
    * array is how an empty folder still draws a twisty and still opens, which
@@ -37,6 +41,16 @@ export interface TreeProps<T extends string = string> {
   expanded?: readonly T[]
   defaultExpanded?: readonly T[]
   onExpandedChange?: (expanded: T[]) => void
+  /** A bounded viewport windows the fixed-height visible rows. */
+  height?: number
+  multiple?: boolean
+  selection?: readonly T[]
+  onSelectionChange?: (ids: T[]) => void
+  /** Checked leaf IDs. Branches derive their mixed state from enabled leaves. */
+  checked?: readonly T[]
+  onCheckedChange?: (ids: T[]) => void
+  onRename?: (id: T, label: string) => void
+  onMove?: (id: T, target: T, position: 'before' | 'inside' | 'after') => void
   selected?: T | null
   onSelectedChange?: (id: T) => void
   size?: TreeSize
@@ -124,7 +138,25 @@ function flatten<T extends string>(
  * it was, which is how a reader looks inside a folder without losing the file
  * they were reading.
  */
-export function Tree<T extends string = string>({
+export function Tree<T extends string = string>(props: TreeProps<T>) {
+  return <TreeSurface {...props} />
+}
+
+function leafIds<T extends string>(node: TreeNode<T>): T[] {
+  if (node.disabled || node.loading) return []
+  return node.children?.length ? node.children.flatMap(leafIds) : [node.id]
+}
+
+export function TreeSurface<T extends string = string>({
+  grid,
+  height,
+  multiple,
+  selection,
+  onSelectionChange,
+  checked,
+  onCheckedChange,
+  onMove,
+  onRename,
   items,
   expanded,
   defaultExpanded,
@@ -136,7 +168,9 @@ export function Tree<T extends string = string>({
   tint = 'primary',
   className,
   ...props
-}: TreeProps<T>) {
+}: TreeProps<T> & {
+  grid?: { columns: TreeDataGridColumn<T>[]; header: ReactNode; width: number }
+}) {
   const [ownExpanded, setOwnExpanded] = useState<readonly T[]>(
     defaultExpanded ?? []
   )
@@ -155,10 +189,64 @@ export function Tree<T extends string = string>({
   const refs = useRef(new Map<T, HTMLDivElement | null>())
   const typed = useRef<{ prefix: string; at: number }>({ prefix: '', at: 0 })
 
-  const focusRow = useCallback((id: T) => {
+  const prefix = useId()
+  const viewport = useRef<HTMLDivElement>(null)
+  const [scroll, setScroll] = useState(0)
+  const [ownSelection, setSelection] = useState<T[]>([])
+  const anchor = useRef<T | undefined>(undefined)
+  const [editing, edit] = useState<T>()
+  const drag = useRef<T | undefined>(undefined)
+  const chosen = useMemo(
+    () => new Set(selection ?? ownSelection),
+    [selection, ownSelection]
+  )
+  const marks = useMemo(() => new Set(checked), [checked])
+  const step = size === 'small' ? 24 : 28
+  const limit = height ? Math.ceil(height / step) + 6 : rows.length
+  const start = height
+    ? Math.max(0, Math.min(rows.length - limit, Math.floor(scroll / step) - 3))
+    : 0
+
+  const focusRow = (id: T) => {
     setActive(id)
-    refs.current.get(id)?.focus()
-  }, [])
+    const el = viewport.current
+    if (height && el) {
+      const top = at(id) * step
+      el.scrollTop = Math.min(
+        top,
+        Math.max(el.scrollTop, top + step + (grid ? 32 : 0) - el.clientHeight)
+      )
+      el.focus({ preventScroll: true })
+    } else refs.current.get(id)?.focus()
+  }
+
+  function pick(id: T, range: boolean, toggle: boolean) {
+    if (!multiple) {
+      onSelectedChange?.(id)
+      return
+    }
+    const from = anchor.current === undefined ? -1 : at(anchor.current)
+    const next = toggle ? new Set(chosen) : new Set<T>()
+    if (range && from >= 0) {
+      const to = at(id)
+      for (const row of rows.slice(Math.min(from, to), Math.max(from, to) + 1))
+        if (!row.node.disabled) next.add(row.node.id)
+    } else {
+      anchor.current = id
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+    }
+    if (selection === undefined) setSelection([...next])
+    onSelectionChange?.([...next])
+  }
+  function check(ids: T[]) {
+    const next = new Set(marks)
+    const all = ids.every(id => marks.has(id))
+    for (const id of ids)
+      if (all) next.delete(id)
+      else next.add(id)
+    onCheckedChange?.([...next])
+  }
 
   const setOpen = useCallback(
     (id: T, next: boolean) => {
@@ -182,12 +270,19 @@ export function Tree<T extends string = string>({
   const at = (id: T) => rows.findIndex(row => row.node.id === id)
 
   const move = (from: number, by: number) => {
-    const next = rows[from + by]
-    if (next && !next.node.disabled) focusRow(next.node.id)
+    let index = from + by
+    while (rows[index]?.node.disabled) index += by
+    const next = rows[index]
+    if (next) focusRow(next.node.id)
   }
 
   const onKeyDown = (row: Row<T>) => (event: KeyboardEvent<HTMLDivElement>) => {
     const here = at(row.node.id)
+    if (event.key === 'F2' && onRename && !row.node.disabled) {
+      event.preventDefault()
+      edit(row.node.id)
+      return
+    }
     /* Only the keys the tree actually consumed are swallowed. Preventing the
        default on everything would take Escape away from a dialog the tree is
        inside, and ⌘A away from the page. */
@@ -202,8 +297,17 @@ export function Tree<T extends string = string>({
       case 'ArrowRight':
         /* Open, then descend — two presses rather than one, so a reader
            opening a folder does not also lose their place inside it. */
-        if (row.branch && !row.open) setOpen(row.node.id, true)
-        else if (row.open) move(here, 1)
+        if (row.branch && !row.open && !row.node.disabled)
+          setOpen(row.node.id, true)
+        else if (row.open && rows[here + 1]?.parent === row.node.id) {
+          const child = rows
+            .slice(here + 1)
+            .find(
+              candidate =>
+                candidate.parent === row.node.id && !candidate.node.disabled
+            )
+          if (child) focusRow(child.node.id)
+        }
         break
       case 'ArrowLeft':
         if (row.branch && row.open) setOpen(row.node.id, false)
@@ -219,8 +323,18 @@ export function Tree<T extends string = string>({
       }
       case 'Enter':
       case ' ':
-        if (!row.node.disabled) onSelectedChange?.(row.node.id)
-        if (row.branch) setOpen(row.node.id, !row.open)
+        if (row.node.disabled) break
+        if (event.key === ' ' && checked) {
+          check(leafIds(row.node))
+          break
+        }
+        pick(
+          row.node.id,
+          event.shiftKey,
+          event.key === ' ' || event.metaKey || event.ctrlKey
+        )
+        if (row.branch && (!multiple || event.key === 'Enter'))
+          setOpen(row.node.id, !row.open)
         break
       default: {
         /* Type-ahead over the *visible* rows only: a name inside a shut
@@ -254,9 +368,35 @@ export function Tree<T extends string = string>({
     if (handled) event.preventDefault()
   }
 
+  const visible = rows.slice(start, start + limit)
+  const current = stop === undefined ? undefined : rows[at(stop)]
   return (
     <div
-      role="tree"
+      role={grid ? 'treegrid' : 'tree'}
+      ref={viewport}
+      style={
+        height
+          ? { height, overflow: 'auto' }
+          : grid
+            ? { overflowX: 'auto' }
+            : undefined
+      }
+      aria-rowcount={grid ? rows.length + 1 : undefined}
+      aria-multiselectable={multiple}
+      tabIndex={height ? 0 : undefined}
+      aria-activedescendant={
+        height && current && visible.includes(current)
+          ? prefix + at(current.node.id)
+          : undefined
+      }
+      onScroll={height ? e => setScroll(e.currentTarget.scrollTop) : undefined}
+      onKeyDown={
+        height && current
+          ? e => {
+              if (e.target === e.currentTarget) onKeyDown(current)(e)
+            }
+          : undefined
+      }
       /* Every `--control-color-*` is declared inside `[data-tint]`, so the
          ramp has to be bound here or the rows would inherit a dead value.
          It is a prop rather than a constant for the reason `Sidebar`'s rows
@@ -265,40 +405,28 @@ export function Tree<T extends string = string>({
       data-tint={tint}
       data-size={size}
       data-variant={variant}
-      className={cx('dz-tree', className)}
+      className={cx(
+        'dz-tree',
+        grid && 'dz-tree-grid',
+        height ? 'dz-tree--virtual' : undefined,
+        className
+      )}
       {...props}
     >
-      {rows.map(row => {
+      {grid?.header}
+      {height && start > 0 ? (
+        <div aria-hidden style={{ flex: 'none', height: start * step }} />
+      ) : null}
+      {visible.map((row, index) => {
         const id = row.node.id
-        return (
-          <div
-            key={id}
-            ref={element => {
-              refs.current.set(id, element)
-            }}
-            role="treeitem"
-            aria-level={row.level}
-            aria-posinset={row.index + 1}
-            aria-setsize={row.siblings}
-            aria-expanded={row.branch ? row.open : undefined}
-            aria-selected={selected === id}
-            aria-disabled={row.node.disabled || undefined}
-            tabIndex={id === stop ? 0 : -1}
-            data-branch={row.branch}
-            data-selected={selected === id}
-            className="dz-tree__item"
-            /* Depth is a number the stylesheet multiplies by one step, so the
-               indent is a decision made once rather than a length repeated
-               per level. */
-            style={{ '--tree-depth': row.level - 1 } as CSSProperties}
-            onFocus={() => setActive(id)}
-            onKeyDown={onKeyDown(row)}
-            onClick={() => {
-              if (row.node.disabled) return
-              onSelectedChange?.(id)
-              if (row.branch) setOpen(id, !row.open)
-            }}
-          >
+        const selectedRow = multiple ? chosen.has(id) : selected === id
+        const leaves = checked ? leafIds(row.node) : []
+        const count = leaves.filter(key => marks.has(key)).length
+        const label =
+          row.node.text ??
+          (typeof row.node.label === 'string' ? row.node.label : id)
+        const contents = (
+          <>
             <span
               aria-hidden
               className="dz-tree__twisty"
@@ -317,13 +445,163 @@ export function Tree<T extends string = string>({
                 {row.node.icon}
               </span>
             ) : null}
-            <span className="dz-tree__label">{row.node.label}</span>
-            {row.node.meta ? (
+            {checked ? (
+              <span
+                onClick={e => e.stopPropagation()}
+                onKeyDown={e => e.stopPropagation()}
+              >
+                <Checkbox
+                  aria-label={label}
+                  tint={tint}
+                  size="small"
+                  tabIndex={-1}
+                  disabled={!leaves.length}
+                  checked={count > 0 && count === leaves.length}
+                  indeterminate={count > 0 && count < leaves.length}
+                  onCheckedChange={() => check(leaves)}
+                />
+              </span>
+            ) : null}
+            {onRename && editing === id ? (
+              <input
+                className="dz-tree-grid__edit"
+                aria-label="Rename"
+                defaultValue={label}
+                autoFocus
+                onFocus={e => e.currentTarget.select()}
+                onClick={e => e.stopPropagation()}
+                onBlur={() => edit(undefined)}
+                onKeyDown={e => {
+                  e.stopPropagation()
+                  if (e.key === 'Enter' || e.key === 'Escape') {
+                    e.preventDefault()
+                    const value = e.currentTarget.value.trim()
+                    if (e.key === 'Enter' && value && value !== label)
+                      onRename(id, value)
+                    edit(undefined)
+                    focusRow(id)
+                  }
+                }}
+              />
+            ) : (
+              <span
+                className="dz-tree__label"
+                onDoubleClick={() => {
+                  if (onRename && !row.node.disabled) edit(id)
+                }}
+              >
+                {row.node.label}
+              </span>
+            )}
+            {row.open && row.node.loading ? (
+              <span role="status" className="dz-tree__meta">
+                Loading…
+              </span>
+            ) : null}
+            {!grid && row.node.meta ? (
               <span className="dz-tree__meta">{row.node.meta}</span>
             ) : null}
+          </>
+        )
+        return (
+          <div
+            key={id}
+            ref={element => {
+              if (element) refs.current.set(id, element)
+              else refs.current.delete(id)
+            }}
+            role={grid ? 'row' : 'treeitem'}
+            aria-rowindex={grid ? start + index + 2 : undefined}
+            id={height ? prefix + (start + index) : undefined}
+            data-active={id === stop}
+            draggable={
+              onMove && !row.node.disabled && editing === undefined
+                ? true
+                : undefined
+            }
+            onDragStart={e => {
+              if (!onMove || row.node.disabled) return
+              drag.current = id
+              e.dataTransfer.setData('text/plain', id)
+            }}
+            onDragEnd={() => {
+              drag.current = undefined
+            }}
+            onDragOver={e => {
+              if (onMove && drag.current !== undefined && !row.node.disabled)
+                e.preventDefault()
+            }}
+            onDrop={e => {
+              const source = drag.current
+              if (!onMove || source === undefined || row.node.disabled) return
+              e.preventDefault()
+              for (
+                let parent: T | undefined = id;
+                parent !== undefined;
+                parent = rows[at(parent)]?.parent
+              )
+                if (source === parent) return
+              const box = e.currentTarget.getBoundingClientRect()
+              const y = (e.clientY - box.top) / box.height
+              onMove(
+                source,
+                id,
+                row.branch && y > 0.25 && y < 0.75
+                  ? 'inside'
+                  : y < 0.5
+                    ? 'before'
+                    : 'after'
+              )
+            }}
+            aria-level={row.level}
+            aria-posinset={row.index + 1}
+            aria-setsize={row.siblings}
+            aria-expanded={row.branch ? row.open : undefined}
+            aria-selected={selectedRow}
+            aria-disabled={row.node.disabled || undefined}
+            tabIndex={!height && id === stop ? 0 : -1}
+            data-branch={row.branch}
+            data-selected={selectedRow}
+            className="dz-tree__item"
+            /* Depth is a number the stylesheet multiplies by one step, so the
+               indent is a decision made once rather than a length repeated
+               per level. */
+            style={
+              {
+                '--tree-depth': row.level - 1,
+                width: grid?.width,
+                ...(height ? { height: step, flex: 'none' } : {}),
+              } as CSSProperties
+            }
+            onFocus={() => setActive(id)}
+            onKeyDown={onKeyDown(row)}
+            onClick={event => {
+              if (row.node.disabled) return
+              if (height) focusRow(id)
+              pick(id, event.shiftKey, event.metaKey || event.ctrlKey)
+              if (row.branch && !multiple) setOpen(id, !row.open)
+            }}
+          >
+            {grid
+              ? grid.columns.map((c, i) => (
+                  <div
+                    role="gridcell"
+                    key={c.id}
+                    style={{ width: c.width, textAlign: c.align }}
+                  >
+                    {i === 0 ? contents : c.cell?.(row.node)}
+                  </div>
+                ))
+              : contents}
           </div>
         )
       })}
+      {height && start + limit < rows.length ? (
+        <div
+          aria-hidden
+          style={{ flex: 'none', height: (rows.length - start - limit) * step }}
+        />
+      ) : null}
     </div>
   )
 }

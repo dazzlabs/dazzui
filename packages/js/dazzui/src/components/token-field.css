@@ -1,0 +1,49 @@
+.dz-combobox__group.dz-token-field {
+  height: auto;
+  min-height: var(--control-size);
+  padding: var(--spacing-0-5) var(--spacing-1);
+}
+
+.dz-token-field__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1);
+  width: 100%;
+  min-width: 0;
+}
+
+.dz-token-field__chips > .dz-tag {
+  max-width: 100%;
+}
+
+.dz-token-field__chips .dz-tag__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dz-token-field__chips > .dz-tag:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: 0;
+}
+
+.dz-token-field__chips .dz-combobox__input {
+  flex: 1 1 var(--spacing-10);
+}
+
+.dz-token-field__chips .dz-combobox__input:first-child {
+  padding-inline-start: max(0px, calc(var(--control-padding-inline) - var(--spacing-1)));
+}
+
+.dz-token-field__count {
+  color: var(--color-content-muted);
+  font-size: var(--label-small-font-size);
+}
+
+/* Keep every chip registered with Base UI so Backspace always removes the
+   last value. Focus expands the run before the first navigation key. */
+.dz-token-field__chips:not(:focus-within) > [data-excess],
+.dz-token-field__chips:focus-within > .dz-token-field__count {
+  display: none;
+}

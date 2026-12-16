@@ -26,46 +26,60 @@
 @import '../generated/control.css';
 
 @import '../components/action-bar.css';
+@import '../components/activity-bar.css';
 @import '../components/avatar.css';
 @import '../components/badge.css';
 /* After badge.css: a tag wears the badge's capsule — the same box at the
    same three densities — and adds only the state machine, the label's hit
    target and the dismiss button. */
+@import '../components/status-dot.css';
 @import '../components/tabs.css';
 @import '../components/tag.css';
+@import '../components/breadcrumb.css';
 @import '../components/button.css';
 /* After button.css in spirit: a day is a control and reads the profile's
    recipes the way a button does, but draws its own square. */
 @import '../components/calendar.css';
 @import '../components/callout.css';
+@import '../components/banner.css';
 @import '../components/card.css';
 @import '../components/checkbox.css';
 @import '../components/code.css';
 /* Out of order, ahead of the accordion: the disclosure — a header row and the
    panel it opens — is drawn once here, and an Accordion wears it. */
+@import '../components/command-palette.css';
 @import '../components/collapsible.css';
 @import '../components/accordion.css';
+@import '../components/description-list.css';
 @import '../components/dialog.css';
 @import '../components/divider.css';
 /* After dialog.css: a drawer is the dialog's materials on an edge, and reads
    the same scrim and the same window corner. */
 @import '../components/drawer.css';
+@import '../components/editable-text.css';
 @import '../components/empty-state.css';
+@import '../components/file-dropzone.css';
 @import '../components/form.css';
+@import '../components/find-replace-bar.css';
 @import '../components/form-field.css';
+@import '../components/filter-bar.css';
+@import '../components/font-picker.css';
 @import '../components/icon.css';
 @import '../components/icon-button.css';
 @import '../components/key-cap.css';
 @import '../components/link.css';
 @import '../components/meter.css';
 @import '../components/option-card.css';
+@import '../components/pagination.css';
 @import '../components/otp-field.css';
+@import '../components/password-field.css';
 @import '../components/pill-tabs.css';
 /* Out of order, and ahead of the four sheets that build on it: the floating
    panel a Menu, a Select's list, a Popover and a Tooltip all wear. */
 @import '../components/popup.css';
 /* After popup.css: the menu's panel and rows are that shared sheet, and only
    its checked row and its bar are its own. */
+@import '../components/list-view.css';
 @import '../components/menu.css';
 /* After popup.css: the same sheet holding content rather than rows. */
 @import '../components/popover.css';
@@ -73,17 +87,23 @@
 @import '../components/preview-card.css';
 @import '../components/preferences.css';
 @import '../components/progress.css';
+@import '../components/rating.css';
 /* After checkbox.css: the radio shares its row, box, and disabled rules. */
 @import '../components/radio.css';
+@import '../components/scroll-area.css';
 @import '../components/search-field.css';
 @import '../components/section-label.css';
 @import '../components/segmented-control.css';
 @import '../components/shortcut-recorder.css';
 @import '../components/sidebar.css';
+@import '../components/inspector.css';
 @import '../components/skeleton.css';
 @import '../components/slider.css';
+@import '../components/guidance.css';
 @import '../components/spinner.css';
+@import '../components/split-button.css';
 @import '../components/splitter.css';
+@import '../components/status-bar.css';
 @import '../components/step-list.css';
 @import '../components/switch.css';
 @import '../components/table.css';
@@ -93,16 +113,24 @@
    order doing the work. */
 @import '../components/notification-center.css';
 @import '../components/number-field.css';
+@import '../components/color-picker.css';
 @import '../components/combobox.css';
+@import '../components/input-group.css';
 /* After popup.css and text-field.css: the sheet is the shared popup holding
    three columns, and the trigger wears the select's box. */
+@import '../components/date-picker.css';
 @import '../components/date-range-picker.css';
+@import '../components/data-grid.css';
 @import '../components/toast.css';
 /* After button.css in spirit rather than in order: a toggle is that box
    with one state a button does not have, and it reads the same profile
    bindings. Nothing here overrides the button, so source order is free. */
+@import '../components/token-field.css';
 @import '../components/toggle.css';
+@import '../components/toolbar.css';
 @import '../components/tooltip.css';
+@import '../components/typography.css';
 @import '../components/tree.css';
+@import '../components/tree-data-grid.css';
 @import '../components/window-frame.css';
 @import './macos.css';

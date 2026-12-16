@@ -1,0 +1,55 @@
+/* The dot: a state that is there to be seen while another tab is showing. */
+
+.dz-status-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--spacing-1-5);
+  height: var(--spacing-1-5);
+  border-radius: var(--radius-full);
+  background-color: var(--color-border-strong);
+}
+
+.dz-status-dot[data-status='primary'] {
+  background-color: var(--color-primary-500);
+}
+
+.dz-status-dot[data-status='success'] {
+  background-color: var(--color-success-500);
+}
+
+.dz-status-dot[data-status='warning'] {
+  background-color: var(--color-warning-400);
+}
+
+.dz-status-dot[data-status='danger'] {
+  background-color: var(--color-danger-500);
+}
+
+.dz-status-dot[data-busy] {
+  animation: dz-status-pulse var(--tabs-pulse-duration) var(--motion-easing) infinite;
+}
+
+@keyframes dz-status-pulse {
+  50% {
+    opacity: var(--tabs-pulse-opacity);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dz-status-dot[data-busy] {
+    animation: none;
+  }
+}
+
+.dz-indicator {
+  display: inline-flex;
+  position: relative;
+}
+
+.dz-indicator > .dz-status-dot {
+  position: absolute;
+  inset-inline-end: var(--spacing-0-5);
+  bottom: var(--spacing-0-5);
+  box-shadow: 0 0 0 var(--spacing-0-5) var(--color-surface);
+  pointer-events: none;
+}

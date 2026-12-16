@@ -105,3 +105,16 @@
   height: min(var(--icon-small), var(--spacing-3));
   flex-shrink: 0;
 }
+
+.dz-number-field__scrub {
+  cursor: ew-resize;
+  user-select: none;
+  touch-action: none;
+  font-size: var(--label-small-font-size);
+  font-weight: var(--label-small-font-weight);
+  color: var(--color-content-muted);
+}
+
+.dz-number-field__scrub:is([data-disabled], [data-readonly]) {
+  cursor: default;
+}

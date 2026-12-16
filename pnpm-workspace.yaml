@@ -3,6 +3,7 @@ packages:
   - "packages/js/*"
   - "packages/js/*/example"
   - "tools/*"
+  - "website"
 
 allowBuilds:
   esbuild: true
