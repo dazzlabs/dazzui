@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { desktopScene } from './desktop-scene.mjs'
+test('ColorWell opens and the editor round-trips colors and adjusts channels', async t => {
+  const { page, show } = await desktopScene(t, 'color-picker')
+  await show('preview')
+  await page.getByRole('button', { name: 'Choose color' }).click()
+  const hex = page.getByLabel('Hex', { exact: true }).and(page.locator('input'))
+  const enter = async text => {
+    await hex.fill(text)
+    await hex.press('Enter')
+  }
+  await enter('#FF000080')
+  assert.equal(await hex.inputValue(), '#FF000080')
+  await enter('#invalid')
+  assert.equal(await hex.inputValue(), '#FF000080')
+  await page
+    .getByRole('slider', { name: 'Saturation and brightness' })
+    .press('ArrowLeft')
+  assert.notEqual(await hex.inputValue(), '#FF000080')
+  await page.getByRole('slider', { name: 'Hue' }).press('ArrowRight')
+  const before = await hex.inputValue()
+  await page.getByRole('slider', { name: 'Opacity' }).press('End')
+  assert.equal(await hex.inputValue(), before.slice(0, 7) + 'FF')
+  await page.locator('.dz-color-swatches button').first().click()
+  assert.notEqual(await hex.inputValue(), before)
+  await show(1)
+  const red = page.getByLabel('R', { exact: true })
+  await red.fill('255')
+  await red.press('Enter')
+  assert.equal(await red.inputValue(), '255')
+  await show(2)
+  const light = page.getByLabel('L', { exact: true })
+  await light.fill('0')
+  await light.press('Enter')
+  assert.equal(await light.inputValue(), '0')
+  await show(3)
+  assert.equal(await page.getByRole('slider', { name: 'Opacity' }).count(), 0)
+  await show(4)
+  assert(await page.getByRole('button', { name: 'Choose color' }).isDisabled())
+})
