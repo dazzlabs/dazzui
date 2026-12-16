@@ -285,6 +285,20 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   flipped to the other side and nudged along the edge when the side asked for
   would leave the window; ArkUI uses a passive native overlay. What it must
   never be is a child of the control's layout.
+- **Popconfirm** anchors a nonmodal confirmation to the initiating control.
+  Escape, outside press and Cancel dismiss it. Only the explicit action
+  commits the change.
+- **TeachingTip** points to its trigger. Show a heading, explanation,
+  one-based progress, Skip and Next. The final step offers Done.
+- **Wizard** takes a nonempty ordered list of steps. Back never validates.
+  Next and Finish validate the current page and show any message inline.
+  Retain draft data outside the page so revisiting it preserves edits.
+- **LoadingOverlay** leaves its panel in place, disables the covered subtree
+  and announces progress with a labelled spinner. Adjacent panels stay live.
+- **ShortcutsDialog** lists commands by group, each chord drawn with KeyCap.
+  Filter on group, label or key text. Wire Command-? to the trigger at the
+  host window level. Escape and Done dismiss the dialog.
+
 - **Motion is the component's, and it is one token.** A state the reader
   toggles — a column collapsing on either edge, a row becoming the current
   page, a seam asked for a new width by a key rather than a drag — travels
