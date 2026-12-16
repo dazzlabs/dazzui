@@ -51,6 +51,41 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   `Skeleton`, which has no behaviour at all.
   Writing one of these is the exception, not a precedent: check
   [base-ui.com](https://base-ui.com) first, and if a part exists, wear it.
+- **TreeDataGrid and interactive Tree in React and macOS SwiftUI.**
+  Keep the simple Tree API. A bounded React Tree with a height, or a
+  macOS Tree with TreeInteractions in a bounded frame, provides a scrolling
+  outline. TreeDataGrid adds a pinned spacing.8 header and aligned columns.
+  The first column carries Tree's label, indentation and disclosure.
+  The other cells reserve spacing.3 on each side. Head and body share
+  widths (minimum 64 logical units). Dragging a separator resizes that
+  column. Sort ascending, descending, then restore source order, always
+  within each sibling list.
+
+  Flatten expanded branches in preorder, keeping stable IDs, depth and
+  open state. Up and down walk visible rows. Right opens then descends,
+  left closes then climbs. In multiple mode, clicks select, Command or
+  Control toggles and Shift extends across visible rows. Disclosures
+  change expansion independently. Checkboxes use a separate set of enabled
+  leaf IDs. A branch toggles its loaded descendants and shows a dash if
+  only some are checked.
+
+  An unresolved branch starts with empty children. When expansion requests
+  data, the app sets loading while it fetches children and replaces the
+  branch by ID on completion. Loading does not create a selectable row.
+  The host also owns mutations. Request rename with F2 or a double click,
+  commit with Return or cancel with Escape. Drop callbacks receive source
+  ID, target ID and before, inside or after. The middle half of a folder
+  accepts children. Reject self and descendant drops. SwiftUI keyboard
+  activation and F2 require macOS 14 or newer.
+
+  React mounts a fixed-height window of rows with overscan (24 small,
+  28 medium). SwiftUI reuses TreeRows with a native lazy stack. For future
+  ports, map the same visible order to each native outline or recycled
+  list. Verify sibling and parent positions after sorting, a collapsed
+  ancestor, a delayed load, a mixed checkbox, a rename and a reparent.
+  On 10,000 nodes compare visible IDs after scrolling 100 rows and at the
+  end, then repeat after collapsing a large folder. Measure visible cell
+  creation separately from flattening and sorting the backing data.
 - **State comes off Base UI's attributes, not the DOM's pseudo-classes.**
   A checkbox root is a focusable `span` over a hidden input, so `:checked` and
   `:disabled` never match — the CSS reads `[data-checked]` and

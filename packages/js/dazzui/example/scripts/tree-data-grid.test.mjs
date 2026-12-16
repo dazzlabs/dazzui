@@ -1,0 +1,48 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { desktopScene } from './desktop-scene.mjs'
+test('TreeDataGrid orders siblings, expands, resizes, renames and recycles', async t => {
+  const { page, show } = await desktopScene(t, 'tree-data-grid')
+  await show(0)
+  const grid = page.getByRole('treegrid')
+  const rows = grid.locator('[aria-level]')
+  await grid.press('ArrowLeft')
+  assert.equal(await rows.count(), 3)
+  await grid.press('ArrowRight')
+  await grid.press('ArrowDown')
+  await grid.press('F2')
+  const edit = grid.getByRole('textbox')
+  await edit.fill('Theme.json')
+  await edit.press('Enter')
+  await page.getByText('Theme.json').waitFor()
+  await rows.nth(1).click()
+  await rows.nth(3).click({ modifiers: ['Shift'] })
+  assert.equal(await grid.locator('[aria-selected=true]').count(), 3)
+  await grid.getByRole('button', { name: 'Name' }).click()
+  assert.match(await rows.nth(2).innerText(), /Colors.css/)
+  const grip = grid.getByRole('separator').first()
+  await grip.press('ArrowLeft')
+  assert.equal(await grip.getAttribute('aria-valuenow'), '192')
+  await page.getByText('Notes.md').dragTo(page.getByText('Design'))
+  assert.equal(await rows.nth(3).getAttribute('aria-level'), '2')
+  assert.match(await rows.nth(3).innerText(), /Notes.md/)
+  await show(1)
+  const tree = page.getByRole('tree')
+  const check = tree.getByRole('checkbox', { name: 'Design' })
+  assert.equal(await check.getAttribute('aria-checked'), 'mixed')
+  await check.click()
+  assert.equal(
+    await tree
+      .getByRole('checkbox', { name: 'Colors.css' })
+      .getAttribute('aria-checked'),
+    'true'
+  )
+  await tree.locator('.dz-tree__twisty').last().click()
+  await tree.getByText('Loading…').waitFor()
+  await tree.getByText('Notes.bak').waitFor()
+  await show(2)
+  assert.ok((await rows.count()) < 20)
+  await grid.press('End')
+  await page.getByText('Document 20000').waitFor()
+  assert.ok((await rows.count()) < 20)
+})

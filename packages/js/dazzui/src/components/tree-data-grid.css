@@ -1,0 +1,112 @@
+.dz-tree-grid {
+  border: var(--stroke-hairline) solid var(--color-border);
+  border-radius: var(--radius-large);
+}
+
+.dz-tree-grid__head {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex: none;
+  width: max-content;
+  min-width: 100%;
+  height: var(--spacing-8);
+  box-sizing: border-box;
+  background: var(--color-surface-chrome);
+  border-bottom: var(--stroke-hairline) solid var(--color-border);
+  color: var(--color-content-faint);
+  font: var(--label-tiny-font-weight) var(--label-tiny-font-size)/var(--label-tiny-line-height) var(--label-tiny-font-family);
+}
+
+.dz-tree-grid__head>div,.dz-tree-grid [role='gridcell'] {
+  position: relative;
+  box-sizing: border-box;
+  padding-inline: var(--spacing-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: none;
+}
+
+.dz-tree-grid__head>div {
+  line-height: var(--spacing-8);
+}
+
+.dz-tree-grid__head button {
+  background: none;
+  border: none;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  width: 100%;
+  text-align: inherit;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.dz-tree-grid__head button:hover,.dz-tree-grid [aria-sort] {
+  color: var(--color-content);
+}
+
+.dz-tree-grid [role='separator'] {
+  position: absolute;
+  inset-block: var(--spacing-1);
+  inset-inline-end: 0;
+  width: var(--spacing-2);
+  cursor: col-resize;
+  touch-action: none;
+  display: grid;
+  justify-content: center;
+}
+
+.dz-tree-grid [role='separator']::after {
+  content: '';
+  width: var(--stroke-hairline);
+  background: var(--color-border-muted);
+}
+
+.dz-tree-grid [role='separator']:hover::after {
+  background: var(--focus-ring);
+}
+
+.dz-tree-grid .dz-tree__item {
+  gap: 0;
+  padding: 0;
+}
+
+.dz-tree-grid [role='gridcell']:first-child {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  padding-inline-start: calc(var(--spacing-1) + var(--tree-depth)*var(--spacing-4));
+}
+
+.dz-tree-grid [aria-expanded='true'] .dz-tree__twisty {
+  transform: rotate(90deg);
+}
+
+.dz-tree-grid__edit {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+  color: var(--color-content);
+  background: var(--color-surface);
+  border: var(--stroke-hairline) solid var(--focus-ring);
+  border-radius: var(--radius-tiny);
+  padding-inline: var(--spacing-1);
+  outline: none;
+}
+
+.dz-tree--virtual {
+  outline: none;
+  gap: 0;
+}
+
+.dz-tree--virtual:focus-visible [data-active='true'],.dz-tree-grid__head :focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: calc(-1 * var(--focus-width));
+}
