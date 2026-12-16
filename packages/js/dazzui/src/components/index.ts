@@ -94,6 +94,12 @@ export {
 } from './drawer'
 export { EmptyState, type EmptyStateProps } from './empty-state'
 export { Fieldset, type FieldsetProps, Form, type FormProps } from './form'
+export {
+  FindReplaceBar,
+  type FindReplaceBarProps,
+  type FindReplaceAction,
+  type FindReplaceState,
+} from './find-replace-bar'
 export { FormField, type FormFieldProps } from './form-field'
 export { Icon, type IconGlyph, type IconProps } from './icon'
 export { IconButton, type IconButtonProps } from './icon-button'
@@ -268,12 +274,6 @@ export {
   type ToggleItem,
   type ToggleProps,
 } from './toggle'
-export {
-  FindReplaceBar,
-  type FindReplaceBarProps,
-  type FindReplaceAction,
-  type FindReplaceState,
-} from './find-replace-bar'
 export { Tooltip, type TooltipProps, TooltipProvider } from './tooltip'
 export { Tree, type TreeNode, type TreeProps, type TreeSize } from './tree'
 export {

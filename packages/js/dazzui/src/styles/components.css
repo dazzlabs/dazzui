@@ -52,6 +52,7 @@
 @import '../components/drawer.css';
 @import '../components/empty-state.css';
 @import '../components/form.css';
+@import '../components/find-replace-bar.css';
 @import '../components/form-field.css';
 @import '../components/icon.css';
 @import '../components/icon-button.css';
@@ -101,7 +102,6 @@
    with one state a button does not have, and it reads the same profile
    bindings. Nothing here overrides the button, so source order is free. */
 @import '../components/toggle.css';
-@import '../components/find-replace-bar.css';
 @import '../components/tooltip.css';
 @import '../components/tree.css';
 @import '../components/window-frame.css';
