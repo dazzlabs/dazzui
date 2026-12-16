@@ -39,7 +39,7 @@ public struct Button<Label: View>: View {
   @FocusState private var focused: Bool
 
   public init(
-    size: ControlSize = .small,
+    size: ControlSize = .medium,
     variant: ControlVariant = .recessed,
     tint: Tint = .primary,
     fullWidth: Bool = false,
@@ -67,7 +67,7 @@ public struct Button<Label: View>: View {
   /// A button whose shortcut hint is a view — usually
   /// `KeyCap(size: .small) { Text("⌘↩") }`.
   public init<Shortcut: View>(
-    size: ControlSize = .small,
+    size: ControlSize = .medium,
     variant: ControlVariant = .recessed,
     tint: Tint = .primary,
     fullWidth: Bool = false,
@@ -96,7 +96,7 @@ public struct Button<Label: View>: View {
 
   /// A button with a `@ViewBuilder` leading view alongside a custom label.
   public init<LeadingView: View>(
-    size: ControlSize = .small,
+    size: ControlSize = .medium,
     variant: ControlVariant = .recessed,
     tint: Tint = .primary,
     fullWidth: Bool = false,
@@ -175,13 +175,7 @@ public struct Button<Label: View>: View {
       .lineLimit(1)
       .frame(height: metrics.content.lineHeight)
       .foregroundStyle(colors.content)
-      // The ink crossfades with the surface, as `button.css` transitions
-      // `color` beside `background-color`. The rest of what a state touches
-      // is geometry — a filled label gives up its weight when the control
-      // flattens, and the box narrows with it. SwiftUI animates a subtree's
-      // layout along with its colours, so that transition is a resize as well
-      // as a crossfade; a box that landed while its fill was still crossing
-      // over would read as a clipping fault.
+      // Crossfade the ink together with the surface.
       .animation(vars.motion, value: colors.content)
       .padding(.vertical, metrics.paddingBlock)
       // CSS's border participates in the intrinsic width; our stroke is an
@@ -197,18 +191,15 @@ public struct Button<Label: View>: View {
       // one edge. Each shape is keyed on its own colour, so a state change
       // crossfades the two layers instead of replacing the box.
       .background {
+        // Only the surface casts a shadow. Keep text and glyphs crisp.
         shape.fill(colors.surface)
+          .tokenShadow(liftedShadow(state: state))
           .animation(vars.motion, value: colors.surface)
       }
       .overlay {
         shape.strokeBorder(colors.border, lineWidth: vars.spacingPx)
           .animation(vars.motion, value: colors.border)
       }
-      // The one action a view points at carries the hairline lift — flat like
-      // every AppKit button, but separable from a tinted surface by that one
-      // pixel of shadow. It goes when the button is disabled and flattens,
-      // and it is not a transitioned property in CSS either.
-      .tokenShadow(liftedShadow(state: state))
     }
     .focused($focused)
     .focusRing(
@@ -219,19 +210,13 @@ public struct Button<Label: View>: View {
     )
   }
 
-  /// The one action a view points at also carries the extra weight, and gives
-  /// it up when it flattens.
   private func font(metrics: ControlMetrics, state: PressableState) -> Font {
     if theme.usesMacControls {
       let weight = variant == .filled && state.enabled
         ? theme.vars.labelMedium.weight : theme.vars.bodyMedium.weight
       return metrics.content.resolvedFont(weight: weight)
     }
-    guard variant == .filled, state.enabled else { return metrics.content.font }
-    return .system(
-      size: metrics.content.size,
-      weight: theme.vars.labelStrong.weight
-    )
+    return metrics.content.font
   }
 
   /// The hairline lift the one action a view points at carries, and gives up
@@ -253,7 +238,7 @@ public extension Button where Label == Text {
   /// A button whose label is a plain string.
   init(
     _ title: String,
-    size: ControlSize = .small,
+    size: ControlSize = .medium,
     variant: ControlVariant = .recessed,
     tint: Tint = .primary,
     fullWidth: Bool = false,
@@ -282,7 +267,7 @@ public extension Button where Label == Text {
   /// A button whose label is a plain string with a `@ViewBuilder` leading glyph.
   init<LeadingView: View>(
     _ title: String,
-    size: ControlSize = .small,
+    size: ControlSize = .medium,
     variant: ControlVariant = .recessed,
     tint: Tint = .primary,
     fullWidth: Bool = false,
@@ -312,7 +297,7 @@ public extension Button where Label == Text {
   /// A button whose label is a plain string and whose shortcut hint is a view.
   init<Shortcut: View>(
     _ title: String,
-    size: ControlSize = .small,
+    size: ControlSize = .medium,
     variant: ControlVariant = .recessed,
     tint: Tint = .primary,
     fullWidth: Bool = false,

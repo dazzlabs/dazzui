@@ -46,16 +46,7 @@ pub fn Button(p: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
     let theme = Theme::current();
     provide_context(super::icon::IconSize(std::rc::Rc::new(move || {
         let t = theme.tokens();
-        if p.icon_only.get() && p.size.get() == Size::Tiny {
-            t.icon_button_tiny_icon_size
-        } else {
-            p.size.get().profile(t).icon_size
-                - if p.icon_only.get() {
-                    0.0
-                } else {
-                    t.control_label_glyph_shrink
-                }
-        }
+        p.size.get().profile(t).icon_size - if p.icon_only.get() { 0.0 } else { t.control_label_glyph_shrink }
     })));
     let form = use_context::<super::form::FormContext>();
     nsh_base::button()
@@ -128,11 +119,7 @@ pub fn Button(p: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
                     move || p.label.get().unwrap_or_default(),
                     move || {
                         let t = theme.tokens();
-                        let mut face = p.size.get().profile(t).content;
-                        if p.variant.get() == Variant::Filled && !p.disabled.get() {
-                            face.weight = t.label_strong.weight;
-                        }
-                        face
+                        p.size.get().profile(t).content
                     },
                 )
             },
@@ -140,6 +127,6 @@ pub fn Button(p: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
         .child(p.children)
         .child(p.shortcut.place(move |slot| {
             slot.opacity(0.7)
-                .font_family(theme.tokens().label_strong.face.family())
+                .font_family(crate::tokens::Face::Display.family())
         }))
 }

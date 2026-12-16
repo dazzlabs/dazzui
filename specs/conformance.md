@@ -718,7 +718,7 @@ also rejects new unsupported NSH scenes, including previews.
 `pnpm nsh:conformance` runs the isolated capture stage in the current desktop
 backend through the NSH 0.4.0 CLI. It accepts the common `--out`, `--themes`
 (`drawn`, `all` or comma-separated names), `--scenes` (story or scene selectors)
-and `--no-images` flags. The default is all 189 scenes in the twelve drawn
+and `--no-images` flags. The default is all 190 scenes in the twelve drawn
 themes. Use `pnpm conformance --platforms react,nsh` for a reference comparison,
 or add `--incremental --themes bright-light --scenes sidebar` for a focused
 update. Incremental publication and failed-run retention use the shared storage

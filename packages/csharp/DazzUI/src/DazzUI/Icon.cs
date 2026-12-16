@@ -16,6 +16,7 @@ public sealed class Icon : Surface
     public Glyph Glyph { get; set; }
     public IconVariant GlyphVariant { get; set; } = IconVariant.Regular;
     public double? GlyphSize { get; set; }
+    internal bool Use16Grid { get; set; }
     protected override void RefreshAppearance()
     {
         // React's Icon defaults to the theme's `icon.medium`; a caller that
@@ -25,7 +26,7 @@ public sealed class Icon : Surface
         // The resizable grid is a twenty-pixel drawing; at sixteen it is
         // scaled into a box that clips its outer strokes. A standard size
         // takes the package's grid for that size instead.
-        glyph.IconSize = Width switch
+        glyph.IconSize = Use16Grid ? IconSize.Size16 : Width switch
         {
             12 => IconSize.Size12,
             16 => IconSize.Size16,
@@ -53,7 +54,7 @@ public sealed class IconButton : Button
     {
         Variant = ControlVariant.Plain;
         Tint = WidgetTint.Neutral;
-        Size = ControlSize.Tiny;
+        Size = ControlSize.Medium;
         Loaded += (_, _) =>
         {
             // A caller may hand the button a glyph element of its own — the
@@ -88,9 +89,7 @@ public sealed class IconButton : Button
     {
         Width = Height; Padding = new Thickness(0);
         if (Content is not Icon icon) return;
-        // The profile's icon, except alone in the tiny square, where the
-        // profile's small glyph would be half the box: that takes its own.
-        icon.GlyphSize = Theme.Number(Size == ControlSize.Tiny ? "icon-button.tiny.icon-size" : $"control.{Theme.Key(Size)}.icon-size");
+        icon.GlyphSize = Theme.Number($"control.{Theme.Key(Size)}.icon-size");
         Appearance.Refresh(icon);
     }
 }

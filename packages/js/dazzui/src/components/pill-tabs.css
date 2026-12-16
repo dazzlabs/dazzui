@@ -24,15 +24,15 @@
 .dz-pill-tabs__tab {
   display: inline-flex;
   align-items: center;
-  height: var(--control-tiny-size);
-  gap: var(--control-tiny-gap);
+  height: var(--control-small-size);
+  gap: var(--control-small-gap);
   padding-inline: var(--spacing-3);
   /* The rest of the button reset: an engine leaves 1px on each block edge,
      which an explicit height hides until the box stops being explicit. */
   padding-block: 0;
-  font-family: var(--label-small-font-family);
-  font-size: var(--label-small-font-size);
-  font-weight: var(--label-small-font-weight);
+  font-family: var(--label-tiny-font-family);
+  font-size: var(--label-tiny-font-size);
+  font-weight: var(--label-tiny-font-weight);
   line-height: 1;
   border: 0;
   border-radius: var(--radius-full);
@@ -53,7 +53,7 @@
 .dz-pill-tabs__tab[data-active] {
   background-color: var(--control-color-filled-surface-normal);
   color: var(--control-color-filled-content-normal);
-  font-weight: var(--label-strong-font-weight);
+  font-weight: var(--base-font-weight-bold);
 }
 
 .dz-pill-tabs__tab[data-disabled] {

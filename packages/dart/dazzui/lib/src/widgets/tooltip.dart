@@ -138,7 +138,7 @@ class _TooltipPanel extends StatelessWidget {
           ),
           child: Text(
             label,
-            style: vars.labelSmall.copyWith(color: vars.colorContent),
+            style: vars.labelTiny.copyWith(color: vars.colorContent),
           ),
         ),
       ),

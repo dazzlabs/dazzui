@@ -122,11 +122,11 @@ pub fn PillTabs(p: PillTabsProps, cx: Scope<PillTabsEvent>) -> impl IntoElement 
                             .disabled(item.disabled)
                             .style_with(move |s| {
                                 let t = theme.tokens();
-                                let s = styles::typography(s, t.label_small)
+                                let s = styles::typography(s, t.label_tiny)
                                     .flex_row()
                                     .items_center()
-                                    .gap(px(t.control_tiny_gap))
-                                    .h(px(t.control_tiny_size))
+                                    .gap(px(t.control_small_gap))
+                                    .h(px(t.control_small_size))
                                     .px(px(t.spacing_3))
                                     .rounded(px(t.radius_full));
                                 if active() {
@@ -306,7 +306,7 @@ pub fn avatar_group() -> nsh_base::AvatarGroupElement {
         .overflow_style(move |s| {
             s.style_with(move |s| {
                 let t = theme.tokens();
-                styles::typography(s, t.label_small)
+                styles::typography(s, t.label_tiny)
                     .w(px(t.spacing_7))
                     .h(px(t.spacing_7))
                     .rounded(px(t.radius_full))

@@ -170,7 +170,7 @@ private struct ToastDismiss: View {
         .foregroundStyle(
           state.hovered || state.pressed ? vars.colorContent : vars.colorContentSubtle
         )
-        .frame(width: vars.controlTinySize, height: vars.controlTinySize)
+        .frame(width: vars.controlSmallSize, height: vars.controlSmallSize)
         .background(
           state.hovered || state.pressed
             ? vars.controlColor(.normal, .surface, tint: .neutral, state: .hovered)

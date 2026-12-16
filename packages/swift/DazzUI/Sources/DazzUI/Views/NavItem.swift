@@ -95,22 +95,22 @@ public struct NavItem<Leading: View, Label: View>: View {
           icon()
             .environment(\.layoutDirection, direction)
             .environment(\.dazzIconSize, vars.iconMedium)
-            .frame(width: vars.iconMedium, height: vars.labelQuiet.size)
+            .frame(width: vars.iconMedium, height: vars.labelMedium.size)
         }
         label()
           .environment(\.layoutDirection, direction)
           .opacity(rail && collapsed ? 0 : 1)
         Spacer(minLength: 0)
       }
-      .font(vars.labelQuiet.font)
-      .fontWeight(role == .action ? vars.labelMedium.weight : vars.labelQuiet.weight)
+      .font(vars.labelMedium.font.weight(.medium))
+      .fontWeight(role == .action ? vars.labelMedium.weight : .medium)
       .lineLimit(1)
       // `nav-item.css` sets `line-height: 1`, so the row's content box is
       // one em and the padding is what makes it a control height. Left to
       // itself a `Text` is as tall as its font's leading instead, and the
       // row would stand three points proud of every other control beside
       // it.
-      .frame(height: vars.labelQuiet.size)
+      .frame(height: vars.labelMedium.size)
       .foregroundStyle(foreground(state: state))
       .padding(.vertical, paddingBlock)
       .padding(.horizontal, vars.sidebarItemPaddingInline)

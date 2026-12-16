@@ -96,7 +96,7 @@ class Fieldset extends StatelessWidget {
           Text(
             legend!,
             style: vars.captionSmall.copyWith(
-              fontWeight: vars.labelSmall.fontWeight,
+              fontWeight: vars.labelTiny.fontWeight,
               height: 1,
               color: vars.colorContentSubtle,
             ),

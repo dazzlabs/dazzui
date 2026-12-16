@@ -285,7 +285,7 @@ impl Tooltip {
                 .rounded(px(t.radius_small))
                 .shadow(shadows(t.shadow_sm))
                 .text_color(t.color_content.hsla())
-                .type_style(t.label_small)
+                .type_style(t.label_tiny)
                 .map_paint_style(move |style, _, _| {
                     if hidden.any() {
                         style.visibility = Visibility::Hidden;

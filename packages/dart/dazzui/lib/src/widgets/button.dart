@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 
+import '../foundation/font_face.dart';
 import '../foundation/widget_size.dart';
 import '../foundation/widget_tint.dart';
 import '../foundation/widget_variant.dart';
@@ -67,7 +68,7 @@ class Button extends StatefulWidget {
     this.trailing,
     this.tint,
     this.variant,
-    this.size = WidgetSize.small,
+    this.size = WidgetSize.medium,
     this.shortcut,
     this.expand = false,
     this.focusNode,
@@ -205,16 +206,9 @@ class _ButtonState extends State<Button> {
         final Color surface = resolve<Color>((t) => t.surfaceColor!);
         final Color content = resolve<Color>((t) => t.contentColor!);
         final Color border = resolve<Color>((t) => t.borderColor!);
-        TextStyle labelStyle = resolve<TextStyle>((t) => t.labelStyle!);
+        final TextStyle labelStyle = resolve<TextStyle>((t) => t.labelStyle!);
 
-        // The one action a view points at carries the extra weight and the
-        // hairline lift — both go when it is disabled and flattens.
         final bool lifted = variant == ButtonVariant.filled && widget.enabled;
-        if (lifted) {
-          labelStyle = labelStyle.copyWith(
-            fontWeight: vars.labelStrong.fontWeight,
-          );
-        }
 
         // Geometry is instant and only the colours crossfade, the way the
         // stylesheet transitions background-color, border-color and color and
@@ -286,12 +280,14 @@ class _ButtonState extends State<Button> {
                         Opacity(
                           opacity: 0.7,
                           child: DefaultTextStyle.merge(
-                            style: vars.labelStrong.copyWith(
-                              fontSize: labelStyle.fontSize,
-                              fontWeight: labelStyle.fontWeight,
-                              height: 1,
-                              color: content,
-                            ),
+                            style: vars.labelMedium
+                                .inFace(vars.fontDisplay)
+                                .copyWith(
+                                  fontSize: labelStyle.fontSize,
+                                  fontWeight: labelStyle.fontWeight,
+                                  height: 1,
+                                  color: content,
+                                ),
                             child: widget.shortcut!,
                           ),
                         ),
@@ -309,7 +305,6 @@ class _ButtonState extends State<Button> {
   double _gap(ThemeVariables vars, Size size) {
     if (size is! WidgetSize) return vars.controlSmallGap;
     return switch (size.namedSize) {
-      NamedSize.tiny => vars.controlTinyGap,
       NamedSize.small => vars.controlSmallGap,
       NamedSize.medium => vars.controlMediumGap,
       NamedSize.large => vars.controlLargeGap,
@@ -352,7 +347,6 @@ class _ButtonDefaults extends ButtonThemeData {
   @override
   WidgetProperty<Size>? get minSize {
     return SizedWidgetProperty<Size>(
-      tiny: Size.square(_vars.controlTinySize),
       small: Size.square(_vars.controlSmallSize),
       medium: Size.square(_vars.controlMediumSize),
       large: Size.square(_vars.controlLargeSize),
@@ -367,10 +361,6 @@ class _ButtonDefaults extends ButtonThemeData {
   @override
   WidgetProperty<EdgeInsets>? get padding {
     return SizedWidgetProperty<EdgeInsets>(
-      tiny: EdgeInsets.symmetric(
-        horizontal: _vars.controlTinyPaddingInline,
-        vertical: _vars.controlTinyPaddingBlock,
-      ),
       small: EdgeInsets.symmetric(
         horizontal: _vars.controlSmallPaddingInline,
         vertical: _vars.controlSmallPaddingBlock,
@@ -404,23 +394,18 @@ class _ButtonDefaults extends ButtonThemeData {
   @override
   WidgetProperty<BorderRadius>? get borderRadius {
     return SizedWidgetProperty<BorderRadius>(
-      tiny: BorderRadius.circular(_vars.controlTinyRadius),
       small: BorderRadius.circular(_vars.controlSmallRadius),
       medium: BorderRadius.circular(_vars.controlMediumRadius),
       large: BorderRadius.circular(_vars.controlLargeRadius),
     );
   }
 
-  /// The size profile carries the design's own control type — 11px on the
-  /// smallest step and 12px from there up — so a button that re-pointed its
-  /// type would run a step ahead of every other control on the same row.
   @override
   WidgetProperty<TextStyle>? get labelStyle {
     return SizedWidgetProperty<TextStyle>(
-      tiny: _vars.labelSmall,
-      small: _vars.labelMedium,
-      medium: _vars.labelMedium,
-      large: _vars.labelMedium,
+      small: _vars.controlSmallContent,
+      medium: _vars.controlMediumContent,
+      large: _vars.controlLargeContent,
     );
   }
 }

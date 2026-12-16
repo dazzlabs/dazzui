@@ -819,7 +819,7 @@ public sealed class Toast : Surface
         private readonly Viewbox box = new();
         internal ToastDismiss()
         {
-            Variant = ControlVariant.Plain; Tint = WidgetTint.Neutral; Size = ControlSize.Tiny;
+            Variant = ControlVariant.Plain; Tint = WidgetTint.Neutral; Size = ControlSize.Small;
             var glyph = Icon.Element(FluentIcons.Common.Icon.Dismiss);
             glyph.IconSize = FluentIcons.Common.IconSize.Size12; glyph.FontSize = 12;
             glyph.SetBinding(IconElement.ForegroundProperty, new Microsoft.UI.Xaml.Data.Binding { Source = this, Path = new PropertyPath(nameof(Foreground)) });
@@ -828,7 +828,7 @@ public sealed class Toast : Surface
         protected override void LayContent() => Padding = new Thickness(0);
         protected override void Tailor()
         {
-            Width = Height = Theme.Number("control.tiny.size");
+            Width = Height = Theme.Number("control.small.size");
             BorderThickness = new Thickness(0);
             Skin.SetCorner(this, Theme.Number("radius.small"));
             if (box is not null) box.Width = box.Height = Theme.Number("icon.small");

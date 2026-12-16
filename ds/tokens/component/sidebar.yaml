@@ -19,4 +19,4 @@ sidebar:
   # larger button still grows the line; this is the floor.
   group-label-height:
     $type: dimension
-    $value: "{base.control-height.tiny}"
+    $value: "{spacing.6}"

@@ -37,8 +37,8 @@ pub fn Tree(p: TreeProps, cx: Scope<TreeEvent>) -> impl IntoElement {
         .item_style(move |s| {
             s.style_with(move |s| {
                 let t = theme.tokens();
-                let small = matches!(p.size.get(), Size::Tiny | Size::Small);
-                styles::typography(s, if small { t.label_small } else { t.label_quiet })
+                let small = matches!(p.size.get(), Size::Small);
+                styles::typography(s, if small { t.label_tiny } else { t.label_medium.with_weight(500) })
                     .h(px(if small { t.spacing_6 } else { t.spacing_7 }))
                     .gap(px(t.spacing_1))
                     .rounded(px(t.radius_small))

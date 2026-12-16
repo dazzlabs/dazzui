@@ -140,7 +140,7 @@ private struct ComponentList: View {
           }
           .overlay(alignment: .trailing) {
             Text("\(Stories.all.count)")
-              .font(vars.labelSmall.font)
+              .font(vars.labelTiny.font)
               .foregroundStyle(page == nil ? vars.colorOnAccent : vars.colorContentSubtle)
               .padding(.trailing, vars.spacing2)
               .allowsHitTesting(false)
@@ -176,7 +176,7 @@ private struct Toolbar: View {
         Icon(.panelLeft20Regular)
       }
       HStack(alignment: .firstTextBaseline, spacing: vars.spacing2) {
-        Text(story?.name ?? "Overview").fontWeight(vars.labelStrong.weight)
+        Text(story?.name ?? "Overview").fontWeight(.bold)
         Text(story.map { "\($0.examples.count) examples" } ?? "\(Stories.all.count) components")
           .font(.system(size: vars.captionLarge.size))
           .foregroundStyle(vars.colorContentSecondary)

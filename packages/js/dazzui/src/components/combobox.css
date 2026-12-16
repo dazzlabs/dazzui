@@ -54,7 +54,7 @@
   background: none;
   color: var(--color-content-subtle);
   cursor: pointer;
-  font-size: var(--label-small-font-size);
+  font-size: var(--label-tiny-font-size);
   line-height: 1;
   transition:
     background-color var(--motion-duration) var(--motion-easing),

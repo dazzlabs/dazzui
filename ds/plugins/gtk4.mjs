@@ -169,7 +169,7 @@ export function generateCSS(themes, codeFontFamily) {
       `.dz-variant-${variant} {\n${PARTS.flatMap(p => STATES.map(s => `  --control-${p}-${s}: var(--recipe-${variant}-${p}-${s});`)).join('\n')}\n}`
     )
   }
-  for (const size of ['tiny', 'small', 'medium', 'large']) {
+  for (const size of ['small', 'medium', 'large']) {
     const bindings = {
       size: `control-${size}-size`,
       gap: `control-${size}-gap`,

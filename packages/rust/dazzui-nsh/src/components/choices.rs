@@ -153,7 +153,7 @@ pub fn SegmentedControl(
                                                     face.weight = if active.get() {
                                                         t.label_medium.weight
                                                     } else {
-                                                        t.label_quiet.weight
+                                                        500
                                                     };
                                                     face
                                                 },
@@ -183,7 +183,7 @@ pub fn SegmentedControl(
                                     face.weight = if active.get() {
                                         t.label_medium.weight
                                     } else {
-                                        t.label_quiet.weight
+                                        500
                                     };
                                     let s = styles::typography(s, face)
                                         .h(px(profile.size - 2.0 * inset))

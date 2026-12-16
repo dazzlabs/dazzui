@@ -411,7 +411,7 @@ pub const STORY: &str = r#"
                   "$el": "IconButton",
                   "props": {
                     "label": "New",
-                    "size": "tiny",
+                    "size": "small",
                     "tint": "neutral",
                     "variant": "plain"
                   },

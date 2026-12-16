@@ -36,37 +36,37 @@ const story = Story(
             {
               "\$el": "Button",
               "props": {"variant": "filled"},
-              "children": ["filled"],
+              "children": ["Filled"],
               "\$at": 0,
             },
             {
               "\$el": "Button",
               "props": {"variant": "tinted"},
-              "children": ["tinted"],
+              "children": ["Tinted"],
               "\$at": 1,
             },
             {
               "\$el": "Button",
               "props": {"variant": "outlined"},
-              "children": ["outlined"],
+              "children": ["Outlined"],
               "\$at": 2,
             },
             {
               "\$el": "Button",
               "props": {"variant": "normal"},
-              "children": ["normal"],
+              "children": ["Normal"],
               "\$at": 3,
             },
             {
               "\$el": "Button",
               "props": {"variant": "recessed"},
-              "children": ["recessed"],
+              "children": ["Recessed"],
               "\$at": 4,
             },
             {
               "\$el": "Button",
               "props": {"variant": "plain"},
-              "children": ["plain"],
+              "children": ["Plain"],
               "\$at": 5,
             },
           ],
@@ -85,37 +85,37 @@ const story = Story(
                 {
                   "\$el": "Button",
                   "props": {"variant": "filled", "tint": "primary"},
-                  "children": ["primary"],
+                  "children": ["Primary"],
                   "\$at": 0,
                 },
                 {
                   "\$el": "Button",
                   "props": {"variant": "filled", "tint": "neutral"},
-                  "children": ["neutral"],
+                  "children": ["Neutral"],
                   "\$at": 1,
                 },
                 {
                   "\$el": "Button",
                   "props": {"variant": "filled", "tint": "info"},
-                  "children": ["info"],
+                  "children": ["Info"],
                   "\$at": 2,
                 },
                 {
                   "\$el": "Button",
                   "props": {"variant": "filled", "tint": "success"},
-                  "children": ["success"],
+                  "children": ["Success"],
                   "\$at": 3,
                 },
                 {
                   "\$el": "Button",
                   "props": {"variant": "filled", "tint": "warning"},
-                  "children": ["warning"],
+                  "children": ["Warning"],
                   "\$at": 4,
                 },
                 {
                   "\$el": "Button",
                   "props": {"variant": "filled", "tint": "danger"},
-                  "children": ["danger"],
+                  "children": ["Danger"],
                   "\$at": 5,
                 },
               ],
@@ -126,37 +126,37 @@ const story = Story(
                 {
                   "\$el": "Button",
                   "props": {"variant": "tinted", "tint": "primary"},
-                  "children": ["primary"],
+                  "children": ["Primary"],
                   "\$at": 6,
                 },
                 {
                   "\$el": "Button",
                   "props": {"variant": "tinted", "tint": "neutral"},
-                  "children": ["neutral"],
+                  "children": ["Neutral"],
                   "\$at": 7,
                 },
                 {
                   "\$el": "Button",
                   "props": {"variant": "tinted", "tint": "info"},
-                  "children": ["info"],
+                  "children": ["Info"],
                   "\$at": 8,
                 },
                 {
                   "\$el": "Button",
                   "props": {"variant": "tinted", "tint": "success"},
-                  "children": ["success"],
+                  "children": ["Success"],
                   "\$at": 9,
                 },
                 {
                   "\$el": "Button",
                   "props": {"variant": "tinted", "tint": "warning"},
-                  "children": ["warning"],
+                  "children": ["Warning"],
                   "\$at": 10,
                 },
                 {
                   "\$el": "Button",
                   "props": {"variant": "tinted", "tint": "danger"},
-                  "children": ["danger"],
+                  "children": ["Danger"],
                   "\$at": 11,
                 },
               ],
@@ -173,27 +173,21 @@ const story = Story(
           "children": [
             {
               "\$el": "Button",
-              "props": {"size": "tiny"},
-              "children": ["Tiny"],
-              "\$at": 0,
-            },
-            {
-              "\$el": "Button",
               "props": {"size": "small"},
               "children": ["Small"],
-              "\$at": 1,
+              "\$at": 0,
             },
             {
               "\$el": "Button",
               "props": {"size": "medium"},
               "children": ["Medium"],
-              "\$at": 2,
+              "\$at": 1,
             },
             {
               "\$el": "Button",
               "props": {"size": "large"},
               "children": ["Large"],
-              "\$at": 3,
+              "\$at": 2,
             },
           ],
         },
@@ -212,7 +206,7 @@ const story = Story(
                 {
                   "\$el": "Icon",
                   "props": {
-                    "icon": {"\$icon": "ArrowDownload20Regular"},
+                    "icon": {"\$icon": "ArrowDownload16Regular"},
                   },
                   "\$at": 1,
                 },
@@ -256,7 +250,7 @@ const story = Story(
                 {
                   "\$el": "Icon",
                   "props": {
-                    "icon": {"\$icon": "Add20Regular"},
+                    "icon": {"\$icon": "Add16Regular"},
                   },
                   "\$at": 1,
                 },
@@ -271,7 +265,7 @@ const story = Story(
                 {
                   "\$el": "Icon",
                   "props": {
-                    "icon": {"\$icon": "Share20Regular"},
+                    "icon": {"\$icon": "Share16Regular"},
                   },
                   "\$at": 3,
                 },
@@ -286,7 +280,7 @@ const story = Story(
                 {
                   "\$el": "Icon",
                   "props": {
-                    "icon": {"\$icon": "Copy20Regular"},
+                    "icon": {"\$icon": "Copy16Regular"},
                   },
                   "\$at": 5,
                 },
@@ -301,7 +295,7 @@ const story = Story(
                 {
                   "\$el": "Icon",
                   "props": {
-                    "icon": {"\$icon": "ArrowSync20Regular"},
+                    "icon": {"\$icon": "ArrowSync16Regular"},
                   },
                   "\$at": 7,
                 },
@@ -316,7 +310,7 @@ const story = Story(
                 {
                   "\$el": "Icon",
                   "props": {
-                    "icon": {"\$icon": "Settings20Regular"},
+                    "icon": {"\$icon": "Settings16Regular"},
                   },
                   "\$at": 9,
                 },
@@ -331,7 +325,7 @@ const story = Story(
                 {
                   "\$el": "Icon",
                   "props": {
-                    "icon": {"\$icon": "ArrowLeft20Regular"},
+                    "icon": {"\$icon": "ArrowLeft16Regular"},
                   },
                   "\$at": 11,
                 },
@@ -352,33 +346,18 @@ const story = Story(
           "children": [
             {
               "\$el": "Button",
-              "props": {"size": "tiny"},
-              "children": [
-                {
-                  "\$el": "Icon",
-                  "props": {
-                    "icon": {"\$icon": "Add20Regular"},
-                  },
-                  "\$at": 1,
-                },
-                "Tiny",
-              ],
-              "\$at": 0,
-            },
-            {
-              "\$el": "Button",
               "props": {"size": "small"},
               "children": [
                 {
                   "\$el": "Icon",
                   "props": {
-                    "icon": {"\$icon": "Add20Regular"},
+                    "icon": {"\$icon": "Add16Regular"},
                   },
-                  "\$at": 3,
+                  "\$at": 1,
                 },
                 "Small",
               ],
-              "\$at": 2,
+              "\$at": 0,
             },
             {
               "\$el": "Button",
@@ -387,13 +366,13 @@ const story = Story(
                 {
                   "\$el": "Icon",
                   "props": {
-                    "icon": {"\$icon": "Add20Regular"},
+                    "icon": {"\$icon": "Add16Regular"},
                   },
-                  "\$at": 5,
+                  "\$at": 3,
                 },
                 "Medium",
               ],
-              "\$at": 4,
+              "\$at": 2,
             },
             {
               "\$el": "Button",
@@ -402,13 +381,13 @@ const story = Story(
                 {
                   "\$el": "Icon",
                   "props": {
-                    "icon": {"\$icon": "Add20Regular"},
+                    "icon": {"\$icon": "Add16Regular"},
                   },
-                  "\$at": 7,
+                  "\$at": 5,
                 },
                 "Large",
               ],
-              "\$at": 6,
+              "\$at": 4,
             },
           ],
         },
@@ -429,7 +408,7 @@ const story = Story(
                 {
                   "\$el": "Icon",
                   "props": {
-                    "icon": {"\$icon": "ChevronRight20Regular"},
+                    "icon": {"\$icon": "ChevronRight16Regular"},
                   },
                   "\$at": 1,
                 },
@@ -444,7 +423,7 @@ const story = Story(
                 {
                   "\$el": "Icon",
                   "props": {
-                    "icon": {"\$icon": "Open20Regular"},
+                    "icon": {"\$icon": "Open16Regular"},
                   },
                   "\$at": 3,
                 },
@@ -458,7 +437,7 @@ const story = Story(
                 {
                   "\$el": "Icon",
                   "props": {
-                    "icon": {"\$icon": "ChevronDown20Regular"},
+                    "icon": {"\$icon": "ChevronDown16Regular"},
                   },
                   "\$at": 5,
                 },
@@ -482,7 +461,7 @@ const story = Story(
                 {
                   "\$el": "Icon",
                   "props": {
-                    "icon": {"\$icon": "Send20Regular"},
+                    "icon": {"\$icon": "Send16Regular"},
                   },
                   "\$at": 1,
                 },
@@ -497,7 +476,7 @@ const story = Story(
                 {
                   "\$el": "Icon",
                   "props": {
-                    "icon": {"\$icon": "Delete20Regular"},
+                    "icon": {"\$icon": "Delete16Regular"},
                   },
                   "\$at": 3,
                 },
@@ -512,7 +491,7 @@ const story = Story(
                 {
                   "\$el": "Icon",
                   "props": {
-                    "icon": {"\$icon": "ArrowDownload20Regular"},
+                    "icon": {"\$icon": "ArrowDownload16Regular"},
                   },
                   "\$at": 5,
                 },

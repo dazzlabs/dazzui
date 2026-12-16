@@ -30,7 +30,7 @@ public struct IconButton<Content: View>: View {
 
   public init(
     label: String,
-    size: ControlSize = .tiny,
+    size: ControlSize = .medium,
     variant: ControlVariant = .plain,
     // Neutral by default: a toolbar of these should read as chrome, not as a
     // row of accented actions. Pass a tint where one button genuinely leads.
@@ -103,10 +103,8 @@ public struct IconButton<Content: View>: View {
     )
   }
 
-  /// Alone in the tiny square the profile's small glyph is half the box; the
-  /// square takes its own, `icon-button.tiny.icon-size`.
   private var glyphSize: CGFloat {
-    size == .tiny ? theme.vars.iconButtonTinyIconSize : theme.vars.metrics(size).iconSize
+    theme.vars.metrics(size).iconSize
   }
 
   /// Is this the quiet chrome posture the toolbar wants?
@@ -132,7 +130,7 @@ public extension IconButton where Content == Icon {
   init(
     label: String,
     icon: FluentIcon,
-    size: ControlSize = .tiny,
+    size: ControlSize = .medium,
     variant: ControlVariant = .plain,
     tint: Tint = .neutral,
     enabled: Bool = true,

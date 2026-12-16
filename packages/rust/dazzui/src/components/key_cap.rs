@@ -75,7 +75,7 @@ impl RenderOnce for KeyCap {
         let t = cx.theme();
         let font_size = match self.size {
             Size::Large => t.label_medium.size,
-            _ => t.label_small.size,
+            _ => t.label_tiny.size,
         };
         let key = self.variant == KeyCapVariant::Key;
         let color = match self.variant {
@@ -84,7 +84,7 @@ impl RenderOnce for KeyCap {
             KeyCapVariant::Key => t.color_content,
         };
         let weight = if key {
-            t.label_strong.font_weight()
+            t.label_medium.with_weight(700).font_weight()
         } else {
             t.label_medium.font_weight()
         };
@@ -93,7 +93,7 @@ impl RenderOnce for KeyCap {
             .flex_none()
             .items_center()
             .whitespace_nowrap()
-            .font_family(t.label_strong.face.family())
+            .font_family(crate::tokens::Face::Display.family())
             .font_weight(weight)
             .text_size(px(font_size))
             .line_height(px(font_size))

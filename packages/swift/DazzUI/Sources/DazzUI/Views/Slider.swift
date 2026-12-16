@@ -126,7 +126,7 @@ public struct Slider: View {
         // A reading rather than a label: the mono face, so the row does not
         // reflow as the digits change under the pointer.
         Text(valueLabel)
-          .font(.system(size: vars.labelSmall.size, design: .monospaced))
+          .font(.system(size: vars.labelTiny.size, design: .monospaced))
           .foregroundStyle(vars.colorContentMuted)
           .frame(minWidth: vars.spacing10, alignment: .trailing)
       }

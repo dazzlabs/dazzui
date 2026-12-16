@@ -110,7 +110,7 @@ public struct PreferenceBackButton: View {
       HStack(spacing: vars.spacing1) {
         Icon(.chevronLeft16Regular, size: vars.iconSmall)
         Text(title)
-          .font(vars.labelQuiet.font)
+          .font(vars.labelMedium.font.weight(.medium))
           .lineLimit(1)
       }
       .foregroundStyle(lit ? vars.colorContent : vars.colorContentSubtle)
@@ -508,7 +508,7 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
   private var row: some View {
     let vars = theme.vars
     let minimum = usesGroupedMetrics ? vars.preferencesGroupedMinHeight : vars.preferencesRowMinHeight
-    let titleStyle = usesGroupedMetrics ? vars.bodyMedium : vars.labelQuiet
+    let titleStyle = usesGroupedMetrics ? vars.bodyMedium : vars.labelMedium.withWeight(.medium)
     let note = usesGroupedMetrics ? vars.bodySmall : vars.captionSmall
     let pad = usesGroupedMetrics ? vars.preferencesGroupedPadding : vars.preferencesRowPadding
     let controlPad = usesGroupedMetrics ? vars.preferencesGroupedControlPadding : vars.preferencesRowControlPadding

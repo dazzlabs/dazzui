@@ -282,9 +282,10 @@ class _SliderState extends State<Slider> {
             textAlign: TextAlign.end,
             // A reading rather than a label: the mono face, so the row does
             // not reflow as the digits change under the pointer.
-            style: vars.labelQuiet
+            style: vars.labelMedium
                 .copyWith(
-                  fontSize: vars.labelSmall.fontSize,
+                  fontWeight: FontWeight.w500,
+                  fontSize: vars.labelTiny.fontSize,
                   height: 1,
                   color: vars.colorContentMuted,
                 )

@@ -91,7 +91,7 @@ in the drawn families, Omarchy, macOS and KDE; 14/20/24px in Windows 11
 and the GNOME families. These are DazzUI's density decisions, identical in
 light and dark. Auxiliary glyphs (chevrons, checks, dismiss) use small;
 leading and navigation glyphs use medium. Sized controls bind their icon
-through `control.<size>.icon-size`: tiny uses small, small and medium use
+through `control.<size>.icon-size`: small and medium use
 medium, large uses large. Marks inside constrained boxes fit that box.
 React's `Icon` defaults to its enclosing slot's size, or `icon.medium` when
 standalone. An explicit `size` or inline width/height overrides the default.

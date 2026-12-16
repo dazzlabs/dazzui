@@ -46,7 +46,7 @@ internal static class BehaviorTests
         await TableTests.RunAsync(shell, output);
         Check(new UI.Button().Variant == UI.ControlVariant.Recessed, "Button's public default must match React's recessed variant.");
         var quietIcon = new UI.IconButton();
-        Check(quietIcon.Variant == UI.ControlVariant.Plain && quietIcon.Tint == UI.WidgetTint.Neutral && quietIcon.Size == UI.ControlSize.Tiny, "IconButton's public defaults must match React's quiet toolbar control.");
+        Check(quietIcon.Variant == UI.ControlVariant.Plain && quietIcon.Tint == UI.WidgetTint.Neutral && quietIcon.Size == UI.ControlSize.Medium, "IconButton's public defaults must match React's quiet toolbar control.");
         var preference = new UI.PreferenceRow { Label = "Open details", Description = "Native keyboard and automation activation", Width = 320 };
         var preferenceOpened = 0;
         EventHandler onOpen = (_, _) => preferenceOpened++;

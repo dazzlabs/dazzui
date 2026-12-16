@@ -20,7 +20,6 @@ void main() {
   // The end a glyph sits at pads `control.label-glyph.inset` less, and the
   // glyph is the profile's icon less `control.label-glyph.shrink`.
   for (final size in [
-    WidgetSize.tiny,
     WidgetSize.small,
     WidgetSize.medium,
     WidgetSize.large,
@@ -33,7 +32,6 @@ void main() {
       final double pad =
           vars.strokeHairline +
           switch (size.namedSize) {
-            NamedSize.tiny => vars.controlTinyPaddingInline,
             NamedSize.small => vars.controlSmallPaddingInline,
             NamedSize.medium => vars.controlMediumPaddingInline,
             NamedSize.large => vars.controlLargePaddingInline,

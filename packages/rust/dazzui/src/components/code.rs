@@ -190,10 +190,10 @@ impl RenderOnce for CodeBlock {
                             .flex_none()
                             .when(has_title, |this| this.ml(px(t.spacing_2)))
                             .text_color(t.color_content_faint.hsla())
-                            .font_family(t.label_strong.face.family())
-                            .text_size(px(t.label_small.size))
+                            .font_family(crate::tokens::Face::Display.family())
+                            .text_size(px(t.label_tiny.size))
                             .font_weight(t.label_medium.font_weight())
-                            .line_height(px(t.label_small.line_height))
+                            .line_height(px(t.label_tiny.line_height))
                             .child(SharedString::from(language.to_uppercase())),
                     )
                 })
@@ -270,7 +270,7 @@ impl RenderOnce for CodeBlock {
     }
 }
 
-/// The head's copy button: `IconButton` at its defaults — tiny, plain,
+/// The head's copy button: `IconButton` at its defaults — medium, plain,
 /// neutral — whose glyph turns to a tick for a moment once the clipboard
 /// has the code.
 fn copy_button(
@@ -303,8 +303,8 @@ fn copy_button(
         .flex_none()
         .items_center()
         .justify_center()
-        .size(px(t.control_tiny_size))
-        .rounded(px(t.control_tiny_radius))
+        .size(px(t.control_small_size))
+        .rounded(px(t.control_small_radius))
         .border(px(t.spacing_px))
         .border_color(gpui::transparent_black())
         .text_color(t.color_content_subtle.hsla())
@@ -331,5 +331,5 @@ fn copy_button(
             .detach();
         });
     let button = focusable(button, &focus, false, window, cx);
-    icon_slot(t.control_tiny_icon_size, button.child(Icon::new(glyph)))
+    icon_slot(t.control_small_icon_size, button.child(Icon::new(glyph)))
 }

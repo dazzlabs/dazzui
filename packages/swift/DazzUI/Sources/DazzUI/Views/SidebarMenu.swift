@@ -198,7 +198,7 @@ public struct SidebarMenuButton<Leading: View, Label: View, Badge: View, RowActi
     let vars = theme.vars
     let corner = theme.usesMacControls ? vars.controlFieldRadius : vars.radiusSmall
     let radius = size == .large ? vars.radiusLarge : corner
-    let weight = theme.usesMacControls && !active ? vars.bodyMedium.weight : vars.labelQuiet.weight
+    let weight = theme.usesMacControls && !active ? vars.bodyMedium.weight : .medium
     let hasTrailing = !isIconCompact && (badge != nil || rowAction != nil)
 
     return Pressable(action: action, enabled: enabled, cornerRadius: radius) { state in
@@ -209,7 +209,7 @@ public struct SidebarMenuButton<Leading: View, Label: View, Badge: View, RowActi
           icon()
             .environment(\.layoutDirection, direction)
             .environment(\.dazzIconSize, vars.iconMedium)
-            .frame(width: vars.iconMedium, height: vars.labelQuiet.size)
+            .frame(width: vars.iconMedium, height: vars.labelMedium.size)
         }
         if !isIconCompact || icon == nil {
           label()
@@ -220,13 +220,13 @@ public struct SidebarMenuButton<Leading: View, Label: View, Badge: View, RowActi
         // another HStack gap and cuts off labels next to a badge.
         if !theme.usesMacControls { Spacer(minLength: 0) }
       }
-      .font(vars.labelQuiet.font)
+      .font(vars.labelMedium.font.weight(.medium))
       .fontWeight(variant == .plain ? vars.labelMedium.weight : weight)
       .lineLimit(1)
       // `line-height: 1`: the content box is one em, and the padding is what
       // makes the row a control height. Left to itself a `Text` is as tall
       // as its face's leading, and the row would stand three points proud.
-      .frame(height: vars.labelQuiet.size)
+      .frame(height: vars.labelMedium.size)
       .foregroundStyle(foreground(state))
       .padding(.vertical, density == .comfortable && size == .medium ? 0 : paddingBlock)
       .padding(.leading, vars.sidebarItemPaddingInline)
@@ -604,7 +604,7 @@ public enum SidebarMenuSubButtonSize: String, CaseIterable, Sendable {
 }
 
 /// A nested navigation row inside a ``SidebarMenuSub`` — a ``SidebarMenuButton``
-/// at `.small` size by default.
+/// at `.medium` size by default.
 public struct SidebarMenuSubButton<Leading: View, Label: View>: View {
   public var active: Bool
   public var size: SidebarMenuSubButtonSize
@@ -617,7 +617,7 @@ public struct SidebarMenuSubButton<Leading: View, Label: View>: View {
 
   public init(
     active: Bool = false,
-    size: SidebarMenuSubButtonSize = .small,
+    size: SidebarMenuSubButtonSize = .medium,
     variant: SidebarMenuButtonVariant = .filled,
     tint: Tint = .primary,
     enabled: Bool = true,
@@ -684,7 +684,7 @@ public struct SidebarMenuSubButton<Leading: View, Label: View>: View {
 public extension SidebarMenuSubButton where Leading == EmptyView {
   init(
     active: Bool = false,
-    size: SidebarMenuSubButtonSize = .small,
+    size: SidebarMenuSubButtonSize = .medium,
     variant: SidebarMenuButtonVariant = .filled,
     tint: Tint = .primary,
     enabled: Bool = true,

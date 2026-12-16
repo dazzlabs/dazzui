@@ -473,7 +473,7 @@ export struct DazzSidebarMenuButton {
   }
   rowHeight(): number {
     const height = this.controlSize === 'large'
-      ? this.tokens.metric('spacing.12') : this.tokens.type('labelQuiet').size +
+      ? this.tokens.metric('spacing.12') : this.tokens.type('labelMedium').size +
         2 * this.tokens.metric(this.controlSize === 'small' ? 'menu.item-padding' : 'spacing.2')
     return this.tokens.systemStyle
       ? Math.max(height, this.tokens.size(this.controlSize === 'small' ? 'small' : 'medium')) : height
@@ -483,7 +483,7 @@ export struct DazzSidebarMenuButton {
       DazzIcon({ name: this.icon, iconSize: this.iconSize ?? this.tokens.metric('icon.medium'), color: this.ink() })
         .id(this.iconID)
     }
-    .width(this.tokens.metric('icon.medium')).height(this.tokens.type('labelQuiet').size).flexShrink(0)
+    .width(this.tokens.metric('icon.medium')).height(this.tokens.type('labelMedium').size).flexShrink(0)
   }
   @LocalBuilder tooltipSurface() { DazzTooltipLabel({ label: this.tooltip }) }
   build() {
@@ -491,9 +491,9 @@ export struct DazzSidebarMenuButton {
       Row({ space: this.tokens.metric('spacing.1.5') }) {
         if (this.icon && !this.column.trailing) { this.glyphSlot() }
         if (!this.column.icon) {
-          Text(this.label).fontSize(this.tokens.fontSize(this.tokens.type('labelQuiet').size))
-            .fontWeight(this.tokens.type(this.recipe() === 'plain' ? 'labelMedium' : 'labelQuiet').weight)
-            .lineHeight(this.tokens.fontSize(this.tokens.type('labelQuiet').size))
+          Text(this.label).fontSize(this.tokens.fontSize(this.tokens.type('labelMedium').size))
+            .fontWeight(this.recipe() === 'plain' ? this.tokens.type('labelMedium').weight : 500)
+            .lineHeight(this.tokens.fontSize(this.tokens.type('labelMedium').size))
             .fontColor(this.ink()).maxLines(this.controlSize === 'large' ? 2 : 1)
             .textOverflow({ overflow: TextOverflow.Ellipsis }).textAlign(TextAlign.Start)
             // A Row otherwise measures Text at its intrinsic width, beyond
@@ -571,7 +571,7 @@ export struct DazzSidebarTrigger {
   @Consume('dazzui.sidebar') sidebar: DazzSidebarContext = new DazzSidebarContext()
   @Prop label: string = 'Toggle sidebar'
   @LocalBuilder glyph() {
-    DazzIcon({ name: 'PanelLeft20Regular', iconSize: this.tokens.size('tiny', 'icon-size'),
+    DazzIcon({ name: 'PanelLeft20Regular', iconSize: this.tokens.size('medium', 'icon-size'),
       color: this.tokens.paint('plain', 'content', 'normal', 'neutral') })
   }
   @LocalBuilder button() {

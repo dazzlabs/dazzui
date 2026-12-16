@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../foundation/font_face.dart';
 import '../foundation/widget_size.dart';
 import '../generated/theme_variables.dart';
 import '../painting/widget_property.dart';
@@ -53,7 +54,7 @@ class KeyCap extends StatelessWidget {
           KeyCapVariant.key => vars.colorContent,
         },
         fontWeight: variant == KeyCapVariant.key
-            ? vars.labelStrong.fontWeight
+            ? FontWeight.w700
             : style.fontWeight,
       ),
     );
@@ -91,13 +92,15 @@ class _KeyCapDefaults extends KeyCapThemeData {
   /// its box sets the height.
   @override
   SizedWidgetProperty<TextStyle>? get labelStyle {
-    final TextStyle face = _vars.labelStrong.copyWith(
-      fontWeight: _vars.labelMedium.fontWeight,
-      height: 1,
-    );
+    final TextStyle face = _vars.labelMedium
+        .inFace(_vars.fontDisplay)
+        .copyWith(
+          fontWeight: _vars.labelMedium.fontWeight,
+          height: 1,
+        );
     return SizedWidgetProperty<TextStyle>(
-      small: face.copyWith(fontSize: _vars.labelSmall.fontSize),
-      medium: face.copyWith(fontSize: _vars.labelSmall.fontSize),
+      small: face.copyWith(fontSize: _vars.labelTiny.fontSize),
+      medium: face.copyWith(fontSize: _vars.labelTiny.fontSize),
       large: face.copyWith(fontSize: _vars.labelMedium.fontSize),
     );
   }

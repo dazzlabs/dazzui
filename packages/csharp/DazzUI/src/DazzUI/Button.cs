@@ -32,7 +32,7 @@ public class Button : Microsoft.UI.Xaml.Controls.Button
     public static readonly DependencyProperty VariantProperty = DependencyProperty.Register(
         nameof(Variant), typeof(ControlVariant), typeof(Button), new PropertyMetadata(ControlVariant.Recessed, Changed));
     public static readonly DependencyProperty SizeProperty = DependencyProperty.Register(
-        nameof(Size), typeof(ControlSize), typeof(Button), new PropertyMetadata(ControlSize.Small, Changed));
+        nameof(Size), typeof(ControlSize), typeof(Button), new PropertyMetadata(ControlSize.Medium, Changed));
 
     public Theme Theme { get => (Theme?)GetValue(ThemeProperty) ?? Appearance.GetTheme(this); set => SetValue(ThemeProperty, value); }
     public WidgetTint Tint { get => (WidgetTint)GetValue(TintProperty); set => SetValue(TintProperty, value); }
@@ -85,10 +85,7 @@ public class Button : Microsoft.UI.Xaml.Controls.Button
         Skin.SetCorner(this, Theme.Number(profile + ".radius"));
         BorderThickness = new Thickness(Theme.Number("spacing.px"));
         Theme.Typography(this, profile + ".content");
-        // The one action a view points at carries the extra weight and the
-        // hairline lift; both go when it is disabled and flattens.
         var raised = Raised && IsEnabled;
-        if (raised) FontWeight = Theme.Weight("labelStrong");
         if (GetTemplateChild("Lift") is FrameworkElement lift) Elevation.Draw(this, lift, Theme, raised ? "2xs" : null);
         foreach (var (state, suffix) in new[] { ("normal", ""), ("hovered", "PointerOver"), ("pressed", "Pressed"), ("disabled", "Disabled") })
         {
@@ -138,7 +135,7 @@ public class Button : Microsoft.UI.Xaml.Controls.Button
         foreach (var hint in parts.OfType<Border>().Where(part => (bool)part.GetValue(IsShortcutProperty)))
             if (hint.Child is TextBlock words)
             {
-                words.FontFamily = Theme.Text("", "labelStrong").FontFamily;
+                words.FontFamily = Theme.Text("", "labelMedium", Microsoft.UI.Text.FontWeights.Bold).FontFamily;
                 words.LineHeight = Theme.Text("", profile + ".content").LineHeight;
                 words.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
                 words.TextLineBounds = TextLineBounds.Tight;
@@ -157,7 +154,7 @@ public class Button : Microsoft.UI.Xaml.Controls.Button
         Padding = new Thickness(pad - (leading ? inset : 0), block, pad - (trailing ? inset : 0), block);
     }
 
-    /// <summary>Whether this kind of button lifts and strengthens its label when filled.</summary>
+    /// <summary>Whether this kind of button lifts when filled.</summary>
     private protected virtual bool Raised => Variant == ControlVariant.Filled;
 
     /// <summary>Where a button that departs from the shared recipes repaints its state brushes, after every theme pass.</summary>

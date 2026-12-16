@@ -107,10 +107,11 @@ export const BASE: ThemeData = {
     "dialog.scrim": "#40111C2E"
   },
   "metrics": {
+    "avatar.radius": 7,
     "badge.line-height": 1.4,
     "calendar.cell-gap": 2,
     "calendar.medium.cell-size": 28,
-    "calendar.small.cell-size": 26,
+    "calendar.small.cell-size": 24,
     "callout.description-leading": 1.5,
     "callout.title-leading": 1.4,
     "checkbox.large.box": 20,
@@ -123,31 +124,25 @@ export const BASE: ThemeData = {
     "control.field.radius": 9999,
     "control.label-glyph.inset": 2,
     "control.label-glyph.shrink": 2,
-    "control.large.gap": 8,
+    "control.large.gap": 6,
     "control.large.icon-size": 20,
     "control.large.padding.block": 6,
     "control.large.padding.inline": 12,
     "control.large.radius": 9999,
     "control.large.size": 32,
-    "control.medium.gap": 8,
+    "control.medium.gap": 6,
     "control.medium.icon-size": 16,
     "control.medium.padding.block": 6,
     "control.medium.padding.inline": 10,
     "control.medium.radius": 9999,
     "control.medium.size": 28,
     "control.pressed.alpha": 0.9,
-    "control.small.gap": 6,
+    "control.small.gap": 4,
     "control.small.icon-size": 16,
     "control.small.padding.block": 4,
     "control.small.padding.inline": 8,
     "control.small.radius": 9999,
-    "control.small.size": 26,
-    "control.tiny.gap": 4,
-    "control.tiny.icon-size": 12,
-    "control.tiny.padding.block": 4,
-    "control.tiny.padding.inline": 6,
-    "control.tiny.radius": 9999,
-    "control.tiny.size": 24,
+    "control.small.size": 24,
     "date-range-picker.key-tracking": 0.06,
     "date-range-picker.side-width": 192,
     "date-range-picker.time-min-width": 80,
@@ -168,7 +163,6 @@ export const BASE: ThemeData = {
     "frame.titlebar.size": 52,
     "frame.window.radius": 16,
     "frame.window.width": 840,
-    "icon-button.tiny.icon-size": 16,
     "icon.large": 20,
     "icon.medium": 16,
     "icon.small": 12,
@@ -338,24 +332,19 @@ export const BASE: ThemeData = {
       "leading": 14
     },
     "control.large.content": {
-      "size": 12,
+      "size": 15,
       "weight": 600,
-      "leading": 12
+      "leading": 15
     },
     "control.medium.content": {
-      "size": 12,
+      "size": 13,
       "weight": 600,
-      "leading": 12
+      "leading": 13
     },
     "control.small.content": {
       "size": 12,
       "weight": 600,
       "leading": 12
-    },
-    "control.tiny.content": {
-      "size": 11,
-      "weight": 600,
-      "leading": 11
     },
     "headlineLarge": {
       "size": 28,
@@ -373,29 +362,24 @@ export const BASE: ThemeData = {
       "leading": 26
     },
     "labelLarge": {
+      "size": 15,
+      "weight": 600,
+      "leading": 15
+    },
+    "labelMedium": {
       "size": 13,
       "weight": 600,
       "leading": 13
     },
-    "labelMedium": {
+    "labelSmall": {
       "size": 12,
       "weight": 600,
       "leading": 12
     },
-    "labelQuiet": {
-      "size": 12,
-      "weight": 500,
-      "leading": 12
-    },
-    "labelSmall": {
+    "labelTiny": {
       "size": 11,
       "weight": 600,
       "leading": 11
-    },
-    "labelStrong": {
-      "size": 12,
-      "weight": 700,
-      "leading": 12
     },
     "titleLarge": {
       "size": 17,
@@ -883,12 +867,12 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#4012142A"
     },
     "metrics": {
+      "avatar.radius": 10,
       "control.container.radius": 10,
       "control.field.radius": 10,
       "control.large.radius": 10,
       "control.medium.radius": 8,
       "control.small.radius": 8,
-      "control.tiny.radius": 8,
       "frame.popover.radius": 16,
       "frame.window.radius": 18,
       "radius.big": 16,
@@ -1150,12 +1134,12 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40F2F3FA"
     },
     "metrics": {
+      "avatar.radius": 10,
       "control.container.radius": 10,
       "control.field.radius": 10,
       "control.large.radius": 10,
       "control.medium.radius": 8,
       "control.small.radius": 8,
-      "control.tiny.radius": 8,
       "frame.popover.radius": 16,
       "frame.window.radius": 18,
       "radius.big": 16,
@@ -1485,12 +1469,12 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#400E1F26"
     },
     "metrics": {
+      "avatar.radius": 10,
       "control.container.radius": 10,
       "control.field.radius": 10,
       "control.large.radius": 10,
       "control.medium.radius": 8,
       "control.small.radius": 8,
-      "control.tiny.radius": 8,
       "frame.popover.radius": 16,
       "frame.window.radius": 18,
       "radius.big": 16,
@@ -1752,12 +1736,12 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40EAF3F7"
     },
     "metrics": {
+      "avatar.radius": 10,
       "control.container.radius": 10,
       "control.field.radius": 10,
       "control.large.radius": 10,
       "control.medium.radius": 8,
       "control.small.radius": 8,
-      "control.tiny.radius": 8,
       "frame.popover.radius": 16,
       "frame.window.radius": 18,
       "radius.big": 16,
@@ -2087,12 +2071,12 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#4017171B"
     },
     "metrics": {
+      "avatar.radius": 8,
       "control.container.radius": 8,
       "control.field.radius": 8,
       "control.large.radius": 8,
       "control.medium.radius": 7,
       "control.small.radius": 7,
-      "control.tiny.radius": 7,
       "frame.popover.radius": 12,
       "radius.big": 12,
       "radius.large": 10,
@@ -2354,12 +2338,12 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40F4F4F6"
     },
     "metrics": {
+      "avatar.radius": 8,
       "control.container.radius": 8,
       "control.field.radius": 8,
       "control.large.radius": 8,
       "control.medium.radius": 7,
       "control.small.radius": 7,
-      "control.tiny.radius": 7,
       "frame.popover.radius": 12,
       "radius.big": 12,
       "radius.large": 10,
@@ -2690,12 +2674,12 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40241A11"
     },
     "metrics": {
+      "avatar.radius": 10,
       "control.container.radius": 10,
       "control.field.radius": 10,
       "control.large.radius": 10,
       "control.medium.radius": 8,
       "control.small.radius": 8,
-      "control.tiny.radius": 8,
       "frame.popover.radius": 16,
       "frame.window.radius": 18,
       "radius.big": 16,
@@ -2957,12 +2941,12 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40F6EFE4"
     },
     "metrics": {
+      "avatar.radius": 10,
       "control.container.radius": 10,
       "control.field.radius": 10,
       "control.large.radius": 10,
       "control.medium.radius": 8,
       "control.small.radius": 8,
-      "control.tiny.radius": 8,
       "frame.popover.radius": 16,
       "frame.window.radius": 18,
       "radius.big": 16,
@@ -3292,12 +3276,12 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#4023242E"
     },
     "metrics": {
+      "avatar.radius": 8,
       "control.container.radius": 8,
       "control.field.radius": 8,
       "control.large.radius": 8,
       "control.medium.radius": 7,
       "control.small.radius": 7,
-      "control.tiny.radius": 7,
       "frame.popover.radius": 12,
       "radius.big": 12,
       "radius.large": 10,
@@ -3559,12 +3543,12 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40E9E9ED"
     },
     "metrics": {
+      "avatar.radius": 8,
       "control.container.radius": 8,
       "control.field.radius": 8,
       "control.large.radius": 8,
       "control.medium.radius": 7,
       "control.small.radius": 7,
-      "control.tiny.radius": 7,
       "frame.popover.radius": 12,
       "radius.big": 12,
       "radius.large": 10,
@@ -3895,13 +3879,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#401A1B26"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -3947,17 +3931,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -4232,13 +4226,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40A9B1D6"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -4284,17 +4278,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -4638,13 +4642,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#401E1E2E"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -4690,17 +4694,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -4975,13 +4989,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40CDD6F4"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -5027,17 +5041,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -5381,13 +5405,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#404C4F69"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -5433,17 +5457,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -5718,13 +5752,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40EFF1F5"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -5770,17 +5804,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -6124,13 +6168,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40060B1E"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -6176,17 +6220,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -6461,13 +6515,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40FFCEAD"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -6513,17 +6567,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -6867,13 +6931,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#402D353B"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -6919,17 +6983,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -7204,13 +7278,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40D3C6AA"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -7256,17 +7330,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -7610,13 +7694,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40100F0F"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -7662,17 +7746,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -7947,13 +8041,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40FFFCF0"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -7999,17 +8093,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -8353,13 +8457,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40282828"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -8405,17 +8509,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -8690,13 +8804,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40D4BE98"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -8742,17 +8856,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -9096,13 +9220,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#400B0C16"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -9148,17 +9272,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -9433,13 +9567,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40DDF7FF"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -9485,17 +9619,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -9839,13 +9983,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#401F1F28"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -9891,17 +10035,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -10176,13 +10330,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40DCD7BA"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -10228,17 +10382,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -10582,13 +10746,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#400C0B0C"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -10634,17 +10798,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -10919,13 +11093,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40FAFCFB"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -10971,17 +11145,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -11325,13 +11509,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#4016242D"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -11377,17 +11561,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -11662,13 +11856,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40D6E2EE"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -11714,17 +11908,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -12068,13 +12272,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40212121"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -12120,17 +12324,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -12405,13 +12619,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40FAFAFA"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -12457,17 +12671,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -12811,13 +13035,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40121212"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -12863,17 +13087,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -13148,13 +13382,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40BEBEBE"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -13200,17 +13434,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -13554,13 +13798,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40222222"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -13606,17 +13850,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -13891,13 +14145,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40C2C2B0"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -13943,17 +14197,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -14297,13 +14561,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#402E3440"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -14349,17 +14613,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -14634,13 +14908,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40D8DEE9"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -14686,17 +14960,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -15040,13 +15324,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40111C18"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -15092,17 +15376,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -15377,13 +15671,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40C1C497"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -15429,17 +15723,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -15783,13 +16087,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#4005182E"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -15835,17 +16139,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -16120,13 +16434,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40F6DCAC"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -16172,17 +16486,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -16526,13 +16850,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#402C2525"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -16578,17 +16902,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -16863,13 +17197,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40E6D9DB"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -16915,17 +17249,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -17269,13 +17613,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40575279"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -17321,17 +17665,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -17606,13 +17960,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40FAF4ED"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -17658,17 +18012,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -18012,13 +18376,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40101315"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -18064,17 +18428,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -18349,13 +18723,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40CACCCC"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -18401,17 +18775,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -18754,13 +19138,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40000000"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -18806,17 +19190,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -19091,13 +19485,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40FFFFFF"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -19143,17 +19537,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -19496,13 +19900,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40000000"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -19548,17 +19952,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -19833,13 +20247,13 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40FFFFFF"
     },
     "metrics": {
+      "avatar.radius": 0,
       "checkbox.radius": 0,
       "control.container.radius": 0,
       "control.field.radius": 0,
       "control.large.radius": 0,
       "control.medium.radius": 0,
       "control.small.radius": 0,
-      "control.tiny.radius": 0,
       "frame.popover.radius": 0,
       "frame.window.radius": 0,
       "radius.big": 0,
@@ -19885,17 +20299,27 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 400,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
+      "control.large.content": {
+        "size": 12,
         "weight": 600,
-        "leading": 10
+        "leading": 12
+      },
+      "control.medium.content": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
       },
       "labelLarge": {
         "size": 12,
         "weight": 600,
         "leading": 12
       },
-      "labelSmall": {
+      "labelMedium": {
+        "size": 12,
+        "weight": 600,
+        "leading": 12
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
@@ -20239,13 +20663,11 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40252525"
     },
     "metrics": {
-      "calendar.small.cell-size": 24,
+      "avatar.radius": 9999,
       "checkbox.radius": 4,
       "control.container.radius": 10,
       "control.field.radius": 8,
       "control.medium.padding.inline": 18,
-      "control.small.size": 24,
-      "control.tiny.size": 20,
       "frame.popover.radius": 16,
       "preferences.grouped.edge-width": 0,
       "preferences.grouped.inset": 10,
@@ -20290,40 +20712,25 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 13
       },
-      "control.medium.content": {
-        "size": 13,
-        "weight": 600,
-        "leading": 13
-      },
       "control.small.content": {
         "size": 13,
         "weight": 600,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
-        "weight": 600,
-        "leading": 10
-      },
-      "labelMedium": {
+      "labelLarge": {
         "size": 13,
         "weight": 600,
-        "leading": 13
-      },
-      "labelQuiet": {
-        "size": 13,
-        "weight": 500,
         "leading": 13
       },
       "labelSmall": {
+        "size": 13,
+        "weight": 600,
+        "leading": 13
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
-      },
-      "labelStrong": {
-        "size": 13,
-        "weight": 700,
-        "leading": 13
       },
       "titleMedium": {
         "size": 15,
@@ -20590,13 +20997,11 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40DEDEDF"
     },
     "metrics": {
-      "calendar.small.cell-size": 24,
+      "avatar.radius": 9999,
       "checkbox.radius": 4,
       "control.container.radius": 10,
       "control.field.radius": 8,
       "control.medium.padding.inline": 18,
-      "control.small.size": 24,
-      "control.tiny.size": 20,
       "frame.popover.radius": 16,
       "preferences.grouped.edge-width": 0,
       "preferences.grouped.inset": 10,
@@ -20641,40 +21046,25 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 13
       },
-      "control.medium.content": {
-        "size": 13,
-        "weight": 600,
-        "leading": 13
-      },
       "control.small.content": {
         "size": 13,
         "weight": 600,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
-        "weight": 600,
-        "leading": 10
-      },
-      "labelMedium": {
+      "labelLarge": {
         "size": 13,
         "weight": 600,
-        "leading": 13
-      },
-      "labelQuiet": {
-        "size": 13,
-        "weight": 500,
         "leading": 13
       },
       "labelSmall": {
+        "size": 13,
+        "weight": 600,
+        "leading": 13
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
-      },
-      "labelStrong": {
-        "size": 13,
-        "weight": 700,
-        "leading": 13
       },
       "titleMedium": {
         "size": 15,
@@ -21010,6 +21400,7 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40232323"
     },
     "metrics": {
+      "avatar.radius": 6,
       "calendar.medium.cell-size": 22,
       "calendar.small.cell-size": 19,
       "checkbox.radius": 3,
@@ -21022,8 +21413,6 @@ export const THEMES: Record<string, ThemeData> = {
       "control.medium.size": 22,
       "control.small.radius": 6,
       "control.small.size": 19,
-      "control.tiny.radius": 6,
-      "control.tiny.size": 16,
       "frame.popover.radius": 10,
       "frame.window.radius": 10,
       "preferences.grouped.inset": 10,
@@ -21070,40 +21459,25 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 13
       },
-      "control.medium.content": {
-        "size": 13,
-        "weight": 600,
-        "leading": 13
-      },
       "control.small.content": {
         "size": 13,
         "weight": 600,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
-        "weight": 600,
-        "leading": 10
-      },
-      "labelMedium": {
+      "labelLarge": {
         "size": 13,
         "weight": 600,
-        "leading": 13
-      },
-      "labelQuiet": {
-        "size": 13,
-        "weight": 500,
         "leading": 13
       },
       "labelSmall": {
+        "size": 13,
+        "weight": 600,
+        "leading": 13
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
-      },
-      "labelStrong": {
-        "size": 13,
-        "weight": 700,
-        "leading": 13
       },
       "titleMedium": {
         "size": 15,
@@ -21370,6 +21744,7 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40E0E0E0"
     },
     "metrics": {
+      "avatar.radius": 6,
       "calendar.medium.cell-size": 22,
       "calendar.small.cell-size": 19,
       "checkbox.radius": 3,
@@ -21382,8 +21757,6 @@ export const THEMES: Record<string, ThemeData> = {
       "control.medium.size": 22,
       "control.small.radius": 6,
       "control.small.size": 19,
-      "control.tiny.radius": 6,
-      "control.tiny.size": 16,
       "frame.popover.radius": 10,
       "frame.window.radius": 10,
       "preferences.grouped.inset": 10,
@@ -21430,40 +21803,25 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 13
       },
-      "control.medium.content": {
-        "size": 13,
-        "weight": 600,
-        "leading": 13
-      },
       "control.small.content": {
         "size": 13,
         "weight": 600,
         "leading": 13
       },
-      "control.tiny.content": {
-        "size": 10,
-        "weight": 600,
-        "leading": 10
-      },
-      "labelMedium": {
+      "labelLarge": {
         "size": 13,
         "weight": 600,
-        "leading": 13
-      },
-      "labelQuiet": {
-        "size": 13,
-        "weight": 500,
         "leading": 13
       },
       "labelSmall": {
+        "size": 13,
+        "weight": 600,
+        "leading": 13
+      },
+      "labelTiny": {
         "size": 10,
         "weight": 600,
         "leading": 10
-      },
-      "labelStrong": {
-        "size": 13,
-        "weight": 700,
-        "leading": 13
       },
       "titleMedium": {
         "size": 15,
@@ -21799,6 +22157,7 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40181818"
     },
     "metrics": {
+      "avatar.radius": 4,
       "calendar.medium.cell-size": 32,
       "calendar.small.cell-size": 28,
       "checkbox.radius": 4,
@@ -21814,8 +22173,6 @@ export const THEMES: Record<string, ThemeData> = {
       "control.small.icon-size": 20,
       "control.small.radius": 4,
       "control.small.size": 28,
-      "control.tiny.icon-size": 14,
-      "control.tiny.radius": 4,
       "frame.popover.radius": 8,
       "frame.window.radius": 8,
       "icon.large": 24,
@@ -21877,11 +22234,6 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 14
       },
-      "control.tiny.content": {
-        "size": 12,
-        "weight": 600,
-        "leading": 12
-      },
       "labelLarge": {
         "size": 14,
         "weight": 600,
@@ -21892,20 +22244,15 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 14
       },
-      "labelQuiet": {
+      "labelSmall": {
         "size": 14,
-        "weight": 500,
+        "weight": 600,
         "leading": 14
       },
-      "labelSmall": {
+      "labelTiny": {
         "size": 12,
         "weight": 600,
         "leading": 12
-      },
-      "labelStrong": {
-        "size": 14,
-        "weight": 700,
-        "leading": 14
       },
       "titleLarge": {
         "size": 20,
@@ -22177,6 +22524,7 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40FFFFFF"
     },
     "metrics": {
+      "avatar.radius": 4,
       "calendar.medium.cell-size": 32,
       "calendar.small.cell-size": 28,
       "checkbox.radius": 4,
@@ -22192,8 +22540,6 @@ export const THEMES: Record<string, ThemeData> = {
       "control.small.icon-size": 20,
       "control.small.radius": 4,
       "control.small.size": 28,
-      "control.tiny.icon-size": 14,
-      "control.tiny.radius": 4,
       "frame.popover.radius": 8,
       "frame.window.radius": 8,
       "icon.large": 24,
@@ -22255,11 +22601,6 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 14
       },
-      "control.tiny.content": {
-        "size": 12,
-        "weight": 600,
-        "leading": 12
-      },
       "labelLarge": {
         "size": 14,
         "weight": 600,
@@ -22270,20 +22611,15 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 14
       },
-      "labelQuiet": {
+      "labelSmall": {
         "size": 14,
-        "weight": 500,
+        "weight": 600,
         "leading": 14
       },
-      "labelSmall": {
+      "labelTiny": {
         "size": 12,
         "weight": 600,
         "leading": 12
-      },
-      "labelStrong": {
-        "size": 14,
-        "weight": 700,
-        "leading": 14
       },
       "titleLarge": {
         "size": 20,
@@ -22624,6 +22960,7 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#403D3D3D"
     },
     "metrics": {
+      "avatar.radius": 9,
       "calendar.medium.cell-size": 34,
       "calendar.small.cell-size": 28,
       "checkbox.radius": 6,
@@ -22639,8 +22976,6 @@ export const THEMES: Record<string, ThemeData> = {
       "control.small.icon-size": 20,
       "control.small.radius": 9,
       "control.small.size": 28,
-      "control.tiny.icon-size": 14,
-      "control.tiny.radius": 9,
       "frame.popover.radius": 12,
       "frame.window.radius": 15,
       "icon.large": 24,
@@ -22701,11 +23036,6 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 14.5
       },
-      "control.tiny.content": {
-        "size": 12,
-        "weight": 600,
-        "leading": 12
-      },
       "labelLarge": {
         "size": 14.5,
         "weight": 600,
@@ -22716,20 +23046,15 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 14.5
       },
-      "labelQuiet": {
+      "labelSmall": {
         "size": 14.5,
-        "weight": 500,
+        "weight": 600,
         "leading": 14.5
       },
-      "labelSmall": {
+      "labelTiny": {
         "size": 12,
         "weight": 600,
         "leading": 12
-      },
-      "labelStrong": {
-        "size": 14.5,
-        "weight": 700,
-        "leading": 14.5
       },
       "titleLarge": {
         "size": 20,
@@ -23001,6 +23326,7 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40F7F7F7"
     },
     "metrics": {
+      "avatar.radius": 9,
       "calendar.medium.cell-size": 34,
       "calendar.small.cell-size": 28,
       "checkbox.radius": 6,
@@ -23016,8 +23342,6 @@ export const THEMES: Record<string, ThemeData> = {
       "control.small.icon-size": 20,
       "control.small.radius": 9,
       "control.small.size": 28,
-      "control.tiny.icon-size": 14,
-      "control.tiny.radius": 9,
       "frame.popover.radius": 12,
       "frame.window.radius": 15,
       "icon.large": 24,
@@ -23078,11 +23402,6 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 14.5
       },
-      "control.tiny.content": {
-        "size": 12,
-        "weight": 600,
-        "leading": 12
-      },
       "labelLarge": {
         "size": 14.5,
         "weight": 600,
@@ -23093,20 +23412,15 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 14.5
       },
-      "labelQuiet": {
+      "labelSmall": {
         "size": 14.5,
-        "weight": 500,
+        "weight": 600,
         "leading": 14.5
       },
-      "labelSmall": {
+      "labelTiny": {
         "size": 12,
         "weight": 600,
         "leading": 12
-      },
-      "labelStrong": {
-        "size": 14.5,
-        "weight": 700,
-        "leading": 14.5
       },
       "titleLarge": {
         "size": 20,
@@ -23447,6 +23761,7 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40323237"
     },
     "metrics": {
+      "avatar.radius": 9,
       "calendar.medium.cell-size": 34,
       "calendar.small.cell-size": 28,
       "checkbox.radius": 6,
@@ -23462,8 +23777,6 @@ export const THEMES: Record<string, ThemeData> = {
       "control.small.icon-size": 20,
       "control.small.radius": 9,
       "control.small.size": 28,
-      "control.tiny.icon-size": 14,
-      "control.tiny.radius": 9,
       "frame.popover.radius": 12,
       "frame.window.radius": 15,
       "icon.large": 24,
@@ -23524,11 +23837,6 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 14.5
       },
-      "control.tiny.content": {
-        "size": 12,
-        "weight": 600,
-        "leading": 12
-      },
       "labelLarge": {
         "size": 14.5,
         "weight": 600,
@@ -23539,20 +23847,15 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 14.5
       },
-      "labelQuiet": {
+      "labelSmall": {
         "size": 14.5,
-        "weight": 500,
+        "weight": 600,
         "leading": 14.5
       },
-      "labelSmall": {
+      "labelTiny": {
         "size": 12,
         "weight": 600,
         "leading": 12
-      },
-      "labelStrong": {
-        "size": 14.5,
-        "weight": 700,
-        "leading": 14.5
       },
       "titleLarge": {
         "size": 20,
@@ -23824,6 +24127,7 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40FFFFFF"
     },
     "metrics": {
+      "avatar.radius": 9,
       "calendar.medium.cell-size": 34,
       "calendar.small.cell-size": 28,
       "checkbox.radius": 6,
@@ -23839,8 +24143,6 @@ export const THEMES: Record<string, ThemeData> = {
       "control.small.icon-size": 20,
       "control.small.radius": 9,
       "control.small.size": 28,
-      "control.tiny.icon-size": 14,
-      "control.tiny.radius": 9,
       "frame.popover.radius": 12,
       "frame.window.radius": 15,
       "icon.large": 24,
@@ -23901,11 +24203,6 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 14.5
       },
-      "control.tiny.content": {
-        "size": 12,
-        "weight": 600,
-        "leading": 12
-      },
       "labelLarge": {
         "size": 14.5,
         "weight": 600,
@@ -23916,20 +24213,15 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 14.5
       },
-      "labelQuiet": {
+      "labelSmall": {
         "size": 14.5,
-        "weight": 500,
+        "weight": 600,
         "leading": 14.5
       },
-      "labelSmall": {
+      "labelTiny": {
         "size": 12,
         "weight": 600,
         "leading": 12
-      },
-      "labelStrong": {
-        "size": 14.5,
-        "weight": 700,
-        "leading": 14.5
       },
       "titleLarge": {
         "size": 20,
@@ -24270,6 +24562,7 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40323237"
     },
     "metrics": {
+      "avatar.radius": 9,
       "calendar.medium.cell-size": 34,
       "calendar.small.cell-size": 28,
       "checkbox.radius": 6,
@@ -24285,8 +24578,6 @@ export const THEMES: Record<string, ThemeData> = {
       "control.small.icon-size": 20,
       "control.small.radius": 9,
       "control.small.size": 28,
-      "control.tiny.icon-size": 14,
-      "control.tiny.radius": 9,
       "frame.popover.radius": 12,
       "frame.window.radius": 15,
       "icon.large": 24,
@@ -24347,11 +24638,6 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 14.5
       },
-      "control.tiny.content": {
-        "size": 12,
-        "weight": 600,
-        "leading": 12
-      },
       "labelLarge": {
         "size": 14.5,
         "weight": 600,
@@ -24362,20 +24648,15 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 14.5
       },
-      "labelQuiet": {
+      "labelSmall": {
         "size": 14.5,
-        "weight": 500,
+        "weight": 600,
         "leading": 14.5
       },
-      "labelSmall": {
+      "labelTiny": {
         "size": 12,
         "weight": 600,
         "leading": 12
-      },
-      "labelStrong": {
-        "size": 14.5,
-        "weight": 700,
-        "leading": 14.5
       },
       "titleLarge": {
         "size": 20,
@@ -24647,6 +24928,7 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40FFFFFF"
     },
     "metrics": {
+      "avatar.radius": 9,
       "calendar.medium.cell-size": 34,
       "calendar.small.cell-size": 28,
       "checkbox.radius": 6,
@@ -24662,8 +24944,6 @@ export const THEMES: Record<string, ThemeData> = {
       "control.small.icon-size": 20,
       "control.small.radius": 9,
       "control.small.size": 28,
-      "control.tiny.icon-size": 14,
-      "control.tiny.radius": 9,
       "frame.popover.radius": 12,
       "frame.window.radius": 15,
       "icon.large": 24,
@@ -24724,11 +25004,6 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 14.5
       },
-      "control.tiny.content": {
-        "size": 12,
-        "weight": 600,
-        "leading": 12
-      },
       "labelLarge": {
         "size": 14.5,
         "weight": 600,
@@ -24739,20 +25014,15 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 14.5
       },
-      "labelQuiet": {
+      "labelSmall": {
         "size": 14.5,
-        "weight": 500,
+        "weight": 600,
         "leading": 14.5
       },
-      "labelSmall": {
+      "labelTiny": {
         "size": 12,
         "weight": 600,
         "leading": 12
-      },
-      "labelStrong": {
-        "size": 14.5,
-        "weight": 700,
-        "leading": 14.5
       },
       "titleLarge": {
         "size": 20,
@@ -25093,7 +25363,9 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40232629"
     },
     "metrics": {
+      "avatar.radius": 5,
       "calendar.medium.cell-size": 30,
+      "calendar.small.cell-size": 26,
       "checkbox.radius": 3,
       "control.container.radius": 5,
       "control.field.radius": 5,
@@ -25103,8 +25375,7 @@ export const THEMES: Record<string, ThemeData> = {
       "control.medium.radius": 5,
       "control.medium.size": 30,
       "control.small.radius": 5,
-      "control.tiny.radius": 5,
-      "control.tiny.size": 22,
+      "control.small.size": 26,
       "frame.popover.radius": 5,
       "frame.window.radius": 5,
       "preferences.grouped.control-padding": 6,
@@ -25163,11 +25434,6 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 13.33
       },
-      "control.tiny.content": {
-        "size": 10.67,
-        "weight": 600,
-        "leading": 10.67
-      },
       "labelLarge": {
         "size": 13.33,
         "weight": 600,
@@ -25178,20 +25444,15 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 13.33
       },
-      "labelQuiet": {
+      "labelSmall": {
         "size": 13.33,
-        "weight": 500,
+        "weight": 600,
         "leading": 13.33
       },
-      "labelSmall": {
+      "labelTiny": {
         "size": 10.67,
         "weight": 600,
         "leading": 10.67
-      },
-      "labelStrong": {
-        "size": 13.33,
-        "weight": 700,
-        "leading": 13.33
       },
       "titleLarge": {
         "size": 18.67,
@@ -25463,7 +25724,9 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40FCFCFC"
     },
     "metrics": {
+      "avatar.radius": 5,
       "calendar.medium.cell-size": 30,
+      "calendar.small.cell-size": 26,
       "checkbox.radius": 3,
       "control.container.radius": 5,
       "control.field.radius": 5,
@@ -25473,8 +25736,7 @@ export const THEMES: Record<string, ThemeData> = {
       "control.medium.radius": 5,
       "control.medium.size": 30,
       "control.small.radius": 5,
-      "control.tiny.radius": 5,
-      "control.tiny.size": 22,
+      "control.small.size": 26,
       "frame.popover.radius": 5,
       "frame.window.radius": 5,
       "preferences.grouped.control-padding": 6,
@@ -25533,11 +25795,6 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 13.33
       },
-      "control.tiny.content": {
-        "size": 10.67,
-        "weight": 600,
-        "leading": 10.67
-      },
       "labelLarge": {
         "size": 13.33,
         "weight": 600,
@@ -25548,20 +25805,15 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 13.33
       },
-      "labelQuiet": {
+      "labelSmall": {
         "size": 13.33,
-        "weight": 500,
+        "weight": 600,
         "leading": 13.33
       },
-      "labelSmall": {
+      "labelTiny": {
         "size": 10.67,
         "weight": 600,
         "leading": 10.67
-      },
-      "labelStrong": {
-        "size": 13.33,
-        "weight": 700,
-        "leading": 13.33
       },
       "titleLarge": {
         "size": 18.67,
@@ -25901,6 +26153,7 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40121212"
     },
     "metrics": {
+      "avatar.radius": 9999,
       "calendar.medium.cell-size": 40,
       "calendar.small.cell-size": 32,
       "checkbox.radius": 4,
@@ -25913,7 +26166,6 @@ export const THEMES: Record<string, ThemeData> = {
       "control.medium.size": 40,
       "control.small.icon-size": 20,
       "control.small.size": 32,
-      "control.tiny.icon-size": 14,
       "frame.popover.radius": 8,
       "frame.window.radius": 8,
       "icon.large": 24,
@@ -25979,14 +26231,9 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 14
       },
-      "labelQuiet": {
+      "labelSmall": {
         "size": 14,
-        "weight": 500,
-        "leading": 14
-      },
-      "labelStrong": {
-        "size": 14,
-        "weight": 700,
+        "weight": 600,
         "leading": 14
       },
       "titleLarge": {
@@ -26259,6 +26506,7 @@ export const THEMES: Record<string, ThemeData> = {
       "dialog.scrim": "#40FFFFFF"
     },
     "metrics": {
+      "avatar.radius": 9999,
       "calendar.medium.cell-size": 40,
       "calendar.small.cell-size": 32,
       "checkbox.radius": 4,
@@ -26271,7 +26519,6 @@ export const THEMES: Record<string, ThemeData> = {
       "control.medium.size": 40,
       "control.small.icon-size": 20,
       "control.small.size": 32,
-      "control.tiny.icon-size": 14,
       "frame.popover.radius": 8,
       "frame.window.radius": 8,
       "icon.large": 24,
@@ -26337,14 +26584,9 @@ export const THEMES: Record<string, ThemeData> = {
         "weight": 600,
         "leading": 14
       },
-      "labelQuiet": {
+      "labelSmall": {
         "size": 14,
-        "weight": 500,
-        "leading": 14
-      },
-      "labelStrong": {
-        "size": 14,
-        "weight": 700,
+        "weight": 600,
         "leading": 14
       },
       "titleLarge": {

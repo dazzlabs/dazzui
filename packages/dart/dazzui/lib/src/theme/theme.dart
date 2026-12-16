@@ -335,14 +335,12 @@ extension ThemeVariablesX on ThemeVariables {
   /// The icon role in the shared control size profile.
   double controlIconSize(Size size) =>
       switch (size is WidgetSize ? size.namedSize : NamedSize.small) {
-        NamedSize.tiny => controlTinyIconSize,
         NamedSize.small => controlSmallIconSize,
         NamedSize.medium => controlMediumIconSize,
         NamedSize.large => controlLargeIconSize,
       };
 
   double controlPaddingInline(WidgetSize size) => switch (size.namedSize) {
-    NamedSize.tiny => controlTinyPaddingInline,
     NamedSize.small => controlSmallPaddingInline,
     NamedSize.medium => controlMediumPaddingInline,
     NamedSize.large => controlLargePaddingInline,

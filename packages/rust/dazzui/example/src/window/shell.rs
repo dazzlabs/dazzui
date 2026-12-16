@@ -199,7 +199,7 @@ impl Render for Shell {
                     .pl(px(t.spacing_1))
                     .child(
                         div()
-                            .font_weight(t.label_strong.font_weight())
+                            .font_weight(t.label_medium.with_weight(700).font_weight())
                             .child(current.map_or("Overview".to_string(), |s| s.name.clone())),
                     )
                     .child(quiet(

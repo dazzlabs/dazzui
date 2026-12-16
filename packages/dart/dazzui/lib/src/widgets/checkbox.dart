@@ -185,12 +185,12 @@ class Checkbox extends StatelessWidget {
               SizedBox(width: vars.spacing25),
               Flexible(
                 child: DefaultTextStyle.merge(
-                  style: vars.labelQuiet.copyWith(
+                  style: vars.labelMedium.copyWith(
                     // A mixed parent does not take the label weight: it is not
                     // an answer yet.
                     fontWeight: checked
                         ? vars.labelMedium.fontWeight
-                        : vars.labelQuiet.fontWeight,
+                        : FontWeight.w500,
                     color: checked ? vars.colorContent : vars.colorContentMuted,
                   ),
                   child: note == null
@@ -201,7 +201,8 @@ class Checkbox extends StatelessWidget {
                             Flexible(child: label!),
                             SizedBox(width: vars.spacing1),
                             DefaultTextStyle.merge(
-                              style: vars.labelQuiet.copyWith(
+                              style: vars.labelMedium.copyWith(
+                                fontWeight: FontWeight.w500,
                                 color: vars.colorContentFaint,
                               ),
                               child: note!,

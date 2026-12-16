@@ -58,15 +58,15 @@ export class DazzSystemStyle {
   metric(id: string, base: number): number {
     const calendar = /^calendar\.(small|medium)\.cell-size$/.exec(id)
     if (calendar) return calendar[1] === 'small' ? this.smallButtonHeight : this.buttonHeight
-    const height = /^control\.(tiny|small|medium|large)\.size$/.exec(id)
+    const height = /^control\.(small|medium|large)\.size$/.exec(id)
     if (height)
-      return height[1] === 'tiny' || height[1] === 'small'
+      return height[1] === 'small'
         ? this.smallButtonHeight
         : this.buttonHeight
     const padding =
-      /^control\.(tiny|small|medium|large)\.padding\.inline$/.exec(id)
+      /^control\.(small|medium|large)\.padding\.inline$/.exec(id)
     if (padding)
-      return padding[1] === 'tiny' || padding[1] === 'small'
+      return padding[1] === 'small'
         ? this.smallButtonPadding
         : this.buttonPadding
     // Like Omarchy: type, spacing, glyphs and available space grow together.

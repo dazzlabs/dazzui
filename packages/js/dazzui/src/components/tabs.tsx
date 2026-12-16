@@ -269,7 +269,7 @@ export function Tabs<T extends string = string>({
                 <IconButton
                   className="dz-tabs__close"
                   label={`Close ${item.label}`}
-                  size="tiny"
+                  size="small"
                   tint="neutral"
                   variant="plain"
                   onClick={() => onClose(item.value)}
@@ -292,7 +292,7 @@ export function Tabs<T extends string = string>({
             <IconButton
               className="dz-tabs__more"
               label={`${hidden.length} more`}
-              size="tiny"
+              size="small"
               tint="neutral"
               variant="plain"
             >

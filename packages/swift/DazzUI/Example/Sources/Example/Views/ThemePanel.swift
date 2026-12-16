@@ -54,7 +54,7 @@ struct ThemePanel: View, Equatable {
     let vars = current.vars
     VStack(spacing: 0) {
       HStack {
-        Text("Theme").fontWeight(vars.labelStrong.weight)
+        Text("Theme").fontWeight(.bold)
         Spacer()
         Tooltip {
           Text(theme.dark ? "Switch to light" : "Switch to dark")
@@ -82,7 +82,7 @@ struct ThemePanel: View, Equatable {
         LazyVStack(alignment: .leading, spacing: 0) {
           VStack(alignment: .leading, spacing: vars.spacing2) {
             SectionLabel { Text("Scaling") }
-              .font(vars.labelSmall.font)
+              .font(vars.labelTiny.font)
             SegmentedControl(
               items: [
                 SegmentedItem(value: 0.85, label: "85%"),
@@ -121,7 +121,7 @@ struct ThemePanel: View, Equatable {
           if let omarchy {
             VStack(alignment: .leading, spacing: vars.spacing2) {
               SectionLabel { Text("This machine") }
-                .font(vars.labelSmall.font)
+                .font(vars.labelTiny.font)
                 .frame(height: vars.spacing5)
               LazyVGrid(columns: columns, spacing: vars.spacing2) {
                 tile(
@@ -138,7 +138,7 @@ struct ThemePanel: View, Equatable {
           ForEach(themeFamilyGroups, id: \.title) { group in
             VStack(alignment: .leading, spacing: vars.spacing2) {
               SectionLabel { Text(group.title) }
-                .font(vars.labelSmall.font)
+                .font(vars.labelTiny.font)
                 .frame(height: vars.spacing5)
               LazyVGrid(columns: columns, spacing: vars.spacing2) {
                 ForEach(group.families, id: \.self) { family in
@@ -190,7 +190,7 @@ struct ThemePanel: View, Equatable {
         VStack(spacing: 0) {
           ThemePreview(palette: palette, height: vars.spacing10, framed: false)
           Text(title)
-            .font(vars.labelSmall.font)
+            .font(vars.labelTiny.font)
             .lineLimit(1)
             .truncationMode(.tail)
             .padding(.horizontal, vars.spacing15)

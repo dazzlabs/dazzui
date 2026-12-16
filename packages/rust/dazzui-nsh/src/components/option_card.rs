@@ -47,7 +47,7 @@ pub fn OptionCard(p: OptionCardProps, cx: Scope<OptionCardEvent>) -> impl IntoEl
         .focus(move |s| s.style_with(move |s| styles::focus(s, theme.tokens())))
         .on_change(move |_: &bool| cx.emit(OptionCardEvent::Press))
         .child(
-            text(p.title).style_with(move |s| styles::typography(s, theme.tokens().label_strong)),
+            text(p.title).style_with(move |s| styles::typography(s, theme.tokens().label_medium.in_face(crate::tokens::Face::Display).with_weight(700))),
         )
         .child(
             styles::paragraph(
@@ -55,7 +55,7 @@ pub fn OptionCard(p: OptionCardProps, cx: Scope<OptionCardEvent>) -> impl IntoEl
                 move || {
                     let t = theme.tokens();
                     crate::tokens::TypeStyle {
-                        line_height: t.label_small.size * t.option_card_description_leading,
+                        line_height: t.label_tiny.size * t.option_card_description_leading,
                         ..t.caption_small
                     }
                 },

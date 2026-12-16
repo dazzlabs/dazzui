@@ -127,10 +127,10 @@ class Radio<T> extends StatelessWidget {
               SizedBox(width: vars.spacing25),
               Flexible(
                 child: DefaultTextStyle.merge(
-                  style: vars.labelQuiet.copyWith(
+                  style: vars.labelMedium.copyWith(
                     fontWeight: _selected
                         ? vars.labelMedium.fontWeight
-                        : vars.labelQuiet.fontWeight,
+                        : FontWeight.w500,
                     color: _selected
                         ? vars.colorContent
                         : vars.colorContentMuted,

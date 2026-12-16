@@ -59,14 +59,14 @@ export class DazzTokens {
     const style = this.system
     if (style) {
       this.typography = merge(this.typography, style.typography)
-      for (const size of ['tiny', 'small', 'medium', 'large']) {
+      for (const size of ['small', 'medium', 'large']) {
         this.typography['control.' + size + '.content'] = {
           size:
-            size === 'tiny' || size === 'small'
+            size === 'small'
               ? style.smallButtonFontSize
               : style.buttonFontSize,
           leading:
-            size === 'tiny' || size === 'small'
+            size === 'small'
               ? style.smallButtonFontSize
               : style.buttonFontSize,
           weight: style.buttonFontWeight,

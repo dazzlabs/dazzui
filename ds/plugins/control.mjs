@@ -193,7 +193,7 @@ function collectFocusGlow(tokens) {
   return { shade: shade.$value, alpha: alpha.$value }
 }
 
-/** `control.<size>.size` -> ['tiny', 'small', …], in graph order. */
+/** `control.<size>.size` -> ['small', …], in graph order. */
 function collectSizes(tokens) {
   const sizes = []
   for (const id of Object.keys(tokens)) {

@@ -20,7 +20,7 @@ export interface ProgressProps extends Omit<
 
 export function Progress({
   value,
-  size = 'small',
+  size = 'medium',
   tint = 'primary',
   gradient = false,
   className,

@@ -4,10 +4,7 @@
  * rather than joining the shared state machine, because nothing here responds
  * to a pointer.
  *
- * The square is the container corner rather than the control corner. An
- * avatar is a thing rather than something you press, and under Bright — where
- * the control corner is a pill — a control-cornered square would go round and
- * stop being the shape that says "project".
+ * Square avatars keep a finite corner in Bright, even at the smallest size.
  */
 .dz-avatar {
   display: inline-flex;
@@ -25,7 +22,7 @@
 }
 
 .dz-avatar[data-shape='square'] {
-  border-radius: var(--radius-medium);
+  border-radius: var(--avatar-radius);
 }
 
 .dz-avatar__image {
@@ -50,8 +47,8 @@
   color: var(--control-color-tinted-content-normal);
   /* Initials are two letters read at a glance, not a word: the display cut
      and the label weight, and never the quiet one. */
-  font-family: var(--label-strong-font-family);
-  font-weight: var(--label-strong-font-weight);
+  font-family: var(--font-display);
+  font-weight: var(--base-font-weight-bold);
   line-height: 1;
 }
 
@@ -131,9 +128,9 @@
   background-color: var(--color-surface-sunken);
   color: var(--color-content-muted);
   box-shadow: 0 0 0 var(--stroke-control) var(--avatar-ring);
-  font-family: var(--label-strong-font-family);
+  font-family: var(--font-display);
   font-size: var(--caption-small-font-size);
-  font-weight: var(--label-strong-font-weight);
+  font-weight: var(--base-font-weight-bold);
   line-height: 1;
 }
 

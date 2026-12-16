@@ -2872,16 +2872,33 @@ test('native runtime resolves all theme/tint/variant/state recipes to the shared
   }
 })
 
+test('control sizes map to matching labels and tiny is typography only', () => {
+  const tokens = new DazzTokens()
+  assert.equal(tokens.type('labelTiny').size, 11)
+  assert.throws(
+    () => tokens.metric('control.tiny.size'),
+    /Unknown DazzUI metric/
+  )
+  for (const [size, label, px] of [
+    ['small', 'labelSmall', 12],
+    ['medium', 'labelMedium', 13],
+    ['large', 'labelLarge', 15],
+  ]) {
+    assert.equal(tokens.type(label).size, px)
+    assert.deepEqual(tokens.type(`control.${size}.content`), tokens.type(label))
+  }
+})
+
 test('theme instances are isolated, unknown names and roles fail early', () => {
   const light = new DazzTokens()
   const dark = new DazzTokens('studio-dark')
   assert.notEqual(light.color('surface'), dark.color('surface'))
-  assert.equal(light.metric('control.small.size'), 26)
-  assert.equal(light.type('labelSmall').size, 11)
+  assert.equal(light.metric('control.small.size'), 24)
+  assert.equal(light.type('labelSmall').size, 12)
   const type = light.type('labelSmall')
   type.size = 999
-  assert.equal(light.type('labelSmall').size, 11)
-  assert.equal(new DazzTokens().type('labelSmall').size, 11)
+  assert.equal(light.type('labelSmall').size, 12)
+  assert.equal(new DazzTokens().type('labelSmall').size, 12)
   const shadows = light.shadow('shadow.lg')
   shadows[0].radius = 999
   assert.notEqual(light.shadow('shadow.lg')[0].radius, 999)

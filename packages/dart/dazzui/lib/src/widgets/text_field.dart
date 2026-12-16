@@ -1648,25 +1648,20 @@ class _TextFieldState extends State<TextField>
       double padBlock,
       TextStyle controlFace,
     ) = switch (widget.size.namedSize) {
-      NamedSize.tiny => (
-        vars.controlTinySize,
-        vars.controlTinyPaddingBlock,
-        vars.labelSmall,
-      ),
       NamedSize.small => (
         vars.controlSmallSize,
         vars.controlSmallPaddingBlock,
-        vars.labelMedium,
+        vars.controlSmallContent,
       ),
       NamedSize.large => (
         vars.controlLargeSize,
         vars.controlLargePaddingBlock,
-        vars.labelMedium,
+        vars.controlLargeContent,
       ),
       _ => (
         vars.controlMediumSize,
         vars.controlMediumPaddingBlock,
-        vars.labelMedium,
+        vars.controlMediumContent,
       ),
     };
     // A multiline field pads on its own step rather than the size profile's:

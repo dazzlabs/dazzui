@@ -50,7 +50,7 @@ impl Badge {
         }
     }
 
-    /// `small`, `medium` or `large`; a badge has no `tiny`.
+    /// `small`, `medium` or `large`.
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
@@ -86,8 +86,8 @@ impl RenderOnce for Badge {
         let t = cx.theme();
         let ramp = self.tint.ramp(t);
         let (padding_block, padding_inline, font_size) = match self.size {
-            Size::Tiny | Size::Small => (t.spacing_0_5, t.spacing_1_5, t.label_small.size),
-            Size::Medium => (t.spacing_0_5, t.spacing_2, t.label_small.size),
+            Size::Small => (t.spacing_0_5, t.spacing_1_5, t.label_tiny.size),
+            Size::Medium => (t.spacing_0_5, t.spacing_2, t.label_tiny.size),
             Size::Large => (t.spacing_1, t.spacing_2, t.label_medium.size),
         };
         let transparent = gpui::transparent_black();
@@ -128,7 +128,7 @@ impl RenderOnce for Badge {
                 .py(px(padding_block))
                 .px(px(padding_inline))
                 .rounded(px(t.radius_tiny))
-                .font_family(t.label_strong.face.family())
+                .font_family(crate::tokens::Face::Display.family())
                 .font_weight(t.label_medium.font_weight())
                 .text_size(px(font_size))
                 .line_height(px(font_size * t.badge_line_height))

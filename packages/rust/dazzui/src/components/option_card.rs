@@ -83,7 +83,7 @@ impl RenderOnce for OptionCard {
         let focus = kit::focus_handle(&self.id, window, cx);
         let visible = !self.disabled && crate::foundation::focus_visible(&focus, window, cx);
         let caption = t.caption_small;
-        let small = t.label_small.size;
+        let small = t.label_tiny.size;
 
         let description = self.description.map(|description| {
             div()
@@ -132,7 +132,7 @@ impl RenderOnce for OptionCard {
             .child(
                 div()
                     .text_color(t.color_content.hsla())
-                    .type_style(t.label_strong)
+                    .type_style(t.label_medium.in_face(crate::tokens::Face::Display).with_weight(700))
                     .child(crate::foundation::text_child(self.title)),
             )
             .children(description)

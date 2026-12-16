@@ -66,6 +66,6 @@ class SectionLabel extends StatelessWidget {
       color = ramp[vars.controlColorPlainContent.normalShade!]!;
     }
 
-    return Text(label, style: vars.labelSmall.copyWith(color: color));
+    return Text(label, style: vars.labelTiny.copyWith(color: color));
   }
 }

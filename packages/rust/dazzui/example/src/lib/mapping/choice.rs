@@ -144,7 +144,7 @@ fn switch(node: &Node, _: &mut Window, _: &mut App) -> AnyElement {
 fn toggle(node: &Node, window: &mut Window, cx: &mut App) -> AnyElement {
     let glyph = matches!(node.children(), [only] if is_glyph(only));
     let mut toggle = Toggle::new(node.id())
-        .size(node.option("size", Size::parse).unwrap_or(Size::Tiny))
+        .size(node.option("size", Size::parse).unwrap_or(Size::Medium))
         .variant(
             node.option("variant", Variant::parse)
                 .unwrap_or(Variant::Plain),
@@ -189,7 +189,7 @@ fn toggle_group(node: &Node, window: &mut Window, cx: &mut App) -> AnyElement {
         .unwrap_or_default();
     let mut group = ToggleGroup::new(node.id(), members)
         .value(value)
-        .size(node.option("size", Size::parse).unwrap_or(Size::Small))
+        .size(node.option("size", Size::parse).unwrap_or(Size::Medium))
         .multiple(node.get("multiple").as_bool().unwrap_or(true));
     if let Some(label) = node.string("aria-label") {
         group = group.aria_label(label);
@@ -315,7 +315,7 @@ fn icon_button(node: &Node, window: &mut Window, cx: &mut App) -> AnyElement {
                 .unwrap_or(Variant::Plain),
         )
         .tint(node.option("tint", Tint::parse).unwrap_or(Tint::Neutral))
-        .size(node.option("size", Size::parse).unwrap_or(Size::Tiny))
+        .size(node.option("size", Size::parse).unwrap_or(Size::Medium))
         .children(node.kids(window, cx));
     if let Some(press) = node.press("onClick") {
         button = button.on_click(move |_, window, cx| press(window, cx));

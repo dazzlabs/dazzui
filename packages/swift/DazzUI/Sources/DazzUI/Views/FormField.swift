@@ -55,8 +55,8 @@ public struct FormField<Content: View>: View {
 
     VStack(alignment: .leading, spacing: vars.spacing15) {
       Text(label)
-        .font(vars.labelSmall.font)
-        .lineBox(vars.labelSmall)
+        .font(vars.labelTiny.font)
+        .lineBox(vars.labelTiny)
         .foregroundStyle(ink)
 
       content()
@@ -64,10 +64,10 @@ public struct FormField<Content: View>: View {
 
       if let hint = error ?? hint {
         Text(hint)
-          .font(vars.labelQuiet.font)
+          .font(vars.labelMedium.font.weight(.medium))
           // Prose leading rather than the label face's solid line: a hint is a
           // sentence and wraps like one.
-          .lineBox(vars.labelQuiet, lineHeight: vars.labelQuiet.size * vars.formFieldHintLeading)
+          .lineBox(vars.labelMedium.withWeight(.medium), lineHeight: vars.labelMedium.size * vars.formFieldHintLeading)
           .fixedSize(horizontal: false, vertical: true)
           .foregroundStyle(ink)
       }

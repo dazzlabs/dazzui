@@ -132,11 +132,7 @@
   gap: var(--spacing-0-5);
 }
 
-/* The group outranks its sections typographically, and it has to outrank the
-   rows by more than a weight: a row's title is the same 12px, so a title one
-   grade heavier read as one more row. `titleMedium` — two sizes up, at the
-   label weight — is the first face that stands over a row, and it is what a
-   pane's own head is set in. A section heading stays a SectionLabel. */
+/* Group titles share the pane heading style. Section labels sit below them. */
 .dz-preference-group__title {
   color: var(--color-content);
   font-family: var(--title-medium-font-family);
@@ -254,7 +250,7 @@
   padding-block: var(--preferences-row-padding);
 }
 
-/* A row rests at `labelQuiet`, the way a list row does: every title at the
+/* A row rests at medium weight, the way a list row does: every title at the
    label weight was a column of bold with nothing left to outrank it. The 500
    still separates a title from its 400 subtitle, and a control's own label
    keeps the 600. */
@@ -263,10 +259,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--color-content);
-  font-family: var(--label-quiet-font-family);
-  font-size: var(--label-quiet-font-size);
-  font-weight: var(--label-quiet-font-weight);
-  line-height: var(--label-quiet-line-height);
+  font-family: var(--font-ui);
+  font-size: var(--label-medium-font-size);
+  font-weight: var(--base-font-weight-medium);
+  line-height: var(--label-medium-line-height);
 }
 
 .dz-preference-row__subtitle {

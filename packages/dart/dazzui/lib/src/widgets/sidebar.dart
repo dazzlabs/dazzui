@@ -525,7 +525,7 @@ class SidebarTrigger extends StatelessWidget {
     super.key,
     this.label = 'Toggle sidebar',
     this.icon,
-    this.size = WidgetSize.tiny,
+    this.size = WidgetSize.medium,
     this.onPressed,
   });
 
@@ -772,7 +772,7 @@ class SidebarInput extends StatelessWidget {
     return TextField(
       controller: controller,
       placeholder: placeholder,
-      size: WidgetSize.small,
+      size: WidgetSize.medium,
       enabled: enabled,
       onChanged: onChanged,
       onSubmitted: onSubmitted,
@@ -1155,17 +1155,17 @@ class _SidebarMenuButtonState extends State<SidebarMenuButton> {
           child: IconTheme(
             data: IconThemeData(color: ink, size: vars.iconMedium),
             child: DefaultTextStyle(
-              style: vars.labelQuiet.copyWith(
+              style: vars.labelMedium.copyWith(
                 color: ink,
                 fontWeight: widget.variant == SidebarMenuButtonVariant.plain
                     ? vars.labelMedium.fontWeight
-                    : vars.labelQuiet.fontWeight,
+                    : FontWeight.w500,
                 height: 1,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               child: SizedBox(
-                height: vars.labelQuiet.fontSize,
+                height: vars.labelMedium.fontSize,
                 child: Row(
                   textDirection: trailing
                       ? (Directionality.of(context) == TextDirection.ltr
@@ -1177,7 +1177,7 @@ class _SidebarMenuButtonState extends State<SidebarMenuButton> {
                     if (widget.icon != null)
                       SizedBox(
                         width: vars.iconMedium,
-                        height: vars.labelQuiet.fontSize,
+                        height: vars.labelMedium.fontSize,
                         child: OverflowBox(
                           maxHeight: vars.iconMedium,
                           child: widget.icon!,
@@ -1349,7 +1349,7 @@ class SidebarMenuSubButton extends StatelessWidget {
     required this.label,
     this.icon,
     this.active = false,
-    this.size = SidebarMenuSubButtonSize.small,
+    this.size = SidebarMenuSubButtonSize.medium,
     this.variant = SidebarMenuButtonVariant.filled,
     this.tint = NamedTint.primary,
     required this.onPressed,

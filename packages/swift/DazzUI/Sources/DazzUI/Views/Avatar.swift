@@ -116,14 +116,11 @@ public struct Avatar<Fallback: View>: View {
     theme.vars.controlColor(.tinted, part, tint: tint, state: .normal)
   }
 
-  /// The square takes the container corner rather than the control corner. An
-  /// avatar is a thing rather than something you press, and under Bright —
-  /// where the control corner is a pill — a control-cornered square would go
-  /// round and stop being the shape that says "project".
+  /// Square avatars keep a finite corner in Bright, even on the smallest size.
   private var corner: CGFloat {
     switch shape {
     case .circle: return theme.vars.radiusFull
-    case .square: return theme.vars.radiusMedium
+    case .square: return theme.vars.avatarRadius
     }
   }
 }
@@ -175,7 +172,7 @@ public struct AvatarInitials: View {
     }()
 
     return Text(Avatar<AvatarInitials>.initials(of: name))
-      .font(.system(size: face.size, weight: vars.labelStrong.weight))
+      .font(.system(size: face.size, weight: .bold))
   }
 }
 
@@ -235,7 +232,7 @@ public struct AvatarGroup<Content: View>: View {
         // The overflow count wears the same box in the neutral groove rather
         // than a tint: it is a number, not a person.
         Text("+\(overflow)")
-          .font(.system(size: countSize, weight: vars.labelStrong.weight))
+          .font(.system(size: countSize, weight: .bold))
           .foregroundStyle(vars.colorContentMuted)
           .frame(width: side, height: side)
           .background(vars.colorSurfaceSunken)
@@ -248,7 +245,7 @@ public struct AvatarGroup<Content: View>: View {
   private var side: CGFloat { Avatar<AvatarInitials>.dimension(theme.vars, size) }
 
   private var corner: CGFloat {
-    shape == .circle ? theme.vars.radiusFull : theme.vars.radiusMedium
+    shape == .circle ? theme.vars.radiusFull : theme.vars.avatarRadius
   }
 
   private var countSize: CGFloat {

@@ -42,7 +42,7 @@ export struct DazzButton {
   @Prop buttonType: string = 'button'
   @Prop variant: DazzVariant = 'recessed'
   @Prop tint: DazzTint = 'primary'
-  @Prop controlSize: DazzSize = 'small'
+  @Prop controlSize: DazzSize = 'medium'
   @Prop @Watch('cancelPress') disabled: boolean = false
   @Prop fullWidth: boolean = false
   @Prop shortcut: string = ''
@@ -101,12 +101,10 @@ export struct DazzButton {
       ? this.tokens.color(this.hovered ? 'content' : 'content-subtle') : this.tokens.paint(this.variant, 'content', this.state(), this.tint)
   }
   glyphSize(): number {
-    if (this.square && this.controlSize === 'tiny') return this.tokens.metric('icon-button.tiny.icon-size')
     return this.tokens.size(this.controlSize, 'icon-size') - (this.label ? this.tokens.metric('control.label-glyph.shrink') : 0)
   }
   strongLabel(): boolean {
-    return !this.disabled && (this.controlRole === 'button' && this.variant === 'filled' ||
-      this.controlRole === 'toggle' && this.latched)
+    return !this.disabled && this.controlRole === 'toggle' && this.latched
   }
   elevated(): boolean { return this.controlRole === 'button' && this.variant === 'filled' && !this.disabled }
   build() {
@@ -134,7 +132,7 @@ export struct DazzButton {
               .fontSize(this.tokens.fontSize(this.tokens.label(this.controlSize).size))
               .fontWeight(
                 this.strongLabel()
-                  ? this.tokens.type('labelStrong').weight
+                  ? 700
                   : this.tokens.label(this.controlSize).weight
               )
               .fontColor(
@@ -261,7 +259,7 @@ export struct DazzIconButton {
   @Prop hint: string = ''
   @Prop variant: DazzVariant = 'plain'
   @Prop tint: DazzTint = 'neutral'
-  @Prop controlSize: DazzSize = 'tiny'
+  @Prop controlSize: DazzSize = 'medium'
   @Prop disabled: boolean = false
   @Prop focusControlID: string = ''
   @Prop initialFocus: boolean = false

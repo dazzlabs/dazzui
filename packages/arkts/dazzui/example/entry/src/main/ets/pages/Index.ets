@@ -120,8 +120,8 @@ struct Gallery {
         Row({ space: this.tokens.metric('spacing.2') }) {
           Rect().fill(this.tokens.color('primary.600')).width(this.tokens.metric('spacing.3'))
             .height(this.tokens.metric('spacing.3')).borderRadius(this.tokens.metric('radius.tiny'))
-          Text('DazzUI').fontSize(this.tokens.fontSize(this.tokens.type('labelStrong').size))
-            .fontWeight(this.tokens.type('labelStrong').weight).fontColor(this.tokens.color('content'))
+          Text('DazzUI').fontSize(this.tokens.fontSize(this.tokens.type('labelMedium').size))
+            .fontWeight(700).fontColor(this.tokens.color('content'))
           DazzBadge({ label: 'ArkUI', controlSize: 'small' })
         }.width('100%')
       }.height(this.tokens.metric('frame.titlebar.size')).width('100%')
@@ -187,8 +187,8 @@ struct Gallery {
   @LocalBuilder themePanel() {
     Column() {
       Row() {
-        Text('Theme').fontSize(this.tokens.fontSize(this.tokens.type('labelStrong').size))
-          .fontWeight(this.tokens.type('labelStrong').weight).fontColor(this.tokens.color('content')).layoutWeight(1)
+        Text('Theme').fontSize(this.tokens.fontSize(this.tokens.type('labelMedium').size))
+          .fontWeight(700).fontColor(this.tokens.color('content')).layoutWeight(1)
         DazzIconButton({ label: this.dark() ? 'Switch to light' : 'Switch to dark',
           content: this.appearanceGlyph, onAction: () => { this.theme = this.family() + (this.dark() ? '-light' : '-dark') } }).id('appearance-toggle')
       }.height(this.tokens.metric('frame.titlebar.size')).padding({ left: this.tokens.metric('spacing.4'), right: this.tokens.metric('spacing.4') }).width('100%')
@@ -227,8 +227,8 @@ struct Gallery {
         DazzIconButton({ label: 'Toggle sidebar', content: this.sidebarGlyph,
           onAction: () => { this.showList = !this.showList } }).id('toggle-sidebar')
         Text(this.selectedStory()?.name ?? 'Overview')
-          .fontSize(this.tokens.fontSize(this.tokens.type('labelStrong').size))
-          .fontWeight(this.tokens.type('labelStrong').weight).fontColor(this.tokens.color('content'))
+          .fontSize(this.tokens.fontSize(this.tokens.type('labelMedium').size))
+          .fontWeight(700).fontColor(this.tokens.color('content'))
         Text(this.selectedStory() ? String(this.selectedStory()?.examples.length) + ' examples' : String(STORIES.length) + ' components')
           .fontSize(this.tokens.fontSize(this.tokens.type('captionLarge').size)).fontColor(this.tokens.color('content-secondary'))
         Blank()

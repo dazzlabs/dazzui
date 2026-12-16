@@ -126,7 +126,7 @@ impl RenderOnce for Card {
             (0., 0., 0.)
         } else {
             match self.size {
-                Size::Tiny | Size::Small => (t.spacing_3, t.spacing_3, t.spacing_2),
+                Size::Small => (t.spacing_3, t.spacing_3, t.spacing_2),
                 // A hair more inline than block, which keeps a one-line row
                 // inside optically centred.
                 Size::Medium => (t.spacing_3, t.spacing_3_5, t.spacing_3),

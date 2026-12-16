@@ -31,10 +31,9 @@ internal struct SystemSizingMetrics: Sendable, Hashable {
 
   func control(_ size: ControlSize) -> Control {
     switch size {
-    case .tiny: return controls[0]
-    case .small: return controls[1]
-    case .medium: return controls[2]
-    case .large: return controls[3]
+    case .small: return controls[0]
+    case .medium: return controls[1]
+    case .large: return controls[2]
     }
   }
 
@@ -48,7 +47,7 @@ internal struct SystemSizingMetrics: Sendable, Hashable {
     #if os(macOS)
       let body = NSFont.preferredFont(forTextStyle: .body, options: [:]).pointSize
       let scale = body / NSFont.systemFontSize
-      let controls = [NSControl.ControlSize.mini, .small, .regular, .large].map { size in
+      let controls = [NSControl.ControlSize.small, .regular, .large].map { size in
         let fontSize = NSFont.systemFontSize(for: size) * scale
         let button = NSButton(title: "Ag 保存", target: nil, action: nil)
         button.bezelStyle = .rounded

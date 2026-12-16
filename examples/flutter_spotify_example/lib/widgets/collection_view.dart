@@ -452,7 +452,7 @@ class TrackRow extends StatelessWidget {
                       ? FluentIcons.heart_24_filled
                       : FluentIcons.heart_24_regular,
                   active: liked,
-                  size: WidgetSize.tiny,
+                  size: WidgetSize.small,
                   onPressed: onLike,
                 ),
               ),

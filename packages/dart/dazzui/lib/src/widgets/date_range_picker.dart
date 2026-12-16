@@ -600,7 +600,7 @@ class _DateRangePickerState extends State<DateRangePicker> {
                     child: _Summary(
                       value: _draft,
                       strings: widget.strings,
-                      style: vars.labelSmall.copyWith(
+                      style: vars.labelTiny.copyWith(
                         color: vars.colorContentSecondary,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
@@ -640,12 +640,13 @@ class _DateRangePickerState extends State<DateRangePicker> {
   /// over a date and its time, twice, then the durations.
   Widget _side(BuildContext context, ThemeVariables vars) {
     final TextStyle key = vars.captionSmall.copyWith(
-      fontWeight: vars.labelSmall.fontWeight,
+      fontWeight: vars.labelTiny.fontWeight,
       height: 1,
       letterSpacing: 0.06 * (vars.captionSmall.fontSize ?? 11),
       color: vars.colorContentSubtle,
     );
-    final TextStyle date = vars.labelQuiet.copyWith(
+    final TextStyle date = vars.labelMedium.copyWith(
+      fontWeight: FontWeight.w500,
       height: 1,
       color: vars.colorContent,
       fontFeatures: const [FontFeature.tabularFigures()],
@@ -692,7 +693,7 @@ class _DateRangePickerState extends State<DateRangePicker> {
         // A plain button pads its label by the profile's inline step; pulling
         // it back by that sets the name on the column's own edge.
         Transform.translate(
-          offset: Offset(-vars.controlTinyPaddingInline, 0),
+          offset: Offset(-vars.controlSmallPaddingInline, 0),
           child: Menu(
             align: MenuAlign.start,
             items: [
@@ -704,7 +705,7 @@ class _DateRangePickerState extends State<DateRangePicker> {
                 ),
             ],
             trigger: (context, state) => Button(
-              size: WidgetSize.tiny,
+              size: WidgetSize.small,
               variant: ButtonVariant.plain,
               tint: ButtonTint.neutral,
               trailing: const Icon(FluentIcons.chevron_down_12_regular),

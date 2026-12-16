@@ -178,9 +178,9 @@ pub fn ShortcutRecorder(
                         theme.tokens().spacing_3
                     }))
                     .font_weight(if p.value.get().is_empty() {
-                        theme.tokens().label_quiet.font_weight()
+                        theme.tokens().label_medium.with_weight(500).font_weight()
                     } else {
-                        theme.tokens().label_strong.font_weight()
+                        theme.tokens().label_medium.with_weight(700).font_weight()
                     })
                 })
                 .on_press(move || {
@@ -206,7 +206,7 @@ pub fn ShortcutRecorder(
             (!recording.get() && !p.value.get().is_empty() && !p.disabled.get()).then(|| {
                 crate::button()
                     .variant(Variant::Plain)
-                    .size(Size::Tiny)
+                    .size(Size::Small)
                     .icon_only(true)
                     .absolute()
                     .right(move || px(theme.tokens().spacing_2))

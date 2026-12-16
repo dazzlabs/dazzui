@@ -95,7 +95,8 @@ Three layers, each referencing the one above it:
   metrics the design is drawn to (`base.corner`, `base.type`,
   `base.leading`, `base.control-height`, `base.font`). One scale per axis —
   there is no second radius or type scale to alias by accident. Components
-  must never reference `base.*` directly. The underscore marks the layer,
+  use semantic roles for sizes and families. State-specific weights may use
+  the existing `base.font-weight` scale directly. The underscore marks the layer,
   not a generator: nothing writes this file but a person. (The semantic
   layer holds raw values of its own kind — each theme's paper, ink and
   shadow are decided there — but never a hue's ladder.)
@@ -145,10 +146,10 @@ The colour system reads in washes and grades:
 - **Disabled flattens to the groove** — `surface-sunken` fill,
   `content-faint` text, no border — one dead look for every variant, never a
   translucent ghost of the live one.
-- **Selection shifts weight as well as colour.** Rows rest at `labelQuiet`
-  (500) and the selected entry takes the label weight (600); a pill tab's
-  active label and an option card's title go to `labelStrong` (700, display
-  cut). `stroke.control` (1.5px) draws control outlines; `stroke.hairline`
+- **Selection shifts weight as well as colour.** Rows use the size of
+  `labelMedium` with medium weight (500) at rest and its default semibold
+  weight (600) when selected. Active pill tabs and option titles use bold
+  (700). `stroke.control` (1.5px) draws control outlines; `stroke.hairline`
   (1px) draws separators, on every platform and at every display scale — it
   used to halve on Retina to land on one device pixel, and against the
   mockups the system is drawn to a halved rule read as too thin to be a

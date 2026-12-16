@@ -98,7 +98,7 @@ pub fn Slider(p: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
                 })
                 .min_w(move || px(theme.tokens().spacing_10))
                 .style_with(move |s| {
-                    crate::styles::typography(s, theme.tokens().label_small)
+                    crate::styles::typography(s, theme.tokens().label_tiny)
                         .text_color(theme.tokens().color_content_muted.hsla())
                 })
                 .font_family(crate::tokens::Face::Mono.family())
@@ -107,7 +107,7 @@ pub fn Slider(p: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
 }
 fn dimensions(t: &crate::ThemeTokens, size: Size) -> (f32, f32) {
     match size {
-        Size::Tiny | Size::Small => (t.slider_small_track, t.slider_small_thumb),
+        Size::Small => (t.slider_small_track, t.slider_small_thumb),
         Size::Medium => (t.slider_medium_track, t.slider_medium_thumb),
         Size::Large => (t.slider_large_track, t.slider_large_thumb),
     }

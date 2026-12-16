@@ -76,7 +76,7 @@ impl RenderOnce for FormField {
         } else {
             t.color_content_subtle.hsla()
         };
-        let quiet = t.label_quiet;
+        let quiet = t.label_medium.with_weight(500);
 
         let field = div()
             .flex()
@@ -88,7 +88,7 @@ impl RenderOnce for FormField {
                 div().flex().child(
                     div()
                         .text_color(ink)
-                        .type_style(t.label_small)
+                        .type_style(t.label_tiny)
                         .child(crate::foundation::text_child(self.label)),
                 ),
             )

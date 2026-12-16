@@ -24,8 +24,8 @@
 
 .dz-meter__label {
   color: var(--color-content);
-  font-family: var(--label-quiet-font-family);
-  font-size: var(--label-small-font-size);
+  font-family: var(--font-ui);
+  font-size: var(--label-tiny-font-size);
   font-weight: var(--label-medium-font-weight);
   line-height: 1;
 }
@@ -35,7 +35,7 @@
 .dz-meter__value {
   color: var(--color-content-muted);
   font-family: var(--font-code);
-  font-size: var(--label-small-font-size);
+  font-size: var(--label-tiny-font-size);
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }

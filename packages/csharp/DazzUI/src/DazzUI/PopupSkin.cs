@@ -114,7 +114,7 @@ internal static class PopupSkin
         {
             if (args.Key is Windows.System.VirtualKey.Home or Windows.System.VirtualKey.End) args.Handled = true;
         };
-        theme.Typography(item, "labelQuiet");
+        theme.Typography(item, "labelMedium", Microsoft.UI.Text.FontWeights.Medium);
         item.Padding = new Thickness(theme.Number("spacing.2"), theme.Number("menu.item-padding"), theme.Number("spacing.2"), theme.Number("menu.item-padding"));
         Skin.SetCorner(item, Math.Max(0, theme.Number("radius.large") - theme.Number("spacing.1")));
         item.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
@@ -135,8 +135,8 @@ internal static class PopupSkin
         {
             theme = Appearance.GetTheme(item);
             if (Part<Grid>(item, "DazzMenuRow") is Grid row) row.ColumnSpacing = theme.Number("spacing.2");
-            if (Part<TextBlock>(item, "TextBlock") is TextBlock label) Label(label, theme, "labelQuiet");
-            if (Part<TextBlock>(item, "KeyboardAcceleratorTextBlock") is TextBlock hint) Label(hint, theme, "labelSmall");
+            if (Part<TextBlock>(item, "TextBlock") is TextBlock label) Label(label, theme, "labelMedium");
+            if (Part<TextBlock>(item, "KeyboardAcceleratorTextBlock") is TextBlock hint) Label(hint, theme, "labelTiny");
             if (Part<ContentPresenter>(item, "CheckGlyph") is ContentPresenter check)
             {
                 check.Width = check.Height = theme.Number("icon.small");
@@ -182,7 +182,7 @@ internal static class PopupSkin
             item.Margin = new Thickness(theme.Number("spacing.2"), theme.Number("spacing.1"), theme.Number("spacing.2"), theme.Number("spacing.1"));
             return;
         }
-        theme.Typography(item, "labelQuiet");
+        theme.Typography(item, "labelMedium", Microsoft.UI.Text.FontWeights.Medium);
         item.Padding = new Thickness(theme.Number("spacing.2"), theme.Number("menu.item-padding"), theme.Number("spacing.2"), theme.Number("menu.item-padding"));
         Skin.SetCorner(item, Math.Max(0, theme.Number("radius.large") - theme.Number("spacing.1")));
         item.Foreground = theme.Brush("color.content");
@@ -199,8 +199,8 @@ internal static class PopupSkin
             Brush("DazzMenuIconInk", theme.Color("color.content-muted"));
         }
         if (Part<Grid>(item, "DazzMenuRow") is Grid row) row.ColumnSpacing = theme.Number("spacing.2");
-        if (Part<TextBlock>(item, "TextBlock") is TextBlock label) Label(label, theme, "labelQuiet");
-        if (Part<TextBlock>(item, "KeyboardAcceleratorTextBlock") is TextBlock hint) Label(hint, theme, "labelSmall");
+        if (Part<TextBlock>(item, "TextBlock") is TextBlock label) Label(label, theme, "labelMedium");
+        if (Part<TextBlock>(item, "KeyboardAcceleratorTextBlock") is TextBlock hint) Label(hint, theme, "labelTiny");
         foreach (var name in new[] { "CheckGlyph", "SubItemChevron", "IconContent" })
         {
             if (Part<ContentPresenter>(item, name) is not ContentPresenter host) continue;
@@ -223,7 +223,7 @@ internal static class PopupSkin
 
     private static void Label(TextBlock label, Theme theme, string token)
     {
-        theme.Text("", token).CopyTo(label);
+        theme.Text("", token, token == "labelMedium" ? Microsoft.UI.Text.FontWeights.Medium : null).CopyTo(label);
         label.TextWrapping = TextWrapping.NoWrap;
         label.LineHeight = label.Height = label.FontSize;
         label.UseLayoutRounding = false;

@@ -68,8 +68,8 @@ public struct Callout<Leading: View, Description: View, Trailing: View>: View {
             .foregroundStyle(grade(.hovered))
         }
         description()
-          .font(.system(size: vars.labelQuiet.size, weight: vars.captionSmall.weight))
-          .lineBox(vars.labelQuiet, lineHeight: bodyLeading * vars.labelQuiet.size)
+          .font(.system(size: vars.labelMedium.size, weight: vars.captionSmall.weight))
+          .lineBox(vars.labelMedium.withWeight(.medium), lineHeight: bodyLeading * vars.labelMedium.size)
           .foregroundStyle(grade(.normal))
       }
       .frame(maxWidth: .infinity, alignment: .leading)

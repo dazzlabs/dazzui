@@ -26,7 +26,6 @@ fn number(p: &Value, k: &str, fallback: f64) -> f64 {
 }
 pub(super) fn size(p: &Value, fallback: &str) -> Size {
     match string(p, "size", fallback) {
-        "tiny" => Size::Tiny,
         "small" => Size::Small,
         "large" => Size::Large,
         _ => Size::Medium,
@@ -212,15 +211,7 @@ pub(super) fn render_with(
     }
     let kind = n["$el"].as_str().ok_or("Expected a story node")?;
     let p = &n["props"];
-    let s = size(
-        p,
-        match kind {
-            "Button" | "Progress" => "small",
-            "IconButton" | "Toggle" => "tiny",
-            "ToggleGroup" => "small",
-            _ => "medium",
-        },
-    );
+    let s = size(p, "medium");
     let t = tint(
         p,
         match kind {
@@ -1339,13 +1330,13 @@ pub(super) fn render_with(
             if p.get("label").is_some() || boolean(p, "showValue") {
                 let head = box_(gtk::Orientation::Horizontal, "3");
                 if let Some(title) = p["label"].as_str() {
-                    let title = label(title, "label-small");
+                    let title = label(title, "label-tiny");
                     title.add_css_class("dz-meter-label");
                     title.set_hexpand(true);
                     head.append(&title);
                 }
                 if boolean(p, "showValue") {
-                    let reading = label(&format!("{}%", (fraction * 100.).round()), "label-small");
+                    let reading = label(&format!("{}%", (fraction * 100.).round()), "label-tiny");
                     reading.add_css_class("dz-meter-value");
                     head.append(&reading);
                 }

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../foundation/font_face.dart';
 import '../foundation/widget_size.dart';
 import '../foundation/widget_tint.dart';
 import '../generated/theme_variables.dart';
@@ -98,13 +99,10 @@ class Avatar extends StatelessWidget {
     final double dimension = dimensionOf(vars, size);
     final ColorSwatch<int> ramp = _ramp(vars);
 
-    // The square takes the container corner rather than the control corner. An
-    // avatar is a thing rather than something you press, and under Bright —
-    // where the control corner is a pill — a control-cornered square would go
-    // round and stop being the shape that says "project".
+    // Square avatars keep a finite corner in Bright, even on the smallest size.
     final BorderRadius radius = shape == AvatarShape.circle
         ? BorderRadius.circular(vars.radiusFull)
-        : BorderRadius.circular(vars.radiusMedium);
+        : BorderRadius.circular(vars.avatarRadius);
 
     // The type moves one step of the scale per size — 11, 12, 13 — rather than
     // tracking the box, which grows nearly twice as fast: two letters at a
@@ -141,11 +139,14 @@ class Avatar extends StatelessWidget {
           children: [
             Center(
               child: DefaultTextStyle.merge(
-                style: vars.labelStrong.copyWith(
-                  fontSize: label.fontSize,
-                  height: 1,
-                  color: ramp[vars.controlColorTintedContentNormalShade]!,
-                ),
+                style: vars.labelMedium
+                    .inFace(vars.fontDisplay)
+                    .copyWith(
+                      fontWeight: FontWeight.w700,
+                      fontSize: label.fontSize,
+                      height: 1,
+                      color: ramp[vars.controlColorTintedContentNormalShade]!,
+                    ),
                 child: mark,
               ),
             ),
@@ -200,7 +201,7 @@ class AvatarGroup extends StatelessWidget {
     final Color cut = ring ?? vars.colorSurface;
     final BorderRadius radius = shape == AvatarShape.circle
         ? BorderRadius.circular(vars.radiusFull)
-        : BorderRadius.circular(vars.radiusMedium);
+        : BorderRadius.circular(vars.avatarRadius);
 
     // A third of the box, on every size — a fixed overlap would swallow a
     // small avatar and barely touch a large one.
@@ -230,13 +231,16 @@ class AvatarGroup extends StatelessWidget {
           ),
           child: Text(
             '+$hidden',
-            style: vars.labelStrong.copyWith(
-              fontSize: size.namedSize == NamedSize.large
-                  ? vars.labelMedium.fontSize
-                  : vars.captionSmall.fontSize,
-              height: 1,
-              color: vars.colorContentMuted,
-            ),
+            style: vars.labelMedium
+                .inFace(vars.fontDisplay)
+                .copyWith(
+                  fontWeight: FontWeight.w700,
+                  fontSize: size.namedSize == NamedSize.large
+                      ? vars.labelMedium.fontSize
+                      : vars.captionSmall.fontSize,
+                  height: 1,
+                  color: vars.colorContentMuted,
+                ),
           ),
         ),
     ];

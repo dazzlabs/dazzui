@@ -9,7 +9,7 @@
   display: inline-flex;
   align-items: center;
   white-space: nowrap;
-  font-family: var(--label-strong-font-family);
+  font-family: var(--font-display);
   font-weight: var(--label-medium-font-weight);
   line-height: 1;
 }
@@ -29,14 +29,14 @@
   border-radius: var(--radius-tiny);
   background-color: var(--color-surface-inset);
   color: var(--color-content);
-  font-weight: var(--label-strong-font-weight);
+  font-weight: var(--base-font-weight-bold);
 }
 
 /* Sizes ------------------------------------------------------------------- */
 
 .dz-key-cap[data-size='small'],
 .dz-key-cap[data-size='medium'] {
-  font-size: var(--label-small-font-size);
+  font-size: var(--label-tiny-font-size);
 }
 
 .dz-key-cap[data-size='large'] {

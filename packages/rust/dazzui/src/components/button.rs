@@ -42,7 +42,7 @@ impl Button {
     pub fn new(id: impl Into<ElementId>) -> Self {
         Button {
             id: id.into(),
-            size: Size::Small,
+            size: Size::Medium,
             variant: Variant::Recessed,
             tint: Tint::Primary,
             disabled: false,
@@ -146,10 +146,7 @@ impl RenderOnce for Button {
             .when(leading, |this| this.pl(trimmed))
             .when(trailing, |this| this.pr(trimmed))
             .when(self.full_width, |this| this.w_full())
-            .when(filled, |this| {
-                this.font_weight(t.label_strong.font_weight())
-                    .shadow(shadows(t.shadow_2xs))
-            });
+            .when(filled, |this| this.shadow(shadows(t.shadow_2xs)));
         button = if press.pressed(cx) {
             button.control_colors(ControlColors::resolve(
                 t,
@@ -179,7 +176,7 @@ impl RenderOnce for Button {
         let shortcut = self.shortcut.map(|shortcut| {
             div()
                 .min_h(px(profile.content.line_height))
-                .font_family(t.label_strong.face.family())
+                .font_family(crate::tokens::Face::Display.family())
                 .opacity(0.7)
                 .child(shortcut)
         });

@@ -44,7 +44,7 @@ test('navigation tabs measure, promote, close and select through their real cont
           return h(Tabs, {items, value,
             onValueChange(next) {changes.push(next); if (options.accept !== false) setValue(next)},
             onClose: options.close === false ? undefined : next => closes.push(next),
-            trailing: options.documents ? h(IconButton, {label:'New', size:'tiny', tint:'neutral', variant:'plain'},
+            trailing: options.documents ? h(IconButton, {label:'New', size:'small', tint:'neutral', variant:'plain'},
               h(Icon, {icon:MoreHorizontalRegular, size:14})) : undefined,
           })
         }

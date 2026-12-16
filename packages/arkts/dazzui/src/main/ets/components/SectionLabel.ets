@@ -9,9 +9,9 @@ export struct DazzSectionLabel {
   @Prop tint: DazzTint = 'neutral'
   build() {
     Text(this.label)
-      .fontSize(this.tokens.fontSize(this.tokens.type('labelSmall').size))
-      .fontWeight(this.tokens.type('labelSmall').weight)
-      .lineHeight(this.tokens.fontSize(this.tokens.type('labelSmall').leading))
+      .fontSize(this.tokens.fontSize(this.tokens.type('labelTiny').size))
+      .fontWeight(this.tokens.type('labelTiny').weight)
+      .lineHeight(this.tokens.fontSize(this.tokens.type('labelTiny').leading))
       .fontColor(
         this.faint
           ? this.tokens.color('content-faint')

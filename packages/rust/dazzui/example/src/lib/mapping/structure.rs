@@ -444,7 +444,7 @@ macro_rules! sidebar_action {
     ($function:ident, $component:ident $(, $method:ident: $prop:literal)*) => {
         fn $function(node: &Node, window: &mut Window, cx: &mut App) -> AnyElement {
             let mut button = $component::new(node.id(), node.string("label").unwrap_or_default())
-                .size(node.option("size", Size::parse).unwrap_or(Size::Tiny))
+                .size(node.option("size", Size::parse).unwrap_or(Size::Medium))
                 .variant(node.option("variant", Variant::parse).unwrap_or(Variant::Plain))
                 .tint(node.option("tint", Tint::parse).unwrap_or(Tint::Neutral))
                 .disabled(node.flag("disabled"))

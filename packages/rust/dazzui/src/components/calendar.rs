@@ -674,12 +674,12 @@ impl RenderOnce for Calendar {
                 }
 
                 // The bar: a chevron at each end of the month's name, in the
-                // tiny glyph square. A middle month of a run has neither, and
+                // medium glyph square. A middle month of a run has neither, and
                 // keeps the room.
                 let spacer = || {
                     div()
                         .flex_none()
-                        .size(px(t.control_tiny_size))
+                        .size(px(t.control_medium_size))
                         .into_any_element()
                 };
                 let mut head = div()
@@ -746,7 +746,7 @@ impl RenderOnce for Calendar {
                         .text_color(t.color_content_subtle.hsla())
                         .font_family(t.caption_small.face.family())
                         .text_size(px(t.caption_small.size))
-                        .font_weight(t.label_small.font_weight())
+                        .font_weight(t.label_tiny.font_weight())
                         .line_height(px(t.caption_small.size))
                         .child(crate::foundation::text_child((self.strings.weekday)(
                             weekday,
@@ -854,11 +854,11 @@ fn day_cell(
     // Today is a weight heavier, and a picked day the selection's weight —
     // the half of a selection that survives on a monochrome theme.
     let weight = if state.today {
-        t.label_strong.font_weight()
+        t.label_medium.with_weight(700).font_weight()
     } else if state.picked {
         t.label_medium.font_weight()
     } else {
-        t.label_quiet.font_weight()
+        t.label_medium.with_weight(500).font_weight()
     };
 
     // The span between the two ends is one band: the days inside square
@@ -892,9 +892,9 @@ fn day_cell(
         .size(px(cell))
         .bg(surface)
         .text_color(content)
-        .font_family(t.label_quiet.face.family())
-        .text_size(px(t.label_quiet.size))
-        .line_height(px(t.label_quiet.size))
+        .font_family(t.label_medium.face.family())
+        .text_size(px(t.label_medium.size))
+        .line_height(px(t.label_medium.size))
         .font_weight(weight)
         .tabular_nums()
         .child(crate::foundation::text_child(day.day().to_string()));

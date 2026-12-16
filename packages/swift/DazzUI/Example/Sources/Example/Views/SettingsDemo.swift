@@ -43,7 +43,7 @@ struct SettingsDemo: View {
           }
           PreferenceSection(label: "恢复默认设置") {
             PreferenceRow(title: "重置快捷键", trailing: {
-              DazzUI.Button("恢复默认设置…", size: .tiny, variant: .recessed, enabled: submit != "Enter") {
+              DazzUI.Button("恢复默认设置…", size: .small, variant: .recessed, enabled: submit != "Enter") {
                 confirmReset = true
               }
             })

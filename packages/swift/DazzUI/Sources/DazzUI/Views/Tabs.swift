@@ -119,8 +119,8 @@ public struct Tabs<Value: Hashable, Trailing: View>: View {
     let ruler = TabsRulerPlan(items: items, active: active, canClose: onClose != nil)
     var signature = TabsRulerSignature(
       probes: ruler.probes, label: vars.labelMedium, caption: vars.captionSmall,
-      selectedWeight: vars.labelStrong.weight, padding: vars.spacing25, gap: vars.spacing15,
-      closePadding: vars.spacing1, controlWidth: vars.metrics(.tiny).size,
+      selectedWeight: .bold, padding: vars.spacing25, gap: vars.spacing15,
+      closePadding: vars.spacing1, controlWidth: vars.metrics(.small).size,
       font: font, locale: locale, displayScale: displayScale, direction: layoutDirection)
     #if !os(Windows) && !os(Linux) && !os(WASI) && canImport(Darwin)
       signature.dynamicTypeSize = dynamicTypeSize
@@ -133,7 +133,7 @@ public struct Tabs<Value: Hashable, Trailing: View>: View {
     let large = items.count > 32
     let fit = hasWidths
       ? TabsFit.resolve(ruler.slots, active: active, widths: measured.widths,
-                        moreWidth: vars.metrics(.tiny).size)
+                        moreWidth: vars.metrics(.small).size)
       : TabsFit(compact: large, shown: large ? 1 : items.count, basis: 0, floor: 0)
     let probes = large && hasWidths ? ruler.liveProbes : ruler.probes
 
@@ -201,7 +201,7 @@ public struct Tabs<Value: Hashable, Trailing: View>: View {
         // selection, ruler or trailing control checks the actual width again.
         let reported = hasWidths && TabsFit.resolve(
           ruler.slots, active: active, widths: measured.widths,
-          moreWidth: vars.metrics(.tiny).size, room: width) == fit
+          moreWidth: vars.metrics(.small).size, room: width) == fit
           ? measured.widths[.room] ?? width : width
         Color.clear.preference(key: TabsMeasureKey.self, value: [.room: reported])
       }
@@ -509,7 +509,7 @@ private struct TabsTab<Value: Hashable>: View {
       }
     }
     .font(vars.labelMedium.font)
-    .fontWeight(selected ? vars.labelStrong.weight : vars.labelMedium.weight)
+    .fontWeight(selected ? .bold : vars.labelMedium.weight)
     .foregroundStyle(selected || hovered ? vars.colorContent : vars.colorContentSubtle)
     .padding(.horizontal, vars.spacing25)
     .frame(maxHeight: .infinity)
@@ -518,7 +518,7 @@ private struct TabsTab<Value: Hashable>: View {
       HStack(spacing: 0) {
         labelStack
         if item.closable, close != nil, !compact {
-          let closeSize = vars.metrics(.tiny).size
+          let closeSize = vars.metrics(.small).size
           Color.clear
             .frame(width: closeSize, height: closeSize)
             .padding(.leading, -vars.spacing15)

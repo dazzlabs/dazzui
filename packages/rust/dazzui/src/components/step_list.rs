@@ -96,7 +96,7 @@ impl Step {
 impl RenderOnce for Step {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = cx.theme();
-        let style = t.label_quiet;
+        let style = t.label_medium.with_weight(500);
         let (color, weight) = match self.status {
             StepStatus::Done => (t.color_content_muted.hsla(), style.font_weight()),
             StepStatus::Active => (t.color_content.hsla(), t.label_medium.font_weight()),
@@ -146,9 +146,9 @@ impl RenderOnce for Step {
                 .ml_auto()
                 .text_color(meta_color)
                 .font_family(t.caption_small.face.family())
-                .text_size(px(t.label_small.size))
+                .text_size(px(t.label_tiny.size))
                 .font_weight(t.caption_small.font_weight())
-                .line_height(px(t.label_small.size))
+                .line_height(px(t.label_tiny.size))
                 .child(meta)
         });
 

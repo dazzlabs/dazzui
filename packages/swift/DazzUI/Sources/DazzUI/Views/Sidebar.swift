@@ -496,7 +496,7 @@ public struct SidebarTrigger<IconContent: View>: View {
 
   public init(
     label: String = "Toggle sidebar",
-    size: ControlSize = .tiny,
+    size: ControlSize = .medium,
     variant: ControlVariant = .plain,
     tint: Tint = .neutral,
     action: (() -> Void)? = nil,
@@ -531,7 +531,7 @@ public extension SidebarTrigger where IconContent == Icon {
   /// A sidebar trigger with the default panel-left glyph.
   init(
     label: String = "Toggle sidebar",
-    size: ControlSize = .tiny,
+    size: ControlSize = .medium,
     variant: ControlVariant = .plain,
     tint: Tint = .neutral,
     action: (() -> Void)? = nil
@@ -758,7 +758,7 @@ public struct SidebarInput: View {
     TextField(
       text: $text,
       placeholder: placeholder,
-      size: .small,
+      size: .medium,
       enabled: enabled,
       onSubmit: onSubmit
     )
@@ -805,7 +805,7 @@ public struct SidebarGroupLabel<Content: View>: View {
     let vars = theme.vars
     HStack(spacing: 0) {
       if theme.usesMacControls {
-        content().font(vars.bodySmall.resolvedFont(weight: vars.labelSmall.weight))
+        content().font(vars.bodySmall.resolvedFont(weight: vars.labelTiny.weight))
           .lineBox(vars.bodySmall)
           .foregroundStyle(vars.colorContentMuted)
       } else {

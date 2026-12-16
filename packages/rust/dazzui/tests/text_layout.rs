@@ -21,7 +21,7 @@ impl Render for Labels {
             .child(
                 div()
                     .w(px(80.))
-                    .type_style(cx.theme().label_quiet)
+                    .type_style(cx.theme().label_medium.with_weight(500))
                     .debug_selector(|| "wrapped".into())
                     .child(dazzui::foundation::text_child(
                         "A longer sentence has several words",
@@ -30,7 +30,7 @@ impl Render for Labels {
             .child(
                 div()
                     .w(px(80.))
-                    .type_style(cx.theme().label_quiet)
+                    .type_style(cx.theme().label_medium.with_weight(500))
                     .truncate()
                     .debug_selector(|| "truncated".into())
                     .child(dazzui::foundation::text_child(
@@ -122,7 +122,7 @@ fn labels_keep_geometry_through_type_erasure(cx: &mut TestAppContext) {
     for theme in ["studio-light", "bright-dark", "graphite-light"] {
         cx.update(|_, cx| Theme::set(theme, cx));
         cx.run_until_parked();
-        let single_line = cx.update(|_, cx| px(cx.theme().label_quiet.line_height));
+        let single_line = cx.update(|_, cx| px(cx.theme().label_medium.line_height));
         assert!(cx.debug_bounds("wrapped").unwrap().size.height > single_line);
         assert_eq!(
             cx.debug_bounds("truncated").unwrap().size.height,
@@ -130,7 +130,7 @@ fn labels_keep_geometry_through_type_erasure(cx: &mut TestAppContext) {
         );
         assert_eq!(
             cx.debug_bounds("single-line").unwrap().size.height,
-            cx.update(|_, cx| px(cx.theme().label_small.line_height)),
+            cx.update(|_, cx| px(cx.theme().label_tiny.line_height)),
             "{theme}: a fitted label does not wrap its last glyph"
         );
         for (plain, boxed) in [

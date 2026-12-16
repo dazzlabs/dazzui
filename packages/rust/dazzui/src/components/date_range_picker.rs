@@ -448,7 +448,7 @@ fn key(t: &'static ThemeTokens, text: &SharedString) -> Div {
         .text_color(t.color_content_subtle.hsla())
         .font_family(t.caption_small.face.family())
         .text_size(px(t.caption_small.size))
-        .font_weight(t.label_small.font_weight())
+        .font_weight(t.label_tiny.font_weight())
         .line_height(px(t.caption_small.size))
         .whitespace_nowrap()
         .child(crate::foundation::text_child(text.to_uppercase()))
@@ -674,14 +674,14 @@ impl RenderOnce for DateRangePicker {
                     // A plain button pads its label by the profile's inline
                     // step; pulling the row back by it sets the name on the
                     // column's own edge.
-                    .ml(px(-t.control_tiny_padding_inline))
+                    .ml(px(-t.control_small_padding_inline))
                     .child(
                         Menu::new(kit::child_id(&id, "presets"))
                             .align(Align::Start)
                             .tint(self.tint)
                             .trigger(move |press, _, _, _| {
                                 Button::new("quick")
-                                    .size(Size::Tiny)
+                                    .size(Size::Small)
                                     .variant(Variant::Plain)
                                     .tint(Tint::Neutral)
                                     .on_click(move |_, window, cx| press(window, cx))
@@ -723,8 +723,8 @@ impl RenderOnce for DateRangePicker {
                                         .min_w_0()
                                         .overflow_hidden()
                                         .whitespace_nowrap()
-                                        .type_style(t.label_quiet)
-                                        .line_height(px(t.label_quiet.size))
+                                        .type_style(t.label_medium.with_weight(500))
+                                        .line_height(px(t.label_medium.size))
                                         .tabular_nums()
                                         .child(crate::foundation::text_child((self.strings.day)(
                                             at.date(),
@@ -777,7 +777,7 @@ impl RenderOnce for DateRangePicker {
                 let picker = picker.clone();
                 let minutes = duration.minutes;
                 Toggle::new(kit::child_id(&id, &format!("duration-{index}")))
-                    .size(Size::Tiny)
+                    .size(Size::Small)
                     .variant(Variant::Outlined)
                     .tint(self.tint)
                     .pressed(draft.matches_duration(duration))
@@ -796,7 +796,7 @@ impl RenderOnce for DateRangePicker {
             let all_day = {
                 let picker = picker.clone();
                 Toggle::new(kit::child_id(&id, "all-day"))
-                    .size(Size::Tiny)
+                    .size(Size::Small)
                     .variant(Variant::Outlined)
                     .tint(self.tint)
                     .pressed(draft.value.all_day)
@@ -870,7 +870,7 @@ impl RenderOnce for DateRangePicker {
                         .min_w_0()
                         .overflow_hidden()
                         .text_color(t.color_content_secondary.hsla())
-                        .type_style(t.label_small)
+                        .type_style(t.label_tiny)
                         .tabular_nums()
                         .child(summary(t, &draft.value, &self.strings)),
                 )

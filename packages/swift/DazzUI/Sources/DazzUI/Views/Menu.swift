@@ -415,7 +415,7 @@ struct MenuGroupLabel: View {
     let vars = theme.vars
 
     Text(title)
-      .font(.system(size: vars.captionSmall.size, weight: vars.labelSmall.weight))
+      .font(.system(size: vars.captionSmall.size, weight: vars.labelTiny.weight))
       .foregroundStyle(vars.colorContentSubtle)
       .lineLimit(1)
       // `line-height: 1`: the line box is the face's size, and the face's own
@@ -513,7 +513,7 @@ struct MenuRow: View {
           // a row this short would be furniture.
           shortcut
             .environment(\.isHighlightedMenuItem, highlighted)
-            .font(.system(size: vars.labelSmall.size, weight: vars.labelSmall.weight))
+            .font(.system(size: vars.labelTiny.size, weight: vars.labelTiny.weight))
             .foregroundStyle(highlighted ? vars.colorOnAccent : vars.colorContentFaint)
         }
         if isBranch {
@@ -523,7 +523,7 @@ struct MenuRow: View {
             .foregroundStyle(detail)
         }
       }
-      .font(theme.usesMacControls ? vars.bodyMedium.font : vars.labelQuiet.font)
+      .font(theme.usesMacControls ? vars.bodyMedium.font : vars.labelMedium.font.weight(.medium))
       .lineLimit(1)
       .foregroundStyle(content(state: state))
       // Match the one-em line box even when an icon overhangs into the padding.

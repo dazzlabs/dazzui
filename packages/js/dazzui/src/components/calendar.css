@@ -32,7 +32,7 @@
   width: calc(7 * var(--dz-calendar-cell) + 6 * var(--calendar-cell-gap));
 }
 
-/* The bar: a chevron at each end of the month's name, in the tiny glyph
+/* The bar: a chevron at each end of the month's name, in the medium glyph
    square. A middle month of a run has neither, and keeps the room. */
 .dz-calendar__head {
   display: flex;
@@ -42,8 +42,8 @@
 }
 
 .dz-calendar__spacer {
-  width: var(--control-tiny-size);
-  height: var(--control-tiny-size);
+  width: var(--control-medium-size);
+  height: var(--control-medium-size);
 }
 
 .dz-calendar__title {
@@ -75,7 +75,7 @@
   color: var(--color-content-subtle);
   font-family: var(--caption-small-font-family);
   font-size: var(--caption-small-font-size);
-  font-weight: var(--label-small-font-weight);
+  font-weight: var(--label-tiny-font-weight);
   line-height: 1;
 }
 
@@ -91,9 +91,9 @@
   background-color: var(--control-surface);
   color: var(--control-content);
   cursor: pointer;
-  font-family: var(--label-quiet-font-family);
-  font-size: var(--label-quiet-font-size);
-  font-weight: var(--label-quiet-font-weight);
+  font-family: var(--font-ui);
+  font-size: var(--label-medium-font-size);
+  font-weight: var(--base-font-weight-medium);
   line-height: 1;
   font-variant-numeric: tabular-nums;
   transition:
@@ -135,7 +135,7 @@
    when the day is picked or inside a range, in whatever ink the recipe
    gives the label, so today is never lost under a selection. */
 .dz-calendar__day[data-today] {
-  font-weight: var(--label-strong-font-weight);
+  font-weight: var(--base-font-weight-bold);
 }
 
 .dz-calendar__day[data-today]:not([data-selected]):not([data-range]) {

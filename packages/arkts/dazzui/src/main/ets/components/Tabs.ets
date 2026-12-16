@@ -58,7 +58,7 @@ export struct DazzSegmentedControl {
       this.getUIContext().getMeasureUtils().measureTextSize({
         textContent: item.label,
         fontSize: this.tokens.fontSize(this.tokens.label(this.controlSize).size),
-        fontWeight: this.tokens.type(this.selected(item) ? 'labelMedium' : 'labelQuiet').weight,
+        fontWeight: this.selected(item) ? this.tokens.type('labelMedium').weight : 500,
       }).width
     ))
     return label + 2 * this.tokens.size(this.controlSize, 'padding.inline') +
@@ -104,7 +104,7 @@ export struct DazzSegmentedControl {
         if (!this.iconOnly || !item.icon) {
           Text(item.label)
             .fontSize(this.tokens.fontSize(this.tokens.label(this.controlSize).size))
-            .fontWeight(this.tokens.type(this.selected(item) ? 'labelMedium' : 'labelQuiet').weight)
+            .fontWeight(this.selected(item) ? this.tokens.type('labelMedium').weight : 500)
             .fontColor(this.ink(item))
         }
       }.justifyContent(FlexAlign.Center)
@@ -161,18 +161,18 @@ export struct DazzPillTabs {
   aboutToAppear(): void { this.localValue = this.defaultValue || this.items.find((item: DazzItem) => !item.disabled)?.value || '' }
   selected(item: DazzItem): boolean { return item.value === (this.value ?? this.localValue) }
   @LocalBuilder label(value: string, item: DazzItem) {
-    Text(value).fontSize(this.tokens.fontSize(this.tokens.type('labelSmall').size))
-      .fontWeight(this.tokens.type(this.selected(item) ? 'labelStrong' : 'labelSmall').weight)
+    Text(value).fontSize(this.tokens.fontSize(this.tokens.type('labelTiny').size))
+      .fontWeight(this.selected(item) ? 700 : this.tokens.type('labelTiny').weight)
       .fontColor(this.selected(item) ? this.tokens.paint('filled', 'content', 'normal', this.tint) : this.tokens.color(this.hoveredValue === item.value && !item.disabled ? 'content' : 'content-nav'))
   }
   widthForTabs(): number {
     return this.items.reduce((width: number, item: DazzItem) => {
       const measure = (value: string): number => this.getUIContext().px2vp(Number(
         this.getUIContext().getMeasureUtils().measureTextSize({ textContent: value,
-          fontSize: this.tokens.fontSize(this.tokens.type('labelSmall').size),
-          fontWeight: this.tokens.type(this.selected(item) ? 'labelStrong' : 'labelSmall').weight }).width))
+          fontSize: this.tokens.fontSize(this.tokens.type('labelTiny').size),
+          fontWeight: this.selected(item) ? 700 : this.tokens.type('labelTiny').weight }).width))
       return width + measure(item.label) + 2 * this.tokens.metric('spacing.3') +
-        (item.count === undefined ? 0 : measure(String(item.count)) + this.tokens.size('tiny', 'gap'))
+        (item.count === undefined ? 0 : measure(String(item.count)) + this.tokens.size('small', 'gap'))
     }, 0) + Math.max(0, this.items.length - 1) * this.tokens.metric('spacing.2')
   }
   activate(index: number): void {
@@ -205,11 +205,11 @@ export struct DazzPillTabs {
   }
   @LocalBuilder tab(item: DazzItem, index: number) {
     Button({ type: ButtonType.Normal }) {
-      Row({ space: this.tokens.size('tiny', 'gap') }) {
+      Row({ space: this.tokens.size('small', 'gap') }) {
         this.label(item.label, item)
         if (item.count !== undefined) { this.label(String(item.count), item) }
-      }.height(this.tokens.size('tiny'))
-    }.height(this.tokens.size('tiny'))
+      }.height(this.tokens.size('small'))
+    }.height(this.tokens.size('small'))
       .padding({ left: this.tokens.metric('spacing.3'), right: this.tokens.metric('spacing.3'), top: 0, bottom: 0 })
       .backgroundColor(this.selected(item) ? this.tokens.paint('filled', 'surface', 'normal', this.tint) : this.tokens.color(this.hoveredValue === item.value && !item.disabled ? 'surface-sunken' : 'surface-inset'))
       .opacity(item.disabled ? 0.5 : 1)
@@ -233,7 +233,7 @@ export struct DazzPillTabs {
         this.tab(item, index)
       }, (item: DazzItem) => item.value)
     }.width(this.widthForTabs()).constraintSize({ maxWidth: '100%' })
-      .height(this.tokens.size('tiny')).accessibilityRole(AccessibilityRoleType.TAB_BAR)
+      .height(this.tokens.size('small')).accessibilityRole(AccessibilityRoleType.TAB_BAR)
       .id(this.focusScope + '-group').focusScopeId(this.focusScope, true, false)
       .accessibilityText(this.accessibilityLabel)
       .onKeyEvent((event: KeyEvent) => this.handleKey(event))
@@ -332,9 +332,9 @@ struct NavigationGlyphButton {
       // Forwarded builders can retain a primitive child prop. Share the live
       // interaction object so the glyph updates with the native button face.
       NavigationGlyph({ icon: this.icon, iconSize: this.iconSize, interaction: this.interaction })
-    }.id(this.controlID).width(this.tokens.size('tiny')).height(this.tokens.size('tiny')).padding(0)
+    }.id(this.controlID).width(this.tokens.size('small')).height(this.tokens.size('small')).padding(0)
       .backgroundColor(this.hovered() ? this.tokens.color('surface-subtle') : this.tokens.paint('plain', 'surface', this.state(), 'neutral'))
-      .border({ width: this.tokens.metric('stroke.hairline'), radius: this.tokens.size('tiny', 'radius'), color: this.tokens.paint('plain', 'border', this.state(), 'neutral') })
+      .border({ width: this.tokens.metric('stroke.hairline'), radius: this.tokens.size('small', 'radius'), color: this.tokens.paint('plain', 'border', this.state(), 'neutral') })
       .focusBox({ margin: LengthMetrics.vp(this.tokens.metric('focus.offset')),
         strokeWidth: LengthMetrics.vp(this.tokens.metric('focus.width')), strokeColor: ColorMetrics.resourceColor(this.tokens.focus()) })
       .focusOnTouch(true)
@@ -406,7 +406,7 @@ struct NavigationTab {
             if (this.record.item.icon) { DazzIcon({ name: this.record.item.icon, iconSize: this.tokens.metric('tabs.icon-size'), color: this.ink() }) }
             if (this.labelVisible()) {
               Text(this.record.item.label).fontSize(this.tokens.fontSize(this.tokens.type('labelMedium').size))
-                .fontWeight(this.tokens.type(this.selected ? 'labelStrong' : 'labelMedium').weight)
+                .fontWeight(this.selected ? 700 : this.tokens.type('labelMedium').weight)
                 .lineHeight(this.tokens.fontSize(this.tokens.type('labelMedium').size)).fontColor(this.ink()).maxLines(1)
               if (this.record.item.detail) {
                 Text(this.record.item.detail).fontSize(this.tokens.fontSize(this.tokens.type('labelMedium').size))
@@ -496,7 +496,7 @@ export struct DazzTabs {
   textWidth(label: string, role: string, strong: boolean = false): number {
     const type = this.tokens.type(role)
     return this.getUIContext().px2vp(Number(this.getUIContext().getMeasureUtils().measureTextSize({
-      textContent: label, fontSize: this.tokens.fontSize(type.size), fontWeight: this.tokens.type(strong ? 'labelStrong' : 'labelMedium').weight,
+      textContent: label, fontSize: this.tokens.fontSize(type.size), fontWeight: strong ? 700 : this.tokens.type('labelMedium').weight,
     }).width))
   }
   itemWidth(item: DazzTabItem, compact: boolean): number {
@@ -509,7 +509,7 @@ export struct DazzTabs {
     }
     if (item.count !== undefined) parts.push(this.textWidth(String(item.count), 'captionSmall'))
     const close = !compact && item.closable && this.onClose
-      ? this.tokens.size('tiny') - this.tokens.metric('spacing.1.5') + this.tokens.metric('spacing.1') : 0
+      ? this.tokens.size('small') - this.tokens.metric('spacing.1.5') + this.tokens.metric('spacing.1') : 0
     return Math.round(2 * this.tokens.metric('spacing.2.5') + parts.reduce((sum: number, width: number): number => sum + width, 0) +
       Math.max(0, parts.length - 1) * this.tokens.metric('spacing.1.5') + close)
   }
@@ -517,7 +517,7 @@ export struct DazzTabs {
     return fitTabs(this.items.map((item: DazzTabItem): number => this.itemWidth(item, false)),
       this.items.map((item: DazzTabItem): number => this.itemWidth(item, true)), this.items.findIndex((item: DazzTabItem): boolean => item.value === this.value),
       this.available < 0 ? Infinity : this.available, this.trailing ? this.tailWidth + this.tokens.metric('spacing.1') : 0,
-      this.tokens.size('tiny') + this.tokens.metric('spacing.1'))
+      this.tokens.size('small') + this.tokens.metric('spacing.1'))
   }
   ordered(): DazzTabItem[] {
     const fit = this.fit()

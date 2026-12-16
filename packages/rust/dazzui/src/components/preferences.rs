@@ -176,7 +176,7 @@ impl RenderOnce for PreferenceSection {
                         .type_style(if grouped {
                             t.title_small
                         } else {
-                            t.label_small
+                            t.label_tiny
                         })
                         .text_color(if grouped {
                             t.color_content.hsla()
@@ -577,7 +577,7 @@ impl RenderOnce for PreferenceRow {
                             .type_style(if grouped {
                                 t.body_medium
                             } else {
-                                t.label_quiet
+                                t.label_medium.with_weight(500)
                             })
                             .child(crate::foundation::text_child(self.title)),
                     )

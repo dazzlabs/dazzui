@@ -195,6 +195,7 @@ export function expandThemes(source) {
       for (const [path, value] of Object.entries(values)) {
         if (path === 'type') continue
         put(path, mode, value)
+        if (path === 'radius.medium') put('avatar.radius', mode, value)
       }
       if (values.type) {
         for (const [face, value] of typeFaces(document, values.type)) {
@@ -253,7 +254,7 @@ export function expandThemes(source) {
  * `[size, leading]` in px, and `label`: the size the platform sets a
  * control's text in. Each face keeps its family and weight and moves to its
  * step's size; a face whose leading is its own size (the `label` faces,
- * which never wrap) keeps that, and the `small` step's label faces — what a
+ * which never wrap) keeps that, and the default control labels — what a
  * control's text is set in — take `label`. The headline steps are not the
  * chrome's and are left alone.
  */
@@ -262,11 +263,16 @@ function typeFaces(document, scale) {
   for (const [name, token] of Object.entries(document ?? {})) {
     if (token?.$type !== 'typography') continue
     const value = token.$value
-    const step = /^\{base\.type\.([a-z0-9]+)\}$/.exec(value.fontSize)?.[1]
+    const step =
+      name === 'labelLarge'
+        ? 'body'
+        : /^\{base\.type\.([a-z0-9]+)\}$/.exec(value.fontSize)?.[1]
     if (!step || !scale[step]) continue
     const tight = value.lineHeight === value.fontSize
     const size =
-      tight && step === 'small' && scale.label ? scale.label : scale[step][0]
+      name === 'labelSmall' || name === 'labelMedium'
+        ? (scale.label ?? scale.small[0])
+        : scale[step][0]
     faces.push([
       name,
       {

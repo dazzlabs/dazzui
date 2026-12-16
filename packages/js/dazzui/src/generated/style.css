@@ -3,6 +3,7 @@
  * ------------------------------------------- */
 
 :root {
+  --avatar-radius: var(--base-corner-xs);
   --badge-line-height: 1.4;
   --base-color-acid-50: #f6fae2;
   --base-color-acid-100: #f1f7d2;
@@ -856,8 +857,7 @@
   --base-color-windows11-light-950: #05264c;
   --base-control-height-large: 2rem;
   --base-control-height-medium: 1.75rem;
-  --base-control-height-small: 1.625rem;
-  --base-control-height-tiny: 1.5rem;
+  --base-control-height-small: 1.5rem;
   --base-corner-2xl: 1.125rem;
   --base-corner-lg: 0.75rem;
   --base-corner-md: 0.625rem;
@@ -1025,11 +1025,11 @@
   --control-field-radius: 9999px;
   --control-label-glyph-inset: var(--spacing-0-5);
   --control-label-glyph-shrink: var(--spacing-0-5);
-  --control-large-content-font-family: var(--label-medium-font-family);
-  --control-large-content-font-size: var(--label-medium-font-size);
-  --control-large-content-font-weight: var(--label-medium-font-weight);
-  --control-large-content-line-height: var(--label-medium-line-height);
-  --control-large-gap: var(--spacing-2);
+  --control-large-content-font-family: var(--label-large-font-family);
+  --control-large-content-font-size: var(--label-large-font-size);
+  --control-large-content-font-weight: var(--label-large-font-weight);
+  --control-large-content-line-height: var(--label-large-line-height);
+  --control-large-gap: var(--spacing-1-5);
   --control-large-icon-size: var(--icon-large);
   --control-large-padding-block: var(--spacing-1-5);
   --control-large-padding-inline: var(--spacing-3);
@@ -1039,32 +1039,22 @@
   --control-medium-content-font-size: var(--label-medium-font-size);
   --control-medium-content-font-weight: var(--label-medium-font-weight);
   --control-medium-content-line-height: var(--label-medium-line-height);
-  --control-medium-gap: var(--spacing-2);
+  --control-medium-gap: var(--spacing-1-5);
   --control-medium-icon-size: var(--icon-medium);
   --control-medium-padding-block: var(--spacing-1-5);
   --control-medium-padding-inline: var(--spacing-2-5);
   --control-medium-radius: var(--radius-small);
   --control-medium-size: var(--base-control-height-medium);
-  --control-small-content-font-family: var(--label-medium-font-family);
-  --control-small-content-font-size: var(--label-medium-font-size);
-  --control-small-content-font-weight: var(--label-medium-font-weight);
-  --control-small-content-line-height: var(--label-medium-line-height);
-  --control-small-gap: var(--spacing-1-5);
+  --control-small-content-font-family: var(--label-small-font-family);
+  --control-small-content-font-size: var(--label-small-font-size);
+  --control-small-content-font-weight: var(--label-small-font-weight);
+  --control-small-content-line-height: var(--label-small-line-height);
+  --control-small-gap: var(--spacing-1);
   --control-small-icon-size: var(--icon-medium);
   --control-small-padding-block: var(--spacing-1);
   --control-small-padding-inline: var(--spacing-2);
   --control-small-radius: var(--radius-small);
   --control-small-size: var(--base-control-height-small);
-  --control-tiny-content-font-family: var(--label-small-font-family);
-  --control-tiny-content-font-size: var(--label-small-font-size);
-  --control-tiny-content-font-weight: var(--label-small-font-weight);
-  --control-tiny-content-line-height: var(--label-small-line-height);
-  --control-tiny-gap: var(--spacing-1);
-  --control-tiny-icon-size: var(--icon-small);
-  --control-tiny-padding-block: var(--spacing-1);
-  --control-tiny-padding-inline: var(--spacing-1-5);
-  --control-tiny-radius: var(--radius-small);
-  --control-tiny-size: var(--base-control-height-tiny);
   --date-range-picker-key-tracking: 0.06;
   --date-range-picker-side-width: 12rem;
   --date-range-picker-time-min-width: 5rem;
@@ -1101,30 +1091,25 @@
   --headline-small-font-size: var(--base-type-xl);
   --headline-small-font-weight: var(--base-font-weight-semibold);
   --headline-small-line-height: var(--base-leading-xl);
-  --icon-button-tiny-icon-size: var(--spacing-4);
   --icon-large: var(--spacing-5);
   --icon-medium: var(--spacing-4);
   --icon-small: var(--spacing-3);
   --label-large-font-family: var(--font-ui);
-  --label-large-font-size: var(--base-type-body);
+  --label-large-font-size: var(--base-type-emphasis);
   --label-large-font-weight: var(--base-font-weight-semibold);
-  --label-large-line-height: var(--base-type-body);
+  --label-large-line-height: var(--base-type-emphasis);
   --label-medium-font-family: var(--font-ui);
-  --label-medium-font-size: var(--base-type-small);
+  --label-medium-font-size: var(--base-type-body);
   --label-medium-font-weight: var(--base-font-weight-semibold);
-  --label-medium-line-height: var(--base-type-small);
-  --label-quiet-font-family: var(--font-ui);
-  --label-quiet-font-size: var(--base-type-small);
-  --label-quiet-font-weight: var(--base-font-weight-medium);
-  --label-quiet-line-height: var(--base-type-small);
+  --label-medium-line-height: var(--base-type-body);
   --label-small-font-family: var(--font-ui);
-  --label-small-font-size: var(--base-type-caption);
+  --label-small-font-size: var(--base-type-small);
   --label-small-font-weight: var(--base-font-weight-semibold);
-  --label-small-line-height: var(--base-type-caption);
-  --label-strong-font-family: var(--font-display);
-  --label-strong-font-size: var(--base-type-small);
-  --label-strong-font-weight: var(--base-font-weight-bold);
-  --label-strong-line-height: var(--base-type-small);
+  --label-small-line-height: var(--base-type-small);
+  --label-tiny-font-family: var(--font-ui);
+  --label-tiny-font-size: var(--base-type-caption);
+  --label-tiny-font-weight: var(--base-font-weight-semibold);
+  --label-tiny-line-height: var(--base-type-caption);
   --menu-item-padding: 0.4375rem;
   --menu-min-width: 11rem;
   --menu-typeahead-reset-duration: 500ms;
@@ -1185,7 +1170,7 @@
   --shadow-xs: 0 1px 3px 0 #111c2e24;
   --shortcut-recorder-reject-duration: 360ms;
   --shortcut-recorder-width: 8.25rem;
-  --sidebar-group-label-height: var(--base-control-height-tiny);
+  --sidebar-group-label-height: var(--spacing-6);
   --sidebar-item-padding-inline: var(--spacing-2);
   --sidebar-padding-inline: var(--spacing-2);
   --skeleton-last-line-width: 0.6; /* The final paragraph bar occupies three fifths of its measure. */
@@ -1345,6 +1330,7 @@
 [data-theme='kde-dark'],
 [data-theme='spotify-light'],
 [data-theme='spotify-dark'] {
+  --avatar-radius: var(--base-corner-md);
   --color-border: #14162a12;
   --color-border-muted: #5f6478;
   --color-border-strong: #14162a17;
@@ -1382,7 +1368,6 @@
   --control-large-radius: var(--radius-medium);
   --control-medium-radius: var(--radius-small);
   --control-small-radius: var(--radius-small);
-  --control-tiny-radius: var(--radius-small);
   --dialog-scrim-color: var(--color-content);
   --frame-popover-radius: var(--base-corner-xl);
   --frame-window-radius: var(--base-corner-2xl);
@@ -1443,6 +1428,7 @@
 
 [data-theme='graphite-light'],
 [data-theme='graphite-dark'] {
+  --avatar-radius: var(--base-corner-sm);
   --color-border: #17171b21;
   --color-border-muted: #57575f;
   --color-border-strong: #17171b2b;
@@ -1480,7 +1466,6 @@
   --control-large-radius: var(--radius-medium);
   --control-medium-radius: var(--radius-small);
   --control-small-radius: var(--radius-small);
-  --control-tiny-radius: var(--radius-small);
   --dialog-scrim-color: var(--color-content);
   --frame-popover-radius: var(--base-corner-lg);
   --frame-window-radius: var(--base-corner-xl);
@@ -1535,6 +1520,7 @@
 
 [data-theme='nocturne-light'],
 [data-theme='nocturne-dark'] {
+  --avatar-radius: var(--base-corner-sm);
   --color-border: #23242e21;
   --color-border-muted: #d8d9e4;
   --color-border-strong: #23242e2b;
@@ -1572,7 +1558,6 @@
   --control-large-radius: var(--radius-medium);
   --control-medium-radius: var(--radius-small);
   --control-small-radius: var(--radius-small);
-  --control-tiny-radius: var(--radius-small);
   --dialog-scrim-color: var(--color-content);
   --frame-popover-radius: var(--base-corner-lg);
   --frame-window-radius: var(--base-corner-xl);
@@ -1629,6 +1614,7 @@
 [data-theme='omarchy-vantablack-dark'],
 [data-theme='omarchy-white-light'],
 [data-theme='omarchy-white-dark'] {
+  --avatar-radius: 0;
   --body-large-font-family: var(--font-ui);
   --body-large-font-size: 13px;
   --body-large-font-weight: var(--base-font-weight-normal);
@@ -1661,7 +1647,6 @@
   --control-medium-radius: var(--radius-small);
   --control-medium-size: 28px;
   --control-small-radius: var(--radius-small);
-  --control-tiny-radius: var(--radius-small);
   --frame-popover-radius: 0;
   --frame-window-radius: 0;
   --label-large-font-family: var(--font-ui);
@@ -1672,18 +1657,14 @@
   --label-medium-font-size: 12px;
   --label-medium-font-weight: var(--base-font-weight-semibold);
   --label-medium-line-height: 12px;
-  --label-quiet-font-family: var(--font-ui);
-  --label-quiet-font-size: 12px;
-  --label-quiet-font-weight: var(--base-font-weight-medium);
-  --label-quiet-line-height: 12px;
   --label-small-font-family: var(--font-ui);
-  --label-small-font-size: 10px;
+  --label-small-font-size: 12px;
   --label-small-font-weight: var(--base-font-weight-semibold);
-  --label-small-line-height: 10px;
-  --label-strong-font-family: var(--font-display);
-  --label-strong-font-size: 12px;
-  --label-strong-font-weight: var(--base-font-weight-bold);
-  --label-strong-line-height: 12px;
+  --label-small-line-height: 12px;
+  --label-tiny-font-family: var(--font-ui);
+  --label-tiny-font-size: 10px;
+  --label-tiny-font-weight: var(--base-font-weight-semibold);
+  --label-tiny-line-height: 10px;
   --radius-big: 0;
   --radius-large: 0;
   --radius-medium: 0;
@@ -1712,6 +1693,7 @@
 
 [data-theme='macos27-light'],
 [data-theme='macos27-dark'] {
+  --avatar-radius: 9999px;
   --body-large-font-family: var(--font-ui);
   --body-large-font-size: 15px;
   --body-large-font-weight: var(--base-font-weight-normal);
@@ -1746,8 +1728,6 @@
   --control-medium-size: 28px;
   --control-small-radius: var(--radius-small);
   --control-small-size: 24px;
-  --control-tiny-radius: var(--radius-small);
-  --control-tiny-size: 20px;
   --frame-popover-radius: 16px;
   --frame-window-radius: 16px;
   --label-large-font-family: var(--font-ui);
@@ -1758,18 +1738,14 @@
   --label-medium-font-size: 13px;
   --label-medium-font-weight: var(--base-font-weight-semibold);
   --label-medium-line-height: 13px;
-  --label-quiet-font-family: var(--font-ui);
-  --label-quiet-font-size: 13px;
-  --label-quiet-font-weight: var(--base-font-weight-medium);
-  --label-quiet-line-height: 13px;
   --label-small-font-family: var(--font-ui);
-  --label-small-font-size: 10px;
+  --label-small-font-size: 13px;
   --label-small-font-weight: var(--base-font-weight-semibold);
-  --label-small-line-height: 10px;
-  --label-strong-font-family: var(--font-display);
-  --label-strong-font-size: 13px;
-  --label-strong-font-weight: var(--base-font-weight-bold);
-  --label-strong-line-height: 13px;
+  --label-small-line-height: 13px;
+  --label-tiny-font-family: var(--font-ui);
+  --label-tiny-font-size: 10px;
+  --label-tiny-font-weight: var(--base-font-weight-semibold);
+  --label-tiny-line-height: 10px;
   --preferences-grouped-edge-width: var(--spacing-0);
   --preferences-grouped-inset: var(--spacing-2-5);
   --preferences-grouped-min-height: var(--spacing-9);
@@ -1795,6 +1771,7 @@
 
 [data-theme='macos15-light'],
 [data-theme='macos15-dark'] {
+  --avatar-radius: 6px;
   --body-large-font-family: var(--font-ui);
   --body-large-font-size: 15px;
   --body-large-font-weight: var(--base-font-weight-normal);
@@ -1829,8 +1806,6 @@
   --control-medium-size: 22px;
   --control-small-radius: var(--radius-small);
   --control-small-size: 19px;
-  --control-tiny-radius: var(--radius-small);
-  --control-tiny-size: 16px;
   --frame-popover-radius: 10px;
   --frame-window-radius: 10px;
   --label-large-font-family: var(--font-ui);
@@ -1841,18 +1816,14 @@
   --label-medium-font-size: 13px;
   --label-medium-font-weight: var(--base-font-weight-semibold);
   --label-medium-line-height: 13px;
-  --label-quiet-font-family: var(--font-ui);
-  --label-quiet-font-size: 13px;
-  --label-quiet-font-weight: var(--base-font-weight-medium);
-  --label-quiet-line-height: 13px;
   --label-small-font-family: var(--font-ui);
-  --label-small-font-size: 10px;
+  --label-small-font-size: 13px;
   --label-small-font-weight: var(--base-font-weight-semibold);
-  --label-small-line-height: 10px;
-  --label-strong-font-family: var(--font-display);
-  --label-strong-font-size: 13px;
-  --label-strong-font-weight: var(--base-font-weight-bold);
-  --label-strong-line-height: 13px;
+  --label-small-line-height: 13px;
+  --label-tiny-font-family: var(--font-ui);
+  --label-tiny-font-size: 10px;
+  --label-tiny-font-weight: var(--base-font-weight-semibold);
+  --label-tiny-line-height: 10px;
   --preferences-grouped-inset: var(--spacing-2-5);
   --preferences-grouped-min-height: var(--spacing-9);
   --radius-big: 10px;
@@ -1877,6 +1848,7 @@
 
 [data-theme='windows11-light'],
 [data-theme='windows11-dark'] {
+  --avatar-radius: 4px;
   --body-large-font-family: var(--font-ui);
   --body-large-font-size: 18px;
   --body-large-font-weight: var(--base-font-weight-normal);
@@ -1911,8 +1883,6 @@
   --control-medium-size: 32px;
   --control-small-radius: var(--radius-small);
   --control-small-size: 28px;
-  --control-tiny-radius: var(--radius-small);
-  --control-tiny-size: 24px;
   --frame-popover-radius: 8px;
   --frame-window-radius: 8px;
   --icon-large: var(--spacing-6);
@@ -1926,18 +1896,14 @@
   --label-medium-font-size: 14px;
   --label-medium-font-weight: var(--base-font-weight-semibold);
   --label-medium-line-height: 14px;
-  --label-quiet-font-family: var(--font-ui);
-  --label-quiet-font-size: 14px;
-  --label-quiet-font-weight: var(--base-font-weight-medium);
-  --label-quiet-line-height: 14px;
   --label-small-font-family: var(--font-ui);
-  --label-small-font-size: 12px;
+  --label-small-font-size: 14px;
   --label-small-font-weight: var(--base-font-weight-semibold);
-  --label-small-line-height: 12px;
-  --label-strong-font-family: var(--font-display);
-  --label-strong-font-size: 14px;
-  --label-strong-font-weight: var(--base-font-weight-bold);
-  --label-strong-line-height: 14px;
+  --label-small-line-height: 14px;
+  --label-tiny-font-family: var(--font-ui);
+  --label-tiny-font-size: 12px;
+  --label-tiny-font-weight: var(--base-font-weight-semibold);
+  --label-tiny-line-height: 12px;
   --preferences-grouped-card-gap: var(--spacing-1);
   --preferences-grouped-inset: var(--spacing-4);
   --preferences-grouped-min-height: var(--spacing-12);
@@ -1968,6 +1934,7 @@
 [data-theme='debian-dark'],
 [data-theme='fedora-light'],
 [data-theme='fedora-dark'] {
+  --avatar-radius: 9px;
   --body-large-font-family: var(--font-ui);
   --body-large-font-size: 16.5px;
   --body-large-font-weight: var(--base-font-weight-normal);
@@ -2002,8 +1969,6 @@
   --control-medium-size: 34px;
   --control-small-radius: var(--radius-small);
   --control-small-size: 28px;
-  --control-tiny-radius: var(--radius-small);
-  --control-tiny-size: 24px;
   --frame-popover-radius: 12px;
   --frame-window-radius: 15px;
   --icon-large: var(--spacing-6);
@@ -2017,18 +1982,14 @@
   --label-medium-font-size: 14.5px;
   --label-medium-font-weight: var(--base-font-weight-semibold);
   --label-medium-line-height: 14.5px;
-  --label-quiet-font-family: var(--font-ui);
-  --label-quiet-font-size: 14.5px;
-  --label-quiet-font-weight: var(--base-font-weight-medium);
-  --label-quiet-line-height: 14.5px;
   --label-small-font-family: var(--font-ui);
-  --label-small-font-size: 12px;
+  --label-small-font-size: 14.5px;
   --label-small-font-weight: var(--base-font-weight-semibold);
-  --label-small-line-height: 12px;
-  --label-strong-font-family: var(--font-display);
-  --label-strong-font-size: 14.5px;
-  --label-strong-font-weight: var(--base-font-weight-bold);
-  --label-strong-line-height: 14.5px;
+  --label-small-line-height: 14.5px;
+  --label-tiny-font-family: var(--font-ui);
+  --label-tiny-font-size: 12px;
+  --label-tiny-font-weight: var(--base-font-weight-semibold);
+  --label-tiny-line-height: 12px;
   --preferences-grouped-control-padding: var(--spacing-2-5);
   --preferences-grouped-inset: var(--spacing-4);
   --preferences-grouped-min-height: var(--spacing-12);
@@ -2055,6 +2016,7 @@
 
 [data-theme='kde-light'],
 [data-theme='kde-dark'] {
+  --avatar-radius: 5px;
   --body-large-font-family: var(--font-ui);
   --body-large-font-size: 16px;
   --body-large-font-weight: var(--base-font-weight-normal);
@@ -2089,8 +2051,6 @@
   --control-medium-size: 30px;
   --control-small-radius: var(--radius-small);
   --control-small-size: 26px;
-  --control-tiny-radius: var(--radius-small);
-  --control-tiny-size: 22px;
   --frame-popover-radius: 5px;
   --frame-window-radius: 5px;
   --label-large-font-family: var(--font-ui);
@@ -2101,18 +2061,14 @@
   --label-medium-font-size: 13.33px;
   --label-medium-font-weight: var(--base-font-weight-semibold);
   --label-medium-line-height: 13.33px;
-  --label-quiet-font-family: var(--font-ui);
-  --label-quiet-font-size: 13.33px;
-  --label-quiet-font-weight: var(--base-font-weight-medium);
-  --label-quiet-line-height: 13.33px;
   --label-small-font-family: var(--font-ui);
-  --label-small-font-size: 10.67px;
+  --label-small-font-size: 13.33px;
   --label-small-font-weight: var(--base-font-weight-semibold);
-  --label-small-line-height: 10.67px;
-  --label-strong-font-family: var(--font-display);
-  --label-strong-font-size: 13.33px;
-  --label-strong-font-weight: var(--base-font-weight-bold);
-  --label-strong-line-height: 13.33px;
+  --label-small-line-height: 13.33px;
+  --label-tiny-font-family: var(--font-ui);
+  --label-tiny-font-size: 10.67px;
+  --label-tiny-font-weight: var(--base-font-weight-semibold);
+  --label-tiny-line-height: 10.67px;
   --preferences-grouped-control-padding: var(--spacing-1-5);
   --preferences-grouped-inset: var(--spacing-2-5);
   --preferences-grouped-min-height: var(--spacing-9);
@@ -2139,6 +2095,7 @@
 
 [data-theme='spotify-light'],
 [data-theme='spotify-dark'] {
+  --avatar-radius: 9999px;
   --body-large-font-family: var(--font-ui);
   --body-large-font-size: 16px;
   --body-large-font-weight: var(--base-font-weight-normal);
@@ -2173,8 +2130,6 @@
   --control-medium-size: 40px;
   --control-small-radius: var(--radius-small);
   --control-small-size: 32px;
-  --control-tiny-radius: var(--radius-small);
-  --control-tiny-size: 24px;
   --frame-popover-radius: 8px;
   --frame-window-radius: 8px;
   --icon-large: var(--spacing-6);
@@ -2188,18 +2143,14 @@
   --label-medium-font-size: 14px;
   --label-medium-font-weight: var(--base-font-weight-semibold);
   --label-medium-line-height: 14px;
-  --label-quiet-font-family: var(--font-ui);
-  --label-quiet-font-size: 14px;
-  --label-quiet-font-weight: var(--base-font-weight-medium);
-  --label-quiet-line-height: 14px;
   --label-small-font-family: var(--font-ui);
-  --label-small-font-size: 11px;
+  --label-small-font-size: 14px;
   --label-small-font-weight: var(--base-font-weight-semibold);
-  --label-small-line-height: 11px;
-  --label-strong-font-family: var(--font-display);
-  --label-strong-font-size: 14px;
-  --label-strong-font-weight: var(--base-font-weight-bold);
-  --label-strong-line-height: 14px;
+  --label-small-line-height: 14px;
+  --label-tiny-font-family: var(--font-ui);
+  --label-tiny-font-size: 11px;
+  --label-tiny-font-weight: var(--base-font-weight-semibold);
+  --label-tiny-line-height: 11px;
   --radius-big: 8px;
   --radius-large: 8px;
   --radius-medium: 9999px;

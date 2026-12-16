@@ -31,7 +31,7 @@ class PillTabItem<T> {
 /// so an unselected one needs its own fill to be a target at all — the inset
 /// step, one deeper than the cards around it, with the groove as its hover.
 ///
-/// One size, drawn tight: the tiny control height on the caption face. The
+/// One size, drawn tight: the small control height on the caption face. The
 /// active pill jumps two weight steps as well as filling, because at this size
 /// the fill alone can vanish under a thumb.
 /// The ramp the active pill is filled from.
@@ -119,7 +119,7 @@ class _Pill<T> extends StatelessWidget {
         return Opacity(
           opacity: item.enabled ? 1 : 0.5,
           child: SizedBox(
-            height: vars.controlTinySize,
+            height: vars.controlSmallSize,
             child: AnimatedContainer(
               duration: vars.motionDuration,
               curve: vars.motionEasing,
@@ -130,26 +130,26 @@ class _Pill<T> extends StatelessWidget {
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                spacing: vars.controlTinyGap,
+                spacing: vars.controlSmallGap,
                 children: [
                   Text(
                     item.label,
-                    style: vars.labelSmall.copyWith(
+                    style: vars.labelTiny.copyWith(
                       height: 1,
                       fontWeight: selected
-                          ? vars.labelStrong.fontWeight
-                          : vars.labelSmall.fontWeight,
+                          ? FontWeight.w700
+                          : vars.labelTiny.fontWeight,
                       color: content,
                     ),
                   ),
                   if (item.count != null)
                     Text(
                       '${item.count}',
-                      style: vars.labelSmall.copyWith(
+                      style: vars.labelTiny.copyWith(
                         height: 1,
                         fontWeight: selected
-                            ? vars.labelStrong.fontWeight
-                            : vars.labelSmall.fontWeight,
+                            ? FontWeight.w700
+                            : vars.labelTiny.fontWeight,
                         color: content,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),

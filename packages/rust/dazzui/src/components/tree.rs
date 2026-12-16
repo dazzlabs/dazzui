@@ -448,8 +448,8 @@ impl RenderOnce for Tree {
         let selected_surface = t.control_color_tinted_surface_normal.resolve(ramp);
         let selected_content = t.control_color_tinted_content_normal.resolve(ramp);
         let (height, font_size) = match self.size {
-            TreeSize::Small => (t.spacing_6, t.label_small.size),
-            TreeSize::Medium => (t.spacing_7, t.label_quiet.size),
+            TreeSize::Small => (t.spacing_6, t.label_tiny.size),
+            TreeSize::Medium => (t.spacing_7, t.label_medium.size),
         };
 
         let sidebar_variant = self.variant == TreeVariant::Sidebar;
@@ -517,8 +517,8 @@ impl RenderOnce for Tree {
                 .pl(px(t.spacing_1 + (row.level - 1) as f32 * indent_step))
                 .pr(px(end_padding))
                 .rounded(px(t.radius_small))
-                .font_family(t.label_quiet.face.family())
-                .font_weight(t.label_quiet.font_weight())
+                .font_family(t.label_medium.face.family())
+                .font_weight(t.label_medium.with_weight(500).font_weight())
                 .text_size(px(font_size))
                 .track_focus(&info.focus.clone().tab_stop(is_stop))
                 .on_mouse_down(MouseButton::Left, |_, window, cx| pointer_down(window, cx))

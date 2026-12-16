@@ -21,36 +21,40 @@ test('single-line field carets use actual font height and explicit input insets'
       new URL('conformance.html', server.resolvedUrls.local[0]).href
     )
     await page.waitForFunction(() => window.conformance)
-    for (const [scene, selector, rootSelector, left, height] of [
-      ['text-field/preview', '.dz-text-field', '.dz-text-field', 11, 15],
+    for (const [scene, selector, rootSelector, left, top, height] of [
+      ['text-field/preview', '.dz-text-field', '.dz-text-field', 11, 6, 16],
       [
         'search-field/preview',
         '.dz-search-field__input',
         '.dz-search-field',
-        37,
-        15,
+        35,
+        6,
+        16,
       ],
       [
         'number-field/preview',
         '.dz-number-field__input',
         '.dz-number-field__group',
         11,
-        15,
+        6,
+        16,
       ],
       [
         'combobox/preview',
         '.dz-combobox__input',
         '.dz-combobox__group',
         11,
-        15,
+        6,
+        16,
       ],
-      ['combobox/2', '.dz-text-field', '.dz-text-field', 11, 15],
+      ['combobox/2', '.dz-text-field', '.dz-text-field', 11, 6, 16],
       [
         'otp-field/preview',
         '.dz-otp-field__cell',
         '.dz-otp-field__cell',
         14,
-        14,
+        7,
+        15,
       ],
     ]) {
       await page.evaluate(
@@ -112,7 +116,7 @@ test('single-line field carets use actual font height and explicit input insets'
         },
         'data:image/png;base64,' + png.toString('base64')
       )
-      assert.deepEqual(actual, { left, top: 7, width: 1, height }, scene)
+      assert.deepEqual(actual, { left, top, width: 1, height }, scene)
     }
   } finally {
     await browser.close()

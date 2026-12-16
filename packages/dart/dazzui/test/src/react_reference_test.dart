@@ -62,7 +62,6 @@ void main() {
     tester,
   ) async {
     for (final size in [
-      WidgetSize.tiny,
       WidgetSize.small,
       WidgetSize.medium,
       WidgetSize.large,
@@ -171,7 +170,7 @@ void main() {
         const SizedBox(width: 320, child: TextField(maxLines: 5, minLines: 5)),
       ),
     );
-    expect(tester.getSize(find.byType(TextField)).height, closeTo(118, 0.1));
+    expect(tester.getSize(find.byType(TextField)).height, closeTo(127, 0.1));
   });
 
   testWidgets('sidebar counts keep their size and follow selected row ink', (
@@ -202,7 +201,7 @@ void main() {
   });
 
   group('Button', () {
-    testWidgets('sits at the size profile height, small by default', (
+    testWidgets('sits at the size profile height, medium by default', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -210,12 +209,11 @@ void main() {
       );
 
       final Size size = tester.getSize(find.byType(Button));
-      expect(size.height, vars.controlSmallSize);
+      expect(size.height, vars.controlMediumSize);
     });
 
     testWidgets('every size lands on its profile height', (tester) async {
       for (final (WidgetSize step, double height) in [
-        (WidgetSize.tiny, vars.controlTinySize),
         (WidgetSize.small, vars.controlSmallSize),
         (WidgetSize.medium, vars.controlMediumSize),
         (WidgetSize.large, vars.controlLargeSize),
@@ -270,11 +268,10 @@ void main() {
       );
       expect(decoration.boxShadow, isNotEmpty);
 
-      // The one action a view points at carries the extra weight.
       final DefaultTextStyle style = tester.widget<DefaultTextStyle>(
         find.byType(DefaultTextStyle).last,
       );
-      expect(style.style.fontWeight, vars.labelStrong.fontWeight);
+      expect(style.style.fontWeight, vars.controlMediumContent.fontWeight);
     });
 
     testWidgets('disabled flattens: no lift, no extra weight', (tester) async {
@@ -299,7 +296,7 @@ void main() {
   });
 
   group('IconButton', () {
-    testWidgets('is a square of the profile height, tiny by default', (
+    testWidgets('is a square of the profile height, medium by default', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -312,8 +309,8 @@ void main() {
       );
 
       final Size size = tester.getSize(find.byType(IconButton));
-      expect(size.width, vars.controlTinySize);
-      expect(size.height, vars.controlTinySize);
+      expect(size.width, vars.controlMediumSize);
+      expect(size.height, vars.controlMediumSize);
     });
 
     testWidgets('the quiet default rests in the subtle ink', (tester) async {
@@ -347,7 +344,7 @@ void main() {
       );
       expect(
         tester.getSize(find.byType(Badge)).height,
-        lessThan(vars.controlSmallSize),
+        lessThan(vars.controlMediumSize),
       );
 
       // The face is the tell of the display cut, not the family: the family
@@ -358,7 +355,7 @@ void main() {
       );
       expect(
         style.style.fontFamilyFallback,
-        vars.labelStrong.fontFamilyFallback,
+        vars.fontDisplay.fallback,
       );
       expect(style.style.fontWeight, vars.labelMedium.fontWeight);
     });
@@ -490,7 +487,7 @@ void main() {
       // It rests one ink step back at the quiet weight, and takes the full
       // ink and the label weight only when its box is checked.
       expect(resting.color, vars.colorContentMuted);
-      expect(resting.fontWeight, vars.labelQuiet.fontWeight);
+      expect(resting.fontWeight, FontWeight.w500);
       expect(selected.color, vars.colorContent);
       expect(selected.fontWeight, vars.labelMedium.fontWeight);
     });
@@ -579,7 +576,7 @@ void main() {
       // sides, so a segmented control lines up with the buttons beside it.
       expect(
         tester.getSize(find.byType(SegmentedControl<String>)).height,
-        vars.controlSmallSize,
+        vars.controlMediumSize,
       );
 
       final decoration =
@@ -593,7 +590,7 @@ void main() {
       // relationship that keeps the two curves concentric.
       expect(
         decoration.borderRadius,
-        BorderRadius.circular(vars.controlSmallRadius - inset),
+        BorderRadius.circular(vars.radiusMedium - inset),
       );
     });
   });
@@ -614,7 +611,7 @@ void main() {
         ),
       );
       final size = tester.getSize(find.byType(PillTabs<String>));
-      expect(size.height, vars.controlTinySize);
+      expect(size.height, vars.controlSmallSize);
       expect(size.width, lessThan(300));
       final pills = find
           .byType(AnimatedContainer)

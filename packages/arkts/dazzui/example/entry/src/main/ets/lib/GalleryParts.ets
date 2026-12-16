@@ -15,8 +15,8 @@ export struct GalleryNavRow {
       Row({ space: this.tokens.metric('spacing.2') }) {
         if (this.icon) { DazzIcon({ name: this.icon, iconSize: this.tokens.metric('icon.medium') }) }
         Text(this.label)
-          .fontSize(this.tokens.fontSize(this.tokens.type('labelSmall').size))
-          .fontWeight(this.tokens.type(this.selected ? 'labelStrong' : 'labelQuiet').weight)
+          .fontSize(this.tokens.fontSize(this.tokens.type('labelTiny').size))
+          .fontWeight(this.selected ? 700 : 500)
           .fontColor(this.tokens.color(this.selected ? 'content' : 'content-nav'))
           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis }).layoutWeight(1)
         if (this.count >= 0) { DazzBadge({ label: String(this.count), tint: 'neutral', controlSize: 'small' }) }

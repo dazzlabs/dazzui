@@ -168,7 +168,7 @@ pub fn preference_row(
     column.add_css_class("dz-preference-text");
     column.set_valign(gtk::Align::Center);
     column.set_hexpand(true);
-    column.append(&label(text, "label-quiet"));
+    column.append(&label(text, "label-medium"));
     if let Some(description) = description {
         let hint = label(description, "caption-small");
         hint.add_css_class("dz-preference-subtitle");
@@ -265,7 +265,7 @@ pub fn pill_tabs(items: &[PillTab<'_>], selected: Option<&str>, tint: Tint) -> c
         crate::ButtonGroup::new("2"),
         "dz-pill-tabs",
         tint,
-        Size::Tiny,
+        Size::Small,
     );
     root.set_accessible_role(gtk::AccessibleRole::TabList);
     root.set_valign(gtk::Align::Center);
@@ -376,7 +376,7 @@ pub fn option_card(
         w.set_group(Some(group));
     }
     let column = box_(gtk::Orientation::Vertical, "1-5");
-    let title = label(title, "label-strong");
+    let title = label(title, "label-medium");
     title.add_css_class("dz-option-card-title");
     column.append(&title);
     if !description.is_empty() {

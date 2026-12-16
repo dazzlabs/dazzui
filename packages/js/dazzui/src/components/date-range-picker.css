@@ -64,7 +64,7 @@
    row back by it sets the name on the column's own edge. */
 .dz-date-range-picker__quick {
   display: flex;
-  margin-inline-start: calc(-1 * var(--control-tiny-padding-inline));
+  margin-inline-start: calc(-1 * var(--control-small-padding-inline));
 }
 
 .dz-date-range-picker__end {
@@ -79,16 +79,16 @@
   color: var(--color-content-subtle);
   font-family: var(--caption-small-font-family);
   font-size: var(--caption-small-font-size);
-  font-weight: var(--label-small-font-weight);
+  font-weight: var(--label-tiny-font-weight);
   line-height: 1;
   letter-spacing: calc(var(--date-range-picker-key-tracking) * 1em);
   text-transform: uppercase;
 }
 
 .dz-date-range-picker__date {
-  font-family: var(--label-quiet-font-family);
-  font-size: var(--label-quiet-font-size);
-  font-weight: var(--label-quiet-font-weight);
+  font-family: var(--font-ui);
+  font-size: var(--label-medium-font-size);
+  font-weight: var(--base-font-weight-medium);
   line-height: 1;
 }
 
@@ -125,10 +125,10 @@
   min-width: 0;
   overflow: hidden;
   color: var(--color-content-secondary);
-  font-family: var(--label-small-font-family);
-  font-size: var(--label-small-font-size);
-  font-weight: var(--label-small-font-weight);
-  line-height: var(--label-small-line-height);
+  font-family: var(--label-tiny-font-family);
+  font-size: var(--label-tiny-font-size);
+  font-weight: var(--label-tiny-font-weight);
+  line-height: var(--label-tiny-line-height);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

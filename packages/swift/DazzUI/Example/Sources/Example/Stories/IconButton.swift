@@ -206,8 +206,8 @@ extension Stories {
                 {
                   "$el": "IconButton",
                   "props": {
-                    "label": "tiny",
-                    "size": "tiny"
+                    "label": "small",
+                    "size": "small"
                   },
                   "children": [
                     {
@@ -225,8 +225,8 @@ extension Stories {
                 {
                   "$el": "IconButton",
                   "props": {
-                    "label": "small",
-                    "size": "small"
+                    "label": "medium",
+                    "size": "medium"
                   },
                   "children": [
                     {
@@ -244,8 +244,8 @@ extension Stories {
                 {
                   "$el": "IconButton",
                   "props": {
-                    "label": "medium",
-                    "size": "medium"
+                    "label": "large",
+                    "size": "large"
                   },
                   "children": [
                     {
@@ -259,25 +259,6 @@ extension Stories {
                     }
                   ],
                   "$at": 4
-                },
-                {
-                  "$el": "IconButton",
-                  "props": {
-                    "label": "large",
-                    "size": "large"
-                  },
-                  "children": [
-                    {
-                      "$el": "Icon",
-                      "props": {
-                        "icon": {
-                          "$icon": "Add20Regular"
-                        }
-                      },
-                      "$at": 7
-                    }
-                  ],
-                  "$at": 6
                 }
               ]
             }

@@ -756,3 +756,41 @@ test('collector reads compound surfaces and editable text', async () => {
     await server.close()
   }
 })
+
+test('Bright keeps square avatars distinct from circles at every size', async t => {
+  const server = await createServer({
+    root: fileURLToPath(new URL('..', import.meta.url)),
+    logLevel: 'silent',
+    server: { host: '127.0.0.1', port: 0 },
+  })
+  await server.listen()
+  t.after(() => server.close())
+  const browser = await chromium.launch({
+    executablePath: process.env.DAZZUI_CHROMIUM_EXECUTABLE || undefined,
+  })
+  t.after(() => browser.close())
+  const page = await browser.newPage()
+  await page.goto(
+    new URL('conformance.html', server.resolvedUrls.local[0]).href
+  )
+  await page.waitForFunction(() => window.conformance)
+  for (const theme of ['bright-light', 'bright-dark']) {
+    await page.evaluate(
+      name => window.conformance.show('avatar/0', name),
+      theme
+    )
+    const sizes = await page.locator('.dz-avatar').evaluateAll(avatars =>
+      avatars.map(avatar => {
+        const circle = parseFloat(getComputedStyle(avatar).borderRadius)
+        avatar.dataset.shape = 'square'
+        const square = parseFloat(getComputedStyle(avatar).borderRadius)
+        return { circle, square, width: avatar.offsetWidth }
+      })
+    )
+    assert.equal(sizes.length, 3)
+    for (const { circle, square, width } of sizes) {
+      assert(circle >= width / 2)
+      assert(square > 0 && square < width / 2)
+    }
+  }
+})

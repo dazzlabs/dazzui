@@ -61,13 +61,6 @@ _Profile _profileOf(ThemeVariables vars, WidgetSize size) {
       radius: vars.controlLargeRadius,
       face: vars.controlLargeContent,
     ),
-    _ => (
-      size: vars.controlTinySize,
-      gap: vars.controlTinyGap,
-      paddingInline: vars.controlTinyPaddingInline,
-      radius: vars.controlTinyRadius,
-      face: vars.controlTinyContent,
-    ),
   };
 }
 
@@ -151,7 +144,7 @@ Widget _toggleBody(
       style: profile.face.copyWith(
         color: content,
         fontWeight: pressed && !dead
-            ? vars.labelStrong.fontWeight
+            ? FontWeight.w700
             : profile.face.fontWeight,
       ),
       child: IconTheme(
@@ -181,7 +174,7 @@ class Toggle extends StatefulWidget {
     this.pressed,
     this.initiallyPressed = false,
     this.onPressedChanged,
-    this.size = WidgetSize.tiny,
+    this.size = WidgetSize.medium,
     this.variant = ToggleVariant.plain,
     // Neutral for the reason `IconButton` is: a toolbar of these is chrome,
     // and a row of accented glyphs reads as a row of actions.
@@ -292,7 +285,7 @@ class ToggleGroup<T> extends StatelessWidget {
     required this.value,
     this.onChanged,
     this.multiple = true,
-    this.size = WidgetSize.small,
+    this.size = WidgetSize.medium,
     this.variant = ToggleVariant.recessed,
     this.tint = ToggleTint.primary,
     this.enabled = true,

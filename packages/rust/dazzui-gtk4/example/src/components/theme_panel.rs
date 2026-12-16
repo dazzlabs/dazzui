@@ -63,10 +63,11 @@ impl ThemePanel {
         panel.set_size_request(336, -1);
         let head = box_(gtk::Orientation::Horizontal, "2");
         head.add_css_class("gk-toolbar");
-        let title = label("Theme", "label-strong");
+        let title = label("Theme", "label-medium");
+        title.add_css_class("gk-theme-title");
         title.set_hexpand(true);
         head.append(&title);
-        let mode = toggle("", Tint::Neutral, Size::Tiny);
+        let mode = toggle("", Tint::Neutral, Size::Small);
         mode.set_dazz_variant(Variant::Plain);
         mode.add_css_class("dz-toggle-icon");
         mode.set_valign(gtk::Align::Center);
@@ -112,7 +113,7 @@ impl ThemePanel {
                 let preview =
                     theme_preview(Theme::new(&format!("{}-light", family.value)).unwrap());
                 column.append(&preview);
-                let name = label(family.title, "label-small");
+                let name = label(family.title, "label-tiny");
                 name.set_xalign(0.5);
                 name.set_ellipsize(gtk::pango::EllipsizeMode::End);
                 name.set_max_width_chars(12);

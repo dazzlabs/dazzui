@@ -258,7 +258,7 @@ class _CalloutDefaults extends CalloutThemeData {
   @override
   WidgetProperty<TextStyle>? get descriptionStyle {
     return WidgetPropertyAll<TextStyle>(
-      _vars.labelQuiet.copyWith(
+      _vars.labelMedium.copyWith(
         fontWeight: _vars.captionSmall.fontWeight,
         height: 1.5,
       ),

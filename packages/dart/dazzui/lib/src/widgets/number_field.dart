@@ -227,8 +227,9 @@ class _NumberFieldState extends State<NumberField> {
               if (widget.unit != null)
                 Text(
                   widget.unit!,
-                  style: vars.labelQuiet.copyWith(
-                    fontSize: vars.labelSmall.fontSize,
+                  style: vars.labelMedium.copyWith(
+                    fontWeight: FontWeight.w500,
+                    fontSize: vars.labelTiny.fontSize,
                     height: 1,
                     color: vars.colorContentFaint,
                   ),

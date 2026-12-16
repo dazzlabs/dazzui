@@ -42,7 +42,7 @@ impl Switch {
         }
     }
 
-    /// `small`, `medium` or `large`; `tiny` draws as `small`.
+    /// `small`, `medium` or `large`.
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
@@ -94,7 +94,7 @@ impl RenderOnce for Switch {
         let checked = self.checked.unwrap_or(*state.read(cx));
         let visible = !self.disabled && crate::foundation::focus_visible(&focus, window, cx);
         let (width, height, thumb) = match self.size {
-            Size::Tiny | Size::Small => (
+            Size::Small => (
                 t.switch_small_width,
                 t.switch_small_height,
                 t.switch_small_thumb,

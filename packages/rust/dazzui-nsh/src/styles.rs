@@ -41,7 +41,7 @@ pub fn control(
     let p = size.profile(t);
     let mut face = p.content;
     if variant == Variant::Filled && !disabled {
-        face.weight = t.label_strong.weight;
+        face.weight = 700;
     }
     let s = typography(s, face)
         .h(px(p.size))
@@ -139,7 +139,7 @@ pub fn field_focus(
     }
 }
 pub fn popup_item(s: StyleRefinement, t: &ThemeTokens) -> StyleRefinement {
-    typography(s, t.label_quiet)
+    typography(s, t.label_medium.with_weight(500))
         .flex_row()
         .items_center()
         .gap(px(t.spacing_2))

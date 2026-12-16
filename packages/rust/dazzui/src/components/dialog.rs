@@ -561,8 +561,8 @@ pub(crate) fn sheet_header(
         .when_some(title, |this, title| {
             this.child(
                 div()
-                    .font_family(t.label_strong.face.family())
-                    .font_weight(t.label_strong.font_weight())
+                    .font_family(crate::tokens::Face::Display.family())
+                    .font_weight(t.label_medium.with_weight(700).font_weight())
                     .text_size(px(t.title_small.size))
                     .line_height(px(t.title_small.size))
                     .child(crate::foundation::text_child(title)),
@@ -637,8 +637,8 @@ impl RenderOnce for DialogHeader {
                             .whitespace_nowrap()
                             .text_ellipsis()
                     })
-                    .font_family(t.label_strong.face.family())
-                    .font_weight(t.label_strong.font_weight())
+                    .font_family(crate::tokens::Face::Display.family())
+                    .font_weight(t.label_medium.with_weight(700).font_weight())
                     .text_size(px(t.title_small.size))
                     .line_height(px(t.title_small.size))
                     .child(crate::foundation::text_child(self.title)),

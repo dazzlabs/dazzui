@@ -33,9 +33,9 @@ public sealed class Badge : Surface
         Skin.SetCorner(this, Theme.Number("radius.tiny"));
         BorderThickness = new Thickness(Theme.Number("stroke.hairline"));
         var block = Theme.Number(Size == ControlSize.Large ? "spacing.1" : "spacing.0.5");
-        var inline = Theme.Number(Size is ControlSize.Small or ControlSize.Tiny ? "spacing.1.5" : "spacing.2");
+        var inline = Theme.Number(Size is ControlSize.Small ? "spacing.1.5" : "spacing.2");
         Padding = new Thickness(inline, block, inline, block);
-        Theme.Typography(this, Size == ControlSize.Large ? "labelMedium" : "labelSmall");
+        Theme.Typography(this, Size == ControlSize.Large ? "labelMedium" : "labelTiny");
         FontWeight = Theme.Weight("labelMedium");
         Skin.TextLine(this, FontSize * 1.4);
     }

@@ -1635,7 +1635,7 @@ pub const STORY: &str = r#"
     },
     {
       "title": "Input and edge toggle",
-      "note": "The input defaults to small. The edge strip toggles the column without joining Tab traversal.",
+      "note": "The input defaults to medium. The edge strip toggles the column without joining Tab traversal.",
       "demo": {
         "state": {
           "s0": ""
@@ -1784,17 +1784,17 @@ pub const STORY: &str = r#"
             {
               "$el": "SidebarInput",
               "props": {
-                "aria-label": "Small default",
-                "defaultValue": "Small by default"
+                "aria-label": "Medium default",
+                "defaultValue": "Medium by default"
               },
               "$at": 0
             },
             {
               "$el": "SidebarInput",
               "props": {
-                "aria-label": "Medium override",
-                "size": "medium",
-                "defaultValue": "Medium override"
+                "aria-label": "Small override",
+                "size": "small",
+                "defaultValue": "Small override"
               },
               "$at": 1
             },

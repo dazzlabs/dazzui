@@ -127,8 +127,8 @@ class Meter extends StatelessWidget {
                 if (label != null)
                   Expanded(
                     child: DefaultTextStyle.merge(
-                      style: vars.labelQuiet.copyWith(
-                        fontSize: vars.labelSmall.fontSize,
+                      style: vars.labelMedium.copyWith(
+                        fontSize: vars.labelTiny.fontSize,
                         fontWeight: vars.labelMedium.fontWeight,
                         height: 1,
                         color: vars.colorContent,
@@ -144,9 +144,10 @@ class Meter extends StatelessWidget {
                     // the one place a widget reaches a `base.*` primitive,
                     // which `meter.css` does too — `base.font.code` has no
                     // semantic token in front of it.
-                    style: vars.labelQuiet
+                    style: vars.labelMedium
                         .copyWith(
-                          fontSize: vars.labelSmall.fontSize,
+                          fontWeight: FontWeight.w500,
+                          fontSize: vars.labelTiny.fontSize,
                           height: 1,
                           color: vars.colorContentMuted,
                         )

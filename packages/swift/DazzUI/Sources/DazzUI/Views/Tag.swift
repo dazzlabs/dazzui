@@ -159,7 +159,7 @@ public struct Tag: View {
   }
 
   private var fontSize: CGFloat {
-    size == .large ? theme.vars.labelMedium.size : theme.vars.labelSmall.size
+    size == .large ? theme.vars.labelMedium.size : theme.vars.labelTiny.size
   }
 
   private var recipeVariant: ControlVariant? {

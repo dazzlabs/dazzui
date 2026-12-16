@@ -44,7 +44,7 @@ pub fn Checkbox(p: CheckboxProps, cx: Scope<CheckboxEvent>) -> impl IntoElement 
                 if checked() {
                     t.label_medium
                 } else {
-                    t.label_quiet
+                    t.label_medium.with_weight(500)
                 },
             )
             .gap(px(t.spacing_2_5))
@@ -60,7 +60,7 @@ pub fn Checkbox(p: CheckboxProps, cx: Scope<CheckboxEvent>) -> impl IntoElement 
             s.style_with(move |s| {
                 let t = theme.tokens();
                 let size = match p.size.get() {
-                    Size::Tiny | Size::Small => t.checkbox_small_box,
+                    Size::Small => t.checkbox_small_box,
                     Size::Medium => t.checkbox_medium_box,
                     Size::Large => t.checkbox_large_box,
                 };

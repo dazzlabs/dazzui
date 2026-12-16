@@ -57,8 +57,8 @@
 
 .dz-callout__description {
   color: var(--control-color-tinted-content-normal);
-  font-family: var(--label-quiet-font-family);
-  font-size: var(--label-quiet-font-size);
+  font-family: var(--font-ui);
+  font-size: var(--label-medium-font-size);
   font-weight: var(--caption-small-font-weight);
   line-height: var(--callout-description-leading);
 }

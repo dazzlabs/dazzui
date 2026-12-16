@@ -314,7 +314,7 @@ public sealed class StageText : Grid
             words.FontSize = body.FontSize;
             words.LineHeight = body.LineHeight;
             words.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
-            TextStyle.SetWeight(words, node.Flag("strong") ? theme.Weight("labelStrong") : TextStyle.RequestedWeight(body));
+            TextStyle.SetWeight(words, node.Flag("strong") ? Microsoft.UI.Text.FontWeights.Bold : TextStyle.RequestedWeight(body));
         }
         if (ink is not null) foreach (var control in inline.OfType<Icon>()) control.Foreground = ink;
     }

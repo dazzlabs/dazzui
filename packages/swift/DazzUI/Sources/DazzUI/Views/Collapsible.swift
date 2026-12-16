@@ -45,7 +45,7 @@ struct DisclosureHeader<Meta: View>: View {
         // A trailing aside — a count, a duration — steps back the way a menu
         // row's shortcut does, and never takes the row's weight.
         meta()
-          .font(.system(size: vars.labelSmall.size, weight: vars.labelQuiet.weight))
+          .font(.system(size: vars.labelTiny.size, weight: .medium))
           .foregroundStyle(vars.colorContentFaint)
       }
       .font(vars.labelMedium.font)

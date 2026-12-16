@@ -140,7 +140,7 @@ export struct DazzDialogHeader {
     Column({ space: this.tokens.metric('spacing.1') }) {
       if (this.title) {
         Text(this.title).fontSize(this.tokens.fontSize(this.tokens.type('titleSmall').size))
-          .fontWeight(this.tokens.type('labelStrong').weight).lineHeight(this.tokens.fontSize(this.tokens.type('titleSmall').size))
+          .fontWeight(700).lineHeight(this.tokens.fontSize(this.tokens.type('titleSmall').size))
           .fontColor(this.tokens.color('content'))
       }
       if (this.subtitle) {

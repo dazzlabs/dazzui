@@ -37,7 +37,7 @@ const story = Story(
   ),
   examples: [
     Example(
-      title: "Sizes and shapes",
+      title: "Sizes",
       demo: Scene(
         content: {
           "\$el": "Row",
@@ -57,14 +57,25 @@ const story = Story(
               "props": {"size": "large", "name": "Ada Lovelace"},
               "\$at": 2,
             },
+          ],
+        },
+      ),
+    ),
+    Example(
+      title: "Shapes",
+      demo: Scene(
+        content: {
+          "\$el": "Row",
+          "children": [
             {
               "\$el": "Avatar",
-              "props": {
-                "size": "large",
-                "shape": "square",
-                "name": "Ada Lovelace",
-              },
-              "\$at": 3,
+              "props": {"shape": "circle", "name": "Ada Lovelace"},
+              "\$at": 0,
+            },
+            {
+              "\$el": "Avatar",
+              "props": {"shape": "square", "name": "Ada Lovelace"},
+              "\$at": 1,
             },
           ],
         },

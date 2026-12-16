@@ -37,8 +37,8 @@ public sealed class SectionLabel : Surface
     {
         Foreground = Accent is WidgetTint accent ? Theme.Recipe(ControlVariant.Plain, accent, "content")
             : Theme.Brush(Faint ? "color.content-faint" : "color.content-subtle");
-        Theme.Typography(this, "labelSmall");
-        Skin.TextLine(this, Theme.Text("", "labelSmall").LineHeight);
+        Theme.Typography(this, "labelTiny");
+        Skin.TextLine(this, Theme.Text("", "labelTiny").LineHeight);
     }
 }
 public enum AvatarShape { Circle, Square }
@@ -57,7 +57,7 @@ public sealed class Avatar : Surface
     public Avatar() { Size = ControlSize.Medium; HorizontalAlignment = HorizontalAlignment.Left; VerticalAlignment = VerticalAlignment.Center; }
     internal static (string Box, string Type) Metrics(ControlSize size) => size switch
     {
-        ControlSize.Tiny or ControlSize.Small => ("spacing.5", "captionSmall"),
+        ControlSize.Small => ("spacing.5", "captionSmall"),
         ControlSize.Large => ("spacing.9", "labelLarge"),
         _ => ("spacing.7", "labelMedium"),
     };
@@ -65,7 +65,7 @@ public sealed class Avatar : Surface
     {
         var (box, type) = Metrics(Size);
         Width = Height = Theme.Number(box);
-        var corner = Theme.Number(Shape == AvatarShape.Circle ? "radius.full" : "radius.medium");
+        var corner = Theme.Number(Shape == AvatarShape.Circle ? "radius.full" : "avatar.radius");
         Skin.SetCorner(this, corner);
         // The avatar itself is clear; the tinted wash belongs to the
         // fallback, so a picture and a group ring do not double it.
@@ -77,7 +77,7 @@ public sealed class Avatar : Surface
         var words = NameText.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         var monogram = words.Length == 0 ? "" : words[0][..1] + (words.Length > 1 ? words[^1][..1] : "");
         var initials = Theme.Text(monogram.ToUpperInvariant(), type);
-        TextStyle.SetWeight(initials, Theme.Weight("labelStrong"));
+        TextStyle.SetWeight(initials, Microsoft.UI.Text.FontWeights.Bold);
         initials.Foreground = Foreground;
         initials.LineHeight = initials.FontSize;
         initials.TextLineBounds = TextLineBounds.Tight;
@@ -116,7 +116,7 @@ public sealed class AvatarGroup : Surface
         // Let go of the avatars before the old rings go, so each can be ringed again.
         foreach (var ring0 in row.Children.OfType<Border>()) ring0.Child = null;
         row.Children.Clear();
-        var overlap = Theme.Number(Size is ControlSize.Tiny or ControlSize.Small ? "spacing.1.5" : Size == ControlSize.Large ? "spacing.3" : "spacing.2");
+        var overlap = Theme.Number(Size is ControlSize.Small ? "spacing.1.5" : Size == ControlSize.Large ? "spacing.3" : "spacing.2");
         var ring = Theme.Number("stroke.control");
         var ground = Theme.Brush("color.surface");
         UIElement Ringed(FrameworkElement face) => new Border
@@ -125,7 +125,7 @@ public sealed class AvatarGroup : Surface
             Child = face,
             Background = ground,
             Padding = new Thickness(ring),
-            CornerRadius = new CornerRadius(Math.Min(Theme.Number(face is Avatar { Shape: AvatarShape.Square } ? "radius.medium" : "radius.full"), Theme.Number(Avatar.Metrics(Size).Box) / 2) + ring),
+            CornerRadius = new CornerRadius(Math.Min(Theme.Number(face is Avatar { Shape: AvatarShape.Square } ? "avatar.radius" : "radius.full"), Theme.Number(Avatar.Metrics(Size).Box) / 2) + ring),
             // The ring is an outset, as CSS box-shadow is. Both ends stay
             // outside layout so it never adds to the group's natural width.
             Margin = new Thickness(row.Children.Count == 0 ? -ring : -overlap - ring, -ring, -ring, -ring),
@@ -140,7 +140,7 @@ public sealed class AvatarGroup : Surface
         if (Overflow <= 0) return;
         var box = Theme.Number(Avatar.Metrics(Size).Box);
         var count = Theme.Text($"+{Overflow}", "captionSmall");
-        TextStyle.SetWeight(count, Theme.Weight("labelStrong"));
+        TextStyle.SetWeight(count, Microsoft.UI.Text.FontWeights.Bold);
         count.Foreground = Theme.Brush("color.content-muted");
         count.HorizontalAlignment = HorizontalAlignment.Center;
         count.VerticalAlignment = VerticalAlignment.Center;
@@ -169,8 +169,8 @@ public sealed class KeyCap : Surface
         Foreground = Theme.Brush(Variant == KeyCapVariant.Hint ? "color.content-faint" : Variant == KeyCapVariant.Strong ? "color.content-subtle" : "color.content");
         BorderThickness = new Thickness(0);
         Skin.SetCorner(this, Raised ? Theme.Number("radius.tiny") : 0);
-        Theme.Typography(this, Size == ControlSize.Large ? "labelMedium" : "labelSmall");
-        FontWeight = Theme.Weight(Raised ? "labelStrong" : "labelMedium");
+        Theme.Typography(this, Size == ControlSize.Large ? "labelMedium" : "labelTiny");
+        FontWeight = Raised ? Microsoft.UI.Text.FontWeights.Bold : Theme.Weight("labelMedium");
         Skin.TextLine(this, FontSize);
         Height = Raised ? Theme.Number("spacing.5") + Theme.Number("spacing.0.5") : double.NaN;
         VerticalContentAlignment = VerticalAlignment.Center;
@@ -273,7 +273,7 @@ public sealed class CodeBlock : Surface
             }
             if (!string.IsNullOrEmpty(Syntax))
             {
-                var language = Theme.Text(Syntax.ToUpperInvariant(), "labelSmall");
+                var language = Theme.Text(Syntax.ToUpperInvariant(), "labelTiny");
                 TextStyle.SetWeight(language, Theme.Weight("labelMedium"));
                 language.Foreground = Theme.Brush("color.content-faint");
                 language.VerticalAlignment = VerticalAlignment.Center;
@@ -399,7 +399,7 @@ public sealed class Callout : Surface
         title.Foreground = Theme.Recipe(ControlVariant.Tinted, Tint, "content", "hovered");
         title.LineHeight = title.FontSize * 1.4;
         title.Visibility = Title is null ? Visibility.Collapsed : Visibility.Visible;
-        Theme.Text("", "labelQuiet").CopyTo(description);
+        Theme.Text("", "labelMedium", Microsoft.UI.Text.FontWeights.Medium).CopyTo(description);
         description.Text = Description;
         TextStyle.SetWeight(description, Theme.Weight("captionSmall"));
         description.Foreground = Theme.Recipe(ControlVariant.Tinted, Tint, "content");
@@ -410,11 +410,11 @@ public sealed class Callout : Surface
         BorderThickness = new Thickness(Theme.Number("stroke.hairline"));
         var (block, inline) = Size switch
         {
-            ControlSize.Tiny or ControlSize.Small => ("spacing.2", "spacing.3"),
+            ControlSize.Small => ("spacing.2", "spacing.3"),
             ControlSize.Large => ("spacing.4", "spacing.4"),
             _ => ("spacing.3", "spacing.3.5"),
         };
         Padding = new Thickness(Theme.Number(inline), Theme.Number(block), Theme.Number(inline), Theme.Number(block));
-        Skin.SetCorner(this, Theme.Number(Size is ControlSize.Tiny or ControlSize.Small ? "control.container.radius" : "radius.large"));
+        Skin.SetCorner(this, Theme.Number(Size is ControlSize.Small ? "control.container.radius" : "radius.large"));
     }
 }

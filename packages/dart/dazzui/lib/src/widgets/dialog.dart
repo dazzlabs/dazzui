@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../foundation/font_face.dart';
 import '../generated/theme_variables.dart';
 import '../theme/theme.dart';
 
@@ -106,12 +107,15 @@ class DialogHeader extends StatelessWidget {
         children: [
           Text(
             title,
-            style: vars.labelStrong.copyWith(
-              fontSize: vars.titleSmall.fontSize,
-              height: 1,
-              letterSpacing: -0.01 * vars.titleSmall.fontSize!,
-              color: vars.colorContent,
-            ),
+            style: vars.labelMedium
+                .inFace(vars.fontDisplay)
+                .copyWith(
+                  fontWeight: FontWeight.w700,
+                  fontSize: vars.titleSmall.fontSize,
+                  height: 1,
+                  letterSpacing: -0.01 * vars.titleSmall.fontSize!,
+                  color: vars.colorContent,
+                ),
           ),
           if (subtitle != null)
             Text(

@@ -43,7 +43,7 @@ impl IconButton {
         IconButton {
             id: id.into(),
             label: label.into(),
-            size: Size::Tiny,
+            size: Size::Medium,
             variant: Variant::Plain,
             tint: Tint::Neutral,
             disabled: false,
@@ -168,16 +168,10 @@ impl RenderOnce for IconButton {
                 .on_mouse_down(MouseButton::Left, |_, window, cx| pointer_down(window, cx));
         }
 
-        // Alone in the tiny square the profile's small glyph is half the
-        // box; the square takes its own, `icon-button.tiny.icon-size`.
         if let Some(decorate) = self.decorate {
             button = decorate(button, window, cx);
         }
-        let icon_size = if self.size == Size::Tiny {
-            t.icon_button_tiny_icon_size
-        } else {
-            profile.icon_size
-        };
+        let icon_size = profile.icon_size;
         icon_slot(
             icon_size,
             Tooltip::new(part_id(&self.id, "tooltip"), self.label)

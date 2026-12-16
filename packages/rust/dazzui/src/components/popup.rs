@@ -896,7 +896,7 @@ impl RenderOnce for PopupRow {
         } else {
             t.color_content.hsla()
         };
-        let quiet = t.label_quiet;
+        let quiet = t.label_medium.with_weight(500);
         let check = self.check.map(|checked| {
             icon_slot(
                 t.icon_small,
@@ -938,10 +938,10 @@ impl RenderOnce for PopupRow {
                 } else {
                     t.color_content_faint.hsla()
                 })
-                .font_family(t.label_strong.face.family())
-                .text_size(px(t.label_small.size))
-                .font_weight(t.label_small.font_weight())
-                .line_height(px(t.label_small.size))
+                .font_family(crate::tokens::Face::Display.family())
+                .text_size(px(t.label_tiny.size))
+                .font_weight(t.label_tiny.font_weight())
+                .line_height(px(t.label_tiny.size))
                 .child(shortcut)
         });
         // `.dz-popup__chevron`: what a branch wears where a leaf wears its
@@ -1011,14 +1011,14 @@ pub fn group_label(t: &ThemeTokens, label: impl IntoElement) -> Div {
         .text_color(t.color_content_subtle.hsla())
         .font_family(t.caption_small.face.family())
         .text_size(px(t.caption_small.size))
-        .font_weight(t.label_small.font_weight())
+        .font_weight(t.label_tiny.font_weight())
         .line_height(px(t.caption_small.size))
         .child(crate::foundation::text_child(label))
 }
 
 /// The height of one row: its label set solid, padded by `menu.item-padding`.
 pub fn row_height(t: &ThemeTokens) -> f32 {
-    t.label_quiet.size + 2. * t.menu_item_padding
+    t.label_medium.size + 2. * t.menu_item_padding
 }
 
 /// The height of a group heading.

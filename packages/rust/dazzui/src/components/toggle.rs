@@ -43,7 +43,7 @@ impl Toggle {
     pub fn new(id: impl Into<ElementId>) -> Self {
         Toggle {
             id: id.into(),
-            size: Size::Tiny,
+            size: Size::Medium,
             variant: Variant::Plain,
             // Neutral, for the reason `IconButton` is: a toolbar of these is
             // chrome.
@@ -164,7 +164,7 @@ impl RenderOnce for Toggle {
             .profile(profile)
             .when(self.icon_only, |this| this.w(px(profile.size)).px_0())
             .when(pressed && !self.disabled, |this| {
-                this.font_weight(t.label_strong.font_weight())
+                this.font_weight(t.label_medium.with_weight(700).font_weight())
             });
         if let Some((first, last)) = self.grouped {
             toggle = toggle
@@ -302,7 +302,7 @@ impl ToggleGroup {
             id: id.into(),
             items,
             value: Vec::new(),
-            size: Size::Small,
+            size: Size::Medium,
             variant: Variant::Recessed,
             tint: Tint::Primary,
             multiple: true,

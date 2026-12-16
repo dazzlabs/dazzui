@@ -80,16 +80,16 @@
 
 .dz-option-card__title {
   color: var(--color-content);
-  font-family: var(--label-strong-font-family);
-  font-size: var(--label-strong-font-size);
-  font-weight: var(--label-strong-font-weight);
-  line-height: var(--label-strong-line-height);
+  font-family: var(--font-display);
+  font-size: var(--label-medium-font-size);
+  font-weight: var(--base-font-weight-bold);
+  line-height: var(--label-medium-line-height);
 }
 
 .dz-option-card__description {
   color: var(--color-content-subtle);
   font-family: var(--caption-small-font-family);
-  font-size: var(--label-small-font-size);
+  font-size: var(--label-tiny-font-size);
   font-weight: var(--caption-small-font-weight);
   line-height: var(--option-card-description-leading);
   transition: color var(--motion-duration) var(--motion-easing);

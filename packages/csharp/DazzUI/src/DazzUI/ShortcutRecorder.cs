@@ -72,7 +72,7 @@ public sealed class ShortcutRecorder : Surface
         field.Padding = new Thickness(Theme.Number(clearable ? "spacing.8" : "spacing.3"), 0, Theme.Number(clearable ? "spacing.8" : "spacing.3"), 0);
         field.BorderThickness = new Thickness(Theme.Number("stroke.hairline"));
         field.CornerRadius = new CornerRadius(Math.Min(Theme.Number("control.field.radius"), field.Height / 2));
-        Theme.Typography(field, empty ? "labelQuiet" : "labelStrong");
+        Theme.Typography(field, "labelMedium", empty ? Microsoft.UI.Text.FontWeights.Medium : Microsoft.UI.Text.FontWeights.Bold);
         var danger = Invalid && !recording;
         field.Background = recording ? Theme.Brush("color.surface") : danger ? Theme.Brush("color.danger.50") : Theme.Brush("color.surface-muted");
         field.BorderBrush = recording ? Theme.Brush($"color.{Theme.Key(Tint)}.600") : danger ? Theme.Brush("color.danger.600") : Theme.Brush("color.border-strong");

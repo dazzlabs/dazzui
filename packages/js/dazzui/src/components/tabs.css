@@ -66,7 +66,7 @@
 
 .dz-tabs__item[data-active] > .dz-tabs__tab {
   color: var(--color-content);
-  font-weight: var(--label-strong-font-weight);
+  font-weight: var(--base-font-weight-bold);
 }
 
 /* The rule under the tab that is showing, on the row's foot and inset to the label. */
@@ -149,13 +149,13 @@
 }
 
 .dz-tabs__close--ruler {
-  width: var(--control-tiny-size);
+  width: var(--control-small-size);
 }
 
 /* Reserve the actual more control and the breathing room beside it. */
 .dz-tabs__more-ruler {
   flex-shrink: 0;
-  width: calc(var(--control-tiny-size) + var(--spacing-1));
+  width: calc(var(--control-small-size) + var(--spacing-1));
 }
 
 .dz-tabs__more,

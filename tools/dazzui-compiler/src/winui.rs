@@ -779,7 +779,7 @@ fn code_behind(compiled: &CompiledPage, namespace: &str, cx: &Cx) -> String {
                             None => {}
                         }
                         if *strong {
-                            w.line("text.FontWeight = new Windows.UI.Text.FontWeight { Weight = (ushort)theme.Token(\"labelStrong\").GetProperty(\"fontWeight\").GetInt32() };");
+                            w.line("text.FontWeight = Microsoft.UI.Text.FontWeights.Bold;");
                         }
                     });
                     w.line("}");

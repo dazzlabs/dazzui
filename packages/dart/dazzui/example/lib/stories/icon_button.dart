@@ -158,7 +158,7 @@ const story = Story(
           "children": [
             {
               "\$el": "IconButton",
-              "props": {"label": "tiny", "size": "tiny"},
+              "props": {"label": "small", "size": "small"},
               "children": [
                 {
                   "\$el": "Icon",
@@ -172,7 +172,7 @@ const story = Story(
             },
             {
               "\$el": "IconButton",
-              "props": {"label": "small", "size": "small"},
+              "props": {"label": "medium", "size": "medium"},
               "children": [
                 {
                   "\$el": "Icon",
@@ -186,7 +186,7 @@ const story = Story(
             },
             {
               "\$el": "IconButton",
-              "props": {"label": "medium", "size": "medium"},
+              "props": {"label": "large", "size": "large"},
               "children": [
                 {
                   "\$el": "Icon",
@@ -197,20 +197,6 @@ const story = Story(
                 },
               ],
               "\$at": 4,
-            },
-            {
-              "\$el": "IconButton",
-              "props": {"label": "large", "size": "large"},
-              "children": [
-                {
-                  "\$el": "Icon",
-                  "props": {
-                    "icon": {"\$icon": "Add20Regular"},
-                  },
-                  "\$at": 7,
-                },
-              ],
-              "\$at": 6,
             },
           ],
         },

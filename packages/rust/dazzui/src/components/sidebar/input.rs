@@ -10,7 +10,7 @@ pub struct SidebarInput {
 impl SidebarInput {
     pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
-            field: TextField::new(id).size(Size::Small),
+            field: TextField::new(id).size(Size::Medium),
         }
     }
 }

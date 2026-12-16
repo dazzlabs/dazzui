@@ -297,7 +297,7 @@ public struct Tooltip<Label: View, Content: View>: View {
     let vars = theme.vars
 
     return label()
-      .font(vars.labelSmall.font)
+      .font(vars.labelTiny.font)
       .foregroundStyle(vars.colorContent)
       .multilineTextAlignment(.leading)
       .padding(.vertical, vars.spacing1 + vars.spacing05)

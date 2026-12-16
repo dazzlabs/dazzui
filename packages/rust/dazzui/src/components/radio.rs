@@ -43,7 +43,7 @@ impl Radio {
         }
     }
 
-    /// `small`, `medium` or `large`; `tiny` draws as `small`.
+    /// `small`, `medium` or `large`.
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
@@ -93,7 +93,7 @@ impl RenderOnce for Radio {
         };
         let visible = !self.disabled && crate::foundation::focus_visible(&focus, window, cx);
         let (edge, dot) = match self.size {
-            Size::Tiny | Size::Small => (t.radio_small_box, t.radio_small_dot),
+            Size::Small => (t.radio_small_box, t.radio_small_dot),
             Size::Medium => (t.radio_medium_box, t.radio_medium_dot),
             Size::Large => (t.radio_large_box, t.radio_large_dot),
         };
@@ -119,7 +119,7 @@ impl RenderOnce for Radio {
             .flex()
             .items_center()
             .gap(px(t.spacing_2_5))
-            .type_style(t.label_quiet)
+            .type_style(t.label_medium.with_weight(500))
             .text_color(if self.checked {
                 t.color_content.hsla()
             } else {

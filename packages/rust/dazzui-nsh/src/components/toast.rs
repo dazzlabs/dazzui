@@ -176,7 +176,7 @@ pub fn ToastViewport(p: ToastViewportProps) -> impl IntoElement {
                                         .child(text(title).flex_1())
                                         .child(
                                             crate::button()
-                                                .size(Size::Tiny)
+                                                .size(Size::Small)
                                                 .variant(Variant::Plain)
                                                 .accessibility_label("Dismiss notification")
                                                 .on_press(move || handle.dismiss(id))

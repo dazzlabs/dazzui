@@ -22,7 +22,7 @@ const native = JSON.parse(
 assert.equal(
   native.length,
   126,
-  'Capture all six variants, four sizes and three palettes'
+  'Capture all six variants, three sizes and three palettes'
 )
 assert.equal(
   new Set(
@@ -45,7 +45,7 @@ import {Button} from '../../../src/components/button'
 import '../../../src/generated/style.css'
 import '../../../src/styles/components.css'
 import '../../src/styles/base.css'
-const variants=['normal','recessed','filled','tinted','outlined','plain'],sizes=['tiny','small','medium','large']
+const variants=['normal','recessed','filled','tinted','outlined','plain'],sizes=['small','medium','large']
 createRoot(document.getElementById('root')).render(h('div',null,...sizes.flatMap(size=>variants.map(variant=>h(Button,{id:'surface-'+size+'-'+variant,variant,size,key:size+variant},variant)))))
 `
 )

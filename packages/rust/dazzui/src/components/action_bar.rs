@@ -24,8 +24,7 @@ impl ActionBarAlign {
     }
 }
 
-/// It owns no colour and no box — only the rhythm, the small profile's gap
-/// whatever the size of the controls in it.
+/// The space between actions stays constant across control sizes.
 #[derive(IntoElement, Default)]
 pub struct ActionBar {
     align: ActionBarAlign,
@@ -53,7 +52,7 @@ impl ParentElement for ActionBar {
 impl RenderOnce for ActionBar {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = cx.theme();
-        let row = div().flex().items_center().gap(px(t.control_small_gap));
+        let row = div().flex().items_center().gap(px(t.spacing_1_5));
         match self.align {
             ActionBarAlign::Start => row,
             ActionBarAlign::End => row.justify_end(),

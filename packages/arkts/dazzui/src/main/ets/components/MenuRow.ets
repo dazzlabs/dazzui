@@ -19,10 +19,10 @@ export function menuAnchorOptions(tokens: DazzTokens, options: MenuOptions): Men
 }
 
 export function menuRowHeight(tokens: DazzTokens, item: DazzMenuRowData): number {
-  return Math.max(tokens.type('labelQuiet').size,
+  return Math.max(tokens.type('labelMedium').size,
     item.checked === undefined ? 0 : tokens.metric('icon.small'),
     item.icon ? tokens.metric('icon.medium') : 0,
-    item.shortcut ? tokens.type('labelSmall').size : 0) +
+    item.shortcut ? tokens.type('labelTiny').size : 0) +
     2 * tokens.metric('menu.item-padding')
 }
 
@@ -32,14 +32,14 @@ export function menuWidth(ui: UIContext, tokens: DazzTokens,
   // Select's anchor minimum replaces the generic popup minimum in CSS.
   let width = minimum ?? tokens.metric('menu.min-width')
   for (const item of items) {
-    const label = tokens.type('labelQuiet')
-    const hint = tokens.type('labelSmall')
+    const label = tokens.type('labelMedium')
+    const hint = tokens.type('labelTiny')
     const measure = (text: string, size: number, weight: number): number => {
       const result = ui.getMeasureUtils().measureTextSize({ textContent: text,
         fontSize: tokens.fontSize(size), fontWeight: weight })
       return typeof result.width === 'number' ? ui.px2vp(result.width) : 0
     }
-    const columns = measure(item.label, label.size, label.weight) +
+    const columns = measure(item.label, label.size, 500) +
       (item.checked === undefined ? 0 : tokens.metric('icon.small') + gap) +
       (item.icon ? tokens.metric('icon.medium') + gap : 0) +
       (item.shortcut ? measure(item.shortcut, hint.size, hint.weight) + gap : 0)
@@ -82,16 +82,16 @@ export struct DazzMenuRow {
         DazzIcon({ name: this.icon, iconSize: this.tokens.metric('icon.medium'),
           color: this.tokens.color('content-muted') }).flexShrink(0)
       }
-      Text(this.label).fontSize(this.tokens.fontSize(this.tokens.type('labelQuiet').size))
-        .fontWeight(this.tokens.type('labelQuiet').weight)
-        .lineHeight(this.tokens.fontSize(this.tokens.type('labelQuiet').size))
+      Text(this.label).fontSize(this.tokens.fontSize(this.tokens.type('labelMedium').size))
+        .fontWeight(500)
+        .lineHeight(this.tokens.fontSize(this.tokens.type('labelMedium').size))
         .fontColor(this.color()).maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis }).layoutWeight(1)
         .id(this.rowID() + '-label')
       if (this.shortcut) {
-        Text(this.shortcut).fontSize(this.tokens.fontSize(this.tokens.type('labelSmall').size))
-          .fontWeight(this.tokens.type('labelSmall').weight)
-          .lineHeight(this.tokens.fontSize(this.tokens.type('labelSmall').size))
+        Text(this.shortcut).fontSize(this.tokens.fontSize(this.tokens.type('labelTiny').size))
+          .fontWeight(this.tokens.type('labelTiny').weight)
+          .lineHeight(this.tokens.fontSize(this.tokens.type('labelTiny').size))
           .fontColor(this.tokens.color('content-faint')).maxLines(1).flexShrink(0)
           .id(this.rowID() + '-shortcut')
       }

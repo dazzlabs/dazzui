@@ -130,7 +130,7 @@ pub fn DialogHeader(p: DialogHeaderProps) -> impl IntoElement {
                 .role(AccessibilityRole::Header)
                 .style_with(move |s| {
                     styles::typography(s, theme.tokens().title_small)
-                        .font_weight(theme.tokens().label_strong.font_weight())
+                        .font_weight(theme.tokens().label_medium.with_weight(700).font_weight())
                 }),
         )
         .child(
@@ -225,7 +225,7 @@ pub fn PopoverPanel(p: PopoverPanelProps) -> impl IntoElement {
         })
         .child(dynamic(move || {
             p.title.get().map(|title| {
-                text(title).style_with(move |s| styles::typography(s, theme.tokens().label_strong))
+                text(title).style_with(move |s| styles::typography(s, theme.tokens().label_medium.in_face(crate::tokens::Face::Display).with_weight(700)))
             })
         }))
         .child(dynamic(move || {

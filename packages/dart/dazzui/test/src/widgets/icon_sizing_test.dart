@@ -32,7 +32,6 @@ void main() {
             children: [
               const Icon(glyph, key: ValueKey('standalone')),
               for (final size in [
-                WidgetSize.tiny,
                 WidgetSize.small,
                 WidgetSize.medium,
                 WidgetSize.large,
@@ -67,19 +66,14 @@ void main() {
         Size.square(vars.iconMedium),
       );
       for (final size in [
-        WidgetSize.tiny,
         WidgetSize.small,
         WidgetSize.medium,
         WidgetSize.large,
       ]) {
-        // The tiny square takes its own glyph, `icon-button.tiny.icon-size`;
-        // every other step keeps the profile's.
         expect(
           tester.getSize(find.byKey(ValueKey(size.namedSize))),
           Size.square(
-            size == WidgetSize.tiny
-                ? vars.iconButtonTinyIconSize
-                : vars.controlIconSize(size),
+            vars.controlIconSize(size),
           ),
         );
       }

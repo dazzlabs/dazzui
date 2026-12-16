@@ -165,7 +165,7 @@ fn node(w: &mut Writer, r: &Registry, node: &UiNode) {
             w.line(&text(&c.text));
             w.indent(|w| {
                 if c.prop("strong") == Some(&Expr::Literal(Value::Bool(true))) {
-                    w.line(".fontWeight(theme.vars.labelStrong.weight)");
+                    w.line(".fontWeight(.bold)");
                 }
                 match c.prop("tint") {
                     Some(tint) => w.line(&format!(

@@ -58,7 +58,7 @@ export struct DazzCodeBlock {
               .fontColor(this.tokens.color('content-secondary')).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
           }
           if (this.language) {
-            Text(this.language.toUpperCase()).fontSize(this.tokens.fontSize(this.tokens.type('labelSmall').size))
+            Text(this.language.toUpperCase()).fontSize(this.tokens.fontSize(this.tokens.type('labelTiny').size))
               .fontWeight(this.tokens.type('labelMedium').weight).fontColor(this.tokens.color('content-faint'))
           }
           Blank()

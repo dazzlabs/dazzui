@@ -254,13 +254,13 @@ pub fn SidebarMenuButton(
         .on_press(move || cx.emit(SidebarMenuButtonEvent::Press))
         .style_with(move |s| {
             let t = theme.tokens();
-            let s = styles::typography(s, t.label_quiet)
+            let s = styles::typography(s, t.label_medium.with_weight(500))
                 .font_weight(if p.active.get() {
                     t.label_medium.font_weight()
                 } else {
-                    t.label_quiet.font_weight()
+                    t.label_medium.with_weight(500).font_weight()
                 })
-                .line_height(px(t.label_quiet.size))
+                .line_height(px(t.label_medium.size))
                 .justify_start()
                 .px(px(t.sidebar_item_padding_inline))
                 .py(px(t.spacing_2))
@@ -291,7 +291,7 @@ pub fn SidebarMenuButton(
         .focus(move |s| s.style_with(move |s| styles::focus(s, theme.tokens())))
         .child(p.icon.place(move |slot| {
             slot.w(px(theme.tokens().icon_medium))
-                .h(px(theme.tokens().label_quiet.size))
+                .h(px(theme.tokens().label_medium.size))
                 .items_center()
                 .justify_center()
         }))
@@ -350,7 +350,7 @@ pub struct SidebarTriggerProps {}
 pub fn SidebarTrigger(_: SidebarTriggerProps) -> impl IntoElement {
     let context = use_context::<SidebarContext>();
     crate::button()
-        .size(Size::Tiny)
+        .size(Size::Medium)
         .icon_only(true)
         .tint(Tint::Neutral)
         .variant(Variant::Plain)

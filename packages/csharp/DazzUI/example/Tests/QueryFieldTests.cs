@@ -85,15 +85,15 @@ internal static class QueryFieldTests
         foreach (var row in rows)
         {
             var heading = Equals(row.Tag, UI.QueryPopupSkin.RowKind.Heading);
-            var role = empty ? "bodySmall" : heading ? "captionSmall" : "labelQuiet";
-            var expected = theme.Text("", role);
+            var role = empty ? "bodySmall" : heading ? "captionSmall" : "labelMedium";
+            var expected = theme.Text("", role, empty || heading ? null : Microsoft.UI.Text.FontWeights.Medium);
             var expectedHeight = empty ? expected.LineHeight + 2 * theme.Number("menu.item-padding")
                 : heading ? expected.FontSize + theme.Number("spacing.1.5") + theme.Number("spacing.1")
                 : Math.Max(expected.FontSize, theme.Number("icon.small")) + 2 * theme.Number("menu.item-padding");
             var label = UI.QueryPopupSkin.Walk(row).OfType<TextBlock>().Single(text => text.Text == row.Content?.ToString());
             var check = UI.QueryPopupSkin.Walk(row).OfType<ContentPresenter>().Single(part => part.Name == "DazzSelectionCheck");
             Check(Math.Abs(row.ActualHeight - expectedHeight) < .5 && Math.Abs(label.FontSize - expected.FontSize) < .01
-                && label.FontWeight == (heading ? theme.Weight("labelSmall") : expected.FontWeight)
+                && label.FontWeight == (heading ? theme.Weight("labelTiny") : expected.FontWeight)
                 && Math.Abs(label.LineHeight - (empty ? expected.LineHeight : expected.FontSize)) < .01,
                 $"{name}/{row.Content}: suggestion row lost React typography or height (height={row.ActualHeight}, expected={expectedHeight}, font={label.FontSize}, line={label.LineHeight}, weight={label.FontWeight.Weight}).");
             if (heading || empty)

@@ -171,11 +171,9 @@ export struct DazzTree {
         }
         Text(this.rowFor(id).node.label)
           .fontSize(this.tokens.fontSize(this.tokens.type(
-            this.controlSize === 'small' ? 'labelSmall' : 'labelQuiet'
+            this.controlSize === 'small' ? 'labelTiny' : 'labelMedium'
           ).size))
-          .fontWeight(this.tokens.type(
-            this.selected === id ? 'labelMedium' : 'labelQuiet'
-          ).weight)
+          .fontWeight(this.selected === id ? this.tokens.type('labelMedium').weight : 500)
           .fontColor(this.rowInk(id)).maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .layoutWeight(1)

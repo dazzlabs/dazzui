@@ -229,7 +229,7 @@ struct TabsActionsSpecimen {
       label: 'Document ' + String(value.charCodeAt(0) - 96), icon: 'Document20Regular', closable: this.closable }))
   }
   @LocalBuilder trailing() {
-    DazzButton({ label: 'New', controlSize: 'tiny', onAction: () => { this.created++ } }).id('tabs-actions-new')
+    DazzButton({ label: 'New', controlSize: 'small', onAction: () => { this.created++ } }).id('tabs-actions-new')
   }
   build() {
     Column({ space: 24 }) {
@@ -284,7 +284,7 @@ struct KeyboardActionsSpecimen {
 struct ButtonSurfacesSpecimen {
   @State disabled: boolean = false
   private variants: DazzVariant[] = ['normal', 'recessed', 'filled', 'tinted', 'outlined', 'plain']
-  private sizes: DazzSize[] = ['tiny', 'small', 'medium', 'large']
+  private sizes: DazzSize[] = ['small', 'medium', 'large']
   build() {
     Column({ space: 24 }) {
       DazzButton({ label: 'Disable controls', focusControlID: 'surface-disable', onAction: () => { this.disabled = !this.disabled } })

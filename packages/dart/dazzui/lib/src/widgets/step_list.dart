@@ -91,10 +91,10 @@ class Step extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              style: vars.labelQuiet.copyWith(
+              style: vars.labelMedium.copyWith(
                 fontWeight: status == StepStatus.active
                     ? vars.labelMedium.fontWeight
-                    : vars.labelQuiet.fontWeight,
+                    : FontWeight.w500,
                 color: labelColor,
               ),
             ),
@@ -104,7 +104,7 @@ class Step extends StatelessWidget {
             Text(
               meta!,
               style: vars.captionSmall.copyWith(
-                fontSize: vars.labelSmall.fontSize,
+                fontSize: vars.labelTiny.fontSize,
                 height: 1,
                 color: metaColor,
               ),

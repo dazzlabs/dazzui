@@ -22,13 +22,21 @@ const story: Story = {
   ),
   examples: [
     {
-      title: 'Sizes and shapes',
+      title: 'Sizes',
       Demo: () => (
         <Row>
           <Avatar size="small" name="Ada Lovelace" />
           <Avatar size="medium" name="Ada Lovelace" />
           <Avatar size="large" name="Ada Lovelace" />
-          <Avatar size="large" shape="square" name="Ada Lovelace" />
+        </Row>
+      ),
+    },
+    {
+      title: 'Shapes',
+      Demo: () => (
+        <Row>
+          <Avatar shape="circle" name="Ada Lovelace" />
+          <Avatar shape="square" name="Ada Lovelace" />
         </Row>
       ),
     },

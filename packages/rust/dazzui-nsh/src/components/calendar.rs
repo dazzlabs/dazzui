@@ -177,7 +177,7 @@ pub fn Calendar(p: CalendarProps, cx: Scope<CalendarEvent>) -> impl IntoElement 
         }
     });
     let cell = move || {
-        if matches!(p.size.get(), Size::Tiny | Size::Small) {
+        if matches!(p.size.get(), Size::Small) {
             theme.tokens().calendar_small_cell_size
         } else {
             theme.tokens().calendar_medium_cell_size
@@ -204,11 +204,11 @@ pub fn Calendar(p: CalendarProps, cx: Scope<CalendarEvent>) -> impl IntoElement 
                                 .flex_row()
                                 .items_center()
                                 .justify_between()
-                                .h(move || px(theme.tokens().control_tiny_size))
+                                .h(move || px(theme.tokens().control_medium_size))
                                 .child(
                                     crate::button()
                                         .icon_only(true)
-                                        .size(Size::Tiny)
+                                        .size(Size::Medium)
                                         .variant(crate::Variant::Plain)
                                         .tint(Tint::Neutral)
                                         .accessibility_label("Previous month")
@@ -223,7 +223,7 @@ pub fn Calendar(p: CalendarProps, cx: Scope<CalendarEvent>) -> impl IntoElement 
                                 .child(
                                     crate::button()
                                         .icon_only(true)
-                                        .size(Size::Tiny)
+                                        .size(Size::Medium)
                                         .variant(crate::Variant::Plain)
                                         .tint(Tint::Neutral)
                                         .accessibility_label("Next month")
@@ -251,7 +251,7 @@ pub fn Calendar(p: CalendarProps, cx: Scope<CalendarEvent>) -> impl IntoElement 
                                                         theme.tokens().caption_small,
                                                     )
                                                     .font_weight(
-                                                        theme.tokens().label_small.font_weight(),
+                                                        theme.tokens().label_tiny.font_weight(),
                                                     )
                                                     .text_color(
                                                         theme.tokens().color_content_subtle.hsla(),
@@ -388,7 +388,7 @@ fn CalendarDay(p: CalendarDayProps, cx: Scope<CalendarDayEvent>) -> impl IntoEle
             let within = p.range.get()
                 && a.zip(end)
                     .is_some_and(|(a, b)| date >= a.min(b) && date <= a.max(b));
-            let s = styles::typography(s, t.label_quiet)
+            let s = styles::typography(s, t.label_medium.with_weight(500))
                 .size(px(p.cell.get()))
                 .items_center()
                 .justify_center()
@@ -420,7 +420,7 @@ fn CalendarDay(p: CalendarDayProps, cx: Scope<CalendarDayEvent>) -> impl IntoEle
                     .font_weight(t.label_medium.font_weight())
             } else if p.today.get().as_ref() == date.format("%Y-%m-%d").to_string() {
                 s.text_color(ramp.shade(600).hsla())
-                    .font_weight(t.label_strong.font_weight())
+                    .font_weight(t.label_medium.with_weight(700).font_weight())
             } else {
                 s
             }

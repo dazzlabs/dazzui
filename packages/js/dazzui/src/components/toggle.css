@@ -64,7 +64,7 @@
   background-color: var(--control-color-tinted-surface-normal);
   border-color: var(--control-color-tinted-border-normal);
   color: var(--control-color-tinted-content-normal);
-  font-weight: var(--label-strong-font-weight);
+  font-weight: var(--base-font-weight-bold);
 }
 
 .dz-toggle[data-pressed]:hover:not(:disabled):not([data-disabled]) {

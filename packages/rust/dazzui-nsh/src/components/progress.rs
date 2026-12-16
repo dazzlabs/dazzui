@@ -8,7 +8,7 @@ pub struct ProgressProps {
     pub indeterminate: Prop<bool>,
     #[prop(default)]
     pub gradient: Prop<bool>,
-    #[prop(default = Size::Small)]
+    #[prop(default = Size::Medium)]
     pub size: Prop<Size>,
     #[prop(default)]
     pub tint: Prop<Tint>,
@@ -26,7 +26,7 @@ pub fn Progress(p: ProgressProps) -> impl IntoElement {
             s.style_with(move |s| {
                 let t = theme.tokens();
                 let h = match p.size.get() {
-                    Size::Tiny | Size::Small => t.spacing_1,
+                    Size::Small => t.spacing_1,
                     Size::Medium => t.spacing_1_5,
                     Size::Large => t.spacing_2,
                 };

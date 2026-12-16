@@ -48,7 +48,7 @@ public struct Toggle<Label: View>: View {
 
   public init(
     pressed: Bool = false,
-    size: ControlSize = .tiny,
+    size: ControlSize = .medium,
     variant: ControlVariant = .plain,
     // Neutral for the reason `IconButton` is: a toolbar of these is chrome,
     // and a row of accented glyphs reads as a row of actions.
@@ -115,7 +115,7 @@ public struct Toggle<Label: View>: View {
         .font(
           .system(
             size: metrics.content.size,
-            weight: pressed && state.enabled ? vars.labelStrong.weight : metrics.content.weight
+            weight: pressed && state.enabled ? .bold : metrics.content.weight
           )
         )
         .lineLimit(1)
@@ -158,7 +158,7 @@ public extension Toggle where Label == Icon {
     _ icon: FluentIcon,
     label: String,
     pressed: Bool = false,
-    size: ControlSize = .tiny,
+    size: ControlSize = .medium,
     variant: ControlVariant = .plain,
     tint: Tint = .neutral,
     shape: ToggleShape = .default,
@@ -190,7 +190,7 @@ public extension Toggle where Label == Text {
   init(
     _ title: String,
     pressed: Bool = false,
-    size: ControlSize = .tiny,
+    size: ControlSize = .medium,
     variant: ControlVariant = .plain,
     tint: Tint = .neutral,
     shape: ToggleShape = .default,
@@ -260,7 +260,7 @@ public struct ToggleGroup: View {
     items: [ToggleItem],
     value: [String],
     multiple: Bool = true,
-    size: ControlSize = .small,
+    size: ControlSize = .medium,
     variant: ControlVariant = .recessed,
     tint: Tint = .primary,
     enabled: Bool = true,

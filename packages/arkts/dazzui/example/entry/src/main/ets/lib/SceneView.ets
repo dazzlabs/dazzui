@@ -16,8 +16,8 @@ export struct SceneView {
     if (this.scene.gaps.length) {
       Column({ space: this.tokens.metric('spacing.2') }) {
         Text('Mapping gaps')
-          .fontSize(this.tokens.fontSize(this.tokens.type('labelSmall').size))
-          .fontWeight(this.tokens.type('labelStrong').weight)
+          .fontSize(this.tokens.fontSize(this.tokens.type('labelTiny').size))
+          .fontWeight(700)
           .fontColor(this.tokens.color('warning.700'))
         ForEach(
           this.scene.gaps,

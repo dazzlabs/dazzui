@@ -115,7 +115,7 @@ export struct DazzSelect {
   }
   @LocalBuilder groupHeader(label: string) {
     Text(label).fontSize(this.tokens.fontSize(this.tokens.type('captionSmall').size))
-      .fontWeight(this.tokens.type('labelSmall').weight)
+      .fontWeight(this.tokens.type('labelTiny').weight)
       .lineHeight(this.tokens.fontSize(this.tokens.type('captionSmall').size))
       .fontColor(this.tokens.color('content-subtle'))
       .width('100%')

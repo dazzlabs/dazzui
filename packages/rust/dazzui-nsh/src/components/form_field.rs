@@ -47,7 +47,7 @@ pub fn FormField(p: FormFieldProps) -> impl IntoElement {
                 .self_start()
                 .on_press(move || field.editor.focus())
                 .child(text(p.label).style_with(move |s| {
-                    styles::typography(s, theme.tokens().label_small).text_color(ink())
+                    styles::typography(s, theme.tokens().label_tiny).text_color(ink())
                 })),
         )
         .child(p.children)
@@ -59,8 +59,8 @@ pub fn FormField(p: FormFieldProps) -> impl IntoElement {
                     move || {
                         let t = theme.tokens();
                         crate::tokens::TypeStyle {
-                            line_height: t.label_quiet.size * t.form_field_hint_leading,
-                            ..t.label_quiet
+                            line_height: t.label_medium.size * t.form_field_hint_leading,
+                            ..t.label_medium.with_weight(500)
                         }
                     },
                 )

@@ -349,7 +349,7 @@ class _Toolbar extends StatelessWidget {
                       story?.name ?? 'Overview',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontWeight: vars.labelStrong.fontWeight),
+                      style: TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),
                   Text(

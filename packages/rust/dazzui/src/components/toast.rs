@@ -362,7 +362,7 @@ fn toast(toaster: &Toaster, id: u64, options: ToastOptions, cx: &App) -> AnyElem
                     .flex_none()
                     .items_center()
                     .justify_center()
-                    .size(px(t.control_tiny_size))
+                    .size(px(t.control_small_size))
                     .rounded(px(t.radius_small))
                     .text_color(t.color_content_subtle.hsla())
                     .cursor_pointer()

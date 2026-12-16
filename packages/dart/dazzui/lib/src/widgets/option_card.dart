@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../foundation/font_face.dart';
 import '../foundation/widget_tint.dart';
 import '../generated/theme_variables.dart';
 import '../theme/theme.dart';
@@ -139,18 +140,21 @@ class OptionCard extends StatelessWidget {
             spacing: padding == null ? vars.spacing15 : 0,
             children: [
               DefaultTextStyle.merge(
-                style: vars.labelStrong.copyWith(
-                  color: _enabled
-                      ? vars.colorContent
-                      : vars.controlColorNormalContent.disabledColor,
-                ),
+                style: vars.labelMedium
+                    .inFace(vars.fontDisplay)
+                    .copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: _enabled
+                          ? vars.colorContent
+                          : vars.controlColorNormalContent.disabledColor,
+                    ),
                 child: titleContent ?? Text(title),
               ),
               if (description != null)
                 Text(
                   description!,
                   style: vars.captionSmall.copyWith(
-                    fontSize: vars.labelSmall.fontSize,
+                    fontSize: vars.labelTiny.fontSize,
                     height: 1.5,
                     color: descriptionColor,
                   ),

@@ -88,7 +88,7 @@ public struct NumberField: View {
       .font(FieldStyle.font(size: metrics.content.size, mono: false, vars: vars))
       if let unit {
         Text(unit)
-          .font(.system(size: vars.labelSmall.size, weight: vars.labelQuiet.weight))
+          .font(.system(size: vars.labelTiny.size, weight: .medium))
           .foregroundStyle(vars.colorContentFaint)
       }
       // Stacked rather than a minus and a plus on either side: the field is

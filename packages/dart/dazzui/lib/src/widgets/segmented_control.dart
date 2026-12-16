@@ -69,7 +69,7 @@ class SegmentedControl<T> extends StatelessWidget {
     required this.items,
     required this.value,
     required this.onChanged,
-    this.size = WidgetSize.small,
+    this.size = WidgetSize.medium,
     this.activeStyle = SegmentedActiveStyle.raised,
     this.stretch = false,
     this.tint = SegmentedTint.primary,
@@ -99,28 +99,23 @@ class SegmentedControl<T> extends StatelessWidget {
       double trackRadius,
       TextStyle face,
     ) = switch (size.namedSize) {
-      NamedSize.tiny => (
-        vars.controlTinySize,
-        vars.controlTinyRadius,
-        vars.labelSmall,
-      ),
       // The medium track takes the regular control corner — one step above
       // the button beside it, because the track is a container for
       // capsules rather than a control face itself.
       NamedSize.medium => (
         vars.controlMediumSize,
         vars.radiusMedium,
-        vars.labelMedium,
+        vars.controlMediumContent,
       ),
       NamedSize.large => (
         vars.controlLargeSize,
         vars.radiusMedium,
-        vars.labelMedium,
+        vars.controlLargeContent,
       ),
       _ => (
         vars.controlSmallSize,
         vars.controlSmallRadius,
-        vars.labelMedium,
+        vars.controlSmallContent,
       ),
     };
 
@@ -233,13 +228,13 @@ class _Segment<T> extends StatelessWidget {
           maxLines: 1,
           softWrap: false,
           textAlign: TextAlign.center,
-          style: vars.labelQuiet.copyWith(
+          style: vars.labelMedium.copyWith(
             fontSize: face.fontSize,
             height: 1,
             // Selection is a weight shift as much as a fill.
             fontWeight: selected
                 ? vars.labelMedium.fontWeight
-                : vars.labelQuiet.fontWeight,
+                : FontWeight.w500,
             color: content,
           ),
         );
@@ -256,7 +251,8 @@ class _Segment<T> extends StatelessWidget {
               curve: vars.motionEasing,
               padding: EdgeInsetsDirectional.only(
                 start: labelled
-                    ? vars.controlPaddingInline(size) - vars.controlLabelGlyphInset
+                    ? vars.controlPaddingInline(size) -
+                          vars.controlLabelGlyphInset
                     : vars.controlPaddingInline(size),
                 end: vars.controlPaddingInline(size),
               ),
@@ -293,7 +289,6 @@ class _Segment<T> extends StatelessWidget {
   }
 
   double _gap(ThemeVariables vars) => switch (size.namedSize) {
-    NamedSize.tiny => vars.controlTinyGap,
     NamedSize.small => vars.controlSmallGap,
     NamedSize.medium => vars.controlMediumGap,
     NamedSize.large => vars.controlLargeGap,

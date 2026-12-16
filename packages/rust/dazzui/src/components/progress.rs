@@ -27,7 +27,7 @@ impl Progress {
         Progress {
             id: ElementId::CodeLocation(*std::panic::Location::caller()),
             value: None,
-            size: Size::Small,
+            size: Size::Medium,
             tint: Tint::Primary,
             gradient: false,
         }
@@ -74,7 +74,7 @@ impl Default for Progress {
 /// which is cut the same way.
 pub(crate) fn groove_height(size: Size, t: &crate::ThemeTokens) -> f32 {
     match size {
-        Size::Tiny | Size::Small => t.spacing_1,
+        Size::Small => t.spacing_1,
         Size::Medium => t.spacing_1_5,
         Size::Large => t.spacing_2,
     }

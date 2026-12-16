@@ -135,7 +135,7 @@ impl Shell {
             "Toggle sidebar",
             Variant::Plain,
             Tint::Neutral,
-            Size::Tiny,
+            Size::Small,
         );
         list_toggle.set_dazz_label("Toggle sidebar");
         list_toggle.set_tooltip_text(Some("Toggle sidebar  ⌘B"));
@@ -153,7 +153,7 @@ impl Shell {
             "Toggle theme panel",
             Variant::Plain,
             Tint::Neutral,
-            Size::Tiny,
+            Size::Small,
         );
         theme_toggle.set_dazz_label("Toggle theme panel");
         theme_toggle.set_tooltip_text(Some("Toggle theme panel"));

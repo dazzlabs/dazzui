@@ -16,7 +16,6 @@ metrics:
     icon.small: "{spacing.3.5}"
     icon.medium: "{spacing.5}"
     icon.large: "{spacing.6}"
-    control.tiny.size: 24px
     control.small.size: 32px
     control.medium.size: 40px
     control.large.size: 48px

@@ -50,9 +50,8 @@
   line-height: var(--body-small-line-height);
 }
 
-/* A row of controls, so it takes the control gap rather than the block gap. */
 .dz-empty-state__action {
   display: flex;
   align-items: center;
-  gap: var(--control-medium-gap);
+  gap: var(--spacing-2);
 }

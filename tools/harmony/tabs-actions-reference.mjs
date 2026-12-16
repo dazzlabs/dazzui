@@ -44,7 +44,7 @@ function Fixture(){
  return h('div',{style:{margin:64,display:'flex',flexDirection:'column',alignItems:'start',gap:24}},
   h('div',{style:{display:'flex',gap:12}},h(Button,{id:'reset',onClick:()=>{setValues(['a','b','c','d']);setSelected('a');setWidth(700);setClosed(0);setCreated(0);setRefuse(false);setClosable(true)}},'Reset'),h(Button,{id:'narrow',onClick:()=>setWidth(260)},'Narrow'),h(Button,{id:'refuse',onClick:()=>setRefuse(v=>!v)},'Refuse close'),h(Button,{id:'toggle-close',onClick:()=>{setClosable(v=>!v);setWidth(200)}},'Toggle close')),
   h('div',{id:'header',style:{width,height:36,display:'flex',background:'var(--color-surface-chrome)'}},
-   h(Tabs,{items:values.map(value=>({value,label:'Document '+(value.charCodeAt(0)-96),icon:Document20Regular,closable})),value:selected,onValueChange:setSelected,onClose:value=>{if(!refuse)setValues(items=>items.filter(item=>item!==value));setClosed(n=>n+1)},trailing:h(Button,{id:'new',size:'tiny',onClick:()=>setCreated(n=>n+1)},'New')})))
+   h(Tabs,{items:values.map(value=>({value,label:'Document '+(value.charCodeAt(0)-96),icon:Document20Regular,closable})),value:selected,onValueChange:setSelected,onClose:value=>{if(!refuse)setValues(items=>items.filter(item=>item!==value));setClosed(n=>n+1)},trailing:h(Button,{id:'new',size:'small',onClick:()=>setCreated(n=>n+1)},'New')})))
 }
 createRoot(document.getElementById('root')).render(h(Fixture))
 const rgba=value=>{const m=/^rgba?\\(([^)]+)\\)$/.exec(value);if(!m)throw new Error('Unsupported color: '+value);const parts=m[1].split(/[\\s,/]+/).filter(Boolean);return '#'+[parts.length===4?Math.round(Number(parts[3])*255):255,...parts.slice(0,3).map(Number)].map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase()}

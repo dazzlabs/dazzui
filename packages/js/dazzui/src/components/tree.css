@@ -29,8 +29,8 @@
   color: var(--color-content-nav);
   cursor: pointer;
   user-select: none;
-  font-family: var(--label-quiet-font-family);
-  font-weight: var(--label-quiet-font-weight);
+  font-family: var(--font-ui);
+  font-weight: var(--base-font-weight-medium);
   transition:
     background-color var(--motion-duration) var(--motion-easing),
     color var(--motion-duration) var(--motion-easing);
@@ -38,12 +38,12 @@
 
 .dz-tree[data-size='small'] .dz-tree__item {
   height: var(--spacing-6);
-  font-size: var(--label-small-font-size);
+  font-size: var(--label-tiny-font-size);
 }
 
 .dz-tree[data-size='medium'] .dz-tree__item {
   height: var(--spacing-7);
-  font-size: var(--label-quiet-font-size);
+  font-size: var(--label-medium-font-size);
 }
 
 .dz-tree__item:hover:not([aria-disabled='true']):not([data-selected='true']) {

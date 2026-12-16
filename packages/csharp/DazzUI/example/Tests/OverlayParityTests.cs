@@ -25,10 +25,10 @@ internal static class OverlayParityTests
             hint.IsOpen = true;
             await Task.Delay(100); shell.UpdateLayout();
             var words = (TextBlock)hint.Content;
-            var expected = theme.Text("", "labelSmall");
+            var expected = theme.Text("", "labelTiny");
             Check(((SolidColorBrush)hint.Background).Color == theme.Color("color.surface-raised"), $"{name}: hint lost raised background");
             Check(((SolidColorBrush)hint.BorderBrush).Color == theme.Color("color.border") && hint.BorderThickness.Left == theme.Number("stroke.hairline"), $"{name}: hint border differs from React");
-            Check(words.FontSize == expected.FontSize && words.LineHeight == expected.LineHeight && words.FontFamily.Source == expected.FontFamily.Source, $"{name}: hint lost label-small typography");
+            Check(words.FontSize == expected.FontSize && words.LineHeight == expected.LineHeight && words.FontFamily.Source == expected.FontFamily.Source, $"{name}: hint lost label-tiny typography");
             Check(hint.Padding.Left == theme.Number("spacing.2") && hint.Padding.Top == theme.Number("spacing.1") + theme.Number("spacing.0.5"), $"{name}: hint has native default padding");
             Check(!hint.IsHitTestVisible && Elevation.GetShadow(hint) == "sm", $"{name}: hint intercepts input or has no shared shadow");
             Check(Math.Abs(hint.CornerRadius.TopLeft - Math.Min(theme.Number("radius.small"), Math.Min(hint.ActualWidth, hint.ActualHeight) / 2)) < .01,

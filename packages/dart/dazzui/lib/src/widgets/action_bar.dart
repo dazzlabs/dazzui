@@ -7,10 +7,7 @@ enum ActionBarAlign { start, end, between }
 
 /// A row of controls.
 ///
-/// It owns no colour and no box — only the rhythm — so it takes the shared
-/// control gap rather than a token of its own: the small profile's, whatever
-/// the children's size, since the design draws every action row on that one
-/// step.
+/// The space between actions stays constant across control sizes.
 class ActionBar extends StatelessWidget {
   const ActionBar({
     super.key,
@@ -34,7 +31,7 @@ class ActionBar extends StatelessWidget {
           : MainAxisSize.max,
       spacing: align == ActionBarAlign.between
           ? 0
-          : context.vars.controlSmallGap,
+          : context.vars.spacing15,
       children: children,
     );
   }

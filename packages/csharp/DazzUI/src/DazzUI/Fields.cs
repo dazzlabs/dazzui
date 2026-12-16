@@ -804,7 +804,7 @@ public sealed class NumberField : Surface
         unit.Visibility = Unit is null ? Visibility.Collapsed : Visibility.Visible;
         unit.Foreground = Theme.Brush("color.content-faint");
         unit.IsTextScaleFactorEnabled = Theme.Sizing != ThemeSizing.System;
-        unit.FontSize = Theme.Text("", "labelSmall").FontSize;
+        unit.FontSize = Theme.Text("", "labelTiny").FontSize;
         unit.FontFamily = editor.FontFamily;
         unit.LineHeight = unit.FontSize;
         unit.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
@@ -854,7 +854,7 @@ public sealed class FormField : Surface
     {
         var subtle = Theme.Brush("color.content-subtle");
         var danger = Theme.Brush("color.danger.700");
-        Theme.Text("", "labelSmall").CopyTo(label);
+        Theme.Text("", "labelTiny").CopyTo(label);
         label.Text = Label + (Required ? " *" : "");
         label.Foreground = Error is null ? subtle : danger;
         body.Spacing = Theme.Number("spacing.1.5");
@@ -870,7 +870,7 @@ public sealed class FormField : Surface
                 Microsoft.UI.Xaml.Automation.AutomationProperties.SetIsRequiredForForm(secure.Input, Required);
             }
         }
-        Theme.Text("", "labelQuiet").CopyTo(message);
+        Theme.Text("", "labelMedium", Microsoft.UI.Text.FontWeights.Medium).CopyTo(message);
         message.Text = Error ?? Hint ?? "";
         message.LineHeight = message.FontSize * 1.6;
         message.Foreground = Error is null ? subtle : danger;
@@ -886,7 +886,7 @@ public sealed class Fieldset : Surface
     protected override void RefreshAppearance()
     {
         var legend = Theme.Text(Legend, "captionSmall");
-        TextStyle.SetWeight(legend, Theme.Weight("labelSmall"));
+        TextStyle.SetWeight(legend, Theme.Weight("labelTiny"));
         // The legend's own leading: one, as the web sets it, not the caption
         // step's.
         legend.LineHeight = legend.FontSize;

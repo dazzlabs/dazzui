@@ -44,7 +44,6 @@ metrics:
     checkbox.radius: 4px
     # Sparkle moves to the large control size from macOS 26 on, and that
     # 28pt capsule with its 18pt side inset is the regular button here.
-    control.tiny.size: 20px
     control.small.size: 24px
     control.medium.size: 28px
     control.large.size: 32px
@@ -71,7 +70,6 @@ metrics:
     frame.popover.radius: 10px
     control.container.radius: 6px
     checkbox.radius: 3px
-    control.tiny.size: 16px
     control.small.size: 19px
     control.medium.size: 22px
     control.large.size: 28px
@@ -102,7 +100,6 @@ metrics:
     frame.popover.radius: 8px
     control.container.radius: 4px
     checkbox.radius: 4px
-    control.tiny.size: 24px
     control.small.size: 28px
     control.medium.size: 32px
     control.large.size: 40px
@@ -135,7 +132,6 @@ metrics:
     frame.popover.radius: 12px
     control.container.radius: 12px
     checkbox.radius: 6px
-    control.tiny.size: 24px
     control.small.size: 28px
     control.medium.size: 34px
     control.large.size: 40px
@@ -163,7 +159,6 @@ metrics:
     frame.popover.radius: 5px
     control.container.radius: 5px
     checkbox.radius: 3px
-    control.tiny.size: 22px
     control.small.size: 26px
     control.medium.size: 30px
     control.large.size: 36px

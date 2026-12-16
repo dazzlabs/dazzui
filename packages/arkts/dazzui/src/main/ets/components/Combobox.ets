@@ -52,7 +52,7 @@ export struct DazzCombobox {
     return String(choices.length) + ' suggestions' +
       (choices[this.highlighted] ? '. ' + choices[this.highlighted].label : '')
   }
-  rowHeight(): number { return this.tokens.type('labelQuiet').size + 2 * this.tokens.metric('menu.item-padding') }
+  rowHeight(): number { return this.tokens.type('labelMedium').size + 2 * this.tokens.metric('menu.item-padding') }
   menuHeight(options: DazzSelectOption[] = this.choices()): number {
     return options.reduce((height: number, option: DazzSelectOption) => height + (option.options
       ? this.tokens.type('captionSmall').size + this.tokens.metric('spacing.1.5') + this.tokens.metric('spacing.1') + this.menuHeight(option.options)
@@ -115,8 +115,8 @@ export struct DazzCombobox {
           DazzIcon({ name: 'Checkmark12Filled', iconSize: this.tokens.metric('icon.small') })
             .opacity(item.value === this.selectedValue() ? 1 : 0)
         }
-        Text(item.label).fontSize(this.tokens.fontSize(this.tokens.type('labelQuiet').size))
-          .fontWeight(this.tokens.type('labelQuiet').weight)
+        Text(item.label).fontSize(this.tokens.fontSize(this.tokens.type('labelMedium').size))
+          .fontWeight(500)
           .fontColor(this.tokens.color(item.disabled ? 'content-faint' : 'content'))
           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis }).layoutWeight(1)
       }.width('100%')
@@ -142,7 +142,7 @@ export struct DazzCombobox {
         ForEach(this.choices(), (item: DazzSelectOption) => {
           if (item.options) {
             Text(item.label).fontSize(this.tokens.fontSize(this.tokens.type('captionSmall').size))
-              .fontWeight(this.tokens.type('labelSmall').weight).fontColor(this.tokens.color('content-subtle'))
+              .fontWeight(this.tokens.type('labelTiny').weight).fontColor(this.tokens.color('content-subtle'))
               .width('100%').textAlign(TextAlign.Start)
               .padding({ top: this.tokens.metric('spacing.1.5'), bottom: this.tokens.metric('spacing.1'), left: this.tokens.metric('spacing.2'), right: this.tokens.metric('spacing.2') })
             ForEach(item.options, (child: DazzSelectOption) => { this.option(child) }, (child: DazzSelectOption) => child.value ?? child.label)

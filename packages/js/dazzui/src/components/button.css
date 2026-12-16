@@ -45,7 +45,7 @@
 /* Sizes -------------------------------------------------------------------
  * Geometry and type both come off the shared size profile that `[data-size]`
  * binds, with no per-size block at all. The profile carries the design's own
- * control type — 11px on the smallest step and 12px from there up — so a
+ * control type — 12px, 13px and 15px — so a
  * button that re-pointed its type would be running a step ahead of every
  * other control on the same row.
  */
@@ -62,24 +62,19 @@
   line-height: var(--control-line-height);
 }
 
-/* The one action a view points at carries the extra weight and the hairline
-   lift — flat like every AppKit button, but separable from a tinted surface
-   by that one pixel of shadow. Both go when it is disabled and flattens. */
 .dz-button[data-variant='filled'] {
-  font-weight: var(--label-strong-font-weight);
   box-shadow: var(--shadow-2xs);
 }
 
 .dz-button[data-variant='filled']:disabled,
 .dz-button[data-variant='filled'][aria-disabled='true'] {
-  font-weight: var(--control-font-weight);
   box-shadow: none;
 }
 
 /* A trailing shortcut is a hint, not part of the label — it takes the
    display cut and steps back. */
 .dz-button__shortcut {
-  font-family: var(--label-strong-font-family);
+  font-family: var(--font-display);
   opacity: 0.7;
 }
 

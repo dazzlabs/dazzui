@@ -133,7 +133,7 @@ export function Text({
           : tone === 'secondary'
             ? 'var(--color-content-secondary)'
             : undefined,
-        fontWeight: strong ? 'var(--label-strong-font-weight)' : undefined,
+        fontWeight: strong ? 'var(--base-font-weight-bold)' : undefined,
       }}
     >
       {children}

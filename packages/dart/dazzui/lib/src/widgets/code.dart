@@ -228,7 +228,7 @@ class _CodeBlockState extends State<CodeBlock> {
           if (widget.language != null)
             Text(
               widget.language!.toUpperCase(),
-              style: vars.labelSmall.copyWith(
+              style: vars.labelTiny.copyWith(
                 fontWeight: vars.labelMedium.fontWeight,
                 color: vars.colorContentFaint,
               ),

@@ -190,7 +190,7 @@ fn main() {
         (size, slider)
     });
 
-    let sizes = [Size::Tiny, Size::Small, Size::Medium, Size::Large];
+    let sizes = [Size::Small, Size::Medium, Size::Large];
     let buttons: Vec<_> = sizes
         .into_iter()
         .map(|s| button("Save", Variant::Filled, Tint::Primary, s))
@@ -253,7 +253,7 @@ fn main() {
         0,
         true,
     );
-    let icon_buttons: Vec<_> = [Size::Tiny, Size::Large]
+    let icon_buttons: Vec<_> = [Size::Small, Size::Large]
         .into_iter()
         .map(|s| {
             icon_button(
@@ -402,7 +402,7 @@ fn main() {
                 .dimension(if *size == Size::Large {
                     "label-medium-font-size"
                 } else {
-                    "label-small-font-size"
+                    "label-tiny-font-size"
                 })
                 .unwrap();
             let padding = theme
@@ -428,7 +428,7 @@ fn main() {
                     .dimension(if *size == Size::Large {
                         "label-medium-font-size"
                     } else {
-                        "label-small-font-size"
+                        "label-tiny-font-size"
                     })
                     .unwrap()
                     .round() as i32,
@@ -437,7 +437,7 @@ fn main() {
         }
         assert_eq!(
             action_cap.measure(gtk::Orientation::Vertical, -1).1,
-            theme.dimension("label-small-font-size").unwrap().round() as i32,
+            theme.dimension("label-tiny-font-size").unwrap().round() as i32,
             "button label styles do not replace a nested key hint's line box in {name}"
         );
         assert_eq!(
@@ -691,13 +691,13 @@ fn main() {
         );
         assert_eq!(
             preference_action.compute_bounds(&root).unwrap().height(),
-            26.,
+            24.,
             "{theme}: preference action must keep its control height"
         );
         if theme.starts_with("bright-") {
             assert_eq!(
                 paint::corners(&preference_action),
-                Some([13.; 4]),
+                Some([12.; 4]),
                 "{theme}: preference action pill"
             );
         }
@@ -706,7 +706,7 @@ fn main() {
             Some([field_corner.unwrap_or(14.); 4]),
             "{theme}: text field corners"
         );
-        for (search, height) in searches.iter().zip([26., 28., 32.]) {
+        for (search, height) in searches.iter().zip([24., 28., 32.]) {
             assert_eq!(
                 search.compute_bounds(&root).unwrap().height(),
                 height,
@@ -723,7 +723,7 @@ fn main() {
                 "{theme}: search field corners"
             );
         }
-        for (select, height) in select_sizes.iter().zip([26., 28., 32.]) {
+        for (select, height) in select_sizes.iter().zip([24., 28., 32.]) {
             assert_eq!(
                 select.compute_bounds(&root).unwrap().height(),
                 height,
@@ -750,7 +750,7 @@ fn main() {
             .map(|b| b.compute_bounds(&root).unwrap().height() as i32)
             .collect::<Vec<_>>()
     );
-    for (b, expected) in buttons.iter().zip([24, 26, 28, 32]) {
+    for (b, expected) in buttons.iter().zip([24, 28, 32]) {
         assert_eq!(
             b.compute_bounds(&root).unwrap().height() as i32,
             expected,
@@ -759,7 +759,7 @@ fn main() {
     }
     // A glyph beside a label: shrunk 2px under the profile icon, the profile
     // gap from the label, and its end padded 2px less (Studio).
-    for ((lead, trail), (icon, gap)) in glyphed.iter().zip([(10, 4), (14, 6), (14, 8), (18, 8)]) {
+    for ((lead, trail), (icon, gap)) in glyphed.iter().zip([(14, 4), (14, 6), (18, 6)]) {
         let content = |b: &gtk::Button| b.child().unwrap().downcast::<gtk::Box>().unwrap();
         let (lc, tc) = (content(lead), content(trail));
         let glyph = lc.first_child().unwrap();
@@ -813,7 +813,6 @@ fn main() {
         "icon-only segment draws its glyph alone"
     );
     assert_eq!(only.width(), 16, "icon-only segment glyph size");
-    // The tiny icon button takes its own 16px glyph; other sizes keep the profile's.
     for (b, expected) in icon_buttons.iter().zip([16, 20]) {
         assert_eq!(
             b.child().unwrap().width(),
@@ -907,7 +906,7 @@ fn main() {
         0.,
         100.,
         5.,
-        Some(label("%", "label-small").upcast_ref()),
+        Some(label("%", "label-tiny").upcast_ref()),
         Size::Medium,
     );
     numbers.append(&field);

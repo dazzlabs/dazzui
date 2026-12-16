@@ -83,7 +83,7 @@ impl Drawer {
             header.add_css_class("dz-drawer-header");
             header.set_valign(gtk::Align::Start);
             if let Some(title) = &options.title {
-                let title = label(title, "label-strong");
+                let title = label(title, "label-medium");
                 title.add_css_class("dz-drawer-title");
                 title.set_wrap(true);
                 panel.update_relation(&[gtk::accessible::Relation::LabelledBy(&[

@@ -34,7 +34,7 @@ pub fn Radio(p: RadioProps, cx: Scope<RadioEvent>) -> impl IntoElement {
                 if p.checked.get() {
                     t.label_medium
                 } else {
-                    t.label_quiet
+                    t.label_medium.with_weight(500)
                 },
             )
             .text_color(t.color_content.hsla())
@@ -49,7 +49,7 @@ pub fn Radio(p: RadioProps, cx: Scope<RadioEvent>) -> impl IntoElement {
                 .style_with(move |s| {
                     let t = theme.tokens();
                     let size = match p.size.get() {
-                        Size::Tiny | Size::Small => t.checkbox_small_box,
+                        Size::Small => t.checkbox_small_box,
                         Size::Medium => t.checkbox_medium_box,
                         Size::Large => t.checkbox_large_box,
                     };
@@ -66,7 +66,7 @@ pub fn Radio(p: RadioProps, cx: Scope<RadioEvent>) -> impl IntoElement {
                 .child(view().style_with(move |s| {
                     let t = theme.tokens();
                     let size = match p.size.get() {
-                        Size::Tiny | Size::Small => t.radio_small_dot,
+                        Size::Small => t.radio_small_dot,
                         Size::Medium => t.radio_medium_dot,
                         Size::Large => t.radio_large_dot,
                     };

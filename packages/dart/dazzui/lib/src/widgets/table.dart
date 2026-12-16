@@ -157,7 +157,7 @@ class TableCell extends StatelessWidget {
       content = Padding(
         padding: EdgeInsets.symmetric(vertical: vars.spacing2),
         child: DefaultTextStyle.merge(
-          style: vars.labelSmall.copyWith(color: vars.colorContentFaint),
+          style: vars.labelTiny.copyWith(color: vars.colorContentFaint),
           child: content,
         ),
       );

@@ -29,7 +29,7 @@ cases = ["Primary", "Neutral", "Info", "Success", "Warning", "Danger"]
 cases = ["Recessed", "Normal", "Filled", "Tinted", "Outlined", "Plain"]
 
 [enum.ButtonSize]
-cases = ["Tiny", "Small", "Medium", "Large"]
+cases = ["Small", "Medium", "Large"]
 
 [enum.SwitchSize]
 cases = ["Small", "Medium", "Large"]
@@ -65,7 +65,7 @@ props.tint = { type = "enum:Tint" }
 [component.Button]
 children = { count = "one", allow = ["Text"] }
 props.variant = { type = "enum:ButtonVariant", default = "Recessed" }
-props.size = { type = "enum:ButtonSize", default = "Small" }
+props.size = { type = "enum:ButtonSize", default = "Medium" }
 props.tint = { type = "enum:Tint", default = "Primary" }
 props.disabled = { type = "bool", default = false }
 events.on_click = {}
@@ -74,7 +74,7 @@ unsupported = ["full_width", "shortcut", "type"]
 [component.Button.swiftui]
 call = "DazzUI.Button"
 args = [
-  { arg = "size", prop = "size", enum = { Tiny = ".tiny", Small = ".small", Medium = ".medium", Large = ".large" }, omit = "Small" },
+  { arg = "size", prop = "size", enum = { Small = ".small", Medium = ".medium", Large = ".large" }, omit = "Medium" },
   { arg = "variant", prop = "variant", enum = { Recessed = ".recessed", Normal = ".normal", Filled = ".filled", Tinted = ".tinted", Outlined = ".outlined", Plain = ".plain" }, omit = "Recessed" },
   { arg = "tint", prop = "tint", enum = { Primary = ".primary", Neutral = ".neutral", Info = ".info", Success = ".success", Warning = ".warning", Danger = ".danger" }, omit = "Primary" },
   { arg = "enabled", prop = "disabled", invert = true, omit = false },
@@ -88,7 +88,7 @@ attrs = [
   # DazzUI's C# Button defaults to Filled where React defaults to
   # Recessed, so the variant is always written.
   { attr = "Variant", prop = "variant", enum = { Recessed = "Recessed", Normal = "Normal", Filled = "Filled", Tinted = "Tinted", Outlined = "Outlined", Plain = "Plain" } },
-  { attr = "Size", prop = "size", enum = { Tiny = "Tiny", Small = "Small", Medium = "Medium", Large = "Large" }, omit = "Small" },
+  { attr = "Size", prop = "size", enum = { Small = "Small", Medium = "Medium", Large = "Large" }, omit = "Medium" },
   { attr = "Tint", prop = "tint", enum = { Primary = "Primary", Neutral = "Neutral", Info = "Info", Success = "Success", Warning = "Warning", Danger = "Danger" }, omit = "Primary" },
   { attr = "IsEnabled", prop = "disabled", invert = true, omit = false },
 ]

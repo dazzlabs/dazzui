@@ -283,7 +283,7 @@ internal static class Skin
         if (control.ActualWidth <= 0) control.CornerRadius = new CornerRadius(start ? state.Requested : 0, end ? state.Requested : 0, end ? state.Requested : 0, start ? state.Requested : 0);
     }
     internal static void RoundCorners(Control control) => SetCorner(control, control.CornerRadius.TopLeft);
-    public static string SizeKey(ControlSize size) => Theme.Key(size == ControlSize.Tiny ? ControlSize.Small : size);
+    public static string SizeKey(ControlSize size) => Theme.Key(size);
     public static void Control(Control control, Theme theme, ControlSize size)
     {
         var prefix = $"control.{Theme.Key(size)}";

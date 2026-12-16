@@ -1131,7 +1131,7 @@ impl RenderOnce for SidebarGroupLabel {
             .min_h(px(t.sidebar_group_label_height))
             .py(px(t.spacing_1))
             .px(px(t.sidebar_item_padding_inline))
-            .type_style(t.label_small)
+            .type_style(t.label_tiny)
             .text_color(t.color_content_faint.hsla())
             // A column, so the text is handed the label's width and wraps
             // in it: a row's text item never shrinks below its full advance.
@@ -1657,8 +1657,8 @@ impl RenderOnce for SidebarMenuButton {
             .w_full()
             .gap(px(t.spacing_1_5))
             .rounded(px(t.radius_small))
-            .type_style(t.label_quiet)
-            .line_height(px(t.label_quiet.size));
+            .type_style(t.label_medium.with_weight(500))
+            .line_height(px(t.label_medium.size));
 
         let comfortable = sidebar_density(cx) == SidebarDensity::Comfortable;
         let comfortable_item = t.icon_medium + t.spacing_2 * 2.0;
@@ -1686,7 +1686,7 @@ impl RenderOnce for SidebarMenuButton {
         if icon_mode {
             row = row.gap(px(0.)).overflow_hidden();
             if self.icon.is_none() {
-                row = row.child(div().h(px(t.label_quiet.size)));
+                row = row.child(div().h(px(t.label_medium.size)));
             }
         }
         if self.variant == Variant::Plain {
@@ -1762,7 +1762,7 @@ impl RenderOnce for SidebarMenuButton {
                         .items_center()
                         .justify_center()
                         .w(px(t.icon_medium))
-                        .h(px(t.label_quiet.size))
+                        .h(px(t.label_medium.size))
                         .child(icon),
                 ))
             })
@@ -1856,7 +1856,7 @@ impl RenderOnce for SidebarMenuBadge {
     }
 }
 
-/// The toolbar button that opens and closes the sidebar: a tiny plain
+/// The toolbar button that opens and closes the sidebar: a medium plain
 /// `IconButton`, a panel glyph by default.
 #[derive(IntoElement)]
 pub struct SidebarTrigger {
@@ -1893,7 +1893,7 @@ impl SidebarTrigger {
 impl RenderOnce for SidebarTrigger {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = cx.theme();
-        let profile = Size::Tiny.profile(t);
+        let profile = Size::Medium.profile(t);
         let context = SidebarContext::current(cx);
         let focus = kept_focus(part_id(&self.id, "focus"), window, cx);
         let visible = focus_visible(&focus, window, cx);
@@ -2006,8 +2006,8 @@ impl RenderOnce for SidebarMenuSubItem {
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SidebarMenuSubButtonSize {
-    #[default]
     Small,
+    #[default]
     Medium,
 }
 impl SidebarMenuSubButtonSize {
@@ -2021,7 +2021,7 @@ impl SidebarMenuSubButtonSize {
 }
 
 /// A nested row uses the same recipes and native keyboard behavior as a
-/// top-level row, at the small size by default.
+/// top-level row, at the medium size by default.
 #[derive(IntoElement)]
 pub struct SidebarMenuSubButton {
     button: SidebarMenuButton,
@@ -2029,7 +2029,7 @@ pub struct SidebarMenuSubButton {
 impl SidebarMenuSubButton {
     pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
-            button: SidebarMenuButton::new(id).size(SidebarMenuButtonSize::Small),
+            button: SidebarMenuButton::new(id).size(SidebarMenuButtonSize::Medium),
         }
     }
     pub fn size(mut self, size: SidebarMenuSubButtonSize) -> Self {

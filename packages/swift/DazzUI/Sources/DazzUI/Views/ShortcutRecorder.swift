@@ -259,7 +259,7 @@ public struct ShortcutRecorder: View {
       cornerRadius: vars.controlFieldRadius
     ) { _ in
       Text(label)
-        .font(.system(size: vars.labelStrong.size, weight: labelWeight))
+        .font(.system(size: vars.labelMedium.size, weight: labelWeight))
         .lineLimit(1)
         .foregroundStyle(content)
         // Room for the clear button, mirrored on the left so the keys stay
@@ -361,7 +361,7 @@ public struct ShortcutRecorder: View {
   private var clearable: Bool { bound && !recording && !disabled }
 
   private var labelWeight: Font.Weight {
-    showsGlyphs ? theme.vars.labelStrong.weight : theme.vars.labelQuiet.weight
+    showsGlyphs ? .bold : .medium
   }
 
   private var content: Color {

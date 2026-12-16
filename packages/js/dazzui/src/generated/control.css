@@ -298,19 +298,6 @@
   --control-color-tinted-content-pressed: color-mix(in srgb, var(--tint-200) 90%, transparent);
 }
 
-[data-size='tiny'] {
-  --control-size: var(--control-tiny-size);
-  --control-icon-size: var(--control-tiny-icon-size);
-  --control-gap: var(--control-tiny-gap);
-  --control-padding-block: var(--control-tiny-padding-block);
-  --control-padding-inline: var(--control-tiny-padding-inline);
-  --control-radius: var(--control-tiny-radius);
-  --control-font-family: var(--control-tiny-content-font-family);
-  --control-font-size: var(--control-tiny-content-font-size);
-  --control-font-weight: var(--control-tiny-content-font-weight);
-  --control-line-height: var(--control-tiny-content-line-height);
-}
-
 [data-size='small'] {
   --control-size: var(--control-small-size);
   --control-icon-size: var(--control-small-icon-size);

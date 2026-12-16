@@ -1,6 +1,7 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/widgets.dart';
 
+import '../foundation/font_face.dart';
 import '../foundation/widget_size.dart';
 import '../foundation/widget_tint.dart';
 import '../foundation/widget_variant.dart';
@@ -113,13 +114,15 @@ class Tag extends StatelessWidget {
       ),
     };
 
-    final TextStyle face = vars.labelStrong.copyWith(
-      fontWeight: vars.labelMedium.fontWeight,
-      height: 1.4,
-      fontSize: size.namedSize == NamedSize.large
-          ? vars.labelMedium.fontSize
-          : vars.labelSmall.fontSize,
-    );
+    final TextStyle face = vars.labelMedium
+        .inFace(vars.fontDisplay)
+        .copyWith(
+          fontWeight: vars.labelMedium.fontWeight,
+          height: 1.4,
+          fontSize: size.namedSize == NamedSize.large
+              ? vars.labelMedium.fontSize
+              : vars.labelTiny.fontSize,
+        );
 
     Widget capsule(Set<WidgetState> states) {
       final Color seed = vars.controlColor.tinted<ColorSwatch<int>>(tint);

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../foundation/font_face.dart';
 import '../foundation/widget_size.dart';
 import '../foundation/widget_tint.dart';
 import '../foundation/widget_variant.dart';
@@ -249,13 +250,15 @@ class _BadgeDefaults extends BadgeThemeData {
   /// whatever the size — only the step moves at the top.
   @override
   WidgetProperty<TextStyle>? get labelStyle {
-    final TextStyle face = _vars.labelStrong.copyWith(
-      fontWeight: _vars.labelMedium.fontWeight,
-      height: 1.4,
-    );
+    final TextStyle face = _vars.labelMedium
+        .inFace(_vars.fontDisplay)
+        .copyWith(
+          fontWeight: _vars.labelMedium.fontWeight,
+          height: 1.4,
+        );
     return SizedWidgetProperty<TextStyle>(
-      small: face.copyWith(fontSize: _vars.labelSmall.fontSize),
-      medium: face.copyWith(fontSize: _vars.labelSmall.fontSize),
+      small: face.copyWith(fontSize: _vars.labelTiny.fontSize),
+      medium: face.copyWith(fontSize: _vars.labelTiny.fontSize),
       large: face.copyWith(fontSize: _vars.labelMedium.fontSize),
     );
   }

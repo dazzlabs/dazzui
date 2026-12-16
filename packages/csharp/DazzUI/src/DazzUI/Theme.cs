@@ -10,7 +10,7 @@ namespace DazzUI;
 
 public enum WidgetTint { Neutral, Primary, Success, Warning, Danger, Info }
 public enum ControlVariant { Normal, Recessed, Filled, Tinted, Outlined, Plain }
-public enum ControlSize { Tiny, Small, Medium, Large }
+public enum ControlSize { Small, Medium, Large }
 public enum ThemeSizing { Design, System }
 
 /// <summary>A shared ds token snapshot with an optional live Windows sizing policy.</summary>
@@ -100,18 +100,18 @@ public sealed class Theme
         return new SolidColorBrush(color);
     }
 
-    public void Typography(Control control, string token)
+    public void Typography(Control control, string token, FontWeight? weight = null)
     {
         control.UseLayoutRounding = false;
         Microsoft.UI.Xaml.Documents.Typography.SetKerning(control, true);
         var style = values.GetProperty(token);
         control.IsTextScaleFactorEnabled = Sizing != ThemeSizing.System;
         control.FontSize = Number(style.GetProperty("fontSize")) * TypeScale(token);
-        control.FontWeight = new FontWeight { Weight = (ushort)style.GetProperty("fontWeight").GetInt32() };
+        control.FontWeight = weight ?? Weight(token);
         control.FontFamily = PlatformFonts.Ui;
     }
 
-    public TextBlock Text(string text, string token = "bodyMedium")
+    public TextBlock Text(string text, string token = "bodyMedium", FontWeight? weight = null)
     {
         var style = values.GetProperty(token);
         var block = new TextBlock
@@ -121,13 +121,13 @@ public sealed class Theme
             IsTextScaleFactorEnabled = Sizing != ThemeSizing.System,
             FontSize = Number(style.GetProperty("fontSize")) * TypeScale(token),
             FontFamily = PlatformFonts.Ui,
-            FontWeight = new FontWeight { Weight = (ushort)style.GetProperty("fontWeight").GetInt32() },
+            FontWeight = weight ?? Weight(token),
             LineHeight = Number(style.GetProperty("lineHeight")) * TypeScale(token),
             LineStackingStrategy = Microsoft.UI.Xaml.LineStackingStrategy.BlockLineHeight,
             Foreground = Brush("color.content"),
             TextWrapping = Microsoft.UI.Xaml.TextWrapping.Wrap,
         };
-        TextStyle.SetWeight(block, Weight(token));
+        TextStyle.SetWeight(block, block.FontWeight);
         return block;
     }
 

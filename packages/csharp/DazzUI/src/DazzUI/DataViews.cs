@@ -108,7 +108,7 @@ public sealed class Tree : Surface
     }
     private Grid Row(TreeNode node, int depth)
     {
-        var small = Size is ControlSize.Small or ControlSize.Tiny;
+        var small = Size is ControlSize.Small;
         var chosen = node.Id == selected;
         var over = node.Id == hovered && !chosen && !node.Disabled;
         var ink = node.Disabled ? Theme.Brush("color.content-faint")
@@ -166,8 +166,8 @@ public sealed class Tree : Surface
         {
             textLabel.Foreground = ink;
             textLabel.IsTextScaleFactorEnabled = Theme.Sizing != ThemeSizing.System;
-            textLabel.FontSize = Theme.Text("", small ? "labelSmall" : "labelQuiet").FontSize;
-            TextStyle.SetWeight(textLabel, Theme.Weight(chosen ? "labelMedium" : "labelQuiet"));
+            textLabel.FontSize = Theme.Text("", small ? "labelTiny" : "labelMedium").FontSize;
+            TextStyle.SetWeight(textLabel, chosen ? Theme.Weight("labelMedium") : Microsoft.UI.Text.FontWeights.Medium);
             textLabel.TextTrimming = TextTrimming.CharacterEllipsis;
         }
         label.VerticalAlignment = VerticalAlignment.Center;

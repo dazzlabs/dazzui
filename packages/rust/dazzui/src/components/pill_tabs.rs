@@ -45,7 +45,7 @@ impl PillTabItem {
 }
 
 /// The tab list alone: the pills say which is showing, and the caller
-/// renders the panel for `value`. One size, drawn tight — the tiny control
+/// renders the panel for `value`. One size, drawn tight — the small control
 /// height on small type. The list is one tab stop; the arrow keys move
 /// focus and Space or Enter picks.
 #[derive(IntoElement)]
@@ -124,7 +124,7 @@ impl RenderOnce for PillTabs {
             .or(active.filter(|index| enabled[*index]))
             .or_else(|| enabled.iter().position(|e| *e));
         let filled = ControlColors::resolve(t, Variant::Filled, self.tint, State::Normal);
-        let small = t.label_small;
+        let small = t.label_tiny;
         let controlled = self.value.is_some();
 
         let pills = self
@@ -140,8 +140,8 @@ impl RenderOnce for PillTabs {
                     .relative()
                     .flex()
                     .items_center()
-                    .h(px(t.control_tiny_size))
-                    .gap(px(t.control_tiny_gap))
+                    .h(px(t.control_small_size))
+                    .gap(px(t.control_small_gap))
                     .px(px(t.spacing_3))
                     .font_family(small.face.family())
                     .text_size(px(small.size))
@@ -153,7 +153,7 @@ impl RenderOnce for PillTabs {
                         if selected {
                             this.bg(filled.surface)
                                 .text_color(filled.content)
-                                .font_weight(t.label_strong.font_weight())
+                                .font_weight(t.label_medium.with_weight(700).font_weight())
                         } else {
                             this.bg(t.color_surface_inset.hsla())
                                 .text_color(t.color_content_nav.hsla())

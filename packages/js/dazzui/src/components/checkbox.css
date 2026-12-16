@@ -2,7 +2,7 @@
  * A box and a label on one row. The box defines the row — there is no
  * min-height, so a stacked checklist sits at the density the boxes set — and
  * the label carries the selection signal twice over: it rests quiet
- * (`labelQuiet`, one ink step back) and takes the full ink and label weight
+ * (medium weight, one ink step back) and takes the full ink and label weight
  * only when its box is checked. A checked row you cannot pick out of the
  * list by its label alone is not signalling.
  *
@@ -73,7 +73,7 @@
 
 /* The glyph sits a step under the label so it clears the box's corners. */
 .dz-checkbox__box {
-  font-size: var(--label-small-font-size);
+  font-size: var(--label-tiny-font-size);
   line-height: 1;
 }
 
@@ -122,10 +122,10 @@
 
 .dz-checkbox {
   gap: var(--spacing-2-5);
-  font-family: var(--label-quiet-font-family);
-  font-size: var(--label-quiet-font-size);
-  font-weight: var(--label-quiet-font-weight);
-  line-height: var(--label-quiet-line-height);
+  font-family: var(--font-ui);
+  font-size: var(--label-medium-font-size);
+  font-weight: var(--base-font-weight-medium);
+  line-height: var(--label-medium-line-height);
 }
 
 .dz-checkbox[data-checked] {

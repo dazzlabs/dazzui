@@ -43,8 +43,8 @@
 .dz-number-field__unit {
   flex-shrink: 0;
   color: var(--color-content-faint);
-  font-family: var(--label-quiet-font-family);
-  font-size: var(--label-small-font-size);
+  font-family: var(--font-ui);
+  font-size: var(--label-tiny-font-size);
   line-height: 1;
 }
 

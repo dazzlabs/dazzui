@@ -32,7 +32,7 @@ macro_rules! action_api {
         impl $name {
             pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
                 let id = id.into();
-                Self { action: ActionButton {button: IconButton::new(id.clone(), label), id, size: Size::Tiny}, $($field: $value,)* }
+                Self { action: ActionButton {button: IconButton::new(id.clone(), label), id, size: Size::Medium}, $($field: $value,)* }
             }
             pub fn size(mut self, size: Size) -> Self {self.action.button = self.action.button.size(size);self.action.size = size;self}
             pub fn variant(mut self, variant: Variant) -> Self {self.action.button = self.action.button.variant(variant);self}

@@ -57,9 +57,8 @@ impl Tint {
 /// profile.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Size {
-    Tiny,
-    #[default]
     Small,
+    #[default]
     Medium,
     Large,
 }
@@ -67,7 +66,6 @@ pub enum Size {
 impl Size {
     pub fn parse(name: &str) -> Option<Size> {
         Some(match name {
-            "tiny" => Size::Tiny,
             "small" => Size::Small,
             "medium" => Size::Medium,
             "large" => Size::Large,
@@ -78,15 +76,6 @@ impl Size {
     /// What `[data-size]` binds onto `--control-*`.
     pub fn profile(self, t: &ThemeTokens) -> Profile {
         match self {
-            Size::Tiny => Profile {
-                size: t.control_tiny_size,
-                icon_size: t.control_tiny_icon_size,
-                gap: t.control_tiny_gap,
-                padding_block: t.control_tiny_padding_block,
-                padding_inline: t.control_tiny_padding_inline,
-                radius: t.control_tiny_radius,
-                content: t.control_tiny_content,
-            },
             Size::Small => Profile {
                 size: t.control_small_size,
                 icon_size: t.control_small_icon_size,

@@ -479,9 +479,9 @@
   width: 100%;
   gap: var(--spacing-1-5);
   border-radius: var(--radius-small);
-  font-family: var(--label-quiet-font-family);
-  font-size: var(--label-quiet-font-size);
-  font-weight: var(--label-quiet-font-weight);
+  font-family: var(--font-ui);
+  font-size: var(--label-medium-font-size);
+  font-weight: var(--base-font-weight-medium);
   line-height: 1;
   border: 0;
   background: none;

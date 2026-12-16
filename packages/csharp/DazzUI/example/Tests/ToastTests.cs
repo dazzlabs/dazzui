@@ -67,7 +67,7 @@ internal static class ToastTests
                 Check(Math.Abs(message.LineHeight - message.FontSize * theme.Number("toast.message-line-height")) < .01 && message.Padding.Top == theme.Number("spacing.0.5"), $"{name}: wrong message line height or inset");
                 Check(toast.ActualWidth <= theme.Number("toast.max-width") + .1 && message.ActualWidth > 0 && action.ActualWidth > 0 && dismiss.ActualWidth > 0, $"{name}: long title crowded out toast actions");
                 Check(action.Size == UI.ControlSize.Small && action.Tint == UI.WidgetTint.Success && action.Variant == UI.ControlVariant.Plain, $"{name}: wrong toast action profile");
-                Check(dismiss.ActualWidth == theme.Number("control.tiny.size") && dismiss.BorderThickness.Left == 0 && dismiss.Content is Viewbox box && box.Width == theme.Number("icon.small"), $"{name}: wrong dismiss glyph or hit target");
+                Check(dismiss.ActualWidth == theme.Number("control.small.size") && dismiss.BorderThickness.Left == 0 && dismiss.Content is Viewbox box && box.Width == theme.Number("icon.small"), $"{name}: wrong dismiss glyph or hit target");
                 Check(UI.Elevation.GetShadow(toast) == "md" && row.ColumnSpacing == theme.Number("spacing.2.5"), $"{name}: missing shadow or content gap");
                 Check(((SolidColorBrush)row.Children.OfType<UI.Icon>().Single().Foreground).Color == theme.Color("color.success.600"), $"{name}: leading icon is not tint-600");
                 Check(((Grid)viewport.Content).RowSpacing == theme.Number("spacing.2") && viewport.Padding == new Thickness(theme.Number("spacing.4")), $"{name}: viewport gap or inset differs");

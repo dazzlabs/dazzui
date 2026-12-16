@@ -40,7 +40,7 @@ pub fn Spinner(p: SpinnerProps) -> impl IntoElement {
         .style_with(move |s| {
             let t = theme.tokens();
             let size = match p.size.get() {
-                Size::Tiny | Size::Small => t.spacing_3_5,
+                Size::Small => t.spacing_3_5,
                 Size::Medium => t.spacing_4,
                 Size::Large => t.spacing_5,
             };
@@ -192,18 +192,18 @@ pub fn Meter(p: MeterProps) -> impl IntoElement {
                     .flex_row()
                     .justify_between()
                     .items_start()
-                    .style_with(move |s| styles::typography(s, theme.tokens().label_small))
+                    .style_with(move |s| styles::typography(s, theme.tokens().label_tiny))
                     .child(
                         text(move || p.label.get().unwrap_or_default()).style_with(move |s| {
                             let t = theme.tokens();
                             let value = crate::tokens::TypeStyle {
                                 face: Face::Mono,
                                 weight: t.body_small.weight,
-                                ..t.label_small
+                                ..t.label_tiny
                             };
-                            s.h(px(t.label_small.line_height)).mt(px(
+                            s.h(px(t.label_tiny.line_height)).mt(px(
                                 if p.show_value.get() && p.label.get().is_some() {
-                                    (styles::baseline(value) - styles::baseline(t.label_small))
+                                    (styles::baseline(value) - styles::baseline(t.label_tiny))
                                         .max(0.0)
                                 } else {
                                     0.0
@@ -225,12 +225,12 @@ pub fn Meter(p: MeterProps) -> impl IntoElement {
                             let value = crate::tokens::TypeStyle {
                                 face: Face::Mono,
                                 weight: t.body_small.weight,
-                                ..t.label_small
+                                ..t.label_tiny
                             };
                             s.font_weight(value.font_weight())
                                 .h(px(value.line_height))
                                 .mt(px(if p.show_value.get() && p.label.get().is_some() {
-                                    (styles::baseline(t.label_small) - styles::baseline(value))
+                                    (styles::baseline(t.label_tiny) - styles::baseline(value))
                                         .max(0.0)
                                 } else {
                                     0.0
@@ -283,7 +283,7 @@ pub fn Step(p: StepProps) -> impl IntoElement {
                 if p.status.get() == StepStatus::Active {
                     t.label_medium
                 } else {
-                    t.label_quiet
+                    t.label_medium.with_weight(500)
                 },
             )
             .gap(px(t.spacing_2_5))
@@ -322,7 +322,7 @@ pub fn Step(p: StepProps) -> impl IntoElement {
                 if p.status.get() == StepStatus::Active {
                     theme.tokens().label_medium
                 } else {
-                    theme.tokens().label_quiet
+                    theme.tokens().label_medium.with_weight(500)
                 }
             },
         ))
@@ -334,7 +334,7 @@ pub fn Step(p: StepProps) -> impl IntoElement {
                     .style_with(move |s| {
                         let t = theme.tokens();
                         styles::typography(s, t.caption_small)
-                            .line_height(px(t.label_small.size))
+                            .line_height(px(t.label_tiny.size))
                             .text_color(if p.status.get() == StepStatus::Active {
                                 t.control_color_plain_content_normal
                                     .resolve(Tint::Primary.ramp(t))

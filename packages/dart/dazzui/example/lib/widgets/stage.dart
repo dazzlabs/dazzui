@@ -1,6 +1,7 @@
 import 'package:dazzui/dazzui.dart';
 
 import 'package:dazzui_example/lib/scene.dart';
+
 import 'layout.dart';
 
 /*
@@ -190,7 +191,7 @@ Widget stageText(Node node) {
   final TextStyle base = DefaultTextStyle.of(node.context).style;
   final TextStyle style = base.copyWith(
     color: color,
-    fontWeight: node.flag('strong') ? vars.labelStrong.fontWeight : null,
+    fontWeight: node.flag('strong') ? FontWeight.w700 : null,
   );
   final List<InlineSpan> spans = [
     for (final child in node.children)

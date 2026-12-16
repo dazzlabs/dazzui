@@ -138,7 +138,6 @@ class _SearchFieldState extends State<SearchField> {
     final bool hasQuery = _controller.text.isNotEmpty;
 
     final double height = switch (widget.size.namedSize) {
-      NamedSize.tiny => vars.controlTinySize,
       NamedSize.small => vars.controlSmallSize,
       NamedSize.large => vars.controlLargeSize,
       _ => vars.controlMediumSize,

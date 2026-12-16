@@ -39,7 +39,7 @@ class NowPlaying extends StatelessWidget {
                 label: 'Close now playing',
                 icon: FluentIcons.dismiss_24_regular,
                 onPressed: onClose,
-                size: WidgetSize.tiny,
+                size: WidgetSize.small,
               ),
             ],
           ),

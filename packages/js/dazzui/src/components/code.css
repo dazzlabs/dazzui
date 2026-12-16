@@ -65,10 +65,10 @@
 .dz-code-block__language {
   flex-shrink: 0;
   color: var(--color-content-faint);
-  font-family: var(--label-strong-font-family);
-  font-size: var(--label-small-font-size);
+  font-family: var(--font-display);
+  font-size: var(--label-tiny-font-size);
   font-weight: var(--label-medium-font-weight);
-  line-height: var(--label-small-line-height);
+  line-height: var(--label-tiny-line-height);
   text-transform: uppercase;
 }
 

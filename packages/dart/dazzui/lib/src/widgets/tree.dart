@@ -278,10 +278,11 @@ class _TreeState<T> extends State<Tree<T>> {
       _ => vars.spacing7,
     };
     final TextStyle face = switch (widget.size.namedSize) {
-      NamedSize.small => vars.labelQuiet.copyWith(
-        fontSize: vars.labelSmall.fontSize,
+      NamedSize.small => vars.labelMedium.copyWith(
+        fontWeight: FontWeight.w500,
+        fontSize: vars.labelTiny.fontSize,
       ),
-      _ => vars.labelQuiet,
+      _ => vars.labelMedium.copyWith(fontWeight: FontWeight.w500),
     };
 
     return Semantics(

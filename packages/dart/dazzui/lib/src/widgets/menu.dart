@@ -2,6 +2,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../foundation/font_face.dart';
 import '../foundation/native_menu.dart';
 import '../foundation/widget_tint.dart';
 import '../generated/theme_variables.dart';
@@ -363,18 +364,24 @@ class MenuRow extends StatelessWidget {
                   item.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: vars.labelQuiet.copyWith(height: 1, color: content),
+                  style: vars.labelMedium.copyWith(
+                    fontWeight: FontWeight.w500,
+                    height: 1,
+                    color: content,
+                  ),
                 ),
               ),
               if (item.shortcut != null)
                 Text(
                   item.shortcut!,
-                  style: vars.labelStrong.copyWith(
-                    fontSize: vars.labelSmall.fontSize,
-                    fontWeight: vars.labelSmall.fontWeight,
-                    height: 1,
-                    color: vars.colorContentFaint,
-                  ),
+                  style: vars.labelMedium
+                      .inFace(vars.fontDisplay)
+                      .copyWith(
+                        fontSize: vars.labelTiny.fontSize,
+                        fontWeight: vars.labelTiny.fontWeight,
+                        height: 1,
+                        color: vars.colorContentFaint,
+                      ),
                 ),
             ],
           ),
@@ -404,7 +411,7 @@ class MenuGroupLabel extends StatelessWidget {
       ),
       child: DefaultTextStyle.merge(
         style: vars.captionSmall.copyWith(
-          fontWeight: vars.labelSmall.fontWeight,
+          fontWeight: vars.labelTiny.fontWeight,
           height: 1,
           color: vars.colorContentSubtle,
         ),

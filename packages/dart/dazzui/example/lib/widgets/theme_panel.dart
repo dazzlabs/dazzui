@@ -64,7 +64,7 @@ class ThemePanel extends StatelessWidget {
                   child: Text(
                     'Theme',
                     style: TextStyle(
-                      fontWeight: vars.labelStrong.fontWeight,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),

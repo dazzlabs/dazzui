@@ -8,10 +8,10 @@
 .dz-section-label {
   display: inline-block;
   color: var(--color-content-subtle);
-  font-family: var(--label-small-font-family);
-  font-size: var(--label-small-font-size);
-  font-weight: var(--label-small-font-weight);
-  line-height: var(--label-small-line-height);
+  font-family: var(--label-tiny-font-family);
+  font-size: var(--label-tiny-font-size);
+  font-weight: var(--label-tiny-font-weight);
+  line-height: var(--label-tiny-line-height);
 }
 
 .dz-section-label[data-tone='faint'] {

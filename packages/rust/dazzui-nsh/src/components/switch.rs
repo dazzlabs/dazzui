@@ -81,7 +81,7 @@ pub fn Switch(p: SwitchProps, cx: Scope<SwitchEvent>) -> impl IntoElement {
 }
 fn dimensions(t: &crate::ThemeTokens, size: Size) -> (f32, f32, f32) {
     match size {
-        Size::Tiny | Size::Small => (
+        Size::Small => (
             t.switch_small_width,
             t.switch_small_height,
             t.switch_small_thumb,

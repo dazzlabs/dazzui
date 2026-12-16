@@ -303,15 +303,15 @@ public sealed class Calendar : Surface
         finally { building = false; }
     }
 
-    /// <summary>The bar: a chevron at each end of the month's name, in the tiny glyph square. A middle month of a run has neither, and keeps the room.</summary>
+    /// <summary>The bar: a chevron at each end of the month's name, in the medium glyph square. A middle month of a run has neither, and keeps the room.</summary>
     private UIElement Head(DateOnly current, int index)
     {
         var head = new Grid { ColumnSpacing = Theme.Number("spacing.1") };
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var tiny = Theme.Number("control.tiny.size");
-        FrameworkElement Spacer() => new Border { Width = tiny, Height = tiny };
+        var buttonSize = Theme.Number("control.medium.size");
+        FrameworkElement Spacer() => new Border { Width = buttonSize, Height = buttonSize };
         FrameworkElement Chevron(Glyph glyph, string label, int step)
         {
             var button = new IconButton { Glyph = glyph, Label = label };
@@ -345,7 +345,7 @@ public sealed class Calendar : Surface
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(cell) });
             var day = (DayOfWeek)(((int)WeekStartsOn + i) % 7);
             var name = Theme.Text(Strings.Narrow(day), "captionSmall");
-            TextStyle.SetWeight(name, Theme.Weight("labelSmall"));
+            TextStyle.SetWeight(name, Theme.Weight("labelTiny"));
             name.Foreground = Theme.Brush("color.content-subtle");
             name.LineHeight = 0;
             name.TextLineBounds = TextLineBounds.Tight;
@@ -451,7 +451,7 @@ public sealed class Calendar : Surface
             Padding = new Thickness(0);
             BorderThickness = new Thickness(0);
             UseLayoutRounding = false;
-            label = theme.Text(day.Day.ToString(), "labelQuiet");
+            label = theme.Text(day.Day.ToString(), "labelMedium", Microsoft.UI.Text.FontWeights.Medium);
             label.LineHeight = 0;
             label.TextLineBounds = TextLineBounds.Tight;
             label.HorizontalAlignment = HorizontalAlignment.Center;
@@ -520,7 +520,7 @@ public sealed class Calendar : Surface
             // Today is a weight heavier, and a picked day the selection's
             // weight — the half of a selection that survives on a monochrome
             // theme.
-            TextStyle.SetWeight(label, theme.Weight(state.Today ? "labelStrong" : state.Picked ? "labelMedium" : "labelQuiet"));
+            TextStyle.SetWeight(label, state.Today ? Microsoft.UI.Text.FontWeights.Bold : state.Picked ? theme.Weight("labelMedium") : Microsoft.UI.Text.FontWeights.Medium);
             dot.Fill = content;
             dot.Visibility = state.Today ? Visibility.Visible : Visibility.Collapsed;
             // The end a pending range is previewing against: dashed, because

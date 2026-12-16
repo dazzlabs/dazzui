@@ -71,7 +71,7 @@ pub fn CodeBlock(p: CodeBlockProps) -> impl IntoElement {
                 .child(dynamic(move || {
                     p.copyable.get().then(|| {
                         crate::button()
-                            .size(Size::Tiny)
+                            .size(Size::Medium)
                             .variant(Variant::Plain)
                             .child(text("Copy"))
                             .on_press(move || {

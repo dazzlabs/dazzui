@@ -98,7 +98,7 @@ impl RenderOnce for EmptyState {
                     div()
                         .flex()
                         .items_center()
-                        .gap(px(t.control_medium_gap))
+                        .gap(px(t.spacing_2))
                         .child(action),
                 )
             })

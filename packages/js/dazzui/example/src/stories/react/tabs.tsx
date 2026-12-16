@@ -76,7 +76,7 @@ function Documents() {
           setItems(current => current.filter(item => item.value !== closed))
         }
         trailing={
-          <IconButton label="New" size="tiny" tint="neutral" variant="plain">
+          <IconButton label="New" size="small" tint="neutral" variant="plain">
             <Icon icon={AddRegular} size={14} />
           </IconButton>
         }

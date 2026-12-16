@@ -12,10 +12,10 @@
   border-radius: var(--radius-small);
   box-shadow: var(--shadow-sm);
   color: var(--color-content);
-  font-family: var(--label-small-font-family);
-  font-size: var(--label-small-font-size);
-  font-weight: var(--label-small-font-weight);
-  line-height: var(--label-small-line-height);
+  font-family: var(--label-tiny-font-family);
+  font-size: var(--label-tiny-font-size);
+  font-weight: var(--label-tiny-font-weight);
+  line-height: var(--label-tiny-line-height);
   pointer-events: none;
   user-select: none;
 }

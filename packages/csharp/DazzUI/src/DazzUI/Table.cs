@@ -201,7 +201,7 @@ public sealed class TableCell : Surface
                 if (words.RenderTransform is not TranslateTransform)
                     baseline += PlatformFonts.LineBaseline(words.FontFamily, words.FontSize, words.FontWeight, leading) - words.BaselineOffset;
             }
-            var lineHeight = Theme.Text("", Head ? "labelSmall" : "bodyMedium").LineHeight;
+            var lineHeight = Theme.Text("", Head ? "labelTiny" : "bodyMedium").LineHeight;
             var strut = PlatformFonts.LineBaseline(FontFamily, FontSize, PlatformFonts.MatchWeight(FontFamily, FontWeight), lineHeight);
             top = Math.Max(0, strut - baseline);
             bottom = Math.Max(0, lineHeight - strut - (height - baseline));
@@ -227,7 +227,7 @@ public sealed class TableCell : Surface
     private static void Changed(DependencyObject sender, DependencyPropertyChangedEventArgs _) => Appearance.Refresh(sender);
     protected override void RefreshAppearance()
     {
-        var type = Head ? "labelSmall" : "bodyMedium";
+        var type = Head ? "labelTiny" : "bodyMedium";
         Theme.Typography(this, type);
         Foreground = Theme.Brush(Head ? "color.content-faint" : "color.content");
         Background = null;

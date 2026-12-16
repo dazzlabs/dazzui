@@ -49,7 +49,7 @@ extension Stories {
       },
       "examples": [
         {
-          "title": "Sizes and shapes",
+          "title": "Sizes",
           "demo": {
             "content": {
               "$el": "Row",
@@ -77,15 +77,32 @@ extension Stories {
                     "name": "Ada Lovelace"
                   },
                   "$at": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "title": "Shapes",
+          "demo": {
+            "content": {
+              "$el": "Row",
+              "children": [
+                {
+                  "$el": "Avatar",
+                  "props": {
+                    "shape": "circle",
+                    "name": "Ada Lovelace"
+                  },
+                  "$at": 0
                 },
                 {
                   "$el": "Avatar",
                   "props": {
-                    "size": "large",
                     "shape": "square",
                     "name": "Ada Lovelace"
                   },
-                  "$at": 3
+                  "$at": 1
                 }
               ]
             }

@@ -16,7 +16,6 @@ final class IconSizingTests: XCTestCase {
       XCTAssertEqual(vars.iconSmall, wide ? 14 : 12, name.rawValue)
       XCTAssertEqual(vars.iconMedium, wide ? 20 : 16, name.rawValue)
       XCTAssertEqual(vars.iconLarge, wide ? 24 : 20, name.rawValue)
-      XCTAssertEqual(vars.metrics(.tiny).iconSize, vars.iconSmall)
       XCTAssertEqual(vars.metrics(.small).iconSize, vars.iconMedium)
       XCTAssertEqual(vars.metrics(.medium).iconSize, vars.iconMedium)
       XCTAssertEqual(vars.metrics(.large).iconSize, vars.iconLarge)

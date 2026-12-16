@@ -54,7 +54,7 @@ static partial class Stories
                         "variant": "filled"
                       },
                       "children": [
-                        "filled"
+                        "Filled"
                       ],
                       "$at": 0
                     },
@@ -64,7 +64,7 @@ static partial class Stories
                         "variant": "tinted"
                       },
                       "children": [
-                        "tinted"
+                        "Tinted"
                       ],
                       "$at": 1
                     },
@@ -74,7 +74,7 @@ static partial class Stories
                         "variant": "outlined"
                       },
                       "children": [
-                        "outlined"
+                        "Outlined"
                       ],
                       "$at": 2
                     },
@@ -84,7 +84,7 @@ static partial class Stories
                         "variant": "normal"
                       },
                       "children": [
-                        "normal"
+                        "Normal"
                       ],
                       "$at": 3
                     },
@@ -94,7 +94,7 @@ static partial class Stories
                         "variant": "recessed"
                       },
                       "children": [
-                        "recessed"
+                        "Recessed"
                       ],
                       "$at": 4
                     },
@@ -104,7 +104,7 @@ static partial class Stories
                         "variant": "plain"
                       },
                       "children": [
-                        "plain"
+                        "Plain"
                       ],
                       "$at": 5
                     }
@@ -128,7 +128,7 @@ static partial class Stories
                             "tint": "primary"
                           },
                           "children": [
-                            "primary"
+                            "Primary"
                           ],
                           "$at": 0
                         },
@@ -139,7 +139,7 @@ static partial class Stories
                             "tint": "neutral"
                           },
                           "children": [
-                            "neutral"
+                            "Neutral"
                           ],
                           "$at": 1
                         },
@@ -150,7 +150,7 @@ static partial class Stories
                             "tint": "info"
                           },
                           "children": [
-                            "info"
+                            "Info"
                           ],
                           "$at": 2
                         },
@@ -161,7 +161,7 @@ static partial class Stories
                             "tint": "success"
                           },
                           "children": [
-                            "success"
+                            "Success"
                           ],
                           "$at": 3
                         },
@@ -172,7 +172,7 @@ static partial class Stories
                             "tint": "warning"
                           },
                           "children": [
-                            "warning"
+                            "Warning"
                           ],
                           "$at": 4
                         },
@@ -183,7 +183,7 @@ static partial class Stories
                             "tint": "danger"
                           },
                           "children": [
-                            "danger"
+                            "Danger"
                           ],
                           "$at": 5
                         }
@@ -199,7 +199,7 @@ static partial class Stories
                             "tint": "primary"
                           },
                           "children": [
-                            "primary"
+                            "Primary"
                           ],
                           "$at": 6
                         },
@@ -210,7 +210,7 @@ static partial class Stories
                             "tint": "neutral"
                           },
                           "children": [
-                            "neutral"
+                            "Neutral"
                           ],
                           "$at": 7
                         },
@@ -221,7 +221,7 @@ static partial class Stories
                             "tint": "info"
                           },
                           "children": [
-                            "info"
+                            "Info"
                           ],
                           "$at": 8
                         },
@@ -232,7 +232,7 @@ static partial class Stories
                             "tint": "success"
                           },
                           "children": [
-                            "success"
+                            "Success"
                           ],
                           "$at": 9
                         },
@@ -243,7 +243,7 @@ static partial class Stories
                             "tint": "warning"
                           },
                           "children": [
-                            "warning"
+                            "Warning"
                           ],
                           "$at": 10
                         },
@@ -254,7 +254,7 @@ static partial class Stories
                             "tint": "danger"
                           },
                           "children": [
-                            "danger"
+                            "Danger"
                           ],
                           "$at": 11
                         }
@@ -273,22 +273,12 @@ static partial class Stories
                     {
                       "$el": "Button",
                       "props": {
-                        "size": "tiny"
-                      },
-                      "children": [
-                        "Tiny"
-                      ],
-                      "$at": 0
-                    },
-                    {
-                      "$el": "Button",
-                      "props": {
                         "size": "small"
                       },
                       "children": [
                         "Small"
                       ],
-                      "$at": 1
+                      "$at": 0
                     },
                     {
                       "$el": "Button",
@@ -298,7 +288,7 @@ static partial class Stories
                       "children": [
                         "Medium"
                       ],
-                      "$at": 2
+                      "$at": 1
                     },
                     {
                       "$el": "Button",
@@ -308,7 +298,7 @@ static partial class Stories
                       "children": [
                         "Large"
                       ],
-                      "$at": 3
+                      "$at": 2
                     }
                   ]
                 }
@@ -330,7 +320,7 @@ static partial class Stories
                           "$el": "Icon",
                           "props": {
                             "icon": {
-                              "$icon": "ArrowDownload20Regular"
+                              "$icon": "ArrowDownload16Regular"
                             }
                           },
                           "$at": 1
@@ -386,7 +376,7 @@ static partial class Stories
                           "$el": "Icon",
                           "props": {
                             "icon": {
-                              "$icon": "Add20Regular"
+                              "$icon": "Add16Regular"
                             }
                           },
                           "$at": 1
@@ -405,7 +395,7 @@ static partial class Stories
                           "$el": "Icon",
                           "props": {
                             "icon": {
-                              "$icon": "Share20Regular"
+                              "$icon": "Share16Regular"
                             }
                           },
                           "$at": 3
@@ -424,7 +414,7 @@ static partial class Stories
                           "$el": "Icon",
                           "props": {
                             "icon": {
-                              "$icon": "Copy20Regular"
+                              "$icon": "Copy16Regular"
                             }
                           },
                           "$at": 5
@@ -443,7 +433,7 @@ static partial class Stories
                           "$el": "Icon",
                           "props": {
                             "icon": {
-                              "$icon": "ArrowSync20Regular"
+                              "$icon": "ArrowSync16Regular"
                             }
                           },
                           "$at": 7
@@ -462,7 +452,7 @@ static partial class Stories
                           "$el": "Icon",
                           "props": {
                             "icon": {
-                              "$icon": "Settings20Regular"
+                              "$icon": "Settings16Regular"
                             }
                           },
                           "$at": 9
@@ -481,7 +471,7 @@ static partial class Stories
                           "$el": "Icon",
                           "props": {
                             "icon": {
-                              "$icon": "ArrowLeft20Regular"
+                              "$icon": "ArrowLeft16Regular"
                             }
                           },
                           "$at": 11
@@ -504,25 +494,6 @@ static partial class Stories
                     {
                       "$el": "Button",
                       "props": {
-                        "size": "tiny"
-                      },
-                      "children": [
-                        {
-                          "$el": "Icon",
-                          "props": {
-                            "icon": {
-                              "$icon": "Add20Regular"
-                            }
-                          },
-                          "$at": 1
-                        },
-                        "Tiny"
-                      ],
-                      "$at": 0
-                    },
-                    {
-                      "$el": "Button",
-                      "props": {
                         "size": "small"
                       },
                       "children": [
@@ -530,14 +501,14 @@ static partial class Stories
                           "$el": "Icon",
                           "props": {
                             "icon": {
-                              "$icon": "Add20Regular"
+                              "$icon": "Add16Regular"
                             }
                           },
-                          "$at": 3
+                          "$at": 1
                         },
                         "Small"
                       ],
-                      "$at": 2
+                      "$at": 0
                     },
                     {
                       "$el": "Button",
@@ -549,14 +520,14 @@ static partial class Stories
                           "$el": "Icon",
                           "props": {
                             "icon": {
-                              "$icon": "Add20Regular"
+                              "$icon": "Add16Regular"
                             }
                           },
-                          "$at": 5
+                          "$at": 3
                         },
                         "Medium"
                       ],
-                      "$at": 4
+                      "$at": 2
                     },
                     {
                       "$el": "Button",
@@ -568,14 +539,14 @@ static partial class Stories
                           "$el": "Icon",
                           "props": {
                             "icon": {
-                              "$icon": "Add20Regular"
+                              "$icon": "Add16Regular"
                             }
                           },
-                          "$at": 7
+                          "$at": 5
                         },
                         "Large"
                       ],
-                      "$at": 6
+                      "$at": 4
                     }
                   ]
                 }
@@ -599,7 +570,7 @@ static partial class Stories
                           "$el": "Icon",
                           "props": {
                             "icon": {
-                              "$icon": "ChevronRight20Regular"
+                              "$icon": "ChevronRight16Regular"
                             }
                           },
                           "$at": 1
@@ -618,7 +589,7 @@ static partial class Stories
                           "$el": "Icon",
                           "props": {
                             "icon": {
-                              "$icon": "Open20Regular"
+                              "$icon": "Open16Regular"
                             }
                           },
                           "$at": 3
@@ -634,7 +605,7 @@ static partial class Stories
                           "$el": "Icon",
                           "props": {
                             "icon": {
-                              "$icon": "ChevronDown20Regular"
+                              "$icon": "ChevronDown16Regular"
                             }
                           },
                           "$at": 5
@@ -663,7 +634,7 @@ static partial class Stories
                           "$el": "Icon",
                           "props": {
                             "icon": {
-                              "$icon": "Send20Regular"
+                              "$icon": "Send16Regular"
                             }
                           },
                           "$at": 1
@@ -683,7 +654,7 @@ static partial class Stories
                           "$el": "Icon",
                           "props": {
                             "icon": {
-                              "$icon": "Delete20Regular"
+                              "$icon": "Delete16Regular"
                             }
                           },
                           "$at": 3
@@ -703,7 +674,7 @@ static partial class Stories
                           "$el": "Icon",
                           "props": {
                             "icon": {
-                              "$icon": "ArrowDownload20Regular"
+                              "$icon": "ArrowDownload16Regular"
                             }
                           },
                           "$at": 5

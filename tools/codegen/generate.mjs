@@ -226,6 +226,11 @@ const harmonyGlyphs = new Map([
   ...glyphs,
   ...gpui.glyphSvgs(root, reactOnly.stories),
 ])
+// Native navigation uses paired chevrons independently of the gallery stories.
+for (const direction of ['Left', 'Right', 'Up', 'Down']) {
+  const name = `Chevron${direction}20Regular`
+  harmonyGlyphs.set(name, gpui.glyphSvg(root, name))
+}
 for (const [name, svg] of harmonyGlyphs)
   outputs.set(
     `${ark}/src/main/resources/rawfile/dazzui/icons/${name}.svg`,

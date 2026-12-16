@@ -69,10 +69,12 @@ test('Mac themes use contextual controls without changing the other families', a
       const section = page.locator('.dz-preference-section')
       await section.evaluate(node => node.setAttribute('data-variant', 'plain'))
       assert.equal(await style('.dz-preference-section__rows', 'rowGap'), '4px')
-      await section.evaluate(node => node.setAttribute('data-variant', 'card'))
+      await section.evaluate(node =>
+        node.setAttribute('data-variant', 'grouped')
+      )
       assert.equal(
         await style('.dz-preference-section__rows', 'borderTopWidth'),
-        '1px'
+        family === 'macos27' ? '0px' : '1px'
       )
       await section.evaluate(node =>
         node.setAttribute('data-theme', 'studio-light')

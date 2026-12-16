@@ -115,7 +115,7 @@ pub fn theme_panel(
                             .border_color(t.color_border.hsla())
                             .child(
                                 div()
-                                    .font_weight(t.label_strong.font_weight())
+                                    .font_weight(t.label_medium.with_weight(700).font_weight())
                                     .child("Theme"),
                             )
                             .child(toggle),

@@ -50,6 +50,11 @@
     "gaps": []
   },
   {
+    "id": "avatar/2",
+    "supported": true,
+    "gaps": []
+  },
+  {
     "id": "badge/preview",
     "supported": true,
     "gaps": []

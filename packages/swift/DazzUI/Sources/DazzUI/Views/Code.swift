@@ -189,7 +189,7 @@ public struct CodeBlock<Actions: View>: View {
       }
       if let language {
         Text(language.uppercased())
-          .font(.system(size: vars.labelSmall.size, weight: vars.labelMedium.weight))
+          .font(.system(size: vars.labelTiny.size, weight: vars.labelMedium.weight))
           .foregroundStyle(vars.colorContentFaint)
       }
       // Pushed to the trailing edge whichever of the two labels before it are

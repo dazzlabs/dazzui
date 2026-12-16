@@ -27,7 +27,7 @@ public class Checkbox : CheckBox
     private void Apply()
     {
         Skin.Focus(this, Theme); MinWidth = MinHeight = 0;
-        Theme.Typography(this, "labelQuiet");
+        Theme.Typography(this, "labelMedium", Microsoft.UI.Text.FontWeights.Medium);
         if (IsChecked == true) FontWeight = Theme.Weight("labelMedium");
         Foreground = Theme.Brush(IsChecked == true ? "color.content" : "color.content-muted");
         // A disabled row keeps its colours and steps back as a whole.
@@ -41,12 +41,12 @@ public class Checkbox : CheckBox
         }
         if (noteLabel is not null && ReferenceEquals(Content, noteLabel))
         {
-            Theme.Text("", "labelQuiet").CopyTo(noteLabel);
+            Theme.Text("", "labelMedium", Microsoft.UI.Text.FontWeights.Medium).CopyTo(noteLabel);
             Skin.TextWeight(noteLabel, this);
             noteRun!.Text = Note ?? "";
             noteRun.Foreground = Theme.Brush("color.content-faint");
         }
-        else Skin.TextLine(this, Theme.Text("", "labelQuiet").LineHeight);
+        else Skin.TextLine(this, Theme.Text("", "labelMedium", Microsoft.UI.Text.FontWeights.Medium).LineHeight);
         if (GetTemplateChild("Box") is Border box)
         {
             box.Width = box.Height = Theme.Number($"checkbox.{Skin.SizeKey(Size)}.box");
@@ -99,8 +99,8 @@ public class Radio : RadioButton
     protected virtual void Apply()
     {
         Skin.Focus(this, Theme); MinWidth = MinHeight = 0;
-        Theme.Typography(this, "labelQuiet");
-        Skin.TextLine(this, Theme.Text("", "labelQuiet").LineHeight);
+        Theme.Typography(this, "labelMedium", Microsoft.UI.Text.FontWeights.Medium);
+        Skin.TextLine(this, Theme.Text("", "labelMedium", Microsoft.UI.Text.FontWeights.Medium).LineHeight);
         if (IsChecked == true) FontWeight = Theme.Weight("labelMedium");
         Foreground = Theme.Brush(IsChecked == true ? "color.content" : "color.content-muted");
         Opacity = IsEnabled || this is OptionCard ? 1 : 0.6;
@@ -152,7 +152,7 @@ public class Toggle : ToggleButton
     public Toggle()
     {
         DefaultStyleKey = typeof(Toggle); Appearance.Bind(this, Apply);
-        Size = ControlSize.Tiny;
+        Size = ControlSize.Medium;
         Checked += (_, _) => Apply(); Unchecked += (_, _) => Apply(); IsEnabledChanged += (_, _) => Apply();
     }
     protected override void OnApplyTemplate()
@@ -185,7 +185,7 @@ public class Toggle : ToggleButton
         BorderBrush = Theme.Recipe(variant, Tint, "border", state);
         BorderThickness = new Thickness(Theme.Number("spacing.px"));
         // Down is the tinted wash and the label a weight heavier.
-        if (IsChecked == true && IsEnabled) FontWeight = Theme.Weight("labelStrong");
+        if (IsChecked == true && IsEnabled) FontWeight = Microsoft.UI.Text.FontWeights.Bold;
         Skin.Join(this, !Joined.Before, !Joined.After);
         Margin = new Thickness(Joined.Before ? -Theme.Number("spacing.px") : 0, 0, 0, 0);
     }
@@ -223,7 +223,7 @@ public sealed class Switch : Toggle
 /// <summary>Toggles joined into one control: the cells share their edges, and several may be on at once.</summary>
 public class ToggleGroup : Surface
 {
-    public ToggleGroup() { Size = ControlSize.Small; Variant = ControlVariant.Recessed; }
+    public ToggleGroup() { Size = ControlSize.Medium; Variant = ControlVariant.Recessed; }
     public ControlVariant Variant { get; set; }
     public IList<Toggle> Items { get; } = new List<Toggle>();
     public bool Multiple { get; set; } = true;
@@ -400,7 +400,7 @@ public class SegmentedControl : Surface
             segment.IsTextScaleFactorEnabled = Theme.Sizing != ThemeSizing.System;
             segment.FontSize = FontSize;
             segment.FontFamily = FontFamily;
-            segment.FontWeight = Theme.Weight(chosen ? "labelMedium" : "labelQuiet");
+            segment.FontWeight = chosen ? Theme.Weight("labelMedium") : Microsoft.UI.Text.FontWeights.Medium;
             Skin.TextLine(segment, segment.FontSize);
             if (segment.Content is StackPanel words)
                 foreach (var label in words.Children.OfType<TextBlock>())
@@ -496,8 +496,8 @@ public sealed class PillTabs : Surface
     }
     private void Paint()
     {
-        var height = Theme.Number("control.tiny.size");
-        var size = Theme.Text("", "labelSmall").FontSize;
+        var height = Theme.Number("control.small.size");
+        var size = Theme.Text("", "labelTiny").FontSize;
         for (var i = 0; i < row.Children.Count; i++)
         {
             if (row.Children[i] is not RadioButton pill) continue;
@@ -510,7 +510,7 @@ public sealed class PillTabs : Surface
             pill.IsTextScaleFactorEnabled = Theme.Sizing != ThemeSizing.System;
             pill.FontSize = size;
             pill.FontFamily = PlatformFonts.Ui;
-            pill.FontWeight = Theme.Weight(chosen ? "labelStrong" : "labelSmall");
+            pill.FontWeight = chosen ? Microsoft.UI.Text.FontWeights.Bold : Theme.Weight("labelTiny");
             if (Counts.TryGetValue(i, out var count))
             {
                 var words = pill.Content as StackPanel;
@@ -521,10 +521,10 @@ public sealed class PillTabs : Surface
                     words.Children.Add(new TextBlock());
                     pill.Content = words;
                 }
-                words.Spacing = Theme.Number("control.tiny.gap");
+                words.Spacing = Theme.Number("control.small.gap");
                 foreach (var text in words.Children.OfType<TextBlock>())
                 {
-                    Theme.Text("", "labelSmall").CopyTo(text);
+                    Theme.Text("", "labelTiny").CopyTo(text);
                     Skin.TextWeight(text, pill);
                     text.LineHeight = size;
                     text.ClearValue(TextBlock.ForegroundProperty);
@@ -581,9 +581,9 @@ public sealed class OptionCard : Radio
             outline.Visibility = chosen ? Visibility.Visible : Visibility.Collapsed;
         }
         Padding = new Thickness(Theme.Number("spacing.3"), Theme.Number("spacing.3.5"), Theme.Number("spacing.3"), Theme.Number("spacing.3.5"));
-        var title = Theme.Text(Title, "labelStrong");
+        var title = Theme.Text(Title, "labelMedium", Microsoft.UI.Text.FontWeights.Bold);
         title.Foreground = Theme.Brush("color.content");
-        var description = Theme.Text(Description, "labelSmall");
+        var description = Theme.Text(Description, "labelTiny");
         TextStyle.SetWeight(description, Theme.Weight("captionSmall"));
         description.LineHeight = description.FontSize * 1.5;
         description.Foreground = Theme.Brush(chosen ? "color.content-muted" : "color.content-subtle");
@@ -633,10 +633,10 @@ public sealed class Tag : Surface
         BorderThickness = new Thickness(Theme.Number("spacing.px"));
         var large = Size == ControlSize.Large;
         var block = Theme.Number(large ? "spacing.1" : "spacing.0.5");
-        var inline = Theme.Number(Size is ControlSize.Small or ControlSize.Tiny ? "spacing.1.5" : "spacing.2");
+        var inline = Theme.Number(Size is ControlSize.Small ? "spacing.1.5" : "spacing.2");
         Padding = new Thickness(inline, block, inline, block);
         Skin.SetCorner(this, Theme.Number("radius.tiny"));
-        Theme.Typography(Selection, large ? "labelMedium" : "labelSmall");
+        Theme.Typography(Selection, large ? "labelMedium" : "labelTiny");
         Selection.FontWeight = Theme.Weight("labelMedium");
         Selection.Foreground = Foreground;
         Skin.TextLine(Selection, Selection.FontSize * 1.4);

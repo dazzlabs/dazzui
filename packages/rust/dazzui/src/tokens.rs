@@ -168,6 +168,10 @@ pub struct TypeStyle {
 }
 
 impl TypeStyle {
+    pub fn with_weight(self, weight: u16) -> Self {
+        Self { weight, ..self }
+    }
+
     pub fn font_weight(self) -> FontWeight {
         FontWeight(self.weight as f32)
     }

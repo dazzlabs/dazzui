@@ -181,6 +181,10 @@ public struct TypeStyle: Sendable, Equatable {
     TypeStyle(family: family, size: size * scale, weight: weight, lineHeight: lineHeight * scale)
   }
 
+  internal func withWeight(_ weight: Font.Weight) -> TypeStyle {
+    TypeStyle(family: family, size: size, weight: weight, lineHeight: lineHeight)
+  }
+
   internal func sized(_ size: CGFloat, lineHeight: CGFloat) -> TypeStyle {
     TypeStyle(family: family, size: size, weight: weight, lineHeight: lineHeight)
   }

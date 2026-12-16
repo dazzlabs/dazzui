@@ -62,7 +62,7 @@
   /* Held at a width rather than left to the glyph, so the content's indent
      below can be composed out of the same step. */
   width: var(--icon-small);
-  font-size: var(--label-small-font-size);
+  font-size: var(--label-tiny-font-size);
   color: var(--color-content-subtle);
   transition: transform var(--motion-duration) var(--motion-easing);
 }
@@ -98,9 +98,9 @@
   align-items: center;
   gap: var(--spacing-2);
   color: var(--color-content-faint);
-  font-family: var(--label-quiet-font-family);
-  font-size: var(--label-small-font-size);
-  font-weight: var(--label-quiet-font-weight);
+  font-family: var(--font-ui);
+  font-size: var(--label-tiny-font-size);
+  font-weight: var(--base-font-weight-medium);
 }
 
 /*

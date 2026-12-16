@@ -188,14 +188,12 @@ export struct DazzShortcutRecorder {
     Stack({ alignContent: Alignment.End }) {
       Button({ type: ButtonType.Normal }) {
         Text(this.label())
-          .fontSize(this.tokens.fontSize(this.tokens.type('labelStrong').size))
+          .fontSize(this.tokens.fontSize(this.tokens.type('labelMedium').size))
           .fontWeight(
-            this.tokens.type(
-              this.glyphs() ? 'labelStrong' : 'labelQuiet'
-            ).weight
+            this.glyphs() ? 700 : 500
           )
           .lineHeight(
-            this.tokens.fontSize(this.tokens.type('labelStrong').leading)
+            this.tokens.fontSize(this.tokens.type('labelMedium').leading)
           )
           .fontColor(this.ink()).maxLines(1)
       }.id(this.recorderID).height(this.tokens.fieldSize('medium'))

@@ -66,7 +66,7 @@ public struct Fieldset<Content: View>: View {
         // The section label's voice: it names a group rather than labelling a
         // control, so it takes the caption face and not the field label's.
         Text(legend)
-          .font(.system(size: vars.captionSmall.size, weight: vars.labelSmall.weight))
+          .font(.system(size: vars.captionSmall.size, weight: vars.labelTiny.weight))
           .foregroundStyle(vars.colorContentSubtle)
       }
       content()

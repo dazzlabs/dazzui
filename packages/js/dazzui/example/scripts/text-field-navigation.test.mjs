@@ -26,7 +26,7 @@ test('multiline navigation retains its column and respects visual wrapped rows',
     )
     const input = page.locator('textarea').first()
     await input.evaluate(node => {
-      node.style.width = '100px'
+      node.style.width = 'calc(10.25ch + 26px)'
       node.style.fontFamily = 'Menlo, monospace'
     })
     const select = async offset =>

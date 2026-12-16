@@ -7,7 +7,7 @@ pub struct ToggleProps {
     pub default_pressed: Prop<bool>,
     #[prop(default)]
     pub disabled: Prop<bool>,
-    #[prop(default = Size::Tiny)]
+    #[prop(default = Size::Medium)]
     pub size: Prop<Size>,
     #[prop(default = Tint::Neutral)]
     pub tint: Prop<Tint>,
@@ -59,7 +59,7 @@ pub fn Toggle(p: ToggleProps, cx: Scope<ToggleEvent>) -> impl IntoElement {
                     .px(px(0.0))
             })
             .style_when(pressed() && !p.disabled.get(), |s| {
-                s.font_weight(theme.tokens().label_strong.font_weight())
+                s.font_weight(theme.tokens().label_medium.with_weight(700).font_weight())
             })
         })
         .hover(move |s| {

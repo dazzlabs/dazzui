@@ -237,7 +237,7 @@ final Map<String, ComponentBuilder> components = {
       IconButtonVariant.plain,
     ),
     tint: n.option(IconButtonTint.values, 'tint', IconButtonTint.neutral),
-    size: _size(n, 'tiny'),
+    size: _size(n, 'medium'),
     onPressed: _press(n, 'onClick'),
   ),
   'KeyCap': (n) => KeyCap(
@@ -382,7 +382,7 @@ final Map<String, ComponentBuilder> components = {
   ),
   'Progress': (n) => Progress(
     value: n.number('value'),
-    size: _size(n, 'small'),
+    size: _size(n, 'medium'),
     tint: n.option(ProgressTint.values, 'tint', ProgressTint.primary),
     gradient: n.flag('gradient'),
     semanticsLabel: n.string('aria-label'),
@@ -645,7 +645,7 @@ final Map<String, ComponentBuilder> components = {
   'Toggle': (n) {
     final Widget toggle = Toggle(
       initiallyPressed: n.flag('defaultPressed'),
-      size: _size(n, 'tiny'),
+      size: _size(n, 'medium'),
       variant: n.option(ToggleVariant.values, 'variant', ToggleVariant.plain),
       semanticsLabel: n.string('label'),
       child: _one(n),
@@ -670,7 +670,7 @@ final Map<String, ComponentBuilder> components = {
       value: value,
       onChanged: set,
       multiple: n.has('multiple') ? n.flag('multiple') : true,
-      size: _size(n, 'small'),
+      size: _size(n, 'medium'),
     ),
   ),
   'Tooltip': (n) => Tooltip(
@@ -724,7 +724,6 @@ List<SelectItem<String>> _selectItems(List<Object?> items) => [
 
 WidgetSize _size(Node n, String fallback) =>
     switch (n.string('size') ?? fallback) {
-      'tiny' => WidgetSize.tiny,
       'small' => WidgetSize.small,
       'large' => WidgetSize.large,
       _ => WidgetSize.medium,
@@ -860,7 +859,7 @@ bool _isGlyph(Object? node) =>
 /// sizes it and trims its padding, as React reads `data-icon` off the
 /// children. A lone child — a glyph alone included — is the label.
 Widget _button(Node n) {
-  final WidgetSize size = _size(n, 'small');
+  final WidgetSize size = _size(n, 'medium');
   final List<Object?> children = n.children;
   final bool labelled = children.length >= 2;
   final bool leading = labelled && _isGlyph(children.first);
@@ -895,7 +894,6 @@ Widget _button(Node n) {
 }
 
 double _gap(ThemeVariables vars, WidgetSize size) => switch (size.namedSize) {
-  NamedSize.tiny => vars.controlTinyGap,
   NamedSize.small => vars.controlSmallGap,
   NamedSize.medium => vars.controlMediumGap,
   NamedSize.large => vars.controlLargeGap,

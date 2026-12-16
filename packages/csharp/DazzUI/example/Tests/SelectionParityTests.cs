@@ -71,7 +71,7 @@ internal static class SelectionParityTests
                 toggle.Size = glyphToggle.Size = check.Size = mixed.Size = segments.Size = size;
                 toggle.IsEnabled = true;
                 await Settle(shell);
-                Check(toggle.IsChecked == true && toggle.IsEnabled && toggle.FontWeight == theme.Weight("labelStrong"), $"{name}/{size}: enabled latched toggle lost its strong label: {ToggleState()}, expectedWeight={theme.Weight("labelStrong").Weight}; recent=[{string.Join("; ", toggleChanges.TakeLast(12))}].");
+                Check(toggle.IsChecked == true && toggle.IsEnabled && toggle.FontWeight == Microsoft.UI.Text.FontWeights.Bold, $"{name}/{size}: enabled latched toggle lost its strong label: {ToggleState()}, expectedWeight={Microsoft.UI.Text.FontWeights.Bold.Weight}; recent=[{string.Join("; ", toggleChanges.TakeLast(12))}].");
                 toggle.IsEnabled = false;
                 await Settle(shell);
                 Check(toggle.IsChecked == true && !toggle.IsEnabled && toggle.FontWeight == theme.Weight($"control.{Theme.Key(size)}.content"), $"{name}/{size}: disabled toggle changed selection or retained the strong label: {ToggleState()}, expectedWeight={theme.Weight($"control.{Theme.Key(size)}.content").Weight}; recent=[{string.Join("; ", toggleChanges.TakeLast(12))}].");
@@ -101,7 +101,7 @@ internal static class SelectionParityTests
             Select(segments.Segments[2]); Select(pills.Tabs[2]); await Settle(shell);
             Check(segments.SelectedIndex == 2 && pills.SelectedIndex == 2, $"{name}: native activation did not update selection.");
             Check(!pills.Tabs[1].IsEnabled && pills.Tabs[1].Opacity == .5, $"{name}: disabled pill lost its disabled drawing.");
-            Check(pills.Tabs[2].FontWeight == theme.Weight("labelStrong"), $"{name}: active pill lost its strong label.");
+            Check(pills.Tabs[2].FontWeight == Microsoft.UI.Text.FontWeights.Bold, $"{name}: active pill lost its strong label.");
             await SmokeTest.SaveAsync(scope, output, $"selection-{name}.png");
         }
         var originalTab = pills.Tabs[0];

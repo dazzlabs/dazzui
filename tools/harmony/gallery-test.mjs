@@ -2522,7 +2522,7 @@ await check('button-surfaces', async () => {
     'outlined',
     'plain',
   ]
-  const sizes = ['tiny', 'small', 'medium', 'large']
+  const sizes = ['small', 'medium', 'large']
   const results = []
   for (const theme of ['studio-light', 'studio-dark', 'bright-light']) {
     await launch('', [
@@ -9746,7 +9746,7 @@ await check('menu-layout', async () => {
       near(
         drawing.$geometry.frame.height,
         Math.max(
-          length(tokens.labelQuiet.fontSize),
+          length(tokens.labelMedium.fontSize),
           length(tokens['icon.medium'])
         ) +
           2 * length(tokens['menu.item-padding']),
@@ -9755,12 +9755,9 @@ await check('menu-layout', async () => {
       const label = await inspectNative(row.id + '-label')
       assert.equal(
         Number.parseFloat(label.$attrs.fontSize),
-        length(tokens.labelQuiet.fontSize)
+        length(tokens.labelMedium.fontSize)
       )
-      assert.equal(
-        Number.parseFloat(label.$attrs.fontWeight),
-        tokens.labelQuiet.fontWeight
-      )
+      assert.equal(Number.parseFloat(label.$attrs.fontWeight), 500)
       assert.equal(row.enabled, index === 2 ? 'false' : 'true')
       details.push({ row, drawing, label })
     }
@@ -9785,7 +9782,7 @@ await check('menu-layout', async () => {
       native.$geometry.frame.height,
       3 *
         (Math.max(
-          length(tokens.labelQuiet.fontSize),
+          length(tokens.labelMedium.fontSize),
           length(tokens['icon.medium'])
         ) +
           2 * length(tokens['menu.item-padding'])) +
@@ -9795,11 +9792,11 @@ await check('menu-layout', async () => {
     const shortcut = await inspectNative(rows[1].id + '-shortcut')
     assert.equal(
       Number.parseFloat(shortcut.$attrs.fontSize),
-      length(tokens.labelSmall.fontSize)
+      length(tokens.labelTiny.fontSize)
     )
     assert.equal(
       Number.parseFloat(shortcut.$attrs.fontWeight),
-      tokens.labelSmall.fontWeight
+      tokens.labelTiny.fontWeight
     )
     const hovered = box(rows[1])
     shell(
@@ -9948,7 +9945,7 @@ await check('menu-layout', async () => {
     assert.ok(
       Math.abs(
         drawing.$geometry.frame.height / native.$geometry.density -
-          (length(themes['studio-light'].labelQuiet.fontSize) +
+          (length(themes['studio-light'].labelMedium.fontSize) +
             2 * length(themes['studio-light']['menu.item-padding']))
       ) <= 1,
       'Plain select options use the shared compact row height'
@@ -10124,7 +10121,8 @@ await check('select', async () => {
     )
   }
   const rowHeight =
-    length(tokens.labelQuiet.fontSize) + 2 * length(tokens['menu.item-padding'])
+    length(tokens.labelMedium.fontSize) +
+    2 * length(tokens['menu.item-padding'])
   const expectedHeight =
     5 * rowHeight +
     2 * headerHeight +

@@ -213,7 +213,7 @@ fn progress(node: &Node, _: &mut Window, _: &mut App) -> AnyElement {
     let _ = node.string("aria-label");
     let mut progress = Progress::new()
         .id(node.id())
-        .size(node.option("size", Size::parse).unwrap_or(Size::Small))
+        .size(node.option("size", Size::parse).unwrap_or(Size::Medium))
         .tint(node.option("tint", Tint::parse).unwrap_or_default())
         .gradient(node.flag("gradient"));
     if let Some(value) = node.number("value") {

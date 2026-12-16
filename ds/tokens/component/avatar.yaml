@@ -1,0 +1,11 @@
+avatar:
+  # Bright's medium corner is a pill. Keep square avatars distinct even at
+  # 20px. Other families retain their medium corner.
+  radius:
+    $type: dimension
+    $value: "{base.corner.xs}"
+    $extensions:
+      mode:
+        studio: "{base.corner.md}"
+        graphite: "{base.corner.sm}"
+        nocturne: "{base.corner.sm}"

@@ -501,7 +501,7 @@ pub(super) fn extend(
                 .tint(p.tint())
                 .variant(p.variant(Variant::Recessed))
                 .multiple(multiple)
-                .size(p.size(Size::Small))
+                .size(p.size(Size::Medium))
                 .value(move || own.json.get("value").map(|_| strings(&own.val("value"))))
                 .accessibility_label(p.optional_string("aria-label"))
                 .render_item(choice_renderer(p.raw("items"), cx, id, false))

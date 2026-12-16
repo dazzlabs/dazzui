@@ -839,7 +839,7 @@ pub fn sidebar_trigger_label(provider: &SidebarProvider, label: &str) -> gtk::Bu
         label,
         Variant::Plain,
         Tint::Neutral,
-        Size::Tiny,
+        Size::Medium,
     );
     button.set_tooltip_text(None);
     button.add_css_class("dz-sidebar-trigger");

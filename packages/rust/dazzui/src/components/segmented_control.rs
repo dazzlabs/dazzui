@@ -167,7 +167,7 @@ impl RenderOnce for SegmentedControl {
             .or(selected.filter(|index| enabled[*index]))
             .or_else(|| enabled.iter().position(|e| *e));
         let filled = ControlColors::resolve(t, Variant::Filled, self.tint, State::Normal);
-        let quiet = t.label_quiet;
+        let quiet = t.label_medium.with_weight(500);
         let font_size = profile.content.size;
         let icon_only = self.icon_only;
         let label_glyph = profile.icon_size - t.control_label_glyph_shrink;

@@ -554,7 +554,7 @@ ${computed
     member =>
       `${member.doc}  public var ${member.name}: ${member.type} { ${
         systemSizing &&
-        /^control\.(tiny|small|medium|large)\.content$/.test(member.id ?? '')
+        /^control\.(small|medium|large)\.content$/.test(member.id ?? '')
           ? `systemSizing?.content(.${member.id.split('.')[1]}, design: ${member.value}) ?? ${member.value}`
           : member.value
       } }`
@@ -568,9 +568,7 @@ ${generateThemeInstances(tokens, modeSelectors, stored)}`
 function generateSystemSizing(stored) {
   const args = stored.map(member => {
     let value = member.name
-    const control = member.id?.match(
-      /^control\.(tiny|small|medium|large)\.size$/
-    )
+    const control = member.id?.match(/^control\.(small|medium|large)\.size$/)
     const role = scalingRole(member.id, member.tokenType)
     if (control)
       value = `metrics?.control(.${control[1]}).height ?? ${value} * scale`

@@ -12,8 +12,8 @@ export struct DazzFormField {
     Column({ space: this.tokens.metric('spacing.2') }) {
       if (this.label) {
         Text(this.label)
-          .fontSize(this.tokens.fontSize(this.tokens.type('labelSmall').size))
-          .fontWeight(this.tokens.type('labelSmall').weight)
+          .fontSize(this.tokens.fontSize(this.tokens.type('labelTiny').size))
+          .fontWeight(this.tokens.type('labelTiny').weight)
           .fontColor(this.tokens.color('content'))
       }
       this.content()
@@ -43,8 +43,8 @@ export struct DazzFieldset {
     Column({ space: this.tokens.metric('spacing.4') }) {
       if (this.legend) {
         Text(this.legend)
-          .fontSize(this.tokens.fontSize(this.tokens.type('labelStrong').size))
-          .fontWeight(this.tokens.type('labelStrong').weight)
+          .fontSize(this.tokens.fontSize(this.tokens.type('labelMedium').size))
+          .fontWeight(700)
           .fontColor(this.tokens.color('content'))
       }
       this.content()

@@ -21,10 +21,10 @@ export struct DazzTooltipLabel {
   build() {
     Text(this.label, { controller: this.text })
       .id('dazzui-tooltip-surface-' + String(this.getUniqueId()))
-      .height(this.lines > 0 ? this.lines * this.tokens.type('labelSmall').leading + 2 * (this.blockPadding() + this.tokens.metric('stroke.hairline')) : undefined)
-      .fontSize(this.tokens.fontSize(this.tokens.type('labelSmall').size))
-      .fontWeight(this.tokens.type('labelSmall').weight)
-      .lineHeight(this.tokens.fontSize(this.tokens.type('labelSmall').leading))
+      .height(this.lines > 0 ? this.lines * this.tokens.type('labelTiny').leading + 2 * (this.blockPadding() + this.tokens.metric('stroke.hairline')) : undefined)
+      .fontSize(this.tokens.fontSize(this.tokens.type('labelTiny').size))
+      .fontWeight(this.tokens.type('labelTiny').weight)
+      .lineHeight(this.tokens.fontSize(this.tokens.type('labelTiny').leading))
       .fontColor(this.tokens.color('content'))
       .padding({ top: this.blockPadding() + this.tokens.metric('stroke.hairline'),
         bottom: this.blockPadding() + this.tokens.metric('stroke.hairline'),

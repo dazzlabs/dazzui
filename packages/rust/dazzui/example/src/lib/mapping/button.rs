@@ -15,7 +15,7 @@ fn button(node: &Node, window: &mut Window, cx: &mut App) -> AnyElement {
     let mut button = Button::new(node.id())
         .variant(node.option("variant", Variant::parse).unwrap_or_default())
         .tint(node.option("tint", Tint::parse).unwrap_or_default())
-        .size(node.option("size", Size::parse).unwrap_or(Size::Small))
+        .size(node.option("size", Size::parse).unwrap_or(Size::Medium))
         .disabled(node.flag("disabled"))
         .full_width(node.flag("fullWidth"));
     // A glyph child goes in as one, so the button sizes it and trims the

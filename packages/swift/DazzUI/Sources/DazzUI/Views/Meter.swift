@@ -60,8 +60,8 @@ public struct Meter: View {
         HStack(alignment: .firstTextBaseline, spacing: vars.spacing3) {
           if let label {
             Text(label)
-              .font(.system(size: vars.labelSmall.size, weight: vars.labelMedium.weight))
-              .lineBox(vars.labelSmall, lineHeight: vars.labelSmall.size)
+              .font(.system(size: vars.labelTiny.size, weight: vars.labelMedium.weight))
+              .lineBox(vars.labelTiny, lineHeight: vars.labelTiny.size)
               .foregroundStyle(vars.colorContent)
               .frame(maxWidth: .infinity, alignment: .leading)
           }
@@ -69,8 +69,8 @@ public struct Meter: View {
             // A reading rather than a label: the mono face, so a column of
             // meters keeps its numbers on one edge.
             Text(reading)
-              .font(.system(size: vars.labelSmall.size, design: .monospaced))
-              .lineBox(vars.labelSmall, lineHeight: vars.labelSmall.size)
+              .font(.system(size: vars.labelTiny.size, design: .monospaced))
+              .lineBox(vars.labelTiny, lineHeight: vars.labelTiny.size)
               .foregroundStyle(vars.colorContentMuted)
           }
         }

@@ -100,7 +100,7 @@ void main() {
       );
 
       expect(shipped.bodyMedium.fontFamily, 'HostSans');
-      expect(shipped.labelSmall.fontFamily, 'HostSans');
+      expect(shipped.labelTiny.fontFamily, 'HostSans');
       expect(shipped.bodyMedium.fontFamilyFallback, const ['PingFang SC']);
       // The display cut is its own face and stays where it was.
       expect(shipped.headlineSmall.fontFamily, isNull);

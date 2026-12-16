@@ -8,19 +8,19 @@ export struct DazzBadge {
   @Prop variant: string = 'tinted'
   @Prop tint: DazzTint = 'primary'
   @Prop controlSize: DazzSize = 'medium'
-  labelSize(): number { return this.tokens.type(this.controlSize === 'large' ? 'labelMedium' : 'labelSmall').size }
+  labelSize(): number { return this.tokens.type(this.controlSize === 'large' ? 'labelMedium' : 'labelTiny').size }
   blockPadding(): number { return this.tokens.metric(this.controlSize === 'large' ? 'spacing.1' : 'spacing.0.5') }
   edge(): number { return this.tokens.metric('spacing.px') }
   build() {
     Text(this.label)
       .height(this.labelSize() * 1.4 + 2 * (this.blockPadding() + this.edge()))
       .fontSize(this.tokens.fontSize(
-        this.tokens.type(this.controlSize === 'large' ? 'labelMedium' : 'labelSmall')
+        this.tokens.type(this.controlSize === 'large' ? 'labelMedium' : 'labelTiny')
           .size
       ))
       .fontWeight(this.tokens.type('labelMedium').weight)
       .lineHeight(this.tokens.fontSize(this.tokens.type(
-        this.controlSize === 'large' ? 'labelMedium' : 'labelSmall').size * 1.4))
+        this.controlSize === 'large' ? 'labelMedium' : 'labelTiny').size * 1.4))
       .maxLines(1)
       .fontColor(
         this.variant === 'raised'

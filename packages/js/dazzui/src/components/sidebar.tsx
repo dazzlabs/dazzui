@@ -505,7 +505,6 @@ export function SidebarInset({
 export function SidebarInput({ className, ...props }: TextFieldProps) {
   return (
     <TextField
-      size="small"
       {...(props as TextFieldProps)}
       className={cx('dz-sidebar__input', className)}
     />
@@ -774,13 +773,9 @@ export interface SidebarMenuSubButtonProps extends Omit<
   size?: 'small' | 'medium'
 }
 
-/**
- * A sub-row is the row at the small size and nothing else — shadcn renders
- * an `<a>` here, but a desktop kit has no router, and a row does something
- * rather than going somewhere. Pass `render` for the ones that are links.
- */
+/** A nested menu row. Pass `render` to use a link. */
 export function SidebarMenuSubButton({
-  size = 'small',
+  size = 'medium',
   className,
   ...props
 }: SidebarMenuSubButtonProps) {

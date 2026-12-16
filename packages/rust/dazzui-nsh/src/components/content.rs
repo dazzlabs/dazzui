@@ -27,7 +27,7 @@ pub fn Card(p: CardProps) -> impl IntoElement {
         .style_with(move |s| {
             let t = theme.tokens();
             let (x, y, gap) = match p.size.get() {
-                Size::Tiny | Size::Small => (t.spacing_3, t.spacing_3, t.spacing_2),
+                Size::Small => (t.spacing_3, t.spacing_3, t.spacing_2),
                 Size::Medium => (t.spacing_3_5, t.spacing_3, t.spacing_3),
                 Size::Large => (t.spacing_4, t.spacing_4, t.spacing_4),
             };
@@ -76,8 +76,8 @@ pub fn Badge(p: BadgeProps) -> impl IntoElement {
         .style_with(move |s| {
             let t = theme.tokens();
             let (x, y, face) = match p.size.get() {
-                Size::Tiny | Size::Small => (t.spacing_1_5, t.spacing_0_5, t.label_small),
-                Size::Medium => (t.spacing_2, t.spacing_0_5, t.label_small),
+                Size::Small => (t.spacing_1_5, t.spacing_0_5, t.label_tiny),
+                Size::Medium => (t.spacing_2, t.spacing_0_5, t.label_tiny),
                 Size::Large => (t.spacing_2, t.spacing_1, t.label_medium),
             };
             let c = ControlColors::resolve(t, p.variant.get(), p.tint.get(), State::Normal);

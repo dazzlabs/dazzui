@@ -338,7 +338,7 @@ mod imp {
         fn measure(&self, w: &gtk::Widget, o: gtk::Orientation, _: i32) -> (i32, i32, i32, i32) {
             let c = w.first_child().unwrap();
             if o == gtk::Orientation::Horizontal {
-                let n = c.measure(o, -1).1 - metric(w, "control-tiny-padding-inline");
+                let n = c.measure(o, -1).1 - metric(w, "control-small-padding-inline");
                 (0, n.max(0), -1, -1)
             } else {
                 c.measure(o, -1)
@@ -347,7 +347,7 @@ mod imp {
         fn allocate(&self, w: &gtk::Widget, width: i32, height: i32, _: i32) {
             let c = w.first_child().unwrap();
             let n = c.measure(gtk::Orientation::Horizontal, -1).1;
-            let pad = metric(w, "control-tiny-padding-inline");
+            let pad = metric(w, "control-small-padding-inline");
             let x = if w.direction() == gtk::TextDirection::Rtl {
                 width - n + pad
             } else {
@@ -486,7 +486,6 @@ impl DateRangePicker {
             || options.week_starts_on > 6
             || options.time_step == 0
             || options.time_step > 1440
-            || options.size == Size::Tiny
         {
             return Err("Invalid date-range picker geometry or time step".into());
         }
@@ -964,7 +963,7 @@ impl DateRangePicker {
             Some("dazzui-ChevronDown12Regular-symbolic"),
             Variant::Plain,
             Tint::Neutral,
-            Size::Tiny,
+            Size::Small,
         );
         quickrow.append(&quick);
         side.append(&quickrow);
@@ -1048,7 +1047,7 @@ impl DateRangePicker {
         let chips = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         chips.set_layout_manager(Some(glib::Object::new::<ChipsLayout>()));
         for (index, d) in c.durations.iter().enumerate() {
-            let b = crate::toggle(&d.label, c.tint, Size::Tiny);
+            let b = crate::toggle(&d.label, c.tint, Size::Small);
             b.set_layout_manager(Some(glib::Object::new::<super::button_layout::Layout>()));
             b.set_dazz_variant(Variant::Outlined);
             let weak = self.downgrade();
@@ -1062,7 +1061,7 @@ impl DateRangePicker {
             chips.append(&b);
             self.imp().durations.borrow_mut().push(b);
         }
-        let all = crate::toggle(&c.labels.all_day, c.tint, Size::Tiny);
+        let all = crate::toggle(&c.labels.all_day, c.tint, Size::Small);
         all.set_layout_manager(Some(glib::Object::new::<super::button_layout::Layout>()));
         all.set_dazz_variant(Variant::Outlined);
         let weak = self.downgrade();

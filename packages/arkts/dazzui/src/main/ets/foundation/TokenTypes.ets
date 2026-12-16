@@ -12,7 +12,7 @@ export type DazzVariant =
   | 'normal'
   | 'recessed'
   | 'plain'
-export type DazzSize = 'tiny' | 'small' | 'medium' | 'large'
+export type DazzSize = 'small' | 'medium' | 'large'
 export type DazzState = 'normal' | 'hovered' | 'pressed' | 'disabled'
 export type DazzPart = 'surface' | 'content' | 'border'
 

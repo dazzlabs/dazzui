@@ -209,7 +209,7 @@ class PreferenceSection extends StatelessWidget {
                       ? SectionLabel(label! as String)
                       : _words(
                           label!,
-                          vars.labelSmall.copyWith(
+                          vars.labelTiny.copyWith(
                             color: vars.colorContentSubtle,
                           ),
                         ),
@@ -406,12 +406,13 @@ class PreferenceRow extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 spacing: vars.spacing1,
                 children: [
-                  // A row rests at `labelQuiet`, the way a list row does:
+                  // A row rests at medium weight, the way a list row does:
                   // every title at the label weight was a column of bold
                   // with nothing left to outrank it.
                   _words(
                     title,
-                    vars.labelQuiet.copyWith(
+                    vars.labelMedium.copyWith(
+                      fontWeight: FontWeight.w500,
                       color: vars.colorContent,
                     ),
                     truncate: true,

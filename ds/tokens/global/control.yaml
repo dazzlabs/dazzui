@@ -7,11 +7,7 @@
 # deviates overrides the bound variable with another token's variable in its
 # own stylesheet — the profile is the default, not a cage.
 #
-# The heights are the macOS-to-Fluent control range the design draws to:
-# 24 · 26 · 28 · 32. They come off `base.control-height` rather than off
-# spacing,
-# because 26px is not on the 4px grid and the set only stays in proportion
-# when it is read as one scale.
+# Default heights are 24, 28 and 32px. Imported themes supply their own.
 #
 # A profile is lengths, so the group says so once; the two leaves that are
 # not — the press alpha, the type face — say what they are instead.
@@ -82,28 +78,11 @@ control:
       $value: "{spacing.0.5}"
     inset:
       $value: "{spacing.0.5}"
-  tiny:
-    icon-size:
-      $value: "{icon.small}"
-    gap:
-      $value: "{spacing.1}"
-    padding:
-      block:
-        $value: "{spacing.1}"
-      inline:
-        $value: "{spacing.1.5}"
-    size:
-      $value: "{base.control-height.tiny}"
-    radius:
-      $value: "{radius.small}"
-    content:
-      $type: typography
-      $value: "{labelSmall}"
   small:
     icon-size:
       $value: "{icon.medium}"
     gap:
-      $value: "{spacing.1.5}"
+      $value: "{spacing.1}"
     padding:
       block:
         $value: "{spacing.1}"
@@ -115,12 +94,12 @@ control:
       $value: "{radius.small}"
     content:
       $type: typography
-      $value: "{labelMedium}"
+      $value: "{labelSmall}"
   medium:
     icon-size:
       $value: "{icon.medium}"
     gap:
-      $value: "{spacing.2}"
+      $value: "{spacing.1.5}"
     padding:
       block:
         $value: "{spacing.1.5}"
@@ -137,7 +116,7 @@ control:
     icon-size:
       $value: "{icon.large}"
     gap:
-      $value: "{spacing.2}"
+      $value: "{spacing.1.5}"
     padding:
       block:
         $value: "{spacing.1.5}"
@@ -149,4 +128,4 @@ control:
       $value: "{radius.medium}"
     content:
       $type: typography
-      $value: "{labelMedium}"
+      $value: "{labelLarge}"

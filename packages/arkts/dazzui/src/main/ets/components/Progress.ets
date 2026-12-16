@@ -65,12 +65,12 @@ export struct DazzMeter {
     Column({ space: this.tokens.metric('spacing.2') }) {
       Row() {
         Text(this.label)
-          .fontSize(this.tokens.fontSize(this.tokens.type('labelSmall').size))
+          .fontSize(this.tokens.fontSize(this.tokens.type('labelTiny').size))
           .fontColor(this.tokens.color('content-muted'))
         Blank()
         if (this.showValue) {
           Text(String(this.value))
-            .fontSize(this.tokens.fontSize(this.tokens.type('labelSmall').size))
+            .fontSize(this.tokens.fontSize(this.tokens.type('labelTiny').size))
             .fontColor(this.tokens.color('content-muted'))
         }
       }

@@ -4,6 +4,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../foundation/font_face.dart';
 import '../foundation/widget_tint.dart';
 import '../generated/theme_variables.dart';
 import '../theme/theme.dart';
@@ -248,7 +249,11 @@ class _ShortcutRecorderState extends State<ShortcutRecorder> {
         : _recording
         ? ramp[vars.focusGlowShade]!.withValues(alpha: vars.focusGlowAlpha)
         : null;
-    final TextStyle face = glyphs ? vars.labelStrong : vars.labelQuiet;
+    final TextStyle face = glyphs
+        ? vars.labelMedium
+              .inFace(vars.fontDisplay)
+              .copyWith(fontWeight: FontWeight.w700)
+        : vars.labelMedium.copyWith(fontWeight: FontWeight.w500);
     final Color ink = !widget.enabled || !glyphs
         ? vars.colorContentFaint
         : error

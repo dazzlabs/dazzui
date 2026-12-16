@@ -300,7 +300,7 @@ pub fn SearchField(p: SearchFieldProps, cx: Scope<SearchFieldEvent>) -> impl Int
             (!value().is_empty()).then(|| {
                 crate::button()
                     .variant(Variant::Plain)
-                    .size(Size::Tiny)
+                    .size(Size::Small)
                     .disabled(p.disabled)
                     .accessibility_label("Clear search")
                     .child(crate::icon("Dismiss12Regular"))

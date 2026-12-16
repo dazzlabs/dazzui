@@ -191,7 +191,7 @@ fn every_theme_renders_button_profiles_and_keeps_specimen_ids() {
         let frames = frames.lock().unwrap();
         let ids = ids.lock().unwrap();
         for (index, size) in [
-            dazzui_nsh::Size::Tiny,
+            dazzui_nsh::Size::Small,
             dazzui_nsh::Size::Small,
             dazzui_nsh::Size::Medium,
             dazzui_nsh::Size::Large,

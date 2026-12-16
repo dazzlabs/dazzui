@@ -86,7 +86,7 @@ internal static class SelectPopupTests
                     $"{name}: Select popup lost the shared large shadow or retained Windows elevation (root={popup.Child.GetType().Name}, rootToken={UI.Elevation.GetShadow(popup.Child)}, rootShadow={popup.Child.Shadow?.GetType().Name ?? "null"}, host={shadowHost?.GetType().Name ?? "null"}, hostSize={shadowHost?.ActualWidth}x{shadowHost?.ActualHeight}, hostShadow={shadowHost?.Shadow?.GetType().Name ?? "null"}, borderShadow={border.Shadow?.GetType().Name ?? "null"}, lift={shadowVisual?.GetType().Name ?? "null"}).");
                 Check(scroll.Padding == new Thickness(0) && scroll.Margin == new Thickness(0),
                     $"{name}: native scrolling retained an extra popup inset.");
-                var expectedHeight = 2 * theme.Number("menu.item-padding") + Math.Max(theme.Text("", "labelQuiet").FontSize, theme.Number("icon.small"));
+                var expectedHeight = 2 * theme.Number("menu.item-padding") + Math.Max(theme.Text("", "labelMedium", Microsoft.UI.Text.FontWeights.Medium).FontSize, theme.Number("icon.small"));
                 foreach (var row in options)
                 {
                     var slot = CheckSlot(row);
@@ -99,7 +99,7 @@ internal static class SelectPopupTests
                         && slot.Content is UI.Icon { GlyphVariant: FluentIcons.Common.IconVariant.Filled },
                         $"{name}/{row.Content}: selected checkmark or its reserved column changed.");
                     var label = Walk(row).OfType<TextBlock>().Single(text => text.Text == row.Content?.ToString());
-                    var expectedLabel = theme.Text("", "labelQuiet");
+                    var expectedLabel = theme.Text("", "labelMedium", Microsoft.UI.Text.FontWeights.Medium);
                     Check(label.FontWeight == expectedLabel.FontWeight && Math.Abs(label.FontSize - expectedLabel.FontSize) < .01
                         && Math.Abs(label.Height - label.FontSize) < .01 && Math.Abs(label.LineHeight - label.FontSize) < .01,
                         $"{name}/{row.Content}: option lost its quiet label or solid line height (font={label.FontFamily.Source}, size={label.FontSize}, weight={label.FontWeight.Weight}, line={label.LineHeight}, height={label.Height}, actual={label.ActualWidth}x{label.ActualHeight}, expectedSize={expectedLabel.FontSize}, expectedWeight={expectedLabel.FontWeight.Weight}, visual={label.GetType().Name}, parent={VisualTreeHelper.GetParent(label)?.GetType().Name}).");
@@ -111,7 +111,7 @@ internal static class SelectPopupTests
                 {
                     var groupHeight = theme.Text("", "captionSmall").FontSize + theme.Number("spacing.1.5") + theme.Number("spacing.1");
                     Check(!group.IsEnabled && Math.Abs(group.ActualHeight - groupHeight) < .5
-                        && CheckSlot(group).Visibility == Visibility.Collapsed && group.FontWeight == theme.Weight("labelSmall"),
+                        && CheckSlot(group).Visibility == Visibility.Collapsed && group.FontWeight == theme.Weight("labelTiny"),
                         $"{name}: a group heading retained option geometry or selection affordances.");
                 }
                 Check(groups[0].Margin.Top == 0 && groups[1].Margin.Top == theme.Number("spacing.1"),

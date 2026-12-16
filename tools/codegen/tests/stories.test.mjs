@@ -310,6 +310,10 @@ test('a WinUI story is a lazy member whose JSON sits in a raw string', () => {
     glyphs,
     /\["TextBold20Filled"\] = \(Glyph\.TextBold, IconVariant\.Filled\),/
   )
+  assert.deepEqual(winui.glyphOf('Settings16Regular'), {
+    icon: 'Settings',
+    variant: 'Regular',
+  })
   assert.throws(() => winui.glyphOf('Settings24Regular'), /20px grid/)
 })
 

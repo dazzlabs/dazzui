@@ -50,7 +50,7 @@ const story: Story = {
       title: 'Sizes',
       Demo: () => (
         <Row>
-          {(['tiny', 'small', 'medium', 'large'] as const).map(size => (
+          {(['small', 'medium', 'large'] as const).map(size => (
             <IconButton key={size} label={size} size={size}>
               <Icon icon={Plus} />
             </IconButton>

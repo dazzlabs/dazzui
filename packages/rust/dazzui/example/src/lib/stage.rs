@@ -122,7 +122,7 @@ pub fn text(node: &Node, window: &mut Window, cx: &mut App) -> AnyElement {
         .items_baseline()
         .when_some(color, |this, color| this.text_color(color))
         .when(node.flag("strong"), |this| {
-            this.font_weight(t.label_strong.font_weight())
+            this.font_weight(t.label_medium.with_weight(700).font_weight())
         })
         .children(kids)
         .into_any_element()

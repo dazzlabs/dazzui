@@ -127,7 +127,7 @@ struct ToastDismiss {
       DazzIcon({ name: 'Dismiss12Regular', iconSize: this.tokens.metric('icon.small'),
         color: this.tokens.color(this.hovered ? 'content' : 'content-subtle') })
     }
-      .id(this.controlID).width(this.tokens.size('tiny')).height(this.tokens.size('tiny')).padding(0)
+      .id(this.controlID).width(this.tokens.size('small')).height(this.tokens.size('small')).padding(0)
       .backgroundColor(this.hovered ? this.tokens.paint('normal', 'surface', 'hovered', 'neutral') : Color.Transparent)
       .border({ width: 0, radius: this.tokens.metric('radius.small') })
       .outline({ width: this.focused ? this.tokens.metric('focus.width') : 0,
@@ -293,7 +293,7 @@ struct ToastReceipt {
     return Math.max(0, this.maximum() - this.tokens.metric('spacing.3') - this.tokens.metric('spacing.1.5') -
       2 * this.tokens.metric('stroke.hairline') - gaps * this.tokens.metric('spacing.2.5') -
       (this.item.icon ? this.tokens.metric('icon.medium') : 0) - (this.item.action ? this.actionWidth : 0) -
-      (this.item.dismissable ? this.tokens.size('tiny') : 0))
+      (this.item.dismissable ? this.tokens.size('small') : 0))
   }
   build() {
     Stack({ alignContent: Alignment.TopStart }) {

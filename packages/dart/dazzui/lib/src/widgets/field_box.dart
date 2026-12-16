@@ -33,25 +33,20 @@ class FieldMetrics {
 
   static FieldMetrics of(ThemeVariables vars, WidgetSize size) {
     return switch (size.namedSize) {
-      NamedSize.tiny => FieldMetrics(
-        height: vars.controlTinySize,
-        paddingBlock: vars.controlTinyPaddingBlock,
-        face: vars.labelSmall,
-      ),
       NamedSize.small => FieldMetrics(
         height: vars.controlSmallSize,
         paddingBlock: vars.controlSmallPaddingBlock,
-        face: vars.labelMedium,
+        face: vars.controlSmallContent,
       ),
       NamedSize.large => FieldMetrics(
         height: vars.controlLargeSize,
         paddingBlock: vars.controlLargePaddingBlock,
-        face: vars.labelMedium,
+        face: vars.controlLargeContent,
       ),
       _ => FieldMetrics(
         height: vars.controlMediumSize,
         paddingBlock: vars.controlMediumPaddingBlock,
-        face: vars.labelMedium,
+        face: vars.controlMediumContent,
       ),
     };
   }

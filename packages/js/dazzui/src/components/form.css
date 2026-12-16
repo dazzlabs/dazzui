@@ -36,7 +36,7 @@
   color: var(--color-content-subtle);
   font-family: var(--caption-small-font-family);
   font-size: var(--caption-small-font-size);
-  font-weight: var(--label-small-font-weight);
+  font-weight: var(--label-tiny-font-weight);
   line-height: 1;
 }
 

@@ -60,10 +60,9 @@ public struct EmptyState<Leading: View, Action: View>: View {
             .foregroundStyle(vars.colorContentSubtle)
         }
       }
-      // A row of controls, so it takes the control gap rather than the block
-      // gap.
+      // Keep the action spacing independent of button content.
       if Action.self != EmptyView.self {
-        HStack(spacing: vars.controlMediumGap) { action() }
+        HStack(spacing: vars.spacing2) { action() }
       }
     }
     .padding(.vertical, vars.spacing14)

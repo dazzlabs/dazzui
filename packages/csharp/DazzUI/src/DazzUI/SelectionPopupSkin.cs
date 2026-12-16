@@ -120,8 +120,8 @@ internal static class SelectionPopupSkin
             if (item is ComboBoxItem) item.AllowFocusWhenDisabled = !heading && !empty;
             Appearance.SetTheme(item, theme);
             item.RequestedTheme = theme.IsDark ? ElementTheme.Dark : ElementTheme.Light;
-            theme.Typography(item, heading ? "captionSmall" : empty ? "bodySmall" : "labelQuiet");
-            if (heading) item.FontWeight = theme.Weight("labelSmall");
+            theme.Typography(item, heading ? "captionSmall" : empty ? "bodySmall" : "labelMedium", heading || empty ? null : Microsoft.UI.Text.FontWeights.Medium);
+            if (heading) item.FontWeight = theme.Weight("labelTiny");
             item.UseLayoutRounding = false;
             item.UseSystemFocusVisuals = false;
             item.MinWidth = item.MinHeight = 0;
@@ -154,8 +154,8 @@ internal static class SelectionPopupSkin
             var labels = OverlaySkin.Walk(content).OfType<TextBlock>().ToArray();
             foreach (var label in labels)
             {
-                theme.Text("", heading ? "captionSmall" : empty ? "bodySmall" : "labelQuiet").CopyTo(label);
-                if (heading) label.FontWeight = theme.Weight("labelSmall");
+                theme.Text("", heading ? "captionSmall" : empty ? "bodySmall" : "labelMedium", heading || empty ? null : Microsoft.UI.Text.FontWeights.Medium).CopyTo(label);
+                if (heading) label.FontWeight = theme.Weight("labelTiny");
                 label.TextWrapping = TextWrapping.NoWrap;
                 label.TextTrimming = TextTrimming.CharacterEllipsis;
                 if (!empty) label.LineHeight = label.FontSize;

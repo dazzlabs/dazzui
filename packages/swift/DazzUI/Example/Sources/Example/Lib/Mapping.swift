@@ -89,7 +89,7 @@ let components: [String: ComponentBuilder] = [
     if n.props["shortcut"]?["$el"] != nil {
       return AnyView(
         Button(
-          size: n.option("size", ControlSize.small),
+          size: n.option("size", ControlSize.medium),
           variant: n.option("variant", ControlVariant.recessed),
           tint: n.option("tint", Tint.primary),
           fullWidth: n.flag("fullWidth"),
@@ -102,7 +102,7 @@ let components: [String: ComponentBuilder] = [
     }
     return AnyView(
       Button(
-        size: n.option("size", ControlSize.small),
+        size: n.option("size", ControlSize.medium),
         variant: n.option("variant", ControlVariant.recessed),
         tint: n.option("tint", Tint.primary),
         fullWidth: n.flag("fullWidth"),
@@ -277,7 +277,7 @@ let components: [String: ComponentBuilder] = [
     AnyView(
       IconButton(
         label: n.string("label") ?? "",
-        size: n.option("size", ControlSize.tiny),
+        size: n.option("size", ControlSize.medium),
         variant: n.option("variant", ControlVariant.plain),
         tint: n.option("tint", Tint.neutral),
         enabled: !n.flag("disabled"),
@@ -445,7 +445,7 @@ let components: [String: ComponentBuilder] = [
     AnyView(
       DazzUI.Progress(
         value: n.number("value") ?? 0,
-        size: n.option("size", ProgressSize.small),
+        size: n.option("size", ProgressSize.medium),
         tint: n.option("tint", Tint.primary),
         gradient: n.flag("gradient")
       )
@@ -673,7 +673,7 @@ let components: [String: ComponentBuilder] = [
     let toggle = Held(n.flag("defaultPressed")) { pressed in
       DazzUI.Toggle(
         pressed: pressed.wrappedValue,
-        size: n.option("size", ControlSize.tiny),
+        size: n.option("size", ControlSize.medium),
         variant: n.option("variant", ControlVariant.plain),
         glyphOnly: n.children.allSatisfy { $0["$el"]?.string == "Icon" },
         accessibilityName: n.string("label"),
@@ -701,7 +701,7 @@ let components: [String: ComponentBuilder] = [
         },
         value: value.wrappedValue,
         multiple: n.has("multiple") ? n.flag("multiple") : true,
-        size: n.option("size", ControlSize.small),
+        size: n.option("size", ControlSize.medium),
         onChange: { value.wrappedValue = $0 }
       )
     }

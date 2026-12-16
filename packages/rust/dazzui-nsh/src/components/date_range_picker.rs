@@ -334,7 +334,7 @@ pub fn DateRangePicker(
                         .gap(move || px(theme.tokens().spacing_1))
                         .child(
                             text("Quick dates").style_with(move |s| {
-                                styles::typography(s, theme.tokens().label_small)
+                                styles::typography(s, theme.tokens().label_tiny)
                             }),
                         )
                         .child(dynamic(move || {
@@ -464,7 +464,7 @@ pub fn DateRangePicker(
                                     .collect::<Vec<_>>()
                                     .join(" ")
                             })
-                            .style_with(move |s| styles::typography(s, theme.tokens().label_quiet)),
+                            .style_with(move |s| styles::typography(s, theme.tokens().label_medium.with_weight(500))),
                         )
                         .child(
                             view()

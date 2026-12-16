@@ -59,11 +59,9 @@ export struct DazzCheckbox {
         .onChange((checked: boolean) => this.change(this.indeterminate ? true : checked))
       if (this.label) {
         Text(this.label + (this.note ? ' ' + this.note : ''))
-          .fontSize(this.tokens.fontSize(this.tokens.type('labelSmall').size))
+          .fontSize(this.tokens.fontSize(this.tokens.type('labelTiny').size))
           .fontWeight(
-            this.tokens.type(
-              (this.checked ?? this.localChecked) ? 'labelSmall' : 'labelQuiet'
-            ).weight
+            (this.checked ?? this.localChecked) ? this.tokens.type('labelTiny').weight : 500
           )
           .fontColor(
             this.tokens.color(

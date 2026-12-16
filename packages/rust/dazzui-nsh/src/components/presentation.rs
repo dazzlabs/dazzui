@@ -28,7 +28,7 @@ pub fn KeyCap(p: KeyCapProps) -> impl IntoElement {
             let face = if p.size.get() == Size::Large {
                 t.label_medium
             } else {
-                t.label_small
+                t.label_tiny
             };
             let s = styles::typography(s, face);
             match p.variant.get() {
@@ -41,7 +41,7 @@ pub fn KeyCap(p: KeyCapProps) -> impl IntoElement {
                     .rounded(px(t.radius_tiny))
                     .bg(t.color_surface_inset.hsla())
                     .text_color(t.color_content.hsla())
-                    .font_weight(t.label_strong.font_weight()),
+                    .font_weight(t.label_medium.with_weight(700).font_weight()),
             }
         })
         .child(when(
@@ -54,10 +54,10 @@ pub fn KeyCap(p: KeyCapProps) -> impl IntoElement {
                         let mut face = if p.size.get() == Size::Large {
                             t.label_medium
                         } else {
-                            t.label_small
+                            t.label_tiny
                         };
                         if p.variant.get() == KeyCapVariant::Key {
-                            face.weight = t.label_strong.weight;
+                            face.weight = 700;
                         }
                         face
                     },
@@ -79,7 +79,7 @@ pub fn SectionLabel(p: SectionLabelProps) -> impl IntoElement {
     view()
         .style_with(move |s| {
             let t = theme.tokens();
-            styles::typography(s, t.label_small).text_color(
+            styles::typography(s, t.label_tiny).text_color(
                 p.tint
                     .get()
                     .map(|tint| t.control_color_plain_content_normal.resolve(tint.ramp(t)))
@@ -120,7 +120,7 @@ pub fn EmptyState(p: EmptyStateProps) -> impl IntoElement {
         .child(p.children)
         .child(p.action.place(move |slot| {
             slot.flex_row()
-                .gap(move || px(theme.tokens().control_medium_gap))
+                .gap(move || px(theme.tokens().spacing_2))
         }))
 }
 #[derive(Clone, PartialEq, Props)]
@@ -145,7 +145,7 @@ pub fn Avatar(p: AvatarProps) -> impl IntoElement {
         .style_with(move |s| {
             let t = theme.tokens();
             let size = match p.size.get() {
-                Size::Tiny | Size::Small => t.spacing_5,
+                Size::Small => t.spacing_5,
                 Size::Medium => t.spacing_7,
                 Size::Large => t.spacing_9,
             };
@@ -153,7 +153,7 @@ pub fn Avatar(p: AvatarProps) -> impl IntoElement {
                 .overflow_hidden()
                 .flex_shrink_0()
                 .rounded(px(if p.square.get() {
-                    t.radius_medium
+                    t.avatar_radius
                 } else {
                     t.radius_full
                 }))
@@ -163,13 +163,13 @@ pub fn Avatar(p: AvatarProps) -> impl IntoElement {
             s.style_with(move |s| {
                 let t = theme.tokens();
                 let face = match p.size.get() {
-                    Size::Tiny | Size::Small => t.caption_small,
+                    Size::Small => t.caption_small,
                     Size::Medium => t.label_medium,
                     Size::Large => t.body_medium,
                 };
                 let c = ControlColors::resolve(t, Variant::Tinted, p.tint.get(), State::Normal);
                 styles::typography(s, face)
-                    .font_weight(t.label_strong.font_weight())
+                    .font_weight(t.label_medium.with_weight(700).font_weight())
                     .size_full()
                     .items_center()
                     .justify_center()
@@ -199,7 +199,7 @@ pub fn Callout(p: CalloutProps) -> impl IntoElement {
             let t = theme.tokens();
             let color = p.tint.get().ramp(t).shade(600);
             let (x, y, radius) = match p.size.get() {
-                Size::Tiny | Size::Small => (t.spacing_3, t.spacing_2, t.control_container_radius),
+                Size::Small => (t.spacing_3, t.spacing_2, t.control_container_radius),
                 Size::Medium => (t.spacing_3_5, t.spacing_3, t.radius_large),
                 Size::Large => (t.spacing_4, t.spacing_4, t.radius_large),
             };
@@ -232,8 +232,8 @@ pub fn Callout(p: CalloutProps) -> impl IntoElement {
                     view()
                         .style_with(move |s| {
                             let t = theme.tokens();
-                            styles::typography(s, t.label_quiet)
-                                .line_height(px(t.label_quiet.size * t.callout_description_leading))
+                            styles::typography(s, t.label_medium.with_weight(500))
+                                .line_height(px(t.label_medium.size * t.callout_description_leading))
                                 .font_weight(t.caption_small.font_weight())
                                 .text_color(
                                     t.control_color_tinted_content_normal

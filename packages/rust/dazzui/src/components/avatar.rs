@@ -48,7 +48,7 @@ fn initials_of(name: &str) -> String {
 
 fn edge(size: Size, t: &crate::ThemeTokens) -> f32 {
     match size {
-        Size::Tiny | Size::Small => t.spacing_5,
+        Size::Small => t.spacing_5,
         Size::Medium => t.spacing_7,
         Size::Large => t.spacing_9,
     }
@@ -135,12 +135,12 @@ impl RenderOnce for Avatar {
         let edge = edge(self.size, t);
         let radius = match self.shape {
             AvatarShape::Circle => t.radius_full,
-            AvatarShape::Square => t.radius_medium,
+            AvatarShape::Square => t.avatar_radius,
         };
         // Two letters read at a glance: one step of the type scale per size,
         // which grows far slower than the box.
         let font_size = match self.size {
-            Size::Tiny | Size::Small => t.caption_small.size,
+            Size::Small => t.caption_small.size,
             Size::Medium => t.label_medium.size,
             Size::Large => t.label_large.size,
         };
@@ -175,8 +175,8 @@ impl RenderOnce for Avatar {
                     .rounded(px(radius))
                     .bg(t.control_color_tinted_surface_normal.resolve(ramp))
                     .text_color(t.control_color_tinted_content_normal.resolve(ramp))
-                    .font_family(t.label_strong.face.family())
-                    .font_weight(t.label_strong.font_weight())
+                    .font_family(crate::tokens::Face::Display.family())
+                    .font_weight(t.label_medium.with_weight(700).font_weight())
                     .text_size(px(font_size))
                     .line_height(px(font_size))
                     .child(fallback),
@@ -254,7 +254,7 @@ impl RenderOnce for AvatarGroup {
         let t = cx.theme();
         let ring_color = self.ring.unwrap_or(t.color_surface.hsla());
         let overlap = match self.size {
-            Size::Tiny | Size::Small => t.spacing_1_5,
+            Size::Small => t.spacing_1_5,
             Size::Medium => t.spacing_2,
             Size::Large => t.spacing_3,
         };
@@ -283,8 +283,8 @@ impl RenderOnce for AvatarGroup {
                 .bg(t.color_surface_sunken.hsla())
                 .text_color(t.color_content_muted.hsla())
                 .shadow(vec![ring(ring_color, t)])
-                .font_family(t.label_strong.face.family())
-                .font_weight(t.label_strong.font_weight())
+                .font_family(crate::tokens::Face::Display.family())
+                .font_weight(t.label_medium.with_weight(700).font_weight())
                 .text_size(px(font_size))
                 .line_height(px(font_size))
                 .child(SharedString::from(format!("+{hidden}")))

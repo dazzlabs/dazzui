@@ -255,7 +255,7 @@ fn render_inner(v: Value, cx: Context, id: &str) -> AnyElement {
                 .items_center()
                 .style_with(move |s| {
                     let t = theme.tokens();
-                    let s = s.style_when(strong(), |s| s.font_weight(t.label_strong.font_weight()));
+                    let s = s.style_when(strong(), |s| s.font_weight(t.label_medium.with_weight(700).font_weight()));
                     if tinted {
                         s.text_color(tint().ramp(t).shade(500).hsla())
                     } else if tone().as_ref() == "secondary" {
@@ -309,7 +309,7 @@ fn render_inner(v: Value, cx: Context, id: &str) -> AnyElement {
             let is_icon = |v: &Value| v["$el"].as_str() == Some("Icon");
             let leading_icon = !icon_only && nodes.and_then(|v| v.first()).is_some_and(is_icon);
             let trailing_icon = !icon_only && nodes.and_then(|v| v.last()).is_some_and(is_icon);
-            let default_size = if icon_only { Size::Tiny } else { Size::Small };
+            let default_size = Size::Medium;
             let size = p.size(default_size);
             let plain_label = nodes.is_some_and(|children| {
                 children
@@ -414,7 +414,7 @@ fn render_inner(v: Value, cx: Context, id: &str) -> AnyElement {
         "Toggle" => {
             let action = p.action("onPressedChange");
             toggle()
-                .size(p.size(Size::Tiny))
+                .size(p.size(Size::Medium))
                 .icon_only(v["children"].as_array().is_some_and(|items| {
                     items.len() == 1
                         && (items[0]["$el"] == "Icon" || items[0].get("$icon").is_some())
@@ -514,7 +514,7 @@ fn render_inner(v: Value, cx: Context, id: &str) -> AnyElement {
         "Progress" => {
             let val = p.number("value", 0.0);
             progress()
-                .size(p.size(Size::Small))
+                .size(p.size(Size::Medium))
                 .tint(p.tint())
                 .value(move || val() as f32)
                 .indeterminate(p.raw("value").is_null())
@@ -531,7 +531,7 @@ fn render_inner(v: Value, cx: Context, id: &str) -> AnyElement {
             });
             let variant = p.string("variant");
             key_cap()
-                .size(p.size(Size::Small))
+                .size(p.size(Size::Medium))
                 .variant(move || match variant().as_ref() {
                     "key" => dazzui_nsh::KeyCapVariant::Key,
                     "strong" => dazzui_nsh::KeyCapVariant::Strong,

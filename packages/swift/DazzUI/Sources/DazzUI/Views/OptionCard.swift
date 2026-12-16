@@ -52,14 +52,14 @@ public struct OptionCard<Title: View, Description: View>: View {
     Pressable(action: action, enabled: enabled, cornerRadius: radius) { state in
       VStack(alignment: .leading, spacing: padding == nil ? vars.spacing15 : 0) {
         title()
-          .font(.system(size: vars.labelStrong.size, weight: vars.labelStrong.weight))
-          .lineBox(vars.labelStrong)
+          .font(.system(size: vars.labelMedium.size, weight: .bold))
+          .lineBox(vars.labelMedium.withWeight(.bold))
           .foregroundStyle(vars.colorContent)
         description()
-          .font(.system(size: vars.labelSmall.size, weight: vars.captionSmall.weight))
+          .font(.system(size: vars.labelTiny.size, weight: vars.captionSmall.weight))
           // The caption sets its own leading here rather than taking the
           // caption face's, at the roomier ratio a wrapped explanation wants.
-          .lineBox(vars.labelSmall, lineHeight: vars.labelSmall.size * Self.descriptionLeading)
+          .lineBox(vars.labelTiny, lineHeight: vars.labelTiny.size * Self.descriptionLeading)
           .foregroundStyle(descriptionInk)
           .animation(vars.motion, value: selected)
       }

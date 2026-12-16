@@ -81,7 +81,7 @@ const THEMES = {
 
 function referenceReading(specimen, theme, r) {
   const t = THEMES[theme]
-  const size = { tiny: 20, small: 24, medium: 28, large: 32 }[
+  const size = { small: 24, medium: 28, large: 32 }[
     specimen.axes.size ?? pick(r, ['small', 'medium'])
   ]
   const filled =

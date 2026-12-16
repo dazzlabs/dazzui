@@ -641,7 +641,7 @@ public struct Calendar: View {
     let width = 7 * cell + 6 * vars.calendarCellGap
 
     return VStack(spacing: vars.spacing1) {
-      // The bar: a chevron at each end of the month's name, in the tiny glyph
+      // The bar: a chevron at each end of the month's name, in the medium glyph
       // square. A middle month of a run has neither, and keeps the room.
       HStack(spacing: vars.spacing1) {
         if navigation {
@@ -650,7 +650,7 @@ public struct Calendar: View {
               setMonth(math.addMonths(firstMonth, -1))
             }
           } else {
-            Color.clear.frame(width: vars.controlTinySize, height: vars.controlTinySize)
+            Color.clear.frame(width: vars.controlMediumSize, height: vars.controlMediumSize)
           }
         }
         Text(strings.monthTitle(current))
@@ -665,14 +665,14 @@ public struct Calendar: View {
               setMonth(math.addMonths(firstMonth, 1))
             }
           } else {
-            Color.clear.frame(width: vars.controlTinySize, height: vars.controlTinySize)
+            Color.clear.frame(width: vars.controlMediumSize, height: vars.controlMediumSize)
           }
         }
       }
       HStack(spacing: vars.calendarCellGap) {
         ForEach(0..<7, id: \.self) { i in
           Text(strings.weekday((weekStartsOn - 1 + i) % 7 + 1))
-            .font(.system(size: vars.captionSmall.size, weight: vars.labelSmall.weight))
+            .font(.system(size: vars.captionSmall.size, weight: vars.labelTiny.weight))
             .foregroundStyle(vars.colorContentSubtle)
             .frame(width: cell, height: vars.spacing5)
         }
@@ -766,10 +766,10 @@ public struct Calendar: View {
       // the half of a selection that survives on a monochrome theme.
       let weight =
         isToday
-        ? vars.labelStrong.weight : (picked ? vars.labelMedium.weight : vars.labelQuiet.weight)
+        ? .bold : (picked ? vars.labelMedium.weight : .medium)
 
       Text("\(dayNumber)")
-        .font(.system(size: vars.labelQuiet.size, weight: weight))
+        .font(.system(size: vars.labelMedium.size, weight: weight))
         .monospacedDigit()
         .foregroundStyle(colors.content)
         .frame(width: cell, height: cell)

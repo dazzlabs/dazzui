@@ -1,16 +1,16 @@
 import {
-  Add20Regular as Add,
-  ArrowDownload20Regular as Download,
-  ArrowLeft20Regular as Back,
-  ArrowSync20Regular as Sync,
-  ChevronDown20Regular as ChevronDown,
-  ChevronRight20Regular as ChevronRight,
-  Copy20Regular as Copy,
-  Delete20Regular as Delete,
-  Open20Regular as Open,
-  Send20Regular as Send,
-  Settings20Regular as Settings,
-  Share20Regular as Share,
+  Add16Regular as Add,
+  ArrowDownload16Regular as Download,
+  ArrowLeft16Regular as Back,
+  ArrowSync16Regular as Sync,
+  ChevronDown16Regular as ChevronDown,
+  ChevronRight16Regular as ChevronRight,
+  Copy16Regular as Copy,
+  Delete16Regular as Delete,
+  Open16Regular as Open,
+  Send16Regular as Send,
+  Settings16Regular as Settings,
+  Share16Regular as Share,
 } from '@fluentui/react-icons'
 import {
   Button,
@@ -31,6 +31,10 @@ const VARIANTS: ButtonVariant[] = [
   'plain',
 ]
 
+function capitalize(value: string) {
+  return value.slice(0, 1).toUpperCase() + value.slice(1)
+}
+
 const story: Story = {
   id: 'button',
   name: 'Button',
@@ -49,7 +53,7 @@ const story: Story = {
         <Row>
           {VARIANTS.map(variant => (
             <Button key={variant} variant={variant}>
-              {variant}
+              {capitalize(variant)}
             </Button>
           ))}
         </Row>
@@ -62,14 +66,14 @@ const story: Story = {
           <Row>
             {TINTS.map(tint => (
               <Button key={tint} variant="filled" tint={tint}>
-                {tint}
+                {capitalize(tint)}
               </Button>
             ))}
           </Row>
           <Row>
             {TINTS.map(tint => (
               <Button key={tint} variant="tinted" tint={tint}>
-                {tint}
+                {capitalize(tint)}
               </Button>
             ))}
           </Row>
@@ -80,7 +84,6 @@ const story: Story = {
       title: 'Sizes',
       Demo: () => (
         <Row>
-          <Button size="tiny">Tiny</Button>
           <Button size="small">Small</Button>
           <Button size="medium">Medium</Button>
           <Button size="large">Large</Button>
@@ -137,10 +140,6 @@ const story: Story = {
       note: 'The glyph steps with the size profile, as the label does.',
       Demo: () => (
         <Row>
-          <Button size="tiny">
-            <Icon icon={Add} />
-            Tiny
-          </Button>
           <Button size="small">
             <Icon icon={Add} />
             Small

@@ -580,15 +580,11 @@ base:
       $value: 2.875rem
     6xl:
       $value: 3.375rem
-  # The control heights, as their own scale rather than as spacing steps:
-  # 26px is not on the 4px grid, and reading the set as one scale is what
-  # keeps the sizes in proportion to each other.
+  # Default control heights increase in 4px steps.
   control-height:
     $type: dimension
-    tiny:
-      $value: 1.5rem
     small:
-      $value: 1.625rem
+      $value: 1.5rem
     medium:
       $value: 1.75rem
     large:

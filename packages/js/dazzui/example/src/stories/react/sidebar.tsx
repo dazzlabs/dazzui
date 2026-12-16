@@ -194,13 +194,13 @@ function SidebarFields() {
   return (
     <Col width="20rem" gap="3">
       <SidebarInput
-        aria-label="Small default"
-        defaultValue="Small by default"
+        aria-label="Medium default"
+        defaultValue="Medium by default"
       />
       <SidebarInput
-        aria-label="Medium override"
-        size="medium"
-        defaultValue="Medium override"
+        aria-label="Small override"
+        size="small"
+        defaultValue="Small override"
       />
       <SidebarInput
         aria-label="Error field"
@@ -244,7 +244,7 @@ const extension: StoryExtension = {
     },
     {
       title: 'Input and edge toggle',
-      note: 'The input defaults to small. The edge strip toggles the column without joining Tab traversal.',
+      note: 'The input defaults to medium. The edge strip toggles the column without joining Tab traversal.',
       Demo: InputAndRail,
     },
     { title: 'Sidebar input states', Demo: SidebarFields },

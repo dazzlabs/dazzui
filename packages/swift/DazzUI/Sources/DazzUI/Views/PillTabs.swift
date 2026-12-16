@@ -84,7 +84,7 @@ private struct PillTab<Value: Hashable>: View {
       enabled: !item.disabled,
       cornerRadius: vars.radiusFull
     ) { state in
-      HStack(spacing: vars.controlTinyGap) {
+      HStack(spacing: vars.controlSmallGap) {
         Text(item.label)
         if let count = item.count {
           // The count runs on in the label's own ink — "收藏 64" reads as one
@@ -92,11 +92,11 @@ private struct PillTab<Value: Hashable>: View {
           Text(String(count)).monospacedDigit()
         }
       }
-      .font(.system(size: vars.labelSmall.size, weight: weight))
+      .font(.system(size: vars.labelTiny.size, weight: weight))
       .lineLimit(1)
       .foregroundStyle(content(state: state))
       .padding(.horizontal, vars.spacing3)
-      .frame(height: vars.controlTinySize)
+      .frame(height: vars.controlSmallSize)
       .background(surface(state: state))
       .clipShape(RoundedRectangle(cornerRadius: vars.radiusFull, style: .circular))
       .opacity(item.disabled ? Self.disabledOpacity : 1)
@@ -116,7 +116,7 @@ private struct PillTab<Value: Hashable>: View {
   private static var disabledOpacity: CGFloat { 0.5 }
 
   private var weight: Font.Weight {
-    selected ? theme.vars.labelStrong.weight : theme.vars.labelSmall.weight
+    selected ? .bold : theme.vars.labelTiny.weight
   }
 
   private func surface(state: PressableState) -> Color {

@@ -65,6 +65,8 @@ test('multiline rows keep a viewport with caret reveal and nested wheel scrollin
           native.style.setProperty(property, style.getPropertyValue(property))
       }
       Object.assign(native.style, {
+        // Computed CSS rounds fractional heights before they are copied.
+        height: n.getBoundingClientRect().height + 'px',
         position: 'fixed',
         top: '16px',
         right: '16px',
@@ -76,13 +78,13 @@ test('multiline rows keep a viewport with caret reveal and nested wheel scrollin
     const nativeEnd = await measure(native)
     await input.fill(text)
     const end = await measure()
-    assert.equal(end.height, 80)
+    assert(Math.abs(end.height - (3 * 13 * 1.6 + 22)) < 0.02)
     assert.deepEqual(
       end,
       nativeEnd,
       'caret reveal matches the same styled native textarea'
     )
-    assert.equal(end.max, 326)
+    assert.equal(end.max, 354)
     t.diagnostic(
       `native caret scroll=${nativeEnd.top}, viewport=${end.height}, max=${end.max}`
     )
@@ -137,8 +139,9 @@ test('multiline rows keep a viewport with caret reveal and nested wheel scrollin
     t.diagnostic(`native near-start navigation scroll=${nearStart.top}`)
     await page.mouse.wheel(0, 10000)
     await page.waitForFunction(
-      () =>
-        document.querySelector('#text-field-scroll textarea').scrollTop === 326
+      max =>
+        document.querySelector('#text-field-scroll textarea').scrollTop === max,
+      end.max
     )
     assert.equal((await measure()).page, 0)
     await page.mouse.wheel(0, 80)
@@ -162,7 +165,7 @@ test('multiline rows keep a viewport with caret reveal and nested wheel scrollin
       await page.mouse.move(box.x + box.width - 3, box.y + box.height + 41)
       await page.mouse.up()
       const resized = await measure(target)
-      assert.equal(resized.height, 124)
+      assert.equal(resized.height, Math.round(end.height) + 44)
       assert.equal(resized.top, 40, 'dragging the grip retains manual scroll')
     }
     const resizedStart = await press('ArrowRight')

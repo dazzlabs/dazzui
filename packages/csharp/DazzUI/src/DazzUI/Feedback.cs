@@ -70,7 +70,7 @@ public class Progress : Surface
     public bool Gradient { get; set; }
     public Progress()
     {
-        Size = ControlSize.Small;
+        Size = ControlSize.Medium;
         track.Children.Add(fill);
         fill.RenderTransform = sweep;
         Content = track;
@@ -223,7 +223,7 @@ public sealed class Meter : Progress
         label.Text = Label ?? "";
         label.Foreground = Theme.Brush("color.content");
         label.IsTextScaleFactorEnabled = reading.IsTextScaleFactorEnabled = Theme.Sizing != ThemeSizing.System;
-        label.FontSize = Theme.Text("", "labelSmall").FontSize;
+        label.FontSize = Theme.Text("", "labelTiny").FontSize;
         label.FontFamily = PlatformFonts.Ui;
         TextStyle.SetWeight(label, Theme.Weight("labelMedium"));
         label.LineHeight = label.FontSize;
@@ -278,7 +278,7 @@ public sealed class Spinner : Surface
     private void StopTurning() { turning?.Stop(); turning = null; }
     protected override void RefreshAppearance()
     {
-        var size = Theme.Number(Size is ControlSize.Small or ControlSize.Tiny ? "spacing.3.5" : Size == ControlSize.Large ? "spacing.5" : "spacing.4");
+        var size = Theme.Number(Size is ControlSize.Small ? "spacing.3.5" : Size == ControlSize.Large ? "spacing.5" : "spacing.4");
         var stroke = Theme.Number("spacing.0.5");
         Width = Height = ring.Width = ring.Height = size;
         var ink = OnAccent ? Theme.Color("color.on-accent") : Theme.Color($"color.{Theme.Key(Tint)}.600");
@@ -441,7 +441,7 @@ public sealed class Step : Surface
                 marker.BorderThickness = new Thickness(Theme.Number("stroke.control"));
                 break;
         }
-        var label = Theme.Text(Title, "labelQuiet");
+        var label = Theme.Text(Title, "labelMedium", Microsoft.UI.Text.FontWeights.Medium);
         if (Status == StepStatus.Active) TextStyle.SetWeight(label, Theme.Weight("labelMedium"));
         label.Foreground = Theme.Brush(Status switch { StepStatus.Complete => "color.content-muted", StepStatus.Active => "color.content", StepStatus.Error => "color.danger.700", _ => "color.content-subtle" });
         label.VerticalAlignment = VerticalAlignment.Center;
@@ -453,7 +453,7 @@ public sealed class Step : Surface
         Grid.SetColumn(label, 1); row.Children.Add(label);
         if (Detail is not null)
         {
-            var meta = Theme.Text(Detail, "labelSmall");
+            var meta = Theme.Text(Detail, "labelTiny");
             TextStyle.SetWeight(meta, Theme.Weight("captionSmall"));
             meta.Foreground = Status == StepStatus.Active ? Theme.Recipe(ControlVariant.Plain, Tint, "content") : Theme.Brush("color.content-faint");
             meta.VerticalAlignment = VerticalAlignment.Center;

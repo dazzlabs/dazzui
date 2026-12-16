@@ -41,7 +41,7 @@ export struct DazzAvatar {
               : 'labelMedium'
         ).size
       ))
-      .fontWeight(this.tokens.type('labelStrong').weight)
+      .fontWeight(700)
       .fontColor(this.tokens.paint('tinted', 'content', 'normal', this.tint))
       .backgroundColor(
         this.tokens.paint('tinted', 'surface', 'normal', this.tint)
@@ -51,7 +51,7 @@ export struct DazzAvatar {
       .height(this.length())
       .borderRadius(
         this.tokens.metric(
-          this.shape === 'square' ? 'radius.medium' : 'radius.full'
+          this.shape === 'square' ? 'avatar.radius' : 'radius.full'
         )
       )
       .accessibilityText(this.name)
@@ -85,7 +85,7 @@ export struct DazzAvatarGroup {
       if (this.people.length > this.visible().length) {
         Text('+' + String(this.people.length - this.visible().length))
           .fontSize(this.tokens.fontSize(this.tokens.type(this.controlSize === 'large' ? 'labelMedium' : 'captionSmall').size))
-          .fontWeight(this.tokens.type('labelStrong').weight).fontColor(this.tokens.color('content-muted'))
+          .fontWeight(700).fontColor(this.tokens.color('content-muted'))
           .backgroundColor(this.tokens.color('surface-sunken')).textAlign(TextAlign.Center)
           .width(this.length()).height(this.length()).borderRadius(this.tokens.metric('radius.full'))
           .outline({ width: this.tokens.metric('stroke.control'), color: this.tokens.color('surface'), radius: this.tokens.metric('radius.full') })

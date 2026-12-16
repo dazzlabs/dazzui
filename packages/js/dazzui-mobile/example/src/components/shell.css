@@ -92,7 +92,7 @@
 .gk-device__label {
   color: var(--color-content-secondary);
   font-size: var(--caption-large-font-size);
-  font-weight: var(--label-strong-font-weight);
+  font-weight: var(--base-font-weight-bold);
   letter-spacing: 0.3px;
   text-transform: uppercase;
 }

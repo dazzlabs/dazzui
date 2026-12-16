@@ -42,7 +42,7 @@ export interface ToggleProps extends Omit<Base.Props, 'className' | 'render'> {
  * of glyphs, which is exactly where it is hardest to see.
  */
 export function Toggle({
-  size = 'tiny',
+  size = 'medium',
   variant = 'plain',
   // Neutral, for the same reason `IconButton` is: a toolbar of these is
   // chrome, and a row of accented glyphs reads as a row of actions.
@@ -110,7 +110,7 @@ export function ToggleGroup<T extends string = string>({
   items,
   value,
   onValueChange,
-  size = 'small',
+  size = 'medium',
   variant = 'recessed',
   tint = 'primary',
   multiple = true,

@@ -9,12 +9,11 @@ export struct DazzKeyCap {
   build() {
     Text(this.label)
       .fontSize(this.tokens.fontSize(
-        this.tokens.type(this.controlSize === 'large' ? 'labelMedium' : 'labelSmall')
+        this.tokens.type(this.controlSize === 'large' ? 'labelMedium' : 'labelTiny')
           .size
       ))
       .fontWeight(
-        this.tokens.type(this.variant === 'key' ? 'labelStrong' : 'labelMedium')
-          .weight
+        this.variant === 'key' ? 700 : this.tokens.type('labelMedium').weight
       )
       .fontColor(
         this.tokens.color(

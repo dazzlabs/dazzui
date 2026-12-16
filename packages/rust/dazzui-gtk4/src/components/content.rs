@@ -52,7 +52,7 @@ pub fn key_cap(text: &str) -> TextBox {
 }
 pub fn section_label(text: &str) -> TextBox {
     let w = TextBox::new(text);
-    w.add_css_class("dz-type-label-small");
+    w.add_css_class("dz-type-label-tiny");
     w.add_css_class("dz-section-label");
     w
 }

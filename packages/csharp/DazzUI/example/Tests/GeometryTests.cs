@@ -52,7 +52,7 @@ internal static class GeometryTests
             Typography.SetKerning(span, true); expected.Inlines.Add(span);
             expected.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             Check(Math.Abs(label.ActualWidth - expected.DesiredSize.Width) < .1, $"{name}: button skipped OpenType kerning");
-            Check(Measure.Read(button, new HashSet<DependencyObject>())["values"]?["fontWeight"]?.GetValue<int>() == theme.Weight("labelStrong").Weight, $"{name}: font-face matching changed the declared weight");
+            Check(Measure.Read(button, new HashSet<DependencyObject>())["values"]?["fontWeight"]?.GetValue<int>() == theme.Weight($"control.{Theme.Key(button.Size)}.content").Weight, $"{name}: font-face matching changed the declared weight");
             var disabledLabel = Walk(disabled).OfType<TextBlock>().First(text => text.Text == "Unavailable");
             Check((disabledLabel.Foreground as SolidColorBrush)?.Color == theme.Recipe(disabled.Variant, disabled.Tint, "content", "disabled").Color, $"{name}: formatted text lost disabled ink: {Measure.Hex(((SolidColorBrush)disabledLabel.Foreground).Color)}, expected {Measure.Hex(theme.Recipe(disabled.Variant, disabled.Tint, "content", "disabled").Color)}");
             var faces = group.Avatars.Cast<FrameworkElement>().ToArray();
@@ -81,7 +81,7 @@ internal static class GeometryTests
                 x = box.X, y = box.Y, buttonWidth = box.Width, buttonHeight = box.Height, surface = Measure.Hex(theme.Color("color.surface")),
             }));
         }
-        var changing = new Theme("bright-light").Text("AV", "labelStrong");
+        var changing = new Theme("bright-light").Text("AV", "labelMedium", Microsoft.UI.Text.FontWeights.Bold);
         changing.Text = "primary";
         Check(changing.Text == "primary" && changing.Inlines.Single() is Span, "Updating a formatted label discarded its words or OpenType formatting");
         var sizing = new Border { Width = 172 };

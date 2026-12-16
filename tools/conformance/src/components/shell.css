@@ -194,7 +194,7 @@
 }
 
 .g-rendering__title {
-  font-weight: var(--label-strong-font-weight);
+  font-weight: var(--base-font-weight-bold);
 }
 
 /* Every side at one scale: the image is laid at half its pixel size, the
@@ -235,7 +235,7 @@
 }
 
 .g-specimen__component {
-  font-weight: var(--label-strong-font-weight);
+  font-weight: var(--base-font-weight-bold);
 }
 
 .g-specimen__text {
@@ -269,7 +269,7 @@
 
 .g-value[data-verdict='off'] {
   color: var(--color-danger-500);
-  font-weight: var(--label-strong-font-weight);
+  font-weight: var(--base-font-weight-bold);
 }
 
 .g-value[data-verdict='unread'],

@@ -18,7 +18,7 @@
      per side and fall off the heights the other variants share. */
   border: var(--spacing-px) solid transparent;
   white-space: nowrap;
-  font-family: var(--label-strong-font-family);
+  font-family: var(--font-display);
   font-weight: var(--label-medium-font-weight);
   line-height: var(--badge-line-height);
 }
@@ -33,7 +33,7 @@
   padding-block: var(--spacing-0-5);
   padding-inline: var(--spacing-1-5);
   border-radius: var(--radius-tiny);
-  font-size: var(--label-small-font-size);
+  font-size: var(--label-tiny-font-size);
 }
 
 .dz-badge[data-size='medium'],
@@ -41,7 +41,7 @@
   padding-block: var(--spacing-0-5);
   padding-inline: var(--spacing-2);
   border-radius: var(--radius-tiny);
-  font-size: var(--label-small-font-size);
+  font-size: var(--label-tiny-font-size);
 }
 
 .dz-badge[data-size='large'],

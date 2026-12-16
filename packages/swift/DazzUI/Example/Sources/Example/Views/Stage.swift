@@ -361,7 +361,7 @@ private struct StageText: View {
         }
       }
     }
-    .fontWeight(node.flag("strong") ? vars.labelStrong.weight : nil)
+    .fontWeight(node.flag("strong") ? .bold : nil)
     .lineBox(vars.bodyMedium)
     if let color {
       run.foregroundStyle(color)

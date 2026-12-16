@@ -71,7 +71,7 @@ pub fn code_block(
                 "Copy",
                 Variant::Plain,
                 Tint::Neutral,
-                Size::Tiny,
+                Size::Medium,
             );
             copy.add_css_class("dz-code-copy");
             let pending: Rc<RefCell<Option<gtk::glib::SourceId>>> = Rc::new(RefCell::new(None));

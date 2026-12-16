@@ -275,7 +275,7 @@ unsupported = ["full_width", "shortcut", "type"]   # React 有、还没画的
 [component.Button.swiftui]
 call = "DazzUI.Button"
 args = [
-  { arg = "size", prop = "size", enum = { Tiny = ".tiny", Small = ".small", … }, omit = "Small" },
+  { arg = "size", prop = "size", enum = { Small = ".small", … }, omit = "Small" },
   { arg = "variant", prop = "variant", enum = { Recessed = ".recessed", … }, omit = "Recessed" },
   { arg = "enabled", prop = "disabled", invert = true, omit = false },
   { arg = "action", event = "on_click", fallback = "{}" },
@@ -396,7 +396,7 @@ CLI 的诊断按源码位置排序；终端上用 rustc 的配色（`NO_COLOR` �
 |---|---|
 | `Row(gap:, align:)` | `HStack(alignment:, spacing: theme.vars.spacing3)`：flex 行默认居中对齐，HStack 也是 |
 | `Col(gap:, align:)` | `VStack(alignment: .leading, spacing: …)`；`align` 默认 stretch 时整列 `.frame(maxWidth: .infinity, alignment: .leading)`，像网页上的块一样占满宽度 |
-| `Text(tone:, strong:, tint:) { … }` | `Text(…)`，几段用 `+` 连起来；`secondary` → `theme.vars.colorContentSecondary`，`tint` → `theme.vars.ramp(.x)[500]`，`strong` → `labelStrong` 的字重。和示例画舞台 `Text` 的方式一样 |
+| `Text(tone:, strong:, tint:) { … }` | `Text(…)`，几段用 `+` 连起来；`secondary` → `theme.vars.colorContentSecondary`，`tint` → `theme.vars.ramp(.x)[500]`，`strong` → 粗体。和示例画舞台 `Text` 的方式一样 |
 | DazzUI 组件 | 一律写成 `DazzUI.Button`、`DazzUI.Switch` 这样的全限定名，因为 DazzUI 的 `Button`/`Toggle` 和 SwiftUI 同名 |
 | `Expr::State(p)` | `state.p`（camelCase） |
 | `UiEvent` | 闭包 `{ model.save() }`、`{ model.setAutoUpdate(on: $0) }`：参数标签是 UniFFI 给的，即 Rust 参数名的 camelCase |

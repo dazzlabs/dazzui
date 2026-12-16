@@ -27,7 +27,7 @@ public struct Progress: View {
 
   public init(
     value: Double? = nil,
-    size: ProgressSize = .small,
+    size: ProgressSize = .medium,
     tint: Tint = .primary,
     gradient: Bool = false
   ) {

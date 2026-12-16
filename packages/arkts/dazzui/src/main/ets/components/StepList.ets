@@ -46,11 +46,9 @@ export struct DazzStep {
           .height(this.tokens.metric('icon.medium'))
       }
       Text(this.label)
-        .fontSize(this.tokens.fontSize(this.tokens.type('labelQuiet').size))
+        .fontSize(this.tokens.fontSize(this.tokens.type('labelMedium').size))
         .fontWeight(
-          this.tokens.type(
-            this.status === 'active' ? 'labelMedium' : 'labelQuiet'
-          ).weight
+          this.status === 'active' ? this.tokens.type('labelMedium').weight : 500
         )
         .fontColor(
           this.tokens.color(
@@ -65,7 +63,7 @@ export struct DazzStep {
       Blank()
       if (this.meta) {
         Text(this.meta)
-          .fontSize(this.tokens.fontSize(this.tokens.type('labelSmall').size))
+          .fontSize(this.tokens.fontSize(this.tokens.type('labelTiny').size))
           .fontColor(
             this.status === 'active'
               ? this.tokens.paint('plain', 'content')

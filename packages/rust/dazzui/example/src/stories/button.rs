@@ -47,7 +47,7 @@ pub const STORY: &str = r#"
                 "variant": "filled"
               },
               "children": [
-                "filled"
+                "Filled"
               ],
               "$at": 0
             },
@@ -57,7 +57,7 @@ pub const STORY: &str = r#"
                 "variant": "tinted"
               },
               "children": [
-                "tinted"
+                "Tinted"
               ],
               "$at": 1
             },
@@ -67,7 +67,7 @@ pub const STORY: &str = r#"
                 "variant": "outlined"
               },
               "children": [
-                "outlined"
+                "Outlined"
               ],
               "$at": 2
             },
@@ -77,7 +77,7 @@ pub const STORY: &str = r#"
                 "variant": "normal"
               },
               "children": [
-                "normal"
+                "Normal"
               ],
               "$at": 3
             },
@@ -87,7 +87,7 @@ pub const STORY: &str = r#"
                 "variant": "recessed"
               },
               "children": [
-                "recessed"
+                "Recessed"
               ],
               "$at": 4
             },
@@ -97,7 +97,7 @@ pub const STORY: &str = r#"
                 "variant": "plain"
               },
               "children": [
-                "plain"
+                "Plain"
               ],
               "$at": 5
             }
@@ -121,7 +121,7 @@ pub const STORY: &str = r#"
                     "tint": "primary"
                   },
                   "children": [
-                    "primary"
+                    "Primary"
                   ],
                   "$at": 0
                 },
@@ -132,7 +132,7 @@ pub const STORY: &str = r#"
                     "tint": "neutral"
                   },
                   "children": [
-                    "neutral"
+                    "Neutral"
                   ],
                   "$at": 1
                 },
@@ -143,7 +143,7 @@ pub const STORY: &str = r#"
                     "tint": "info"
                   },
                   "children": [
-                    "info"
+                    "Info"
                   ],
                   "$at": 2
                 },
@@ -154,7 +154,7 @@ pub const STORY: &str = r#"
                     "tint": "success"
                   },
                   "children": [
-                    "success"
+                    "Success"
                   ],
                   "$at": 3
                 },
@@ -165,7 +165,7 @@ pub const STORY: &str = r#"
                     "tint": "warning"
                   },
                   "children": [
-                    "warning"
+                    "Warning"
                   ],
                   "$at": 4
                 },
@@ -176,7 +176,7 @@ pub const STORY: &str = r#"
                     "tint": "danger"
                   },
                   "children": [
-                    "danger"
+                    "Danger"
                   ],
                   "$at": 5
                 }
@@ -192,7 +192,7 @@ pub const STORY: &str = r#"
                     "tint": "primary"
                   },
                   "children": [
-                    "primary"
+                    "Primary"
                   ],
                   "$at": 6
                 },
@@ -203,7 +203,7 @@ pub const STORY: &str = r#"
                     "tint": "neutral"
                   },
                   "children": [
-                    "neutral"
+                    "Neutral"
                   ],
                   "$at": 7
                 },
@@ -214,7 +214,7 @@ pub const STORY: &str = r#"
                     "tint": "info"
                   },
                   "children": [
-                    "info"
+                    "Info"
                   ],
                   "$at": 8
                 },
@@ -225,7 +225,7 @@ pub const STORY: &str = r#"
                     "tint": "success"
                   },
                   "children": [
-                    "success"
+                    "Success"
                   ],
                   "$at": 9
                 },
@@ -236,7 +236,7 @@ pub const STORY: &str = r#"
                     "tint": "warning"
                   },
                   "children": [
-                    "warning"
+                    "Warning"
                   ],
                   "$at": 10
                 },
@@ -247,7 +247,7 @@ pub const STORY: &str = r#"
                     "tint": "danger"
                   },
                   "children": [
-                    "danger"
+                    "Danger"
                   ],
                   "$at": 11
                 }
@@ -266,22 +266,12 @@ pub const STORY: &str = r#"
             {
               "$el": "Button",
               "props": {
-                "size": "tiny"
-              },
-              "children": [
-                "Tiny"
-              ],
-              "$at": 0
-            },
-            {
-              "$el": "Button",
-              "props": {
                 "size": "small"
               },
               "children": [
                 "Small"
               ],
-              "$at": 1
+              "$at": 0
             },
             {
               "$el": "Button",
@@ -291,7 +281,7 @@ pub const STORY: &str = r#"
               "children": [
                 "Medium"
               ],
-              "$at": 2
+              "$at": 1
             },
             {
               "$el": "Button",
@@ -301,7 +291,7 @@ pub const STORY: &str = r#"
               "children": [
                 "Large"
               ],
-              "$at": 3
+              "$at": 2
             }
           ]
         }
@@ -323,7 +313,7 @@ pub const STORY: &str = r#"
                   "$el": "Icon",
                   "props": {
                     "icon": {
-                      "$icon": "ArrowDownload20Regular"
+                      "$icon": "ArrowDownload16Regular"
                     }
                   },
                   "$at": 1
@@ -379,7 +369,7 @@ pub const STORY: &str = r#"
                   "$el": "Icon",
                   "props": {
                     "icon": {
-                      "$icon": "Add20Regular"
+                      "$icon": "Add16Regular"
                     }
                   },
                   "$at": 1
@@ -398,7 +388,7 @@ pub const STORY: &str = r#"
                   "$el": "Icon",
                   "props": {
                     "icon": {
-                      "$icon": "Share20Regular"
+                      "$icon": "Share16Regular"
                     }
                   },
                   "$at": 3
@@ -417,7 +407,7 @@ pub const STORY: &str = r#"
                   "$el": "Icon",
                   "props": {
                     "icon": {
-                      "$icon": "Copy20Regular"
+                      "$icon": "Copy16Regular"
                     }
                   },
                   "$at": 5
@@ -436,7 +426,7 @@ pub const STORY: &str = r#"
                   "$el": "Icon",
                   "props": {
                     "icon": {
-                      "$icon": "ArrowSync20Regular"
+                      "$icon": "ArrowSync16Regular"
                     }
                   },
                   "$at": 7
@@ -455,7 +445,7 @@ pub const STORY: &str = r#"
                   "$el": "Icon",
                   "props": {
                     "icon": {
-                      "$icon": "Settings20Regular"
+                      "$icon": "Settings16Regular"
                     }
                   },
                   "$at": 9
@@ -474,7 +464,7 @@ pub const STORY: &str = r#"
                   "$el": "Icon",
                   "props": {
                     "icon": {
-                      "$icon": "ArrowLeft20Regular"
+                      "$icon": "ArrowLeft16Regular"
                     }
                   },
                   "$at": 11
@@ -497,25 +487,6 @@ pub const STORY: &str = r#"
             {
               "$el": "Button",
               "props": {
-                "size": "tiny"
-              },
-              "children": [
-                {
-                  "$el": "Icon",
-                  "props": {
-                    "icon": {
-                      "$icon": "Add20Regular"
-                    }
-                  },
-                  "$at": 1
-                },
-                "Tiny"
-              ],
-              "$at": 0
-            },
-            {
-              "$el": "Button",
-              "props": {
                 "size": "small"
               },
               "children": [
@@ -523,14 +494,14 @@ pub const STORY: &str = r#"
                   "$el": "Icon",
                   "props": {
                     "icon": {
-                      "$icon": "Add20Regular"
+                      "$icon": "Add16Regular"
                     }
                   },
-                  "$at": 3
+                  "$at": 1
                 },
                 "Small"
               ],
-              "$at": 2
+              "$at": 0
             },
             {
               "$el": "Button",
@@ -542,14 +513,14 @@ pub const STORY: &str = r#"
                   "$el": "Icon",
                   "props": {
                     "icon": {
-                      "$icon": "Add20Regular"
+                      "$icon": "Add16Regular"
                     }
                   },
-                  "$at": 5
+                  "$at": 3
                 },
                 "Medium"
               ],
-              "$at": 4
+              "$at": 2
             },
             {
               "$el": "Button",
@@ -561,14 +532,14 @@ pub const STORY: &str = r#"
                   "$el": "Icon",
                   "props": {
                     "icon": {
-                      "$icon": "Add20Regular"
+                      "$icon": "Add16Regular"
                     }
                   },
-                  "$at": 7
+                  "$at": 5
                 },
                 "Large"
               ],
-              "$at": 6
+              "$at": 4
             }
           ]
         }
@@ -592,7 +563,7 @@ pub const STORY: &str = r#"
                   "$el": "Icon",
                   "props": {
                     "icon": {
-                      "$icon": "ChevronRight20Regular"
+                      "$icon": "ChevronRight16Regular"
                     }
                   },
                   "$at": 1
@@ -611,7 +582,7 @@ pub const STORY: &str = r#"
                   "$el": "Icon",
                   "props": {
                     "icon": {
-                      "$icon": "Open20Regular"
+                      "$icon": "Open16Regular"
                     }
                   },
                   "$at": 3
@@ -627,7 +598,7 @@ pub const STORY: &str = r#"
                   "$el": "Icon",
                   "props": {
                     "icon": {
-                      "$icon": "ChevronDown20Regular"
+                      "$icon": "ChevronDown16Regular"
                     }
                   },
                   "$at": 5
@@ -656,7 +627,7 @@ pub const STORY: &str = r#"
                   "$el": "Icon",
                   "props": {
                     "icon": {
-                      "$icon": "Send20Regular"
+                      "$icon": "Send16Regular"
                     }
                   },
                   "$at": 1
@@ -676,7 +647,7 @@ pub const STORY: &str = r#"
                   "$el": "Icon",
                   "props": {
                     "icon": {
-                      "$icon": "Delete20Regular"
+                      "$icon": "Delete16Regular"
                     }
                   },
                   "$at": 3
@@ -696,7 +667,7 @@ pub const STORY: &str = r#"
                   "$el": "Icon",
                   "props": {
                     "icon": {
-                      "$icon": "ArrowDownload20Regular"
+                      "$icon": "ArrowDownload16Regular"
                     }
                   },
                   "$at": 5

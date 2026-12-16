@@ -507,11 +507,11 @@ class _CalendarState extends State<Calendar> {
     final List<DateTime> days = _grid(current);
     final double width = 7 * cell + 6 * vars.calendarCellGap;
     final Widget spacer = SizedBox(
-      width: vars.controlTinySize,
-      height: vars.controlTinySize,
+      width: vars.controlMediumSize,
+      height: vars.controlMediumSize,
     );
 
-    // The bar: a chevron at each end of the month's name, in the tiny glyph
+    // The bar: a chevron at each end of the month's name, in the medium glyph
     // square. A middle month of a run has neither, and keeps the room.
     final Widget head = Row(
       children: [
@@ -555,7 +555,7 @@ class _CalendarState extends State<Calendar> {
               child: Text(
                 widget.strings.weekday((widget.weekStartsOn - 1 + i) % 7 + 1),
                 style: vars.captionSmall.copyWith(
-                  fontWeight: vars.labelSmall.fontWeight,
+                  fontWeight: vars.labelTiny.fontWeight,
                   height: 1,
                   color: vars.colorContentSubtle,
                 ),
@@ -709,7 +709,7 @@ class _CalendarState extends State<Calendar> {
               : (isToday ? seed[600]! : vars.colorContent);
         }
 
-        final TextStyle face = vars.labelQuiet.copyWith(
+        final TextStyle face = vars.labelMedium.copyWith(
           height: 1,
           color: content,
           fontFeatures: const [FontFeature.tabularFigures()],
@@ -717,10 +717,8 @@ class _CalendarState extends State<Calendar> {
           // weight — the half of a selection that survives on a monochrome
           // theme.
           fontWeight: isToday
-              ? vars.labelStrong.fontWeight
-              : (picked
-                    ? vars.labelMedium.fontWeight
-                    : vars.labelQuiet.fontWeight),
+              ? FontWeight.w700
+              : (picked ? vars.labelMedium.fontWeight : FontWeight.w500),
         );
 
         return AnimatedContainer(

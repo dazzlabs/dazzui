@@ -48,7 +48,7 @@ pub const STORY: &str = r#"{
   "examples": [
     {
       "id": "avatar/0",
-      "title": "Sizes and shapes",
+      "title": "Sizes",
       "content": {
         "$el": "Row",
         "children": [
@@ -75,15 +75,6 @@ pub const STORY: &str = r#"{
               "name": "Ada Lovelace"
             },
             "$at": 2
-          },
-          {
-            "$el": "Avatar",
-            "props": {
-              "size": "large",
-              "shape": "square",
-              "name": "Ada Lovelace"
-            },
-            "$at": 3
           }
         ]
       },
@@ -91,6 +82,32 @@ pub const STORY: &str = r#"{
     },
     {
       "id": "avatar/1",
+      "title": "Shapes",
+      "content": {
+        "$el": "Row",
+        "children": [
+          {
+            "$el": "Avatar",
+            "props": {
+              "shape": "circle",
+              "name": "Ada Lovelace"
+            },
+            "$at": 0
+          },
+          {
+            "$el": "Avatar",
+            "props": {
+              "shape": "square",
+              "name": "Ada Lovelace"
+            },
+            "$at": 1
+          }
+        ]
+      },
+      "gaps": []
+    },
+    {
+      "id": "avatar/2",
       "title": "A group",
       "content": {
         "$el": "AvatarGroup",

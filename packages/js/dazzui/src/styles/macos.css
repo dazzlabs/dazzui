@@ -118,7 +118,7 @@
   }
 
   .dz-segmented-control .dz-segmented-control__segment[data-pressed] {
-    font-weight: var(--label-quiet-font-weight);
+    font-weight: var(--base-font-weight-medium);
     box-shadow: var(--shadow-xs);
   }
 
@@ -141,7 +141,7 @@
   }
 
   .dz-sidebar__menu-button[aria-current]:not([data-variant='plain']) {
-    font-weight: var(--label-quiet-font-weight);
+    font-weight: var(--base-font-weight-medium);
   }
 
   .dz-window-frame[data-inactive] .dz-sidebar__menu-button[data-variant='filled'][aria-current] {

@@ -143,8 +143,8 @@ internal static class OverlaySkin
             var theme = Appearance.GetTheme(target);
             applied = theme;
             appliedScale = theme.LayoutScale;
-            theme.Typography(this, "labelSmall");
-            theme.Text("", "labelSmall").CopyTo(label);
+            theme.Typography(this, "labelTiny");
+            theme.Text("", "labelTiny").CopyTo(label);
             label.Foreground = Foreground = theme.Brush("color.content");
             Background = theme.Brush("color.surface-raised");
             BorderBrush = theme.Brush("color.border");

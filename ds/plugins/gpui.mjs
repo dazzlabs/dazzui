@@ -23,7 +23,7 @@ import { resolveThemes, themeModes } from './resolve.mjs'
  *
  * A field is named after its token with the separators folded into
  * underscores — `control.medium.padding.inline` is
- * `control_medium_padding_inline`, `labelStrong` is `label_strong` — so it
+ * `control_medium_padding_inline`, `labelMedium` is `label_medium` — so it
  * reads as the custom property the React stylesheet reads. Three kinds of
  * group collapse into one field: a ramp's eleven steps (`color_primary`), a
  * recipe cell's shade, alpha and colour (`control_color_filled_surface_hovered`),

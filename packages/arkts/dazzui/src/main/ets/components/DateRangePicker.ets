@@ -58,7 +58,7 @@ struct DateRangeSummary {
   @Prop ink: string = ''
   private formattedLocale: string | undefined = undefined
   private formatter: Intl.DateTimeFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', weekday: 'short' })
-  type(): DazzTypography { return this.controlSize ? this.tokens.fieldLabel(this.controlSize) : this.tokens.type('labelSmall') }
+  type(): DazzTypography { return this.controlSize ? this.tokens.fieldLabel(this.controlSize) : this.tokens.type('labelTiny') }
   parts(): DazzDateRangeSummaryPart[] {
     if (this.locale !== this.formattedLocale) {
       this.formattedLocale = this.locale
@@ -161,12 +161,12 @@ struct DateRangeSheet {
   @LocalBuilder keyLabel(label: string) {
     Text(label.toLocaleUpperCase()).fontSize(this.tokens.fontSize(this.tokens.type('captionSmall').size))
       .fontFeature('"tnum" on')
-      .fontWeight(this.tokens.type('labelSmall').weight).lineHeight(this.tokens.fontSize(this.tokens.type('captionSmall').size))
+      .fontWeight(this.tokens.type('labelTiny').weight).lineHeight(this.tokens.fontSize(this.tokens.type('captionSmall').size))
       .letterSpacing(this.tokens.type('captionSmall').size * this.tokens.metric('date-range-picker.key-tracking'))
       .fontColor(this.tokens.color('content-subtle'))
   }
   @LocalBuilder quick() {
-    DazzButton({ label: this.settings.labels['presets'], controlSize: 'tiny', variant: 'plain', tint: 'neutral', trailingIcon: 'ChevronDown12Regular' })
+    DazzButton({ label: this.settings.labels['presets'], controlSize: 'small', variant: 'plain', tint: 'neutral', trailingIcon: 'ChevronDown12Regular' })
   }
   @LocalBuilder endpoint(start: boolean) {
     Column({ space: this.tokens.metric('spacing.1') }) {
@@ -174,8 +174,8 @@ struct DateRangeSheet {
       Row({ space: this.tokens.metric('spacing.2') }) {
         Text(this.format(start ? this.draft.start : this.draft.end))
           .fontFeature('"tnum" on')
-          .fontSize(this.tokens.fontSize(this.tokens.type('labelQuiet').size)).fontWeight(this.tokens.type('labelQuiet').weight)
-          .lineHeight(this.tokens.fontSize(this.tokens.type('labelQuiet').size)).fontColor(this.tokens.color('content')).layoutWeight(1)
+          .fontSize(this.tokens.fontSize(this.tokens.type('labelMedium').size)).fontWeight(500)
+          .lineHeight(this.tokens.fontSize(this.tokens.type('labelMedium').size)).fontColor(this.tokens.color('content')).layoutWeight(1)
         DazzSelect({ controlSize: 'small', value: dateRangeClock(start ? this.draft.start : this.draft.end),
           options: dateRangeTimes(this.settings.timeStep, start ? this.draft.start : this.draft.end), disabled: this.draft.allDay,
           accessibilityLabel: this.settings.labels[start ? 'start' : 'end'] + ' time',
@@ -197,18 +197,18 @@ struct DateRangeSheet {
         }.width(this.monthsWidth()).padding({ top: this.tokens.metric('spacing.1'), left: this.tokens.metric('spacing.2'), right: this.tokens.metric('spacing.2'), bottom: this.tokens.metric('spacing.2') })
         Column({ space: this.tokens.metric('spacing.3') }) {
           Row() { DazzMenu({ items: this.menuItems(), trigger: this.quick }) }
-            .width('100%').margin({ left: -this.tokens.size('tiny', 'padding.inline') })
+            .width('100%').margin({ left: -this.tokens.size('small', 'padding.inline') })
           this.endpoint(true)
           this.endpoint(false)
           Column({ space: this.tokens.metric('spacing.1.5') }) {
             this.keyLabel(this.settings.labels['duration'])
             Flex({ wrap: FlexWrap.Wrap, space: { main: LengthMetrics.vp(this.tokens.metric('spacing.1')), cross: LengthMetrics.vp(this.tokens.metric('spacing.1')) } }) {
               ForEach(this.settings.durations, (duration: DazzDateRangeDuration) => {
-                DazzToggle({ text: duration.label, controlSize: 'tiny', variant: 'outlined', tint: this.settings.tint,
+                DazzToggle({ text: duration.label, controlSize: 'small', variant: 'outlined', tint: this.settings.tint,
                   pressed: dateRangeDurationOn(this.draft, duration.minutes), disabled: !dateRangeOneDay(this.draft),
                   onPressedChange: () => this.model().setDuration(duration.minutes) })
               }, (duration: DazzDateRangeDuration): string => String(duration.minutes) + duration.label)
-              DazzToggle({ text: this.settings.labels['allDay'], controlSize: 'tiny', variant: 'outlined', tint: this.settings.tint,
+              DazzToggle({ text: this.settings.labels['allDay'], controlSize: 'small', variant: 'outlined', tint: this.settings.tint,
                 pressed: this.draft.allDay, onPressedChange: (allDay: boolean) => this.model().setAllDay(allDay) })
             }.width('100%').height(LayoutPolicy.wrapContent)
           }.alignItems(HorizontalAlign.Start).width('100%')

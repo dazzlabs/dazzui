@@ -9,27 +9,31 @@ public static class Glyphs
     public static readonly IReadOnlyDictionary<string, (Glyph Glyph, IconVariant Variant)> All =
         new Dictionary<string, (Glyph, IconVariant)>
         {
+            ["Add16Regular"] = (Glyph.Add, IconVariant.Regular),
             ["Add20Regular"] = (Glyph.Add, IconVariant.Regular),
-            ["ArrowDownload20Regular"] = (Glyph.ArrowDownload, IconVariant.Regular),
-            ["ArrowLeft20Regular"] = (Glyph.ArrowLeft, IconVariant.Regular),
-            ["ArrowSync20Regular"] = (Glyph.ArrowSync, IconVariant.Regular),
+            ["ArrowDownload16Regular"] = (Glyph.ArrowDownload, IconVariant.Regular),
+            ["ArrowLeft16Regular"] = (Glyph.ArrowLeft, IconVariant.Regular),
+            ["ArrowSync16Regular"] = (Glyph.ArrowSync, IconVariant.Regular),
             ["Board20Regular"] = (Glyph.Board, IconVariant.Regular),
             ["Book20Regular"] = (Glyph.Book, IconVariant.Regular),
-            ["ChevronDown20Regular"] = (Glyph.ChevronDown, IconVariant.Regular),
-            ["ChevronRight20Regular"] = (Glyph.ChevronRight, IconVariant.Regular),
+            ["ChevronDown16Regular"] = (Glyph.ChevronDown, IconVariant.Regular),
+            ["ChevronRight16Regular"] = (Glyph.ChevronRight, IconVariant.Regular),
+            ["Copy16Regular"] = (Glyph.Copy, IconVariant.Regular),
             ["Copy20Regular"] = (Glyph.Copy, IconVariant.Regular),
+            ["Delete16Regular"] = (Glyph.Delete, IconVariant.Regular),
             ["Delete20Regular"] = (Glyph.Delete, IconVariant.Regular),
             ["Document20Regular"] = (Glyph.Document, IconVariant.Regular),
             ["Edit20Regular"] = (Glyph.Edit, IconVariant.Regular),
             ["Folder20Regular"] = (Glyph.Folder, IconVariant.Regular),
             ["Home20Regular"] = (Glyph.Home, IconVariant.Regular),
-            ["Open20Regular"] = (Glyph.Open, IconVariant.Regular),
+            ["Open16Regular"] = (Glyph.Open, IconVariant.Regular),
             ["PanelLeft20Regular"] = (Glyph.PanelLeft, IconVariant.Regular),
             ["PanelRight20Regular"] = (Glyph.PanelRight, IconVariant.Regular),
             ["Search20Regular"] = (Glyph.Search, IconVariant.Regular),
-            ["Send20Regular"] = (Glyph.Send, IconVariant.Regular),
+            ["Send16Regular"] = (Glyph.Send, IconVariant.Regular),
+            ["Settings16Regular"] = (Glyph.Settings, IconVariant.Regular),
             ["Settings20Regular"] = (Glyph.Settings, IconVariant.Regular),
-            ["Share20Regular"] = (Glyph.Share, IconVariant.Regular),
+            ["Share16Regular"] = (Glyph.Share, IconVariant.Regular),
             ["TextAlignCenter20Regular"] = (Glyph.TextAlignCenter, IconVariant.Regular),
             ["TextAlignJustify20Regular"] = (Glyph.TextAlignJustify, IconVariant.Regular),
             ["TextAlignLeft20Regular"] = (Glyph.TextAlignLeft, IconVariant.Regular),
@@ -47,6 +51,6 @@ public static class Glyphs
     public static Icon Draw(string name, double? size = null)
     {
         if (!All.TryGetValue(name, out var glyph)) throw new KeyNotFoundException($"No glyph named {name}");
-        return new Icon { Glyph = glyph.Glyph, GlyphVariant = glyph.Variant, GlyphSize = size };
+        return new Icon { Glyph = glyph.Glyph, GlyphVariant = glyph.Variant, GlyphSize = size, Use16Grid = name.EndsWith("16Regular") || name.EndsWith("16Filled") };
     }
 }

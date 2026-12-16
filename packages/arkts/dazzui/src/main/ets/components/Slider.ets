@@ -146,8 +146,8 @@ export struct DazzSlider {
         .onChildTouchTest((info: TouchTestInfo[]): TouchResult => this.target(info))
       if (this.showValue) {
         Text(this.current().map((value: number): string => value.toLocaleString()).join(' – '))
-          .fontSize(this.tokens.fontSize(this.tokens.type('labelSmall').size))
-          .fontFamily('monospace').lineHeight(this.tokens.fontSize(this.tokens.type('labelSmall').size))
+          .fontSize(this.tokens.fontSize(this.tokens.type('labelTiny').size))
+          .fontFamily('monospace').lineHeight(this.tokens.fontSize(this.tokens.type('labelTiny').size))
           .fontColor(this.tokens.color('content-muted'))
           .constraintSize({ minWidth: this.tokens.metric('spacing.10') })
           .maxLines(1).flexShrink(0)

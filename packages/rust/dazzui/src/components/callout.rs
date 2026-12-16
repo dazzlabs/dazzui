@@ -82,7 +82,7 @@ impl RenderOnce for Callout {
         let ramp = self.tint.ramp(t);
         let tint = ramp.shade(600);
         let (padding_block, padding_inline, radius) = match self.size {
-            Size::Tiny | Size::Small => (t.spacing_2, t.spacing_3, t.control_container_radius),
+            Size::Small => (t.spacing_2, t.spacing_3, t.control_container_radius),
             Size::Medium => (t.spacing_3, t.spacing_3_5, t.radius_large),
             Size::Large => (t.spacing_4, t.spacing_4, t.radius_large),
         };
@@ -99,10 +99,10 @@ impl RenderOnce for Callout {
                 .child(crate::foundation::text_child(title))
         });
         let description = (!self.children.is_empty()).then(|| {
-            let size = t.label_quiet.size;
+            let size = t.label_medium.size;
             div()
                 .text_color(t.control_color_tinted_content_normal.resolve(ramp))
-                .font_family(t.label_quiet.face.family())
+                .font_family(t.label_medium.face.family())
                 .text_size(px(size))
                 .font_weight(t.caption_small.font_weight())
                 .line_height(px(size * t.callout_description_leading))

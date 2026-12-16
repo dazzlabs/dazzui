@@ -136,7 +136,7 @@
   color: var(--color-content-muted);
   text-align: end;
   font-family: var(--font-code);
-  font-size: var(--label-small-font-size);
+  font-size: var(--label-tiny-font-size);
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }

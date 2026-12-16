@@ -57,7 +57,7 @@ class PlayerBar extends StatelessWidget {
                 : FluentIcons.heart_24_regular,
             active: player.liked.contains(track.id),
             onPressed: () => player.toggleLike(track),
-            size: WidgetSize.tiny,
+            size: WidgetSize.small,
           ),
         ],
       );

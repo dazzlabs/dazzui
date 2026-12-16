@@ -72,7 +72,7 @@ impl Slider {
         }
     }
 
-    /// `small`, `medium` or `large`; `tiny` draws as `small`.
+    /// `small`, `medium` or `large`.
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
@@ -181,7 +181,7 @@ impl RenderOnce for Slider {
         let (min, max, step) = (self.min, self.max, self.step);
         let span = (max - min).max(f64::EPSILON);
         let (height, track, thumb) = match self.size {
-            Size::Tiny | Size::Small => (
+            Size::Small => (
                 t.control_small_size,
                 t.slider_small_track,
                 t.slider_small_thumb,
@@ -523,7 +523,7 @@ impl RenderOnce for Slider {
         }
 
         let reading = self.show_value.then(|| {
-            let small = t.label_small.size;
+            let small = t.label_tiny.size;
             div()
                 .flex_none()
                 .min_w(px(t.spacing_10))

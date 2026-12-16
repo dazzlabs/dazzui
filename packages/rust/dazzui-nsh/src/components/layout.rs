@@ -20,7 +20,7 @@ pub fn ActionBar(p: ActionBarProps) -> impl IntoElement {
     view()
         .flex_row()
         .items_center()
-        .gap(move || px(theme.tokens().control_small_gap))
+        .gap(move || px(theme.tokens().spacing_1_5))
         .style_with(move |s| match p.align.get() {
             ActionAlign::Start => s.justify_start(),
             ActionAlign::End => s.justify_end(),
@@ -187,7 +187,7 @@ pub fn PreferenceRow(p: PreferenceRowProps, cx: Scope<PreferenceRowEvent>) -> im
                     .gap(move || px(theme.tokens().spacing_1))
                     .py(move || px(theme.tokens().preferences_row_padding))
                     .child(text(p.title).truncate().style_with(move |s| {
-                        styles::typography(s, theme.tokens().label_quiet)
+                        styles::typography(s, theme.tokens().label_medium.with_weight(500))
                             .text_color(theme.tokens().color_content.hsla())
                     }))
                     .child(when(

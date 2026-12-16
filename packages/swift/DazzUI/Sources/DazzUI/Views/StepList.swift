@@ -46,11 +46,11 @@ public struct Step<Label: View, Meta: View>: View {
       label()
       Spacer(minLength: 0)
       meta()
-        .font(.system(size: vars.labelSmall.size, weight: vars.captionSmall.weight))
+        .font(.system(size: vars.labelTiny.size, weight: vars.captionSmall.weight))
         .foregroundStyle(metaInk)
     }
-    .font(.system(size: vars.labelQuiet.size, weight: weight))
-    .lineSpacing(vars.labelQuiet.lineSpacing)
+    .font(.system(size: vars.labelMedium.size, weight: weight))
+    .lineSpacing(vars.labelMedium.lineSpacing)
     .foregroundStyle(ink)
     // Not started yet: the whole row recedes, marker and meta included — the
     // plan is visible, the past and present are what read.
@@ -97,7 +97,7 @@ public struct Step<Label: View, Meta: View>: View {
   }
 
   private var weight: Font.Weight {
-    status == .active ? theme.vars.labelMedium.weight : theme.vars.labelQuiet.weight
+    status == .active ? theme.vars.labelMedium.weight : .medium
   }
 
   /// The trailing detail runs two ink steps back; only the active row's meta

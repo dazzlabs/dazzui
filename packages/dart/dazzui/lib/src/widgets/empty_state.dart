@@ -13,7 +13,7 @@ class EmptyState extends StatelessWidget {
 
   final String title;
 
-  /// A row of controls, so it takes the control gap rather than the block gap.
+  /// The actions appear in a single row.
   final List<Widget> actions;
 
   @override
@@ -38,7 +38,7 @@ class EmptyState extends StatelessWidget {
           if (actions.isNotEmpty)
             Row(
               mainAxisSize: MainAxisSize.min,
-              spacing: vars.controlMediumGap,
+              spacing: vars.spacing2,
               children: actions,
             ),
         ],

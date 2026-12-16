@@ -14,10 +14,9 @@ export struct DazzOptionCard {
     Button({ type: ButtonType.Normal }) {
       Column({ space: this.tokens.metric('spacing.2') }) {
         Text(this.title)
-          .fontSize(this.tokens.fontSize(this.tokens.type('labelStrong').size))
+          .fontSize(this.tokens.fontSize(this.tokens.type('labelMedium').size))
           .fontWeight(
-            this.tokens.type(this.selected ? 'labelStrong' : 'labelSmall')
-              .weight
+            this.selected ? 700 : this.tokens.type('labelTiny').weight
           )
           .fontColor(
             this.tokens.color(this.disabled ? 'content-faint' : 'content')

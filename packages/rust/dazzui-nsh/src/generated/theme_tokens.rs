@@ -31,6 +31,7 @@ pub const FONT_CODE: &[&str] = &["ui-monospace", "SF Mono", "Menlo", "monospace"
 /// Every semantic and component token, resolved for one theme.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ThemeTokens {
+    pub avatar_radius: f32,
     pub badge_line_height: f32,
     pub body_large: TypeStyle,
     pub body_medium: TypeStyle,
@@ -174,13 +175,6 @@ pub struct ThemeTokens {
     pub control_small_padding_inline: f32,
     pub control_small_radius: f32,
     pub control_small_size: f32,
-    pub control_tiny_content: TypeStyle,
-    pub control_tiny_gap: f32,
-    pub control_tiny_icon_size: f32,
-    pub control_tiny_padding_block: f32,
-    pub control_tiny_padding_inline: f32,
-    pub control_tiny_radius: f32,
-    pub control_tiny_size: f32,
     pub date_range_picker_key_tracking: f32,
     pub date_range_picker_side_width: f32,
     pub date_range_picker_time_min_width: f32,
@@ -207,15 +201,13 @@ pub struct ThemeTokens {
     pub headline_large: TypeStyle,
     pub headline_medium: TypeStyle,
     pub headline_small: TypeStyle,
-    pub icon_button_tiny_icon_size: f32,
     pub icon_large: f32,
     pub icon_medium: f32,
     pub icon_small: f32,
     pub label_large: TypeStyle,
     pub label_medium: TypeStyle,
-    pub label_quiet: TypeStyle,
     pub label_small: TypeStyle,
-    pub label_strong: TypeStyle,
+    pub label_tiny: TypeStyle,
     pub menu_item_padding: f32,
     pub menu_min_width: f32,
     pub menu_typeahead_reset_duration: f32,
@@ -358,6 +350,7 @@ pub struct ThemeTokens {
 }
 
 pub const BRIGHT_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 7.0,
     badge_line_height: 1.4,
     body_large: TypeStyle {
         face: Face::Text,
@@ -379,7 +372,7 @@ pub const BRIGHT_LIGHT: ThemeTokens = ThemeTokens {
     },
     calendar_cell_gap: 2.0,
     calendar_medium_cell_size: 28.0,
-    calendar_small_cell_size: 26.0,
+    calendar_small_cell_size: 24.0,
     callout_description_leading: 1.5,
     callout_title_leading: 1.4,
     caption_large: TypeStyle {
@@ -583,11 +576,11 @@ pub const BRIGHT_LIGHT: ThemeTokens = ThemeTokens {
     control_label_glyph_shrink: 2.0,
     control_large_content: TypeStyle {
         face: Face::Text,
-        size: 12.0,
-        line_height: 12.0,
+        size: 15.0,
+        line_height: 15.0,
         weight: 600,
     },
-    control_large_gap: 8.0,
+    control_large_gap: 6.0,
     control_large_icon_size: 20.0,
     control_large_padding_block: 6.0,
     control_large_padding_inline: 12.0,
@@ -595,11 +588,11 @@ pub const BRIGHT_LIGHT: ThemeTokens = ThemeTokens {
     control_large_size: 32.0,
     control_medium_content: TypeStyle {
         face: Face::Text,
-        size: 12.0,
-        line_height: 12.0,
+        size: 13.0,
+        line_height: 13.0,
         weight: 600,
     },
-    control_medium_gap: 8.0,
+    control_medium_gap: 6.0,
     control_medium_icon_size: 16.0,
     control_medium_padding_block: 6.0,
     control_medium_padding_inline: 10.0,
@@ -612,24 +605,12 @@ pub const BRIGHT_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    control_small_gap: 6.0,
+    control_small_gap: 4.0,
     control_small_icon_size: 16.0,
     control_small_padding_block: 4.0,
     control_small_padding_inline: 8.0,
     control_small_radius: 9999.0,
-    control_small_size: 26.0,
-    control_tiny_content: TypeStyle {
-        face: Face::Text,
-        size: 11.0,
-        line_height: 11.0,
-        weight: 600,
-    },
-    control_tiny_gap: 4.0,
-    control_tiny_icon_size: 12.0,
-    control_tiny_padding_block: 4.0,
-    control_tiny_padding_inline: 6.0,
-    control_tiny_radius: 9999.0,
-    control_tiny_size: 24.0,
+    control_small_size: 24.0,
     date_range_picker_key_tracking: 0.06,
     date_range_picker_side_width: 192.0,
     date_range_picker_time_min_width: 80.0,
@@ -671,39 +652,32 @@ pub const BRIGHT_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 26.0,
         weight: 600,
     },
-    icon_button_tiny_icon_size: 16.0,
     icon_large: 20.0,
     icon_medium: 16.0,
     icon_small: 12.0,
     label_large: TypeStyle {
         face: Face::Text,
-        size: 13.0,
-        line_height: 13.0,
+        size: 15.0,
+        line_height: 15.0,
         weight: 600,
     },
     label_medium: TypeStyle {
         face: Face::Text,
+        size: 13.0,
+        line_height: 13.0,
+        weight: 600,
+    },
+    label_small: TypeStyle {
+        face: Face::Text,
         size: 12.0,
         line_height: 12.0,
         weight: 600,
     },
-    label_quiet: TypeStyle {
-        face: Face::Text,
-        size: 12.0,
-        line_height: 12.0,
-        weight: 500,
-    },
-    label_small: TypeStyle {
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 11.0,
         line_height: 11.0,
         weight: 600,
-    },
-    label_strong: TypeStyle {
-        face: Face::Display,
-        size: 12.0,
-        line_height: 12.0,
-        weight: 700,
     },
     menu_item_padding: 7.0,
     menu_min_width: 176.0,
@@ -904,6 +878,7 @@ pub const BRIGHT_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const STUDIO_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 10.0,
     color_border: Color(0x14162a12),
     color_border_muted: Color(0x5f6478ff),
     color_border_strong: Color(0x14162a17),
@@ -971,7 +946,6 @@ pub const STUDIO_LIGHT: ThemeTokens = ThemeTokens {
     control_large_radius: 10.0,
     control_medium_radius: 8.0,
     control_small_radius: 8.0,
-    control_tiny_radius: 8.0,
     dialog_scrim: Paint::Color(Color(0x12142aff), 0.25),
     frame_popover_radius: 16.0,
     frame_window_radius: 18.0,
@@ -1033,6 +1007,7 @@ pub const STUDIO_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const STUDIO_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 10.0,
     color_border: Color(0xffffff0f),
     color_border_muted: Color(0x363c4dff),
     color_border_strong: Color(0xffffff17),
@@ -1155,7 +1130,6 @@ pub const STUDIO_DARK: ThemeTokens = ThemeTokens {
     control_large_radius: 10.0,
     control_medium_radius: 8.0,
     control_small_radius: 8.0,
-    control_tiny_radius: 8.0,
     dialog_scrim: Paint::Color(Color(0xf2f3faff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 16.0,
@@ -1218,6 +1192,7 @@ pub const STUDIO_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const FROST_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 10.0,
     color_border: Color(0x0e1f2621),
     color_border_muted: Color(0x456573ff),
     color_border_strong: Color(0x0e1f262b),
@@ -1285,7 +1260,6 @@ pub const FROST_LIGHT: ThemeTokens = ThemeTokens {
     control_large_radius: 10.0,
     control_medium_radius: 8.0,
     control_small_radius: 8.0,
-    control_tiny_radius: 8.0,
     dialog_scrim: Paint::Color(Color(0x0e1f26ff), 0.25),
     frame_popover_radius: 16.0,
     frame_window_radius: 18.0,
@@ -1347,6 +1321,7 @@ pub const FROST_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const FROST_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 10.0,
     color_border: Color(0xffffff29),
     color_border_muted: Color(0x32454fff),
     color_border_strong: Color(0xffffff33),
@@ -1469,7 +1444,6 @@ pub const FROST_DARK: ThemeTokens = ThemeTokens {
     control_large_radius: 10.0,
     control_medium_radius: 8.0,
     control_small_radius: 8.0,
-    control_tiny_radius: 8.0,
     dialog_scrim: Paint::Color(Color(0xeaf3f7ff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 16.0,
@@ -1532,6 +1506,7 @@ pub const FROST_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const GRAPHITE_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 8.0,
     color_border: Color(0x17171b21),
     color_border_muted: Color(0x57575fff),
     color_border_strong: Color(0x17171b2b),
@@ -1599,7 +1574,6 @@ pub const GRAPHITE_LIGHT: ThemeTokens = ThemeTokens {
     control_large_radius: 8.0,
     control_medium_radius: 7.0,
     control_small_radius: 7.0,
-    control_tiny_radius: 7.0,
     dialog_scrim: Paint::Color(Color(0x17171bff), 0.25),
     frame_popover_radius: 12.0,
     progress_gradient_from: Color(0x3f3f46ff),
@@ -1661,6 +1635,7 @@ pub const GRAPHITE_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const GRAPHITE_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 8.0,
     color_border: Color(0xffffff29),
     color_border_muted: Color(0x38383fff),
     color_border_strong: Color(0xffffff33),
@@ -1783,7 +1758,6 @@ pub const GRAPHITE_DARK: ThemeTokens = ThemeTokens {
     control_large_radius: 8.0,
     control_medium_radius: 7.0,
     control_small_radius: 7.0,
-    control_tiny_radius: 7.0,
     dialog_scrim: Paint::Color(Color(0xf4f4f6ff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 12.0,
@@ -1846,6 +1820,7 @@ pub const GRAPHITE_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const EMBER_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 10.0,
     color_border: Color(0x241a1121),
     color_border_muted: Color(0x6a5747ff),
     color_border_strong: Color(0x241a112b),
@@ -1914,7 +1889,6 @@ pub const EMBER_LIGHT: ThemeTokens = ThemeTokens {
     control_large_radius: 10.0,
     control_medium_radius: 8.0,
     control_small_radius: 8.0,
-    control_tiny_radius: 8.0,
     dialog_scrim: Paint::Color(Color(0x241a11ff), 0.25),
     frame_popover_radius: 16.0,
     frame_window_radius: 18.0,
@@ -1976,6 +1950,7 @@ pub const EMBER_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const EMBER_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 10.0,
     color_border: Color(0xffffff29),
     color_border_muted: Color(0x443a2dff),
     color_border_strong: Color(0xffffff33),
@@ -2098,7 +2073,6 @@ pub const EMBER_DARK: ThemeTokens = ThemeTokens {
     control_large_radius: 10.0,
     control_medium_radius: 8.0,
     control_small_radius: 8.0,
-    control_tiny_radius: 8.0,
     dialog_scrim: Paint::Color(Color(0xf6efe4ff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 16.0,
@@ -2161,6 +2135,7 @@ pub const EMBER_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const NOCTURNE_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 8.0,
     color_border: Color(0x23242e21),
     color_border_muted: Color(0xd8d9e4ff),
     color_border_strong: Color(0x23242e2b),
@@ -2228,7 +2203,6 @@ pub const NOCTURNE_LIGHT: ThemeTokens = ThemeTokens {
     control_large_radius: 8.0,
     control_medium_radius: 7.0,
     control_small_radius: 7.0,
-    control_tiny_radius: 7.0,
     dialog_scrim: Paint::Color(Color(0x23242eff), 0.25),
     frame_popover_radius: 12.0,
     progress_gradient_from: Color(0x8375d1ff),
@@ -2290,6 +2264,7 @@ pub const NOCTURNE_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const NOCTURNE_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 8.0,
     color_border: Color(0xe9e9ed29),
     color_border_muted: Color(0x3f424dff),
     color_border_strong: Color(0xe9e9ed33),
@@ -2412,7 +2387,6 @@ pub const NOCTURNE_DARK: ThemeTokens = ThemeTokens {
     control_large_radius: 8.0,
     control_medium_radius: 7.0,
     control_small_radius: 7.0,
-    control_tiny_radius: 7.0,
     dialog_scrim: Paint::Color(Color(0xe9e9edff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 12.0,
@@ -2475,6 +2449,7 @@ pub const NOCTURNE_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_TOKYO_NIGHT_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -2577,16 +2552,21 @@ pub const OMARCHY_TOKYO_NIGHT_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xcfd0d9ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x1a1b26ff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -2596,7 +2576,13 @@ pub const OMARCHY_TOKYO_NIGHT_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -2686,6 +2672,7 @@ pub const OMARCHY_TOKYO_NIGHT_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_TOKYO_NIGHT_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -2842,16 +2829,21 @@ pub const OMARCHY_TOKYO_NIGHT_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x2e303eff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xa9b1d6ff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -2862,7 +2854,13 @@ pub const OMARCHY_TOKYO_NIGHT_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -2952,6 +2950,7 @@ pub const OMARCHY_TOKYO_NIGHT_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_CATPPUCCIN_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -3054,16 +3053,21 @@ pub const OMARCHY_CATPPUCCIN_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xd6d8e0ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x1e1e2eff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -3073,7 +3077,13 @@ pub const OMARCHY_CATPPUCCIN_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -3163,6 +3173,7 @@ pub const OMARCHY_CATPPUCCIN_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_CATPPUCCIN_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -3319,16 +3330,21 @@ pub const OMARCHY_CATPPUCCIN_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x323445ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xcdd6f4ff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -3339,7 +3355,13 @@ pub const OMARCHY_CATPPUCCIN_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -3429,6 +3451,7 @@ pub const OMARCHY_CATPPUCCIN_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_CATPPUCCIN_LATTE_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -3531,16 +3554,21 @@ pub const OMARCHY_CATPPUCCIN_LATTE_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xd0d3dbff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x4c4f69ff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -3550,7 +3578,13 @@ pub const OMARCHY_CATPPUCCIN_LATTE_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -3640,6 +3674,7 @@ pub const OMARCHY_CATPPUCCIN_LATTE_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_CATPPUCCIN_LATTE_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -3796,16 +3831,21 @@ pub const OMARCHY_CATPPUCCIN_LATTE_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x383a44ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xeff1f5ff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -3816,7 +3856,13 @@ pub const OMARCHY_CATPPUCCIN_LATTE_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -3906,6 +3952,7 @@ pub const OMARCHY_CATPPUCCIN_LATTE_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_ETHEREAL_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -4008,16 +4055,21 @@ pub const OMARCHY_ETHEREAL_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xdfd6d3ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x060b1eff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -4027,7 +4079,13 @@ pub const OMARCHY_ETHEREAL_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -4117,6 +4175,7 @@ pub const OMARCHY_ETHEREAL_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_ETHEREAL_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -4273,16 +4332,21 @@ pub const OMARCHY_ETHEREAL_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x22212eff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xffceadff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -4293,7 +4357,13 @@ pub const OMARCHY_ETHEREAL_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -4383,6 +4453,7 @@ pub const OMARCHY_ETHEREAL_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_EVERFOREST_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -4485,16 +4556,21 @@ pub const OMARCHY_EVERFOREST_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xd6d4d0ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x2d353bff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -4504,7 +4580,13 @@ pub const OMARCHY_EVERFOREST_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -4594,6 +4676,7 @@ pub const OMARCHY_EVERFOREST_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_EVERFOREST_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -4750,16 +4833,21 @@ pub const OMARCHY_EVERFOREST_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x474c4cff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xd3c6aaff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -4770,7 +4858,13 @@ pub const OMARCHY_EVERFOREST_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -4860,6 +4954,7 @@ pub const OMARCHY_EVERFOREST_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_FLEXOKI_LIGHT_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -4962,16 +5057,21 @@ pub const OMARCHY_FLEXOKI_LIGHT_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xe0ded3ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x100f0fff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -4981,7 +5081,13 @@ pub const OMARCHY_FLEXOKI_LIGHT_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -5071,6 +5177,7 @@ pub const OMARCHY_FLEXOKI_LIGHT_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_FLEXOKI_LIGHT_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -5227,16 +5334,21 @@ pub const OMARCHY_FLEXOKI_LIGHT_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x20201eff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xfffcf0ff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -5247,7 +5359,13 @@ pub const OMARCHY_FLEXOKI_LIGHT_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -5337,6 +5455,7 @@ pub const OMARCHY_FLEXOKI_LIGHT_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_GRUVBOX_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -5439,16 +5558,21 @@ pub const OMARCHY_GRUVBOX_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xd8d3ccff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x282828ff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -5458,7 +5582,13 @@ pub const OMARCHY_GRUVBOX_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -5548,6 +5678,7 @@ pub const OMARCHY_GRUVBOX_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_GRUVBOX_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -5704,16 +5835,21 @@ pub const OMARCHY_GRUVBOX_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x413e38ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xd4be98ff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -5724,7 +5860,13 @@ pub const OMARCHY_GRUVBOX_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -5814,6 +5956,7 @@ pub const OMARCHY_GRUVBOX_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_HACKERMAN_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -5916,16 +6059,21 @@ pub const OMARCHY_HACKERMAN_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xdadee2ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x0b0c16ff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -5935,7 +6083,13 @@ pub const OMARCHY_HACKERMAN_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -6025,6 +6179,7 @@ pub const OMARCHY_HACKERMAN_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_HACKERMAN_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -6181,16 +6336,21 @@ pub const OMARCHY_HACKERMAN_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x1f232cff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xddf7ffff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -6201,7 +6361,13 @@ pub const OMARCHY_HACKERMAN_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -6291,6 +6457,7 @@ pub const OMARCHY_HACKERMAN_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_KANAGAWA_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -6393,16 +6560,21 @@ pub const OMARCHY_KANAGAWA_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xd8d8d4ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x1f1f28ff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -6412,7 +6584,13 @@ pub const OMARCHY_KANAGAWA_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -6502,6 +6680,7 @@ pub const OMARCHY_KANAGAWA_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_KANAGAWA_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -6658,16 +6837,21 @@ pub const OMARCHY_KANAGAWA_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x353539ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xdcd7baff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -6678,7 +6862,13 @@ pub const OMARCHY_KANAGAWA_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -6768,6 +6958,7 @@ pub const OMARCHY_KANAGAWA_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_LAST_HORIZON_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -6870,16 +7061,21 @@ pub const OMARCHY_LAST_HORIZON_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xe0dfe0ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x0c0b0cff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -6889,7 +7085,13 @@ pub const OMARCHY_LAST_HORIZON_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -6979,6 +7181,7 @@ pub const OMARCHY_LAST_HORIZON_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_LAST_HORIZON_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -7135,16 +7338,21 @@ pub const OMARCHY_LAST_HORIZON_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x222222ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xfafcfbff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -7155,7 +7363,13 @@ pub const OMARCHY_LAST_HORIZON_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -7245,6 +7459,7 @@ pub const OMARCHY_LAST_HORIZON_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_LUMON_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -7347,16 +7562,21 @@ pub const OMARCHY_LUMON_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xd7dbdeff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x16242dff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -7366,7 +7586,13 @@ pub const OMARCHY_LUMON_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -7456,6 +7682,7 @@ pub const OMARCHY_LUMON_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_LUMON_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -7612,16 +7839,21 @@ pub const OMARCHY_LUMON_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x2c3a43ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xd6e2eeff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -7632,7 +7864,13 @@ pub const OMARCHY_LUMON_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -7722,6 +7960,7 @@ pub const OMARCHY_LUMON_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_LUPINE_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -7824,16 +8063,21 @@ pub const OMARCHY_LUPINE_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xdcdcdcff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x212121ff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -7843,7 +8087,13 @@ pub const OMARCHY_LUPINE_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -7933,6 +8183,7 @@ pub const OMARCHY_LUPINE_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_LUPINE_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -8089,16 +8340,21 @@ pub const OMARCHY_LUPINE_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x252525ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xfafafaff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -8109,7 +8365,13 @@ pub const OMARCHY_LUPINE_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -8199,6 +8461,7 @@ pub const OMARCHY_LUPINE_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_MATTE_BLACK_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -8301,16 +8564,21 @@ pub const OMARCHY_MATTE_BLACK_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xd3d3d3ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x121212ff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -8320,7 +8588,13 @@ pub const OMARCHY_MATTE_BLACK_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -8410,6 +8684,7 @@ pub const OMARCHY_MATTE_BLACK_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_MATTE_BLACK_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -8566,16 +8841,21 @@ pub const OMARCHY_MATTE_BLACK_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x272727ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xbebebeff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -8586,7 +8866,13 @@ pub const OMARCHY_MATTE_BLACK_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -8676,6 +8962,7 @@ pub const OMARCHY_MATTE_BLACK_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_MIASMA_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -8778,16 +9065,21 @@ pub const OMARCHY_MIASMA_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xd4d4d1ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x222222ff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -8797,7 +9089,13 @@ pub const OMARCHY_MIASMA_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -8887,6 +9185,7 @@ pub const OMARCHY_MIASMA_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_MIASMA_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -9043,16 +9342,21 @@ pub const OMARCHY_MIASMA_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x383835ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xc2c2b0ff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -9063,7 +9367,13 @@ pub const OMARCHY_MIASMA_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -9153,6 +9463,7 @@ pub const OMARCHY_MIASMA_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_NORD_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -9255,16 +9566,21 @@ pub const OMARCHY_NORD_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xd7dadeff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x2e3440ff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -9274,7 +9590,13 @@ pub const OMARCHY_NORD_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -9364,6 +9686,7 @@ pub const OMARCHY_NORD_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_NORD_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -9520,16 +9843,21 @@ pub const OMARCHY_NORD_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x454b56ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xd8dee9ff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -9540,7 +9868,13 @@ pub const OMARCHY_NORD_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -9630,6 +9964,7 @@ pub const OMARCHY_NORD_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_OSAKA_JADE_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -9732,16 +10067,21 @@ pub const OMARCHY_OSAKA_JADE_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xd2d4cbff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x111c18ff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -9751,7 +10091,13 @@ pub const OMARCHY_OSAKA_JADE_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -9841,6 +10187,7 @@ pub const OMARCHY_OSAKA_JADE_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_OSAKA_JADE_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -9997,16 +10344,21 @@ pub const OMARCHY_OSAKA_JADE_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x273128ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xc1c497ff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -10017,7 +10369,13 @@ pub const OMARCHY_OSAKA_JADE_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -10107,6 +10465,7 @@ pub const OMARCHY_OSAKA_JADE_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_RETRO_82_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -10209,16 +10568,21 @@ pub const OMARCHY_RETRO_82_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xdcd9d4ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x05182eff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -10228,7 +10592,13 @@ pub const OMARCHY_RETRO_82_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -10318,6 +10688,7 @@ pub const OMARCHY_RETRO_82_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_RETRO_82_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -10474,16 +10845,21 @@ pub const OMARCHY_RETRO_82_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x1f2e3cff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xf6dcacff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -10494,7 +10870,13 @@ pub const OMARCHY_RETRO_82_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -10584,6 +10966,7 @@ pub const OMARCHY_RETRO_82_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_RISTRETTO_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -10686,16 +11069,21 @@ pub const OMARCHY_RISTRETTO_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xdcd9d9ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x2c2525ff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -10705,7 +11093,13 @@ pub const OMARCHY_RISTRETTO_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -10795,6 +11189,7 @@ pub const OMARCHY_RISTRETTO_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_RISTRETTO_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -10951,16 +11346,21 @@ pub const OMARCHY_RISTRETTO_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x423b3bff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xe6d9dbff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -10971,7 +11371,13 @@ pub const OMARCHY_RISTRETTO_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -11061,6 +11467,7 @@ pub const OMARCHY_RISTRETTO_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_ROSE_PINE_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -11163,16 +11570,21 @@ pub const OMARCHY_ROSE_PINE_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xdbd5d7ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x575279ff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -11182,7 +11594,13 @@ pub const OMARCHY_ROSE_PINE_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -11272,6 +11690,7 @@ pub const OMARCHY_ROSE_PINE_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_ROSE_PINE_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -11428,16 +11847,21 @@ pub const OMARCHY_ROSE_PINE_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x3d3b4aff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xfaf4edff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -11448,7 +11872,13 @@ pub const OMARCHY_ROSE_PINE_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -11538,6 +11968,7 @@ pub const OMARCHY_ROSE_PINE_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_SOLITUDE_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -11640,16 +12071,21 @@ pub const OMARCHY_SOLITUDE_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xd5d6d7ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x101315ff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -11659,7 +12095,13 @@ pub const OMARCHY_SOLITUDE_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -11749,6 +12191,7 @@ pub const OMARCHY_SOLITUDE_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_SOLITUDE_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -11905,16 +12348,21 @@ pub const OMARCHY_SOLITUDE_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x252829ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xcaccccff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -11925,7 +12373,13 @@ pub const OMARCHY_SOLITUDE_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -12015,6 +12469,7 @@ pub const OMARCHY_SOLITUDE_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_VANTABLACK_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -12116,16 +12571,21 @@ pub const OMARCHY_VANTABLACK_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xe0e0e0ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x000000ff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -12135,7 +12595,13 @@ pub const OMARCHY_VANTABLACK_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -12225,6 +12691,7 @@ pub const OMARCHY_VANTABLACK_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_VANTABLACK_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -12381,16 +12848,21 @@ pub const OMARCHY_VANTABLACK_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x1c1c1cff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xffffffff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -12401,7 +12873,13 @@ pub const OMARCHY_VANTABLACK_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -12491,6 +12969,7 @@ pub const OMARCHY_VANTABLACK_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_WHITE_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -12592,16 +13071,21 @@ pub const OMARCHY_WHITE_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0xe0e0e0ff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0x000000ff), 0.25),
     frame_popover_radius: 0.0,
     frame_window_radius: 0.0,
@@ -12611,7 +13095,13 @@ pub const OMARCHY_WHITE_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -12701,6 +13191,7 @@ pub const OMARCHY_WHITE_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const OMARCHY_WHITE_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 0.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -12857,16 +13348,21 @@ pub const OMARCHY_WHITE_DARK: ThemeTokens = ThemeTokens {
     control_color_tinted_surface_disabled: Paint::Color(Color(0x1c1c1cff), 1.0),
     control_container_radius: 0.0,
     control_field_radius: 0.0,
-    control_large_radius: 0.0,
-    control_medium_radius: 0.0,
-    control_small_radius: 0.0,
-    control_tiny_content: TypeStyle {
+    control_large_content: TypeStyle {
         face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
+        size: 12.0,
+        line_height: 12.0,
         weight: 600,
     },
-    control_tiny_radius: 0.0,
+    control_large_radius: 0.0,
+    control_medium_content: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    control_medium_radius: 0.0,
+    control_small_radius: 0.0,
     dialog_scrim: Paint::Color(Color(0xffffffff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 0.0,
@@ -12877,7 +13373,13 @@ pub const OMARCHY_WHITE_DARK: ThemeTokens = ThemeTokens {
         line_height: 12.0,
         weight: 600,
     },
-    label_small: TypeStyle {
+    label_medium: TypeStyle {
+        face: Face::Text,
+        size: 12.0,
+        line_height: 12.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
@@ -12967,6 +13469,7 @@ pub const OMARCHY_WHITE_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const MACOS27_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 9999.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 15.0,
@@ -12985,7 +13488,6 @@ pub const MACOS27_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 14.0,
         weight: 400,
     },
-    calendar_small_cell_size: 24.0,
     caption_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -13076,12 +13578,6 @@ pub const MACOS27_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 13.0,
         weight: 600,
     },
-    control_medium_content: TypeStyle {
-        face: Face::Text,
-        size: 13.0,
-        line_height: 13.0,
-        weight: 600,
-    },
     control_medium_padding_inline: 18.0,
     control_small_content: TypeStyle {
         face: Face::Text,
@@ -13089,39 +13585,25 @@ pub const MACOS27_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 13.0,
         weight: 600,
     },
-    control_small_size: 24.0,
-    control_tiny_content: TypeStyle {
-        face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
-        weight: 600,
-    },
-    control_tiny_size: 20.0,
     dialog_scrim: Paint::Color(Color(0x252525ff), 0.25),
     frame_popover_radius: 16.0,
-    label_medium: TypeStyle {
+    label_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
         line_height: 13.0,
         weight: 600,
-    },
-    label_quiet: TypeStyle {
-        face: Face::Text,
-        size: 13.0,
-        line_height: 13.0,
-        weight: 500,
     },
     label_small: TypeStyle {
         face: Face::Text,
+        size: 13.0,
+        line_height: 13.0,
+        weight: 600,
+    },
+    label_tiny: TypeStyle {
+        face: Face::Text,
         size: 10.0,
         line_height: 10.0,
         weight: 600,
-    },
-    label_strong: TypeStyle {
-        face: Face::Display,
-        size: 13.0,
-        line_height: 13.0,
-        weight: 700,
     },
     preferences_grouped_edge_width: 0.0,
     preferences_grouped_inset: 10.0,
@@ -13196,6 +13678,7 @@ pub const MACOS27_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const MACOS27_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 9999.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 15.0,
@@ -13214,7 +13697,6 @@ pub const MACOS27_DARK: ThemeTokens = ThemeTokens {
         line_height: 14.0,
         weight: 400,
     },
-    calendar_small_cell_size: 24.0,
     caption_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -13359,12 +13841,6 @@ pub const MACOS27_DARK: ThemeTokens = ThemeTokens {
         line_height: 13.0,
         weight: 600,
     },
-    control_medium_content: TypeStyle {
-        face: Face::Text,
-        size: 13.0,
-        line_height: 13.0,
-        weight: 600,
-    },
     control_medium_padding_inline: 18.0,
     control_small_content: TypeStyle {
         face: Face::Text,
@@ -13372,40 +13848,26 @@ pub const MACOS27_DARK: ThemeTokens = ThemeTokens {
         line_height: 13.0,
         weight: 600,
     },
-    control_small_size: 24.0,
-    control_tiny_content: TypeStyle {
-        face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
-        weight: 600,
-    },
-    control_tiny_size: 20.0,
     dialog_scrim: Paint::Color(Color(0xdededfff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 16.0,
-    label_medium: TypeStyle {
+    label_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
         line_height: 13.0,
         weight: 600,
     },
-    label_quiet: TypeStyle {
+    label_small: TypeStyle {
         face: Face::Text,
         size: 13.0,
         line_height: 13.0,
-        weight: 500,
+        weight: 600,
     },
-    label_small: TypeStyle {
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
         weight: 600,
-    },
-    label_strong: TypeStyle {
-        face: Face::Display,
-        size: 13.0,
-        line_height: 13.0,
-        weight: 700,
     },
     preferences_grouped_edge_width: 0.0,
     preferences_grouped_inset: 10.0,
@@ -13480,6 +13942,7 @@ pub const MACOS27_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const MACOS15_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 6.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 15.0,
@@ -13592,12 +14055,6 @@ pub const MACOS15_LIGHT: ThemeTokens = ThemeTokens {
     },
     control_large_radius: 6.0,
     control_large_size: 28.0,
-    control_medium_content: TypeStyle {
-        face: Face::Text,
-        size: 13.0,
-        line_height: 13.0,
-        weight: 600,
-    },
     control_medium_padding_inline: 12.0,
     control_medium_radius: 6.0,
     control_medium_size: 22.0,
@@ -13609,40 +14066,26 @@ pub const MACOS15_LIGHT: ThemeTokens = ThemeTokens {
     },
     control_small_radius: 6.0,
     control_small_size: 19.0,
-    control_tiny_content: TypeStyle {
-        face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
-        weight: 600,
-    },
-    control_tiny_radius: 6.0,
-    control_tiny_size: 16.0,
     dialog_scrim: Paint::Color(Color(0x232323ff), 0.25),
     frame_popover_radius: 10.0,
     frame_window_radius: 10.0,
-    label_medium: TypeStyle {
+    label_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
         line_height: 13.0,
         weight: 600,
     },
-    label_quiet: TypeStyle {
+    label_small: TypeStyle {
         face: Face::Text,
         size: 13.0,
         line_height: 13.0,
-        weight: 500,
+        weight: 600,
     },
-    label_small: TypeStyle {
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
         weight: 600,
-    },
-    label_strong: TypeStyle {
-        face: Face::Display,
-        size: 13.0,
-        line_height: 13.0,
-        weight: 700,
     },
     preferences_grouped_inset: 10.0,
     preferences_grouped_min_height: 36.0,
@@ -13718,6 +14161,7 @@ pub const MACOS15_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const MACOS15_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 6.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 15.0,
@@ -13884,12 +14328,6 @@ pub const MACOS15_DARK: ThemeTokens = ThemeTokens {
     },
     control_large_radius: 6.0,
     control_large_size: 28.0,
-    control_medium_content: TypeStyle {
-        face: Face::Text,
-        size: 13.0,
-        line_height: 13.0,
-        weight: 600,
-    },
     control_medium_padding_inline: 12.0,
     control_medium_radius: 6.0,
     control_medium_size: 22.0,
@@ -13901,41 +14339,27 @@ pub const MACOS15_DARK: ThemeTokens = ThemeTokens {
     },
     control_small_radius: 6.0,
     control_small_size: 19.0,
-    control_tiny_content: TypeStyle {
-        face: Face::Text,
-        size: 10.0,
-        line_height: 10.0,
-        weight: 600,
-    },
-    control_tiny_radius: 6.0,
-    control_tiny_size: 16.0,
     dialog_scrim: Paint::Color(Color(0xe0e0e0ff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 10.0,
     frame_window_radius: 10.0,
-    label_medium: TypeStyle {
+    label_large: TypeStyle {
         face: Face::Text,
         size: 13.0,
         line_height: 13.0,
         weight: 600,
     },
-    label_quiet: TypeStyle {
+    label_small: TypeStyle {
         face: Face::Text,
         size: 13.0,
         line_height: 13.0,
-        weight: 500,
+        weight: 600,
     },
-    label_small: TypeStyle {
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.0,
         line_height: 10.0,
         weight: 600,
-    },
-    label_strong: TypeStyle {
-        face: Face::Display,
-        size: 13.0,
-        line_height: 13.0,
-        weight: 700,
     },
     preferences_grouped_inset: 10.0,
     preferences_grouped_min_height: 36.0,
@@ -14011,6 +14435,7 @@ pub const MACOS15_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const WINDOWS11_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 4.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 18.0,
@@ -14143,14 +14568,6 @@ pub const WINDOWS11_LIGHT: ThemeTokens = ThemeTokens {
     control_small_icon_size: 20.0,
     control_small_radius: 4.0,
     control_small_size: 28.0,
-    control_tiny_content: TypeStyle {
-        face: Face::Text,
-        size: 12.0,
-        line_height: 12.0,
-        weight: 600,
-    },
-    control_tiny_icon_size: 14.0,
-    control_tiny_radius: 4.0,
     dialog_scrim: Paint::Color(Color(0x181818ff), 0.25),
     frame_popover_radius: 8.0,
     frame_window_radius: 8.0,
@@ -14169,23 +14586,17 @@ pub const WINDOWS11_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 14.0,
         weight: 600,
     },
-    label_quiet: TypeStyle {
+    label_small: TypeStyle {
         face: Face::Text,
         size: 14.0,
         line_height: 14.0,
-        weight: 500,
+        weight: 600,
     },
-    label_small: TypeStyle {
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 12.0,
         line_height: 12.0,
         weight: 600,
-    },
-    label_strong: TypeStyle {
-        face: Face::Display,
-        size: 14.0,
-        line_height: 14.0,
-        weight: 700,
     },
     preferences_grouped_card_gap: 4.0,
     preferences_grouped_inset: 16.0,
@@ -14269,6 +14680,7 @@ pub const WINDOWS11_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const WINDOWS11_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 4.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 18.0,
@@ -14455,14 +14867,6 @@ pub const WINDOWS11_DARK: ThemeTokens = ThemeTokens {
     control_small_icon_size: 20.0,
     control_small_radius: 4.0,
     control_small_size: 28.0,
-    control_tiny_content: TypeStyle {
-        face: Face::Text,
-        size: 12.0,
-        line_height: 12.0,
-        weight: 600,
-    },
-    control_tiny_icon_size: 14.0,
-    control_tiny_radius: 4.0,
     dialog_scrim: Paint::Color(Color(0xffffffff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 8.0,
@@ -14482,23 +14886,17 @@ pub const WINDOWS11_DARK: ThemeTokens = ThemeTokens {
         line_height: 14.0,
         weight: 600,
     },
-    label_quiet: TypeStyle {
+    label_small: TypeStyle {
         face: Face::Text,
         size: 14.0,
         line_height: 14.0,
-        weight: 500,
+        weight: 600,
     },
-    label_small: TypeStyle {
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 12.0,
         line_height: 12.0,
         weight: 600,
-    },
-    label_strong: TypeStyle {
-        face: Face::Display,
-        size: 14.0,
-        line_height: 14.0,
-        weight: 700,
     },
     preferences_grouped_card_gap: 4.0,
     preferences_grouped_inset: 16.0,
@@ -14582,6 +14980,7 @@ pub const WINDOWS11_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const UBUNTU_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 9.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 16.5,
@@ -14714,14 +15113,6 @@ pub const UBUNTU_LIGHT: ThemeTokens = ThemeTokens {
     control_small_icon_size: 20.0,
     control_small_radius: 9.0,
     control_small_size: 28.0,
-    control_tiny_content: TypeStyle {
-        face: Face::Text,
-        size: 12.0,
-        line_height: 12.0,
-        weight: 600,
-    },
-    control_tiny_icon_size: 14.0,
-    control_tiny_radius: 9.0,
     dialog_scrim: Paint::Color(Color(0x3d3d3dff), 0.25),
     frame_popover_radius: 12.0,
     frame_window_radius: 15.0,
@@ -14740,23 +15131,17 @@ pub const UBUNTU_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 14.5,
         weight: 600,
     },
-    label_quiet: TypeStyle {
+    label_small: TypeStyle {
         face: Face::Text,
         size: 14.5,
         line_height: 14.5,
-        weight: 500,
+        weight: 600,
     },
-    label_small: TypeStyle {
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 12.0,
         line_height: 12.0,
         weight: 600,
-    },
-    label_strong: TypeStyle {
-        face: Face::Display,
-        size: 14.5,
-        line_height: 14.5,
-        weight: 700,
     },
     preferences_grouped_control_padding: 10.0,
     preferences_grouped_inset: 16.0,
@@ -14839,6 +15224,7 @@ pub const UBUNTU_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const UBUNTU_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 9.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 16.5,
@@ -15025,14 +15411,6 @@ pub const UBUNTU_DARK: ThemeTokens = ThemeTokens {
     control_small_icon_size: 20.0,
     control_small_radius: 9.0,
     control_small_size: 28.0,
-    control_tiny_content: TypeStyle {
-        face: Face::Text,
-        size: 12.0,
-        line_height: 12.0,
-        weight: 600,
-    },
-    control_tiny_icon_size: 14.0,
-    control_tiny_radius: 9.0,
     dialog_scrim: Paint::Color(Color(0xf7f7f7ff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 12.0,
@@ -15052,23 +15430,17 @@ pub const UBUNTU_DARK: ThemeTokens = ThemeTokens {
         line_height: 14.5,
         weight: 600,
     },
-    label_quiet: TypeStyle {
+    label_small: TypeStyle {
         face: Face::Text,
         size: 14.5,
         line_height: 14.5,
-        weight: 500,
+        weight: 600,
     },
-    label_small: TypeStyle {
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 12.0,
         line_height: 12.0,
         weight: 600,
-    },
-    label_strong: TypeStyle {
-        face: Face::Display,
-        size: 14.5,
-        line_height: 14.5,
-        weight: 700,
     },
     preferences_grouped_control_padding: 10.0,
     preferences_grouped_inset: 16.0,
@@ -15151,6 +15523,7 @@ pub const UBUNTU_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const DEBIAN_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 9.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 16.5,
@@ -15283,14 +15656,6 @@ pub const DEBIAN_LIGHT: ThemeTokens = ThemeTokens {
     control_small_icon_size: 20.0,
     control_small_radius: 9.0,
     control_small_size: 28.0,
-    control_tiny_content: TypeStyle {
-        face: Face::Text,
-        size: 12.0,
-        line_height: 12.0,
-        weight: 600,
-    },
-    control_tiny_icon_size: 14.0,
-    control_tiny_radius: 9.0,
     dialog_scrim: Paint::Color(Color(0x323237ff), 0.25),
     frame_popover_radius: 12.0,
     frame_window_radius: 15.0,
@@ -15309,23 +15674,17 @@ pub const DEBIAN_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 14.5,
         weight: 600,
     },
-    label_quiet: TypeStyle {
+    label_small: TypeStyle {
         face: Face::Text,
         size: 14.5,
         line_height: 14.5,
-        weight: 500,
+        weight: 600,
     },
-    label_small: TypeStyle {
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 12.0,
         line_height: 12.0,
         weight: 600,
-    },
-    label_strong: TypeStyle {
-        face: Face::Display,
-        size: 14.5,
-        line_height: 14.5,
-        weight: 700,
     },
     preferences_grouped_control_padding: 10.0,
     preferences_grouped_inset: 16.0,
@@ -15408,6 +15767,7 @@ pub const DEBIAN_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const DEBIAN_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 9.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 16.5,
@@ -15594,14 +15954,6 @@ pub const DEBIAN_DARK: ThemeTokens = ThemeTokens {
     control_small_icon_size: 20.0,
     control_small_radius: 9.0,
     control_small_size: 28.0,
-    control_tiny_content: TypeStyle {
-        face: Face::Text,
-        size: 12.0,
-        line_height: 12.0,
-        weight: 600,
-    },
-    control_tiny_icon_size: 14.0,
-    control_tiny_radius: 9.0,
     dialog_scrim: Paint::Color(Color(0xffffffff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 12.0,
@@ -15621,23 +15973,17 @@ pub const DEBIAN_DARK: ThemeTokens = ThemeTokens {
         line_height: 14.5,
         weight: 600,
     },
-    label_quiet: TypeStyle {
+    label_small: TypeStyle {
         face: Face::Text,
         size: 14.5,
         line_height: 14.5,
-        weight: 500,
+        weight: 600,
     },
-    label_small: TypeStyle {
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 12.0,
         line_height: 12.0,
         weight: 600,
-    },
-    label_strong: TypeStyle {
-        face: Face::Display,
-        size: 14.5,
-        line_height: 14.5,
-        weight: 700,
     },
     preferences_grouped_control_padding: 10.0,
     preferences_grouped_inset: 16.0,
@@ -15720,6 +16066,7 @@ pub const DEBIAN_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const FEDORA_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 9.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 16.5,
@@ -15852,14 +16199,6 @@ pub const FEDORA_LIGHT: ThemeTokens = ThemeTokens {
     control_small_icon_size: 20.0,
     control_small_radius: 9.0,
     control_small_size: 28.0,
-    control_tiny_content: TypeStyle {
-        face: Face::Text,
-        size: 12.0,
-        line_height: 12.0,
-        weight: 600,
-    },
-    control_tiny_icon_size: 14.0,
-    control_tiny_radius: 9.0,
     dialog_scrim: Paint::Color(Color(0x323237ff), 0.25),
     frame_popover_radius: 12.0,
     frame_window_radius: 15.0,
@@ -15878,23 +16217,17 @@ pub const FEDORA_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 14.5,
         weight: 600,
     },
-    label_quiet: TypeStyle {
+    label_small: TypeStyle {
         face: Face::Text,
         size: 14.5,
         line_height: 14.5,
-        weight: 500,
+        weight: 600,
     },
-    label_small: TypeStyle {
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 12.0,
         line_height: 12.0,
         weight: 600,
-    },
-    label_strong: TypeStyle {
-        face: Face::Display,
-        size: 14.5,
-        line_height: 14.5,
-        weight: 700,
     },
     preferences_grouped_control_padding: 10.0,
     preferences_grouped_inset: 16.0,
@@ -15977,6 +16310,7 @@ pub const FEDORA_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const FEDORA_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 9.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 16.5,
@@ -16163,14 +16497,6 @@ pub const FEDORA_DARK: ThemeTokens = ThemeTokens {
     control_small_icon_size: 20.0,
     control_small_radius: 9.0,
     control_small_size: 28.0,
-    control_tiny_content: TypeStyle {
-        face: Face::Text,
-        size: 12.0,
-        line_height: 12.0,
-        weight: 600,
-    },
-    control_tiny_icon_size: 14.0,
-    control_tiny_radius: 9.0,
     dialog_scrim: Paint::Color(Color(0xffffffff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 12.0,
@@ -16190,23 +16516,17 @@ pub const FEDORA_DARK: ThemeTokens = ThemeTokens {
         line_height: 14.5,
         weight: 600,
     },
-    label_quiet: TypeStyle {
+    label_small: TypeStyle {
         face: Face::Text,
         size: 14.5,
         line_height: 14.5,
-        weight: 500,
+        weight: 600,
     },
-    label_small: TypeStyle {
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 12.0,
         line_height: 12.0,
         weight: 600,
-    },
-    label_strong: TypeStyle {
-        face: Face::Display,
-        size: 14.5,
-        line_height: 14.5,
-        weight: 700,
     },
     preferences_grouped_control_padding: 10.0,
     preferences_grouped_inset: 16.0,
@@ -16289,6 +16609,7 @@ pub const FEDORA_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const KDE_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 5.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 16.0,
@@ -16308,6 +16629,7 @@ pub const KDE_LIGHT: ThemeTokens = ThemeTokens {
         weight: 400,
     },
     calendar_medium_cell_size: 30.0,
+    calendar_small_cell_size: 26.0,
     caption_large: TypeStyle {
         face: Face::Text,
         size: 13.33,
@@ -16416,14 +16738,7 @@ pub const KDE_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     control_small_radius: 5.0,
-    control_tiny_content: TypeStyle {
-        face: Face::Text,
-        size: 10.67,
-        line_height: 10.67,
-        weight: 600,
-    },
-    control_tiny_radius: 5.0,
-    control_tiny_size: 22.0,
+    control_small_size: 26.0,
     dialog_scrim: Paint::Color(Color(0x232629ff), 0.25),
     frame_popover_radius: 5.0,
     frame_window_radius: 5.0,
@@ -16439,23 +16754,17 @@ pub const KDE_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 13.33,
         weight: 600,
     },
-    label_quiet: TypeStyle {
+    label_small: TypeStyle {
         face: Face::Text,
         size: 13.33,
         line_height: 13.33,
-        weight: 500,
+        weight: 600,
     },
-    label_small: TypeStyle {
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.67,
         line_height: 10.67,
         weight: 600,
-    },
-    label_strong: TypeStyle {
-        face: Face::Display,
-        size: 13.33,
-        line_height: 13.33,
-        weight: 700,
     },
     preferences_grouped_control_padding: 6.0,
     preferences_grouped_inset: 10.0,
@@ -16539,6 +16848,7 @@ pub const KDE_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const KDE_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 5.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 16.0,
@@ -16558,6 +16868,7 @@ pub const KDE_DARK: ThemeTokens = ThemeTokens {
         weight: 400,
     },
     calendar_medium_cell_size: 30.0,
+    calendar_small_cell_size: 26.0,
     caption_large: TypeStyle {
         face: Face::Text,
         size: 13.33,
@@ -16720,14 +17031,7 @@ pub const KDE_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     control_small_radius: 5.0,
-    control_tiny_content: TypeStyle {
-        face: Face::Text,
-        size: 10.67,
-        line_height: 10.67,
-        weight: 600,
-    },
-    control_tiny_radius: 5.0,
-    control_tiny_size: 22.0,
+    control_small_size: 26.0,
     dialog_scrim: Paint::Color(Color(0xfcfcfcff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 5.0,
@@ -16744,23 +17048,17 @@ pub const KDE_DARK: ThemeTokens = ThemeTokens {
         line_height: 13.33,
         weight: 600,
     },
-    label_quiet: TypeStyle {
+    label_small: TypeStyle {
         face: Face::Text,
         size: 13.33,
         line_height: 13.33,
-        weight: 500,
+        weight: 600,
     },
-    label_small: TypeStyle {
+    label_tiny: TypeStyle {
         face: Face::Text,
         size: 10.67,
         line_height: 10.67,
         weight: 600,
-    },
-    label_strong: TypeStyle {
-        face: Face::Display,
-        size: 13.33,
-        line_height: 13.33,
-        weight: 700,
     },
     preferences_grouped_control_padding: 6.0,
     preferences_grouped_inset: 10.0,
@@ -16844,6 +17142,7 @@ pub const KDE_DARK: ThemeTokens = ThemeTokens {
 };
 
 pub const SPOTIFY_LIGHT: ThemeTokens = ThemeTokens {
+    avatar_radius: 9999.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 16.0,
@@ -16972,7 +17271,6 @@ pub const SPOTIFY_LIGHT: ThemeTokens = ThemeTokens {
     },
     control_small_icon_size: 20.0,
     control_small_size: 32.0,
-    control_tiny_icon_size: 14.0,
     dialog_scrim: Paint::Color(Color(0x121212ff), 0.25),
     frame_popover_radius: 8.0,
     frame_window_radius: 8.0,
@@ -16991,17 +17289,11 @@ pub const SPOTIFY_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 14.0,
         weight: 600,
     },
-    label_quiet: TypeStyle {
+    label_small: TypeStyle {
         face: Face::Text,
         size: 14.0,
         line_height: 14.0,
-        weight: 500,
-    },
-    label_strong: TypeStyle {
-        face: Face::Display,
-        size: 14.0,
-        line_height: 14.0,
-        weight: 700,
+        weight: 600,
     },
     progress_gradient_from: Color(0x107c38ff),
     progress_gradient_to: Color(0x92d09dff),
@@ -17079,6 +17371,7 @@ pub const SPOTIFY_LIGHT: ThemeTokens = ThemeTokens {
 };
 
 pub const SPOTIFY_DARK: ThemeTokens = ThemeTokens {
+    avatar_radius: 9999.0,
     body_large: TypeStyle {
         face: Face::Text,
         size: 16.0,
@@ -17262,7 +17555,6 @@ pub const SPOTIFY_DARK: ThemeTokens = ThemeTokens {
     },
     control_small_icon_size: 20.0,
     control_small_size: 32.0,
-    control_tiny_icon_size: 14.0,
     dialog_scrim: Paint::Color(Color(0xffffffff), 0.25),
     focus_ring: Paint::Shade(600, 0.5),
     frame_popover_radius: 8.0,
@@ -17282,17 +17574,11 @@ pub const SPOTIFY_DARK: ThemeTokens = ThemeTokens {
         line_height: 14.0,
         weight: 600,
     },
-    label_quiet: TypeStyle {
+    label_small: TypeStyle {
         face: Face::Text,
         size: 14.0,
         line_height: 14.0,
-        weight: 500,
-    },
-    label_strong: TypeStyle {
-        face: Face::Display,
-        size: 14.0,
-        line_height: 14.0,
-        weight: 700,
+        weight: 600,
     },
     progress_gradient_from: Color(0x1ed760ff),
     progress_gradient_to: Color(0x8df3a0ff),

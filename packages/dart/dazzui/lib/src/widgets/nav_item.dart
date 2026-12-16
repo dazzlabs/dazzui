@@ -108,7 +108,7 @@ class NavItem extends StatelessWidget {
                     // than stretching the row.
                     SizedBox(
                       width: vars.iconMedium,
-                      height: vars.labelQuiet.fontSize,
+                      height: vars.labelMedium.fontSize,
                       child: OverflowBox(
                         maxHeight: vars.iconMedium,
                         child: Icon(icon, size: vars.iconMedium, color: ink),
@@ -119,7 +119,11 @@ class NavItem extends StatelessWidget {
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: vars.labelQuiet.copyWith(height: 1, color: ink),
+                      style: vars.labelMedium.copyWith(
+                        fontWeight: FontWeight.w500,
+                        height: 1,
+                        color: ink,
+                      ),
                     ),
                   ),
                   if (trailing != null)

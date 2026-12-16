@@ -87,7 +87,7 @@ internal static class AppearanceTests
             IEnumerable<Run> Runs(IEnumerable<Inline> inlines) => inlines.SelectMany(inline => inline is Span span ? Runs(span.Inlines) : inline is Run run ? [run] : Array.Empty<Run>());
             var note = Runs(noteText.Inlines).Last();
             Check((note.Foreground as SolidColorBrush)?.Color == theme.Color("color.content-faint"), $"{context}: checkbox note retained its old ink");
-            Check(Math.Abs(noteText.LineHeight - theme.Text("", "labelQuiet").LineHeight) < .001, $"{context}: checkbox note retained its old leading");
+            Check(Math.Abs(noteText.LineHeight - theme.Text("", "labelMedium", Microsoft.UI.Text.FontWeights.Medium).LineHeight) < .001, $"{context}: checkbox note retained its old leading");
             Check(field.Text == "Keep selection" && field.SelectionStart == 2 && field.SelectionLength == 4, $"{context}: native selection changed");
             Check(field.FocusState != FocusState.Unfocused, $"{context}: the form editor lost focus");
             formField.SetError("Keep editing");

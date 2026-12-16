@@ -123,9 +123,9 @@ pub(crate) fn disclosure_row(
                     .items_center()
                     .gap(px(t.spacing_2))
                     .text_color(t.color_content_faint.hsla())
-                    .font_family(t.label_quiet.face.family())
-                    .text_size(px(t.label_small.size))
-                    .font_weight(t.label_quiet.font_weight())
+                    .font_family(t.label_medium.face.family())
+                    .text_size(px(t.label_tiny.size))
+                    .font_weight(t.label_medium.with_weight(500).font_weight())
                     .child(meta),
             )
         })

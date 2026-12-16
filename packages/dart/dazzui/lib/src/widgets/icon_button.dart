@@ -42,7 +42,7 @@ class IconButton extends StatefulWidget {
     required this.icon,
     this.tint,
     this.variant,
-    this.size = WidgetSize.tiny,
+    this.size = WidgetSize.medium,
     this.iconSize,
     this.focusNode,
     this.autofocus = false,
@@ -100,7 +100,6 @@ class _IconButtonState extends State<IconButton> {
       NamedSize.small => (vars.controlSmallSize, vars.controlSmallRadius),
       NamedSize.medium => (vars.controlMediumSize, vars.controlMediumRadius),
       NamedSize.large => (vars.controlLargeSize, vars.controlLargeRadius),
-      _ => (vars.controlTinySize, vars.controlTinyRadius),
     };
     final BorderRadius corner = BorderRadius.circular(radius);
 
@@ -167,11 +166,5 @@ class _IconButtonState extends State<IconButton> {
     );
   }
 
-  /// Alone in the tiny square the profile's small glyph would be half the
-  /// box, so the square takes its own, `icon-button.tiny.icon-size`. Every
-  /// other step keeps the profile's.
-  double _iconSize(ThemeVariables vars) =>
-      widget.size.namedSize == NamedSize.tiny
-      ? vars.iconButtonTinyIconSize
-      : vars.controlIconSize(widget.size);
+  double _iconSize(ThemeVariables vars) => vars.controlIconSize(widget.size);
 }

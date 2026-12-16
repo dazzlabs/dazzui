@@ -415,13 +415,13 @@ public sealed class DateRangePicker : Surface
         };
         quick = new Button
         {
-            Size = ControlSize.Tiny,
+            Size = ControlSize.Small,
             Variant = ControlVariant.Plain,
             Tint = WidgetTint.Neutral,
             HorizontalAlignment = HorizontalAlignment.Left,
             // A plain button pads its label by the profile's inline step;
             // pulling it back by that sets the name on the column's own edge.
-            Margin = new Thickness(-Step("control.tiny.padding.inline"), 0, 0, 0),
+            Margin = new Thickness(-Step("control.small.padding.inline"), 0, 0, 0),
             Content = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
@@ -438,7 +438,7 @@ public sealed class DateRangePicker : Surface
             var row = new Grid { ColumnSpacing = Step("spacing.2") };
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var date = theme.Text("", "labelQuiet");
+            var date = theme.Text("", "labelMedium", Microsoft.UI.Text.FontWeights.Medium);
             date.TextWrapping = TextWrapping.NoWrap;
             date.TextTrimming = TextTrimming.CharacterEllipsis;
             date.VerticalAlignment = VerticalAlignment.Center;
@@ -496,7 +496,7 @@ public sealed class DateRangePicker : Surface
         foot.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         foot.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         foot.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        summary = theme.Text("", "labelSmall");
+        summary = theme.Text("", "labelTiny");
         summary.Foreground = theme.Brush("color.content-secondary");
         summary.TextWrapping = TextWrapping.NoWrap;
         summary.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -530,7 +530,7 @@ public sealed class DateRangePicker : Surface
     private TextBlock Key(string text)
     {
         var key = Theme.Text(text.ToUpperInvariant(), "captionSmall");
-        key.FontWeight = Theme.Weight("labelSmall");
+        key.FontWeight = Theme.Weight("labelTiny");
         key.Foreground = Theme.Brush("color.content-subtle");
         key.CharacterSpacing = 60;
         key.LineHeight = 0;

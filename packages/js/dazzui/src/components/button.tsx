@@ -10,7 +10,7 @@ import { cx } from '../lib/cx'
 import { Icon } from './icon'
 import type { Tint } from '../lib/tint'
 
-export type ButtonSize = 'tiny' | 'small' | 'medium' | 'large'
+export type ButtonSize = 'small' | 'medium' | 'large'
 
 /**
  * The `control.color.*` recipes, which is the whole set: `recessed` is the
@@ -63,7 +63,7 @@ function glyphEnds(children: ReactNode) {
 }
 
 export function Button({
-  size = 'small',
+  size = 'medium',
   variant = 'recessed',
   tint = 'primary',
   fullWidth = false,

@@ -379,7 +379,7 @@ export function DateRangePicker({
                 <Menu
                   tint={tint}
                   trigger={
-                    <Button size="tiny" variant="plain" tint="neutral">
+                    <Button size="small" variant="plain" tint="neutral">
                       {labels.presets}
                       <ChevronDown12Regular />
                     </Button>
@@ -431,7 +431,7 @@ export function DateRangePicker({
                   {durations.map(duration => (
                     <Toggle
                       key={duration.minutes}
-                      size="tiny"
+                      size="small"
                       variant="outlined"
                       tint={tint}
                       pressed={durationOn(duration)}
@@ -442,7 +442,7 @@ export function DateRangePicker({
                     </Toggle>
                   ))}
                   <Toggle
-                    size="tiny"
+                    size="small"
                     variant="outlined"
                     tint={tint}
                     pressed={draft.allDay}

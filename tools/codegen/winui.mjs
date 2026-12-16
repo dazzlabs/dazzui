@@ -154,15 +154,17 @@ const SHELL_GLYPHS = [
 
 /**
  * A React glyph's name as FluentIcons.WinUI spells it: `Settings20Regular`
- * is the `Settings` icon, `Regular` variant, drawn on the 20px grid — the
- * one grid the kit's resizable icon is drawn on.
+ * is the `Settings` icon, `Regular` variant. The gallery can also request
+ * the 16px drawing while retaining the control's rendered size.
  */
 export function glyphOf(name) {
   const match = name.match(/^([A-Z][A-Za-z0-9]*?)(\d+)(Regular|Filled)$/)
   if (!match) throw new Error(`Not a Fluent glyph name: ${name}`)
   const [, icon, size, variant] = match
-  if (size !== '20')
-    throw new Error(`${name}: WinUI draws Fluent glyphs on the 20px grid`)
+  if (size !== '20' && size !== '16')
+    throw new Error(
+      `${name}: WinUI draws Fluent glyphs on the 16px or 20px grid`
+    )
   return { icon, variant }
 }
 
@@ -198,7 +200,7 @@ ${[...names]
     public static Icon Draw(string name, double? size = null)
     {
         if (!All.TryGetValue(name, out var glyph)) throw new KeyNotFoundException($"No glyph named {name}");
-        return new Icon { Glyph = glyph.Glyph, GlyphVariant = glyph.Variant, GlyphSize = size };
+        return new Icon { Glyph = glyph.Glyph, GlyphVariant = glyph.Variant, GlyphSize = size, Use16Grid = name.EndsWith("16Regular") || name.EndsWith("16Filled") };
     }
 }
 `

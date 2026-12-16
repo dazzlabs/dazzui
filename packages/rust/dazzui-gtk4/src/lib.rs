@@ -24,7 +24,6 @@ pub use theme::{COMPONENTS_CSS, THEMES, TOKENS_CSS, Theme, ThemeError, init};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Size {
-    Tiny,
     Small,
     #[default]
     Medium,
@@ -53,7 +52,6 @@ pub enum Variant {
 impl Size {
     pub fn name(self) -> &'static str {
         match self {
-            Self::Tiny => "tiny",
             Self::Small => "small",
             Self::Medium => "medium",
             Self::Large => "large",
@@ -102,7 +100,7 @@ pub trait DazzWidgetExt: IsA<gtk::Widget> {
         axis(
             self,
             "size",
-            &["tiny", "small", "medium", "large"],
+            &["small", "medium", "large"],
             size.name(),
         );
     }

@@ -632,7 +632,7 @@
               "address": "sidebar/6/1",
               "component": "sidebar-input",
               "axes": {
-                "size": "medium"
+                "size": "small"
               }
             },
             {
@@ -726,7 +726,7 @@
               "address": "tabs/3/1",
               "component": "icon-button",
               "axes": {
-                "size": "tiny",
+                "size": "small",
                 "variant": "plain",
                 "tint": "neutral"
               },

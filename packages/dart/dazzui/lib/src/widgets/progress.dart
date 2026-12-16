@@ -23,7 +23,7 @@ class Progress extends StatefulWidget {
   const Progress({
     super.key,
     this.value,
-    this.size = WidgetSize.small,
+    this.size = WidgetSize.medium,
     this.tint = ProgressTint.primary,
     this.gradient = false,
     this.semanticsLabel,

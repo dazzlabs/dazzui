@@ -100,7 +100,7 @@ public static class Mapping
                     Content = Inline(n, n.Props["shortcut"], owned: true),
                     Variant = n.Option("variant", ControlVariant.Recessed),
                     Tint = n.Option("tint", WidgetTint.Primary),
-                    Size = n.Option("size", ControlSize.Small),
+                    Size = n.Option("size", ControlSize.Medium),
                     IsEnabled = !n.Flag("disabled"),
                 };
                 if (n.Flag("fullWidth")) button.HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -309,7 +309,7 @@ public static class Mapping
                     Label = n.String("label") ?? "",
                     Variant = n.Option("variant", ControlVariant.Plain),
                     Tint = n.Option("tint", WidgetTint.Neutral),
-                    Size = n.Option("size", ControlSize.Tiny),
+                    Size = n.Option("size", ControlSize.Medium),
                     IsEnabled = !n.Flag("disabled"),
                 };
                 // The story's `<Icon>` child is the button's face, and its
@@ -522,7 +522,7 @@ public static class Mapping
                 {
                     Value = n.Number("value") ?? 0,
                     Tint = n.Option("tint", WidgetTint.Primary),
-                    Size = n.Option("size", ControlSize.Small),
+                    Size = n.Option("size", ControlSize.Medium),
                     Gradient = n.Flag("gradient"),
                     IsIndeterminate = n.Number("value") is null,
                 };
@@ -881,7 +881,7 @@ public static class Mapping
                     Content = Inline(n, null),
                     IsChecked = n.Flag("defaultPressed"),
                     Variant = n.Option("variant", ControlVariant.Plain),
-                    Size = n.Option("size", ControlSize.Tiny),
+                    Size = n.Option("size", ControlSize.Medium),
                     Tint = WidgetTint.Neutral,
                 };
                 if (n.String("label") is string label)
@@ -896,7 +896,7 @@ public static class Mapping
                 var group = new ToggleGroup
                 {
                     Multiple = !n.Has("multiple") || n.Flag("multiple"),
-                    Size = n.Option("size", ControlSize.Small),
+                    Size = n.Option("size", ControlSize.Medium),
                 };
                 var changed = n.Handler("onValueChange");
                 foreach (var item in n["items"].Items())
@@ -1116,7 +1116,7 @@ public static class Mapping
         // The web's header is floored at 44px, and its title is one line at
         // leading 1 rather than the title step's own 20px line.
         var head = new Stack(Orientation.Vertical, "spacing.1", theme => Inset(theme, "spacing.3", "spacing.5")) { BorderBottom = true, MinHeightToken = "spacing.11" };
-        head.Add(new Styled(title, "titleSmall") { Weight = "labelStrong", LeadingScale = 1 });
+        head.Add(new Styled(title, "titleSmall") { Weight = Microsoft.UI.Text.FontWeights.Bold, LeadingScale = 1 });
         if (subtitle is not null) head.Add(new Styled(subtitle, "captionSmall", "color.content-subtle"));
         return head;
     }
@@ -1376,7 +1376,7 @@ public sealed class Styled : Grid
     }
 
     /// <summary>A type style whose weight overrides the style's own.</summary>
-    public string? Weight { get; init; }
+    public Windows.UI.Text.FontWeight? Weight { get; init; }
 
     /// <summary>A leading as a multiple of the style's own, where the web sets one.</summary>
     public double? LeadingScale { get; init; }
@@ -1388,7 +1388,7 @@ public sealed class Styled : Grid
         block.LineHeight = LeadingScale is double scale ? styled.FontSize * scale : styled.LineHeight;
         block.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
         block.FontFamily = styled.FontFamily;
-        TextStyle.SetWeight(block, Weight is null ? TextStyle.RequestedWeight(styled) : theme.Weight(Weight));
+        TextStyle.SetWeight(block, Weight ?? TextStyle.RequestedWeight(styled));
         if (ink is not null) block.Foreground = theme.Brush(ink);
     }
 }

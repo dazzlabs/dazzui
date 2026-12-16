@@ -98,7 +98,7 @@ internal static class PopupParityTests
                     var expectedHeight = Math.Max(label.FontSize, Math.Max(iconHeight, checkHeight)) + 2 * theme.Number("menu.item-padding");
                     Check(Math.Abs(item.ActualHeight - expectedHeight) < .5,
                         $"{name}: popup row measured {item.ActualHeight}, expected {expectedHeight}.");
-                    Check(Math.Abs(label.LineHeight - label.FontSize) < .01 && label.FontWeight == theme.Text("", "labelQuiet").FontWeight,
+                    Check(Math.Abs(label.LineHeight - label.FontSize) < .01 && label.FontWeight == theme.Text("", "labelMedium", Microsoft.UI.Text.FontWeights.Medium).FontWeight,
                         $"{name}: popup label lost quiet weight or solid leading.");
                     Check(Math.Abs(item.CornerRadius.TopLeft - Math.Min(theme.Number("radius.large") - theme.Number("spacing.1"), item.ActualHeight / 2)) < .01,
                         $"{name}: popup highlight corner is not concentric with the sheet.");

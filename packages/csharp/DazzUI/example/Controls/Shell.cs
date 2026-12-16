@@ -291,7 +291,7 @@ internal sealed class ComponentList : Surface
         this.shell = shell;
         overview = new NavItem { Content = "Overview", Size = ControlSize.Small, Glyph = Glyph.Home };
         overview.Click += (_, _) => shell.Open(null);
-        count = new Styled($"{Stories.All.Count}", "labelSmall") { IsHitTestVisible = false, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+        count = new Styled($"{Stories.All.Count}", "labelTiny") { IsHitTestVisible = false, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
         search.TextChanged += (_, _) => shell.Query = search.Text;
 
         var header = new Stack(Orientation.Vertical, "spacing.0", theme => Inset(theme, "spacing.2", "spacing.2.5"))
@@ -360,7 +360,7 @@ internal sealed class ComponentList : Surface
 
 internal sealed class Toolbar : Surface
 {
-    private readonly Styled title = new("", "bodyMedium") { Weight = "labelStrong", VerticalAlignment = VerticalAlignment.Center };
+    private readonly Styled title = new("", "bodyMedium") { Weight = Microsoft.UI.Text.FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center };
     private readonly Styled subtitle = new("", "captionLarge", "color.content-secondary") { VerticalAlignment = VerticalAlignment.Center };
 
     public Toolbar(Shell shell)

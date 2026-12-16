@@ -54,10 +54,9 @@ public enum ControlVariant: String, CaseIterable, Sendable {
   }
 }
 
-/// The four control sizes, each a profile of geometry and type in
+/// The three control sizes, each a profile of geometry and type in
 /// `tokens/global/control.yaml`.
 public enum ControlSize: String, CaseIterable, Sendable {
-  case tiny
   case small
   case medium
   case large
@@ -124,14 +123,12 @@ public struct ControlMetrics: Sendable, Equatable {
 }
 
 internal struct ControlMetricsTable: Sendable {
-  let tiny: ControlMetrics
   let small: ControlMetrics
   let medium: ControlMetrics
   let large: ControlMetrics
 
   subscript(_ size: ControlSize) -> ControlMetrics {
     switch size {
-    case .tiny: return tiny
     case .small: return small
     case .medium: return medium
     case .large: return large
@@ -159,15 +156,6 @@ public extension ThemeVariables {
   func metrics(_ size: ControlSize) -> ControlMetrics {
     cachedControlMetrics(for: size) {
       ControlMetricsTable(
-        tiny: ControlMetrics(
-          size: controlTinySize,
-          iconSize: controlTinyIconSize,
-          gap: controlTinyGap,
-          paddingBlock: controlTinyPaddingBlock,
-          paddingInline: controlTinyPaddingInline,
-          radius: controlTinyRadius,
-          content: controlTinyContent
-        ),
         small: ControlMetrics(
           size: controlSmallSize,
           iconSize: controlSmallIconSize,

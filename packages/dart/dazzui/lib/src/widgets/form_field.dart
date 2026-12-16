@@ -52,12 +52,16 @@ class FormField extends StatelessWidget {
       spacing: vars.spacing15,
       children: [
         if (label != null)
-          Text(label!, style: vars.labelSmall.copyWith(color: ink)),
+          Text(label!, style: vars.labelTiny.copyWith(color: ink)),
         FieldValidity(invalid: invalid, child: child),
         if (hint != null)
           Text(
             hint,
-            style: vars.labelQuiet.copyWith(height: 1.6, color: ink),
+            style: vars.labelMedium.copyWith(
+              fontWeight: FontWeight.w500,
+              height: 1.6,
+              color: ink,
+            ),
           ),
       ],
     );

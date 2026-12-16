@@ -299,7 +299,7 @@
               "address": "tabs/3/2",
               "component": "icon-button",
               "axes": {
-                "size": "tiny",
+                "size": "small",
                 "variant": "plain",
                 "tint": "neutral"
               },

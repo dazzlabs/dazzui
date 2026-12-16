@@ -60,7 +60,7 @@ impl Checkbox {
         }
     }
 
-    /// `small`, `medium` or `large`; `tiny` draws as `small`.
+    /// `small`, `medium` or `large`.
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
@@ -178,7 +178,7 @@ impl RenderOnce for Checkbox {
         let visible = !self.disabled && crate::foundation::focus_visible(&focus, window, cx);
 
         let edge = match self.size {
-            Size::Tiny | Size::Small => t.checkbox_small_box,
+            Size::Small => t.checkbox_small_box,
             Size::Medium => t.checkbox_medium_box,
             Size::Large => t.checkbox_large_box,
         };
@@ -236,7 +236,7 @@ impl RenderOnce for Checkbox {
             .when(self.indented, |this| {
                 this.pl(px(t.checkbox_medium_box + t.spacing_2_5))
             })
-            .type_style(t.label_quiet)
+            .type_style(t.label_medium.with_weight(500))
             .text_color(if checked {
                 t.color_content.hsla()
             } else {
@@ -418,7 +418,7 @@ pub(crate) mod kit {
                 .rounded(px(t.radius_small))
                 .shadow(shadows(t.shadow_sm))
                 .text_color(t.color_content.hsla())
-                .type_style(t.label_small)
+                .type_style(t.label_tiny)
                 .child(self.0.clone())
         }
     }

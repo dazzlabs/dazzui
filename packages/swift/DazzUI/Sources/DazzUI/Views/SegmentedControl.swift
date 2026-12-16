@@ -202,9 +202,9 @@ private struct Segment<Value: Hashable>: View {
 
   private var weight: Font.Weight {
     if theme.usesMacControls {
-      return checked ? theme.vars.labelQuiet.weight : theme.vars.bodyMedium.weight
+      return checked ? .medium : theme.vars.bodyMedium.weight
     }
-    return checked ? theme.vars.labelMedium.weight : theme.vars.labelQuiet.weight
+    return checked ? theme.vars.labelMedium.weight : .medium
   }
 
   private var surface: Color {

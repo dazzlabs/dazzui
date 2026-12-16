@@ -163,7 +163,7 @@ export struct DazzCalendar {
     Row({ space: this.tokens.metric('spacing.1') }) {
       if (this.navigation) {
         if (index === 0) { DazzIconButton({ label: 'Previous month', icon: 'ChevronLeft12Regular', focusControlID: this.navigationControlID || this.owner + '-previous', initialFocus: this.focusNavigationOnAppear, onAction: () => this.setMonth(addMonths(this.first(), -1)) }) }
-        else { Row() {}.width(this.tokens.size('tiny')).height(this.tokens.size('tiny')) }
+        else { Row() {}.width(this.tokens.size('medium')).height(this.tokens.size('medium')) }
       }
       Text(this.format(addMonths(this.first(), index), 'title')).layoutWeight(1).textAlign(TextAlign.Center)
         .fontFeature('"tnum" on')
@@ -171,17 +171,17 @@ export struct DazzCalendar {
         .lineHeight(this.tokens.fontSize(this.tokens.type('labelMedium').leading)).fontColor(this.tokens.color('content'))
       if (this.navigation) {
         if (index === this.months - 1) { DazzIconButton({ label: 'Next month', icon: 'ChevronRight12Regular', focusControlID: this.owner + '-next', onAction: () => this.setMonth(addMonths(this.first(), 1)) }) }
-        else { Row() {}.width(this.tokens.size('tiny')).height(this.tokens.size('tiny')) }
+        else { Row() {}.width(this.tokens.size('medium')).height(this.tokens.size('medium')) }
       }
     }.width(this.monthWidth())
   }
   @LocalBuilder day(day: Date, index: number) {
     Button({ type: ButtonType.Normal }) {
       Stack({ alignContent: Alignment.Center }) {
-        Text(String(day.getDate())).fontSize(this.tokens.fontSize(this.tokens.type('labelQuiet').size))
+        Text(String(day.getDate())).fontSize(this.tokens.fontSize(this.tokens.type('labelMedium').size))
           .fontFeature('"tnum" on')
-          .fontWeight(this.tokens.type(this.dayState(day).picked ? 'labelMedium' : sameDay(day, this.today) ? 'labelStrong' : 'labelQuiet').weight)
-          .lineHeight(this.tokens.fontSize(this.tokens.type('labelQuiet').size)).fontColor(this.ink(day, index))
+          .fontWeight(this.dayState(day).picked ? this.tokens.type('labelMedium').weight : sameDay(day, this.today) ? 700 : 500)
+          .lineHeight(this.tokens.fontSize(this.tokens.type('labelMedium').size)).fontColor(this.ink(day, index))
         if (sameDay(day, this.today)) {
           Circle().width(this.tokens.metric('spacing.0.5')).height(this.tokens.metric('spacing.0.5')).fill(this.ink(day, index))
             .position({ x: (this.cell() - this.tokens.metric('spacing.0.5')) / 2, y: this.cell() - 2 * this.tokens.metric('spacing.0.5') })
@@ -226,7 +226,7 @@ export struct DazzCalendar {
           Row({ space: this.tokens.metric('calendar.cell-gap') }) {
             ForEach([0, 1, 2, 3, 4, 5, 6], (weekday: number) => {
               Text(this.format(addDays(new Date(2024, 0, 7), this.weekStartsOn + weekday), 'weekday'))
-                .fontSize(this.tokens.fontSize(this.tokens.type('captionSmall').size)).fontWeight(this.tokens.type('labelSmall').weight)
+                .fontSize(this.tokens.fontSize(this.tokens.type('captionSmall').size)).fontWeight(this.tokens.type('labelTiny').weight)
                 .fontColor(this.tokens.color('content-subtle')).textAlign(TextAlign.Center)
                 .width(this.cell()).height(this.tokens.metric('spacing.5')).accessibilityLevel('no')
             })

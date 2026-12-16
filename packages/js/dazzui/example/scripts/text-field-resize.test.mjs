@@ -79,17 +79,17 @@ test('textarea corner resizes vertically without editing, focusing or revealing 
         n.setSelectionRange(5, 9)
       })
       const before = await measure()
-      assert.equal(before.height, 80)
-      assert.deepEqual(await drag(70, 44), { ...before, height: 124 })
+      assert(Math.abs(before.height - (3 * 13 * 1.6 + 22)) < 0.02)
+      assert.deepEqual(await drag(70, 44), { ...before, height: 128 })
       await page.mouse.move(600, 300)
       assert.equal(
         (await measure()).height,
-        124,
+        128,
         'release outside ends resizing'
       )
       assert.deepEqual(
         await drag(-60, -500),
-        before,
+        { ...before, height: 80 },
         'ds minimum still applies'
       )
     }
@@ -125,7 +125,7 @@ test('textarea corner resizes vertically without editing, focusing or revealing 
     await page.mouse.move(from.x, from.y)
     assert.equal(
       (await measure()).height,
-      80,
+      84,
       'moving back restores the starting size'
     )
     await page.mouse.up()
@@ -138,7 +138,7 @@ test('textarea corner resizes vertically without editing, focusing or revealing 
     })
     const scrolled = await measure()
     assert.equal(scrolled.scroll, 40)
-    assert.deepEqual(await drag(70, 44), { ...scrolled, height: 124 })
+    assert.deepEqual(await drag(70, 44), { ...scrolled, height: 128 })
   } finally {
     await browser.close()
     await server.close()

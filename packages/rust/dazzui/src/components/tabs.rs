@@ -340,7 +340,7 @@ fn chrome(t: &ThemeTokens, selected: bool) -> gpui::Div {
         .font_family(t.label_medium.face.family())
         .text_size(px(t.label_medium.size))
         .font_weight(if selected {
-            t.label_strong.font_weight()
+            t.label_medium.with_weight(700).font_weight()
         } else {
             t.label_medium.font_weight()
         })
@@ -502,7 +502,7 @@ impl RenderOnce for Tabs {
             metrics.read(cx),
             active,
             trailing,
-            t.control_tiny_size + t.spacing_1,
+            t.control_small_size + t.spacing_1,
         );
         let hovered = metrics.read(cx).hovered.clone();
         let mut shown = Vec::new();
@@ -584,7 +584,7 @@ impl RenderOnce for Tabs {
                         || hovered.as_ref() == Some(&item.value)
                         || focus_visible(close_focus, window, cx);
                     row = row
-                        .pr(px(t.control_tiny_size - t.spacing_1_5 + t.spacing_1))
+                        .pr(px(t.control_small_size - t.spacing_1_5 + t.spacing_1))
                         .child(
                             div()
                                 .absolute()
@@ -601,7 +601,7 @@ impl RenderOnce for Tabs {
                                         format!("Close {}", item.label),
                                     )
                                     .focus_handle(close_focus.clone())
-                                    .size(Size::Tiny)
+                                    .size(Size::Small)
                                     .variant(Variant::Plain)
                                     .tint(Tint::Neutral)
                                     .on_click(move |_, window, cx| {
@@ -774,7 +774,7 @@ impl RenderOnce for Tabs {
                     .children(body(item, false, &id, true, t, window, cx)),
             );
             if item.closable && self.on_close.is_some() {
-                whole = whole.pr(px(t.control_tiny_size - t.spacing_1_5 + t.spacing_1));
+                whole = whole.pr(px(t.control_small_size - t.spacing_1_5 + t.spacing_1));
             }
             ruler = ruler
                 .child(whole.child(measure(metrics.clone(), 1, index)))

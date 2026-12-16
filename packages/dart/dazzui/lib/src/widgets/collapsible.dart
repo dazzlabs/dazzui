@@ -112,8 +112,9 @@ class DisclosureHeader extends StatelessWidget {
               ),
               if (meta != null)
                 DefaultTextStyle.merge(
-                  style: vars.labelQuiet.copyWith(
-                    fontSize: vars.labelSmall.fontSize,
+                  style: vars.labelMedium.copyWith(
+                    fontWeight: FontWeight.w500,
+                    fontSize: vars.labelTiny.fontSize,
                     color: vars.colorContentFaint,
                   ),
                   child: meta!,

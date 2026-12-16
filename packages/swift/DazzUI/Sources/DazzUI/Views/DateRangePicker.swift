@@ -474,14 +474,14 @@ public struct DateRangePicker: View {
       ) { state in
         DazzUI.Button(
           strings.presets,
-          size: .tiny,
+          size: .small,
           variant: .plain,
           tint: .neutral,
           trailing: Icon(.chevronDown12Regular),
           action: state.toggle
         )
       }
-      .padding(.leading, -(vars.controlTinyPaddingInline + vars.spacingPx))
+      .padding(.leading, -(vars.controlSmallPaddingInline + vars.spacingPx))
 
       end(
         label: strings.start,
@@ -524,7 +524,7 @@ public struct DateRangePicker: View {
   private func key(_ text: String) -> some View {
     let vars = theme.vars
     return Text(text.uppercased())
-      .font(.system(size: vars.captionSmall.size, weight: vars.labelSmall.weight))
+      .font(.system(size: vars.captionSmall.size, weight: vars.labelTiny.weight))
       .tracking(0.06 * vars.captionSmall.size)
       .foregroundStyle(vars.colorContentSubtle)
       .frame(height: vars.captionSmall.size)
@@ -550,7 +550,7 @@ public struct DateRangePicker: View {
       key(label)
       HStack(spacing: vars.spacing2) {
         Text(strings.day(date))
-          .font(.system(size: vars.labelQuiet.size, weight: vars.labelQuiet.weight))
+          .font(.system(size: vars.labelMedium.size, weight: .medium))
           .monospacedDigit()
           .lineLimit(1)
           .frame(maxWidth: .infinity, alignment: .leading)
@@ -581,7 +581,7 @@ public struct DateRangePicker: View {
           Summary(value: draft.value, strings: strings, math: math)
         }
       }
-      .font(.system(size: vars.labelSmall.size, weight: vars.labelSmall.weight))
+      .font(.system(size: vars.labelTiny.size, weight: vars.labelTiny.weight))
       .monospacedDigit()
       .foregroundStyle(vars.colorContentSecondary)
       .lineLimit(1)

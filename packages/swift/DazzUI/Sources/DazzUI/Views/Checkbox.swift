@@ -84,9 +84,9 @@ public struct Checkbox<Label: View>: View {
         // than that would be set by the face rather than by the design —
         // which is the opposite of what `checkbox.css` says, where the
         // boxes set the density of a stacked checklist.
-        .frame(height: vars.labelQuiet.lineHeight)
+        .frame(height: vars.labelMedium.lineHeight)
       }
-      .font(.system(size: vars.labelQuiet.size, weight: labelWeight))
+      .font(.system(size: vars.labelMedium.size, weight: labelWeight))
       .foregroundStyle(checked ? vars.colorContent : vars.colorContentMuted)
       .multilineTextAlignment(.leading)
       .opacity(state.enabled ? 1 : Self.disabledOpacity)
@@ -155,7 +155,7 @@ public struct Checkbox<Label: View>: View {
   }
 
   private var labelWeight: Font.Weight {
-    checked ? theme.vars.labelMedium.weight : theme.vars.labelQuiet.weight
+    checked ? theme.vars.labelMedium.weight : .medium
   }
 
   /// `:disabled { opacity: 0.6 }` — the stylesheet states the number outright,

@@ -236,7 +236,7 @@ impl FormField {
             .as_ref()
             .map(Input::widget)
             .unwrap_or_else(|| focus_in(control));
-        let title = crate::label(label, "label-small");
+        let title = crate::label(label, "label-tiny");
         title.add_css_class("dz-form-field-label");
         title.set_halign(gtk::Align::Start);
         title.set_mnemonic_widget(Some(&target));
@@ -252,7 +252,7 @@ impl FormField {
         title.add_controller(click);
         field.append(&title);
         field.append(control);
-        let description = crate::label(hint.unwrap_or(""), "label-quiet");
+        let description = crate::label(hint.unwrap_or(""), "label-medium");
         description.add_css_class("dz-form-field-hint");
         description.set_wrap(true);
         let hint_slot = super::hint_layout::wrap(&description);

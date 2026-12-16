@@ -114,7 +114,7 @@ impl RenderOnce for Fieldset {
                 .text_color(t.color_content_subtle.hsla())
                 .font_family(caption.face.family())
                 .text_size(px(caption.size))
-                .font_weight(t.label_small.font_weight())
+                .font_weight(t.label_tiny.font_weight())
                 .line_height(px(caption.size))
                 .child(legend)
         });

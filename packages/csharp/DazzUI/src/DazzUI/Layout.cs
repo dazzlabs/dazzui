@@ -13,7 +13,7 @@ public sealed class ActionBar : Surface
     public ActionBarAlignment Alignment { get; set; } = ActionBarAlignment.End;
     protected override void RefreshAppearance()
     {
-        var gap = Theme.Number("control.small.gap");
+        var gap = Theme.Number("spacing.1.5");
         if (Alignment != ActionBarAlignment.Between)
         {
             // Keep live children attached during appearance changes; moving a
@@ -213,7 +213,7 @@ public sealed class PreferenceRow : Surface
         grid.ColumnDefinitions.Clear();
         if (Leading is not null) grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        var title = Theme.Text(Label, "labelQuiet");
+        var title = Theme.Text(Label, "labelMedium", Microsoft.UI.Text.FontWeights.Medium);
         title.TextTrimming = TextTrimming.CharacterEllipsis;
         title.TextWrapping = TextWrapping.NoWrap;
         var text = new StackPanel { Spacing = Theme.Number("spacing.1"), VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(0, Theme.Number("preferences.row-padding"), 0, Theme.Number("preferences.row-padding")), Children = { title } };
@@ -351,8 +351,8 @@ public class NavItem : Toggle
             : Theme.Brush(!IsEnabled ? "color.content-faint" : state is "hovered" or "pressed" ? "color.content" : "color.content-nav");
         BorderThickness = new Thickness(0);
         Skin.SetCorner(this, Theme.Number("radius.small"));
-        var type = IsChecked == true ? "labelMedium" : "labelQuiet";
-        Theme.Typography(this, type);
+        const string type = "labelMedium";
+        Theme.Typography(this, type, IsChecked == true ? null : Microsoft.UI.Text.FontWeights.Medium);
         // The glyph and the label share a sixteen-pixel line, leaving six
         // pixels of block inset in the twenty-eight-pixel row. The web's line
         // is twelve pixels because the browser lets a glyph overflow; a
@@ -700,8 +700,8 @@ public class SidebarHeading : Surface
         dirty = false;
         Padding = new Thickness(Theme.Number("sidebar.item.padding.inline"), Theme.Number("spacing.1"), Theme.Number("sidebar.item.padding.inline"), Theme.Number("spacing.1"));
         Foreground = Theme.Brush("color.content-faint");
-        Theme.Typography(this, "labelSmall");
-        Skin.TextLine(this, Theme.Text("", "labelSmall").LineHeight);
+        Theme.Typography(this, "labelTiny");
+        Skin.TextLine(this, Theme.Text("", "labelTiny").LineHeight);
         Content = label;
     }
 }
@@ -774,7 +774,7 @@ public sealed class SidebarMenuSubItem : Surface
 }
 public sealed class SidebarMenuSubButton : NavItem
 {
-    public SidebarMenuSubButton() { DefaultStyleKey = typeof(SidebarMenuSubButton); Size = ControlSize.Small; }
+    public SidebarMenuSubButton() { DefaultStyleKey = typeof(SidebarMenuSubButton); Size = ControlSize.Medium; }
 }
 public sealed class SidebarMenuSkeleton : Surface
 {

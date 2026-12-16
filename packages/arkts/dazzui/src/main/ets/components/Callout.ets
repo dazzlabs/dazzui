@@ -14,8 +14,8 @@ export struct DazzCallout {
     Column({ space: this.tokens.metric('spacing.2') }) {
       if (this.title) {
         Text(this.title)
-          .fontSize(this.tokens.fontSize(this.tokens.type('labelSmall').size))
-          .fontWeight(this.tokens.type('labelStrong').weight)
+          .fontSize(this.tokens.fontSize(this.tokens.type('labelTiny').size))
+          .fontWeight(700)
           .fontColor(
             this.tokens.paint('tinted', 'content', 'normal', this.tint)
           )

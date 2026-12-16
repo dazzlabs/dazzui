@@ -158,7 +158,7 @@ public struct DialogHeader<Leading: View, Accessory: View>: View {
       Text(title)
         // The title takes the label's weight at the title face's size, and
         // tightens a hundredth of an em the way a heading is set.
-        .font(.system(size: vars.titleSmall.size, weight: vars.labelStrong.weight))
+        .font(.system(size: vars.titleSmall.size, weight: .bold))
         .tracking(titleTracking * vars.titleSmall.size)
         .foregroundStyle(vars.colorContent)
       if let subtitle {

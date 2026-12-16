@@ -662,7 +662,7 @@ impl Calendar {
                         label,
                         Variant::Plain,
                         Tint::Neutral,
-                        Size::Tiny,
+                        Size::Medium,
                     );
                     attach_hint(&button, label);
                     let weak = self.downgrade();

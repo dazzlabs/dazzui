@@ -58,7 +58,7 @@ impl RenderOnce for Spinner {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = cx.theme();
         let edge = match self.size {
-            Size::Tiny | Size::Small => t.spacing_3_5,
+            Size::Small => t.spacing_3_5,
             Size::Medium => t.spacing_4,
             Size::Large => t.spacing_5,
         };

@@ -10,7 +10,7 @@ namespace DazzUI.Example;
 public sealed class ThemePanel : Surface
 {
     private readonly Shell shell;
-    private readonly Toggle mode = new() { Variant = ControlVariant.Plain, Size = ControlSize.Tiny };
+    private readonly Toggle mode = new() { Variant = ControlVariant.Plain, Size = ControlSize.Small };
     private readonly Grid head = new();
     private readonly Toggle systemSizing = new() { Content = "Follow system sizing", Size = ControlSize.Small };
     private readonly List<(Grid Grid, int Count)> grids = [];
@@ -21,7 +21,7 @@ public sealed class ThemePanel : Surface
         this.shell = shell;
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        head.Children.Add(new Styled("Theme", "bodyMedium") { Weight = "labelStrong", VerticalAlignment = VerticalAlignment.Center });
+        head.Children.Add(new Styled("Theme", "bodyMedium") { Weight = Microsoft.UI.Text.FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center });
         mode.Click += (_, _) => shell.Choose(shell.Theme with { Dark = !shell.Theme.Dark });
         Grid.SetColumn(mode, 1);
         head.Children.Add(mode);
@@ -100,7 +100,7 @@ internal sealed class ThemeTile : Surface
     {
         this.family = family;
         preview = new ThemePreview(new ThemeChoice(family.Value)) { Framed = false };
-        name = new Styled(family.Title, "labelSmall") { Trimmed = true, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        name = new Styled(family.Title, "labelTiny") { Trimmed = true, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         var column = new Grid { RowDefinitions = { new RowDefinition { Height = GridLength.Auto }, new RowDefinition { Height = GridLength.Auto } } };
         column.Children.Add(preview);
         Grid.SetRow(name, 1);

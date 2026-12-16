@@ -50,7 +50,7 @@ impl RenderOnce for SectionLabel {
         };
         div()
             .flex()
-            .type_style(t.label_small)
+            .type_style(t.label_tiny)
             .text_color(color)
             .children(self.children)
     }

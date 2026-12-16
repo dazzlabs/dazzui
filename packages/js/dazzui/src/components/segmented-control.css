@@ -44,9 +44,9 @@
      which an explicit height hides until the box stops being explicit. */
   padding-block: 0;
   border-radius: calc(var(--control-radius) - var(--segmented-control-inset));
-  font-family: var(--label-quiet-font-family);
+  font-family: var(--font-ui);
   font-size: var(--control-font-size);
-  font-weight: var(--label-quiet-font-weight);
+  font-weight: var(--base-font-weight-medium);
   line-height: 1;
   border: 0;
   background: none;

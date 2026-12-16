@@ -161,7 +161,7 @@ export struct SceneInline {
       }, (index: number) => String(index))
     }.fontSize(this.tokens.fontSize(this.title()?.size ?? this.tokens.type(this.prose).size))
       .lineHeight(this.tokens.fontSize(this.title()?.leading ?? this.tokens.type(this.prose).leading))
-      .fontWeight(this.node.fields?.['strong']?.boolean ? this.tokens.type('labelStrong').weight : this.title()?.weight ?? this.tokens.type(this.prose).weight)
+      .fontWeight(this.node.fields?.['strong']?.boolean ? 700 : this.title()?.weight ?? this.tokens.type(this.prose).weight)
       .fontColor(this.ink())
       .maxLines(this.title() ? 1 : undefined).textOverflow({ overflow: this.title() ? TextOverflow.Ellipsis : TextOverflow.None })
       .copyOption(this.title() ? CopyOptions.None : CopyOptions.LocalDevice)

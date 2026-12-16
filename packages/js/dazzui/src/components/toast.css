@@ -69,8 +69,8 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--control-tiny-size);
-  height: var(--control-tiny-size);
+  width: var(--control-small-size);
+  height: var(--control-small-size);
   padding: 0;
   border: 0;
   border-radius: var(--radius-small);

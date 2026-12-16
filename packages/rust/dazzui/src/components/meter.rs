@@ -73,13 +73,13 @@ impl RenderOnce for Meter {
         let span = (self.max - self.min).max(f32::EPSILON);
         let fraction = ((self.value - self.min) / span).clamp(0.0, 1.0);
         let height = groove_height(self.size, t);
-        let label_size = t.label_small.size;
+        let label_size = t.label_tiny.size;
 
         let head = (self.label.is_some() || self.show_value).then(|| {
             let label = self.label.map(|label| {
                 div()
                     .text_color(t.color_content.hsla())
-                    .font_family(t.label_quiet.face.family())
+                    .font_family(t.label_medium.face.family())
                     .text_size(px(label_size))
                     .font_weight(t.label_medium.font_weight())
                     .line_height(px(label_size))
@@ -88,7 +88,7 @@ impl RenderOnce for Meter {
             // The two runs share a baseline, and two faces set solid put it
             // at different heights: the one whose baseline sits higher is
             // lowered to meet the other, as `align-items: baseline` does.
-            let label_base = baseline(t.label_quiet.face, label_size, label_size, window);
+            let label_base = baseline(t.label_medium.face, label_size, label_size, window);
             let value_base = baseline(Face::Mono, label_size, label_size, window);
             let label = label.map(|label| label.mt(px((value_base - label_base).max(0.0))));
             // A reading: the mono face, so a column of meters keeps its

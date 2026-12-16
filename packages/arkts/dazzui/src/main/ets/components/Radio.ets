@@ -51,13 +51,11 @@ export struct DazzRadioGroup {
                 if (checked) this.choose(item)
               })
             Text(item.label)
-              .fontSize(this.tokens.fontSize(this.tokens.type('labelSmall').size))
+              .fontSize(this.tokens.fontSize(this.tokens.type('labelTiny').size))
               .fontWeight(
-                this.tokens.type(
-                  (this.value ?? this.localValue) === item.value
-                    ? 'labelSmall'
-                    : 'labelQuiet'
-                ).weight
+                (this.value ?? this.localValue) === item.value
+                    ? this.tokens.type('labelTiny').weight
+                    : 500
               )
               .fontColor(this.tokens.color('content'))
               .onClick(() => this.choose(item))

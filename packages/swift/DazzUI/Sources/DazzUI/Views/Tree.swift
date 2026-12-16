@@ -298,14 +298,14 @@ private struct Row: View {
 
   private var face: Font {
     let vars = theme.vars
-    let step = size == .small ? vars.labelSmall.size : vars.labelQuiet.size
+    let step = size == .small ? vars.labelTiny.size : vars.labelMedium.size
     // Selection shifts weight as well as colour, the way every selected thing
     // in this system does. On a column of forty rows the weight is doing most
     // of the work — one grade of colour is hardest to find in exactly this
     // shape.
     return .system(
       size: step,
-      weight: selected ? vars.labelMedium.weight : vars.labelQuiet.weight
+      weight: selected ? vars.labelMedium.weight : .medium
     )
   }
 

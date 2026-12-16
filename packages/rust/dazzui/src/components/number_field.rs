@@ -936,14 +936,14 @@ impl RenderOnce for NumberField {
                 -1.0,
             ));
 
-        let label = t.label_quiet;
+        let label = t.label_medium.with_weight(500);
         let unit = self.unit.map(|unit| {
             div()
                 .flex_none()
                 .text_color(t.color_content_faint.hsla())
                 .font_family(label.face.family())
-                .text_size(px(t.label_small.size))
-                .line_height(px(t.label_small.size))
+                .text_size(px(t.label_tiny.size))
+                .line_height(px(t.label_tiny.size))
                 .child(unit)
         });
 
