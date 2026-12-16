@@ -66,6 +66,7 @@
 @import '../components/popup.css';
 /* After popup.css: the menu's panel and rows are that shared sheet, and only
    its checked row and its bar are its own. */
+@import '../components/list-view.css';
 @import '../components/menu.css';
 /* After popup.css: the same sheet holding content rather than rows. */
 @import '../components/popover.css';

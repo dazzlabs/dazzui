@@ -245,6 +245,30 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   offset, row heights and space for hidden headings and submenus. Hidden
   content must leave the focus order and accessibility tree.
 
+## ListView and GridList in React and macOS SwiftUI
+
+A ListView is a one-column GridList. Supply an ordered collection with
+stable unique IDs and a non-interactive item renderer. A positive fixed
+row stride (32 by default) includes the entire cell. Cells share width
+equally and use spacing.3 inline insets. Consecutive equal section names
+form one group. Each group starts a new row with a pinned 28-unit label.
+The empty and trailing loading slots each take one stride. Loading takes
+precedence over empty. Opt into following the end for append-only streams.
+
+Use the normal hover surface, tinted selection and an inset focus ring.
+Arrow keys move focus. Space selects. Command (Control on Windows)
+toggles in multiple mode and Shift extends a range in source order.
+An incomplete last line clamps the column before moving to another group.
+
+Base UI has no grouped virtual listbox. React computes section offsets and
+mounts the viewport with overscan. SwiftUI uses LazyVGrid, including for
+one column. Native equivalents should use ItemsView on Windows, a GTK
+list or grid factory, fixed-extent Flutter slivers, GPUI uniform_list or
+ArkUI LazyForEach. Share selection IDs and heights, leaving prefetch and
+recycling to each platform. Compare the first and last of 10,000 frames,
+group boundaries, partial final rows, selection after scrolling away and
+back, empty and loading, and tail following when a record is appended.
+
 ## Preference sections in React and SwiftUI
 
 `PreferenceSection` follows the active theme by default. React calls the
