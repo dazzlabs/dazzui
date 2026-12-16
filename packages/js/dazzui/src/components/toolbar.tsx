@@ -5,11 +5,11 @@ import { cx } from '../lib/cx'
 import { Button } from './button'
 import { Icon } from './icon'
 import { IconButton } from './icon-button'
-import { Menu, type MenuItem } from './menu'
+import { Menu, type MenuAction } from './menu'
 import { TextField } from './text-field'
 
 export interface ToolbarAction extends Pick<
-  MenuItem,
+  MenuAction,
   'label' | 'disabled' | 'onSelect'
 > {
   id?: string
