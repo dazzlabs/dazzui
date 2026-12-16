@@ -195,6 +195,35 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   is a lone glyph is square at the control height, which is what lets the two
   sit in one toolbar without a seam. A trigger that opens something is neither
   — a disclosure is `aria-expanded` and a dialog trigger is the dialog.
+- **DataGrid in React and macOS SwiftUI.**
+  Keep Table for static composition. Use DataGrid for an indexed array of
+  records with unique stable IDs. Base UI provides the checkbox, including
+  its mixed state, but has no virtual table primitive. React windows the
+  visible rows with overscan. SwiftUI uses a native scrolling lazy stack
+  with one child per row and optional pinned section headers. Sorting may
+  visit every record. Rendering cells must stay proportional to the viewport.
+
+  The header uses spacing.8 and the chrome surface. Rows default to 32
+  logical units, with the bottom hairline inside each fixed stride. Supply
+  one positive row height for all records. The leading checkbox column
+  uses spacing.10. Remaining columns share widths across header and body,
+  including spacing.3 horizontal insets. Align start or end. Drag a divider
+  to change its column up to the configured minimum (56 by default).
+  Horizontal overflow scrolls both bands together.
+
+  Activate a sortable heading to cycle ascending, descending, source order.
+  Selection follows IDs, never offsets. Shift extends from the anchor in
+  display order, Command (Control on Windows) toggles. The header checkbox
+  counts the entire source. Arrow keys move the active row independently.
+  React and macOS 14+ also accept Space to toggle the active row.
+
+  For conformance, compare the aligned edges, row pitch, header position and
+  selected IDs at the start and after 100 rows of scroll in the 10,000-row
+  build history. Repeat with the header unpinned. Check mixed and all,
+  reverse a sort then clear it, shrink a column, and verify the final
+  record remains keyboard reachable. Compare visible cells only, allowing
+  native prefetch to differ. Future ports should use their native recycling
+  tables or fixed-extent lists with these same checkpoints.
 - Pick the recipe by what the part *is*, not by which colour looks right.
   `normal` is the neutral control — its hover wash is `surface-muted`, which is
   what a menu item, a table row, or a preference row wants. `plain` is the
@@ -244,37 +273,6 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   `sidebar.item.padding.inline` + half of `icon.medium`. Keep the scroll
   offset, row heights and space for hidden headings and submenus. Hidden
   content must leave the focus order and accessibility tree.
-
-## DataGrid in React and macOS SwiftUI
-
-Keep Table for static composition. Use DataGrid for an indexed array of
-records with unique stable IDs. Base UI provides the checkbox, including
-its mixed state, but has no virtual table primitive. React windows the
-visible rows with overscan. SwiftUI uses a native scrolling lazy stack
-with one child per row and optional pinned section headers. Sorting may
-visit every record. Rendering cells must stay proportional to the viewport.
-
-The header uses spacing.8 and the chrome surface. Rows default to 32
-logical units, with the bottom hairline inside each fixed stride. Supply
-one positive row height for all records. The leading checkbox column
-uses spacing.10. Remaining columns share widths across header and body,
-including spacing.3 horizontal insets. Align start or end. Drag a divider
-to change its column up to the configured minimum (56 by default).
-Horizontal overflow scrolls both bands together.
-
-Activate a sortable heading to cycle ascending, descending, source order.
-Selection follows IDs, never offsets. Shift extends from the anchor in
-display order, Command (Control on Windows) toggles. The header checkbox
-counts the entire source. Arrow keys move the active row independently.
-React and macOS 14+ also accept Space to toggle the active row.
-
-For conformance, compare the aligned edges, row pitch, header position and
-selected IDs at the start and after 100 rows of scroll in the 10,000-row
-build history. Repeat with the header unpinned. Check mixed and all,
-reverse a sort then clear it, shrink a column, and verify the final
-record remains keyboard reachable. Compare visible cells only, allowing
-native prefetch to differ. Future ports should use their native recycling
-tables or fixed-extent lists with these same checkpoints.
 
 ## Preference sections in React and SwiftUI
 

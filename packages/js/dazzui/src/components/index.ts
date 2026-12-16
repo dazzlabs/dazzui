@@ -59,12 +59,6 @@ export {
   type ComboboxProps,
 } from './combobox'
 export {
-  DataGrid,
-  type DataGridProps,
-  type DataGridColumn,
-  type DataGridSort,
-} from './data-grid'
-export {
   DATE_RANGE_DURATIONS,
   DATE_RANGE_PRESETS,
   DateRangePicker,
@@ -75,6 +69,12 @@ export {
   presetRange,
   type DateRangeValue,
 } from './date-range-picker'
+export {
+  DataGrid,
+  type DataGridProps,
+  type DataGridColumn,
+  type DataGridSort,
+} from './data-grid'
 export {
   Dialog,
   DialogBody,
