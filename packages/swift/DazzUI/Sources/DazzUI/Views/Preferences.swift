@@ -518,8 +518,13 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
     return HStack(alignment: stackAlignment, spacing: vars.spacing25) {
       // Uncoloured on purpose: a Badge or a Switch in these slots keeps its
       // own ink rather than inheriting a wash.
-      icon()
-        .environment(\.dazzIconSize, vars.iconMedium)
+      if Icon.self != EmptyView.self {
+        // A top-aligned glyph belongs to the title line, above any wrapped note.
+        icon()
+          .environment(\.dazzIconSize, vars.iconMedium)
+          .frame(minHeight: align == .top ? titleStyle.lineHeight : nil)
+          .padding(.top, align == .top ? pad : 0)
+      }
       VStack(alignment: .leading, spacing: usesGroupedMetrics ? vars.spacing05 : vars.spacing1) {
         Text(title)
           .preferenceLine(titleStyle)
