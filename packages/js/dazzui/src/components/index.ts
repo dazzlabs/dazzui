@@ -106,6 +106,15 @@ export {
 } from './drawer'
 export { EditableText, type EditableTextProps } from './editable-text'
 export { EmptyState, type EmptyStateProps } from './empty-state'
+export {
+  FileDropzone,
+  type FileDropzoneProps,
+  FileTrigger,
+  type FileTriggerProps,
+  type FilePickerProps,
+  FileItem,
+  type FileItemProps,
+} from './file-dropzone'
 export { Fieldset, type FieldsetProps, Form, type FormProps } from './form'
 export { FormField, type FormFieldProps } from './form-field'
 export { Icon, type IconGlyph, type IconProps } from './icon'
