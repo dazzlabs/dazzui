@@ -1,5 +1,3 @@
-import FluentIcons
-
 import SwiftUI
 
 /// A run of code inside a sentence — a flag, a path, an identifier.
@@ -7,29 +5,6 @@ import SwiftUI
 /// A wash and a face, not a box: the chip corner and the half-step inset keep
 /// it separable from the prose around it without breaking the line's rhythm,
 /// which is what a border at this size always does.
-#if os(Windows) || os(Linux) || CROSS_SWIFTUI_HARMONY
-  import class NativeAPI.Clipboard
-#elseif os(WASI)
-  import JavaScriptKit
-#endif
-
-/// How long the tick stands after a copy.
-///
-/// A file-scope constant rather than a static on the view: `CodeBlock` is
-/// generic over its actions, and a generic type cannot carry a stored static.
-
-/// A block of code, read rather than edited.
-///
-/// The gutter is a column of its own rather than text in the same run, so a
-/// selection that crosses ten lines takes ten lines of code and not ten line
-/// numbers — the single thing a reader does with one of these, and the thing a
-/// numbered run gets wrong. It also sits outside the scroller, so it stays put
-/// while the code slides under it.
-///
-/// A head is drawn only where there is something to put in it. A block with no
-/// title, no language and nothing to press is the code alone, because a bar
-/// holding one label says less than the space it takes.
-
 public struct Code: View {
   public var code: String
 
@@ -54,7 +29,19 @@ public struct Code: View {
       .clipShape(RoundedRectangle(cornerRadius: vars.radiusTiny, style: .circular))
   }
 }
-private let codeBlockCopiedFor: Double = 1.6
+
+/// A block of code, read rather than edited.
+///
+/// The gutter is a column of its own rather than text in the same run, so a
+/// selection that crosses ten lines takes ten lines of code and not ten line
+/// numbers — the single thing a reader does with one of these, and the thing a
+/// numbered run gets wrong. It also sits outside the scroller, so it stays put
+/// while the code slides under it.
+///
+/// A head is drawn only where there is something to put in it. A block with no
+/// title, no language and nothing to press is the code alone, because a bar
+/// holding one label says less than the space it takes.
+
 public struct CodeBlock<Actions: View>: View {
   public var code: String
   /// What the block is — a path, a filename, a shell's name.
@@ -71,7 +58,6 @@ public struct CodeBlock<Actions: View>: View {
   @ViewBuilder public var actions: () -> Actions
 
   @Environment(\.theme) private var theme
-  @State private var copied = false
 
   public init(
     code: String,
@@ -198,11 +184,7 @@ public struct CodeBlock<Actions: View>: View {
       Spacer(minLength: 0)
       actions()
       if copyable {
-        IconButton(
-          label: copied ? "Copied" : "Copy",
-          icon: copied ? .checkmark16Regular : .copy16Regular,
-          action: copy
-        )
+        CopyButton(value: String(trimmedBody))
       }
     }
     .padding(.vertical, vars.spacing1)
@@ -254,39 +236,6 @@ public struct CodeBlock<Actions: View>: View {
     .padding(.leading, lineNumbers ? 0 : vars.spacing3)
     .padding(.trailing, vars.spacing3)
     .frame(maxWidth: .infinity, alignment: .leading)
-  }
-
-  private func copy() {
-    let text = String(trimmedBody)
-    #if os(macOS)
-      NSPasteboard.general.clearContents()
-      NSPasteboard.general.setString(text, forType: .string)
-    #elseif os(Windows) || os(Linux) || CROSS_SWIFTUI_HARMONY
-      guard NativeAPI.Clipboard.shared.writeText(text) else { return }
-    #elseif os(WASI)
-      guard let clipboard = JSObject.global.navigator.clipboard.object,
-        let promise = clipboard.writeText!(text).object
-      else { return }
-      _ = JSPromise(unsafelyWrapping: promise).then(success: { _ in
-        showCopied()
-        return .undefined
-      }, failure: { _ in .undefined })
-      return
-    #endif
-    #if !os(WASI)
-      showCopied()
-    #endif
-  }
-
-  private func showCopied() {
-    copied = true
-    // The tick outlives the copy by a second and a half, so the block may be
-    // gone by the time it should be cleared — which is harmless here, since
-    // the state goes with the view.
-    Task { @MainActor in
-      try? await Task.sleep(for: .seconds(codeBlockCopiedFor))
-      copied = false
-    }
   }
 }
 extension CodeBlock where Actions == EmptyView {

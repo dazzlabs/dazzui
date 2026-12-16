@@ -502,20 +502,12 @@ private struct TabsTab<Value: Hashable>: View {
 
   @Environment(\.theme) private var theme
   @State private var hovered = false
-  @State private var pulse = false
 
   var body: some View {
     let vars = theme.vars
     let labelStack = HStack(spacing: vars.spacing15) {
       if let status = item.status {
-        Circle()
-          .fill(dot(status, vars))
-          .frame(width: vars.spacing15, height: vars.spacing15)
-          .opacity(item.busy && pulse ? 0.35 : 1)
-          .onAppear {
-            guard !isRuler, item.busy else { return }
-            withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) { pulse = true }
-          }
+        StatusDot(status, busy: item.busy && !isRuler)
       }
       if let icon = item.icon {
         if isRuler {
@@ -600,14 +592,4 @@ private struct TabsTab<Value: Hashable>: View {
   }
 
   private var closeShown: Bool { selected || hovered }
-
-  private func dot(_ status: TabStatus, _ vars: ThemeVariables) -> Color {
-    switch status {
-    case .neutral: vars.colorBorderStrong
-    case .primary: vars.colorPrimary[500]
-    case .success: vars.colorSuccess[500]
-    case .warning: vars.colorWarning[400]
-    case .danger: vars.colorDanger[500]
-    }
-  }
 }

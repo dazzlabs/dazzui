@@ -54,6 +54,7 @@ export {
   type CheckboxProps,
   type CheckboxSize,
 } from './checkbox'
+export { CopyButton, type CopyButtonProps } from './copy-button'
 export { Code, CodeBlock, type CodeBlockProps, type CodeProps } from './code'
 export {
   CommandPalette,
@@ -318,6 +319,13 @@ export {
   type StatusBarSectionProps,
 } from './status-bar'
 export { Step, StepList, type StepProps, type StepStatus } from './step-list'
+export {
+  StatusDot,
+  Indicator,
+  type StatusDotProps,
+  type IndicatorProps,
+  type StatusTone,
+} from './status-dot'
 export { Switch, type SwitchProps, type SwitchSize } from './switch'
 export {
   DataGrid,
@@ -383,6 +391,7 @@ export {
   type ToolbarProps,
 } from './toolbar'
 export { Tooltip, type TooltipProps, TooltipProvider } from './tooltip'
+export { Text, Heading, type TextProps, type HeadingProps } from './typography'
 export { Tree, type TreeNode, type TreeProps, type TreeSize } from './tree'
 export {
   WindowBody,
