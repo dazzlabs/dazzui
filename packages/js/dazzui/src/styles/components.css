@@ -33,6 +33,7 @@
    target and the dismiss button. */
 @import '../components/tabs.css';
 @import '../components/tag.css';
+@import '../components/breadcrumb.css';
 @import '../components/button.css';
 /* After button.css in spirit: a day is a control and reads the profile's
    recipes the way a button does, but draws its own square. */
