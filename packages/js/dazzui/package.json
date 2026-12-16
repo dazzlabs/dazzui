@@ -7,6 +7,7 @@
     "*.css"
   ],
   "files": [
+    "src/dock.css",
     "dist",
     "src/generated"
   ],
@@ -18,6 +19,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./dock": {
+      "types": "./dist/dock.d.ts",
+      "import": "./dist/dock.js"
+    },
+    "./dock.css": "./src/dock.css",
     "./postcss": {
       "types": "./dist/postcss.d.ts",
       "import": "./dist/postcss.js"
