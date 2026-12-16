@@ -21,6 +21,11 @@ export {
   type BadgeVariant,
 } from './badge'
 export {
+  Breadcrumb,
+  type BreadcrumbItem,
+  type BreadcrumbProps,
+} from './breadcrumb'
+export {
   Button,
   type ButtonProps,
   type ButtonSize,

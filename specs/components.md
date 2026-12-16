@@ -86,6 +86,12 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   both pad by is `calc(var(--spacing-4) + var(--spacing-0-5))`. That keeps the
   scale the only source of lengths, and it keeps the value honest — a step and
   a half says what it is, where `18px` only says what it measures.
+- **Breadcrumb** keeps the root and current page in view. When the full
+  path no longer fits, a Menu between them holds the intervening parents
+  in path order. Each item has a stable id, independent of its display
+  label. Supplying `onPathSubmit` enables editing in the trailing space.
+  Enter submits, while Escape and loss of focus leave the path unchanged.
+
 - **A class on an icon is one class too few for `display`.** A Fluent icon
   brings its own sheet — `display: inline`, `line-height: 0`, the RTL flip —
   and appends it to the head as the first icon renders, which is after every
