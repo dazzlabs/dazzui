@@ -1,5 +1,7 @@
 import { ScrollArea, type ScrollAreaProps } from '@dazzlabs/dazzui'
-import type { Story } from '../../../lib/story'
+import type { Story } from '../lib/story'
+
+export const portable = false
 
 const files = [
   'App.swift',
