@@ -53,3 +53,7 @@ let package = Package(
     )
   ]
 )
+
+// Consumers opt into content views separately from the core component library.
+package.products.append(.library(name: "DazzUIExtras", targets: ["DazzUIExtras"]))
+package.targets.append(.target(name: "DazzUIExtras", dependencies: ["DazzUI"]))

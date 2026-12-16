@@ -8,6 +8,7 @@
   ],
   "files": [
     "dist",
+    "src/extras.css",
     "src/generated"
   ],
   "main": "./dist/index.js",
@@ -24,6 +25,11 @@
     },
     "./style.css": "./src/generated/style.css",
     "./components.css": "./dist/components.css",
+    "./extras": {
+      "types": "./dist/extras.d.ts",
+      "import": "./dist/extras.js"
+    },
+    "./extras.css": "./src/extras.css",
     "./package.json": "./package.json"
   },
   "scripts": {
