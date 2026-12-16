@@ -58,6 +58,20 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   `:hover`, which is what makes the keyboard and the pointer land on the same
   state. `[data-*]` was already the convention for variants; this is the same
   rule reaching the states.
+- **Status, clipboard and typography in React and SwiftUI.**
+  StatusDot uses the five tab colors and the tab pulse. Reduced motion leaves
+  it steady. Indicator places it inside the trailing lower corner without
+  intercepting a click. Label an independent mark and leave a redundant one
+  decorative. Tabs suppresses animation while measuring.
+
+  CopyButton writes exactly its value. Only a successful write starts the
+  CodeBlock feedback interval. A host may supply its own clipboard bridge.
+  CodeBlock keeps trimming trailing line breaks before passing the value.
+
+  Text and Heading use body and headline sizes. Heading level controls HTML
+  semantics independently of size. Both support semantic tones, single-line
+  truncation (takes precedence), a line clamp and tabular figures. SwiftUI
+  uses Typography.Text and Typography.Heading to avoid shadowing SwiftUI.Text.
 - One folder-level file pair per component: `src/components/<name>.tsx` and
   `<name>.css`, both listed in their registries (`components/index.ts`,
   `styles/components.css`).
@@ -244,22 +258,6 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   `sidebar.item.padding.inline` + half of `icon.medium`. Keep the scroll
   offset, row heights and space for hidden headings and submenus. Hidden
   content must leave the focus order and accessibility tree.
-
-## Status, clipboard and typography in React and SwiftUI
-
-StatusDot uses the five tab colors and the tab pulse. Reduced motion leaves
-it steady. Indicator places it inside the trailing lower corner without
-intercepting a click. Label an independent mark and leave a redundant one
-decorative. Tabs suppresses animation while measuring.
-
-CopyButton writes exactly its value. Only a successful write starts the
-CodeBlock feedback interval. A host may supply its own clipboard bridge.
-CodeBlock keeps trimming trailing line breaks before passing the value.
-
-Text and Heading use body and headline sizes. Heading level controls HTML
-semantics independently of size. Both support semantic tones, single-line
-truncation (takes precedence), a line clamp and tabular figures. SwiftUI
-uses Typography.Text and Typography.Heading to avoid shadowing SwiftUI.Text.
 
 ## Preference sections in React and SwiftUI
 

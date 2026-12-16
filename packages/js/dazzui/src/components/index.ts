@@ -48,6 +48,7 @@ export {
   type CheckboxProps,
   type CheckboxSize,
 } from './checkbox'
+export { CopyButton, type CopyButtonProps } from './copy-button'
 export { Code, CodeBlock, type CodeBlockProps, type CodeProps } from './code'
 export { Collapsible, type CollapsibleProps } from './collapsible'
 export {
@@ -219,6 +220,7 @@ export {
   type SplitterPanelProps,
   type SplitterProps,
 } from './splitter'
+export { Step, StepList, type StepProps, type StepStatus } from './step-list'
 export {
   StatusDot,
   Indicator,
@@ -226,7 +228,6 @@ export {
   type IndicatorProps,
   type StatusTone,
 } from './status-dot'
-export { Step, StepList, type StepProps, type StepStatus } from './step-list'
 export { Switch, type SwitchProps, type SwitchSize } from './switch'
 export {
   Table,
@@ -293,4 +294,3 @@ export {
   type WindowTitlebarProps,
   type WindowTitlebarSlots,
 } from './window-frame'
-export { CopyButton, type CopyButtonProps } from './copy-button'
