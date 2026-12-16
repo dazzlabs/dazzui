@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { desktopScene } from './desktop-scene.mjs'
+test('notification history separates cancellation, retry, read and clear', async t => {
+  const { page, show } = await desktopScene(t, 'notification-center')
+  page.setDefaultTimeout(4000)
+  await show('preview')
+  const click = name => page.getByRole('button', { name, exact: true }).click()
+  assert.equal(await page.getByLabel('2 unread').count(), 1)
+  await click('Cancel')
+  assert.equal(await page.getByRole('progressbar').count(), 0)
+  await click('Retry')
+  await page.getByText('Export saved').waitFor()
+  await click('Read all')
+  assert.equal(await page.getByLabel('Unread').count(), 0)
+  await click('Clear Sync stopped')
+  assert.equal(await page.getByRole('listitem').count(), 2)
+  await click('Clear all')
+  await page.getByText('No notifications').waitFor()
+  await show(1)
+  await click('Import')
+  await page.locator('.dz-toast__dismiss').click()
+  await click('History')
+  await page.locator('.dz-notifications').getByText('Import finished').waitFor()
+})
