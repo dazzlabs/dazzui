@@ -268,6 +268,15 @@ export {
   type ToggleItem,
   type ToggleProps,
 } from './toggle'
+export {
+  FileDropzone,
+  type FileDropzoneProps,
+  FileTrigger,
+  type FileTriggerProps,
+  type FilePickerProps,
+  FileItem,
+  type FileItemProps,
+} from './file-dropzone'
 export { Tooltip, type TooltipProps, TooltipProvider } from './tooltip'
 export { Tree, type TreeNode, type TreeProps, type TreeSize } from './tree'
 export {
