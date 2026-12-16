@@ -262,6 +262,7 @@ export {
   type ToastViewportProps,
   useToast,
 } from './toast'
+export { TokenField, type TokenFieldProps } from './token-field'
 export {
   Toggle,
   ToggleGroup,
