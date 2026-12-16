@@ -180,6 +180,26 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   Rust binding behind its `native-menus` cargo feature, and its native rows
   carry no icon or key-cap slots, since gpui cannot rasterize an element
   into the bitmap a native row wears.
+- **Desktop controls in React and SwiftUI.**
+  Menu, ContextMenu and Menubar share rows. A group heading and separator
+  are skipped by navigation. Checks remain independent beside a submenu.
+  The danger tone applies to enabled custom rows. Native menus retain system
+  colors. Base UI 1.9.0 adds Menu.FilterProvider, Input, List and Empty. Using
+  them would introduce a searchable list interaction and require upgrading
+  the shared dependency. Keep the 1.7.0 contract for these unfiltered menus.
+
+  Tabs places pinned items first in source order, without close or drag.
+  The active item still wins a place when space runs out. Drop a movable tab
+  onto another to request onReorder(source, target) by value. The owner moves
+  source to the index previously occupied by target and supplies the new array.
+
+  Slider marks are values in the domain. Vertical scales run upward and take
+  their height from the host. valueTooltip displays the dragged thumb's
+  formatted value. TextField adds clearable to single-line input, autoGrow
+  and a grapheme count (showCount) to multiline input. Rows set a minimum.
+
+  React re-exports DirectionProvider and CSPProvider. Set dir on the host to
+  match the provider and supply a response-specific nonce for Base UI styles.
 - `PreferenceThemeSwatches` is also available on Flutter, macOS SwiftUI and
   WinUI 3. Each option has a value, an accessible label and an optional theme
   override; omitting that override uses the value as the theme name. The

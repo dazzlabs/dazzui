@@ -30,6 +30,7 @@ export interface TabItem<T extends string = string> {
   detail?: string
   /** Whether the tab can be closed; `onClose` on the tabs is what closes it. */
   closable?: boolean
+  pinned?: boolean
   /** The tooltip; the label by default. */
   title?: string
   disabled?: boolean
@@ -40,6 +41,8 @@ export interface TabsProps<T extends string = string> {
   value: T | null
   onValueChange: (value: T) => void
   /** Closes a `closable` tab. */
+  /** Move source to the position of target within the unpinned tabs. */
+  onReorder?: (source: T, target: T) => void
   onClose?: (value: T) => void
   /** What follows the last tab and stays put while they give way: the control that opens another. */
   trailing?: ReactNode
@@ -63,7 +66,8 @@ export interface TabsProps<T extends string = string> {
  * always whole.
  */
 export function Tabs<T extends string = string>({
-  items,
+  items: input,
+  onReorder,
   value,
   onValueChange,
   onClose,
@@ -71,6 +75,11 @@ export function Tabs<T extends string = string>({
   'aria-label': ariaLabel,
   className,
 }: TabsProps<T>) {
+  const items = [
+    ...input.filter(item => item.pinned),
+    ...input.filter(item => !item.pinned),
+  ]
+  const dragging = useRef<T | null>(null)
   const root = useRef<HTMLDivElement>(null)
   const ruler = useRef<HTMLDivElement>(null)
   const tail = useRef<HTMLSpanElement>(null)
@@ -94,7 +103,7 @@ export function Tabs<T extends string = string>({
   const signature = items
     .map(
       item =>
-        `${item.value}|${item.label}|${item.count ?? ''}|${item.detail ?? ''}|${item.closable ? 1 : 0}|${item.icon ? 1 : 0}|${item.status ?? ''}`
+        `${item.value}|${item.label}|${item.count ?? ''}|${item.detail ?? ''}|${item.closable && !item.pinned ? 1 : 0}|${item.icon ? 1 : 0}|${item.status ?? ''}`
     )
     .join('\n')
   const hasTrailing = Boolean(trailing)
@@ -245,11 +254,36 @@ export function Tabs<T extends string = string>({
         {shown.map(item => {
           const selected = item.value === value
           const compact = fit.compact && !selected
+          const movable = !!onReorder && !item.pinned && !item.disabled
           return (
             <span
               className="dz-tabs__item"
               data-active={selected || undefined}
               key={item.value}
+              data-pinned={item.pinned || undefined}
+              draggable={movable || undefined}
+              onDragStart={event => {
+                if (!movable) return
+                dragging.current = item.value
+                event.dataTransfer.effectAllowed = 'move'
+                event.dataTransfer.setData(
+                  'application/x-dazzui-tab',
+                  item.value
+                )
+              }}
+              onDragEnd={() => {
+                dragging.current = null
+              }}
+              onDragOver={event => {
+                if (movable && dragging.current !== null) event.preventDefault()
+              }}
+              onDrop={event => {
+                const source = dragging.current
+                dragging.current = null
+                if (!movable || source === null || source === item.value) return
+                event.preventDefault()
+                onReorder?.(source, item.value)
+              }}
             >
               <button
                 type="button"
@@ -265,7 +299,7 @@ export function Tabs<T extends string = string>({
               >
                 {body(item, compact)}
               </button>
-              {item.closable && onClose && !compact ? (
+              {item.closable && !item.pinned && onClose && !compact ? (
                 <IconButton
                   className="dz-tabs__close"
                   label={`Close ${item.label}`}
@@ -330,7 +364,7 @@ export function Tabs<T extends string = string>({
             key={`whole-${item.value}`}
           >
             <span className="dz-tabs__tab">{body(item, false)}</span>
-            {item.closable && onClose ? (
+            {item.closable && !item.pinned && onClose ? (
               <span className="dz-tabs__close dz-tabs__close--ruler" />
             ) : null}
           </span>
