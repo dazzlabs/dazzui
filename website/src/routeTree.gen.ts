@@ -16,10 +16,12 @@ import { Route as ComponentsRouteImport } from './routes/components'
 import { Route as LocaleRouteImport } from './routes/$locale'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ComponentsIdRouteImport } from './routes/components_.$id'
 import { Route as LocaleThemesRouteImport } from './routes/$locale_.themes'
 import { Route as LocalePlatformsRouteImport } from './routes/$locale_.platforms'
 import { Route as LocaleDocsRouteImport } from './routes/$locale_.docs'
 import { Route as LocaleComponentsRouteImport } from './routes/$locale_.components'
+import { Route as LocaleComponentsIdRouteImport } from './routes/$locale_.components_.$id'
 
 const ThemesRoute = ThemesRouteImport.update({
   id: '/themes',
@@ -56,6 +58,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ComponentsIdRoute = ComponentsIdRouteImport.update({
+  id: '/components_/$id',
+  path: '/components/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LocaleThemesRoute = LocaleThemesRouteImport.update({
   id: '/$locale_/themes',
   path: '/$locale/themes',
@@ -76,6 +83,11 @@ const LocaleComponentsRoute = LocaleComponentsRouteImport.update({
   path: '/$locale/components',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LocaleComponentsIdRoute = LocaleComponentsIdRouteImport.update({
+  id: '/$locale_/components_/$id',
+  path: '/$locale/components/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -89,6 +101,8 @@ export interface FileRoutesByFullPath {
   '/$locale/docs': typeof LocaleDocsRoute
   '/$locale/platforms': typeof LocalePlatformsRoute
   '/$locale/themes': typeof LocaleThemesRoute
+  '/components/$id': typeof ComponentsIdRoute
+  '/$locale/components/$id': typeof LocaleComponentsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -102,6 +116,8 @@ export interface FileRoutesByTo {
   '/$locale/docs': typeof LocaleDocsRoute
   '/$locale/platforms': typeof LocalePlatformsRoute
   '/$locale/themes': typeof LocaleThemesRoute
+  '/components/$id': typeof ComponentsIdRoute
+  '/$locale/components/$id': typeof LocaleComponentsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -116,6 +132,8 @@ export interface FileRoutesById {
   '/$locale_/docs': typeof LocaleDocsRoute
   '/$locale_/platforms': typeof LocalePlatformsRoute
   '/$locale_/themes': typeof LocaleThemesRoute
+  '/components_/$id': typeof ComponentsIdRoute
+  '/$locale_/components_/$id': typeof LocaleComponentsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -131,6 +149,8 @@ export interface FileRouteTypes {
     | '/$locale/docs'
     | '/$locale/platforms'
     | '/$locale/themes'
+    | '/components/$id'
+    | '/$locale/components/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -144,6 +164,8 @@ export interface FileRouteTypes {
     | '/$locale/docs'
     | '/$locale/platforms'
     | '/$locale/themes'
+    | '/components/$id'
+    | '/$locale/components/$id'
   id:
     | '__root__'
     | '/'
@@ -157,6 +179,8 @@ export interface FileRouteTypes {
     | '/$locale_/docs'
     | '/$locale_/platforms'
     | '/$locale_/themes'
+    | '/components_/$id'
+    | '/$locale_/components_/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -171,6 +195,8 @@ export interface RootRouteChildren {
   LocaleDocsRoute: typeof LocaleDocsRoute
   LocalePlatformsRoute: typeof LocalePlatformsRoute
   LocaleThemesRoute: typeof LocaleThemesRoute
+  ComponentsIdRoute: typeof ComponentsIdRoute
+  LocaleComponentsIdRoute: typeof LocaleComponentsIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -224,6 +250,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/components_/$id': {
+      id: '/components_/$id'
+      path: '/components/$id'
+      fullPath: '/components/$id'
+      preLoaderRoute: typeof ComponentsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/$locale_/themes': {
       id: '/$locale_/themes'
       path: '/$locale/themes'
@@ -252,6 +285,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleComponentsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$locale_/components_/$id': {
+      id: '/$locale_/components_/$id'
+      path: '/$locale/components/$id'
+      fullPath: '/$locale/components/$id'
+      preLoaderRoute: typeof LocaleComponentsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -267,6 +307,8 @@ const rootRouteChildren: RootRouteChildren = {
   LocaleDocsRoute: LocaleDocsRoute,
   LocalePlatformsRoute: LocalePlatformsRoute,
   LocaleThemesRoute: LocaleThemesRoute,
+  ComponentsIdRoute: ComponentsIdRoute,
+  LocaleComponentsIdRoute: LocaleComponentsIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -7,10 +7,7 @@ import {
   type Locale,
 } from '@/lib/i18n'
 import { ButtonLink } from './button-link'
-import { Container } from './container'
-import { SiteFooter } from './site-footer'
-import { SiteHeader } from './site-header'
-import { SubpageHeader } from './subpage-header'
+import { DocsShell } from './docs-shell'
 
 export function notFoundHead(locale: Locale = 'en') {
   const copy = getMessages(locale).notFound
@@ -29,36 +26,31 @@ export function NotFoundPage() {
   const copy = getMessages(locale).notFound
 
   return (
-    <div className="relative min-h-svh overflow-x-hidden bg-window">
-      <SiteHeader locale={locale} />
-      <div className="hero-gradient absolute inset-x-0 top-0 h-96" />
-      <main className="relative pt-(--header-height)">
-        <SubpageHeader
-          eyebrow={copy.eyebrow}
-          title={copy.title}
-          description={copy.description}
-        />
-        <section className="pb-12 md:pb-24">
-          <Container className="flex flex-wrap justify-center gap-3">
-            <ButtonLink
-              href={localePath(locale)}
-              variant="filled"
-              size="medium"
-            >
-              {copy.home}
-            </ButtonLink>
-            <ButtonLink
-              href={localizedPath(locale, '/docs')}
-              variant="outlined"
-              tint="neutral"
-              size="medium"
-            >
-              {copy.docs}
-            </ButtonLink>
-          </Container>
-        </section>
-      </main>
-      <SiteFooter locale={locale} />
-    </div>
+    <DocsShell locale={locale} pagePath={pathname}>
+      <div className="py-12">
+        <p className="text-xs font-semibold tracking-wider text-accent-text uppercase">
+          {copy.eyebrow}
+        </p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+          {copy.title}
+        </h1>
+        <p className="mt-3 max-w-xl text-base text-fg-tertiary">
+          {copy.description}
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <ButtonLink href={localePath(locale)} variant="filled" size="medium">
+            {copy.home}
+          </ButtonLink>
+          <ButtonLink
+            href={localizedPath(locale, '/components')}
+            variant="outlined"
+            tint="neutral"
+            size="medium"
+          >
+            {locale === 'zh' ? '浏览组件库' : 'Browse components'}
+          </ButtonLink>
+        </div>
+      </div>
+    </DocsShell>
   )
 }

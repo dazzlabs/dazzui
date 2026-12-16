@@ -6,7 +6,9 @@
 
 :root {
   --site-scale: 100%;
-  --header-height: calc(var(--spacing) * 14);
+  --header-height: 57px;
+  --docs-sidebar-width: 280px;
+  --docs-toc-width: 232px;
   --site-icon-stroke-width: 0.35;
 }
 
@@ -49,34 +51,77 @@ svg[data-fui-icon] {
   }
 }
 
-/* Page-top brand wash shared by the landing page and sub-pages. */
-.hero-gradient {
-  background-image: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--accent) 6%, var(--window)),
-    var(--window) 62%
-  );
+/* Subtle top accent glow inside docs shell */
+.docs-header-glass {
+  background: color-mix(in srgb, var(--window) 84%, transparent);
+  backdrop-filter: blur(10px);
 }
 
-/* Active navigation link indicator (non-color-only for WCAG 1.4.1). */
-.site-nav-link {
+/* Subtle scrollbars for left sidebar & right TOC */
+.docs-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--fg) 16%, transparent) transparent;
+}
+
+/* Left sidebar vertical indentation guide under Components */
+.docs-nav-tree {
   position: relative;
 }
 
-.site-nav-link[aria-current='page'] {
-  color: var(--fg);
+.docs-nav-tree::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.25rem;
+  inset-inline-start: 0.75rem;
+  inline-size: 1px;
+  background: var(--hairline);
+}
+
+/* Active sidebar nav link (non-color-only indicator for WCAG 1.4.1) */
+.docs-nav-item[aria-current='page'] {
+  background: var(--accent-surface);
+  color: var(--accent-text);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+/* Right TOC active scroll-spy link */
+.docs-toc-link {
+  border-inline-start: 2px solid transparent;
+  transition:
+    color 150ms,
+    border-color 150ms;
+}
+
+.docs-toc-link[data-active='true'] {
+  border-inline-start-color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
-.site-nav-link[aria-current='page']::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0.5rem;
-  inset-block-end: 2px;
-  border-block-end: 2px solid var(--accent);
+/* Demo card preview canvas */
+.demo-stage {
+  background-color: var(--window);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--fg) 9%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
 }
 
-/* FAQ typography scaled up to match marketing cadence. */
+/* Attached MUI-style collapsible code panel inside DemoCard */
+.demo-code-panel {
+  background: color-mix(in srgb, var(--fg) 4%, var(--window));
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+}
+
+[data-theme$='-dark'] .demo-code-panel {
+  background: color-mix(in srgb, black 35%, var(--window));
+}
+
+/* FAQ typography */
 .site-faq {
   --label-medium-font-family: var(--headline-small-font-family);
   --label-medium-font-size: var(--headline-small-font-size);
@@ -179,39 +224,6 @@ svg[data-fui-icon] {
     content: attr(data-label) ': ';
     font-weight: 600;
     color: var(--fg-secondary);
-  }
-}
-
-@keyframes landing-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(28px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@supports (animation-timeline: view()) {
-  .landing-reveal {
-    animation: landing-reveal cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 45%;
-  }
-
-  .landing-reveal-group > * {
-    animation: landing-reveal cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 45%;
-  }
-
-  .landing-reveal-group > *:nth-child(2) {
-    animation-range: entry 8% entry 53%;
-  }
-
-  .landing-reveal-group > *:nth-child(3) {
-    animation-range: entry 16% entry 61%;
   }
 }
 

@@ -1,4 +1,8 @@
-import { ThemeProvider, themeInitScript } from '@dazzlabs/dazzui'
+import {
+  ThemeProvider,
+  TooltipProvider,
+  themeInitScript,
+} from '@dazzlabs/dazzui'
 import {
   createRootRoute,
   HeadContent,
@@ -15,6 +19,7 @@ import {
   THEME_FAMILY_STORAGE_KEY,
   THEME_MODE_STORAGE_KEY,
 } from '@/lib/site'
+import { ToolkitProvider } from '@/lib/toolkit-context'
 
 const baseThemeBootScript = themeInitScript({
   defaultFamily: 'bright',
@@ -72,7 +77,11 @@ function RootComponent() {
         familyStorageKey={THEME_FAMILY_STORAGE_KEY}
         modeStorageKey={THEME_MODE_STORAGE_KEY}
       >
-        <Outlet />
+        <ToolkitProvider>
+          <TooltipProvider>
+            <Outlet />
+          </TooltipProvider>
+        </ToolkitProvider>
       </ThemeProvider>
     </RootDocument>
   )

@@ -1,13 +1,50 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 import { cloudflare } from '@cloudflare/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
-import { alternateLinks, localizedPath } from './src/lib/i18n'
+import { alternateLinks, locales, localizedPath } from './src/lib/i18n'
 import { buildGeoTextAssets } from './src/lib/llms'
 import { siteOrigin } from './src/lib/site'
-import { prerenderPaths, publicPageEntries } from './src/lib/site-pages'
+import { publicPageEntries } from './src/lib/site-pages'
+
+const workspaceRoot = fileURLToPath(new URL('..', import.meta.url))
+const storiesDir = path.join(
+  workspaceRoot,
+  'packages/js/dazzui/example/src/stories'
+)
+
+function discoverComponentIds(): string[] {
+  const ids = new Set<string>()
+  const addDir = (dir: string) => {
+    if (!fs.existsSync(dir)) return
+    for (const entry of fs.readdirSync(dir)) {
+      if (
+        !entry.endsWith('.tsx') ||
+        entry === 'index.ts' ||
+        entry.includes('.variants.')
+      ) {
+        continue
+      }
+      ids.add(entry.replace(/\.tsx$/, ''))
+    }
+  }
+  addDir(storiesDir)
+  addDir(path.join(storiesDir, 'react'))
+  return [...ids].sort()
+}
+
+const componentIds = discoverComponentIds()
+const allPublicEntries = [
+  ...publicPageEntries,
+  ...componentIds.map(id => ({ path: `/components/${id}`, locales })),
+]
+const allPrerenderPaths = allPublicEntries.flatMap(entry =>
+  entry.locales.map(locale => localizedPath(locale, entry.path))
+)
 
 function escapeXml(value: string): string {
   return value
@@ -19,7 +56,7 @@ function escapeXml(value: string): string {
 }
 
 function sitemap(): Plugin {
-  const urls = publicPageEntries.flatMap(entry => {
+  const urls = allPublicEntries.flatMap(entry => {
     const alternates = alternateLinks(entry.path)
       .map(
         link =>
@@ -78,7 +115,7 @@ export default defineConfig({
       router: { routeFileIgnorePattern: '_components' },
       dev: { ssrStyles: { enabled: false } },
       server: { build: { inlineCss: true } },
-      pages: prerenderPaths.map(path => ({ path })),
+      pages: allPrerenderPaths.map(pagePath => ({ path: pagePath })),
       prerender: {
         enabled: true,
         autoSubfolderIndex: false,
@@ -100,6 +137,10 @@ export default defineConfig({
       },
     },
   },
-  server: { port: 3000, strictPort: true },
+  server: {
+    port: 3000,
+    strictPort: true,
+    fs: { allow: [workspaceRoot] },
+  },
   preview: { host: '127.0.0.1' },
 })

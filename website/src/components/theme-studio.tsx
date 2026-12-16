@@ -175,7 +175,7 @@ export function ThemeStudio({ locale }: { locale: Locale }) {
       </div>
 
       {/* Theme cards grid */}
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {activeGroupInfo.families.map(itemFamily => {
           const detail = drawnMap.get(itemFamily as never)
           return (
@@ -192,7 +192,7 @@ export function ThemeStudio({ locale }: { locale: Locale }) {
       </div>
 
       {/* Live semantic tokens inspector for the active site theme */}
-      <div className="border-t pt-12">
+      <div id="semantic-tokens" className="scroll-mt-20 border-t pt-10">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 className="text-2xl font-bold md:text-3xl">
