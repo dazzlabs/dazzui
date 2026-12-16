@@ -187,6 +187,16 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   must stay out of it and read the `-normal` recipes directly — `:hover` would
   fire on it just the same, and a label that changes under the pointer reads as
   something you can press.
+- **Toolbar** is the keyboard command strip for a window, panel or table.
+  A window titlebar owns window chrome and `ActionBar` only arranges its
+  children. In a Toolbar, group related commands and separate groups with
+  `ToolbarSeparator`. React uses Base UI's single Tab stop, directional
+  arrows and input caret handling. Render a Button or Toggle through
+  `ToolbarButton`, and use `ToolbarInput` for a field. SwiftUI controls
+  participate through `.toolbarControl()`. Secondary actions move together
+  into the trailing Menu when their labels no longer fit on the chosen axis.
+  Reserve enough room for the primary controls and the overflow trigger.
+
 - **One drawing for "on".** A selection is a tinted wash and a heavier label,
   everywhere it appears — a sidebar row, a tree row, a pill tab, a `Tag`, a
   `Toggle`. So a glyph button that stays down is a `Toggle` and not an
