@@ -52,11 +52,21 @@ public struct Callout<Leading: View, Description: View, Trailing: View>: View {
     self.trailing = trailing
   }
 
+  private var edgeToEdge = false
+
+  /// Banner shares the content and colour recipes. Only the panel edge
+  /// replaces the inset card's padding, corner and stroke.
+  func bannerStyle() -> Self {
+    var copy = self
+    copy.edgeToEdge = true
+    return copy
+  }
+
   public var body: some View {
     let vars = theme.vars
     let hairline = vars.strokeHairline
 
-    HStack(alignment: hasDescription ? .top : .center, spacing: vars.spacing25) {
+    let row = HStack(alignment: hasDescription ? .top : .center, spacing: vars.spacing25) {
       leading()
         .environment(\.dazzIconSize, vars.iconMedium)
         .foregroundStyle(vars.ramp(tint)[600])
@@ -75,15 +85,24 @@ public struct Callout<Leading: View, Description: View, Trailing: View>: View {
       .frame(maxWidth: .infinity, alignment: .leading)
       trailing()
     }
-    .padding(.vertical, paddingBlock + hairline)
-    .padding(.horizontal, paddingInline + hairline)
-    .background(vars.ramp(tint)[600].opacity(vars.washSurface))
-    .clipShape(RoundedRectangle(cornerRadius: radius, style: .circular))
-    .border(
-      vars.ramp(tint)[600].opacity(vars.washEdge),
-      width: hairline,
-      cornerRadius: radius
-    )
+
+    let wash = vars.ramp(tint)[600].opacity(vars.washSurface)
+    let edge = vars.ramp(tint)[600].opacity(vars.washEdge)
+    if edgeToEdge {
+      row
+        .padding(.horizontal, paddingInline)
+        .padding(.vertical, paddingBlock)
+        .padding(.bottom, hairline)
+        .background(wash)
+        .overlay(alignment: .bottom) { Rectangle().fill(edge).frame(height: hairline) }
+    } else {
+      row
+        .padding(.vertical, paddingBlock + hairline)
+        .padding(.horizontal, paddingInline + hairline)
+        .background(wash)
+        .clipShape(RoundedRectangle(cornerRadius: radius, style: .circular))
+        .border(edge, width: hairline, cornerRadius: radius)
+    }
   }
 
   /// Once a description sits under a title, the icon belongs beside the first

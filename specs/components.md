@@ -75,6 +75,12 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   read directly (`--spacing-4`, `--radius-medium`, `--label-small-font-size`,
   `--control-small-padding-block`); only a value no shared role covers becomes
   a token in `tokens/component/<name>.yaml`. Never a literal in the CSS.
+- **Banner** spans the top edge of a window or panel. It shares Callout's
+  wash, type and icon grades. A Callout sits inside content with rounded
+  corners. A Banner touches both edges and keeps only the bottom rule.
+  A trailing action does not dismiss the message. Dismissal is optional
+  and can be owned by the host.
+
 - A value the design lands between two steps of a scale is composed out of
   them rather than written down: the 18px a dialog body and a preference group
   both pad by is `calc(var(--spacing-4) + var(--spacing-0-5))`. That keeps the
