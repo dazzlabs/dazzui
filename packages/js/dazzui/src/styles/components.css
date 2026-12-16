@@ -75,6 +75,7 @@
 @import '../components/progress.css';
 /* After checkbox.css: the radio shares its row, box, and disabled rules. */
 @import '../components/radio.css';
+@import '../components/scroll-area.css';
 @import '../components/search-field.css';
 @import '../components/section-label.css';
 @import '../components/segmented-control.css';

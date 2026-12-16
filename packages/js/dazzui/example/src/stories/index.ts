@@ -20,7 +20,7 @@ export const COMPILED: readonly Story[] = sorted(
 )
 
 const REACT = Object.values(
-  import.meta.glob<{ default: Story | StoryExtension }>('./react/*.tsx', {
+  import.meta.glob<{ default: Story | StoryExtension }>('./react/**/*.tsx', {
     eager: true,
   })
 ).map(module => module.default)

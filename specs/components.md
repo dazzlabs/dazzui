@@ -206,6 +206,15 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
 - A `color` paired with an `alpha` anywhere else in the graph (`dialog.scrim`)
   is resolved by the same plugin onto `:root`, so no component has to apply an
   alpha in CSS.
+- **ScrollArea** keeps a bounded native viewport on the requested axes.
+  Base UI owns the browser tracks. On macOS the overlay follows SwiftUI's
+  scroll geometry and only commands and dragging write to the native clip.
+  Both use a full-radius `spacing.1.5` thumb inset by `spacing.0.5`,
+  with faint, muted and secondary content ink at rest, on hover and during
+  dragging. The muted track appears on hover. Idle tracks fade over
+  `motion` unless `alwaysShow` is set. Optional `fadeEdges` masks only
+  obscured content, leaving the tracks and keyboard outline intact.
+
 - **A hint is presented over the window, not in the layout.** A tooltip is a
   remark about a control, and the layout that holds the control clips it (a
   sidebar's edge, a scrolling pane) or paints a later sibling over it. React
