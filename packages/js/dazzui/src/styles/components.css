@@ -103,5 +103,6 @@
 @import '../components/toggle.css';
 @import '../components/tooltip.css';
 @import '../components/tree.css';
+@import '../components/tree-data-grid.css';
 @import '../components/window-frame.css';
 @import './macos.css';

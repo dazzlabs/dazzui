@@ -271,6 +271,11 @@ export {
 export { Tooltip, type TooltipProps, TooltipProvider } from './tooltip'
 export { Tree, type TreeNode, type TreeProps, type TreeSize } from './tree'
 export {
+  TreeDataGrid,
+  type TreeDataGridProps,
+  type TreeDataGridColumn,
+} from './tree-data-grid'
+export {
   WindowBody,
   WindowContent,
   WindowFooter,
