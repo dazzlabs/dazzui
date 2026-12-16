@@ -139,6 +139,14 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   `badge.css` is that model.
 - Variants are `data-*` attributes, not classes, so the CSS selector names the
   axis (`[data-variant='tinted']`) and consumers can see the state in the DOM.
+- **CommandPalette** uses a dialog-width sheet near the top of the window.
+  Keep focus in the borderless search field and scroll the highlighted
+  option into view. Up and Down wrap, Return runs a command or enters a
+  level, Backspace in an empty query goes up and Escape closes the sheet.
+  A group label never receives focus. While loading or empty, no command is
+  active. Match labels, details and groups by default, or delegate filtering
+  to the host for asynchronous results.
+
 - **The floating sheet is one drawing, in `popup.css`.** A Menu's panel, a
   Select's list and a Tooltip all wear it, and `menu.css` and the select rules
   in `text-field.css` add only what is genuinely theirs — which check

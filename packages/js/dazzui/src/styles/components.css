@@ -44,6 +44,7 @@
 @import '../components/code.css';
 /* Out of order, ahead of the accordion: the disclosure — a header row and the
    panel it opens — is drawn once here, and an Accordion wears it. */
+@import '../components/command-palette.css';
 @import '../components/collapsible.css';
 @import '../components/accordion.css';
 @import '../components/dialog.css';
