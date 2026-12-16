@@ -245,6 +245,18 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   offset, row heights and space for hidden headings and submenus. Hidden
   content must leave the focus order and accessibility tree.
 
+## FindReplaceBar in React and SwiftUI
+
+The host opens the bar on its find command, owns the matching engine and
+supplies the total and one-based current match. Anchor it at the top right
+of the viewport or use contained inside a positioned parent. On macOS use
+a top-trailing overlay and bind the search state.
+
+Enter and Shift+Enter in Find request next and previous. In Replace, Enter
+requests a single replacement. Escape requests dismissal. Empty queries
+and zero matches disable navigation and replacement. Changing the search
+options informs the host without parsing a regular expression in the bar.
+
 ## Preference sections in React and SwiftUI
 
 `PreferenceSection` follows the active theme by default. React calls the

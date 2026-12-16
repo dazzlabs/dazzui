@@ -268,6 +268,12 @@ export {
   type ToggleItem,
   type ToggleProps,
 } from './toggle'
+export {
+  FindReplaceBar,
+  type FindReplaceBarProps,
+  type FindReplaceAction,
+  type FindReplaceState,
+} from './find-replace-bar'
 export { Tooltip, type TooltipProps, TooltipProvider } from './tooltip'
 export { Tree, type TreeNode, type TreeProps, type TreeSize } from './tree'
 export {
