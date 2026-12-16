@@ -219,6 +219,15 @@ export {
   type SplitterPanelProps,
   type SplitterProps,
 } from './splitter'
+export {
+  StatusBar,
+  StatusBarSection,
+  StatusBarSeparator,
+  StatusBarItem,
+  type StatusBarProps,
+  type StatusBarItemProps,
+  type StatusBarSectionProps,
+} from './status-bar'
 export { Step, StepList, type StepProps, type StepStatus } from './step-list'
 export { Switch, type SwitchProps, type SwitchSize } from './switch'
 export {
