@@ -123,8 +123,8 @@ export {
 export { Meter, type MeterProps, type MeterSize } from './meter'
 export { NumberField, type NumberFieldProps } from './number-field'
 export { OptionCard, type OptionCardProps } from './option-card'
-export { OtpField, type OtpFieldProps } from './otp-field'
 export { Pagination, type PaginationProps } from './pagination'
+export { OtpField, type OtpFieldProps } from './otp-field'
 export { PillTabs, type PillTabItem, type PillTabsProps } from './pill-tabs'
 export { Popover, PopoverClose, type PopoverProps } from './popover'
 export {
