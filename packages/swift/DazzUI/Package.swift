@@ -30,6 +30,7 @@ let package = Package(
   name: "DazzUI",
   platforms: [.macOS(.v13), .iOS(.v16)],
   products: [
+    .library(name: "DazzUIDock", targets: ["DazzUIDock"]),
     .library(name: "DazzUI", targets: ["DazzUI"])
   ],
   dependencies: [
@@ -40,6 +41,7 @@ let package = Package(
     ),
   ],
   targets: [
+    .target(name: "DazzUIDock", dependencies: ["DazzUI"]),
     .target(
       name: "DazzUI",
       dependencies: [

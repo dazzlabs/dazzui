@@ -57,6 +57,8 @@
 @import '../components/file-dropzone.css';
 @import '../components/form.css';
 @import '../components/form-field.css';
+@import '../components/filter-bar.css';
+@import '../components/font-picker.css';
 @import '../components/icon.css';
 @import '../components/icon-button.css';
 @import '../components/key-cap.css';
@@ -79,6 +81,7 @@
 @import '../components/preview-card.css';
 @import '../components/preferences.css';
 @import '../components/progress.css';
+@import '../components/rating.css';
 /* After checkbox.css: the radio shares its row, box, and disabled rules. */
 @import '../components/radio.css';
 @import '../components/scroll-area.css';
@@ -109,6 +112,7 @@
    three columns, and the trigger wears the select's box. */
 @import '../components/date-picker.css';
 @import '../components/date-range-picker.css';
+@import '../components/data-grid.css';
 @import '../components/toast.css';
 /* After button.css in spirit rather than in order: a toggle is that box
    with one state a button does not have, and it reads the same profile

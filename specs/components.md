@@ -304,6 +304,35 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   what a menu item, a table row, or a preference row wants. `plain` is the
   quiet *accent* control, so its wash comes off the tinted ramp and would sit
   heavier on a row than a `tinted` selection one step below it.
+- **DataGrid in React and macOS SwiftUI.**
+  Keep Table for static composition. Use DataGrid for an indexed array of
+  records with unique stable IDs. Base UI provides the checkbox, including
+  its mixed state, but has no virtual table primitive. React windows the
+  visible rows with overscan. SwiftUI uses a native scrolling lazy stack
+  with one child per row and optional pinned section headers. Sorting may
+  visit every record. Rendering cells must stay proportional to the viewport.
+
+  The header uses spacing.8 and the chrome surface. Rows default to 32
+  logical units, with the bottom hairline inside each fixed stride. Supply
+  one positive row height for all records. The leading checkbox column
+  uses spacing.10. Remaining columns share widths across header and body,
+  including spacing.3 horizontal insets. Align start or end. Drag a divider
+  to change its column up to the configured minimum (56 by default).
+  Horizontal overflow scrolls both bands together.
+
+  Activate a sortable heading to cycle ascending, descending, source order.
+  Selection follows IDs, never offsets. Shift extends from the anchor in
+  display order, Command (Control on Windows) toggles. The header checkbox
+  counts the entire source. Arrow keys move the active row independently.
+  React and macOS 14+ also accept Space to toggle the active row.
+
+  For conformance, compare the aligned edges, row pitch, header position and
+  selected IDs at the start and after 100 rows of scroll in the 10,000-row
+  build history. Repeat with the header unpinned. Check mixed and all,
+  reverse a sort then clear it, shrink a column, and verify the final
+  record remains keyboard reachable. Compare visible cells only, allowing
+  native prefetch to differ. Future ports should use their native recycling
+  tables or fixed-extent lists with these same checkpoints.
 - `tint` is a prop only where a component genuinely re-tints. Components whose
   colors are already in the token graph (KeyCap, Progress's track) read those
   directly.
@@ -469,6 +498,31 @@ React scopes these rules in `src/styles/macos.css` and stops at nested
 themes. SwiftUI resolves the same choices in `Theme/MacAppearance.swift`
 and the corresponding views. Both reuse the active theme's type, colour,
 spacing, motion and control recipes.
+
+## FilterBar, FontPicker and Rating in React and macOS SwiftUI
+
+FilterBar is a horizontal sequence of conditions with stable IDs. Each
+chip has a field, operator and value menu followed by a remove action.
+Adding a field or switching fields starts at its first valid operator and
+value. Fields with no options cannot be added. Menus and buttons retain
+their usual keyboard behavior. Keep the horizontal gap at spacing.1.5.
+
+FontPicker accepts an application-provided list of available family names.
+The trigger previews the selected face, regular or bold weight and point
+size. A shared Popover lists family samples, two weight buttons and a size
+Menu. Each change immediately updates the bound value. Supplying the
+catalog keeps browser and native choices consistent without enumerating
+installed fonts.
+
+Rating exposes a single adjustable value from zero through a positive
+integer maximum, in steps of one or one half. Each star occupies a
+spacing.6 square. Fill from the leading edge and reverse horizontal input
+in right-to-left layouts. A pointer chooses the interval containing it.
+Use a native range for keyboard and accessibility on the web and an
+adjustable SwiftUI element on macOS. Read-only scores have no input.
+
+All three stories live in the React story root and opt out of portable
+generation until additional renderers support these interactions.
 
 ## HarmonyOS desktop
 
