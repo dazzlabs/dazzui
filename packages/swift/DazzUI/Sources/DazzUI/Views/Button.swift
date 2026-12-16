@@ -36,6 +36,7 @@ public struct Button<Label: View>: View {
 
   @Environment(\.theme) private var theme
   @Environment(\.isPreferenceAccessory) private var accessory
+  @Environment(\.buttonGroupAxis) private var groupAxis
   @FocusState private var focused: Bool
 
   public init(
@@ -126,10 +127,10 @@ public struct Button<Label: View>: View {
     let vars = theme.vars
     let metrics = vars.metrics(size)
     let inline = theme.usesMacControls && accessory && variant == .recessed
-    let radius = inline ? vars.radiusTiny : metrics.radius
+    let radius = groupAxis == nil ? (inline ? vars.radiusTiny : metrics.radius) : 0
     let inset = inline ? vars.spacing3 : metrics.paddingInline
     let isInteractive = enabled && !loading
-    let hasLeading = loading || leading != nil
+    let hasLeading = leading != nil
     // A glyph beside a label is drawn `control.label-glyph.shrink` under the
     // profile's icon; the end it sits at pads `control.label-glyph.inset`
     // less. A stroke's width is reserved on both ends either way.
@@ -153,11 +154,7 @@ public struct Button<Label: View>: View {
 
       HStack(spacing: metrics.gap) {
         Group {
-          if loading {
-            Spinner(size: .small, tint: tint, onAccent: variant == .filled)
-          } else {
-            leading
-          }
+          leading
           label()
           trailing
         }
@@ -182,8 +179,13 @@ public struct Button<Label: View>: View {
       // overlay, so reserve its width in the content inset explicitly.
       .padding(.leading, leadingPadding)
       .padding(.trailing, trailingPadding)
-      .frame(maxWidth: fullWidth ? .infinity : nil)
+      .frame(maxWidth: fullWidth || groupAxis == .vertical ? .infinity : nil)
       .frame(height: metrics.size)
+      // Measure the original label and glyphs even while the ring is visible.
+      .opacity(loading ? 0 : 1)
+      .overlay {
+        if loading { Spinner(size: .small, tint: tint) }
+      }
       // The surface and the stroke are shapes rather than a clipped colour
       // fill: a clip has nothing to do with a button — CSS draws the label
       // over the box and lets it overflow — and pairing one with an animated
@@ -202,8 +204,14 @@ public struct Button<Label: View>: View {
       }
     }
     .focused($focused)
+    .overlay {
+      if groupAxis != nil && focused {
+        Rectangle().strokeBorder(vars.focusRing, lineWidth: vars.focusWidth).allowsHitTesting(false)
+      }
+    }
+    .zIndex(groupAxis != nil && focused ? 1 : 0)
     .focusRing(
-      visible: focused && isInteractive,
+      visible: groupAxis == nil && focused && isInteractive,
       color: vars.focusRing,
       cornerRadius: radius,
       width: vars.focusWidth
@@ -212,7 +220,7 @@ public struct Button<Label: View>: View {
 
   private func font(metrics: ControlMetrics, state: PressableState) -> Font {
     if theme.usesMacControls {
-      let weight = variant == .filled && state.enabled
+      let weight = variant == .filled && (state.enabled || loading)
         ? theme.vars.labelMedium.weight : theme.vars.bodyMedium.weight
       return metrics.content.resolvedFont(weight: weight)
     }
