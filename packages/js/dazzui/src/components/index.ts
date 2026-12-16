@@ -269,6 +269,15 @@ export {
   type ToggleItem,
   type ToggleProps,
 } from './toggle'
+export {
+  Toolbar,
+  ToolbarButton,
+  ToolbarGroup,
+  ToolbarInput,
+  ToolbarSeparator,
+  type ToolbarAction,
+  type ToolbarProps,
+} from './toolbar'
 export { Tooltip, type TooltipProps, TooltipProvider } from './tooltip'
 export { Tree, type TreeNode, type TreeProps, type TreeSize } from './tree'
 export {
