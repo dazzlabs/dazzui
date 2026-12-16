@@ -102,6 +102,7 @@
    furniture they hold inside it takes. Equal specificity, so this is source
    order doing the work. */
 @import '../components/number-field.css';
+@import '../components/color-picker.css';
 @import '../components/combobox.css';
 @import '../components/input-group.css';
 /* After popup.css and text-field.css: the sheet is the shared popup holding

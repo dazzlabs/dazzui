@@ -137,6 +137,14 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   Non-controls with sizes (Badge, KeyCap, Card) skip the bindings and
   read the profile steps and typography faces directly per size block —
   `badge.css` is that model.
+- **ColorWell and ColorPicker** store hue in degrees and saturation,
+  brightness and opacity as unit fractions. Keep hue through a neutral
+  edit. Hex uses sRGB bytes with optional trailing alpha. RGB channels
+  use bytes and HSL uses degrees and percentages. Only the spectrum and
+  the value preview draw literal colors. Panel chrome uses theme values.
+  Left and Right adjust saturation, Up and Down adjust brightness. A host
+  can delegate the well to its own system color panel.
+
 - Variants are `data-*` attributes, not classes, so the CSS selector names the
   axis (`[data-variant='tinted']`) and consumers can see the state in the DOM.
 - **CommandPalette** uses a dialog-width sheet near the top of the window.

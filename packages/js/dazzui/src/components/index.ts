@@ -57,6 +57,13 @@ export {
 } from './command-palette'
 export { Collapsible, type CollapsibleProps } from './collapsible'
 export {
+  ColorPicker,
+  ColorWell,
+  type PickerColor,
+  type ColorWellProps,
+  type ColorPickerProps,
+} from './color-picker'
+export {
   Autocomplete,
   type AutocompleteProps,
   Combobox,
