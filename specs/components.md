@@ -470,6 +470,31 @@ themes. SwiftUI resolves the same choices in `Theme/MacAppearance.swift`
 and the corresponding views. Both reuse the active theme's type, colour,
 spacing, motion and control recipes.
 
+## FilterBar, FontPicker and Rating in React and macOS SwiftUI
+
+FilterBar is a horizontal sequence of conditions with stable IDs. Each
+chip has a field, operator and value menu followed by a remove action.
+Adding a field or switching fields starts at its first valid operator and
+value. Fields with no options cannot be added. Menus and buttons retain
+their usual keyboard behavior. Keep the horizontal gap at spacing.1.5.
+
+FontPicker accepts an application-provided list of available family names.
+The trigger previews the selected face, regular or bold weight and point
+size. A shared Popover lists family samples, two weight buttons and a size
+Menu. Each change immediately updates the bound value. Supplying the
+catalog keeps browser and native choices consistent without enumerating
+installed fonts.
+
+Rating exposes a single adjustable value from zero through a positive
+integer maximum, in steps of one or one half. Each star occupies a
+spacing.6 square. Fill from the leading edge and reverse horizontal input
+in right-to-left layouts. A pointer chooses the interval containing it.
+Use a native range for keyboard and accessibility on the web and an
+adjustable SwiftUI element on macOS. Read-only scores have no input.
+
+All three stories live in the React story root and opt out of portable
+generation until additional renderers support these interactions.
+
 ## HarmonyOS desktop
 
 `packages/arkts/dazzui` implements a native ArkTS/ArkUI desktop HAR. ArkUI
