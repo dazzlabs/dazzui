@@ -1,0 +1,32 @@
+.dz-editable-text {
+  height: var(--control-size);
+  min-width: 0;
+}
+
+.dz-editable-text > button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0 var(--control-padding-inline);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: none;
+  border: var(--stroke-hairline) solid transparent;
+  border-radius: var(--control-field-radius);
+  text-align: start;
+  color: var(--color-content);
+  font: inherit;
+  font-size: var(--control-font-size);
+  font-weight: var(--body-small-font-weight);
+  cursor: text;
+}
+
+.dz-editable-text > button:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+}
+
+.dz-editable-text > button:disabled {
+  cursor: default;
+  color: var(--color-content-faint);
+}

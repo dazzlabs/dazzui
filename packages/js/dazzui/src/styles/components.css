@@ -52,6 +52,7 @@
 /* After dialog.css: a drawer is the dialog's materials on an edge, and reads
    the same scrim and the same window corner. */
 @import '../components/drawer.css';
+@import '../components/editable-text.css';
 @import '../components/empty-state.css';
 @import '../components/form.css';
 @import '../components/form-field.css';
@@ -100,6 +101,7 @@
    order doing the work. */
 @import '../components/number-field.css';
 @import '../components/combobox.css';
+@import '../components/input-group.css';
 /* After popup.css and text-field.css: the sheet is the shared popup holding
    three columns, and the trigger wears the select's box. */
 @import '../components/date-picker.css';

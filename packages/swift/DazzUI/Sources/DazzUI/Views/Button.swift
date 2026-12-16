@@ -37,6 +37,7 @@ public struct Button<Label: View>: View {
   @Environment(\.theme) private var theme
   @Environment(\.isPreferenceAccessory) private var accessory
   @Environment(\.buttonGroupAxis) private var groupAxis
+  @Environment(\.inInputGroup) private var grouped
   @FocusState private var focused: Bool
 
   public init(
@@ -127,7 +128,7 @@ public struct Button<Label: View>: View {
     let vars = theme.vars
     let metrics = vars.metrics(size)
     let inline = theme.usesMacControls && accessory && variant == .recessed
-    let radius = groupAxis == nil ? (inline ? vars.radiusTiny : metrics.radius) : 0
+    let radius = groupAxis == nil && !grouped ? (inline ? vars.radiusTiny : metrics.radius) : 0
     let inset = inline ? vars.spacing3 : metrics.paddingInline
     let isInteractive = enabled && !loading
     let hasLeading = leading != nil
@@ -204,6 +205,7 @@ public struct Button<Label: View>: View {
       }
     }
     .focused($focused)
+    .preference(key: GroupFocus.self, value: grouped && focused)
     .overlay {
       if groupAxis != nil && focused {
         Rectangle().strokeBorder(vars.focusRing, lineWidth: vars.focusWidth).allowsHitTesting(false)
@@ -211,7 +213,7 @@ public struct Button<Label: View>: View {
     }
     .zIndex(groupAxis != nil && focused ? 1 : 0)
     .focusRing(
-      visible: groupAxis == nil && focused && isInteractive,
+      visible: groupAxis == nil && !grouped && focused && isInteractive,
       color: vars.focusRing,
       cornerRadius: radius,
       width: vars.focusWidth

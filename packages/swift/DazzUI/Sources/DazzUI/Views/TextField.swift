@@ -153,17 +153,18 @@ extension View {
   func fieldChrome(
     _ style: FieldStyle,
     cornerRadius: CGFloat,
-    vars: ThemeVariables
+    vars: ThemeVariables,
+    grouped: Bool = false
   ) -> some View {
     self
       .foregroundStyle(style.content)
-      .background(style.surface)
+      .background(grouped ? Color.clear : style.surface)
       .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .circular))
-      .border(style.border, width: vars.strokeHairline, cornerRadius: cornerRadius)
+      .border(grouped ? .clear : style.border, width: vars.strokeHairline, cornerRadius: cornerRadius)
       // A wash rather than the system ring: the field's focus signal is its
       // own tint, which is what makes an erroring field glow danger.
       .focusRing(
-        visible: style.glowing,
+        visible: !grouped && style.glowing,
         color: style.glow,
         cornerRadius: cornerRadius,
         width: vars.focusWidth
@@ -211,6 +212,7 @@ public struct TextField: View {
   public var onSubmit: (() -> Void)?
 
   @Environment(\.theme) private var theme
+  @Environment(\.inInputGroup) private var grouped
   @FocusState private var focused: Bool
 
   public init(
@@ -526,10 +528,11 @@ public struct TextField: View {
           // A growing box takes the container corner; a single line takes the
           // field corner, one step above the buttons' in every drawn family.
           cornerRadius: multiline ? vars.radiusLarge : vars.controlFieldRadius,
-          vars: vars
+          vars: vars, grouped: grouped
         )
       }
     }
+    .preference(key: GroupFocus.self, value: grouped && focused)
   }
 
   private var nativePlaceholder: String {
@@ -633,6 +636,7 @@ public struct Select<Value: Hashable>: View {
   @Environment(\.theme) private var theme
   @Environment(\.menuPresentation) private var presentation
   @Environment(\.isPreferenceAccessory) private var accessory
+  @Environment(\.inInputGroup) private var grouped
   @FocusState private var focused: Bool
   @State private var open = false
 
@@ -765,10 +769,12 @@ public struct Select<Value: Hashable>: View {
           inline: inline
         ),
         cornerRadius: vars.controlFieldRadius,
-        vars: vars
+        vars: vars, grouped: grouped
       )
+      .rule(grouped ? vars.colorBorderStrong : .clear, edge: .trailing, width: vars.strokeHairline)
     }
     .focused($focused)
+    .preference(key: GroupFocus.self, value: grouped && (focused || open))
     .accessibilityValue(chosenLabel)
   }
 
