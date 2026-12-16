@@ -1,0 +1,16 @@
+.dz-pagination,.dz-pagination > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.dz-pagination {
+  color: var(--color-content-secondary);
+  font: var(--body-small-font-size)/var(--body-small-line-height) var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dz-pagination > span:first-child {
+  padding-inline-end: var(--spacing-1);
+}

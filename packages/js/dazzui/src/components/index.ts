@@ -92,6 +92,11 @@ export {
   type DrawerProps,
   type DrawerSide,
 } from './drawer'
+export {
+  DescriptionList,
+  type DescriptionItem,
+  type DescriptionListProps,
+} from './description-list'
 export { EmptyState, type EmptyStateProps } from './empty-state'
 export { Fieldset, type FieldsetProps, Form, type FormProps } from './form'
 export { FormField, type FormFieldProps } from './form-field'
@@ -119,6 +124,7 @@ export { Meter, type MeterProps, type MeterSize } from './meter'
 export { NumberField, type NumberFieldProps } from './number-field'
 export { OptionCard, type OptionCardProps } from './option-card'
 export { OtpField, type OtpFieldProps } from './otp-field'
+export { Pagination, type PaginationProps } from './pagination'
 export { PillTabs, type PillTabItem, type PillTabsProps } from './pill-tabs'
 export { Popover, PopoverClose, type PopoverProps } from './popover'
 export {

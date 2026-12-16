@@ -245,6 +245,20 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   offset, row heights and space for hidden headings and submenus. Hidden
   content must leave the focus order and accessibility tree.
 
+## DescriptionList and Pagination in React and SwiftUI
+
+DescriptionList pairs each label with a selectable value. The horizontal
+layout reserves two spacing-10 steps for the label. Vertical stacks keep the
+same column count. A border adds a spacing-3 inset. Mono changes only the
+value face. Inline copy confirms a successful write with the CodeBlock check.
+
+Pagination takes a one-based page and pageCount. Supply page and onPageChange
+(a binding on SwiftUI) or seed local state with defaultPage. Clamp to the
+available pages, including one disabled page for an empty result. Show up to
+seven consecutive pages, then keep both ends and a sliding group of three,
+marking gaps with an ellipsis. Compact mode keeps the previous and next
+buttons and the current position. Total reports the query's row count.
+
 ## Preference sections in React and SwiftUI
 
 `PreferenceSection` follows the active theme by default. React calls the

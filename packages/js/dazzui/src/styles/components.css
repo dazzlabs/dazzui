@@ -45,6 +45,7 @@
    panel it opens — is drawn once here, and an Accordion wears it. */
 @import '../components/collapsible.css';
 @import '../components/accordion.css';
+@import '../components/description-list.css';
 @import '../components/dialog.css';
 @import '../components/divider.css';
 /* After dialog.css: a drawer is the dialog's materials on an edge, and reads
@@ -60,6 +61,7 @@
 @import '../components/meter.css';
 @import '../components/option-card.css';
 @import '../components/otp-field.css';
+@import '../components/pagination.css';
 @import '../components/pill-tabs.css';
 /* Out of order, and ahead of the four sheets that build on it: the floating
    panel a Menu, a Select's list, a Popover and a Tooltip all wear. */
