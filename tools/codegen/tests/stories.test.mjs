@@ -33,7 +33,19 @@ const story = preview => `const story: Story = {
   examples: [],
 }`
 
-test('every React story compiles, and Flutter draws all of it', async () => {
+test('only an explicit module export opts out of portable compilation', () => {
+  const portable = source =>
+    new StoryCompiler('stories/probe.tsx', source, context).portable
+  assert.equal(portable('export const portable = false'), false)
+  assert.equal(portable('const portable = false'), true)
+  assert.equal(portable('// export const portable = false'), true)
+  assert.throws(
+    () => portable('export const portable = condition'),
+    /portable = false/
+  )
+})
+
+test('every portable React story compiles, and Flutter draws all of it', async () => {
   const stories = await readStories(root)
   assert.ok(stories.length > 0)
   assert.deepEqual(unsupported(stories), [])
