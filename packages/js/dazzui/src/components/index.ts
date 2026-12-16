@@ -219,6 +219,13 @@ export {
   type SplitterPanelProps,
   type SplitterProps,
 } from './splitter'
+export {
+  StatusDot,
+  Indicator,
+  type StatusDotProps,
+  type IndicatorProps,
+  type StatusTone,
+} from './status-dot'
 export { Step, StepList, type StepProps, type StepStatus } from './step-list'
 export { Switch, type SwitchProps, type SwitchSize } from './switch'
 export {
@@ -269,6 +276,7 @@ export {
   type ToggleProps,
 } from './toggle'
 export { Tooltip, type TooltipProps, TooltipProvider } from './tooltip'
+export { Text, Heading, type TextProps, type HeadingProps } from './typography'
 export { Tree, type TreeNode, type TreeProps, type TreeSize } from './tree'
 export {
   WindowBody,
@@ -285,3 +293,4 @@ export {
   type WindowTitlebarProps,
   type WindowTitlebarSlots,
 } from './window-frame'
+export { CopyButton, type CopyButtonProps } from './copy-button'

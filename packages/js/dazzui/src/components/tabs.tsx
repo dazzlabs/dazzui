@@ -10,10 +10,11 @@ import {
 import { cx } from '../lib/cx'
 import { Icon, type IconGlyph } from './icon'
 import { IconButton } from './icon-button'
+import { StatusDot, type StatusTone } from './status-dot'
 import { Menu } from './menu'
 
 /** What a tab's dot says: nothing is drawn without it. */
-export type TabStatus = 'neutral' | 'primary' | 'success' | 'warning' | 'danger'
+export type TabStatus = StatusTone
 
 export interface TabItem<T extends string = string> {
   value: T
@@ -203,11 +204,10 @@ export function Tabs<T extends string = string>({
   const body = (item: TabItem<T>, compact: boolean) => (
     <>
       {item.status ? (
-        <span
-          aria-hidden
+        <StatusDot
           className="dz-tabs__status"
-          data-busy={item.busy || undefined}
-          data-status={item.status}
+          busy={item.busy}
+          status={item.status}
         />
       ) : null}
       {item.icon ? (
