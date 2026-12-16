@@ -1,0 +1,16 @@
+/* Structural constants shared across every theme. */
+:root {
+  --hairline-width: 1px;
+  --titlebar-height: 52px;
+  --sidebar-width: 172px;
+  --rail-width: 150px;
+  --aside-width: 214px;
+  --window-width: 840px;
+  --nav-gap: 3px;
+
+  --type-caption: 11px;
+  --type-small: 12px;
+  --type-body: 13px;
+  --type-emphasis: 15px;
+  --type-title: 17px;
+}

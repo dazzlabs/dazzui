@@ -17,6 +17,8 @@ export interface NumberFieldProps extends Omit<
   placeholder?: string
   /** A trailing unit inside the box — `px`, `%`, `ms`. */
   unit?: ReactNode
+  scrubbable?: boolean
+  scrubLabel?: string
   className?: string
 }
 
@@ -36,6 +38,8 @@ export function NumberField({
   tint = 'primary',
   placeholder,
   unit,
+  scrubbable = false,
+  scrubLabel = '↔',
   className,
   ...props
 }: NumberFieldProps) {
@@ -52,6 +56,15 @@ export function NumberField({
       {...props}
     >
       <Base.Group className="dz-number-field__group">
+        {scrubbable && (
+          <Base.ScrubArea
+            pixelSensitivity={1}
+            className="dz-number-field__scrub"
+            title="Drag to adjust. Hold Shift for large steps or Alt for fine steps."
+          >
+            {scrubLabel}
+          </Base.ScrubArea>
+        )}
         <Base.Input
           placeholder={placeholder}
           aria-invalid={state === 'error' || undefined}

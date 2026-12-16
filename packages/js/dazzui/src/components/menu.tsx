@@ -8,16 +8,15 @@ import { cloneElement, type ReactElement, type ReactNode } from 'react'
 import { cx } from '../lib/cx'
 import type { Tint } from '../lib/tint'
 
-export interface MenuItem {
+export type MenuItem = { separator: true } | { group: string } | MenuAction
+
+export interface MenuAction {
+  tone?: 'danger'
   label: string
   icon?: ReactNode
   /** Trailing hint — pass a `KeyCap`, or the glyphs to set in one. */
   shortcut?: ReactNode
-  /**
-   * Radio-style check state. Set it on every item of a group, including the
-   * unchecked ones, so the leading column stays aligned. Checks are a
-   * flat-list feature: a list holding a submenu renders plain rows.
-   */
+  /** An independent check, including next to a submenu. */
   checked?: boolean
   disabled?: boolean
   onSelect?: () => void
@@ -35,7 +34,7 @@ export type MenuTrigger =
   | ((state: { open: boolean }) => ReactElement<Record<string, unknown>>)
 
 /**
- * The rows, and the radio group they need when any of them is checkable.
+ * The rows, shared across all three menu surfaces.
  *
  * It is a function rather than a component so the three menus can each put it
  * inside their own popup: a `ContextMenu`'s parts *are* the menu's — Base UI
@@ -51,15 +50,27 @@ function menuRows(
   tint: Tint,
   className?: string
 ): ReactNode {
-  const checkedIndex = items.findIndex(item => item.checked)
-  const hasChecks = items.some(item => item.checked !== undefined)
-  const hasBranches = items.some(item => item.items?.length)
-
-  const rows = items.map((item, index) => {
+  const reserve = items.some(
+    item => 'checked' in item && item.checked !== undefined
+  )
+  return items.map((item, index) => {
+    if ('separator' in item)
+      return <Base.Separator key={index} className="dz-menu__separator" />
+    if ('group' in item)
+      return (
+        <div
+          key={index}
+          role="heading"
+          aria-level={3}
+          className="dz-popup__group-label"
+        >
+          {item.group}
+        </div>
+      )
     const branch = item.items?.length
     const content = (
       <>
-        {item.checked === undefined ? null : (
+        {!reserve ? null : (
           <span aria-hidden className="dz-popup__check">
             <Checkmark12Filled />
           </span>
@@ -79,10 +90,11 @@ function menuRows(
 
     if (branch) {
       return (
-        <Base.SubmenuRoot key={item.label}>
+        <Base.SubmenuRoot key={index}>
           <Base.SubmenuTrigger
             disabled={item.disabled}
             className="dz-popup__item"
+            data-tone={item.tone}
           >
             {content}
           </Base.SubmenuTrigger>
@@ -106,38 +118,28 @@ function menuRows(
 
     return item.checked === undefined ? (
       <Base.Item
-        key={item.label}
+        key={index}
         disabled={item.disabled}
         className="dz-popup__item"
+        data-tone={item.tone}
         onClick={item.onSelect}
       >
         {content}
       </Base.Item>
     ) : (
-      <Base.RadioItem
-        key={item.label}
-        value={index}
+      <Base.CheckboxItem
+        key={index}
+        checked={item.checked}
+        onCheckedChange={() => item.onSelect?.()}
         disabled={item.disabled}
         closeOnClick
         className="dz-popup__item"
+        data-tone={item.tone}
       >
         {content}
-      </Base.RadioItem>
+      </Base.CheckboxItem>
     )
   })
-
-  // The radio group is a flat list's shape: a `SubmenuTrigger` is not a radio
-  // choice, and a list holding one renders plain rows.
-  return hasChecks && !hasBranches ? (
-    <Base.RadioGroup
-      value={checkedIndex}
-      onValueChange={(next: number) => items[next]?.onSelect?.()}
-    >
-      {rows}
-    </Base.RadioGroup>
-  ) : (
-    rows
-  )
 }
 
 export interface MenuProps extends Pick<

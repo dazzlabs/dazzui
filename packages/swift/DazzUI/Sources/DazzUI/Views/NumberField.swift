@@ -1,6 +1,10 @@
 import FluentIcons
 import SwiftUI
 
+#if os(macOS)
+  import AppKit
+#endif
+
 /// A number, with the two things a plain text control never gets right: a
 /// stepper you can hold down, and a value that stays a number.
 ///
@@ -18,6 +22,9 @@ public struct NumberField: View {
   /// A trailing unit inside the box — `px`, `%`, `ms`. It is a hint rather
   /// than part of the value, so it never enters what the field holds.
   public var unit: String?
+  /// Enable horizontal dragging on the prefix on macOS.
+  public var scrubbable: Bool
+  public var scrubLabel: String
   public var size: TextFieldSize
   public var state: TextFieldState
   public var tint: Tint
@@ -26,6 +33,7 @@ public struct NumberField: View {
   @Environment(\.theme) private var theme
   @FocusState private var focused: Bool
   @State private var text: String
+  @State private var lastOffset: CGFloat = 0
 
   public init(
     value: Binding<Double?>,
@@ -34,6 +42,8 @@ public struct NumberField: View {
     step: Double = 1,
     placeholder: String = "",
     unit: String? = nil,
+    scrubbable: Bool = false,
+    scrubLabel: String = "↔",
     size: TextFieldSize = .medium,
     state: TextFieldState = .default,
     tint: Tint = .primary,
@@ -45,6 +55,8 @@ public struct NumberField: View {
     self.step = step
     self.placeholder = placeholder
     self.unit = unit
+    self.scrubbable = scrubbable
+    self.scrubLabel = scrubLabel
     self.size = size
     self.state = state
     self.tint = tint
@@ -63,6 +75,33 @@ public struct NumberField: View {
       let nativePlaceholder = ""
     #endif
     return HStack(spacing: vars.spacing1) {
+      #if os(macOS)
+        if scrubbable {
+          Text(scrubLabel)
+            .font(vars.labelSmall.font)
+            .foregroundStyle(vars.colorContentMuted)
+            .contentShape(Rectangle())
+            .help("Drag to adjust. Hold Shift for large steps or Option for fine steps.")
+            .gesture(
+              DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                .onChanged { drag in
+                  guard enabled else { return }
+                  let offset = drag.translation.width.rounded()
+                  let delta = offset - lastOffset
+                  lastOffset = offset
+                  guard delta != 0 else { return }
+                  let flags = NSEvent.modifierFlags
+                  let amount = flags.contains(.option) ? 0.1 : flags.contains(.shift) ? 10 : step
+                  let next = clamp((value ?? minimum ?? 0) + Double(delta) * amount)
+                  // Remove binary noise when taking repeated tenths.
+                  let adjusted = flags.contains(.option) ? (next * 1e10).rounded() / 1e10 : next
+                  value = clamp(adjusted)
+                  text = Self.format(value)
+                }
+                .onEnded { _ in lastOffset = 0 }
+            )
+        }
+      #endif
       ZStack(alignment: .leading) {
         #if !os(Windows) && !os(Linux) && !os(WASI)
           if text.isEmpty {
@@ -142,7 +181,7 @@ public struct NumberField: View {
   /// A whole number prints without its zeros; anything else prints as typed.
   private static func format(_ value: Double?) -> String {
     guard let value else { return "" }
-    return value == value.rounded() ? String(Int(value)) : String(value)
+    return Int(exactly: value).map(String.init) ?? String(value)
   }
 }
 

@@ -12,6 +12,8 @@ export interface PopoverProps extends Pick<
    * so a plain `Button` or `IconButton` is enough.
    */
   trigger: ReactElement<Record<string, unknown>>
+  /** Target inside the panel to focus when it opens. */
+  initialFocus?: Base.Popup.Props['initialFocus']
   /** Names the panel to a screen reader as well as heading it. */
   title?: ReactNode
   /** A line under the title, and the panel's accessible description. */
@@ -42,6 +44,7 @@ export interface PopoverProps extends Pick<
  */
 export function Popover({
   trigger,
+  initialFocus,
   title,
   description,
   side = 'bottom',
@@ -70,6 +73,7 @@ export function Popover({
           className="dz-popup-positioner"
         >
           <Base.Popup
+            initialFocus={initialFocus}
             data-tint="neutral"
             className={cx('dz-popup', 'dz-popover', className)}
             style={width === undefined ? undefined : { width }}

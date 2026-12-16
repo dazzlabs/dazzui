@@ -17,6 +17,8 @@ export interface SliderProps extends Omit<
    * value the reader has to be able to say — a font size, a threshold — needs
    * it; a slider they only have to feel — a volume — does not.
    */
+  marks?: readonly number[]
+  valueTooltip?: boolean
   showValue?: boolean
   /** Replaces the printed value, for a unit the format options cannot give. */
   formatValue?: (values: readonly number[]) => ReactNode
@@ -39,12 +41,15 @@ export function Slider({
   size = 'medium',
   tint = 'primary',
   showValue = false,
+  marks = [],
+  valueTooltip = false,
   formatValue,
   className,
   value,
   defaultValue,
   ...props
 }: SliderProps) {
+  const { min = 0, max = 100, orientation } = props
   const current = value ?? defaultValue
   const thumbs = Array.isArray(current) ? current.length : 1
 
@@ -61,8 +66,37 @@ export function Slider({
         <Base.Control className="dz-slider__control">
           <Base.Track className="dz-slider__track">
             <Base.Indicator className="dz-slider__indicator" />
+            {marks.map((mark, index) => {
+              if (mark < min || mark > max || max <= min) return null
+              const offset = ((mark - min) / (max - min)) * 100 + '%'
+              return (
+                <span
+                  key={index}
+                  className="dz-slider__mark"
+                  aria-hidden
+                  style={
+                    orientation === 'vertical'
+                      ? { bottom: offset }
+                      : { insetInlineStart: offset }
+                  }
+                />
+              )
+            })}
             {Array.from({ length: thumbs }, (_, index) => (
-              <Base.Thumb key={index} className="dz-slider__thumb" />
+              <Base.Thumb key={index} className="dz-slider__thumb">
+                {valueTooltip && (
+                  <Base.Value
+                    aria-hidden
+                    className={state =>
+                      state.dragging && state.activeThumbIndex === index
+                        ? 'dz-slider__tip'
+                        : 'dz-slider__tip-hidden'
+                    }
+                  >
+                    {formatted => formatted[index]}
+                  </Base.Value>
+                )}
+              </Base.Thumb>
             ))}
           </Base.Track>
         </Base.Control>
