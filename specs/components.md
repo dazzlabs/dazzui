@@ -169,6 +169,15 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   keep `radius.medium`. The Flutter port went without a `Select` for a
   long time; it is the reason `pending.txt` exists, and its stories left that
   list the day it landed.
+- **TokenField** is the multi-value member of the text-field family.
+  Combobox and Select keep their single-value APIs. A token is its own
+  label, and each distinct string appears once in insertion order.
+  `creatable` accepts new labels. Pasted lists split on commas, semicolons,
+  tabs and line breaks. Without creation, only known options are added.
+  `maxVisible` limits the resting view, expanding the chips on focus so
+  the keyboard can reach every value. An empty query lets the arrows
+  navigate the chips and Backspace remove the last or focused chip.
+
 - CSS cannot index a ramp by a variable, so the shade/alpha recipes are
   resolved in the token build instead — `plugins/control.mjs` emits both the
   `[data-tint]` ramp bindings (`--tint-50` … `--tint-950`) and a finished color

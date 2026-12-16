@@ -100,6 +100,7 @@
 /* After button.css in spirit rather than in order: a toggle is that box
    with one state a button does not have, and it reads the same profile
    bindings. Nothing here overrides the button, so source order is free. */
+@import '../components/token-field.css';
 @import '../components/toggle.css';
 @import '../components/tooltip.css';
 @import '../components/tree.css';
