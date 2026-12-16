@@ -301,6 +301,12 @@ export {
 export { Step, StepList, type StepProps, type StepStatus } from './step-list'
 export { Switch, type SwitchProps, type SwitchSize } from './switch'
 export {
+  DataGrid,
+  type DataGridProps,
+  type DataGridColumn,
+  type DataGridSort,
+} from './data-grid'
+export {
   Table,
   TableCell,
   type TableCellProps,
