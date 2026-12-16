@@ -101,6 +101,8 @@
    with one state a button does not have, and it reads the same profile
    bindings. Nothing here overrides the button, so source order is free. */
 @import '../components/toggle.css';
+@import '../components/input-group.css';
+@import '../components/editable-text.css';
 @import '../components/tooltip.css';
 @import '../components/tree.css';
 @import '../components/window-frame.css';

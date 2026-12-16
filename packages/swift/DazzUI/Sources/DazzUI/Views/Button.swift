@@ -36,6 +36,7 @@ public struct Button<Label: View>: View {
 
   @Environment(\.theme) private var theme
   @Environment(\.isPreferenceAccessory) private var accessory
+  @Environment(\.inInputGroup) private var grouped
   @FocusState private var focused: Bool
 
   public init(
@@ -126,7 +127,7 @@ public struct Button<Label: View>: View {
     let vars = theme.vars
     let metrics = vars.metrics(size)
     let inline = theme.usesMacControls && accessory && variant == .recessed
-    let radius = inline ? vars.radiusTiny : metrics.radius
+    let radius = grouped ? 0 : (inline ? vars.radiusTiny : metrics.radius)
     let inset = inline ? vars.spacing3 : metrics.paddingInline
     let isInteractive = enabled && !loading
     let hasLeading = loading || leading != nil
@@ -202,8 +203,9 @@ public struct Button<Label: View>: View {
       }
     }
     .focused($focused)
+    .preference(key: GroupFocus.self, value: grouped && focused)
     .focusRing(
-      visible: focused && isInteractive,
+      visible: !grouped && focused && isInteractive,
       color: vars.focusRing,
       cornerRadius: radius,
       width: vars.focusWidth

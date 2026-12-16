@@ -245,6 +245,21 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   offset, row heights and space for hidden headings and submenus. Hidden
   content must leave the focus order and accessibility tree.
 
+## In-place editing and compound inputs in React and SwiftUI
+
+EditableText keeps one line box while a draft is active. A click or optional
+double-click begins an edit. Return commits, Escape discards, and focus loss
+commits by default. Set commitOnBlur to false for explicit confirmation.
+
+InputGroup joins same-size TextField, Select and Button children under one
+border and focus ring. Give the individual controls accessible names. A
+suffix can be plain text. Keep unrelated controls outside the group.
+
+NumberField optionally makes its prefix a horizontal scrub area. Dragging
+right increases the number. Shift selects the large step (10), and Alt or
+Option selects the fine step (0.1). The ordinary step, numeric bounds,
+stepper and keyboard entry remain available.
+
 ## Preference sections in React and SwiftUI
 
 `PreferenceSection` follows the active theme by default. React calls the

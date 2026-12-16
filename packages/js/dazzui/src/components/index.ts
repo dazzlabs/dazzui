@@ -268,6 +268,8 @@ export {
   type ToggleItem,
   type ToggleProps,
 } from './toggle'
+export { InputGroup } from './input-group'
+export { EditableText, type EditableTextProps } from './editable-text'
 export { Tooltip, type TooltipProps, TooltipProvider } from './tooltip'
 export { Tree, type TreeNode, type TreeProps, type TreeSize } from './tree'
 export {
