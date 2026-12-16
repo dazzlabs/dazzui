@@ -195,6 +195,11 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   is a lone glyph is square at the control height, which is what lets the two
   sit in one toolbar without a seam. A trigger that opens something is neither
   — a disclosure is `aria-expanded` and a dialog trigger is the dialog.
+- Pick the recipe by what the part *is*, not by which colour looks right.
+  `normal` is the neutral control — its hover wash is `surface-muted`, which is
+  what a menu item, a table row, or a preference row wants. `plain` is the
+  quiet *accent* control, so its wash comes off the tinted ramp and would sit
+  heavier on a row than a `tinted` selection one step below it.
 - **DataGrid in React and macOS SwiftUI.**
   Keep Table for static composition. Use DataGrid for an indexed array of
   records with unique stable IDs. Base UI provides the checkbox, including
@@ -224,11 +229,6 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   record remains keyboard reachable. Compare visible cells only, allowing
   native prefetch to differ. Future ports should use their native recycling
   tables or fixed-extent lists with these same checkpoints.
-- Pick the recipe by what the part *is*, not by which colour looks right.
-  `normal` is the neutral control — its hover wash is `surface-muted`, which is
-  what a menu item, a table row, or a preference row wants. `plain` is the
-  quiet *accent* control, so its wash comes off the tinted ramp and would sit
-  heavier on a row than a `tinted` selection one step below it.
 - `tint` is a prop only where a component genuinely re-tints. Components whose
   colors are already in the token graph (KeyCap, Progress's track) read those
   directly.

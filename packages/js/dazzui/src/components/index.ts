@@ -70,12 +70,6 @@ export {
   type DateRangeValue,
 } from './date-range-picker'
 export {
-  DataGrid,
-  type DataGridProps,
-  type DataGridColumn,
-  type DataGridSort,
-} from './data-grid'
-export {
   Dialog,
   DialogBody,
   DialogClose,
@@ -227,6 +221,12 @@ export {
 } from './splitter'
 export { Step, StepList, type StepProps, type StepStatus } from './step-list'
 export { Switch, type SwitchProps, type SwitchSize } from './switch'
+export {
+  DataGrid,
+  type DataGridProps,
+  type DataGridColumn,
+  type DataGridSort,
+} from './data-grid'
 export {
   Table,
   TableCell,
