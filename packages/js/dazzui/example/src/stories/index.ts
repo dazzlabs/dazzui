@@ -10,13 +10,16 @@ const sorted = (modules: Modules) =>
 const isStory = (entry: Story | StoryExtension): entry is Story =>
   'Preview' in entry
 
-/**
- * The stories codegen compiles into the other platforms' examples: each a
- * file beside this one, named as the kit names the component. These are
- * also the scenes conformance reads.
- */
+const pages = import.meta.glob<{ default: Story; portable?: false }>(
+  './*.tsx',
+  { eager: true }
+)
+
+/** Only the pages in the generated cross-platform contract. */
 export const COMPILED: readonly Story[] = sorted(
-  import.meta.glob<{ default: Story }>('./*.tsx', { eager: true })
+  Object.fromEntries(
+    Object.entries(pages).filter(([, page]) => page.portable !== false)
+  )
 )
 
 const REACT = Object.values(
@@ -33,7 +36,7 @@ const REACT = Object.values(
  * story's page instead.
  */
 export const STORIES: readonly Story[] = [
-  ...COMPILED.map(story => {
+  ...sorted(pages).map(story => {
     const extra = REACT.filter(
       entry => !isStory(entry) && entry.id === story.id
     )

@@ -49,6 +49,11 @@ export {
   type CheckboxSize,
 } from './checkbox'
 export { Code, CodeBlock, type CodeBlockProps, type CodeProps } from './code'
+export {
+  CommandPalette,
+  type CommandPaletteProps,
+  type CommandItem,
+} from './command-palette'
 export { Collapsible, type CollapsibleProps } from './collapsible'
 export {
   Autocomplete,
