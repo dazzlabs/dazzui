@@ -66,6 +66,8 @@ public struct Combobox<Value: Hashable>: View {
   public var enabled: Bool
 
   @Environment(\.theme) private var theme
+  @Environment(\.allowsFieldGlass) private var allowsGlass
+  @Environment(\.isEnabled) private var isEnabled
   @FocusState private var focused: Bool
   @State private var open = false
 
@@ -93,6 +95,8 @@ public struct Combobox<Value: Hashable>: View {
     self.enabled = enabled
   }
 
+  private var canEdit: Bool { enabled && isEnabled }
+
   public var body: some View {
     let vars = theme.vars
     let metrics = vars.metrics(size.controlSize)
@@ -101,7 +105,7 @@ public struct Combobox<Value: Hashable>: View {
       // Not modal, as Base UI's combobox is not: the field keeps the typing
       // while the list is open, and a press on the field is the field's.
       .floatingPanel(
-        isPresented: Binding(get: { open && enabled }, set: { open = $0 }),
+        isPresented: Binding(get: { open && canEdit }, set: { open = $0 }),
         gap: vars.spacing1,
         modal: false
       ) { anchor in
@@ -109,11 +113,12 @@ public struct Combobox<Value: Hashable>: View {
         // a select's is.
         AnchoredMenuSheet(width: anchor.width) { list }
       }
+      .onChange(of: canEdit) { if !$0 { open = false } }
   }
 
   private func field(metrics: ControlMetrics) -> some View {
     let vars = theme.vars
-
+    let glass = allowsGlass && enabled && state != .error
     #if os(Windows) || os(Linux) || os(WASI)
       let nativePlaceholder = placeholder
     #else
@@ -123,7 +128,7 @@ public struct Combobox<Value: Hashable>: View {
       ZStack(alignment: .leading) {
         #if !os(Windows) && !os(Linux) && !os(WASI)
           if query.isEmpty {
-            Text(placeholder).foregroundStyle(vars.colorContentFaint)
+            Text(placeholder).foregroundStyle(glass ? vars.colorContentMuted : vars.colorContentFaint)
           }
         #endif
         SwiftUI.TextField(nativePlaceholder, text: $query)
@@ -133,20 +138,21 @@ public struct Combobox<Value: Hashable>: View {
           .onChange(of: query) { query in
             // Selection updates query and closes the panel in one transaction.
             // Its deferred change callback must not reopen the selected row.
-            if query != options.first(where: { $0.value == value })?.label { open = true }
+            if canEdit, query != options.first(where: { $0.value == value })?.label { open = true }
           }
       }
       .lineLimit(1)
       .font(FieldStyle.font(size: metrics.content.size, mono: false, vars: vars))
       if clearable && value != nil {
-        FieldAction(icon: .dismiss12Regular, help: "Clear") {
+        FieldAction(icon: .dismiss12Regular, help: "Clear", enabled: canEdit) {
           value = nil
           query = ""
         }
       }
       FieldAction(
         icon: open ? .chevronUp12Regular : .chevronDown12Regular,
-        help: "Open"
+        help: "Open",
+        enabled: canEdit
       ) {
         open.toggle()
         if open { focused = true }
@@ -160,11 +166,11 @@ public struct Combobox<Value: Hashable>: View {
         vars: vars,
         tint: tintFor(state, tint),
         invalid: state == .error,
-        enabled: enabled,
+        enabled: canEdit,
         focused: focused || open
       ),
       cornerRadius: vars.controlFieldRadius,
-      vars: vars
+      vars: vars, glass: glass
     )
   }
 
@@ -291,20 +297,24 @@ public struct Autocomplete: View {
 private struct FieldAction: View {
   let icon: FluentIcon
   let help: String
+  let enabled: Bool
   let action: () -> Void
 
   @Environment(\.theme) private var theme
+  @Environment(\.allowsFieldGlass) private var allowsGlass
 
   var body: some View {
     let vars = theme.vars
+    let ink = allowsGlass ? vars.colorContentMuted : vars.colorContentSubtle
 
-    Pressable(action: action, enabled: true, cornerRadius: vars.radiusSmall, help: help) { state in
+    Pressable(action: action, enabled: enabled, cornerRadius: vars.radiusSmall, help: help) { state in
       Icon(icon, size: vars.iconSmall)
-        .foregroundStyle(state.hovered ? vars.colorContent : vars.colorContentSubtle)
+        .foregroundStyle(state.enabled ? (state.hovered ? vars.colorContent : ink) : vars.colorContentFaint)
         .frame(width: vars.spacing5, height: vars.spacing5)
         .background(state.hovered || state.pressed ? wash : .clear)
         .clipShape(RoundedRectangle(cornerRadius: vars.radiusSmall, style: .circular))
         .animation(vars.motion, value: state.controlState)
+        .glassPress(state.enabled && state.pressed)
     }
   }
 

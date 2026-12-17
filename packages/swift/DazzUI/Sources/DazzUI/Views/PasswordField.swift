@@ -19,6 +19,7 @@ public struct PasswordField: View {
   @State private var focusRequest = 0
   @FocusState private var focused: Bool
   @Environment(\.theme) private var theme
+  @Environment(\.allowsFieldGlass) private var allowsGlass
   #if os(macOS)
   @State private var flagsMonitor: Any?
   #endif
@@ -44,6 +45,8 @@ public struct PasswordField: View {
 
   public var body: some View {
     let shown = visibility ?? $revealed
+    // The enclosing TextField owns the material in both secure and plain modes.
+    let highlight = allowsGlass && enabled && state != .error && shown.wrappedValue
     TextField(text: $text, placeholder: placeholder, size: size, state: state, enabled: enabled,
               secure: !shown.wrappedValue, onSubmit: onSubmit, trailing: {
       HStack(spacing: theme.vars.spacing1) {
@@ -54,7 +57,8 @@ public struct PasswordField: View {
         }
         IconButton(label: shown.wrappedValue ? hideLabel : showLabel,
                    icon: shown.wrappedValue ? .eyeOff20Regular : .eye20Regular,
-                   size: .small, enabled: enabled) {
+                   size: .small, variant: highlight ? .tinted : .plain,
+                   tint: highlight ? .primary : .neutral, enabled: enabled) {
           focused = false
           shown.wrappedValue.toggle()
           focusRequest += 1

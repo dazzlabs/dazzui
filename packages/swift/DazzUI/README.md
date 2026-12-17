@@ -205,9 +205,19 @@ floating panels and toasts while their backgrounds stay solid.
   removable `Tag` controls use glass while static labels stay solid.
 - `Checkbox` and `Radio` apply glass and press feedback to the indicator.
   The label stays still. A mixed checkbox keeps its dash.
-- `SearchField` and `NumberField` place glass behind the editor. Focus rings
-  remain visible. The clear button and stepper arrows respond to presses
-  independently. Invalid numbers keep the solid error surface for contrast.
+- Single-line `TextField`, `SearchField`, `NumberField` and `Combobox` place
+  glass behind the editor. Clear buttons, stepper arrows and the combobox
+  chevron respond independently. Multiline and borderless fields, joined
+  input groups and validation errors keep their usual surfaces.
+- `Select` and `DateRangePicker` lift the trigger on press and retain the
+  focus ring while open. Menu and calendar panels keep their solid backgrounds.
+  Inline preference selectors retain their compact appearance.
+- `DatePicker` and `TimePicker` share one glass surface across their segments.
+  The focus ring follows editing and the calendar or preset menu.
+- `PasswordField` keeps its glass surface while switching editors. The eye
+  button highlights when the password is visible.
+- `ShortcutRecorder` tints the glass while listening. Stored conflicts keep
+  their solid error surface and rejected keys still flash the danger ring.
 
 Pressing a glass button or pill lifts it briefly. Joined controls scale as
 one piece. Reduce Motion disables this effect without hiding the material.

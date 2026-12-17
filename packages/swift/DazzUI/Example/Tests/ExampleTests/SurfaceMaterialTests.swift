@@ -211,6 +211,18 @@ final class SurfaceMaterialTests: XCTestCase {
     }
   }
 
+  func testGlassFieldsRespectDisabledAndGroupedScopes() {
+    var environment = EnvironmentValues()
+    XCTAssertFalse(environment.allowsFieldGlass)
+    environment.surfaceMaterial = .glass
+    XCTAssertEqual(environment.allowsFieldGlass, environment.isGlassActive)
+    environment.inInputGroup = true
+    XCTAssertFalse(environment.allowsFieldGlass)
+    environment.inInputGroup = false
+    environment.isEnabled = false
+    XCTAssertFalse(environment.allowsFieldGlass)
+  }
+
   func testControlGlassPreservesLayoutAcrossThemes() {
     func check<V: View>(_ control: V, theme: ThemeName, line: UInt = #line) {
       func size(_ material: SurfaceMaterial) -> CGSize {
@@ -232,7 +244,29 @@ final class SurfaceMaterialTests: XCTestCase {
         check(Radio("Team", checked: true, size: size, action: {}), theme: theme)
         check(Radio("Free", checked: false, size: size, action: {}), theme: theme)
       }
+      let date = Binding.constant(Date(timeIntervalSinceReferenceDate: 800_000_000))
+      check(DazzUI.DatePicker(value: date), theme: theme)
+      check(TimePicker(value: date), theme: theme)
+      check(TimePicker(value: date, seconds: true, hour12: true, choices: [480, 720]), theme: theme)
+      for keys in ["", "⌘K"] {
+        check(ShortcutRecorder(value: keys, onValueChange: { _ in }), theme: theme)
+      }
       for size in TextFieldSize.allCases {
+        for visible in [false, true] {
+          check(PasswordField(text: .constant("Example"), size: size, visible: .constant(visible))
+            .frame(width: 220), theme: theme)
+        }
+        let options = [
+          SelectOption(value: 0, label: "Free"), SelectOption(value: 1, label: "Business"),
+        ]
+        check(DazzUI.Select(options: options, selection: .constant(0), size: size,
+                            width: .longestOption), theme: theme)
+        check(Combobox(options: [ComboboxOption(0, label: "Japan")],
+                       value: .constant(0), query: .constant("Japan"), size: size)
+          .frame(width: 220), theme: theme)
+        check(DazzUI.TextField(text: .constant("Design"), size: size, clearable: true)
+          .frame(width: 220), theme: theme)
+        check(DateRangePicker(value: .constant(nil), size: size), theme: theme)
         for query in ["", "Design"] {
           check(SearchField(value: query, onValueChange: { _ in }, size: size)
             .frame(width: 220), theme: theme)

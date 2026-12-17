@@ -214,6 +214,7 @@ public struct ShortcutRecorder: View {
   public var accessibilityLabel: String?
 
   @Environment(\.theme) private var theme
+  @Environment(\.allowsFieldGlass) private var allowsGlass
   @FocusState private var focused: Bool
 
   @State private var recording = false
@@ -250,6 +251,8 @@ public struct ShortcutRecorder: View {
     self.accessibilityLabel = accessibilityLabel
   }
 
+  private var glass: Bool { allowsGlass && !disabled && state != .error }
+
   public var body: some View {
     let vars = theme.vars
 
@@ -257,7 +260,7 @@ public struct ShortcutRecorder: View {
       action: beginRecording,
       enabled: !disabled,
       cornerRadius: vars.controlFieldRadius
-    ) { _ in
+    ) { interaction in
       Text(label)
         .font(.system(size: vars.labelMedium.size, weight: labelWeight))
         .lineLimit(1)
@@ -267,8 +270,19 @@ public struct ShortcutRecorder: View {
         .padding(.horizontal, clearable ? vars.spacing8 : vars.spacing3)
         .frame(minWidth: vars.shortcutRecorderWidth)
         .frame(height: vars.controlMediumSize)
-        .background(surface)
+        .background(glass ? Color.clear : surface)
         .clipShape(RoundedRectangle(cornerRadius: vars.controlFieldRadius, style: .circular))
+        #if os(macOS)
+          .background {
+            if #available(macOS 26.0, *), glass {
+              ControlGlass(
+                radius: vars.controlFieldRadius,
+                tint: recording ? vars.ramp(tint)[600].opacity(vars.focusGlowAlpha) : surface.opacity(0.2),
+                interactive: true
+              )
+            }
+          }
+        #endif
         .border(border, width: vars.strokeHairline, cornerRadius: vars.controlFieldRadius)
         // The glow behind the field: the accent while listening, danger for a
         // press it could not take.
@@ -281,6 +295,7 @@ public struct ShortcutRecorder: View {
         .opacity(disabled ? Self.disabledOpacity : 1)
         .animation(vars.motion, value: recording)
         .animation(vars.motion, value: rejected)
+        .glassPress(glass && interaction.pressed)
     }
     .overlay(alignment: .trailing) {
       if clearable {
@@ -368,7 +383,7 @@ public struct ShortcutRecorder: View {
     let vars = theme.vars
     if disabled { return vars.colorContentFaint }
     if state == .error { return vars.colorDanger[800] }
-    if !showsGlyphs { return vars.colorContentFaint }
+    if !showsGlyphs { return glass ? vars.colorContentMuted : vars.colorContentFaint }
     return vars.colorContent
   }
 
@@ -498,6 +513,7 @@ private struct ClearButton: View {
           state.hovered || state.pressed ? vars.colorContentSubtle : vars.colorContentFaint
         )
         .animation(vars.motion, value: state.controlState)
+        .glassPress(state.enabled && state.pressed)
     }
     .accessibilityLabel(label)
     .focused($focused)

@@ -7,7 +7,9 @@ public enum SurfaceMaterial: String, CaseIterable, Sendable {
   case standard
   /// macOS 26+ Liquid Glass for buttons, split buttons, toggles and toggle groups,
   /// selected segments and pills, interactive tags, switch and slider thumbs,
-  /// checkboxes, radio buttons, search fields and number fields.
+  /// checkboxes, radio buttons, single-line text, search and number fields,
+  /// password fields, select and combobox controls, date and time pickers,
+  /// date range triggers, and shortcut recorders.
   /// Falls back to ``standard`` on earlier macOS versions, non-macOS targets,
   /// and when Reduce Transparency is enabled.
   case glass

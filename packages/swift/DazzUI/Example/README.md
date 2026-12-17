@@ -48,8 +48,11 @@ fields in the gallery's layout. Search suggestions remain custom. On macOS 26+,
 **Use Liquid Glass** enables `.surfaceMaterial(.glass)` for **Button**,
 **IconButton**, **SegmentedControl**, **Switch**, **Slider**, **Toggle**,
 **ToggleGroup**, **PillTabs**, **SplitButton**, interactive **Tag** controls,
-**Checkbox**, **Radio**, **SearchField** and **NumberField**.
-The Toggle page also shows ToggleGroup. SplitButton has no generated gallery page.
+**Checkbox**, **Radio**, **SearchField**, **NumberField**, single-line
+**TextField**, **Select**, **Combobox**, **DateRangePicker**, **DatePicker**,
+**TimePicker**, **PasswordField** and **ShortcutRecorder**.
+The Toggle page also shows ToggleGroup. SplitButton, DatePicker, TimePicker
+and PasswordField have no generated gallery page.
 Pass `-glass` to start with it enabled. Try changing segments or dragging a
 range slider. The window background and layout stay the same. Reduce
 Transparency keeps the controls solid.

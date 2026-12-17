@@ -31,6 +31,7 @@ public struct DatePicker: View {
       IconButton(label: "Choose date", icon: .calendar16Regular, size: .small, enabled: enabled) {
         open.toggle()
       }
+      .preference(key: PickerActivity.self, value: open)
       .floatingPanel(isPresented: $open, align: .end, gap: theme.vars.spacing1, modal: false) {
         PopoverPanel {
           Calendar(selection: Binding(get: { value }, set: { next in
@@ -105,6 +106,7 @@ public struct TimePicker: View {
         }) { trigger in
           IconButton(label: "Choose time", icon: .chevronDown12Regular, size: .small,
                      enabled: enabled, action: trigger.toggle)
+            .preference(key: PickerActivity.self, value: trigger.open)
         }
       }
     }
@@ -118,22 +120,39 @@ public struct TimePicker: View {
   }
 }
 
+// AppKit segment editors and the popup own focus independently of the row.
+private struct PickerActivity: PreferenceKey {
+  static let defaultValue = false
+  static func reduce(value: inout Bool, nextValue: () -> Bool) {
+    value = nextValue() || value
+  }
+}
+
 private struct SegmentBox<Content: View>: View {
   let enabled: Bool
   @ViewBuilder var content: () -> Content
   @Environment(\.theme) private var theme
+  @Environment(\.allowsFieldGlass) private var allowsGlass
   @FocusState private var focused: Bool
+  @State private var active = false
 
   var body: some View {
     let vars = theme.vars
     let metrics = vars.metrics(.medium)
+    let glass = allowsGlass && enabled
     HStack(spacing: 0, content: content)
       .font(FieldStyle.font(size: metrics.content.size, mono: false, vars: vars).monospacedDigit())
       .focused($focused)
       .padding(.horizontal, max(0, metrics.paddingInline - vars.spacing1))
       .frame(height: metrics.size)
-      .fieldChrome(FieldStyle(vars: vars, tint: .primary, invalid: false, enabled: enabled, focused: focused),
-                   cornerRadius: vars.controlFieldRadius, vars: vars)
+      .onPreferenceChange(PickerActivity.self) { active = $0 }
+      .fieldChrome(
+        FieldStyle(
+          vars: vars, tint: .primary, invalid: false, enabled: enabled,
+          focused: focused || (glass && active)
+        ),
+        cornerRadius: vars.controlFieldRadius, vars: vars, glass: glass
+      )
       .fixedSize()
       .disabled(!enabled)
   }
@@ -180,6 +199,7 @@ private struct DateSegment: View {
       .onChange(of: focused) { if !$0 { commit() } }
       #endif
     }
+    .preference(key: PickerActivity.self, value: focused)
     .accessibilityAdjustableAction { step($0 == .increment ? 1 : -1) }
   }
 

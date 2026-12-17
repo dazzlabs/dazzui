@@ -90,6 +90,13 @@ public enum TextFieldState: String, CaseIterable, Sendable {
 public func tintFor(_ state: TextFieldState, _ tint: Tint) -> Tint {
   state == .error ? .danger : tint
 }
+extension EnvironmentValues {
+  // InputGroup owns the surface and focus ring of its entire row.
+  var allowsFieldGlass: Bool {
+    isGlassActive && isEnabled && !inInputGroup
+  }
+}
+
 struct FieldStyle: Equatable {
   let surface: Color
   let border: Color
@@ -226,6 +233,7 @@ public struct TextField: View {
 
   @Environment(\.theme) private var theme
   @Environment(\.inInputGroup) private var grouped
+  @Environment(\.allowsFieldGlass) private var allowsGlass
   @FocusState private var focused: Bool
 
   public init(
@@ -408,10 +416,13 @@ public struct TextField: View {
     let metrics = vars.metrics(size.controlSize)
     let ramp = tintFor(state, tint)
 
+    let glass = allowsGlass && enabled && state != .error && !borderless && !multiline
+    let hintInk = glass ? vars.colorContentMuted : vars.colorContentFaint
+
     let editor = ZStack(alignment: multiline ? .topLeading : .leading) {
       #if !os(Windows) && !os(Linux) && !os(WASI)
         if text.isEmpty {
-          Text(placeholder).foregroundStyle(vars.colorContentFaint)
+          Text(placeholder).foregroundStyle(hintInk)
         }
       #endif
       Group {
@@ -450,7 +461,7 @@ public struct TextField: View {
           if let leading {
             leading
               .environment(\.dazzIconSize, metrics.iconSize)
-              .foregroundStyle(vars.colorContentFaint)
+              .foregroundStyle(hintInk)
           }
           editor
           if canClear {
@@ -462,7 +473,7 @@ public struct TextField: View {
           if let trailing {
             trailing
               .environment(\.dazzIconSize, metrics.iconSize)
-              .foregroundStyle(vars.colorContentFaint)
+              .foregroundStyle(hintInk)
           }
         }
       } else {
@@ -541,7 +552,7 @@ public struct TextField: View {
           // A growing box takes the container corner; a single line takes the
           // field corner, one step above the buttons' in every drawn family.
           cornerRadius: multiline ? vars.radiusLarge : vars.controlFieldRadius,
-          vars: vars, grouped: grouped
+          vars: vars, grouped: grouped, glass: glass
         )
       }
     }
@@ -650,6 +661,7 @@ public struct Select<Value: Hashable>: View {
   @Environment(\.menuPresentation) private var presentation
   @Environment(\.isPreferenceAccessory) private var accessory
   @Environment(\.inInputGroup) private var grouped
+  @Environment(\.allowsFieldGlass) private var allowsGlass
   @FocusState private var focused: Bool
   @State private var open = false
 
@@ -727,6 +739,7 @@ public struct Select<Value: Hashable>: View {
     let chosen = selectedOption()
     let chosenLabel = chosen?.label ?? placeholder
     let inline = theme.usesMacControls && accessory
+    let glass = allowsGlass && enabled && state != .error && !inline
     let chevronSize = min(vars.spacing5, metrics.size)
 
     return Pressable(
@@ -747,7 +760,7 @@ public struct Select<Value: Hashable>: View {
           if let chosen {
             Text(chosen.label)
           } else {
-            Text(placeholder).foregroundStyle(vars.colorContentFaint)
+            Text(placeholder).foregroundStyle(glass ? vars.colorContentMuted : vars.colorContentFaint)
           }
         }
         .lineLimit(1)
@@ -782,9 +795,10 @@ public struct Select<Value: Hashable>: View {
           inline: inline
         ),
         cornerRadius: vars.controlFieldRadius,
-        vars: vars, grouped: grouped
+        vars: vars, grouped: grouped, glass: glass
       )
       .rule(grouped ? vars.colorBorderStrong : .clear, edge: .trailing, width: vars.strokeHairline)
+      .glassPress(glass && interaction.pressed)
     }
     .focused($focused)
     .preference(key: GroupFocus.self, value: grouped && (focused || open))

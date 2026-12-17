@@ -281,6 +281,7 @@ public struct DateRangePicker: View {
   public var enabled: Bool
 
   @Environment(\.theme) private var theme
+  @Environment(\.allowsFieldGlass) private var allowsGlass
   @Environment(\.dazzStretchedControl) private var stretchedControl
   @FocusState private var focused: Bool
   @State private var open = false
@@ -360,9 +361,11 @@ public struct DateRangePicker: View {
   private var trigger: some View {
     let vars = theme.vars
     let metrics = vars.metrics(size.controlSize)
+    let glass = allowsGlass && enabled && state != .error
+    let iconInk = glass ? vars.colorContentMuted : vars.colorContentSubtle
 
     return Pressable(action: toggle, enabled: enabled, cornerRadius: vars.controlFieldRadius) {
-      _ in
+      interaction in
       DateRangeTriggerBox(
         minWidth: vars.dateRangePickerTriggerMinWidth,
         height: metrics.size,
@@ -373,18 +376,18 @@ public struct DateRangePicker: View {
         // `CalendarLtr16Regular` on the web; the Swift icon package carries
         // the glyph only as `Calendar16Regular`.
         Icon(.calendar16Regular, size: vars.iconSmall)
-          .foregroundStyle(enabled ? vars.colorContentSubtle : vars.colorContentFaint)
+          .foregroundStyle(enabled ? iconInk : vars.colorContentFaint)
         Group {
           if let value {
-            Summary(value: value, strings: strings, math: math)
+            Summary(value: value, strings: strings, math: math, onGlass: glass)
           } else {
-            Text(strings.placeholder).foregroundStyle(vars.colorContentFaint)
+            Text(strings.placeholder).foregroundStyle(glass ? vars.colorContentMuted : vars.colorContentFaint)
           }
         }
         .lineLimit(1)
         .truncationMode(.tail)
         Icon(.chevronDown12Regular, size: vars.iconSmall)
-          .foregroundStyle(enabled ? vars.colorContentSubtle : vars.colorContentFaint)
+          .foregroundStyle(enabled ? iconInk : vars.colorContentFaint)
       }
       .font(FieldStyle.font(size: metrics.content.size, mono: false, vars: vars))
       .fieldChrome(
@@ -396,8 +399,9 @@ public struct DateRangePicker: View {
           focused: focused || open
         ),
         cornerRadius: vars.controlFieldRadius,
-        vars: vars
+        vars: vars, glass: glass
       )
+      .glassPress(glass && interaction.pressed)
     }
     .focused($focused)
   }
@@ -600,6 +604,7 @@ private struct Summary: View {
   let value: DateRangeValue
   let strings: DateRangePickerStrings
   let math: DayMath
+  var onGlass = false
 
   @Environment(\.theme) private var theme
 
@@ -637,7 +642,7 @@ private struct Summary: View {
       for (index, segment) in segments.enumerated() where !segment.text.isEmpty {
         var run = AttributedString(segment.text)
         if segment.separator {
-          run.foregroundColor = vars.colorContentFaint
+          run.foregroundColor = onGlass ? vars.colorContentMuted : vars.colorContentFaint
         }
         if index < segments.count - 1 {
           let last = run.characters.index(before: run.characters.endIndex)
