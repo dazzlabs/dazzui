@@ -44,7 +44,15 @@ control measurements, independent from the selected palette. **Follow system
 sizing** in the theme panel switches back to the shared design geometry. Pass
 `-design-sizing` to start with design metrics. **Use native menus** in the same
 panel switches ordinary menus to AppKit while keeping their triggers and
-fields in the gallery's layout. Search suggestions remain custom.
+fields in the gallery's layout. Search suggestions remain custom. On macOS 26+,
+**Use Liquid Glass** enables `.surfaceMaterial(.glass)` for **Button**,
+**IconButton**, **SegmentedControl**, **Switch**, **Slider**, **Toggle**,
+**ToggleGroup**, **PillTabs**, **SplitButton**, interactive **Tag** controls,
+**Checkbox**, **Radio**, **SearchField** and **NumberField**.
+The Toggle page also shows ToggleGroup. SplitButton has no generated gallery page.
+Pass `-glass` to start with it enabled. Try changing segments or dragging a
+range slider. The window background and layout stay the same. Reduce
+Transparency keeps the controls solid.
 
 ## Linux
 

@@ -22,6 +22,7 @@ final class ButtonMotionTests: XCTestCase {
 
   private struct Probe: View {
     @ObservedObject var toggle: Toggle
+    let theme: ThemeName
 
     var body: some View {
       DazzUI.Button(
@@ -31,7 +32,7 @@ final class ButtonMotionTests: XCTestCase {
         enabled: toggle.enabled,
         action: {}
       )
-      .theme(.studioLight)
+      .theme(theme)
       .frame(width: 400, height: 60, alignment: .topLeading)
     }
   }
@@ -42,8 +43,13 @@ final class ButtonMotionTests: XCTestCase {
   }
 
   func testAFlatteningButtonCrossfadesItsSurface() throws {
+    try checkCrossfade(theme: .studioLight, narrows: false)
+    try checkCrossfade(theme: .macos27Light, narrows: true)
+  }
+
+  private func checkCrossfade(theme: ThemeName, narrows: Bool) throws {
     let toggle = Toggle()
-    let host = NSHostingView(rootView: Probe(toggle: toggle))
+    let host = NSHostingView(rootView: Probe(toggle: toggle, theme: theme))
     host.frame = NSRect(x: 0, y: 0, width: 400, height: 60)
     let window = NSWindow(
       contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
@@ -63,11 +69,12 @@ final class ButtonMotionTests: XCTestCase {
     }
     let disabled = try XCTUnwrap(frames.last)
 
-    // The label flattens with the control, so the box does narrow — a probe
-    // that measured nothing would pass whatever the component did.
-    XCTAssertGreaterThan(
-      enabled.width, disabled.width,
-      "a flattened filled button is a narrower button")
+    // Only Mac controls drop the filled label's extra weight when disabled.
+    if narrows {
+      XCTAssertGreaterThan(enabled.width, disabled.width, theme.rawValue)
+    } else {
+      XCTAssertEqual(enabled.width, disabled.width, theme.rawValue)
+    }
     XCTAssertLessThan(
       enabled.surface.redComponent, disabled.surface.redComponent,
       "a flattened filled surface is a paler surface")

@@ -7,6 +7,7 @@ struct ThemePanel: View, Equatable {
   @Binding var sizing: ThemeSizing
   @Binding var scaling: CGFloat
   @Binding var menuPresentation: MenuPresentation
+  @Binding var surfaceMaterial: SurfaceMaterial
   var omarchy: OmarchyPalette?
   var followingOmarchy = false
   var onFollowOmarchy: ((Bool) -> Void)?
@@ -15,14 +16,17 @@ struct ThemePanel: View, Equatable {
   private let sizingValue: ThemeSizing
   private let scalingValue: CGFloat
   private let menuPresentationValue: MenuPresentation
+  private let surfaceMaterialValue: SurfaceMaterial
 
   @Environment(\.theme) private var current
+  @Environment(\.isGlassActive) private var glass
 
   init(
     theme: Binding<ThemeChoice>,
     sizing: Binding<ThemeSizing>,
     scaling: Binding<CGFloat>,
     menuPresentation: Binding<MenuPresentation>,
+    surfaceMaterial: Binding<SurfaceMaterial> = .constant(.standard),
     omarchy: OmarchyPalette? = nil,
     followingOmarchy: Bool = false,
     onFollowOmarchy: ((Bool) -> Void)? = nil
@@ -31,6 +35,7 @@ struct ThemePanel: View, Equatable {
     self._sizing = sizing
     self._scaling = scaling
     self._menuPresentation = menuPresentation
+    self._surfaceMaterial = surfaceMaterial
     self.omarchy = omarchy
     self.followingOmarchy = followingOmarchy
     self.onFollowOmarchy = onFollowOmarchy
@@ -38,6 +43,7 @@ struct ThemePanel: View, Equatable {
     self.sizingValue = sizing.wrappedValue
     self.scalingValue = scaling.wrappedValue
     self.menuPresentationValue = menuPresentation.wrappedValue
+    self.surfaceMaterialValue = surfaceMaterial.wrappedValue
   }
 
   static func == (lhs: ThemePanel, rhs: ThemePanel) -> Bool {
@@ -45,6 +51,7 @@ struct ThemePanel: View, Equatable {
       && lhs.sizingValue == rhs.sizingValue
       && lhs.scalingValue == rhs.scalingValue
       && lhs.menuPresentationValue == rhs.menuPresentationValue
+      && lhs.surfaceMaterialValue == rhs.surfaceMaterialValue
       && lhs.omarchy == rhs.omarchy
       && lhs.followingOmarchy == rhs.followingOmarchy
       && (lhs.onFollowOmarchy == nil) == (rhs.onFollowOmarchy == nil)
@@ -117,6 +124,31 @@ struct ThemePanel: View, Equatable {
             ) { Text("Use native menus") }
             .padding(.horizontal, vars.spacing4)
             .padding(.bottom, vars.spacing2)
+          #endif
+          #if os(macOS)
+            if SurfaceMaterial.isGlassSupported {
+              DazzUI.Toggle(
+                pressed: surfaceMaterial == .glass, size: .small,
+                accessibilityName: "Use Liquid Glass",
+                action: {
+                  surfaceMaterial = surfaceMaterial == .glass ? .standard : .glass
+                }
+              ) {
+                HStack(spacing: vars.spacing1) {
+                  if glass { Icon(.checkmark16Regular) }
+                  Text("Use Liquid Glass")
+                }
+              }
+              .padding(.horizontal, vars.spacing4)
+              .padding(.bottom, vars.spacing2)
+              if surfaceMaterial == .glass && !glass {
+                Text("Reduce Transparency is on. Controls use solid colors.")
+                  .font(vars.bodySmall.font)
+                  .foregroundStyle(vars.colorContentSecondary)
+                  .padding(.horizontal, vars.spacing4)
+                  .padding(.bottom, vars.spacing2)
+              }
+            }
           #endif
           if let omarchy {
             VStack(alignment: .leading, spacing: vars.spacing2) {

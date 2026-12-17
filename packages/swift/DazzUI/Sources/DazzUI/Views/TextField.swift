@@ -154,12 +154,25 @@ extension View {
     _ style: FieldStyle,
     cornerRadius: CGFloat,
     vars: ThemeVariables,
-    grouped: Bool = false
+    grouped: Bool = false,
+    glass: Bool = false
   ) -> some View {
     self
       .foregroundStyle(style.content)
-      .background(grouped ? Color.clear : style.surface)
+      .background(grouped || glass ? Color.clear : style.surface)
       .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .circular))
+      #if os(macOS)
+        // Keep the editor, caret and validation ring independent of the material.
+        .background {
+          if #available(macOS 26.0, *), glass && !grouped {
+            ControlGlass(
+              radius: cornerRadius,
+              tint: style.surface.opacity(style.glowing ? 0.55 : 0.2),
+              interactive: false
+            )
+          }
+        }
+      #endif
       .border(grouped ? .clear : style.border, width: vars.strokeHairline, cornerRadius: cornerRadius)
       // A wash rather than the system ring: the field's focus signal is its
       // own tint, which is what makes an erroring field glow danger.

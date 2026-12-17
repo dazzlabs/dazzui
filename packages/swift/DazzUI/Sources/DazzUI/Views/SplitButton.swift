@@ -122,6 +122,9 @@ public struct SplitButton<Label: View>: View {
         }
       }
     }
+    .joinedGlass(
+      radius: vars.metrics(size).radius, variant: variant, tint: tint, enabled: enabled && !loading
+    )
     .disabled(!enabled || loading)
   }
 }

@@ -183,6 +183,38 @@ Menu regression checks: macOS uses the Example Xcode project's
 from this package (Linux needs a display). Tests inspect native objects and exercise
 selection, cancellation, queued opens and content-relative positioning.
 
+## Control material (macOS 26+)
+
+Set `.surfaceMaterial(.glass)` on a view or window to enable Liquid Glass.
+The default is `.standard`. A nested scope can opt out with
+`.surfaceMaterial(.standard)`. The setting follows controls into dialogs,
+floating panels and toasts while their backgrounds stay solid.
+
+- Standalone `Button` and `IconButton` use glass. Plain actions show it on
+  hover or press. Joined buttons and input groups keep their shared edges.
+- `SegmentedControl` moves one glass highlight to the selected segment.
+  The filled style keeps its tint.
+- `Switch` and `Slider` use glass thumbs. Only the thumb being dragged grows
+  on a range slider. Reduce Motion suppresses this enlargement and the
+  animated travel of the selection.
+- A selected standalone `Toggle` uses its tinted recipe on glass.
+  `ToggleGroup` highlights each selection over one shared glass surface.
+- `SplitButton` draws one glass surface behind the action and menu trigger.
+  Its divider, focus rings and menu presentation stay independent.
+- `PillTabs` moves a tinted glass highlight between filters. Selectable and
+  removable `Tag` controls use glass while static labels stay solid.
+- `Checkbox` and `Radio` apply glass and press feedback to the indicator.
+  The label stays still. A mixed checkbox keeps its dash.
+- `SearchField` and `NumberField` place glass behind the editor. Focus rings
+  remain visible. The clear button and stepper arrows respond to presses
+  independently. Invalid numbers keep the solid error surface for contrast.
+
+Pressing a glass button or pill lifts it briefly. Joined controls scale as
+one piece. Reduce Motion disables this effect without hiding the material.
+
+Disabled and loading controls have no interactive glass response. Earlier
+macOS versions, other platforms and Reduce Transparency use standard surfaces.
+
 ## Naming
 
 Names match the React export **exactly**, with no prefix — `Button` is

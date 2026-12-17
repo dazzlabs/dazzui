@@ -195,14 +195,17 @@ public struct Button<Label: View>: View {
       // crossfades the two layers instead of replacing the box.
       .background {
         // Only the surface casts a shadow. Keep text and glyphs crisp.
-        shape.fill(colors.surface)
-          .tokenShadow(liftedShadow(state: state))
-          .animation(vars.motion, value: colors.surface)
+        ButtonSurface(variant: variant, surface: colors.surface, radius: radius, state: state) {
+          shape.fill(colors.surface)
+            .tokenShadow(liftedShadow(state: state))
+            .animation(vars.motion, value: colors.surface)
+        }
       }
       .overlay {
         shape.strokeBorder(colors.border, lineWidth: vars.spacingPx)
           .animation(vars.motion, value: colors.border)
       }
+      .glassPress(state.enabled && state.pressed && groupAxis == nil && !grouped)
     }
     .focused($focused)
     .preference(key: GroupFocus.self, value: grouped && focused)

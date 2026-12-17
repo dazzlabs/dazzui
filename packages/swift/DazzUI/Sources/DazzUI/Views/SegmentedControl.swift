@@ -72,6 +72,12 @@ public struct SegmentedControl<Value: Hashable>: View {
   public var iconOnly: Bool
 
   @Environment(\.theme) private var theme
+  @Environment(\.isGlassActive) private var glass
+  #if os(macOS)
+    @Namespace private var selection
+    @State private var selectionPressed = false
+    @Environment(\.reduceControlMotion) private var reduceMotion
+  #endif
 
   public init(
     items: [SegmentedItem<Value>],
@@ -107,10 +113,33 @@ public struct SegmentedControl<Value: Hashable>: View {
           stretch: stretch,
           iconOnly: iconOnly,
           trackRadius: trackRadius,
+          glass: glass,
           action: { onValueChange?(item.value) }
         )
+        #if os(macOS)
+          .matchedGeometryEffect(id: item.value, in: selection)
+        #endif
       }
     }
+    #if os(macOS)
+      // One highlight follows the selected item's actual frame, including
+      // unequal widths, icon-only items and right-to-left layouts.
+      .background {
+        if #available(macOS 26.0, *), glass, let item = items.first(where: { $0.value == value }) {
+          ControlGlass(
+            radius: max(0, trackRadius - vars.segmentedControlInset),
+            tint: activeStyle == .filled
+              ? vars.controlColor(.filled, .surface, tint: tint, state: .normal) : nil,
+            interactive: !item.disabled
+          )
+          .glassPress(selectionPressed)
+          .matchedGeometryEffect(id: value, in: selection, isSource: false)
+          .opacity(item.disabled ? Segment<Value>.disabledOpacity : 1)
+          .animation(reduceMotion ? nil : vars.motion, value: value)
+        }
+      }
+    .onPreferenceChange(GlassMemberPressed.self) { selectionPressed = $0 }
+    #endif
     .padding(vars.segmentedControlInset)
     .frame(maxWidth: stretch ? .infinity : nil)
     .background(vars.colorSurfaceInset)
@@ -135,6 +164,7 @@ private struct Segment<Value: Hashable>: View {
   let stretch: Bool
   let iconOnly: Bool
   let trackRadius: CGFloat
+  let glass: Bool
   let action: () -> Void
 
   @Environment(\.theme) private var theme
@@ -170,12 +200,16 @@ private struct Segment<Value: Hashable>: View {
       .background(theme.usesMacControls && state.pressed && !checked
         ? vars.colorSurfaceSubtle : surface)
       .clipShape(RoundedRectangle(cornerRadius: radius, style: .circular))
-      // Both active styles lift with the hairline shadow, and the label
-      // takes the full label weight — selection is a weight shift as much
-      // as a fill.
-      .tokenShadow(checked ? (theme.usesMacControls ? vars.shadowXs : vars.shadow2xs) : [.none])
+      // Glass supplies its own lift behind the selected label.
+      .tokenShadow(
+        checked && !glass ? (theme.usesMacControls ? vars.shadowXs : vars.shadow2xs) : [.none]
+      )
       .opacity(item.disabled ? Self.disabledOpacity : 1)
       .animation(vars.motion, value: state.controlState)
+      .glassPress(state.pressed && state.enabled)
+      #if os(macOS)
+        .preference(key: GlassMemberPressed.self, value: glass && checked && state.pressed)
+      #endif
     }
     .accessibilityLabel(item.label)
     .focused($focused)
@@ -188,7 +222,7 @@ private struct Segment<Value: Hashable>: View {
   }
 
   /// The half-strength the stylesheet dims a disabled segment to.
-  private static var disabledOpacity: CGFloat { 0.5 }
+  static var disabledOpacity: CGFloat { 0.5 }
 
   private var height: CGFloat {
     let vars = theme.vars
@@ -209,7 +243,7 @@ private struct Segment<Value: Hashable>: View {
 
   private var surface: Color {
     let vars = theme.vars
-    guard checked else { return .clear }
+    guard checked && !glass else { return .clear }
     switch activeStyle {
     case .raised: return vars.colorSurfaceRaised
     case .filled:

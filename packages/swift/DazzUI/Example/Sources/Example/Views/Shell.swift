@@ -16,6 +16,7 @@ struct Shell: View {
   @Binding var sizing: ThemeSizing
   @Binding var scaling: CGFloat
   @Binding var menuPresentation: MenuPresentation
+  @Binding var surfaceMaterial: SurfaceMaterial
   var omarchy: OmarchyPalette?
   var followingOmarchy = false
   var onFollowOmarchy: ((Bool) -> Void)?
@@ -68,6 +69,7 @@ struct Shell: View {
           sizing: $sizing,
           scaling: $scaling,
           menuPresentation: $menuPresentation,
+          surfaceMaterial: $surfaceMaterial,
           omarchy: omarchy,
           followingOmarchy: followingOmarchy,
           onFollowOmarchy: onFollowOmarchy

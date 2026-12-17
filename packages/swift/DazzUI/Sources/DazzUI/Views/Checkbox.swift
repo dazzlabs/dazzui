@@ -36,6 +36,8 @@ public struct Checkbox<Label: View>: View {
   @ViewBuilder public var label: () -> Label
 
   @Environment(\.theme) private var theme
+  @Environment(\.isGlassActive) private var glass
+  @Environment(\.isEnabled) private var isEnabled
   @FocusState private var focused: Bool
 
   public init(
@@ -70,6 +72,7 @@ public struct Checkbox<Label: View>: View {
     ) { state in
       HStack(alignment: .center, spacing: vars.spacing25) {
         box
+          .glassPress(state.enabled && state.pressed)
         // A trailing note rides on the label rather than on the row, so it
         // wraps with it instead of being pushed to the far edge the way a
         // control would be.
@@ -111,7 +114,9 @@ public struct Checkbox<Label: View>: View {
     // Mixed fills like checked: a parent that is partly on is on. What
     // separates the two is the glyph, not the box.
     let marked = checked || indeterminate
+    let glassBox = glass && enabled && isEnabled
     let filled = marked ? (accentColor ?? recipe(.surface)) : Color.clear
+    let surface = glassBox ? Color.clear : filled
     let markInk: Color = {
       guard let accentColor else { return recipe(.content) }
       let c = accentColor.srgbComponents
@@ -128,11 +133,18 @@ public struct Checkbox<Label: View>: View {
     .opacity(marked ? 1 : 0)
     .foregroundStyle(markInk)
     .frame(width: boxSize, height: boxSize)
-    .background(filled)
+    .background(surface)
     .clipShape(RoundedRectangle(cornerRadius: vars.checkboxRadius, style: .circular))
+    #if os(macOS)
+      .background {
+        if #available(macOS 26.0, *), glassBox {
+          ControlGlass(radius: vars.checkboxRadius, tint: marked ? filled : nil, interactive: true)
+        }
+      }
+    #endif
     .border(
-      marked ? filled : vars.colorBorderMuted,
-      width: vars.checkboxThickness,
+      marked ? surface : vars.colorBorderMuted,
+      width: glassBox ? vars.strokeHairline : vars.checkboxThickness,
       cornerRadius: vars.checkboxRadius
     )
   }

@@ -13578,7 +13578,7 @@ pub const MACOS27_LIGHT: ThemeTokens = ThemeTokens {
         line_height: 13.0,
         weight: 600,
     },
-    control_medium_padding_inline: 18.0,
+    control_medium_padding_inline: 8.0,
     control_small_content: TypeStyle {
         face: Face::Text,
         size: 13.0,
@@ -13841,7 +13841,7 @@ pub const MACOS27_DARK: ThemeTokens = ThemeTokens {
         line_height: 13.0,
         weight: 600,
     },
-    control_medium_padding_inline: 18.0,
+    control_medium_padding_inline: 8.0,
     control_small_content: TypeStyle {
         face: Face::Text,
         size: 13.0,

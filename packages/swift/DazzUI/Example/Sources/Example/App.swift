@@ -9,6 +9,7 @@ struct AppView: View {
   @State private var sizing: ThemeSizing
   @State private var scaling: CGFloat = 1
   @State private var menuPresentation: MenuPresentation = .custom
+  @State private var surfaceMaterial: SurfaceMaterial
 
   /// On an Omarchy machine the window wears the machine's theme, and follows
   /// it, until another is picked.
@@ -22,12 +23,14 @@ struct AppView: View {
     page: String? = nil,
     theme: ThemeChoice? = nil,
     sizing: ThemeSizing = .design,
+    surfaceMaterial: SurfaceMaterial = .standard,
     omarchyDirectory: String? = nil,
     omarchyConfig: String? = nil
   ) {
     _page = State(initialValue: page)
     _theme = State(initialValue: theme ?? defaultTheme)
     _sizing = State(initialValue: sizing)
+    _surfaceMaterial = State(initialValue: surfaceMaterial)
     _followingOmarchy = State(initialValue: theme == nil)
     self.omarchyDirectory = omarchyDirectory
     self.omarchyConfig = omarchyConfig
@@ -54,6 +57,7 @@ struct AppView: View {
       sizing: $sizing,
       scaling: $scaling,
       menuPresentation: $menuPresentation,
+      surfaceMaterial: $surfaceMaterial,
       omarchy: omarchy,
       followingOmarchy: omarchy != nil && followingOmarchy,
       onFollowOmarchy: { following in
@@ -64,6 +68,7 @@ struct AppView: View {
       }
     )
     .menuPresentation(menuPresentation)
+    .surfaceMaterial(surfaceMaterial)
     .modifier(OmarchyOverrideModifier(override: activeOmarchy))
     .theme(theme.name, sizing: sizing, scaling: scaling)
     .overlayHost()

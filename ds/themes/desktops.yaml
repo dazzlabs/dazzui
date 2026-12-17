@@ -42,12 +42,11 @@ metrics:
     frame.popover.radius: 16px
     control.container.radius: 10px
     checkbox.radius: 4px
-    # Sparkle moves to the large control size from macOS 26 on, and that
-    # 28pt capsule with its 18pt side inset is the regular button here.
+    # Keep the regular capsule at 28pt and match the sidebar item's side inset.
     control.small.size: 24px
     control.medium.size: 28px
     control.large.size: 32px
-    control.medium.padding.inline: 18px
+    control.medium.padding.inline: "{spacing.2}"
     type:
       caption: [10, 13]
       small: [11, 14]

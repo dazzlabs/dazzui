@@ -437,6 +437,12 @@ public struct ToasterViewport: View {
   }
 }
 
+private struct ToastScope: Equatable {
+  let theme: Theme
+  let surfaceMaterial: SurfaceMaterial
+  let accessibilityPrefs: AccessibilityDisplayPreferences
+}
+
 private struct ToasterStack: View {
   @ObservedObject var toaster: Toaster
   let placement: ToastPlacement
@@ -444,16 +450,26 @@ private struct ToasterStack: View {
   let id: UUID
 
   @Environment(\.theme) private var theme
+  @Environment(\.surfaceMaterial) private var surfaceMaterial
+  @Environment(\.accessibilityDisplayPreferences) private var accessibilityPrefs
+
+  private var currentScope: ToastScope {
+    ToastScope(
+      theme: theme,
+      surfaceMaterial: surfaceMaterial,
+      accessibilityPrefs: accessibilityPrefs
+    )
+  }
 
   var body: some View {
     Color.clear
       .frame(width: 0, height: 0)
-      .onAppear { publish() }
-      .onChange(of: toaster.toasts.map(\.id)) { _ in publish() }
-      .onChange(of: theme) { _ in publish() }
+      .onAppear { publish(scope: currentScope) }
+      .onChange(of: toaster.toasts.map(\.id)) { _ in publish(scope: currentScope) }
+      .onChange(of: currentScope) { scope in publish(scope: scope) }
   }
 
-  private func publish() {
+  private func publish(scope: ToastScope) {
     guard let stack else { return }
     let toasts = placement == .top ? Array(toaster.toasts.reversed()) : toaster.toasts
     stack.show(
@@ -495,7 +511,9 @@ private struct ToasterStack: View {
           }
         }
         .allowsHitTesting(!toasts.isEmpty)
-        .theme(theme)
+        .theme(scope.theme)
+        .surfaceMaterial(scope.surfaceMaterial)
+        .environment(\.accessibilityDisplayPreferences, scope.accessibilityPrefs)
       )
     )
   }

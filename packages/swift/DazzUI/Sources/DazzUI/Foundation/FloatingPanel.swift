@@ -77,6 +77,8 @@ private struct FloatingPanelModifier<Panel: View>: ViewModifier {
 
   @Environment(\.theme) private var theme
   @Environment(\.menuPresentation) private var presentation
+  @Environment(\.surfaceMaterial) private var surfaceMaterial
+  @Environment(\.accessibilityDisplayPreferences) private var accessibilityPrefs
   #if !os(macOS)
     @State private var anchor: CGSize = .zero
   #endif
@@ -98,6 +100,8 @@ private struct FloatingPanelModifier<Panel: View>: ViewModifier {
                   .font(theme.vars.bodyMedium.font)
                   .environment(\.colorScheme, theme.colorScheme)
                   .menuPresentation(presentation)
+                  .surfaceMaterial(surfaceMaterial)
+                  .environment(\.accessibilityDisplayPreferences, accessibilityPrefs)
               )
             }
           )
@@ -125,6 +129,8 @@ private struct FloatingPanelModifier<Panel: View>: ViewModifier {
           .font(theme.vars.bodyMedium.font)
           .environment(\.colorScheme, theme.colorScheme)
           .menuPresentation(presentation)
+          .surfaceMaterial(surfaceMaterial)
+          .environment(\.accessibilityDisplayPreferences, accessibilityPrefs)
           .fixedSize()
           .presentationBackground(.clear)
           .presentationBackgroundInteraction(modal ? .disabled : .enabled)

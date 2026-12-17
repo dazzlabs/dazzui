@@ -44,6 +44,8 @@ public struct Slider: View {
 
   @Environment(\.layoutDirection) private var direction
   @Environment(\.theme) private var theme
+  @Environment(\.isGlassActive) private var glass
+  @Environment(\.reduceControlMotion) private var reduceMotion
   @Environment(\.isTouchDevice) private var isTouchDevice
   /// Which thumb the pointer took hold of. A range whose thumbs sit on the
   /// same value is the case this exists for: without it every drag would move
@@ -138,7 +140,7 @@ public struct Slider: View {
           }
           ForEach(values.indices, id: \.self) { index in
             let offset = length * fraction(values[index]) - thumb / 2
-            thumbView
+            thumbView(at: index)
               .overlay {
                 if valueTooltip && dragging && active == index {
                   Text(values[index].formatted())
@@ -155,6 +157,7 @@ public struct Slider: View {
                 }
               }
               .offset(x: vertical ? 0 : offset, y: vertical ? -offset : 0)
+              .zIndex(glass && dragging && active == index ? 1 : 0)
           }
         }
         .frame(width: geometry.size.width, height: geometry.size.height)
@@ -175,10 +178,38 @@ public struct Slider: View {
     .accessibilityValue(valueLabel ?? "")
   }
 
+  @ViewBuilder
+  private func thumbView(at index: Int) -> some View {
+    #if os(macOS)
+      if #available(macOS 26.0, *), glass && enabled {
+        let vars = theme.vars
+        let held = dragging && active == index
+        let diameter = thumb + (held && !reduceMotion ? vars.spacing1 : 0)
+        ControlGlass(
+          radius: vars.radiusFull,
+          tint: held ? vars.colorSurfaceRaised.opacity(0.35) : fill.opacity(0.12),
+          interactive: true,
+          material: held ? .clear : .regular
+        )
+        .frame(width: diameter, height: diameter)
+        .overlay {
+          Circle().strokeBorder(held ? fill : vars.colorBorderStrong, lineWidth: vars.strokeHairline)
+        }
+        .animation(reduceMotion ? nil : vars.motion, value: held)
+        // Keep the thumb's center and gesture coordinates fixed as it grows.
+        .frame(width: thumb, height: thumb)
+      } else {
+        standardThumb
+      }
+    #else
+      standardThumb
+    #endif
+  }
+
   /// The raised control that sits on the groove: paper, a hairline edge and
   /// the small lift a `filled` button carries, so it reads as sitting on the
   /// track rather than in it.
-  private var thumbView: some View {
+  private var standardThumb: some View {
     let vars = theme.vars
 
     return Circle()

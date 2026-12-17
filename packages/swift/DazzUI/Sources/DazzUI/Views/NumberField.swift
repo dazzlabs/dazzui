@@ -31,6 +31,8 @@ public struct NumberField: View {
   public var enabled: Bool
 
   @Environment(\.theme) private var theme
+  @Environment(\.isGlassActive) private var glass
+  @Environment(\.isEnabled) private var isEnabled
   @FocusState private var focused: Bool
   @State private var text: String
   @State private var lastOffset: CGFloat = 0
@@ -68,6 +70,10 @@ public struct NumberField: View {
     let vars = theme.vars
     let metrics = vars.metrics(size.controlSize)
     let ramp = tintFor(state, tint)
+    // The validation recipe pairs dark red text with a light surface even in
+    // dark mode. Keep that pair together when reporting an error.
+    let glassField = glass && enabled && isEnabled && state != .error
+    let hintInk = glassField ? vars.colorContentMuted : vars.colorContentFaint
 
     #if os(Windows) || os(Linux) || os(WASI)
       let nativePlaceholder = placeholder
@@ -105,7 +111,7 @@ public struct NumberField: View {
       ZStack(alignment: .leading) {
         #if !os(Windows) && !os(Linux) && !os(WASI)
           if text.isEmpty {
-            Text(placeholder).foregroundStyle(vars.colorContentFaint)
+            Text(placeholder).foregroundStyle(hintInk)
           }
         #endif
         SwiftUI.TextField(nativePlaceholder, text: $text)
@@ -128,7 +134,7 @@ public struct NumberField: View {
       if let unit {
         Text(unit)
           .font(.system(size: vars.labelTiny.size, weight: .medium))
-          .foregroundStyle(vars.colorContentFaint)
+          .foregroundStyle(hintInk)
       }
       // Stacked rather than a minus and a plus on either side: the field is
       // read left to right, and a value with a control on both sides of it
@@ -153,7 +159,8 @@ public struct NumberField: View {
         focused: focused
       ),
       cornerRadius: vars.controlFieldRadius,
-      vars: vars
+      vars: vars,
+      glass: glassField
     )
   }
 
@@ -231,6 +238,7 @@ private struct StepButton: View {
         .background(wash(state: state))
         .clipShape(RoundedRectangle(cornerRadius: vars.radiusTiny, style: .circular))
         .animation(vars.motion, value: state.controlState)
+        .glassPress(state.enabled && state.pressed)
     }
   }
 

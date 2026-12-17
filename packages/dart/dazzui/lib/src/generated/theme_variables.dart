@@ -9176,7 +9176,7 @@ const themeVariablesMacos27Light = ThemeVariables(
   controlFieldRadius: 8,
   controlContainerRadius: 10,
   controlSmallSize: 24,
-  controlMediumPaddingInline: 18,
+  controlMediumPaddingInline: 8,
   controlMediumSize: 28,
   controlLargeSize: 32,
   shadow2xs: [
@@ -9308,7 +9308,7 @@ const themeVariablesMacos27Dark = ThemeVariables(
   controlFieldRadius: 8,
   controlContainerRadius: 10,
   controlSmallSize: 24,
-  controlMediumPaddingInline: 18,
+  controlMediumPaddingInline: 8,
   controlMediumSize: 28,
   controlLargeSize: 32,
   shadow2xs: [

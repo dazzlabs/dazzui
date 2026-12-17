@@ -44,6 +44,8 @@ public struct Toggle<Label: View>: View {
   @ViewBuilder public var label: () -> Label
 
   @Environment(\.theme) private var theme
+  @Environment(\.isGlassActive) private var glass
+  @Environment(\.sharedControlGlass) private var shared
   @FocusState private var focused: Bool
 
   public init(
@@ -126,8 +128,22 @@ public struct Toggle<Label: View>: View {
         // overlay, so reserve its width in the content inset explicitly.
         .padding(.horizontal, glyphOnly ? 0 : metrics.paddingInline + vars.spacingPx)
         .frame(width: glyphOnly ? metrics.size : nil, height: metrics.size)
-        .background(colors.surface)
         .clipShape(RoundedRectangle(cornerRadius: corner, style: .circular))
+        .background {
+          #if os(macOS)
+            if grouped && shared {
+              colors.surface.glassMember(state, selected: pressed)
+            } else if #available(macOS 26.0, *),
+              glass && (pressed || state.pressed) && !grouped && state.enabled
+            {
+              ControlGlass(radius: corner, tint: colors.surface, interactive: true)
+            } else {
+              RoundedRectangle(cornerRadius: corner, style: .circular).fill(colors.surface)
+            }
+          #else
+            RoundedRectangle(cornerRadius: corner, style: .circular).fill(colors.surface)
+          #endif
+        }
         // A member of a run draws no edge of its own: the group paints one ring
         // around the whole thing and one rule between each pair, which is what
         // keeps two hairlines from stacking into a two-pixel seam.
@@ -137,6 +153,7 @@ public struct Toggle<Label: View>: View {
           cornerRadius: corner
         )
         .animation(vars.motion, value: state.controlState)
+        .glassPress(!grouped && state.enabled && state.pressed)
     }
     .focused($focused)
     .focusRing(
@@ -317,6 +334,7 @@ public struct ToggleGroup: View {
     .fixedSize()
     .clipShape(RoundedRectangle(cornerRadius: metrics.radius, style: .circular))
     .border(edge, width: vars.spacingPx, cornerRadius: metrics.radius)
+    .joinedGlass(radius: metrics.radius, variant: variant, tint: tint, enabled: enabled)
   }
 
   private func press(_ pressed: String) {

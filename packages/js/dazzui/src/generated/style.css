@@ -1723,7 +1723,7 @@
   --control-field-radius: 8px;
   --control-large-radius: var(--radius-medium);
   --control-large-size: 32px;
-  --control-medium-padding-inline: 18px;
+  --control-medium-padding-inline: var(--spacing-2);
   --control-medium-radius: var(--radius-small);
   --control-medium-size: 28px;
   --control-small-radius: var(--radius-small);

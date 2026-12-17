@@ -85,16 +85,20 @@ public struct IconButton<Content: View>: View {
         .foregroundStyle(foreground(colors: colors, state: state))
         .frame(width: metrics.size, height: metrics.size)
         .frame(maxWidth: groupAxis == .vertical ? .infinity : nil)
-        .background(background(colors: colors, state: state))
-        .clipShape(
-          RoundedRectangle(cornerRadius: radius, style: .circular)
-        )
+        .clipShape(RoundedRectangle(cornerRadius: radius, style: .circular))
+        .background {
+          let surface = background(colors: colors, state: state)
+          ButtonSurface(variant: variant, surface: surface, radius: radius, state: state) {
+            RoundedRectangle(cornerRadius: radius, style: .circular).fill(surface)
+          }
+        }
         .border(
           colors.border,
           width: vars.spacingPx,
           cornerRadius: radius
         )
         .animation(vars.motion, value: state.controlState)
+      .glassPress(state.enabled && state.pressed && groupAxis == nil)
     }
     .accessibilityLabel(label)
     .focused($focused)

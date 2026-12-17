@@ -45,6 +45,7 @@ public struct Tag: View {
   public var removeLabel: String
 
   @Environment(\.theme) private var theme
+  @Environment(\.isGlassActive) private var glass
 
   public init(
     _ title: String,
@@ -109,6 +110,7 @@ public struct Tag: View {
         cornerRadius: theme.vars.radiusTiny
       ) { state in
         capsule(state: state.controlState)
+          .glassPress(state.enabled && state.pressed)
       }
     } else {
       // At rest, whatever `enabled` says. A tag that cannot be pressed is a
@@ -140,8 +142,22 @@ public struct Tag: View {
     .foregroundStyle(content(state: state))
     .padding(.vertical, paddingBlock + vars.spacingPx)
     .padding(.horizontal, paddingInline + vars.spacingPx)
-    .background(surface(state: state))
     .clipShape(RoundedRectangle(cornerRadius: vars.radiusTiny, style: .circular))
+    .background {
+      #if os(macOS)
+        if #available(macOS 26.0, *), glass && enabled && (pressable || onRemove != nil) {
+          ControlGlass(
+            radius: vars.radiusTiny,
+            tint: drawn == .filled || drawn == .tinted ? surface(state: state) : nil,
+            interactive: pressable
+          )
+        } else {
+          standardSurface(state: state)
+        }
+      #else
+        standardSurface(state: state)
+      #endif
+    }
     // A border on every variant rather than only on `outlined`, so that one
     // does not gain a pixel per side and fall off the heights the others share.
     .border(border(state: state), width: vars.spacingPx, cornerRadius: vars.radiusTiny)
@@ -174,6 +190,11 @@ public struct Tag: View {
   private func recipe(_ part: ControlPart, state: ControlState) -> Color? {
     guard let recipeVariant else { return nil }
     return theme.vars.controlColor(recipeVariant, part, tint: tint, state: state)
+  }
+
+  private func standardSurface(state: ControlState) -> some View {
+    RoundedRectangle(cornerRadius: theme.vars.radiusTiny, style: .circular)
+      .fill(surface(state: state))
   }
 
   private func surface(state: ControlState) -> Color {
@@ -233,6 +254,7 @@ private struct Dismiss: View {
           state.hovered && state.enabled ? ink.opacity(Self.hoverAlpha) : .clear
         )
         .clipShape(Circle())
+        .glassPress(state.enabled && state.pressed)
         .animation(vars.motion, value: state.controlState)
     }
     .accessibilityLabel(label)

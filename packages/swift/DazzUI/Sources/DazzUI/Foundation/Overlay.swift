@@ -216,6 +216,8 @@ private struct DrawerLayer<Panel: View>: View {
 private struct OverlayScope: Equatable {
   let theme: Theme
   let presentation: MenuPresentation
+  let surfaceMaterial: SurfaceMaterial
+  let accessibilityPrefs: AccessibilityDisplayPreferences
   let locale: Locale
 }
 
@@ -242,6 +244,8 @@ private struct Presenting<Layer: View>: ViewModifier {
   @Environment(\.overlayStack) private var stack
   @Environment(\.theme) private var theme
   @Environment(\.menuPresentation) private var presentation
+  @Environment(\.surfaceMaterial) private var surfaceMaterial
+  @Environment(\.accessibilityDisplayPreferences) private var accessibilityPrefs
   @Environment(\.locale) private var locale
   @State private var id = UUID()
   @State private var box = PortalLayerBox()
@@ -261,7 +265,15 @@ private struct Presenting<Layer: View>: ViewModifier {
     return content
       .onAppear { sync(isPresented) }
       .onChange(of: isPresented) { sync($0) }
-      .onChange(of: OverlayScope(theme: theme, presentation: presentation, locale: locale)) { scope in
+      .onChange(
+        of: OverlayScope(
+          theme: theme,
+          presentation: presentation,
+          surfaceMaterial: surfaceMaterial,
+          accessibilityPrefs: accessibilityPrefs,
+          locale: locale
+        )
+      ) { scope in
         if isPresented { sync(true, scope: scope) }
       }
       .onDisappear {
@@ -273,7 +285,15 @@ private struct Presenting<Layer: View>: ViewModifier {
   }
 
   private func sync(_ shown: Bool, scope: OverlayScope? = nil) {
-    let scope = scope ?? OverlayScope(theme: theme, presentation: presentation, locale: locale)
+    let scope =
+      scope
+      ?? OverlayScope(
+        theme: theme,
+        presentation: presentation,
+        surfaceMaterial: surfaceMaterial,
+        accessibilityPrefs: accessibilityPrefs,
+        locale: locale
+      )
     let resolved = scope.theme
     guard let stack else { return }
     transitionTask?.cancel()
@@ -303,6 +323,8 @@ private struct Presenting<Layer: View>: ViewModifier {
       .environment(\.colorScheme, resolved.colorScheme)
       .environment(\.locale, scope.locale)
       .menuPresentation(scope.presentation)
+      .surfaceMaterial(scope.surfaceMaterial)
+      .environment(\.accessibilityDisplayPreferences, scope.accessibilityPrefs)
       .environment(\.closeOverlay, CloseOverlayAction(close))
     #if os(macOS)
       stack.show(id, AnyView(drawn.onExitCommand { if dismissible { close() } }))

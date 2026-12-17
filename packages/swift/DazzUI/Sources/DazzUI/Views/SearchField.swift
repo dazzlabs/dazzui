@@ -31,6 +31,8 @@ public struct SearchField<Hint: View>: View {
   @ViewBuilder public var hint: () -> Hint
 
   @Environment(\.theme) private var theme
+  @Environment(\.isGlassActive) private var glass
+  @Environment(\.isEnabled) private var isEnabled
   @FocusState private var focused: Bool
   @FocusState private var clearFocused: Bool
 
@@ -62,6 +64,10 @@ public struct SearchField<Hint: View>: View {
     self.hint = hint
   }
 
+  private var hintInk: Color {
+    glass && isEnabled ? theme.vars.colorContentMuted : theme.vars.colorContentFaint
+  }
+
   public var body: some View {
     let vars = theme.vars
     let metrics = vars.metrics(size.controlSize)
@@ -75,7 +81,7 @@ public struct SearchField<Hint: View>: View {
 
     HStack(spacing: metrics.gap) {
       Icon(.search16Regular, size: metrics.iconSize)
-        .foregroundStyle(vars.colorContentFaint)
+        .foregroundStyle(hintInk)
 
       field
 
@@ -88,13 +94,12 @@ public struct SearchField<Hint: View>: View {
     .font(FieldStyle.font(size: metrics.content.size, mono: false, vars: vars))
     .padding(.horizontal, metrics.paddingInline)
     .frame(height: metrics.size)
-    .fieldChrome(style, cornerRadius: vars.radiusMedium, vars: vars)
+    .fieldChrome(style, cornerRadius: vars.radiusMedium, vars: vars, glass: glass && isEnabled)
     .onAppear { if autoFocus { focused = true } }
     .onChange(of: focusRequest) { _ in focused = true }
   }
 
   private var field: some View {
-    let vars = theme.vars
     let text = Binding(get: { value }, set: onValueChange)
 
     #if os(Windows) || os(Linux) || os(WASI)
@@ -105,7 +110,7 @@ public struct SearchField<Hint: View>: View {
     return ZStack(alignment: .leading) {
       #if !os(Windows) && !os(Linux) && !os(WASI)
         if value.isEmpty {
-          Text(placeholder).foregroundStyle(vars.colorContentFaint)
+          Text(placeholder).foregroundStyle(hintInk)
         }
       #endif
       SwiftUI.TextField(nativePlaceholder, text: text)
@@ -133,8 +138,9 @@ public struct SearchField<Hint: View>: View {
       cornerRadius: vars.radiusNone
     ) { state in
       Icon(.dismiss12Regular, size: theme.vars.iconSmall)
-        .foregroundStyle(state.hovered ? vars.colorContent : vars.colorContentFaint)
+        .foregroundStyle(state.hovered ? vars.colorContent : hintInk)
         .animation(vars.motion, value: state.hovered)
+        .glassPress(state.enabled && state.pressed)
     }
     .accessibilityLabel(clearLabel)
     .focused($clearFocused)

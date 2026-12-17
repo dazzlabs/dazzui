@@ -24,6 +24,8 @@ public struct Radio<Label: View>: View {
   @ViewBuilder public var label: () -> Label
 
   @Environment(\.theme) private var theme
+  @Environment(\.isGlassActive) private var glass
+  @Environment(\.isEnabled) private var isEnabled
   @FocusState private var focused: Bool
 
   public init(
@@ -48,6 +50,7 @@ public struct Radio<Label: View>: View {
     Pressable(action: action, enabled: enabled, cornerRadius: vars.radiusNone) { state in
       HStack(alignment: .center, spacing: vars.spacing25) {
         box
+          .glassPress(state.enabled && state.pressed)
         // The line box the stylesheet states. Left to itself a `Text` is as
         // tall as its font's own leading, and a row whose box is smaller
         // than that would be set by the face rather than by the design.
@@ -74,6 +77,7 @@ public struct Radio<Label: View>: View {
   /// shared state machine.
   private var box: some View {
     let vars = theme.vars
+    let glassBox = glass && enabled && isEnabled
     let selected = vars.controlColor(.filled, .surface, tint: tint, state: .normal)
 
     return ZStack {
@@ -84,9 +88,20 @@ public struct Radio<Label: View>: View {
       }
     }
     .frame(width: boxSize, height: boxSize)
+    #if os(macOS)
+      .background {
+        if #available(macOS 26.0, *), glassBox {
+          ControlGlass(
+            radius: vars.radiusFull,
+            tint: checked ? selected.opacity(0.2) : nil,
+            interactive: true
+          )
+        }
+      }
+    #endif
     .border(
       checked ? selected : vars.colorBorderMuted,
-      width: vars.radioThickness,
+      width: glassBox ? vars.strokeHairline : vars.radioThickness,
       cornerRadius: vars.radiusFull
     )
   }

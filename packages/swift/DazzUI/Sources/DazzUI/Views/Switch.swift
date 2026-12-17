@@ -23,7 +23,8 @@ public struct Switch: View {
   public var enabled: Bool
 
   @Environment(\.theme) private var theme
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.reduceControlMotion) private var reduceMotion
+  @Environment(\.isGlassActive) private var glass
   @FocusState private var focused: Bool
 
   public init(
@@ -48,13 +49,11 @@ public struct Switch: View {
       enabled: enabled,
       cornerRadius: vars.radiusFull
     ) { state in
-      let pressed = theme.usesMacControls && state.pressed
+      let pressed = (glass ? !reduceMotion : theme.usesMacControls) && state.pressed
       let knobWidth = thumbWidth + (pressed ? vars.spacing05 : 0)
 
-      RoundedRectangle(cornerRadius: vars.radiusFull, style: .circular)
-        .fill(thumbColor)
+      knob(pressed: pressed)
         .frame(width: knobWidth, height: thumb)
-        .tokenShadow(theme.usesMacControls ? vars.shadowXs : [])
         .frame(maxWidth: .infinity, alignment: checked ? .trailing : .leading)
         .padding(inset)
         .frame(width: width, height: height)
@@ -72,6 +71,31 @@ public struct Switch: View {
       width: vars.focusWidth
     )
     .accessibilityAddTraits(checked ? [.isSelected] : [])
+  }
+
+  @ViewBuilder
+  private func knob(pressed: Bool) -> some View {
+    #if os(macOS)
+      if #available(macOS 26.0, *), glass && enabled {
+        // Let the colored track show through the knob, especially on press.
+        ControlGlass(
+          radius: theme.vars.radiusFull,
+          tint: thumbColor.opacity(pressed ? 0.25 : 0.55),
+          interactive: true,
+          material: .clear
+        )
+      } else {
+        standardKnob
+      }
+    #else
+      standardKnob
+    #endif
+  }
+
+  private var standardKnob: some View {
+    RoundedRectangle(cornerRadius: theme.vars.radiusFull, style: .circular)
+      .fill(thumbColor)
+      .tokenShadow(theme.usesMacControls ? theme.vars.shadowXs : [])
   }
 
   /// A toggle has no hover or press colour — the state it shows is the state

@@ -38,7 +38,10 @@ public struct PillTabs<Value: Hashable>: View {
   public var onValueChange: ((Value) -> Void)?
   public var tint: Tint
 
+  @Namespace private var selection
   @Environment(\.theme) private var theme
+  @Environment(\.isGlassActive) private var glass
+  @Environment(\.reduceControlMotion) private var reduceMotion
 
   public init(
     items: [PillTabItem<Value>],
@@ -58,11 +61,13 @@ public struct PillTabs<Value: Hashable>: View {
         PillTab(
           item: item,
           selected: item.value == value,
+          selection: selection,
           tint: tint,
           action: { onValueChange?(item.value) }
         )
       }
     }
+    .animation(glass && !reduceMotion ? theme.vars.motion : nil, value: value)
     .accessibilityElement(children: .contain)
   }
 }
@@ -70,10 +75,12 @@ public struct PillTabs<Value: Hashable>: View {
 private struct PillTab<Value: Hashable>: View {
   let item: PillTabItem<Value>
   let selected: Bool
+  let selection: Namespace.ID
   let tint: Tint
   let action: () -> Void
 
   @Environment(\.theme) private var theme
+  @Environment(\.isGlassActive) private var glass
   @FocusState private var focused: Bool
 
   var body: some View {
@@ -97,10 +104,24 @@ private struct PillTab<Value: Hashable>: View {
       .foregroundStyle(content(state: state))
       .padding(.horizontal, vars.spacing3)
       .frame(height: vars.controlSmallSize)
-      .background(surface(state: state))
-      .clipShape(RoundedRectangle(cornerRadius: vars.radiusFull, style: .circular))
+      .clipShape(Capsule(style: .circular))
+      .background {
+        #if os(macOS)
+          if #available(macOS 26.0, *), glass && selected {
+            ControlGlass(radius: vars.radiusFull, tint: surface(state: state), interactive: state.enabled)
+              .matchedGeometryEffect(id: "selection", in: selection)
+          } else if #available(macOS 26.0, *), glass && state.pressed && state.enabled {
+            ControlGlass(radius: vars.radiusFull, tint: nil, interactive: true)
+          } else {
+            Capsule(style: .circular).fill(surface(state: state))
+          }
+        #else
+          Capsule(style: .circular).fill(surface(state: state))
+        #endif
+      }
       .opacity(item.disabled ? Self.disabledOpacity : 1)
       .animation(vars.motion, value: state.controlState)
+      .glassPress(state.enabled && state.pressed)
     }
     .focused($focused)
     .focusRing(
