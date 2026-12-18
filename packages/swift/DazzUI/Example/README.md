@@ -51,8 +51,9 @@ fields in the gallery's layout. Search suggestions remain custom. On macOS 26+,
 **Checkbox**, **Radio**, **SearchField**, **NumberField**, single-line
 **TextField**, **Select**, **Combobox**, **DateRangePicker**, **DatePicker**,
 **TimePicker**, **PasswordField** and **ShortcutRecorder**.
-The Toggle page also shows ToggleGroup. SplitButton, DatePicker, TimePicker
-and PasswordField have no generated gallery page.
+The Toggle page also shows ToggleGroup. DatePicker includes TimePicker and
+Calendar. Search by component name or example title to find a specific state,
+or launch with `-page notification-center` to try the notification history.
 Pass `-glass` to start with it enabled. Try changing segments or dragging a
 range slider. The window background and layout stay the same. Reduce
 Transparency keeps the controls solid.
@@ -106,18 +107,20 @@ tree-shaken Fluent SVG icons. It uses design sizing and custom menus.
 ## How it is organised
 
 The React example's window, drawn with this package: the component list,
-the document under its toolbar, the theme panel. Its stories are compiled
-from the React example's by `pnpm codegen`; nothing here is written twice.
-The layout is the React example's, file for file:
+the document under its toolbar, the theme panel. The gallery combines the
+portable stories compiled by `pnpm codegen` with native SwiftUI demos for
+desktop components and interactions outside the shared story format.
 
 ```
 Sources/Example/
   Main.swift        the app; `-page button -theme ember-dark` opens a page
   App.swift         the page and the theme, and the window that shows them
-  Stories/          generated — one file per React story, and Index.swift
+  Stories/          generated portable stories and Index.swift
+  NativeStories/    SwiftUI pages and additions to portable pages
   Views/            the window: shell, theme panel, theme preview, resizer,
                     brand, the stage stories arrange with (React's components/)
   Lib/
+    GalleryStories.swift  combines native and generated pages for the shell
     Story.swift     the story type, decoded from what codegen wrote
     Scene.swift     draws a compiled scene: its slots, its events, its tree
     Mapping.swift   how each React component a story uses is drawn here
@@ -128,9 +131,14 @@ Tests/ExampleTests/
   StoriesTests.swift    every preview and example, in light and dark
 ```
 
-A story is changed in the React example and regenerated. A component or
+Change a portable story in the React example and regenerate it. A component or
 prop a story uses that SwiftUI does not map fails generation; map it in
 `Lib/Mapping.swift` and list it in `tools/codegen/swiftui.mjs`.
+
+For a React story marked `portable = false`, match its ID, preview, example
+titles and order in `NativeStories/` and register the page in
+`NativeStoriesIndex.swift`. Add examples to an existing page through
+`NativeStories.extensions`. Keep macOS-only controls inside `#if os(macOS)`.
 
 The tests run from the same scheme:
 
@@ -140,7 +148,7 @@ xcodebuild -project Example.xcodeproj -scheme Example -destination 'platform=mac
 
 `SystemSizingTests` verifies native measurements, all-theme scaling at 100%,
 150% and 225%, unchanged color/recipe/stroke/timing values, and notification-driven
-updates preserving the native editor and its selection. It also renders all 51
+updates preserving the native editor and its selection. It also renders all native and generated
 story previews in light and dark at 225%. These scale fixtures do not modify
 system preferences.
 
@@ -169,10 +177,3 @@ runs: `Tests/ExampleTests/ConformanceCollector.swift` draws every scene of
 `tools/conformance/scenes.json` and writes what it can read of them — their
 boxes and pictures. See [`specs/conformance.md`](../../../../specs/conformance.md).
 Run without it, the test skips itself.
-
-### Settings window
-
-Pass `-page settings-demo` to open the interactive settings layout. Use
-`-theme bright-light` or `-theme studio-dark` to compare palettes. The example
-keeps selections in memory. The license item opens a dialog over the current
-pane without changing the sidebar selection.

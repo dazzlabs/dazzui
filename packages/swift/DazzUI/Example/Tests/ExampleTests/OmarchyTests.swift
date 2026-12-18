@@ -80,7 +80,8 @@ final class OmarchyTests: XCTestCase {
     XCTAssertEqual(vars.controlMediumSize, 37)
     XCTAssertEqual(vars.controlMediumPaddingInline, 13)
     XCTAssertEqual(vars.spacing2, 11)
-    XCTAssertEqual(vars.controlMediumGap, 11)
+    // Medium controls use spacing15, which scales from 6 to 8.
+    XCTAssertEqual(vars.controlMediumGap, 8)
     XCTAssertEqual(vars.iconMedium, 21)
     XCTAssertEqual(vars.spacing0, 0)
     // Not lengths the shell scales.

@@ -31,7 +31,7 @@ struct Shell: View {
 
   var body: some View {
     let vars = current.vars
-    let story = Stories.story(page)
+    let story = GalleryStories.story(page)
     HStack(spacing: 0) {
       // The column is never unmounted: a toolbar toggle or ⌘B only flips
       // `listOpen`, and the kit's sidebar sweeps shut behind its own edge so
@@ -55,7 +55,7 @@ struct Shell: View {
           if let story {
             Document(story: story).id(story.id)
           } else {
-            Overview(stories: Stories.matching(query), open: { page = $0 })
+            Overview(stories: GalleryStories.matching(query), open: { page = $0 })
           }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -141,7 +141,7 @@ private struct ComponentList: View {
             Text("Overview")
           }
           .overlay(alignment: .trailing) {
-            Text("\(Stories.all.count)")
+            Text("\(GalleryStories.all.count)")
               .font(vars.labelTiny.font)
               .foregroundStyle(page == nil ? vars.colorOnAccent : vars.colorContentSubtle)
               .padding(.trailing, vars.spacing2)
@@ -149,7 +149,7 @@ private struct ComponentList: View {
           }
         }
         SidebarGroup("Components") {
-          ForEach(Stories.matching(query)) { story in
+          ForEach(GalleryStories.matching(query)) { story in
             NavItem(active: story.id == page, size: .small, action: { page = story.id }) {
               Text(story.name)
             }
@@ -163,7 +163,7 @@ private struct ComponentList: View {
 /* The toolbar ---------------------------------------------------------- */
 
 private struct Toolbar: View {
-  let story: Story?
+  let story: GalleryStory?
   let toggleList: () -> Void
   let toggleThemes: () -> Void
 
@@ -179,7 +179,7 @@ private struct Toolbar: View {
       }
       HStack(alignment: .firstTextBaseline, spacing: vars.spacing2) {
         Text(story?.name ?? "Overview").fontWeight(.bold)
-        Text(story.map { "\($0.examples.count) examples" } ?? "\(Stories.all.count) components")
+        Text(story.map { "\($0.examples.count) examples" } ?? "\(GalleryStories.all.count) components")
           .font(.system(size: vars.captionLarge.size))
           .foregroundStyle(vars.colorContentSecondary)
       }
@@ -210,7 +210,7 @@ extension View {
 
 /// Every component at once, each by the one scene that stands for it.
 private struct Overview: View {
-  let stories: [Story]
+  let stories: [GalleryStory]
   let open: (String) -> Void
 
   @Environment(\.theme) private var theme
@@ -232,7 +232,7 @@ private struct Overview: View {
 }
 
 private struct OverviewGrid: View, Equatable {
-  let stories: [Story]
+  let stories: [GalleryStory]
   let columns: Int
   let open: (String) -> Void
 
@@ -271,12 +271,12 @@ private struct OverviewGrid: View, Equatable {
 }
 
 private struct Tile: View {
-  let story: Story
+  let story: GalleryStory
   let open: (String) -> Void
 
   var body: some View {
     Card(variant: .outlined) {
-      SceneView(scene: story.preview)
+      story.preview.makeView()
         // The web's `min-height: 8rem`, and whatever the row adds.
         .frame(maxWidth: .infinity, minHeight: 8 * 16, maxHeight: .infinity)
       Button(variant: .plain, fullWidth: true, action: { open(story.id) }) {
@@ -289,7 +289,7 @@ private struct Tile: View {
 
 /// One component: what it is for, then each example on a stage of its own.
 private struct Document: View {
-  let story: Story
+  let story: GalleryStory
 
   @Environment(\.theme) private var theme
 
@@ -304,7 +304,7 @@ private struct Document: View {
           VStack(alignment: .leading, spacing: vars.spacing2) {
             SectionLabel { Text(example.title) }
             Card(size: .large, variant: .outlined) {
-              SceneView(scene: example.demo)
+              example.demo.makeView()
                 // The web's `min-height: 10rem`.
                 .frame(maxWidth: .infinity, minHeight: 10 * 16)
             }

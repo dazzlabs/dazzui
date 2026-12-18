@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		FF10000000000000000001 /* DazzUI in Frameworks */ = {isa = PBXBuildFile; productRef = FF10000000000000000010 /* DazzUI */; };
 		FF10000000000000000002 /* FluentIcons in Frameworks */ = {isa = PBXBuildFile; productRef = FF10000000000000000011 /* FluentIcons */; };
+		FF10000000000000000003 /* DazzUIDock in Frameworks */ = {isa = PBXBuildFile; productRef = FF10000000000000000014 /* DazzUIDock */; };
+		FF10000000000000000004 /* DazzUIExtras in Frameworks */ = {isa = PBXBuildFile; productRef = FF10000000000000000015 /* DazzUIExtras */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -46,6 +48,8 @@
 			files = (
 				FF10000000000000000001 /* DazzUI in Frameworks */,
 				FF10000000000000000002 /* FluentIcons in Frameworks */,
+				FF10000000000000000003 /* DazzUIDock in Frameworks */,
+				FF10000000000000000004 /* DazzUIExtras in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -99,6 +103,8 @@
 			packageProductDependencies = (
 				FF10000000000000000010 /* DazzUI */,
 				FF10000000000000000011 /* FluentIcons */,
+				FF10000000000000000014 /* DazzUIDock */,
+				FF10000000000000000015 /* DazzUIExtras */,
 			);
 			productName = Example;
 			productReference = FF10000000000000000020 /* Example.app */;
@@ -380,6 +386,14 @@
 		FF10000000000000000010 /* DazzUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = DazzUI;
+		};
+		FF10000000000000000014 /* DazzUIDock */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DazzUIDock;
+		};
+		FF10000000000000000015 /* DazzUIExtras */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DazzUIExtras;
 		};
 		FF10000000000000000011 /* FluentIcons */ = {
 			isa = XCSwiftPackageProductDependency;

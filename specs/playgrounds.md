@@ -3,6 +3,12 @@
 How a story is written once, in the React example, and compiled into the
 other platforms' examples.
 
+- **Keep examples component-focused.** Use neutral sample data and only
+  the surrounding controls needed to demonstrate a state or interaction.
+  For example, show how a preference row opens a picker within the
+  component story. Do not recreate a particular app's settings window or
+  business workflow in a gallery, even behind a launch flag or private
+  route. This applies to generated stories and hand-written native demos.
 - **The React example is the source.** Every story is a file in
   `packages/js/dazzui/example/src/stories/`, named as the kit names the
   component (`icon-button.tsx`), whose default export is one `Story`: an

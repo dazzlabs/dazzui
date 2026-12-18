@@ -309,6 +309,13 @@ before making it:
 - [`specs/conformance.md`](specs/conformance.md) — How an implementation is shown to draw what React draws: scenes and addresses, readings, tolerances, expectations and the viewer. Every desktop implementation has a collector.
 - [`specs/playgrounds.md`](specs/playgrounds.md) — How a story is written once, in the React example, and compiled into the other platforms' examples.
 
+## Component galleries
+
+Keep every package gallery focused on reusable components, their states and
+interactions. Do not add product-specific screens, settings windows or
+workflows, including demos behind launch arguments or hidden routes.
+Follow [the playground guidelines](specs/playgrounds.md) for all platforms.
+
 ## Code style
 
 - Formatting and linting are configured once at the root (`.oxfmtrc.json`,
