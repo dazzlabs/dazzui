@@ -1,0 +1,173 @@
+import DazzUI
+import FluentIcons
+import SwiftUI
+
+/// Native SwiftUI gallery stories for components outside the portable codegen
+/// subset, plus native story extensions merged into compiled component pages.
+enum NativeStories {
+  static let all: [GalleryStory] = {
+    var stories: [GalleryStory] = [
+      activityBar,
+      aside,
+      banner,
+      breadcrumb,
+      colorPicker,
+      commandPalette,
+      copyButton,
+      datePicker,
+      desktopControls,
+      dockArea,
+      editableText,
+      extras,
+      guidance,
+      inputGroup,
+      inspector,
+      passwordField,
+      scrollArea,
+      splitButton,
+      statusBar,
+      statusDot,
+      tabs,
+      tokenField,
+      toolbar,
+      windowFrame,
+    ]
+    #if os(macOS)
+      stories += [
+        dataGrid,
+        descriptionList,
+        fileDropzone,
+        filterBar,
+        findReplaceBar,
+        fontPicker,
+        listView,
+        notificationCenter,
+        pagination,
+        rating,
+        treeDataGrid,
+        typography,
+      ]
+    #endif
+    return stories
+  }()
+
+  static let extensions: [GalleryStoryExtension] = [
+    GalleryStoryExtension(
+      id: "card",
+      examples: [
+        GalleryExample(title: "With CardHeader") {
+          Card(variant: .outlined) {
+            HStack {
+              VStack(alignment: .leading) {
+                SwiftUI.Text("Release pipeline").fontWeight(.semibold)
+                SwiftUI.Text("Triggered on main branch tags.").foregroundStyle(.secondary)
+              }
+              Spacer()
+              DazzUI.Button("Configure", size: .small, variant: .recessed) {}
+            }
+          } content: {
+            SwiftUI.Text("Last deployment finished 14 minutes ago across 3 regions.")
+              .foregroundStyle(.secondary)
+          }
+          .frame(maxWidth: 352)
+        },
+        GalleryExample(title: "Interactive and flush") {
+          Card(variant: .outlined, padding: .none, interactive: true) {
+            HStack {
+              SwiftUI.Text("Production cluster").fontWeight(.semibold)
+              Spacer()
+              Badge(tint: .success) { SwiftUI.Text("Healthy") }
+            }
+            .padding(12)
+          }
+          .frame(maxWidth: 288)
+        },
+      ]
+    ),
+    GalleryStoryExtension(
+      id: "checkbox",
+      examples: [
+        GalleryExample(
+          title: "Group with parent toggle",
+          note: "CheckboxGroup pairs a parent checkbox with indented children and tracks mixed state."
+        ) {
+          CheckboxGroupDemo()
+        }
+      ]
+    ),
+    GalleryStoryExtension(
+      id: "tooltip",
+      examples: [
+        GalleryExample(
+          title: "Shared group delay",
+          note: "TooltipProvider shares the opening delay across sibling controls."
+        ) {
+          TooltipProvider {
+            HStack(spacing: 8) {
+              Tooltip("Edit") {
+                IconButton(label: "Edit", icon: .edit20Regular, action: {})
+              }
+              Tooltip("Copy") {
+                IconButton(label: "Copy", icon: .copy20Regular, action: {})
+              }
+              Tooltip("Delete") {
+                IconButton(label: "Delete", icon: .delete20Regular, action: {})
+              }
+              Tooltip("Settings") {
+                IconButton(label: "Settings", icon: .settings20Regular, action: {})
+              }
+            }
+          }
+        }
+      ]
+    ),
+  ]
+}
+
+private struct CheckboxGroupDemo: View {
+  @State private var channels: Set<String> = ["email", "desktop"]
+  private let all = ["email", "desktop", "mobile"]
+
+  var body: some View {
+    let allChecked = channels.count == all.count
+    let mixed = !channels.isEmpty && !allChecked
+    CheckboxGroup {
+      Checkbox(
+        checked: allChecked,
+        indeterminate: mixed,
+        onCheckedChange: { next in
+          channels = next ? Set(all) : []
+        }
+      ) {
+        SwiftUI.Text("All channels")
+      }
+    } content: {
+      Checkbox(
+        checked: channels.contains("email"),
+        onCheckedChange: { toggle("email", $0) }
+      ) {
+        SwiftUI.Text("Email digest")
+      }
+      Checkbox(
+        checked: channels.contains("desktop"),
+        onCheckedChange: { toggle("desktop", $0) }
+      ) {
+        SwiftUI.Text("Desktop alerts")
+      }
+      Checkbox(
+        checked: channels.contains("mobile"),
+        onCheckedChange: { toggle("mobile", $0) }
+      ) {
+        SwiftUI.Text("Mobile push")
+      }
+    }
+  }
+
+  private func toggle(_ key: String, _ checked: Bool) {
+    if checked {
+      channels.insert(key)
+    } else {
+      channels.remove(key)
+    }
+  }
+}

@@ -17,9 +17,16 @@ final class SystemSizingTests: XCTestCase {
     let metrics = SystemSizingMetrics.read()
     let body = NSFont.preferredFont(forTextStyle: .body, options: [:]).pointSize
     XCTAssertEqual(metrics.bodyFontSize, body)
-    for (index, size) in [NSControl.ControlSize.mini, .small, .regular, .large].enumerated() {
-      XCTAssertEqual(metrics.controls[index].fontSize, NSFont.systemFontSize(for: size) * body / NSFont.systemFontSize)
-      XCTAssertGreaterThan(metrics.controls[index].height, metrics.controls[index].fontSize)
+    let sizes: [(DazzUI.ControlSize, NSControl.ControlSize)] = [
+      (.small, .small), (.medium, .regular), (.large, .large),
+    ]
+    XCTAssertEqual(metrics.controls.count, sizes.count)
+    for (size, native) in sizes {
+      let control = metrics.control(size)
+      XCTAssertEqual(
+        control.fontSize, NSFont.systemFontSize(for: native) * body / NSFont.systemFontSize,
+        accuracy: 0.001)
+      XCTAssertGreaterThan(control.height, control.fontSize)
     }
     XCTAssertEqual(Theme(.studioLight).sizing, .design)
     XCTAssertEqual(Theme(.studioLight, sizing: .system).vars.bodyMedium.size, body)
@@ -197,8 +204,8 @@ final class SystemSizingTests: XCTestCase {
   func testEveryStoryRendersAtLargestTestedSystemSize() throws {
     let metrics = scaled(SystemSizingMetrics.read(), by: 2.25)
     for name in [ThemeName.studioLight, .studioDark] {
-      for story in Stories.all {
-        let host = NSHostingView(rootView: SceneView(scene: story.preview)
+      for story in GalleryStories.all {
+        let host = NSHostingView(rootView: story.preview.makeView()
           .environment(\.theme, Theme(name, sizing: .system, metrics: metrics))
           .frame(width: 960, height: 720).overlayHost())
         host.frame = NSRect(x: 0, y: 0, width: 960, height: 720)

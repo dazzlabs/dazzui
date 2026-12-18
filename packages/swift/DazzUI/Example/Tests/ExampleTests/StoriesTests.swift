@@ -37,12 +37,49 @@ final class StoriesTests: XCTestCase {
 
   func testEveryPreviewAndExampleDraws() {
     for theme in [ThemeName.studioLight, .studioDark] {
-      for story in Stories.all {
-        draw(SceneView(scene: story.preview), theme)
+      for story in GalleryStories.all {
+        draw(story.preview.makeView(), theme)
         for example in story.examples {
-          draw(SceneView(scene: example.demo), theme)
+          draw(example.demo.makeView(), theme)
         }
       }
+    }
+  }
+
+  func testGalleryIncludesAllCompiledAndNativeStories() throws {
+    let ids = GalleryStories.all.map(\.id)
+    XCTAssertEqual(Set(ids).count, ids.count, "Duplicate gallery story IDs")
+    XCTAssertEqual(GalleryStories.all.count, Stories.all.count + NativeStories.all.count)
+    XCTAssertEqual(
+      GalleryStories.all.map(\.name),
+      GalleryStories.all.map(\.name).sorted {
+        $0.localizedCaseInsensitiveCompare($1) == .orderedAscending
+      }
+    )
+    for story in GalleryStories.all {
+      XCTAssertFalse(story.examples.isEmpty, story.id)
+      let titles = story.examples.map(\.title)
+      XCTAssertEqual(Set(titles).count, titles.count, "Duplicate example IDs in \(story.id)")
+    }
+    for extra in NativeStories.extensions {
+      let page = try XCTUnwrap(GalleryStories.story(extra.id))
+      let compiled = try XCTUnwrap(Stories.story(extra.id))
+      XCTAssertEqual(
+        page.examples.map(\.title), compiled.examples.map(\.title) + extra.examples.map(\.title))
+    }
+  }
+
+  func testNativePagesAreDiscoverable() {
+    for story in NativeStories.all {
+      XCTAssertEqual(GalleryStories.story(story.id)?.name, story.name)
+      XCTAssertTrue(GalleryStories.matching(story.name).contains { $0.id == story.id })
+    }
+    for (query, page) in [
+      ("TimePicker", "date-picker"), ("ButtonGroup", "split-button"),
+      ("scrubbable", "editable-text"), ("NotificationPanel", "notification-center"),
+      ("file-dropzone", "file-dropzone"), ("GridList", "list-view"), ("Wizard", "guidance"),
+    ] {
+      XCTAssertTrue(GalleryStories.matching(query).contains { $0.id == page }, query)
     }
   }
 
