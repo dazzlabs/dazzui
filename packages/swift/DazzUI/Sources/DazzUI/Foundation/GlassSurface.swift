@@ -29,6 +29,7 @@ import SwiftUI
 // handles keyboard and pointer activation, without introducing another gesture.
 private struct GlassPress: ViewModifier {
   let pressed: Bool
+  @Environment(\.onControlGlass) private var onControlGlass
   @Environment(\.isGlassActive) private var glass
   @Environment(\.isEnabled) private var enabled
   @Environment(\.reduceControlMotion) private var reduceMotion
@@ -37,13 +38,14 @@ private struct GlassPress: ViewModifier {
   func body(content: Content) -> some View {
     #if os(macOS)
       if #available(macOS 26.0, *) {
-        let lift = pressed && glass && enabled && !reduceMotion
+        let animate = (glass || onControlGlass) && enabled && !reduceMotion
+        let lift = pressed && animate
         // Reach full size during a short click. Let the release settle more slowly.
         let duration = theme.vars.motionDuration
         let motion: Animation = lift
           ? .easeOut(duration: duration / 3)
           : .spring(response: duration, dampingFraction: 0.72)
-        content.animation(glass && !reduceMotion ? motion : nil) { view in
+        content.animation(animate ? motion : nil) { view in
           view.scaleEffect(lift ? 1.06 : 1)
         }
       } else {
@@ -154,12 +156,15 @@ struct ButtonSurface<Standard: View>: View {
   @Environment(\.buttonGroupAxis) private var groupAxis
   @Environment(\.sharedControlGlass) private var shared
   @Environment(\.inInputGroup) private var inInputGroup
+  @Environment(\.onControlGlass) private var onControlGlass
 
   var body: some View {
     #if os(macOS)
       // Joined controls share a single outer edge. Plain actions only
       // acquire a background while the pointer is over them.
-      if shared && groupAxis != nil {
+      if onControlGlass && variant == .plain && groupAxis == nil && state.enabled {
+        ControlSurfaceHighlight(state: state, radius: radius)
+      } else if shared && groupAxis != nil {
         surface.glassMember(state)
       } else if #available(macOS 26.0, *), glass, groupAxis == nil, !inInputGroup,
         variant != .plain || state.hovered || state.pressed

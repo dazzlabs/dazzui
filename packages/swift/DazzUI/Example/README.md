@@ -57,6 +57,17 @@ Pass `-glass` to start with it enabled. Try changing segments or dragging a
 range slider. The window background and layout stay the same. Reduce
 Transparency keeps the controls solid.
 
+### Shared control surfaces
+
+Run `open -n .build/xcode/Build/Products/Debug/Example.app --args -page glass-demo`
+on macOS to compare the standard and glass versions of a language picker,
+a capture toolbar and a caption toolbar. Both columns share state. The capture
+actions only simulate feedback. Use the moon button to switch appearance.
+The outer `controlSurface(cornerRadius:standardBackground:)` uses one layer
+of glass. Hover or hold an action to see local feedback. Open a language
+menu to keep the trigger highlighted, or toggle pause, text size and lock
+to compare persistent states. Reduce Motion disables the press animation.
+
 ## Linux
 
 The Gallery builds directly from `Example.xcodeproj` using CrossSwiftUI's

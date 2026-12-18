@@ -45,6 +45,7 @@ public struct Toggle<Label: View>: View {
 
   @Environment(\.theme) private var theme
   @Environment(\.isGlassActive) private var glass
+  @Environment(\.onControlGlass) private var onControlGlass
   @Environment(\.sharedControlGlass) private var shared
   @FocusState private var focused: Bool
 
@@ -131,7 +132,9 @@ public struct Toggle<Label: View>: View {
         .clipShape(RoundedRectangle(cornerRadius: corner, style: .circular))
         .background {
           #if os(macOS)
-            if grouped && shared {
+            if onControlGlass && !grouped && !pressed && variant == .plain && state.enabled {
+              ControlSurfaceHighlight(state: state, radius: corner)
+            } else if grouped && shared {
               colors.surface.glassMember(state, selected: pressed)
             } else if #available(macOS 26.0, *),
               glass && (pressed || state.pressed) && !grouped && state.enabled
