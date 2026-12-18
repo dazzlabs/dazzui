@@ -29,6 +29,7 @@ public struct Toast<Leading: View, Message: View, Trailing: View>: View {
 
   @Environment(\.theme) private var theme
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.isGlassActive) private var glass
   @State private var landed = false
 
   public init(
@@ -65,8 +66,11 @@ public struct Toast<Leading: View, Message: View, Trailing: View>: View {
         .foregroundStyle(vars.colorContent)
         .padding(.vertical, vars.spacing05)
       trailing()
+        .surfaceMaterial(.standard)
+        .environment(\.onControlGlass, glass)
       if let onDismiss {
         ToastDismiss(label: dismissLabel, action: onDismiss)
+          .environment(\.onControlGlass, glass)
       }
     }
     // CSS's border participates in the box; our stroke is an overlay, so its
@@ -87,16 +91,32 @@ public struct Toast<Leading: View, Message: View, Trailing: View>: View {
     // cap truncates. A `maxWidth` frame alone would take whatever width it
     // was offered, which in a viewport is all of it.
     .fixedSize(horizontal: true, vertical: false)
-    .background(vars.colorSurfaceOverlay)
     .clipShape(RoundedRectangle(cornerRadius: vars.radiusBig, style: .circular))
-    .border(vars.colorBorderStrong, width: hairline, cornerRadius: vars.radiusBig)
-    .tokenShadow(vars.shadowMd)
+    .background {
+      #if os(macOS)
+        if #available(macOS 26, *), glass {
+          ControlGlass(radius: vars.radiusBig, tint: nil, interactive: false)
+        } else {
+          standardSurface
+        }
+      #else
+        standardSurface
+      #endif
+    }
     .opacity(landed ? 1 : 0)
     .scaleEffect(landed ? 1 : entryScale)
     .offset(y: landed ? 0 : entryRise)
     .animation(entry, value: landed)
     .onAppear { landed = true }
     .accessibilityElement(children: .combine)
+  }
+
+  private var standardSurface: some View {
+    let vars = theme.vars
+    return RoundedRectangle(cornerRadius: vars.radiusBig, style: .circular)
+      .fill(vars.colorSurfaceOverlay)
+      .border(vars.colorBorderStrong, width: vars.strokeHairline, cornerRadius: vars.radiusBig)
+      .tokenShadow(vars.shadowMd)
   }
 
   /// The arrival: a short overshooting curve, skipped outright when the reader
@@ -171,12 +191,12 @@ private struct ToastDismiss: View {
           state.hovered || state.pressed ? vars.colorContent : vars.colorContentSubtle
         )
         .frame(width: vars.controlSmallSize, height: vars.controlSmallSize)
-        .background(
-          state.hovered || state.pressed
+        .controlSurfaceItem(
+          state, cornerRadius: vars.radiusSmall,
+          standardBackground: state.hovered || state.pressed
             ? vars.controlColor(.normal, .surface, tint: .neutral, state: .hovered)
             : .clear
         )
-        .clipShape(RoundedRectangle(cornerRadius: vars.radiusSmall, style: .circular))
         .animation(vars.motion, value: state.controlState)
     }
     .accessibilityLabel(label)

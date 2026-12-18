@@ -16,14 +16,18 @@ extension View {
   /// Draw a single material behind a custom control or toolbar. The caller
   /// owns padding, hit testing and focus. Inner controls highlight and lift
   /// individually without adding more glass.
-  public func controlSurface(cornerRadius: CGFloat, standardBackground: Color) -> some View {
-    modifier(ControlSurface(radius: cornerRadius, fallback: standardBackground))
+  /// Supply a translucent glass tint for actions with a semantic accent.
+  public func controlSurface(
+    cornerRadius: CGFloat, standardBackground: Color, glassTint: Color? = nil
+  ) -> some View {
+    modifier(ControlSurface(radius: cornerRadius, fallback: standardBackground, tint: glassTint))
   }
 }
 
 private struct ControlSurface: ViewModifier {
   let radius: CGFloat
   let fallback: Color
+  let tint: Color?
   @Environment(\.isGlassActive) private var glass
 
   func body(content: Content) -> some View {
@@ -33,7 +37,7 @@ private struct ControlSurface: ViewModifier {
       .background {
         #if os(macOS)
           if #available(macOS 26, *), glass {
-            ControlGlass(radius: radius, tint: nil, interactive: false)
+            ControlGlass(radius: radius, tint: tint, interactive: false)
           } else {
             standard
           }

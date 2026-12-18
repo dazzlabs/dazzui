@@ -56,4 +56,39 @@ final class ControlSurfaceTests: XCTestCase {
     XCTAssertEqual(sibling, .glass)
     XCTAssertEqual(host.fittingSize, CGSize(width: 120, height: 20))
   }
+
+  func testToastKeepsSizeAndSharesItsGlassWithActions() {
+    var feedback: Bool?
+    var active: Bool?
+    func fixture(_ material: SurfaceMaterial) -> some View {
+      Toast(
+        tint: .success, onDismiss: {},
+        leading: { Probe { _, _, glass in active = glass } },
+        message: { Text("Saved") },
+        trailing: {
+          Probe { material, onGlass, glass in
+            feedback = onGlass
+            XCTAssertEqual(material, .standard)
+            XCTAssertFalse(glass)
+          }
+        }
+      ).surfaceMaterial(material).id(material.rawValue)
+    }
+    let host = NSHostingView(rootView: fixture(.standard))
+    let window = NSWindow(
+      contentRect: NSRect(origin: .zero, size: host.fittingSize),
+      styleMask: .borderless, backing: .buffered, defer: false)
+    window.contentView = host
+    window.orderFront(nil)
+    defer { window.orderOut(nil) }
+    RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+    // Measure both in the same window so pixel rounding uses the same scale.
+    let standard = host.fittingSize
+    XCTAssertEqual(feedback, false)
+    host.rootView = fixture(.glass)
+    RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+    XCTAssertNotNil(active)
+    XCTAssertEqual(feedback, active)
+    XCTAssertEqual(host.fittingSize, standard)
+  }
 }

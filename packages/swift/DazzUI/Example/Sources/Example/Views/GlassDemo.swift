@@ -5,6 +5,12 @@
   /// Two renderings of the same controls share one set of preview state.
   struct GlassDemo: View {
     @State private var dark: Bool
+    @State private var feedback = ProcessInfo.processInfo.arguments.contains("-feedback")
+    @State private var unlocked = false
+    @State private var failed = false
+    @State private var showNotice = true
+    @State private var expanded = false
+    @State private var downloadPaused = false
     @State private var source = "英语"
     @State private var target = "简体中文"
     @State private var captureAction = ""
@@ -35,6 +41,13 @@
         HStack {
           Text("组合控件材质对比").font(.system(size: 23, weight: .semibold))
           Spacer()
+          SegmentedControl(
+            items: [
+              SegmentedItem(value: false, label: "工具栏"), SegmentedItem(value: true, label: "操作与反馈"),
+            ],
+            value: feedback, onValueChange: { feedback = $0 }
+          ).fixedSize()
+          Spacer()
           GlassStatus().surfaceMaterial(.glass)
           DazzUI.IconButton(
             label: dark ? "浅色" : "深色", variant: .recessed, action: { dark.toggle() }
@@ -55,9 +68,36 @@
       VStack(spacing: 14) {
         Text(material == .glass ? "液态玻璃" : "标准材质")
           .font(.headline).frame(maxWidth: .infinity, alignment: .leading)
-        sample("语言选择器", colors: [.teal, .blue]) { languages }
-        sample("截图操作栏", colors: [.orange, .pink]) { capture }
-        sample("实时字幕", colors: [.indigo, .purple]) { captions }
+        if feedback {
+          sample("解锁完整版", colors: [.orange, .yellow]) { unlock }
+          sample("消息提示", colors: [.mint, .cyan]) {
+            VStack(spacing: 12) {
+              notice
+              SwiftUI.Button(failed ? "查看成功提示" : "查看失败提示") {
+                failed.toggle()
+                showNotice = true
+              }.buttonStyle(.plain).font(.caption).foregroundStyle(.secondary)
+            }
+          }
+          sample("模型下载", colors: [.indigo, .blue]) {
+            VStack(spacing: 10) {
+              downloads
+              HStack {
+                Text("本地翻译模型").font(.caption)
+                DazzUI.Button(downloadPaused ? "继续" : "暂停", size: .small, variant: .recessed) {
+                  downloadPaused.toggle()
+                }
+              }
+              .opacity(expanded ? 1 : 0)
+              .allowsHitTesting(expanded)
+              .accessibilityHidden(!expanded)
+            }
+          }
+        } else {
+          sample("语言选择器", colors: [.teal, .blue]) { languages }
+          sample("截图操作栏", colors: [.orange, .pink]) { capture }
+          sample("实时字幕", colors: [.indigo, .purple]) { captions }
+        }
       }
       .surfaceMaterial(material)
     }
@@ -87,6 +127,106 @@
         }
       }
       .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+
+    private var vars: ThemeVariables { Theme(dark ? .brightDark : .brightLight).vars }
+
+    private var unlock: some View {
+      HStack(spacing: 22) {
+        unlockButton(compact: false)
+        unlockButton(compact: true)
+      }
+    }
+
+    private func unlockButton(compact: Bool) -> some View {
+      Pressable(action: { unlocked.toggle() }, cornerRadius: 14) { state in
+        let active = unlocked || state.hovered
+        let gold = vars.warn.opacity(state.pressed ? 0.48 : active ? 0.32 : 0.18)
+        let phase: ControlState = state.pressed ? .pressed : active ? .hovered : .normal
+        HStack(spacing: 6) {
+          Image(systemName: unlocked ? "checkmark" : "key.fill")
+            .font(.system(size: 11, weight: .bold))
+            .frame(width: 20, height: 20)
+            .background(vars.warn.opacity(0.25), in: Circle())
+          if !compact {
+            Text(unlocked ? "完整版已解锁" : "解锁完整版")
+              .font(.system(size: 12, weight: .semibold))
+            Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
+          }
+        }
+        .foregroundStyle(vars.controlColor(.tinted, .content, tint: .warning, state: phase))
+        .padding(.leading, 4).padding(.trailing, compact ? 4 : 9)
+        .frame(height: 28)
+        .controlSurfaceItem(state, cornerRadius: 14)
+        .controlSurface(
+          cornerRadius: 14,
+          standardBackground: vars.controlColor(.tinted, .surface, tint: .warning, state: phase),
+          glassTint: gold
+        )
+      }
+      .accessibilityLabel(unlocked ? "重置解锁示例" : "解锁完整版")
+    }
+
+    @ViewBuilder private var notice: some View {
+      if showNotice {
+        DazzUI.Toast(
+          tint: failed ? .danger : .success, onDismiss: { showNotice = false },
+          dismissLabel: "关闭",
+          leading: {
+            Image(systemName: failed ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+          },
+          message: { Text(failed ? "下载中断，请检查网络" : "翻译结果已复制") },
+          trailing: {
+            DazzUI.Button(failed ? "重试" : "撤销", size: .small, variant: .recessed) {
+              if failed { failed = false } else { showNotice = false }
+            }
+          }
+        )
+      } else {
+        DazzUI.Button("显示消息", variant: .recessed) { showNotice = true }
+      }
+    }
+
+    private var downloads: some View {
+      HStack(spacing: 22) {
+        downloadButton(compact: false)
+        downloadButton(compact: true)
+      }
+    }
+
+    private func downloadButton(compact: Bool) -> some View {
+      let radius: CGFloat = compact ? 18 : 14
+      return Pressable(action: { expanded.toggle() }, cornerRadius: radius) { state in
+        HStack(spacing: 10) {
+          ZStack {
+            Circle().stroke(.secondary.opacity(0.22), lineWidth: 2.5)
+            Circle().trim(from: 0, to: 0.64)
+              .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+              .rotationEffect(.degrees(-90))
+            Image(systemName: downloadPaused ? "pause.fill" : "arrow.down")
+              .font(.system(size: 12, weight: .bold))
+          }
+          .frame(width: 23, height: 23)
+          if !compact {
+            VStack(alignment: .leading, spacing: 3) {
+              Text(downloadPaused ? "下载已暂停" : "正在下载模型").font(.system(size: 12, weight: .semibold))
+              Text("640 MB / 1 GB").font(.system(size: 11)).foregroundStyle(.secondary)
+            }
+            Text("64%").font(.system(size: 12, weight: .medium)).monospacedDigit()
+            Image(systemName: expanded ? "chevron.up" : "chevron.down").font(.system(size: 10))
+          }
+        }
+        .padding(.horizontal, compact ? 6 : 13)
+        .frame(height: compact ? 35 : 52)
+        .controlSurfaceItem(
+          state, selected: expanded, cornerRadius: radius,
+          standardBackground: Color.accentColor.opacity(
+            state.pressed ? 0.22 : expanded ? 0.16 : state.hovered ? 0.09 : 0)
+        )
+        .controlSurface(
+          cornerRadius: radius, standardBackground: Color(nsColor: .controlBackgroundColor))
+      }
+      .accessibilityLabel("模型下载进度 64%")
     }
 
     private var languages: some View {
