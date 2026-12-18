@@ -93,6 +93,12 @@ final class TooltipPresentationTests: XCTestCase {
 
     XCTAssertEqual(panels.count, 1, "one label, in a window of its own")
     let panel = try XCTUnwrap(panels.first)
+    let labelHost = try XCTUnwrap(panel.contentView as? NSHostingView<AnyView>)
+    XCTAssertTrue(labelHost.sizingOptions.isEmpty, "only the presenter sizes the panel")
+    let placedFrame = panel.frame
+    labelHost.layoutSubtreeIfNeeded()
+    panel.updateConstraintsIfNeeded()
+    XCTAssertEqual(panel.frame, placedFrame)
     XCTAssertTrue(
       window.childWindows?.contains(panel) == true,
       "the label rides with the window it belongs to")

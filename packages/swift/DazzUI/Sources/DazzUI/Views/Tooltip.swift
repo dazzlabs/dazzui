@@ -662,6 +662,9 @@ private struct TooltipPortal<Label: View>: NSViewRepresentable {
       panel.animationBehavior = .none
       panel.collectionBehavior = [.ignoresCycle, .transient]
       let host = TooltipHost()
+      // We measure fittingSize and set the panel frame ourselves. Letting the
+      // host also resize the panel can start a window constraint update loop.
+      host.sizingOptions = []
       host.autoresizingMask = [.width, .height]
       panel.contentView = host
       self.panel = panel
