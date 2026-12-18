@@ -467,7 +467,7 @@ private struct TooltipPortal<Label: View>: NSViewRepresentable {
         window.addChildWindow(panel, ordered: .above)
       }
 
-      let size = measure(content, in: host, maxWidth: maxWidth)
+      let size = measure(content, maxWidth: maxWidth)
       // The window's layout rect, not its frame: a label over the titlebar
       // reads as chrome drawn wrong, so the titlebar is outside where a
       // label may go — a control at the top of the window gets its label
@@ -532,18 +532,12 @@ private struct TooltipPortal<Label: View>: NSViewRepresentable {
     /// `width: max-content` under `max-width`: the label's own width, capped,
     /// and wrapped at the cap — never the anchor's width, which in an icon
     /// button's 24 points would set it one letter to a line.
-    private func measure(
-      _ content: AnyView, in host: TooltipHost?, maxWidth: CGFloat
-    ) -> CGSize {
-      guard let host else { return .zero }
-      host.rootView = content
-      let ideal = host.fittingSize
-      guard ideal.width > maxWidth else {
-        return CGSize(width: ceil(ideal.width), height: ceil(ideal.height))
-      }
-      host.rootView = AnyView(content.frame(width: maxWidth))
-      let wrapped = host.fittingSize
-      return CGSize(width: ceil(maxWidth), height: ceil(wrapped.height))
+    private func measure(_ content: AnyView, maxWidth: CGFloat) -> CGSize {
+      // Measure off-window. The panel host has no sizing constraints, so its
+      // fittingSize cannot tell us the label's ideal size.
+      let probe = NSHostingController(rootView: content)
+      let size = probe.sizeThatFits(in: CGSize(width: maxWidth, height: .greatestFiniteMagnitude))
+      return CGSize(width: ceil(min(size.width, maxWidth)), height: ceil(size.height))
     }
 
     /// The label's frame in screen coordinates, flipped or nudged when the
@@ -662,7 +656,7 @@ private struct TooltipPortal<Label: View>: NSViewRepresentable {
       panel.animationBehavior = .none
       panel.collectionBehavior = [.ignoresCycle, .transient]
       let host = TooltipHost()
-      // We measure fittingSize and set the panel frame ourselves. Letting the
+      // We measure the label and set the panel frame ourselves. Letting the
       // host also resize the panel can start a window constraint update loop.
       host.sizingOptions = []
       host.autoresizingMask = [.width, .height]
