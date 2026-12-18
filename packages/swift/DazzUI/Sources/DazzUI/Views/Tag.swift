@@ -46,6 +46,7 @@ public struct Tag: View {
 
   @Environment(\.theme) private var theme
   @Environment(\.isGlassActive) private var glass
+  @Environment(\.sharedControlGlass) private var shared
 
   public init(
     _ title: String,
@@ -145,7 +146,7 @@ public struct Tag: View {
     .clipShape(RoundedRectangle(cornerRadius: vars.radiusTiny, style: .circular))
     .background {
       #if os(macOS)
-        if #available(macOS 26.0, *), glass && enabled && (pressable || onRemove != nil) {
+        if #available(macOS 26.0, *), glass && !shared && enabled && (pressable || onRemove != nil) {
           ControlGlass(
             radius: vars.radiusTiny,
             tint: drawn == .filled || drawn == .tinted ? surface(state: state) : nil,

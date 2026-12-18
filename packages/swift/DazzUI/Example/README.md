@@ -50,7 +50,8 @@ fields in the gallery's layout. Search suggestions remain custom. On macOS 26+,
 **ToggleGroup**, **PillTabs**, **SplitButton**, interactive **Tag** controls,
 **Checkbox**, **Radio**, **SearchField**, **NumberField**, single-line
 **TextField**, **Select**, **Combobox**, **DateRangePicker**, **DatePicker**,
-**TimePicker**, **PasswordField** and **ShortcutRecorder**.
+**TimePicker**, **PasswordField**, **ShortcutRecorder**, **OtpField**,
+**TokenField**, **InputGroup** and **EditableText**.
 The Toggle page also shows ToggleGroup. DatePicker includes TimePicker and
 Calendar. Search by component name or example title to find a specific state,
 or launch with `-page notification-center` to try the notification history.

@@ -9,7 +9,8 @@ public enum SurfaceMaterial: String, CaseIterable, Sendable {
   /// selected segments and pills, interactive tags, switch and slider thumbs,
   /// checkboxes, radio buttons, single-line text, search and number fields,
   /// password fields, select and combobox controls, date and time pickers,
-  /// date range triggers, and shortcut recorders.
+  /// date range triggers, shortcut recorders, one-time codes, token fields,
+  /// input groups and inline editors.
   /// Falls back to ``standard`` on earlier macOS versions, non-macOS targets,
   /// and when Reduce Transparency is enabled.
   case glass

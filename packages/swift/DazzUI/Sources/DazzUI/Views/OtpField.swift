@@ -24,6 +24,7 @@ public struct OtpField: View {
   public var enabled: Bool
 
   @Environment(\.theme) private var theme
+  @Environment(\.allowsFieldGlass) private var allowsGlass
   @FocusState private var focused: Bool
 
   public init(
@@ -90,6 +91,7 @@ public struct OtpField: View {
   ) -> some View {
     let filled = index < characters.count
     let here = focused && enabled && index == min(characters.count, length - 1)
+    let glass = allowsGlass && enabled && state != .error
 
     return Text(filled ? (mask ? "•" : String(characters[index])) : " ")
       // The mono face and tabular figures: a code is digits being compared,
@@ -102,14 +104,14 @@ public struct OtpField: View {
           tint: tintFor(state, tint),
           invalid: state == .error,
           enabled: enabled,
-          // A filled cell lifts to the paper and keeps it, so the run says how
-          // far through the code the reader is without the caret having to be
-          // the only thing that does. Only the cell the caret is in glows.
-          focused: here || filled
+          // On glass reserve the accent ring for the current digit. Solid
+          // cells keep their paper fill and accent after a digit is entered.
+          focused: here || (filled && !glass)
         ),
         cornerRadius: vars.controlFieldRadius,
-        vars: vars
+        vars: vars, glass: glass
       )
+      .glassPress(glass && here)
   }
 
   private func breaks(at index: Int) -> Bool {

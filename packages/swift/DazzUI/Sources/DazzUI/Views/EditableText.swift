@@ -8,6 +8,7 @@ import SwiftUI
     private let commitOnBlur: Bool
     private let enabled: Bool
     @Environment(\.theme) private var theme
+    @Environment(\.allowsFieldGlass) private var allowsGlass
     @State private var draft = ""
     @State private var editing = false
     @FocusState private var focused: Bool
@@ -54,7 +55,7 @@ import SwiftUI
         if editing {
           Color.clear.fieldChrome(
             FieldStyle(vars: v, tint: .primary, invalid: false, enabled: enabled, focused: focused),
-            cornerRadius: v.controlFieldRadius, vars: v)
+            cornerRadius: v.controlFieldRadius, vars: v, glass: allowsGlass && enabled)
         }
       }
       .foregroundStyle(enabled ? v.colorContent : v.colorContentFaint)

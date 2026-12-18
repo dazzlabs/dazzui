@@ -21,7 +21,9 @@ struct GroupFocus: PreferenceKey {
 /// Lay out same-size text fields, selectors and actions within one focus ring.
 public struct InputGroup<Content: View>: View {
   @Environment(\.theme) private var theme
+  @Environment(\.allowsFieldGlass) private var allowsGlass
   @State private var focused = false
+  @State private var pressed = false
   private let content: () -> Content
   public init(@ViewBuilder content: @escaping () -> Content) { self.content = content }
   public var body: some View {
@@ -31,6 +33,8 @@ public struct InputGroup<Content: View>: View {
       .onPreferenceChange(GroupFocus.self) { focused = $0 }
       .fieldChrome(
         FieldStyle(vars: v, tint: .primary, invalid: false, enabled: true, focused: focused),
-        cornerRadius: v.controlFieldRadius, vars: v)
+        cornerRadius: v.controlFieldRadius, vars: v, glass: allowsGlass)
+      .onPreferenceChange(GlassMemberPressed.self) { pressed = $0 }
+      .glassPress(allowsGlass && pressed)
   }
 }

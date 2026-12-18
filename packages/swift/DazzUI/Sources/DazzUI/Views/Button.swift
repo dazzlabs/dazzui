@@ -206,6 +206,7 @@ public struct Button<Label: View>: View {
           .animation(vars.motion, value: colors.border)
       }
       .glassPress(state.enabled && state.pressed && groupAxis == nil && !grouped)
+      .preference(key: GlassMemberPressed.self, value: grouped && state.enabled && state.pressed)
     }
     .focused($focused)
     .preference(key: GroupFocus.self, value: grouped && focused)

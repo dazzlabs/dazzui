@@ -251,7 +251,12 @@ final class SurfaceMaterialTests: XCTestCase {
       for keys in ["", "⌘K"] {
         check(ShortcutRecorder(value: keys, onValueChange: { _ in }), theme: theme)
       }
+      check(EditableText(value: .constant("Project")).frame(width: 220), theme: theme)
       for size in TextFieldSize.allCases {
+        check(OtpField(value: .constant("123"), length: 6, groupAfter: 3, size: size), theme: theme)
+        check(OtpField(value: .constant("1234"), length: 4, mask: true, size: size), theme: theme)
+        check(TokenField(value: .constant(["Design", "Review", "Release"]), size: size)
+          .frame(width: 160), theme: theme)
         for visible in [false, true] {
           check(PasswordField(text: .constant("Example"), size: size, visible: .constant(visible))
             .frame(width: 220), theme: theme)
@@ -259,6 +264,11 @@ final class SurfaceMaterialTests: XCTestCase {
         let options = [
           SelectOption(value: 0, label: "Free"), SelectOption(value: 1, label: "Business"),
         ]
+        check(InputGroup {
+          DazzUI.Select(options: options, selection: .constant(0), size: size, width: .value)
+          DazzUI.TextField(text: .constant("Design"), size: size)
+          DazzUI.Button(size: size.controlSize, action: {}) { Text("Save") }
+        }.frame(width: 300), theme: theme)
         check(DazzUI.Select(options: options, selection: .constant(0), size: size,
                             width: .longestOption), theme: theme)
         check(Combobox(options: [ComboboxOption(0, label: "Japan")],

@@ -799,6 +799,7 @@ public struct Select<Value: Hashable>: View {
       )
       .rule(grouped ? vars.colorBorderStrong : .clear, edge: .trailing, width: vars.strokeHairline)
       .glassPress(glass && interaction.pressed)
+      .preference(key: GlassMemberPressed.self, value: grouped && interaction.enabled && interaction.pressed)
     }
     .focused($focused)
     .preference(key: GroupFocus.self, value: grouped && (focused || open))

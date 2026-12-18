@@ -207,8 +207,15 @@ floating panels and toasts while their backgrounds stay solid.
   The label stays still. A mixed checkbox keeps its dash.
 - Single-line `TextField`, `SearchField`, `NumberField` and `Combobox` place
   glass behind the editor. Clear buttons, stepper arrows and the combobox
-  chevron respond independently. Multiline and borderless fields, joined
-  input groups and validation errors keep their usual surfaces.
+  chevron respond independently. Multiline and borderless fields and
+  validation errors keep their usual surfaces.
+- `InputGroup` draws one glass surface and focus ring across the row.
+  Pressing a selector or action lifts the group with its dividers intact.
+- `OtpField` gives each digit its own glass cell. The active cell lifts
+  and carries the focus ring as the code fills in.
+- `TokenField` wraps the tags and editor in one glass surface. Tags keep
+  their own tint and remove buttons.
+- `EditableText` shows glass only while editing, keeping the same line height.
 - `Select` and `DateRangePicker` lift the trigger on press and retain the
   focus ring while open. Menu and calendar panels keep their solid backgrounds.
   Inline preference selectors retain their compact appearance.

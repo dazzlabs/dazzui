@@ -14,6 +14,7 @@ public struct TokenField: View {
   public var enabled: Bool
 
   @Environment(\.theme) private var theme
+  @Environment(\.allowsFieldGlass) private var allowsGlass
   @State private var query = ""
   @State private var selectedChip: String?
   @State private var highlighted: String?
@@ -64,6 +65,7 @@ public struct TokenField: View {
   public var body: some View {
     let vars = theme.vars
     let metrics = vars.metrics(size.controlSize)
+    let glass = allowsGlass && enabled && state != .error
     let visible = focused ? tokens.count : max(0, maxVisible ?? tokens.count)
     let style = FieldStyle(vars: vars, tint: tintFor(state, tint), invalid: state == .error,
                            enabled: enabled, focused: focused || open)
@@ -72,6 +74,7 @@ public struct TokenField: View {
         Tag(token, size: .small, tint: tint, enabled: enabled, removeLabel: "Remove \(token)", onRemove: {
           remove(token)
         })
+        .environment(\.sharedControlGlass, glass)
         .focusRing(visible: selectedChip == token, color: vars.focusRing,
                    cornerRadius: vars.radiusTiny, width: vars.focusWidth)
       }
@@ -84,7 +87,7 @@ public struct TokenField: View {
         .overlay(alignment: .leading) {
           if tokens.isEmpty && query.isEmpty {
             Text(placeholder)
-              .foregroundStyle(vars.colorContentFaint)
+              .foregroundStyle(glass ? vars.colorContentMuted : vars.colorContentFaint)
               .lineLimit(1)
               .allowsHitTesting(false)
               .accessibilityHidden(true)
@@ -114,7 +117,7 @@ public struct TokenField: View {
     .frame(minHeight: metrics.size)
     .contentShape(Rectangle())
     .onTapGesture { focused = true; open = true }
-    .fieldChrome(style, cornerRadius: vars.controlFieldRadius, vars: vars)
+    .fieldChrome(style, cornerRadius: vars.controlFieldRadius, vars: vars, glass: glass)
     .disabled(!enabled)
     .floatingPanel(isPresented: Binding(get: { enabled && open && !matches.isEmpty }, set: { open = $0 }),
                    gap: vars.spacing1, modal: false) { anchor in
