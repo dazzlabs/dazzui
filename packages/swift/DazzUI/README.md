@@ -171,14 +171,22 @@ Cancellation and failures return an empty array and do not invoke `onSelect`.
 
 ## Menu presentation
 
-Set `.menuPresentation(.native)` at the app's root to use nativeapi menus on
-macOS, Windows and Linux for `Menu`, `Select`, `ContextMenu` and the in-window
+Set `.menuPresentation(.native)` at the app's root to use NativeAPI menus on
+macOS and Windows for `Menu`, `Select`, `ContextMenu` and the in-window
 `Menubar`. The default is `.custom`; a nested `.menuPresentation(.custom)`
 overrides its ancestors. The preference crosses dialog, drawer and floating-panel
 boundaries. Changing it closes any open menu; trigger layout stays unchanged.
 
-All three desktop platforms use the NativeAPI Swift binding for menu construction,
-submenus, disabled and checked rows, popup positioning, selection and dismissal.
+On Linux, ordinary controls keep their in-window popovers. The explicit
+`.nativeMenu(isPresented:entries:)` modifier uses NativeAPI on all three
+desktop platforms, independently of the surrounding preference. It falls
+back to the custom menu sheet when native presentation is unavailable.
+
+`NativeMenuBuilder.menu(_:)` now returns `NativeAPI.Menu?` in place of
+`NSMenu`. Call it on the main actor and retain the result until the menu
+closes. The builder and the view modifier share the same row conversion
+for submenus, separators, disabled items and checkmarks.
+
 macOS uses AppKit only for the SwiftUI anchor and icon rasterization. Windows uses
 Win32 menus and Linux uses GTK menus. Menubar labels remain inside the application
 window, with pointer switching between their native popups.

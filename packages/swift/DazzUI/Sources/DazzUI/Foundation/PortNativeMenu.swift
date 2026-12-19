@@ -95,7 +95,7 @@
           }
         }
       }
-      guard shown, presentation.usesNativeMenus, !changed else {
+      guard shown, presentation == .native, !changed else {
         cancel()
         if changed && shown { dismiss() }
         return

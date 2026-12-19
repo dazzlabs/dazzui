@@ -1,11 +1,13 @@
 import NativeAPI
 
 #if os(macOS) || ((os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY)
-  import Foundation
   import SwiftUI
   #if os(macOS)
     import AppKit
   #endif
+
+  // The native backend needs a host anchor to position and dismiss a popup.
+  internal var canPresentNativeMenus: Bool { NativeAPI.Menu.isBackendSupported(.native) }
 
   /// Owns a single popup and every item listener, including nested choices.
   /// NativeAPI opens synchronously on Windows and asynchronously on macOS/Linux.
@@ -34,7 +36,9 @@ import NativeAPI
     init(entries: [NativeMenuEntry], theme: Theme, scale: CGFloat = 2) {
       menu = NativeAPI.Menu.create()
       guard let menu else { return }
-      fill(menu, entries: entries, theme: theme, scale: scale)
+      NativeMenuBuilder.fill(menu, entries: entries) { item, choice in
+        configure(item, choice: choice, theme: theme, scale: scale)
+      }
       menuListener = menu.addListener { [weak self] event in
         guard let self else { return }
         switch event {
@@ -47,77 +51,41 @@ import NativeAPI
       }
     }
 
-    private func fill(
-      _ menu: NativeAPI.Menu, entries: [NativeMenuEntry], theme: Theme, scale: CGFloat
+    private func configure(
+      _ item: NativeAPI.MenuItem, choice: MenuItem, theme: Theme, scale: CGFloat
     ) {
-      for entry in entries {
-        switch entry {
-        case .heading(let title):
-          guard let item = NativeAPI.MenuItem.createWithLabelAndType(title, type: .normal) else {
-            continue
+      #if os(macOS)
+        if let icon = choice.icon {
+          let renderer = ImageRenderer(
+            content:
+              icon.environment(\.dazzIconSize, NSFont.systemFontSize)
+              .foregroundStyle(Color(nsColor: .labelColor))
+              .environment(\.theme, theme).environment(\.colorScheme, theme.colorScheme)
+              .fixedSize())
+          renderer.scale = scale
+          if let cgImage = renderer.cgImage,
+            let data = NSBitmapImageRep(cgImage: cgImage).representation(
+              using: .png, properties: [:]),
+            let image = NativeAPI.Image.fromBase64(data.base64EncodedString())
+          {
+            item.setIcon(image)
           }
-          item.setEnabled(false)
-          menu.addItem(item)
-        case .item(let choice):
-          if choice.isSeparator {
-            if let sep = NativeAPI.MenuItem.createWithLabelAndType("", type: .separator) {
-              menu.addItem(sep)
-            }
-            continue
-          }
-          let children = choice.items ?? []
-          let type: NativeAPI.MenuItemType =
-            !children.isEmpty
-            ? .submenu
-            : choice.checked != nil ? .checkbox : .normal
-          // A hint is text only; it must never register an accelerator.
-          let label = choice.nativeShortcut.map { choice.label + "\t" + $0 } ?? choice.label
-          guard let item = NativeAPI.MenuItem.createWithLabelAndType(label, type: type) else {
-            continue
-          }
-          item.setEnabled(!choice.disabled)
-          if let checked = choice.checked {
-            item.setState(checked ? .checked : .unchecked)
-          }
-          #if os(macOS)
-            if let icon = choice.icon {
-              let renderer = ImageRenderer(
-                content:
-                  icon.environment(\.dazzIconSize, NSFont.systemFontSize)
-                  .foregroundStyle(Color(nsColor: .labelColor))
-                  .environment(\.theme, theme).environment(\.colorScheme, theme.colorScheme)
-                  .fixedSize())
-              renderer.scale = scale
-              if let cgImage = renderer.cgImage,
-                let data = NSBitmapImageRep(cgImage: cgImage).representation(
-                  using: .png, properties: [:]),
-                let image = NativeAPI.Image.fromBase64(data.base64EncodedString())
-              {
-                item.setIcon(image)
-              }
-            }
-          #endif
-          if !children.isEmpty, let submenu = NativeAPI.Menu.create() {
-            fill(submenu, entries: children.map(NativeMenuEntry.item), theme: theme, scale: scale)
-            item.setSubmenu(submenu)
-          } else {
-            let listener = item.addListener { [weak self] event in
-              guard case .itemClicked = event, let self,
-                !self.cancelled, !self.selected, !self.finished, !choice.disabled
-              else { return }
-              self.selected = true
-              choice.onSelect?()
-            }
-            listeners.append((item, listener))
-          }
-          menu.addItem(item)
         }
+      #endif
+      guard choice.items == nil, !choice.disabled, let action = choice.onSelect else { return }
+      let listener = item.addListener { [weak self] event in
+        guard case .itemClicked = event, let self,
+          !self.cancelled, !self.selected, !self.finished
+        else { return }
+        self.selected = true
+        action()
       }
+      listeners.append((item, listener))
     }
 
     func present(strategy: NativeAPI.PositioningStrategy?, placement: NativeAPI.Placement) {
       guard !cancelled, !finished, !tracking else { return }
-      guard let menu, let strategy else {
+      guard let menu, menu.itemCount > 0, let strategy else {
         finish()
         return
       }
@@ -214,4 +182,6 @@ import NativeAPI
       }
     }
   #endif
+#else
+  internal let canPresentNativeMenus = false
 #endif

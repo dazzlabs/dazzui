@@ -1,135 +1,31 @@
+import NativeAPI
 import SwiftUI
 
-#if os(macOS)
-  import AppKit
-#endif
-
-/// One row of a native menu, including the rows `LanguageMenu` writes.
+/// A selectable row, separator or nested group in a platform menu.
 public enum PlatformMenuEntry {
-  /// A row. `checked` left `nil` draws a plain row; a boolean gets AppKit's
-  /// checkmark column, the way the language menus mark the current pick.
+  /// A nil check state draws a plain row.
   case item(String, checked: Bool? = nil, enabled: Bool = true, action: () -> Void)
   case separator
   case submenu(String, [PlatformMenuEntry])
 }
 
-#if os(macOS)
-  /// Builds an `NSMenu` from entries. `NSMenuItem.target` is weak, so each
-  /// row's action lives in a target the item itself retains.
-  public enum NativeMenuBuilder {
-    public static func menu(_ entries: [PlatformMenuEntry]) -> NSMenu {
-      let menu = NSMenu()
-      menu.autoenablesItems = false
-      for entry in entries {
-        switch entry {
-        case .item(let title, let checked, let enabled, let action):
-          let item = NSMenuItem(
-            title: title, action: #selector(NativeMenuTarget.fire(_:)), keyEquivalent: "")
-          let target = NativeMenuTarget(action)
-          item.target = target
-          item.representedObject = target
-          item.isEnabled = enabled
-          if let checked {
-            item.state = checked ? .on : .off
-          }
-          menu.addItem(item)
-        case .separator:
-          menu.addItem(.separator())
-        case .submenu(let title, let children):
-          let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
-          item.submenu = Self.menu(children)
-          menu.addItem(item)
-        }
+extension SwiftUI.View {
+  /// Opens a menu centred four points below its trigger. The presentation
+  /// preference of the trigger and its descendants remains unchanged.
+  @ViewBuilder
+  public func nativeMenu(
+    isPresented: Binding<Bool>, entries: @escaping () -> [PlatformMenuEntry]
+  ) -> some SwiftUI.View {
+    if canPresentNativeMenus {
+      background {
+        SwiftUI.Color.clear
+          .nativeMenu(
+            isPresented: isPresented, explicit: true,
+            entries: { PlatformMenuEntry.menuItems(entries()).map(NativeMenuEntry.item) },
+            align: .center)
+          .offset(y: 4)
       }
-      return menu
-    }
-  }
-
-  private final class NativeMenuTarget: NSObject {
-    let action: () -> Void
-
-    init(_ action: @escaping () -> Void) {
-      self.action = action
-    }
-
-    @objc func fire(_ sender: Any?) {
-      action()
-    }
-  }
-
-  extension View {
-    /// Opens the platform's own menu under this view while `isPresented` is
-    /// set: the menu's top edge 4pt under the trigger, centred on it, and `isPresented`
-    /// goes back to false once the menu closes, so the trigger can draw its
-    /// open state while the menu is up.
-    ///
-    /// An `NSMenu` rather than `SwiftUI.Menu`: that one flattens its label into
-    /// a native pop-up button and opens as a pull-down over the label, where the
-    /// deck's trigger keeps its own box and the list drops under it.
-    public func nativeMenu(
-      isPresented: Binding<Bool>,
-      entries: @escaping () -> [PlatformMenuEntry]
-    ) -> some View {
-      background(NativeMenuPresenter(isPresented: isPresented, entries: entries))
-    }
-  }
-
-  /// The invisible anchor under the trigger. It takes no clicks of its own —
-  /// the trigger above it does — and only lends the menu its frame.
-  private struct NativeMenuPresenter: NSViewRepresentable {
-    @Binding var isPresented: Bool
-    let entries: () -> [PlatformMenuEntry]
-
-    /// How far under the trigger the menu starts — the `+ 4` in
-    /// `openNativeMenuBelow`.
-    private static let gap: CGFloat = 4
-
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    func makeNSView(context: Context) -> PlatformMenuAnchorView {
-      PlatformMenuAnchorView()
-    }
-
-    func updateNSView(_ view: PlatformMenuAnchorView, context: Context) {
-      guard isPresented, !context.coordinator.showing else { return }
-      context.coordinator.showing = true
-      let entries = entries
-      let isPresented = $isPresented
-      // After this update has rendered the trigger's open state: `popUp` runs
-      // the menu's own event loop and only returns once it has closed.
-      DispatchQueue.main.async {
-        let menu = NativeMenuBuilder.menu(entries())
-        let width = menu.size.width
-        // The view is unflipped, so y runs up: the menu's top-left corner sits
-        // the gap below the view's foot, centred on it.
-        let point = NSPoint(x: view.bounds.midX - width / 2, y: -Self.gap)
-        menu.popUp(positioning: nil, at: point, in: view)
-        context.coordinator.showing = false
-        isPresented.wrappedValue = false
-      }
-    }
-
-    final class Coordinator {
-      var showing = false
-    }
-  }
-
-  private final class PlatformMenuAnchorView: NSView {
-    override func hitTest(_ point: NSPoint) -> NSView? { nil }
-  }
-#elseif (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
-  extension View {
-    public func nativeMenu(
-      isPresented: Binding<Bool>, entries: @escaping () -> [PlatformMenuEntry]
-    ) -> some View {
-      background(PortableNativeMenuPresenter(isPresented: isPresented, entries: entries))
-    }
-  }
-#else
-  extension View {
-    public func nativeMenu(
-      isPresented: Binding<Bool>, entries: @escaping () -> [PlatformMenuEntry]
-    ) -> some View {
+    } else {
       floatingPanel(isPresented: isPresented, gap: 4, modal: true) { _ in
         MenuSheet {
           MenuRows(items: PlatformMenuEntry.menuItems(entries()), tint: .neutral) {
@@ -139,30 +35,85 @@ public enum PlatformMenuEntry {
       }
     }
   }
+}
 
-  private extension PlatformMenuEntry {
-    static func menuItems(_ entries: [PlatformMenuEntry], prefix: String = "") -> [MenuItem] {
-      entries.enumerated().map { index, entry in
-        let id = "\(prefix)\(index)"
-        switch entry {
-        case .separator:
-          return .separator(id: "sep-\(id)")
-        case .submenu(let title, let children):
-          return MenuItem(
-            id: "sub-\(id)-\(title)",
-            label: title,
-            items: menuItems(children, prefix: "\(id)-")
-          )
-        case .item(let title, let checked, let enabled, let action):
-          return MenuItem(
-            id: "item-\(id)-\(title)",
-            label: title,
-            checked: checked,
-            disabled: !enabled,
-            onSelect: action
-          )
+@MainActor
+public enum NativeMenuBuilder {
+  /// The returned menu owns its items and their actions. Keep it alive while open.
+  public static func menu(_ entries: [PlatformMenuEntry]) -> NativeAPI.Menu? {
+    guard canPresentNativeMenus, let menu = NativeAPI.Menu.create() else { return nil }
+    fill(menu, entries: PlatformMenuEntry.menuItems(entries).map(NativeMenuEntry.item)) {
+      item, choice in
+      guard !choice.disabled, let action = choice.onSelect else { return }
+      item.addListener { event in
+        if case .itemClicked = event { action() }
+      }
+    }
+    return menu
+  }
+
+  static func fill(
+    _ menu: NativeAPI.Menu, entries: [NativeMenuEntry],
+    configure: (NativeAPI.MenuItem, MenuItem) -> Void
+  ) {
+    for entry in entries {
+      switch entry {
+      case .heading(let title):
+        guard let item = NativeAPI.MenuItem.createWithLabelAndType(title, type: .normal) else {
+          continue
         }
+        item.setEnabled(false)
+        menu.addItem(item)
+      case .item(let choice):
+        if choice.isSeparator {
+          menu.addSeparator()
+          continue
+        }
+        let type: NativeAPI.MenuItemType =
+          choice.items != nil ? .submenu : (choice.checked == nil ? .normal : .checkbox)
+        // A hint is text only. It must never register an accelerator.
+        let label = choice.nativeShortcut.map { choice.label + "\t" + $0 } ?? choice.label
+        guard let item = NativeAPI.MenuItem.createWithLabelAndType(label, type: type) else {
+          continue
+        }
+        item.setEnabled(!choice.disabled)
+        if let checked = choice.checked {
+          item.setState(checked ? .checked : .unchecked)
+        }
+        if let children = choice.items {
+          guard let submenu = NativeAPI.Menu.create() else { continue }
+          fill(submenu, entries: children.map(NativeMenuEntry.item), configure: configure)
+          item.setSubmenu(submenu)
+        }
+        configure(item, choice)
+        menu.addItem(item)
       }
     }
   }
-#endif
+}
+
+private extension PlatformMenuEntry {
+  static func menuItems(_ entries: [PlatformMenuEntry], prefix: String = "") -> [MenuItem] {
+    entries.enumerated().map { index, entry in
+      let id = "\(prefix)\(index)"
+      switch entry {
+      case .separator:
+        return .separator(id: "sep-\(id)")
+      case .submenu(let title, let children):
+        return MenuItem(
+          id: "sub-\(id)-\(title)",
+          label: title,
+          items: menuItems(children, prefix: "\(id)-")
+        )
+      case .item(let title, let checked, let enabled, let action):
+        return MenuItem(
+          id: "item-\(id)-\(title)",
+          label: title,
+          checked: checked,
+          disabled: !enabled,
+          onSelect: action
+        )
+      }
+    }
+  }
+}

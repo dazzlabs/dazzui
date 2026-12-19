@@ -31,6 +31,7 @@ extension SwiftUI.View {
   func nativeMenu(
     isPresented: Binding<Bool>,
     hasEntries: Bool = true,
+    explicit: Bool = false,
     entries: @escaping () -> [NativeMenuEntry],
     side: PopoverSide = .bottom,
     align: MenuAlign = .start, point: CGPoint? = nil,
@@ -39,7 +40,7 @@ extension SwiftUI.View {
   ) -> some SwiftUI.View {
     modifier(
       NativeMenuModifier(
-        isPresented: isPresented, hasEntries: hasEntries, entries: entries,
+        isPresented: isPresented, hasEntries: hasEntries, explicit: explicit, entries: entries,
         side: side, align: align, point: point, bar: bar, menuID: menuID, switchMenu: switchMenu))
   }
 }
@@ -47,6 +48,7 @@ extension SwiftUI.View {
 private struct NativeMenuModifier: ViewModifier {
   @Binding var isPresented: Bool
   let hasEntries: Bool
+  let explicit: Bool
   let entries: () -> [NativeMenuEntry]
   let side: PopoverSide
   let align: MenuAlign
@@ -54,13 +56,15 @@ private struct NativeMenuModifier: ViewModifier {
   let bar: NativeMenuBar?
   let menuID: String?
   let switchMenu: () -> Void
-  @Environment(\.menuPresentation) private var presentation
+  @Environment(\.menuPresentation) private var preference
   @Environment(\.theme) private var theme
 
   func body(content: Content) -> some SwiftUI.View {
+    // Explicit platform menus are independent of the preference for ordinary controls.
+    let presentation: MenuPresentation = explicit ? .native : preference
     content
       .background {
-        if presentation.usesNativeMenus {
+        if explicit || presentation.usesNativeMenus {
           #if os(macOS)
             NativeMenuAnchor(
               isPresented: $isPresented, presentation: presentation,

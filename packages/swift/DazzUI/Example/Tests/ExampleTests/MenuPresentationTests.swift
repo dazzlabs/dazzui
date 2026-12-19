@@ -156,6 +156,81 @@ final class MenuPresentationTests: XCTestCase {
     XCTAssertEqual(read?.1.vars.bodyMedium.size, model.theme.vars.bodyMedium.size)
   }
 
+  func testPlatformMenuBuilderRetainsNestedActionsAndDisabledState() throws {
+    var calls = 0
+    let menu = try XCTUnwrap(NativeMenuBuilder.menu([
+      .item("Disabled", checked: false, enabled: false) { calls += 100 },
+      .separator,
+      .submenu("Language", [.item("中文", checked: true) { calls += 1 }]),
+    ]))
+    let rows = menu.allItems
+    XCTAssertEqual(rows.map(\.type), [.checkbox, .separator, .submenu])
+    XCTAssertFalse(rows[0].isEnabled)
+    XCTAssertEqual(rows[0].state, .unchecked)
+    let nested = try XCTUnwrap(rows[2].submenu?.allItems.first)
+    XCTAssertEqual(nested.label, "中文")
+    XCTAssertEqual(nested.state, .checked)
+
+    let native = Unmanaged<NSMenu>.fromOpaque(try XCTUnwrap(menu.nativeObject)).takeUnretainedValue()
+    native.performActionForItem(at: 0)
+    XCTAssertEqual(calls, 0)
+    let submenu = try XCTUnwrap(native.items[2].submenu)
+    submenu.performActionForItem(at: 0)
+    XCTAssertEqual(calls, 1)
+  }
+
+  private struct PlatformMenuFixture: View {
+    @ObservedObject var model: Model
+    let entries: () -> [PlatformMenuEntry]
+
+    var body: some View {
+      Text("Language")
+        .nativeMenu(isPresented: $model.shown, entries: entries)
+        .menuPresentation(.custom)
+    }
+  }
+
+  func testExplicitNativeMenuUsesSharedSessionAndResetsBinding() throws {
+    let model = Model()
+    model.shown = false
+    var builds = 0
+    var calls = 0
+    let view = host(PlatformMenuFixture(model: model) {
+      builds += 1
+      return [.item("Choose") { calls += 1 }]
+    })
+    let anchor = try XCTUnwrap(descendants(view).compactMap { $0 as? NativeMenuAnchorView }.first)
+    XCTAssertEqual(builds, 0)
+    let timer = trackingTimer {
+      guard let session = anchor.session, session.opened else { return }
+      session.appKitMenu.performActionForItem(at: 0)
+      session.cancel()
+    }
+    let timeout = trackingTimer(after: 2, repeats: false) { anchor.cancel() }
+    defer {
+      timer.invalidate()
+      timeout.invalidate()
+    }
+    model.shown = true
+    settle { !model.shown }
+    XCTAssertFalse(model.shown)
+    XCTAssertNil(anchor.session)
+    XCTAssertEqual(builds, 1)
+    XCTAssertEqual(calls, 1)
+  }
+
+  func testEmptyPlatformMenuDismissesWithoutTracking() throws {
+    let model = Model()
+    model.shown = false
+    let view = host(PlatformMenuFixture(model: model) { [] })
+    let anchor = try XCTUnwrap(descendants(view).compactMap { $0 as? NativeMenuAnchorView }.first)
+    model.shown = true
+    settle { !model.shown }
+    XCTAssertFalse(model.shown)
+    XCTAssertNil(anchor.session)
+    XCTAssertFalse(NativeMenuSession.isTracking)
+  }
+
   func testNativeConversionRetainsSlotsChecksGroupsAndHintWithoutAccelerator() throws {
     let session = NativeMenuSession(
       entries: [
