@@ -39,6 +39,43 @@ final class DesktopPrimitivesTests: XCTestCase {
     XCTAssertEqual(picker.acceptedPaths(folders), folders)
   }
 
+  func testWindowDragTargetsPressWindowWhenCursorCrossesIntoAnotherWindow() async throws {
+    let screen = try XCTUnwrap(NSScreen.screens.first)
+    let x = screen.visibleFrame.midX
+    let y = screen.visibleFrame.midY
+    func showWindow(at left: CGFloat) -> NSWindow {
+      let window = NSWindow(
+        contentRect: NSRect(x: left, y: y - 40, width: 120, height: 80),
+        styleMask: .borderless, backing: .buffered, defer: false)
+      window.contentView = NSHostingView(rootView: WindowDragRegion())
+      window.level = .floating
+      window.orderFrontRegardless()
+      return window
+    }
+    let left = showWindow(at: x - 120)
+    let right = showWindow(at: x)
+    defer {
+      left.orderOut(nil)
+      right.orderOut(nil)
+    }
+
+    // Ordering a window is asynchronous. Wait for both test points to be
+    // visible to the window server before exercising NativeAPI.
+    func owner(at x: CGFloat) -> Int {
+      NSWindow.windowNumber(at: NSPoint(x: x, y: y), belowWindowWithWindowNumber: 0)
+    }
+    for _ in 0..<50 {
+      if owner(at: x - 4) == left.windowNumber, owner(at: x + 4) == right.windowNumber { break }
+      try await Task.sleep(nanoseconds: 10_000_000)
+    }
+
+    let top = screen.frame.maxY - y
+    let click = WindowDragRegion.targetWindow(cursor: .init(x: x + 4, y: top))
+    XCTAssertEqual(click?.nativeNumber, Int64(right.windowNumber))
+    let drag = WindowDragRegion.targetWindow(cursor: .init(x: x + 4, y: top), dx: 8)
+    XCTAssertEqual(drag?.nativeNumber, Int64(left.windowNumber))
+  }
+
   func testWindowDragUsesWorkAreaOfDisplayAtTopEdge() {
     let displays = [
       WindowDragDisplay(bounds: .init(x: 0, y: 0, width: 1440, height: 900), workAreaTop: 24),

@@ -1,10 +1,5 @@
+import NativeAPI
 import SwiftUI
-
-#if os(macOS)
-  import AppKit
-#elseif (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
-  import NativeAPI
-#endif
 
 public extension SwiftUI.View {
   /// Makes a stretch of custom chrome behave like a native window titlebar:
@@ -18,145 +13,80 @@ public extension SwiftUI.View {
 /// An invisible region that hands pointer drags and titlebar double-clicks to
 /// the enclosing native window.
 public struct WindowDragRegion: SwiftUI.View {
+  private enum DragState {
+    case idle
+    case handled
+    case tracking(WindowDragSession)
+  }
+
+  // Reset even when the system takes over the drag and consumes the release.
+  @GestureState private var drag = DragState.idle
+
   public init() {}
 
   public var body: some SwiftUI.View {
-    #if os(macOS)
-      MacOSWindowDragRegion()
-    #elseif (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
-      PortableWindowDragRegion()
+    if #available(macOS 15, iOS 18, *) {
+      region.allowsWindowActivationEvents()
+    } else {
+      region
+    }
+  }
+
+  private var region: some SwiftUI.View {
+    SwiftUI.Color.clear
+      .contentShape(SwiftUI.Rectangle())
+      .onTapGesture(count: 2) {
+        let cursor = DisplayManager.shared.getCursorPosition()
+        _ = Self.targetWindow(cursor: cursor)?.performTitleBarDoubleClick()
+      }
+      .gesture(
+        DragGesture(minimumDistance: 2, coordinateSpace: .global)
+          .updating($drag) { value, state, _ in
+            guard case .idle = state else { return }
+            state = Self.startDrag(dx: value.translation.width, dy: value.translation.height)
+          }
+      )
+  }
+
+  private static func startDrag(dx: Double, dy: Double) -> DragState {
+    let cursor = DisplayManager.shared.getCursorPosition()
+    guard let window = targetWindow(cursor: cursor, dx: dx, dy: dy), !window.isFullScreen else {
+      return .handled
+    }
+
+    #if os(Windows)
+      // Pointer capture can starve the system move loop until button-up.
+      // Keep the session alive for the duration of this gesture.
+      guard let session = WindowDragSession.create() else { return .handled }
+      let bounds = window.bounds
+      var anchor = NativeAPI.Point(x: cursor.x - bounds.x, y: cursor.y - bounds.y)
+      if window.isMaximized {
+        let ratio = min(1, max(0, anchor.x / max(1, bounds.width)))
+        window.unmaximize()
+        anchor = NativeAPI.Point(x: window.bounds.width * ratio, y: min(24, max(0, anchor.y)))
+      }
+      return session.start(window, anchor: anchor) ? .tracking(session) : .handled
     #else
-      SwiftUI.Color.clear
+      window.startDragging()
+      return .handled
     #endif
+  }
+
+  static func targetWindow(
+    cursor: NativeAPI.Point, dx: Double = 0, dy: Double = 0
+  ) -> NativeAPI.Window? {
+    let manager = WindowManager.shared
+    // The cursor may already have crossed into a different window by the
+    // time the drag threshold is reached. Hit-test the original press.
+    let press = NativeAPI.Point(x: cursor.x - dx, y: cursor.y - dy)
+    if let window = manager.getWindowAtPoint(press, excludedWindowId: 0) {
+      return window
+    }
+    // Without global pointer coordinates NativeAPI reports (0, 0). A miss
+    // anywhere else must not move an unrelated focused window.
+    guard cursor.x == 0, cursor.y == 0, let current = manager.getCurrent(), current.isFocused else {
+      return nil
+    }
+    return current
   }
 }
-
-#if os(macOS)
-  private struct MacOSWindowDragRegion: NSViewRepresentable {
-    func makeNSView(context: Context) -> WindowDragNSView { WindowDragNSView() }
-    func updateNSView(_ view: WindowDragNSView, context: Context) {}
-  }
-
-  private final class WindowDragNSView: NSView {
-    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-
-    override func mouseDown(with event: NSEvent) {
-      guard let window else { return }
-      if event.clickCount == 2 {
-        Self.handleDoubleClick(window)
-        return
-      }
-      window.performDrag(with: event)
-    }
-
-    private static func handleDoubleClick(_ window: NSWindow) {
-      switch UserDefaults.standard.string(forKey: "AppleActionOnDoubleClick") {
-      case "Minimize":
-        window.performMiniaturize(nil)
-      case "None":
-        break
-      default:
-        window.performZoom(nil)
-      }
-    }
-  }
-#elseif (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
-  private struct PortableWindowDragRegion: SwiftUI.View {
-    @Environment(\.nativeWindow) private var nativeWindow
-    @State private var dragging = false
-    #if os(Windows) && !CROSS_SWIFTUI_HARMONY
-      @State private var dragSession: WindowDragSession?
-    #endif
-
-    private var targetWindow: NativeAPI.Window? {
-      nativeWindow ?? Application.shared.getPrimaryWindow()
-    }
-
-    var body: some SwiftUI.View {
-      SwiftUI.Color.clear
-        .contentShape(Rectangle())
-        .onTapGesture(count: 2) {
-          _ = targetWindow?.performTitleBarDoubleClick()
-        }
-        .gesture(
-          DragGesture(minimumDistance: 2)
-            .onChanged { value in
-              guard !dragging else { return }
-              dragging = true
-              #if os(Linux) && !CROSS_SWIFTUI_HARMONY
-                targetWindow?.startDragging()
-                DispatchQueue.main.async {
-                  dragging = false
-                }
-              #elseif os(Windows) && !CROSS_SWIFTUI_HARMONY
-                startWindowsDrag(value: value)
-              #else
-                targetWindow?.startDragging()
-              #endif
-            }
-            .onEnded { _ in
-              dragging = false
-              #if os(Windows) && !CROSS_SWIFTUI_HARMONY
-                dragSession?.cancel()
-                dragSession = nil
-              #endif
-            }
-        )
-    }
-
-    #if os(Windows) && !CROSS_SWIFTUI_HARMONY
-      /// Uses `WindowDragSession` (timer-polled `GetCursorPos` + `GetAsyncKeyState` +
-      /// `SetWindowPos`) instead of `WM_NCLBUTTONDOWN(HTCAPTION)` on WinUI 3 XAML
-      /// Islands. `DesktopChildSiteBridge` holds CoreInput pointer capture until
-      /// `WM_LBUTTONUP`, which starves `WM_NCLBUTTONDOWN`'s modal loop while the
-      /// button is held down and then glues the window to the cursor after release.
-      private func startWindowsDrag(value: DragGesture.Value) {
-        _ = value
-        guard let window = targetWindow, !window.isFullScreen else {
-          dragging = false
-          return
-        }
-        // `DragGesture` coordinates are local to the drag region (e.g. offset
-        // past the sidebar inside a split toolbar). Derive the anchor from the
-        // live global cursor and window bounds so dragging starts with zero jump
-        // from any region in the window.
-        let cursor = DisplayManager.shared.getCursorPosition()
-        let bounds = window.bounds
-        let anchor: NativeAPI.Point
-        if window.isMaximized {
-          let ratio = max(0.0, min(1.0, (cursor.x - bounds.x) / max(1.0, bounds.width)))
-          let localY = max(0.0, min(cursor.y - bounds.y, 24.0))
-          window.unmaximize()
-          anchor = NativeAPI.Point(
-            x: window.bounds.width * ratio,
-            y: localY
-          )
-        } else {
-          anchor = NativeAPI.Point(
-            x: cursor.x - bounds.x,
-            y: cursor.y - bounds.y
-          )
-        }
-        dragSession?.cancel()
-        guard let session = WindowDragSession.create() else {
-          dragging = false
-          return
-        }
-        _ = session.addListener { event in
-          switch event {
-          case .ended, .cancelled:
-            dragging = false
-            dragSession = nil
-          case .moved:
-            break
-          }
-        }
-        dragSession = session
-        if !session.start(window, anchor: anchor) {
-          dragging = false
-          dragSession = nil
-        }
-      }
-    #endif
-  }
-#endif
