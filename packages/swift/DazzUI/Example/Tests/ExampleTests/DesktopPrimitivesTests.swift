@@ -1,5 +1,7 @@
 import AppKit
 import FluentIcons
+import class NativeAPI.DisplayManager
+import class NativeAPI.Window
 import SwiftUI
 import XCTest
 
@@ -74,6 +76,38 @@ final class DesktopPrimitivesTests: XCTestCase {
     XCTAssertEqual(click?.nativeNumber, Int64(right.windowNumber))
     let drag = WindowDragRegion.targetWindow(cursor: .init(x: x + 4, y: top), dx: 8)
     XCTAssertEqual(drag?.nativeNumber, Int64(left.windowNumber))
+  }
+
+  func testWindowPointerDragRetargetsAndEndsOnRelease() async throws {
+    let first = try XCTUnwrap(NativeAPI.Window.create())
+    let second = try XCTUnwrap(NativeAPI.Window.create())
+    defer {
+      _ = first.close()
+      _ = second.close()
+    }
+
+    let display = try XCTUnwrap(NativeAPI.DisplayManager.shared.getPrimary())
+    let workArea = display.workArea
+    second.setBounds(.init(x: workArea.x + 80, y: 0, width: 240, height: 120))
+    let start = second.position
+
+    XCTAssertFalse(first.isFollowingPointer)
+    XCTAssertTrue(first.followPointer())
+    XCTAssertTrue(first.isFollowingPointer)
+    XCTAssertFalse(second.isFollowingPointer)
+
+    XCTAssertTrue(second.followPointer())
+    XCTAssertFalse(first.isFollowingPointer)
+    XCTAssertTrue(second.isFollowingPointer)
+
+    // No button is held. NativeAPI reports release on the next tracking tick.
+    for _ in 0..<50 {
+      if !second.isFollowingPointer { break }
+      try await Task.sleep(nanoseconds: 10_000_000)
+    }
+    XCTAssertFalse(second.isFollowingPointer)
+    XCTAssertEqual(second.position.x, start.x, accuracy: 0.5)
+    XCTAssertEqual(second.position.y, max(start.y, workArea.y), accuracy: 0.5)
   }
 
   func testWindowDragUsesWorkAreaOfDisplayAtTopEdge() {

@@ -1,75 +1,52 @@
 import NativeAPI
 
-#if os(macOS)
-  import AppKit
-
-  public extension NSWindow {
-    private static weak var dazzWindowFollowingPointer: NSWindow?
-
-    /// True while ``followPointer(from:)`` is actively moving this window.
-    ///
-    /// Custom `NSWindow` subclasses can return the proposed frame unchanged
-    /// from `constrainFrameRect(_:to:)` while this holds, allowing smooth
-    /// drags across displays with differing backing scales; the top edge is
-    /// settled below the menu bar on release.
-    var isFollowingPointer: Bool {
-      NSWindow.dazzWindowFollowingPointer === self
-    }
-
-    /// Moves the window directly with the pointer until mouse-up, keeping
-    /// AppKit's frame authoritative across mixed-DPI display transitions.
-    func followPointer(from event: NSEvent) {
-      NSWindow.dazzWindowFollowingPointer = self
-      defer { NSWindow.dazzWindowFollowingPointer = nil }
-
-      let pointerStart = DisplayManager.shared.getCursorPosition()
-      let leftStart = frame.minX
-      let topStart = frame.maxY
-
-      trackEvents(
-        matching: [.leftMouseDragged, .leftMouseUp],
-        timeout: NSEvent.foreverDuration,
-        mode: .eventTracking
-      ) { nextEvent, stop in
-        guard let nextEvent, nextEvent.type == .leftMouseDragged else {
-          stop.pointee = true
-          return
-        }
-        let pointer = DisplayManager.shared.getCursorPosition()
-        let size = self.frame.size
-        self.setFrame(
-          NSRect(
-            x: leftStart + pointer.x - pointerStart.x,
-            y: topStart - (pointer.y - pointerStart.y) - size.height,
-            width: size.width,
-            height: size.height
-          ),
-          display: false
-        )
+@MainActor
+public extension NativeAPI.Window {
+  // A single primary pointer can move only one window at a time. Starting
+  // again retargets the same session without ending the previous drag.
+  private static let pointerDragSession: WindowDragSession? = {
+    guard let session = WindowDragSession.create() else { return nil }
+    session.addListener { event in
+      guard case .ended(let windowId, _) = event else { return }
+      MainActor.assumeIsolated {
+        WindowManager.shared.get(windowId)?.keepTopEdgeInWorkArea()
       }
-
-      keepTopEdgeBelowMenuBar()
     }
+    return session
+  }()
 
-    private func keepTopEdgeBelowMenuBar() {
-      let displays = DisplayManager.shared.getAll()
-      guard let primary = displays.first(where: \.isPrimary) else { return }
-      // NativeAPI uses points measured down from the primary display's top edge.
-      let window = NativeAPI.Rectangle(
-        x: frame.minX, y: primary.size.height - frame.maxY, width: frame.width, height: frame.height)
-      let screens = displays.map { display in
-        let origin = display.position
-        let size = display.size
-        return WindowDragDisplay(
-          bounds: .init(x: origin.x, y: origin.y, width: size.width, height: size.height),
-          workAreaTop: display.workArea.y)
-      }
-      let offset = WindowDragDisplay.topInset(for: window, on: screens)
-      guard offset > 0 else { return }
-      setFrame(frame.offsetBy(dx: 0, dy: -offset), display: false)
-    }
+  /// Whether this window is currently following the primary pointer.
+  var isFollowingPointer: Bool {
+    guard let session = Self.pointerDragSession else { return false }
+    return session.isActive && session.windowId == id
   }
-#endif
+
+  /// Starts following the primary pointer at its current offset in the window.
+  /// Returns immediately. On release the top edge settles inside the display's
+  /// work area. Returns false if global pointer tracking is unavailable.
+  @discardableResult
+  func followPointer() -> Bool {
+    guard let session = Self.pointerDragSession else { return false }
+    let cursor = DisplayManager.shared.getCursorPosition()
+    let origin = position
+    let anchor = NativeAPI.Point(x: cursor.x - origin.x, y: cursor.y - origin.y)
+    return session.start(self, anchor: anchor)
+  }
+
+  private func keepTopEdgeInWorkArea() {
+    let displays = DisplayManager.shared.getAll().map { display in
+      let origin = display.position
+      let size = display.size
+      return WindowDragDisplay(
+        bounds: .init(x: origin.x, y: origin.y, width: size.width, height: size.height),
+        workAreaTop: display.workArea.y)
+    }
+    let frame = bounds
+    let offset = WindowDragDisplay.topInset(for: frame, on: displays)
+    guard offset > 0 else { return }
+    setPosition(.init(x: frame.x, y: frame.y + offset))
+  }
+}
 
 struct WindowDragDisplay {
   let bounds: NativeAPI.Rectangle
