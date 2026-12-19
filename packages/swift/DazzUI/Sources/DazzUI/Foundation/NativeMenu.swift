@@ -1,7 +1,5 @@
+import class NativeAPI.DisplayManager
 import SwiftUI
-#if (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
-import NativeAPI
-#endif
 
 #if os(macOS)
   import AppKit
@@ -87,13 +85,16 @@ internal final class NativeMenuBar: ObservableObject {
     private let anchors = NSHashTable<NativeMenuAnchorView>.weakObjects()
     func add(_ anchor: NativeMenuAnchorView) { anchors.add(anchor) }
     @MainActor func switchAtPointer(from current: NativeMenuAnchorView, point: NSPoint? = nil) {
-      let point = point ?? NSEvent.mouseLocation
-      guard
+      let location = point ?? current.session?.primaryHeight.map { height in
+        let cursor = DisplayManager.shared.getCursorPosition()
+        return .init(x: cursor.x, y: height - cursor.y)
+      }
+      guard let location,
         let next = anchors.allObjects.first(where: { anchor in
           guard anchor !== current, anchor.canSwitch, let window = anchor.window else {
             return false
           }
-          return window.convertToScreen(anchor.convert(anchor.bounds, to: nil)).contains(point)
+          return window.convertToScreen(anchor.convert(anchor.bounds, to: nil)).contains(location)
         })
       else { return }
       current.cancel()
@@ -110,7 +111,7 @@ internal final class NativeMenuBar: ObservableObject {
     }
     @MainActor func switchAtPointer(from current: PortNativeMenuController) {
       guard let window = current.window else { return }
-      let cursor = NativeAPI.DisplayManager.shared.getCursorPosition()
+      let cursor = DisplayManager.shared.getCursorPosition()
       let bounds = window.contentBounds
       let point = CGPoint(x: cursor.x - bounds.x, y: cursor.y - bounds.y)
       guard let next = anchors.compactMap(\.value).first(where: {

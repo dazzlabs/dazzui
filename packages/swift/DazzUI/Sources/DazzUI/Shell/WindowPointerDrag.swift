@@ -1,3 +1,5 @@
+import NativeAPI
+
 #if os(macOS)
   import AppKit
 
@@ -20,7 +22,7 @@
       NSWindow.dazzWindowFollowingPointer = self
       defer { NSWindow.dazzWindowFollowingPointer = nil }
 
-      let pointerStart = NSEvent.mouseLocation
+      let pointerStart = DisplayManager.shared.getCursorPosition()
       let leftStart = frame.minX
       let topStart = frame.maxY
 
@@ -33,12 +35,12 @@
           stop.pointee = true
           return
         }
-        let pointer = NSEvent.mouseLocation
+        let pointer = DisplayManager.shared.getCursorPosition()
         let size = self.frame.size
         self.setFrame(
           NSRect(
             x: leftStart + pointer.x - pointerStart.x,
-            y: topStart + pointer.y - pointerStart.y - size.height,
+            y: topStart - (pointer.y - pointerStart.y) - size.height,
             width: size.width,
             height: size.height
           ),
@@ -50,13 +52,50 @@
     }
 
     private func keepTopEdgeBelowMenuBar() {
-      let top = NSPoint(x: frame.midX, y: frame.maxY - 1)
-      guard let screen = NSScreen.screens.first(where: { $0.frame.contains(top) }) ?? screen else {
-        return
+      let displays = DisplayManager.shared.getAll()
+      guard let primary = displays.first(where: \.isPrimary) else { return }
+      // NativeAPI uses points measured down from the primary display's top edge.
+      let window = NativeAPI.Rectangle(
+        x: frame.minX, y: primary.size.height - frame.maxY, width: frame.width, height: frame.height)
+      let screens = displays.map { display in
+        let origin = display.position
+        let size = display.size
+        return WindowDragDisplay(
+          bounds: .init(x: origin.x, y: origin.y, width: size.width, height: size.height),
+          workAreaTop: display.workArea.y)
       }
-      let limit = screen.visibleFrame.maxY
-      guard frame.maxY > limit else { return }
-      setFrame(frame.offsetBy(dx: 0, dy: limit - frame.maxY), display: false)
+      let offset = WindowDragDisplay.topInset(for: window, on: screens)
+      guard offset > 0 else { return }
+      setFrame(frame.offsetBy(dx: 0, dy: -offset), display: false)
     }
   }
 #endif
+
+struct WindowDragDisplay {
+  let bounds: NativeAPI.Rectangle
+  let workAreaTop: Double
+
+  /// Prefer the display just inside the window's top edge. In a gap between
+  /// displays, use the one containing the largest part of the window.
+  static func topInset(for window: NativeAPI.Rectangle, on displays: [Self]) -> Double {
+    let x = window.x + window.width / 2
+    let y = window.y + 1
+    var largestArea = 0.0
+    var offset = 0.0
+    for display in displays {
+      let b = display.bounds
+      let inset = max(0, display.workAreaTop - window.y)
+      if x >= b.x && x < b.x + b.width && y > b.y && y <= b.y + b.height {
+        return inset
+      }
+      let width = min(window.x + window.width, b.x + b.width) - max(window.x, b.x)
+      let height = min(window.y + window.height, b.y + b.height) - max(window.y, b.y)
+      let area = max(0, width) * max(0, height)
+      if area > largestArea {
+        largestArea = area
+        offset = inset
+      }
+    }
+    return offset
+  }
+}

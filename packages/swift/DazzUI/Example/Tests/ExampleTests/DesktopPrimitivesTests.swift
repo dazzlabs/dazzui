@@ -7,6 +7,24 @@ import XCTest
 
 @MainActor
 final class DesktopPrimitivesTests: XCTestCase {
+  func testWindowDragUsesWorkAreaOfDisplayAtTopEdge() {
+    let displays = [
+      WindowDragDisplay(bounds: .init(x: 0, y: 0, width: 1440, height: 900), workAreaTop: 24),
+      WindowDragDisplay(bounds: .init(x: -1200, y: -200, width: 1200, height: 900), workAreaTop: -170),
+    ]
+    func inset(_ x: Double, _ y: Double) -> Double {
+      WindowDragDisplay.topInset(
+        for: .init(x: x, y: y, width: 400, height: 300), on: displays)
+    }
+    XCTAssertEqual(inset(200, 10), 14)
+    XCTAssertEqual(inset(200, 30), 0)
+    XCTAssertEqual(inset(-800, -190), 20)
+    XCTAssertEqual(inset(-200, 10), 14)
+    // The top edge is in a gap. Most of the window overlaps the primary display.
+    XCTAssertEqual(inset(-50, -50), 74)
+    XCTAssertEqual(inset(2000, -50), 0)
+  }
+
   // MARK: - P0: TypeStyle metrics cache
 
   func testTypeStyleNaturalLineHeightIsCachedByFamilyAndSize() {

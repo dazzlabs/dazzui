@@ -1,6 +1,7 @@
+import NativeAPI
+
 #if os(macOS) || ((os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY)
   import Foundation
-  import NativeAPI
   import SwiftUI
   #if os(macOS)
     import AppKit
@@ -19,6 +20,8 @@
     private(set) var opened = false
     private var finished = false
     private var timer: NativeAPI.RunLoopTimer?
+    // A session presents once. Reuse its coordinate origin while polling the cursor.
+    private(set) lazy var primaryHeight = DisplayManager.shared.getPrimary()?.size.height
     #if os(Windows) || os(Linux)
       private var pendingOpen: (() -> Void)?
     #endif
@@ -200,11 +203,13 @@
       func present(
         at point: NSPoint, in view: NSView, side: PopoverSide = .bottom, align: MenuAlign = .start
       ) {
-        guard let window = view.window else { return }
+        guard let window = view.window, let primaryHeight else {
+          finish()
+          return
+        }
         let screen = window.convertPoint(toScreen: view.convert(point, to: nil))
-        let top = NSScreen.screens.first?.frame.maxY ?? 0
         present(
-          strategy: .absolute(NativeAPI.Point(x: screen.x, y: top - screen.y)),
+          strategy: .absolute(NativeAPI.Point(x: screen.x, y: primaryHeight - screen.y)),
           placement: Self.placement(side: side, align: align))
       }
     }

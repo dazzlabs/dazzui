@@ -1,6 +1,7 @@
 #if os(macOS)
-  import SwiftUI
   import FluentIcons
+  import class NativeAPI.Clipboard
+  import SwiftUI
 
   public struct DescriptionItem: Hashable {
     public var label: String
@@ -20,24 +21,22 @@
     public var columns: Int
     public var vertical: Bool
     public var bordered: Bool
-    private let pasteboard: NSPasteboard
     @Environment(\.theme) private var theme
-    @State private var copied: UUID?
+    @State private var copyCount = 0
     @State private var selected: DescriptionItem?
 
     public init(
-      items: [DescriptionItem], columns: Int = 1, vertical: Bool = false, bordered: Bool = false,
-      pasteboard: NSPasteboard = .general
+      items: [DescriptionItem], columns: Int = 1, vertical: Bool = false, bordered: Bool = false
     ) {
       self.items = items
       self.columns = columns
       self.vertical = vertical
       self.bordered = bordered
-      self.pasteboard = pasteboard
     }
 
     public var body: some View {
       let v = theme.vars
+      let canCopy = Clipboard.shared.isSupported()
       let tracks = Array(
         repeating: GridItem(.flexible(minimum: 0), spacing: v.spacing3, alignment: .leading),
         count: min(max(1, columns), max(1, items.count)))
@@ -60,13 +59,11 @@
               if item.copyable {
                 IconButton(
                   label: tick ? "Copied" : "Copy " + item.label,
-                  icon: tick ? .checkmark16Regular : .copy16Regular, size: .small
+                  icon: tick ? .checkmark16Regular : .copy16Regular, size: .small, enabled: canCopy
                 ) {
-                  pasteboard.clearContents()
-                  if pasteboard.setString(item.value, forType: .string) {
-                    selected = item
-                    copied = UUID()
-                  }
+                  guard Clipboard.shared.writeText(item.value) else { return }
+                  selected = item
+                  copyCount &+= 1
                 }
               }
             }.frame(minHeight: v.spacing6, alignment: .leading)
@@ -78,8 +75,8 @@
           v.colorBorder, width: bordered ? v.strokeHairline : 0,
           cornerRadius: v.controlContainerRadius
         )
-        .task(id: copied) {
-          guard copied != nil else { return }
+        .task(id: copyCount) {
+          guard selected != nil else { return }
           try? await Task.sleep(for: .seconds(1.6))
           if !Task.isCancelled { selected = nil }
         }

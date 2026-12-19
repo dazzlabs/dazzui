@@ -1,11 +1,6 @@
 import FluentIcons
+import class NativeAPI.Clipboard
 import SwiftUI
-
-#if os(Windows) || os(Linux) || CROSS_SWIFTUI_HARMONY
-  import class NativeAPI.Clipboard
-#elseif os(WASI)
-  import JavaScriptKit
-#endif
 
 public struct CopyButton: View {
   public var value: String
@@ -16,10 +11,8 @@ public struct CopyButton: View {
   public var copiedLabel: String
   /// Called after the platform confirms the clipboard write.
   public var onCopy: (() -> Void)?
-  #if os(macOS)
-    public var pasteboard: NSPasteboard = .general
-  #endif
-  @State private var tick: UUID?
+  @State private var copyCount = 0
+
   public init(
     value: String, showLabel: Bool = false, enabled: Bool = true, size: ControlSize = .medium,
     copyLabel: String = "Copy", copiedLabel: String = "Copied", onCopy: (() -> Void)? = nil
@@ -32,44 +25,27 @@ public struct CopyButton: View {
     self.copiedLabel = copiedLabel
     self.onCopy = onCopy
   }
+
   public var body: some View {
-    let label = tick == nil ? copyLabel : copiedLabel
-    let icon: FluentIcon = tick == nil ? .copy16Regular : .checkmark16Regular
+    let canCopy = enabled && Clipboard.shared.isSupported()
+    let label = copyCount == 0 ? copyLabel : copiedLabel
+    let icon: FluentIcon = copyCount == 0 ? .copy16Regular : .checkmark16Regular
     Group {
       if showLabel {
-        Button(size: size, leading: Icon(icon), enabled: enabled, action: copy) { Text(label) }
+        Button(size: size, leading: Icon(icon), enabled: canCopy, action: copy) { Text(label) }
       } else {
-        IconButton(label: label, icon: icon, size: size, enabled: enabled, action: copy)
+        IconButton(label: label, icon: icon, size: size, enabled: canCopy, action: copy)
       }
-    }.task(id: tick) {
-      guard tick != nil else { return }
+    }.task(id: copyCount) {
+      guard copyCount != 0 else { return }
       try? await Task.sleep(for: .seconds(1.6))
-      if !Task.isCancelled { tick = nil }
-    }.onChange(of: value) { _ in tick = nil }
-  }
-  private func copy() {
-    let text = value
-    #if os(macOS)
-      pasteboard.clearContents()
-      guard pasteboard.setString(text, forType: .string) else { return }
-    #elseif os(Windows) || os(Linux) || CROSS_SWIFTUI_HARMONY
-      guard NativeAPI.Clipboard.shared.writeText(text) else { return }
-    #elseif os(WASI)
-      guard let clipboard = JSObject.global.navigator.clipboard.object,
-        let promise = clipboard.writeText!(text).object
-      else { return }
-      _ = JSPromise(unsafelyWrapping: promise).then(
-        success: { _ in
-          tick = UUID()
-          onCopy?()
-          return .undefined
-        }, failure: { _ in .undefined })
-      return
-    #endif
-    #if os(macOS) || os(Windows) || os(Linux) || CROSS_SWIFTUI_HARMONY
-      tick = UUID()
-      onCopy?()
-    #endif
+      if !Task.isCancelled { copyCount = 0 }
+    }.onChange(of: value) { _ in copyCount = 0 }
   }
 
+  private func copy() {
+    guard Clipboard.shared.writeText(value) else { return }
+    copyCount &+= 1
+    onCopy?()
+  }
 }
