@@ -1,4 +1,5 @@
 import AppKit
+import class NativeAPI.Menu
 import SwiftUI
 import XCTest
 
@@ -69,6 +70,11 @@ final class MenuPresentationTests: XCTestCase {
     let read: (MenuPresentation, Theme) -> Void
     func makeNSView(context: Context) -> NSView { NSView() }
     func updateNSView(_ view: NSView, context: Context) { read(presentation, theme) }
+  }
+
+  func testNativePresentationFollowsBackendAvailability() {
+    XCTAssertFalse(MenuPresentation.custom.usesNativeMenus)
+    XCTAssertEqual(MenuPresentation.native.usesNativeMenus, NativeAPI.Menu.isBackendSupported(.native))
   }
 
   func testDefaultAndNestedScope() {

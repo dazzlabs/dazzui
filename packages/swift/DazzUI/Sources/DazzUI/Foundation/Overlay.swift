@@ -257,9 +257,9 @@ private struct Presenting<Layer: View>: ViewModifier {
     let close = { binding.wrappedValue = false }
     box.render = { AnyView(layer(visibility, close)) }
     if isPresented && visibility.visible {
-      let currentBox = box
-      DispatchQueue.main.async {
-        currentBox.tick &+= 1
+      // Notify the portal after the current SwiftUI update has finished.
+      Task { @MainActor [weak box] in
+        box?.tick &+= 1
       }
     }
     return content

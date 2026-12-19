@@ -192,42 +192,63 @@ final class DesktopPrimitivesTests: XCTestCase {
     XCTAssertEqual(ThemeName.resolve(family: "nonexistent", dark: true), .brightDark)
   }
 
-  func testThemeAppearanceControllerAndStatusItemFiltering() {
+  func testThemeAppearanceControllerAppliesAndReleasesNativeOverride() {
+    let original = NSApp.appearance
+    defer { NSApp.appearance = original }
     let controller = ThemeAppearanceController()
     let systemScheme = controller.systemColorScheme
+    let window = NSWindow(
+      contentRect: NSRect(x: 0, y: 0, width: 200, height: 100),
+      styleMask: .borderless, backing: .buffered, defer: false)
+    window.appearance = NSAppearance(named: .darkAqua)
+
     controller.apply(.light)
     XCTAssertEqual(ThemeAppearanceController.detectSystemColorScheme(), systemScheme)
     XCTAssertEqual(controller.mode, .light)
     XCTAssertEqual(controller.effectiveColorScheme, .light)
-    XCTAssertEqual(controller.nsAppearance?.name, .aqua)
-
-    let popover = NSPopover()
-    controller.applyAppearance(to: popover)
-    XCTAssertEqual(popover.appearance?.name, .aqua)
+    XCTAssertEqual(NSApp.appearance?.name, .aqua)
+    XCTAssertEqual(window.appearance?.name, .darkAqua)
 
     controller.apply(.dark)
     XCTAssertEqual(ThemeAppearanceController.detectSystemColorScheme(), systemScheme)
     XCTAssertEqual(controller.mode, .dark)
     XCTAssertEqual(controller.effectiveColorScheme, .dark)
-    XCTAssertEqual(controller.nsAppearance?.name, .darkAqua)
-    controller.applyAppearance(to: popover)
-    XCTAssertEqual(popover.appearance?.name, .darkAqua)
+    XCTAssertEqual(NSApp.appearance?.name, .darkAqua)
 
     controller.apply(.system)
     XCTAssertEqual(controller.effectiveColorScheme, systemScheme)
     XCTAssertEqual(controller.mode, .system)
-    XCTAssertNil(controller.nsAppearance)
-    controller.applyAppearance(to: popover)
-    XCTAssertNil(popover.appearance)
+    XCTAssertNil(NSApp.appearance)
+    XCTAssertEqual(window.appearance?.name, .darkAqua)
+  }
 
-    // Regular NSWindow is not treated as a status-item window.
-    let regular = NSWindow(
-      contentRect: NSRect(x: 0, y: 0, width: 200, height: 100),
-      styleMask: .borderless,
-      backing: .buffered,
-      defer: false
-    )
-    XCTAssertFalse(regular.dazzHostsStatusItem)
+  func testScopedWindowChromeOnlyUpdatesTheSuppliedWindow() throws {
+    let first = try XCTUnwrap(NativeAPI.Window.create())
+    let second = try XCTUnwrap(NativeAPI.Window.create())
+    defer {
+      _ = first.close()
+      _ = second.close()
+    }
+    let previous = NSApp.appearance
+    let original = first.backgroundColor
+    let model = Theme(.studioDark)
+    let content = Color.clear.frame(width: 100, height: 40)
+      .syncNativeWindowChrome()
+      .environment(\.dazzWindow, second)
+      .environment(\.theme, model)
+    let host = NSHostingView(rootView: content)
+    let window = NSWindow(
+      contentRect: NSRect(x: 0, y: 0, width: 100, height: 40),
+      styleMask: .borderless, backing: .buffered, defer: false)
+    window.contentView = host
+    host.layoutSubtreeIfNeeded()
+    RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+    let surface = model.vars.colorSurface.srgbComponents
+    XCTAssertEqual(Double(second.backgroundColor.r), surface.r * 255, accuracy: 1)
+    XCTAssertEqual(Double(second.backgroundColor.g), surface.g * 255, accuracy: 1)
+    XCTAssertEqual(Double(second.backgroundColor.b), surface.b * 255, accuracy: 1)
+    XCTAssertEqual(first.backgroundColor.r, original.r)
+    XCTAssertEqual(NSApp.appearance, previous)
   }
 
   // MARK: - P1: Color math & derived semantic tokens
@@ -277,9 +298,101 @@ final class DesktopPrimitivesTests: XCTestCase {
     XCTAssertEqual(host.safeAreaInsets.right, 0)
   }
 
+  func testDesktopChromeLeavesSystemTitlebarAloneOnMac() throws {
+    let window = try XCTUnwrap(NativeAPI.Window.create())
+    defer { _ = window.close() }
+    let style = window.titleBarStyle
+    let minimum = window.minimumSize
+    DesktopWindowChrome.attach(
+      to: window, minimumSize: .init(width: 400, height: 300), titlebarHeight: 38)
+    DesktopWindowChrome.updateTitlebarHeight(42)
+    XCTAssertEqual(window.titleBarStyle, style)
+    XCTAssertEqual(window.minimumSize.width, minimum.width)
+    XCTAssertEqual(window.minimumSize.height, minimum.height)
+    XCTAssertNil(DesktopWindowChrome.controller)
+  }
+
+  func testDesktopChromeReattachesAndUpdatesCaptionStyle() throws {
+    let window = try XCTUnwrap(NativeAPI.Window.create())
+    let chrome = DesktopChromeController(style: .linux(.gnome))
+    defer {
+      chrome.detach()
+      _ = window.close()
+    }
+    window.setContentSize(.init(width: 640, height: 480))
+    var states: [DesktopChromeController.State] = []
+    let stop = chrome.observe { states.append($0) }
+    chrome.attach(to: window, minimumSize: .init(width: 350, height: 200), titlebarHeight: 38)
+    XCTAssertEqual(window.titleBarStyle, .hidden)
+    XCTAssertEqual(window.contentSize.width, 640)
+    XCTAssertEqual(window.contentSize.height, 480)
+    XCTAssertTrue(window.hasShadow)
+    XCTAssertEqual(window.minimumSize.width, 350)
+    XCTAssertEqual(states.last?.isFocused, window.isFocused)
+
+    chrome.attach(
+      to: window, minimumSize: .init(width: 420, height: 260), titlebarHeight: 42,
+      linuxStyle: .omarchy)
+    XCTAssertFalse(window.hasShadow)
+    XCTAssertEqual(window.minimumSize.width, 420)
+    XCTAssertEqual(window.minimumSize.height, 260)
+    XCTAssertEqual(states.last?.style, .linux(.omarchy))
+    stop()
+    chrome.attach(to: window, minimumSize: nil, titlebarHeight: 38)
+    XCTAssertTrue(window.hasShadow)
+    XCTAssertEqual(chrome.state.style, .linux(.gnome))
+    XCTAssertEqual(states.last?.style, .linux(.omarchy))
+  }
+
+  func testDesktopChromeIgnoresCloseFromPreviousWindow() async throws {
+    let first = try XCTUnwrap(NativeAPI.Window.create())
+    let second = try XCTUnwrap(NativeAPI.Window.create())
+    let chrome = DesktopChromeController(style: .linux(.gnome))
+    defer {
+      chrome.detach()
+      if first.isVisible { _ = first.close() }
+      if second.isVisible { _ = second.close() }
+    }
+    // NativeAPI reports closed events only for windows that have been shown.
+    for window in [first, second] {
+      window.setBounds(.init(x: 160, y: 160, width: 240, height: 120))
+      window.showInactive()
+    }
+    chrome.attach(to: first, minimumSize: nil, titlebarHeight: 38)
+    chrome.attach(to: second, minimumSize: nil, titlebarHeight: 38, linuxStyle: .kde)
+    XCTAssertTrue(first.close())
+    for _ in 0..<50 {
+      if !first.isVisible { break }
+      try await Task.sleep(nanoseconds: 10_000_000)
+    }
+    XCTAssertFalse(first.isVisible)
+    XCTAssertTrue(second.isVisible)
+    XCTAssertEqual(chrome.state.style, .linux(.kde))
+    chrome.close()
+    for _ in 0..<50 {
+      if !second.isVisible { break }
+      try await Task.sleep(nanoseconds: 10_000_000)
+    }
+    XCTAssertFalse(second.isVisible)
+    XCTAssertEqual(chrome.state.style, .linux(.gnome))
+  }
+
+  func testDesktopChromeClearsMaximizeBoundsWhenButtonsAreHidden() {
+    let button = Double(WindowChromeMetrics.windowsCaptionButtonWidth)
+    let bounds = DesktopChromeController.maximizeButtonBounds
+    let normal = bounds(800, 38, false)
+    XCTAssertEqual(normal.x, 800 - button * 2)
+    XCTAssertEqual(normal.width, button)
+    XCTAssertEqual(normal.height, 38)
+    XCTAssertEqual(bounds(800, 42, false).height, 42)
+    XCTAssertEqual(bounds(800, 38, true).width, 0)
+    XCTAssertEqual(bounds(button * 3 - 1, 38, false).width, 0)
+    XCTAssertEqual(bounds(800, 0, false).width, 0)
+  }
+
   func testLinuxDesktopStyleDetection() {
     XCTAssertEqual(
-      LinuxDesktopStyle.detect(environment: ["DAZZUI_LINUX_DESKTOP": "kde"]),
+      LinuxDesktopStyle.detect(environment: ["DAZZUI_LINUX_DESKTOP": " KDE "]),
       .kde
     )
     XCTAssertEqual(
@@ -650,6 +763,28 @@ final class DesktopPrimitivesTests: XCTestCase {
     XCTAssertEqual(host.frame.width, 1100)
   }
 
+  private struct StatusMarker: NSViewRepresentable {
+    let view: NSView
+    func makeNSView(context: Context) -> NSView { view }
+    func updateNSView(_ view: NSView, context: Context) {}
+  }
+
+  func testStatusBarPlacesSectionsByAlignmentRegardlessOfOrder() {
+    let left = NSView(), middle = NSView(), right = NSView()
+    let bar = StatusBar {
+      StatusBarSection(.trailing) { StatusMarker(view: right).frame(width: 10, height: 10) }
+      StatusBarSection(.leading) { StatusMarker(view: left).frame(width: 10, height: 10) }
+      StatusBarSection(.center) { StatusMarker(view: middle).frame(width: 10, height: 10) }
+    }.theme(.studioLight).frame(width: 320)
+    let host = NSHostingView(rootView: bar)
+    host.frame = NSRect(origin: .zero, size: host.fittingSize)
+    host.layoutSubtreeIfNeeded()
+    let inset = ThemeVariables.studioLight.spacing1
+    XCTAssertEqual(left.convert(left.bounds, to: host).minX, inset, accuracy: 1)
+    XCTAssertEqual(middle.convert(middle.bounds, to: host).midX, 160, accuracy: 1)
+    XCTAssertEqual(right.convert(right.bounds, to: host).maxX, 320 - inset, accuracy: 1)
+  }
+
   func testPreferencesAndGroupHalveSpacingAroundDividers() {
     let vars = ThemeVariables.studioLight
     let hairline = vars.strokeHairline
@@ -666,6 +801,14 @@ final class DesktopPrimitivesTests: XCTestCase {
         Color.clear.frame(height: 10)
       }
     )
+    let thinRow = measuredHeight(
+      Preferences {
+        Color.clear.frame(height: 10)
+        Color.clear.frame(height: 1)
+        Color.clear.frame(height: 10)
+      }
+    )
+    XCTAssertEqual(thinRow, 21 + 2 * vars.preferencesGroupGap, accuracy: 0.5)
     let dividedPreferences = measuredHeight(
       Preferences {
         Color.clear.frame(height: 10)

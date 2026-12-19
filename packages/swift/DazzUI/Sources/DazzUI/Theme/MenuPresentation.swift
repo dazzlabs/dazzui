@@ -6,11 +6,7 @@ public enum MenuPresentation: String, CaseIterable, Sendable {
   case native
 
   internal var usesNativeMenus: Bool {
-    #if os(macOS) || (os(Windows) && !CROSS_SWIFTUI_HARMONY)
-      self == .native
-    #else
-      false
-    #endif
+    self == .native && canPresentNativeMenus
   }
 }
 
@@ -26,9 +22,8 @@ extension EnvironmentValues {
 }
 
 extension View {
-  /// Scopes menu presentation to this subtree. The default is custom;
-  /// other platforms retain custom menus. Search suggestions remain
-  /// custom in either mode.
+  /// Requests native menus only when a native popup can be presented.
+  /// The default and search suggestions always use the custom presentation.
   public func menuPresentation(_ presentation: MenuPresentation) -> some View {
     environment(\.menuPresentation, presentation)
   }

@@ -1,4 +1,4 @@
-import Foundation
+import class NativeAPI.DeviceInfo
 import SwiftUI
 
 // MARK: - Windows Caption Buttons
@@ -234,15 +234,12 @@ public enum LinuxDesktopStyle: String, CaseIterable, Equatable, Sendable {
   case kde
   case omarchy
 
-  /// Detects the active Linux desktop style from environment variables and
-  /// `/etc/os-release`.
-  public static func detect(
-    environment: [String: String] = ProcessInfo.processInfo.environment
-  ) -> LinuxDesktopStyle {
+  /// Prefer desktop hints supplied by the host. NativeAPI provides the
+  /// distribution name when no session details are available.
+  public static func detect(environment: [String: String] = [:]) -> LinuxDesktopStyle {
     if let override = environment["DAZZUI_LINUX_DESKTOP"]?
-      .trimmingCharacters(in: .whitespacesAndNewlines)
-      .lowercased(),
-      let parsed = LinuxDesktopStyle(rawValue: override)
+      .split(whereSeparator: \.isWhitespace), override.count == 1,
+      let parsed = LinuxDesktopStyle(rawValue: override[0].lowercased())
     {
       return parsed
     }
@@ -252,18 +249,16 @@ public enum LinuxDesktopStyle: String, CaseIterable, Equatable, Sendable {
       environment["XDG_SESSION_DESKTOP"],
       environment["DESKTOP_SESSION"],
       environment["GDMSESSION"],
+      environment.isEmpty ? DeviceInfo.shared.getOsName() : nil,
     ]
     .compactMap { $0?.lowercased() }
     .joined(separator: ":")
-
-    let osReleaseID = readOSReleaseID()
 
     if environment["OMARCHY_PATH"] != nil
       || environment["OMARCHY_STATE_DIR"] != nil
       || desktopTokens.contains("omarchy")
       || desktopTokens.contains("hyprland")
       || environment["HYPRLAND_INSTANCE_SIGNATURE"] != nil
-      || osReleaseID == "omarchy"
     {
       return .omarchy
     }
@@ -275,24 +270,11 @@ public enum LinuxDesktopStyle: String, CaseIterable, Equatable, Sendable {
       return .kde
     }
 
-    if desktopTokens.contains("ubuntu") || osReleaseID == "ubuntu" {
+    if desktopTokens.contains("ubuntu") {
       return .ubuntu
     }
 
     return .gnome
-  }
-
-  private static func readOSReleaseID() -> String? {
-    guard let contents = try? String(contentsOfFile: "/etc/os-release", encoding: .utf8) else {
-      return nil
-    }
-    for line in contents.split(whereSeparator: \.isNewline) {
-      let trimmed = line.trimmingCharacters(in: .whitespaces)
-      guard trimmed.hasPrefix("ID=") else { continue }
-      let value = trimmed.dropFirst(3).trimmingCharacters(in: CharacterSet(charactersIn: "\"' "))
-      return value.lowercased()
-    }
-    return nil
   }
 }
 

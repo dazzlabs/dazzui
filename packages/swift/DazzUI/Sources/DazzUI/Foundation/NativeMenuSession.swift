@@ -1,6 +1,6 @@
 import NativeAPI
 
-#if os(macOS) || ((os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY)
+#if os(macOS) || os(Windows) || os(Linux)
   import SwiftUI
   #if os(macOS)
     import AppKit

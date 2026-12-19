@@ -64,13 +64,13 @@ private struct NativeMenuModifier: ViewModifier {
     let presentation: MenuPresentation = explicit ? .native : preference
     content
       .background {
-        if explicit || presentation.usesNativeMenus {
+        if presentation.usesNativeMenus {
           #if os(macOS)
             NativeMenuAnchor(
               isPresented: $isPresented, presentation: presentation,
               hasEntries: hasEntries, entries: entries, theme: theme, side: side, align: align,
               point: point, bar: bar, menuID: menuID, switchMenu: switchMenu)
-          #elseif (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
+          #elseif os(Windows) || os(Linux)
             PortNativeMenuAnchor(
               isPresented: $isPresented, presentation: presentation,
               hasEntries: hasEntries, entries: entries, theme: theme, side: side, align: align,
@@ -104,7 +104,7 @@ internal final class NativeMenuBar: ObservableObject {
       current.cancel()
       next.switchMenu()
     }
-  #elseif (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
+  #elseif os(Windows) || os(Linux)
     private struct WeakAnchor { weak var value: PortNativeMenuController? }
     private var anchors: [WeakAnchor] = []
     @MainActor func add(_ anchor: PortNativeMenuController) {
@@ -188,7 +188,7 @@ internal final class NativeMenuBar: ObservableObject {
       self.presentation = presentation
       guard !changed, shown, presentation.usesNativeMenus else {
         cancel()
-        if changed && shown { DispatchQueue.main.async { dismiss() } }
+        if changed && shown { Task { @MainActor in dismiss() } }
         return
       }
       guard session == nil else { return }
@@ -207,7 +207,7 @@ internal final class NativeMenuBar: ObservableObject {
         bar?.switchAtPointer(from: self)
       }
       let gap = theme.vars.spacing1
-      DispatchQueue.main.async { [weak self] in
+      Task { @MainActor [weak self] in
         guard let self, self.generation == token else { return }
         guard let window = self.window else {
           self.cancel()

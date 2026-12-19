@@ -891,20 +891,13 @@ private struct PreferenceSwatchLayout: Layout {
   }
 }
 
-#if canImport(Darwin) && !canImport(CrossSwiftUIRuntime)
-  internal struct PreferenceRuleLayoutKey: LayoutValueKey {
-    static let defaultValue: Bool = false
-  }
-#endif
+internal struct PreferenceRuleLayoutKey: LayoutValueKey {
+  static let defaultValue = false
+}
 
 extension View {
-  @ViewBuilder
   internal func preferenceRule() -> some View {
-    #if canImport(Darwin) && !canImport(CrossSwiftUIRuntime)
-      layoutValue(key: PreferenceRuleLayoutKey.self, value: true)
-    #else
-      self
-    #endif
+    layoutValue(key: PreferenceRuleLayoutKey.self, value: true)
   }
 }
 
@@ -913,20 +906,10 @@ extension View {
 private struct PreferencesColumnLayout: Layout {
   var spacing: CGFloat
 
-  #if canImport(Darwin) && !canImport(CrossSwiftUIRuntime)
-    static var layoutProperties: LayoutProperties {
-      var properties = LayoutProperties()
-      properties.stackOrientation = .vertical
-      return properties
-    }
-  #endif
-
-  private func isRule(_ subview: LayoutSubview, measuredSize: CGSize) -> Bool {
-    #if canImport(Darwin) && !canImport(CrossSwiftUIRuntime)
-      return subview[PreferenceRuleLayoutKey.self]
-    #else
-      return measuredSize.height > 0 && measuredSize.height <= 2
-    #endif
+  static var layoutProperties: LayoutProperties {
+    var properties = LayoutProperties()
+    properties.stackOrientation = .vertical
+    return properties
   }
 
   func sizeThatFits(
@@ -943,7 +926,7 @@ private struct PreferencesColumnLayout: Layout {
     for index in subviews.indices {
       let subview = subviews[index]
       let size = subview.sizeThatFits(childProposal)
-      let currentIsRule = isRule(subview, measuredSize: size)
+      let currentIsRule = subview[PreferenceRuleLayoutKey.self]
       if index > 0 {
         totalHeight += (previousWasRule || currentIsRule) ? spacing / 2 : spacing
       }
@@ -969,7 +952,7 @@ private struct PreferencesColumnLayout: Layout {
     for index in subviews.indices {
       let subview = subviews[index]
       let size = subview.sizeThatFits(childProposal)
-      let currentIsRule = isRule(subview, measuredSize: size)
+      let currentIsRule = subview[PreferenceRuleLayoutKey.self]
       if index > 0 {
         y += (previousWasRule || currentIsRule) ? spacing / 2 : spacing
       }

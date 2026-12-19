@@ -1,10 +1,6 @@
 import NativeAPI
 import SwiftUI
 
-#if os(macOS)
-  import AppKit
-#endif
-
 // MARK: - AppearanceMode
 
 /// Orthogonal light/dark preference paired with a theme family.
@@ -78,12 +74,8 @@ public extension ThemeName {
 
 // MARK: - ThemeAppearanceController
 
-/// Synchronizes application/window native appearance with an `AppearanceMode`
-/// and tracks live OS light/dark changes across macOS, Windows, and Linux.
-///
-/// On macOS, window appearance synchronization explicitly filters out
-/// `NSStatusBarWindow` (windows hosting `NSStatusBarButton`) so forcing Light
-/// mode never paints dark menu-bar status items unreadable.
+/// Applies the application's native appearance and tracks the system scheme
+/// independently so that switching back to system mode is immediate.
 @MainActor
 public final class ThemeAppearanceController: ObservableObject {
   public static let shared = ThemeAppearanceController()
@@ -119,27 +111,17 @@ public final class ThemeAppearanceController: ObservableObject {
     }
   }
 
-  /// Updates the active appearance mode and synchronizes native windows.
+  /// Passing system mode releases the native brightness override.
   public func apply(_ mode: AppearanceMode) {
     self.mode = mode
     refreshSystemAppearance()
-
-    #if os(macOS)
-      guard let app = NSApp else { return }
-      let appearance = Self.nsAppearance(for: mode)
-      app.appearance = appearance
-      for window in Self.applicationWindows(in: app) {
-        window.appearance = appearance
-      }
-    #else
-      let brightness: Brightness
-      switch mode {
-      case .light: brightness = .light
-      case .dark: brightness = .dark
-      case .system: brightness = systemColorScheme == .dark ? .dark : .light
-      }
-      _ = Application.shared.setBrightness(brightness)
-    #endif
+    let brightness: Brightness
+    switch mode {
+    case .light: brightness = .light
+    case .dark: brightness = .dark
+    case .system: brightness = .system
+    }
+    _ = Application.shared.setBrightness(brightness)
   }
 
   /// Re-reads the operating system's current light/dark setting.
@@ -150,67 +132,25 @@ public final class ThemeAppearanceController: ObservableObject {
     }
   }
 
-  #if os(macOS)
-    /// The `NSAppearance` corresponding to the active `mode`, or `nil` for `.system`.
-    public var nsAppearance: NSAppearance? {
-      Self.nsAppearance(for: mode)
-    }
+  /// Synchronizes a `NativeAPI.Window`'s background and titlebar colors.
+  public static func syncWindowChrome(
+    _ window: NativeAPI.Window?,
+    surface: SwiftUI.Color,
+    chrome: SwiftUI.Color,
+    content: SwiftUI.Color
+  ) {
+    guard let target = window ?? Application.shared.getPrimaryWindow() else { return }
+    target.setBackgroundColor(nativeColor(surface))
+    _ = target.setTitleBarColors(nativeColor(chrome), foreground: nativeColor(content))
+  }
 
-    /// Maps an `AppearanceMode` to its `NSAppearance` override (`nil` follows system).
-    /// Preserves macOS Increase Contrast appearances when an explicit light or
-    /// dark mode overrides the system appearance.
-    public static func nsAppearance(for mode: AppearanceMode) -> NSAppearance? {
-      let highContrast = NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
-      switch mode {
-      case .light:
-        return NSAppearance(named: highContrast ? .accessibilityHighContrastAqua : .aqua)
-      case .dark:
-        return NSAppearance(named: highContrast ? .accessibilityHighContrastDarkAqua : .darkAqua)
-      case .system:
-        return nil
-      }
+  private static func nativeColor(_ color: SwiftUI.Color) -> NativeAPI.Color {
+    let c = color.srgbComponents
+    func byte(_ channel: Double) -> UInt8 {
+      UInt8(min(255, max(0, (channel * 255).rounded())))
     }
-
-    /// Synchronizes an individual `NSWindow` with the active appearance mode,
-    /// leaving menu bar status-item windows untouched.
-    public func applyAppearance(to window: NSWindow) {
-      guard !window.dazzHostsStatusItem else { return }
-      window.appearance = nsAppearance
-    }
-
-    /// Synchronizes an `NSPopover` with the active appearance mode.
-    public func applyAppearance(to popover: NSPopover) {
-      popover.appearance = nsAppearance
-    }
-
-    /// Application windows excluding `NSStatusBarWindow` status-item hosts.
-    public static func applicationWindows(in app: NSApplication? = NSApp) -> [NSWindow] {
-      guard let app else { return [] }
-      return app.windows.filter { !$0.dazzHostsStatusItem }
-    }
-  #endif
-
-  #if (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
-    /// Synchronizes a portable `NativeAPI.Window`'s background and titlebar colors.
-    public static func syncWindowChrome(
-      _ window: NativeAPI.Window?,
-      surface: SwiftUI.Color,
-      chrome: SwiftUI.Color,
-      content: SwiftUI.Color
-    ) {
-      guard let target = window ?? Application.shared.getPrimaryWindow() else { return }
-      target.setBackgroundColor(nativeColor(surface))
-      _ = target.setTitleBarColors(nativeColor(chrome), foreground: nativeColor(content))
-    }
-
-    private static func nativeColor(_ color: SwiftUI.Color) -> NativeAPI.Color {
-      let c = color.srgbComponents
-      func byte(_ channel: CGFloat) -> UInt8 {
-        UInt8(min(255, max(0, (channel * 255).rounded())))
-      }
-      return NativeAPI.Color(r: byte(c.r), g: byte(c.g), b: byte(c.b), a: byte(c.a))
-    }
-  #endif
+    return NativeAPI.Color(r: byte(c.r), g: byte(c.g), b: byte(c.b), a: byte(c.a))
+  }
 
   private func handleSystemBrightnessChange(_ brightness: Brightness) {
     let detected: ColorScheme
@@ -222,11 +162,6 @@ public final class ThemeAppearanceController: ObservableObject {
     if systemColorScheme != detected {
       systemColorScheme = detected
     }
-    #if os(Windows) || os(Linux)
-      if mode == .system {
-        _ = Application.shared.setBrightness(detected == .dark ? .dark : .light)
-      }
-    #endif
   }
 
   /// Reads the current operating system color scheme.
@@ -241,23 +176,17 @@ public final class ThemeAppearanceController: ObservableObject {
   }
 }
 
-#if os(macOS)
-  public extension NSWindow {
-    /// Whether this window is an AppKit `NSStatusBarWindow` hosting an
-    /// `NSStatusItem` button. Checked via the public `NSStatusBarButton` type
-    /// rather than private class names.
-    var dazzHostsStatusItem: Bool {
-      guard let contentView else { return false }
-      return contentView.dazzContainsStatusBarButton
-    }
-  }
+private struct DazzWindowKey: EnvironmentKey {
+  static let defaultValue: NativeAPI.Window? = nil
+}
 
-  private extension NSView {
-    var dazzContainsStatusBarButton: Bool {
-      self is NSStatusBarButton || subviews.contains { $0.dazzContainsStatusBarButton }
-    }
+public extension EnvironmentValues {
+  /// Supply the host window at a scene root for window colors and menu placement.
+  var dazzWindow: NativeAPI.Window? {
+    get { self[DazzWindowKey.self] }
+    set { self[DazzWindowKey.self] = newValue }
   }
-#endif
+}
 
 // MARK: - Reactive Omarchy helper & View modifiers
 
@@ -315,7 +244,7 @@ public extension SwiftUI.View {
     sizing: ThemeSizing = .design,
     scaling: CGFloat = 1,
     followOmarchy: Bool = false,
-    controller: ThemeAppearanceController = .shared
+    controller: ThemeAppearanceController? = nil
   ) -> some SwiftUI.View {
     theme(
       family: family.rawValue,
@@ -335,7 +264,7 @@ public extension SwiftUI.View {
     sizing: ThemeSizing = .design,
     scaling: CGFloat = 1,
     followOmarchy: Bool = false,
-    controller: ThemeAppearanceController = .shared
+    controller: ThemeAppearanceController? = nil
   ) -> some SwiftUI.View {
     modifier(
       FamilyAppearanceThemeModifier(
@@ -344,7 +273,7 @@ public extension SwiftUI.View {
         sizing: sizing,
         scaling: scaling,
         followOmarchy: followOmarchy,
-        controller: controller
+        controller: controller ?? .shared
       )
     )
   }
@@ -355,41 +284,29 @@ public extension SwiftUI.View {
     modifier(ThemeBackgroundModifier(color: color))
   }
 
-  /// Synchronizes the hosting native window's background and titlebar colors
-  /// with `@Environment(\.theme)` on Windows and Linux desktop builds.
-  /// No-op on macOS, HarmonyOS, and WASI.
-  @ViewBuilder
+  /// Synchronizes the scoped window's colors, defaulting to the primary window.
   func syncNativeWindowChrome() -> some SwiftUI.View {
-    #if (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
-      modifier(NativeWindowChromeSyncModifier())
-    #else
-      self
-    #endif
+    modifier(NativeWindowChromeSyncModifier())
   }
 }
 
-#if (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
-  private struct NativeWindowChromeSyncModifier: ViewModifier {
-    @Environment(\.nativeWindow) private var nativeWindow
-    @Environment(\.theme) private var theme
+private struct NativeWindowChromeSyncModifier: ViewModifier {
+  @Environment(\.dazzWindow) private var window
+  @Environment(\.theme) private var theme
 
-    func body(content: Content) -> some SwiftUI.View {
-      content
-        .onAppear { sync() }
-        .onChange(of: theme) { _ in sync() }
-    }
-
-    private func sync() {
-      _ = Application.shared.setBrightness(theme.colorScheme == .dark ? .dark : .light)
-      ThemeAppearanceController.syncWindowChrome(
-        nativeWindow,
-        surface: theme.vars.colorSurface,
-        chrome: theme.vars.colorSurfaceChrome,
-        content: theme.vars.colorContent
-      )
-    }
+  func body(content: Content) -> some SwiftUI.View {
+    content
+      .onAppear { sync() }
+      .onChange(of: window?.id) { _ in sync() }
+      .onChange(of: theme) { _ in sync() }
   }
-#endif
+
+  private func sync() {
+    ThemeAppearanceController.syncWindowChrome(
+      window, surface: theme.vars.colorSurface, chrome: theme.vars.colorSurfaceChrome,
+      content: theme.vars.colorContent)
+  }
+}
 
 @MainActor
 private struct FamilyAppearanceThemeModifier: ViewModifier {
@@ -399,18 +316,10 @@ private struct FamilyAppearanceThemeModifier: ViewModifier {
   let scaling: CGFloat
   let followOmarchy: Bool
   @ObservedObject var controller: ThemeAppearanceController
-  @Environment(\.colorScheme) private var envScheme
 
   @ViewBuilder
   func body(content: Content) -> some SwiftUI.View {
-    let systemScheme: ColorScheme = {
-      #if os(macOS) || os(Windows) || os(Linux)
-        return controller.systemColorScheme
-      #else
-        return envScheme
-      #endif
-    }()
-    let effective = mode.effectiveColorScheme(system: systemScheme)
+    let effective = mode.effectiveColorScheme(system: controller.systemColorScheme)
     let resolvedName = ThemeName.resolve(family: family, scheme: effective)
     if followOmarchy {
       content.omarchyTheme(

@@ -1,5 +1,4 @@
-#if (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
-  import Foundation
+#if os(Windows) || os(Linux)
   import NativeAPI
   import SwiftUI
 
@@ -9,6 +8,7 @@
     let shown: Bool
     let presentation: MenuPresentation
     let canSwitch: Bool
+    let windowID: WindowId?
   }
 
   internal struct PortNativeMenuAnchor: SwiftUI.View {
@@ -23,8 +23,8 @@
     let bar: NativeMenuBar?
     let menuID: String?
     let switchMenu: () -> Void
-    @Environment(\.nativeWindow) private var window
-    @StateObject private var anchor = PortNativeMenuController()
+    @Environment(\.dazzWindow) private var window
+    @State private var anchor = PortNativeMenuController()
 
     var body: some SwiftUI.View {
       // Register the binding read during evaluation, before the layout closure.
@@ -32,11 +32,11 @@
       return GeometryReader { geometry in
         let snapshot = PortMenuGeometry(
           frame: geometry.frame(in: .global), shown: shown, presentation: presentation,
-          canSwitch: menuID != nil && hasEntries)
-        Color.clear
+          canSwitch: menuID != nil && hasEntries, windowID: window?.id)
+        SwiftUI.Color.clear
           .onAppear { update(snapshot) }
           .onChange(of: snapshot) { update($0) }
-          .onDisappear { anchor.cancel() }
+          .onDisappear { anchor.detach() }
       }
     }
 
@@ -45,15 +45,17 @@
       anchor.switchMenu = switchMenu
       anchor.canSwitch = geometry.canSwitch
       bar?.add(anchor)
+      let target = window ?? WindowManager.shared.getCurrent() ?? Application.shared.getPrimaryWindow()
+      let binding = $isPresented
       anchor.update(
-        window: window, shown: geometry.shown, presentation: presentation,
+        window: target, shown: geometry.shown, presentation: presentation,
         entries: entries, theme: theme, side: side, align: align, point: point, bar: bar,
-        dismiss: { isPresented = false })
+        dismiss: { binding.wrappedValue = false })
     }
   }
 
   @MainActor
-  internal final class PortNativeMenuController: ObservableObject {
+  internal final class PortNativeMenuController {
     var frame = CGRect.zero
     var canSwitch = false
     var switchMenu: () -> Void = {}
@@ -82,8 +84,7 @@
       let changed = self.presentation != nil && self.presentation != presentation
       self.presentation = presentation
       if self.window?.id != window?.id {
-        cancel()
-        if let listener { _ = self.window?.removeListener(listener) }
+        detach()
         self.window = window
         listener = window?.addListener { [weak self] event in
           switch event {
@@ -95,7 +96,7 @@
           }
         }
       }
-      guard shown, presentation == .native, !changed else {
+      guard shown, presentation.usesNativeMenus, !changed else {
         cancel()
         if changed && shown { dismiss() }
         return
@@ -161,6 +162,13 @@
       session.present(
         strategy: .relativeWithWindowAndOffset(window, offset: NativeAPI.Point(x: x, y: y)),
         placement: placement)
+    }
+
+    func detach() {
+      cancel()
+      if let listener { _ = window?.removeListener(listener) }
+      listener = nil
+      window = nil
     }
 
     func cancel() {
