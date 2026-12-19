@@ -82,8 +82,10 @@ of having no `package.json`. A package's own playground is its `example/`
   from that directory, macOS, Linux and web): the React example's window, drawn
   with this package, whose stories `pnpm codegen` compiles from the React
   ones — see `specs/playgrounds.md`.
-- `packages/swift/DazzUI` (`DazzUI`) — the macOS SwiftUI implementation,
-  drawn to the same geometry as React.
+- `packages/swift/DazzUI` (`DazzUI`) — the SwiftUI implementation,
+  drawn to the same geometry as React. Follow the [SwiftUI rules](specs/swiftui.md).
+  Use only SwiftUI and NativeAPI. Do not use other Apple frameworks or
+  CrossSwift-specific code. Missing NativeAPI features can be raised upstream.
   `Sources/DazzUI/Generated/` is committed output from ds; `Example/` is the
   SwiftUI example: the React example's window, drawn with this package,
   whose stories `pnpm codegen` compiles from the React ones.
@@ -306,6 +308,7 @@ before making it:
 - [`specs/tokens.md`](specs/tokens.md) — How a value is decided: the token pipeline, the three layers, and the colour system's washes, grades and recipes.
 - [`specs/themes.md`](specs/themes.md) — The twelve drawn themes, the imported ones, and how each platform carries a theme.
 - [`specs/components.md`](specs/components.md) — How the React package is built and how a component is drawn — the model every port follows.
+- [`specs/swiftui.md`](specs/swiftui.md) — Dependencies, platform services and portability rules for DazzUI for SwiftUI.
 - [`specs/conformance.md`](specs/conformance.md) — How an implementation is shown to draw what React draws: scenes and addresses, readings, tolerances, expectations and the viewer. Every desktop implementation has a collector.
 - [`specs/playgrounds.md`](specs/playgrounds.md) — How a story is written once, in the React example, and compiled into the other platforms' examples.
 

@@ -572,7 +572,8 @@ trailing select fits its content. Standalone controls retain their sizing.
 
 ## File selection in React and SwiftUI
 
-FileTrigger delegates selection to the browser file input or macOS NSOpenPanel.
+FileTrigger uses the browser file input in React and the NativeAPI file
+dialog in [SwiftUI](swiftui.md).
 After confirmation, the callback receives a nonempty collection of File
 objects or file URLs. Cancellation leaves the existing selection alone.
 The callback can be asynchronous. The host owns reading, size limits, upload,

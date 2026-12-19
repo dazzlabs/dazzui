@@ -156,16 +156,17 @@ SwiftUI examples wear the machine's theme by default when there is one, offered
 as the first tile under *This machine*, until another tile is picked.
 
 **macOS system sizing is a separate SwiftUI theme axis.** The default is
-`ThemeSizing.design`; `.theme(name, sizing: .system)` installs live AppKit
-metrics. The preferred body font sets the layout scale, while native mini,
+`ThemeSizing.design`. With `.theme(name, sizing: .system)`, obtain live
+metrics through [SwiftUI or NativeAPI](swiftui.md) where available. The
+preferred body font sets the layout scale, while native mini,
 small, regular and large font sizes and measured rounded-button heights supply
 the control profiles. The Swift generator emits the dimension/typography copy,
 preserving semantic aliases without scaling ratios, colors, corners, strokes,
-focus or timings. Mobile Swift output remains color-only. Activation, font-set
-and workspace accessibility notifications refresh the scope; active scenes also
-check the public font APIs periodically. Environment updates retain view
-identity and editing state. The macOS gallery defaults to system sizing and
-exposes an independent switch; conformance retains design metrics.
+focus or timings. Mobile Swift output remains color-only. Refresh the scope
+on activation and when font or accessibility settings change. Environment
+updates retain view identity and editing state. The macOS gallery defaults
+to system sizing and exposes an independent switch. Conformance retains
+design metrics.
 
 **Desktop SwiftUI user scaling** applies a positive, finite `CGFloat` to the
 resolved theme. It defaults to 1, independently of appearance and sizing.
