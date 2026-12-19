@@ -496,7 +496,7 @@ private struct TokenFieldDemo: View {
     enum Mode { case dropzone, file, directory }
     var mode = Mode.dropzone
     var enabled = true
-    @State private var files: [URL] = []
+    @State private var files: [String] = []
 
     var body: some View {
       VStack(spacing: 8) {
@@ -512,9 +512,10 @@ private struct TokenFieldDemo: View {
             picker: FilePicker(directory: mode == .directory)
           ) { files = $0 }
         }
-        ForEach(files, id: \.self) { file in
+        ForEach(files, id: \.self) { path in
+          let file = URL(fileURLWithPath: path)
           FileItem(file.lastPathComponent, size: size(of: file)) {
-            files.removeAll { $0 == file }
+            files.removeAll { $0 == path }
           }
         }
       }

@@ -150,6 +150,25 @@ Use `.theme(theme.scaled(to: 0.85))` to give a subtree its own absolute
 scale, even if the parent already uses 1.15. Passing 1, a nonpositive value
 or a nonfinite value restores the original sizing snapshot.
 
+## File selection
+
+`FilePicker.pick()`, `FileTrigger` and `FileDropzone` now return paths as
+`[String]`. Callers that previously used file URLs can convert local paths in
+the host app. NativeAPI handles the dialog and file type filtering.
+
+```swift
+let images = FilePicker(multiple: true, extensions: ["png", "jpg"])
+FileTrigger("Choose images", picker: images) { paths in
+  selectedPaths = paths
+}
+```
+
+Use `FilePicker(directory: true)` for a single folder. Check
+`picker.isSupported` before presenting a custom trigger. The built-in trigger
+disables unsupported modes, including selection of multiple folders.
+Dropping multiple folders onto a configured macOS dropzone still works.
+Cancellation and failures return an empty array and do not invoke `onSelect`.
+
 ## Menu presentation
 
 Set `.menuPresentation(.native)` at the app's root to use nativeapi menus on

@@ -1,86 +1,19 @@
 #if os(macOS)
-  import AppKit
-  import SwiftUI
-  import UniformTypeIdentifiers
   import FluentIcons
-
-  /// File mode filters both drops and panel results. Directory mode returns folder URLs.
-  public struct FilePicker {
-    public var multiple: Bool
-    public var directory: Bool
-    public var extensions: [String]
-    public init(multiple: Bool = false, directory: Bool = false, extensions: [String] = []) {
-      self.multiple = multiple
-      self.directory = directory
-      self.extensions = extensions.map {
-        $0.trimmingCharacters(in: CharacterSet(charactersIn: ".")).lowercased()
-      }.filter { !$0.isEmpty }
-    }
-
-    func accepted(_ urls: [URL]) -> [URL] {
-      let matches = urls.filter { url in
-        guard url.isFileURL,
-          let folder = try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory,
-          folder == directory
-        else { return false }
-        return directory || extensions.isEmpty
-          || extensions.contains(url.pathExtension.lowercased())
-      }
-      return multiple ? matches : Array(matches.prefix(1))
-    }
-
-    @MainActor public func pick() async -> [URL] {
-      let panel = NSOpenPanel()
-      panel.canChooseDirectories = directory
-      panel.canChooseFiles = !directory
-      panel.allowsMultipleSelection = multiple
-      if !directory && !extensions.isEmpty {
-        panel.allowedContentTypes = extensions.compactMap { UTType(filenameExtension: $0) }
-      }
-      guard await panel.begin() == .OK else { return [] }
-      return accepted(panel.urls)
-    }
-  }
-
-  public struct FileTrigger: View {
-    private let label: String
-    private let picker: FilePicker
-    private let enabled: Bool
-    private let onSelect: ([URL]) async -> Void
-    public init(
-      _ label: String, picker: FilePicker = FilePicker(), enabled: Bool = true,
-      onSelect: @escaping ([URL]) async -> Void
-    ) {
-      self.label = label
-      self.picker = picker
-      self.enabled = enabled
-      self.onSelect = onSelect
-    }
-    public var body: some View {
-      Button(
-        enabled: enabled,
-        action: {
-          Task {
-            let urls = await picker.pick()
-            if !urls.isEmpty { await onSelect(urls) }
-          }
-        }
-      ) { Text(label) }
-    }
-  }
+  import SwiftUI
 
   public struct FileDropzone: View {
     @Environment(\.theme) private var theme
     @State private var targeted = false
     private let picker: FilePicker
-    private let label: String
+    private let label: String?
     private let detail: String?
     private let enabled: Bool
-    private let onSelect: ([URL]) async -> Void
+    private let onSelect: ([String]) async -> Void
     public init(
-      _ label: String = "Drop files or click to choose", detail: String? = nil,
+      _ label: String? = nil, detail: String? = nil,
       picker: FilePicker = FilePicker(), enabled: Bool = true,
-      onSelect: @escaping ([URL]) async -> Void
+      onSelect: @escaping ([String]) async -> Void
     ) {
       self.label = label
       self.detail = detail
@@ -91,16 +24,19 @@
     public var body: some View {
       let v = theme.vars
       let active = targeted && enabled
+      let canPick = picker.isSupported
+      let prompt = picker.directory ? "Drop folders" : "Drop files"
       let shape = RoundedRectangle(cornerRadius: v.radiusLarge, style: .circular)
       SwiftUI.Button {
         Task {
-          let urls = await picker.pick()
-          if !urls.isEmpty { await onSelect(urls) }
+          let paths = await picker.pick()
+          if !paths.isEmpty { await onSelect(paths) }
         }
       } label: {
         VStack(spacing: v.spacing1) {
           Icon(.folder20Regular, size: v.iconLarge)
-          Text(label).font(v.labelMedium.font)
+          Text(label ?? (canPick ? prompt + " or click to choose" : prompt))
+            .font(v.labelMedium.font)
           if let detail { Text(detail).font(v.bodySmall.font).foregroundStyle(v.colorContentMuted) }
         }
         .frame(maxWidth: .infinity)
@@ -120,10 +56,17 @@
         .contentShape(shape)
       }
       .buttonStyle(.plain)
-      .disabled(!enabled)
+      .disabled(!enabled || !canPick)
       .dropDestination(for: URL.self) { urls, _ in
         guard enabled else { return false }
-        let results = picker.accepted(urls)
+        let paths = urls.compactMap { url -> String? in
+          guard url.isFileURL,
+            let folder = try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory,
+            folder == picker.directory
+          else { return nil }
+          return url.path
+        }
+        let results = picker.acceptedPaths(paths)
         guard !results.isEmpty else { return false }
         Task { await onSelect(results) }
         return true

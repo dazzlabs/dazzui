@@ -7,6 +7,38 @@ import XCTest
 
 @MainActor
 final class DesktopPrimitivesTests: XCTestCase {
+  func testFilePickerModesAndExtensionFilters() {
+    var picker = FilePicker(extensions: [".PNG", "jpg", "", "..."])
+    XCTAssertEqual(picker.mode, .openFile)
+    XCTAssertEqual(picker.fileTypes, [".png", ".jpg"])
+    let paths = ["/tmp/skip.txt", "/tmp/示例 image.PnG", "/tmp/photo.JPG", "/tmp/photo.jpg.txt"]
+    XCTAssertEqual(picker.acceptedPaths(paths), [paths[1]])
+
+    picker.multiple = true
+    XCTAssertEqual(picker.mode, .openFiles)
+    XCTAssertEqual(picker.acceptedPaths(paths), [paths[1], paths[2]])
+    picker.extensions = ["..TXT."]
+    XCTAssertEqual(picker.fileTypes, [".txt"])
+    XCTAssertEqual(picker.acceptedPaths(paths), [paths[0], paths[3]])
+    picker.extensions = []
+    XCTAssertEqual(picker.acceptedPaths(paths), paths)
+  }
+
+  func testFilePickerAllowsMultipleDroppedFoldersWithoutOpeningASingleFolderDialog() async {
+    var picker = FilePicker(directory: true, extensions: ["png"])
+    let folders = ["/tmp/first", "/tmp/second"]
+    XCTAssertEqual(picker.mode, .selectFolder)
+    XCTAssertTrue(picker.fileTypes.isEmpty)
+    XCTAssertEqual(picker.acceptedPaths(folders), [folders[0]])
+
+    picker.multiple = true
+    XCTAssertNil(picker.mode)
+    XCTAssertFalse(picker.isSupported)
+    let selection = await picker.pick()
+    XCTAssertTrue(selection.isEmpty)
+    XCTAssertEqual(picker.acceptedPaths(folders), folders)
+  }
+
   func testWindowDragUsesWorkAreaOfDisplayAtTopEdge() {
     let displays = [
       WindowDragDisplay(bounds: .init(x: 0, y: 0, width: 1440, height: 900), workAreaTop: 24),
