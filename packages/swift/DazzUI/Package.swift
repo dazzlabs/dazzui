@@ -46,11 +46,7 @@ let package = Package(
       name: "DazzUI",
       dependencies: [
         .product(name: "FluentIcons", package: "fluentui-system-icons"),
-        .product(
-          name: "NativeAPI",
-          package: "NativeAPI",
-          condition: .when(platforms: [.macOS, .windows, .linux])
-        ),
+        .product(name: "NativeAPI", package: "NativeAPI"),
       ]
     )
   ]

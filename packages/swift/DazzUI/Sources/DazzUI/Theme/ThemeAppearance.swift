@@ -1,10 +1,8 @@
-import Foundation
+import NativeAPI
 import SwiftUI
 
 #if os(macOS)
   import AppKit
-#elseif (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
-  import NativeAPI
 #endif
 
 // MARK: - AppearanceMode
@@ -103,32 +101,37 @@ public final class ThemeAppearanceController: ObservableObject {
     effectiveColorScheme == .dark
   }
 
-  #if os(macOS)
-    private var distributedObserver: NSObjectProtocol?
-    private var activeObserver: NSObjectProtocol?
-  #elseif (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
-    private var appListenerId: ListenerId?
-  #endif
+  private var appListenerId: ListenerId?
 
   public init() {
     self.systemColorScheme = Self.detectSystemColorScheme()
-    startObserving()
+    appListenerId = Application.shared.addListener { [weak self] event in
+      MainActor.assumeIsolated {
+        switch event {
+        case .systemBrightnessChanged(let brightness):
+          self?.handleSystemBrightnessChange(brightness)
+        case .activated:
+          self?.refreshSystemAppearance()
+        default:
+          break
+        }
+      }
+    }
   }
 
   /// Updates the active appearance mode and synchronizes native windows.
   public func apply(_ mode: AppearanceMode) {
     self.mode = mode
+    refreshSystemAppearance()
 
     #if os(macOS)
-      refreshSystemAppearance()
       guard let app = NSApp else { return }
       let appearance = Self.nsAppearance(for: mode)
       app.appearance = appearance
       for window in Self.applicationWindows(in: app) {
         window.appearance = appearance
       }
-    #elseif (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
-      refreshSystemAppearance()
+    #else
       let brightness: Brightness
       switch mode {
       case .light: brightness = .light
@@ -136,8 +139,6 @@ public final class ThemeAppearanceController: ObservableObject {
       case .system: brightness = systemColorScheme == .dark ? .dark : .light
       }
       _ = Application.shared.setBrightness(brightness)
-    #else
-      refreshSystemAppearance()
     #endif
   }
 
@@ -211,113 +212,32 @@ public final class ThemeAppearanceController: ObservableObject {
     }
   #endif
 
-  private func startObserving() {
-    #if os(macOS)
-      distributedObserver = DistributedNotificationCenter.default().addObserver(
-        forName: NSNotification.Name("AppleInterfaceThemeChangedNotification"),
-        object: nil,
-        queue: .main
-      ) { [weak self] _ in
-        MainActor.assumeIsolated {
-          self?.refreshSystemAppearance()
-        }
-      }
-      activeObserver = NotificationCenter.default.addObserver(
-        forName: NSApplication.didBecomeActiveNotification,
-        object: nil,
-        queue: .main
-      ) { [weak self] _ in
-        MainActor.assumeIsolated {
-          self?.refreshSystemAppearance()
-        }
-      }
-    #elseif (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
-      appListenerId = Application.shared.addListener { [weak self] event in
-        switch event {
-        case .systemBrightnessChanged(let brightness):
-          MainActor.assumeIsolated {
-            self?.handleSystemBrightnessChange(brightness)
-          }
-        case .activated:
-          MainActor.assumeIsolated {
-            self?.refreshSystemAppearance()
-          }
-        default:
-          break
-        }
-      }
-    #endif
-  }
-
-  #if (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
-    private func handleSystemBrightnessChange(_ brightness: Brightness) {
-      let detected: ColorScheme
-      switch brightness {
-      case .dark:
-        detected = .dark
-      case .light:
-        detected = .light
-      case .system:
-        detected = Self.detectSystemColorScheme()
-      }
-      if systemColorScheme != detected {
-        systemColorScheme = detected
-      }
+  private func handleSystemBrightnessChange(_ brightness: Brightness) {
+    let detected: ColorScheme
+    switch brightness {
+    case .dark: detected = .dark
+    case .light: detected = .light
+    case .system: detected = Self.detectSystemColorScheme()
+    }
+    if systemColorScheme != detected {
+      systemColorScheme = detected
+    }
+    #if os(Windows) || os(Linux)
       if mode == .system {
         _ = Application.shared.setBrightness(detected == .dark ? .dark : .light)
       }
-    }
-  #endif
-
-  /// Reads the current operating system color scheme.
-  public static func detectSystemColorScheme() -> ColorScheme {
-    #if os(macOS)
-      // Global AppleInterfaceStyle reflects the true OS appearance even when
-      // NSApp.appearance is temporarily overridden to aqua/darkAqua.
-      if let globalDomain = UserDefaults.standard.persistentDomain(forName: UserDefaults.globalDomain),
-        let style = globalDomain["AppleInterfaceStyle"] as? String
-      {
-        return style.caseInsensitiveCompare("Dark") == .orderedSame ? .dark : .light
-      }
-      if let app = NSApp, app.appearance == nil {
-        return app.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-          ? .dark : .light
-      }
-      return .light
-    #elseif (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
-      switch Application.shared.getSystemBrightness() {
-      case .dark:
-        return .dark
-      case .light:
-        return .light
-      case .system:
-        #if os(Linux)
-          if let gtkTheme = ProcessInfo.processInfo.environment["GTK_THEME"],
-            gtkTheme.lowercased().contains("dark")
-          {
-            return .dark
-          }
-        #endif
-        return .light
-      }
-    #else
-      return .light
     #endif
   }
 
+  /// Reads the current operating system color scheme.
+  public static func detectSystemColorScheme() -> ColorScheme {
+    Application.shared.getSystemBrightness() == .dark ? .dark : .light
+  }
+
   deinit {
-    #if os(macOS)
-      if let distributedObserver {
-        DistributedNotificationCenter.default().removeObserver(distributedObserver)
-      }
-      if let activeObserver {
-        NotificationCenter.default.removeObserver(activeObserver)
-      }
-    #elseif (os(Windows) || os(Linux)) && !CROSS_SWIFTUI_HARMONY
-      if let appListenerId {
-        _ = Application.shared.removeListener(appListenerId)
-      }
-    #endif
+    if let appListenerId {
+      _ = Application.shared.removeListener(appListenerId)
+    }
   }
 }
 

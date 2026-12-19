@@ -1,4 +1,6 @@
 import Foundation
+import class NativeAPI.Application
+import class NativeAPI.RunLoopTimer
 import SwiftUI
 
 /// Runtime sizing is independent from the selected color family.
@@ -126,8 +128,14 @@ private final class SystemSizingCache: @unchecked Sendable {
       let center = NotificationCenter.default
       _ = center.addObserver(
         forName: NSFont.fontSetChangedNotification, object: nil, queue: nil, using: clear)
-      _ = center.addObserver(
-        forName: NSApplication.didBecomeActiveNotification, object: nil, queue: nil, using: clear)
+      // The shared cache observes activation for the lifetime of the process.
+      Application.shared.addListener { event in
+        guard case .activated = event else { return }
+        MainActor.assumeIsolated {
+          SystemSizingCache.shared.value = nil
+          SystemSizingTicker.shared.fire()
+        }
+      }
       _ = NSWorkspace.shared.notificationCenter.addObserver(
         forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil,
         queue: nil, using: clear)
@@ -156,7 +164,7 @@ private final class SystemSizingCache: @unchecked Sendable {
   internal final class SystemSizingTicker {
     static let shared = SystemSizingTicker()
 
-    private var timer: Timer?
+    private var timer: RunLoopTimer?
     private var listeners: [UUID: @MainActor () -> Void] = [:]
 
     var isRunning: Bool { timer != nil }
@@ -165,13 +173,9 @@ private final class SystemSizingCache: @unchecked Sendable {
     func add(_ id: UUID, action: @escaping @MainActor () -> Void) {
       listeners[id] = action
       if timer == nil {
-        let timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
-          MainActor.assumeIsolated {
-            self?.fire()
-          }
+        timer = RunLoopTimer(milliseconds: 1_000) { [weak self] in
+          self?.fire()
         }
-        timer.tolerance = 0.25
-        self.timer = timer
       }
     }
 
@@ -183,7 +187,7 @@ private final class SystemSizingCache: @unchecked Sendable {
       }
     }
 
-    private func fire() {
+    fileprivate func fire() {
       for action in listeners.values {
         action()
       }
@@ -214,10 +218,6 @@ private final class SystemSizingCache: @unchecked Sendable {
           if active { onRefresh() }
         }
         #if os(macOS)
-          .onReceive(
-            NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
-              .receive(on: RunLoop.main)
-          ) { _ in onRefresh() }
           .onReceive(
             NotificationCenter.default.publisher(for: NSFont.fontSetChangedNotification).receive(
               on: RunLoop.main)

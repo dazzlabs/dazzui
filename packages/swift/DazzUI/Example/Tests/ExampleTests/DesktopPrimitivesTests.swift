@@ -73,7 +73,9 @@ final class DesktopPrimitivesTests: XCTestCase {
 
   func testThemeAppearanceControllerAndStatusItemFiltering() {
     let controller = ThemeAppearanceController()
+    let systemScheme = controller.systemColorScheme
     controller.apply(.light)
+    XCTAssertEqual(ThemeAppearanceController.detectSystemColorScheme(), systemScheme)
     XCTAssertEqual(controller.mode, .light)
     XCTAssertEqual(controller.effectiveColorScheme, .light)
     XCTAssertEqual(controller.nsAppearance?.name, .aqua)
@@ -83,6 +85,7 @@ final class DesktopPrimitivesTests: XCTestCase {
     XCTAssertEqual(popover.appearance?.name, .aqua)
 
     controller.apply(.dark)
+    XCTAssertEqual(ThemeAppearanceController.detectSystemColorScheme(), systemScheme)
     XCTAssertEqual(controller.mode, .dark)
     XCTAssertEqual(controller.effectiveColorScheme, .dark)
     XCTAssertEqual(controller.nsAppearance?.name, .darkAqua)
@@ -90,6 +93,7 @@ final class DesktopPrimitivesTests: XCTestCase {
     XCTAssertEqual(popover.appearance?.name, .darkAqua)
 
     controller.apply(.system)
+    XCTAssertEqual(controller.effectiveColorScheme, systemScheme)
     XCTAssertEqual(controller.mode, .system)
     XCTAssertNil(controller.nsAppearance)
     controller.applyAppearance(to: popover)

@@ -23,6 +23,9 @@ generators that emit Swift code for those libraries.
    the presence of another module. Do not add CrossSwift-specific adapters
    or workarounds. Use the capabilities reported by NativeAPI when a
    service is optional.
+5. **Treat NativeAPI as a required dependency.** Import NativeAPI directly.
+   Do not use `#if canImport(NativeAPI)`, equivalent import probes or
+   platform checks to decide whether the module is available.
 
 Existing platform-specific code is migration work. It does not establish
 an exception to these rules.

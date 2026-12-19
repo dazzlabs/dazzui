@@ -84,7 +84,8 @@ of having no `package.json`. A package's own playground is its `example/`
   ones — see `specs/playgrounds.md`.
 - `packages/swift/DazzUI` (`DazzUI`) — the SwiftUI implementation,
   drawn to the same geometry as React. Follow the [SwiftUI rules](specs/swiftui.md).
-  Use only SwiftUI and NativeAPI. Do not use other Apple frameworks or
+  Use only SwiftUI and NativeAPI. Import NativeAPI directly without
+  availability checks. Do not use other Apple frameworks or
   CrossSwift-specific code. Missing NativeAPI features can be raised upstream.
   `Sources/DazzUI/Generated/` is committed output from ds; `Example/` is the
   SwiftUI example: the React example's window, drawn with this package,

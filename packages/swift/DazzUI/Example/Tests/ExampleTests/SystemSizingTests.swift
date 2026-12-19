@@ -13,6 +13,21 @@ final class SystemSizingTests: XCTestCase {
     })
   }
 
+  func testTickerRepeatsUntilLastListenerIsRemoved() {
+    let ticker = SystemSizingTicker()
+    let first = UUID()
+    let second = UUID()
+    let ticks = expectation(description: "Two system sizing refreshes")
+    ticks.expectedFulfillmentCount = 2
+    ticker.add(first) { XCTFail("Removed listener fired") }
+    ticker.add(second) { ticks.fulfill() }
+    ticker.remove(first)
+    XCTAssertTrue(ticker.isRunning)
+    wait(for: [ticks], timeout: 5)
+    ticker.remove(second)
+    XCTAssertFalse(ticker.isRunning)
+  }
+
   func testReadsNativeFontsAndControlSizes() {
     let metrics = SystemSizingMetrics.read()
     let body = NSFont.preferredFont(forTextStyle: .body, options: [:]).pointSize
