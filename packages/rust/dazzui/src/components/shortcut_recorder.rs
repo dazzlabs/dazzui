@@ -255,13 +255,17 @@ impl RenderOnce for ShortcutRecorder {
         let mut ink = t.color_content.hsla();
         let mut shadow: Vec<BoxShadow> = Vec::new();
         let type_style = if shows_glyphs {
-            t.label_medium.in_face(crate::tokens::Face::Display).with_weight(700)
+            t.label_medium
+                .in_face(crate::tokens::Face::Display)
+                .with_weight(700)
         } else {
             ink = t.color_content_faint.hsla();
             crate::tokens::TypeStyle {
                 face: t.label_medium.face,
                 weight: 500,
-                ..t.label_medium.in_face(crate::tokens::Face::Display).with_weight(700)
+                ..t.label_medium
+                    .in_face(crate::tokens::Face::Display)
+                    .with_weight(700)
             }
         };
         if recording {

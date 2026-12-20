@@ -132,7 +132,11 @@ impl RenderOnce for OptionCard {
             .child(
                 div()
                     .text_color(t.color_content.hsla())
-                    .type_style(t.label_medium.in_face(crate::tokens::Face::Display).with_weight(700))
+                    .type_style(
+                        t.label_medium
+                            .in_face(crate::tokens::Face::Display)
+                            .with_weight(700),
+                    )
                     .child(crate::foundation::text_child(self.title)),
             )
             .children(description)

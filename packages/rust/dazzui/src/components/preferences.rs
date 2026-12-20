@@ -173,11 +173,7 @@ impl RenderOnce for PreferenceSection {
                 .when(grouped, |this| this.px(px(inset)))
                 .child(
                     div()
-                        .type_style(if grouped {
-                            t.title_small
-                        } else {
-                            t.label_tiny
-                        })
+                        .type_style(if grouped { t.title_small } else { t.label_tiny })
                         .text_color(if grouped {
                             t.color_content.hsla()
                         } else {
