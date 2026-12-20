@@ -4,6 +4,8 @@ import { resolve } from 'node:path'
 import { transform } from 'lightningcss'
 import postcss from 'postcss'
 
+import { compileReactComponents, REACT_SOURCES } from './react-bridge.mjs'
+
 export const ROOT = '[data-dazzui]'
 export const IGNORE = '[data-dazzui-ignore]'
 export const EXCLUSION = `:not(${IGNORE}, ${IGNORE} *)`
@@ -89,40 +91,36 @@ function validateManifest(manifest) {
 }
 
 /**
- * Remove `--base-color-*` declarations that are never referenced by any other
- * variable in the 6 drawn themes (e.g., imported Omarchy/desktop/Spotify ramps).
+ * Remove `--base-color-*` declarations never referenced by any of the 6 drawn
+ * themes (e.g., imported Omarchy/desktop/application palettes).
  */
 function pruneUnusedBaseColors(root) {
   const referenced = new Set()
   const varRef = /var\(\s*(--[a-z0-9-]+)\b/gi
 
-  const collectRefs = () => {
-    referenced.clear()
+  root.walkDecls(decl => {
+    if (decl.prop.startsWith('--base-color-')) return
+    let match
+    while ((match = varRef.exec(decl.value)) !== null) {
+      referenced.add(match[1])
+    }
+  })
+
+  let changed = true
+  while (changed) {
+    changed = false
     root.walkDecls(decl => {
-      if (decl.prop.startsWith('--base-color-')) return
+      if (!referenced.has(decl.prop)) return
       let match
       while ((match = varRef.exec(decl.value)) !== null) {
-        referenced.add(match[1])
+        if (!referenced.has(match[1])) {
+          referenced.add(match[1])
+          changed = true
+        }
       }
     })
-    // Transitively include any `--base-color-*` referenced by another used `--base-color-*`.
-    let changed = true
-    while (changed) {
-      changed = false
-      root.walkDecls(decl => {
-        if (!referenced.has(decl.prop)) return
-        let match
-        while ((match = varRef.exec(decl.value)) !== null) {
-          if (!referenced.has(match[1])) {
-            referenced.add(match[1])
-            changed = true
-          }
-        }
-      })
-    }
   }
 
-  collectRefs()
   root.walkDecls(decl => {
     if (decl.prop.startsWith('--base-color-') && !referenced.has(decl.prop)) {
       decl.remove()
@@ -155,47 +153,116 @@ function scopeTokenSheet(cssText, from) {
   return parsed
 }
 
-function scopeControlSheet(cssText, from) {
+/**
+ * Expand DazzUI's `control.css` recipe engine so plain semantic HTML controls
+ * (`<button>`, `<span data-slot="badge">`, `<aside data-slot="callout">`, etc.)
+ * inherit the exact contrast-guarded recipes and size profiles without needing
+ * explicit `data-control`, `data-tint`, `data-variant`, or `data-size` defaults.
+ */
+function expandControlSelector(sel, slots) {
+  const btn = slotSelector(slots, 'button')
+  const badge = slotSelector(slots, 'badge')
+  const tag = slotSelector(slots, 'tag')
+  const card = slotSelector(slots, 'card')
+  const callout = slotSelector(slots, 'callout')
+  const banner = slotSelector(slots, 'banner')
+  const sw = slotSelector(slots, 'switch')
+  const avatar = slotSelector(slots, 'avatar')
+  const dot = slotSelector(slots, 'status-dot')
+  const input = slotSelector(slots, 'input')
+  const select = slotSelector(slots, 'select')
+
+  const defaultUntinted = [
+    `${btn}:not([data-tint])`,
+    `${badge}:not([data-tint])`,
+    `${tag}:not([data-tint])`,
+    `${card}:not([data-tint])`,
+    `${callout}:not([data-tint])`,
+    `${banner}:not([data-tint])`,
+    `${sw}:not([data-tint])`,
+    `${avatar}:not([data-tint])`,
+    `${dot}:not([data-tint])`,
+  ]
+
+  // Bind bare `[data-tint]` recipe declarations onto untinted default slots too.
+  if (sel === '[data-tint]') {
+    return [sel, ...defaultUntinted]
+  }
+  if (sel === "[data-tint='neutral']") {
+    return [
+      sel,
+      `${btn}:not([data-tint])`,
+      `${badge}:not([data-tint])`,
+      `${tag}:not([data-tint])`,
+      `${card}:not([data-tint])`,
+    ]
+  }
+  if (sel === "[data-tint='info']") {
+    return [sel, `${callout}:not([data-tint])`, `${banner}:not([data-tint])`]
+  }
+  if (sel === "[data-tint='primary']") {
+    return [sel, `${sw}:not([data-tint])`, `${avatar}:not([data-tint])`]
+  }
+  if (sel === "[data-tint='success']") {
+    return [sel, `${dot}:not([data-tint])`]
+  }
+  if (sel === "[data-size='medium']") {
+    return [
+      sel,
+      `${btn}:not([data-size])`,
+      `${input}:not([data-size])`,
+      `${select}:not([data-size])`,
+    ]
+  }
+
+  // Let `<button>` opt into the `[data-control]` state machine automatically,
+  // with `outlined` as its default variant when `data-variant` is omitted.
+  if (sel.startsWith('[data-control]')) {
+    const out = [sel, sel.replace('[data-control]', btn)]
+    if (sel.includes("[data-variant='outlined']")) {
+      out.push(
+        sel
+          .replace('[data-control]', btn)
+          .replace("[data-variant='outlined']", ':not([data-variant])')
+      )
+    }
+    return out
+  }
+
+  return [sel]
+}
+
+function scopeControlSheet(cssText, from, slots) {
   const parsed = postcss.parse(cssText, { from })
 
-  // Keep only what dazzui-html reads: `--tint-*` ramp bindings and resolved
-  // theme washes (`--focus-ring`, `--focus-glow`, `--dialog-scrim`). Dropping
-  // unused React `[data-control]` state-machine matrices cuts ~180 KB from
-  // single-file inline bundles.
   parsed.walkRules(rule => {
-    rule.walkDecls(decl => {
-      if (
-        decl.prop.startsWith('--dz-') ||
-        decl.prop.startsWith('--control-color-') ||
-        decl.prop === '--control-surface' ||
-        decl.prop === '--control-content' ||
-        decl.prop === '--control-border' ||
-        decl.prop.startsWith('--control-pressed-')
-      ) {
-        decl.remove()
+    const scopedSelectors = []
+    for (const raw of rule.selectors) {
+      const trimmed = raw.trim()
+      if (trimmed === ':root') {
+        scopedSelectors.push(ROOT)
+        continue
       }
-    })
-    if (rule.nodes.length === 0) {
-      rule.remove()
-      return
-    }
-    const sel = rule.selector.trim()
-    if (sel.includes('[data-control')) {
-      rule.remove()
-      return
-    }
-    rule.selectors = rule.selectors.map(s => {
-      const trimmed = s.trim()
-      if (trimmed === ':root') return ROOT
       if (trimmed.startsWith('[data-theme=')) {
         const spaceIdx = trimmed.indexOf(' ')
-        if (spaceIdx === -1) return `${ROOT}${trimmed}`
+        if (spaceIdx === -1) {
+          scopedSelectors.push(`${ROOT}${trimmed}`)
+          continue
+        }
         const themePart = trimmed.slice(0, spaceIdx)
         const rest = trimmed.slice(spaceIdx + 1)
-        return `${ROOT}${themePart} :where(${rest})${EXCLUSION}`
+        for (const expanded of expandControlSelector(rest, slots)) {
+          scopedSelectors.push(
+            `${ROOT}${themePart} :where(${expanded})${EXCLUSION}`
+          )
+        }
+        continue
       }
-      return `:where(${ROOT}) :where(${trimmed})${EXCLUSION}`
-    })
+      for (const expanded of expandControlSelector(trimmed, slots)) {
+        scopedSelectors.push(`:where(${ROOT}) :where(${expanded})${EXCLUSION}`)
+      }
+    }
+    rule.selectors = scopedSelectors
   })
 
   return parsed
@@ -248,6 +315,21 @@ function expandTypeAtRules(root) {
   })
 }
 
+function scopeParsedTree(parsed, slots) {
+  parsed.walkRules(rule => {
+    if (
+      rule.parent?.type === 'atrule' &&
+      rule.parent.name.endsWith('keyframes')
+    ) {
+      return
+    }
+    rule.selectors = rule.selectors.map(sel =>
+      scopeAuthorSelector(slots, sel.trim())
+    )
+  })
+  return parsed
+}
+
 function compileAuthorFile(filePath, slots, manifest, isLayout = false) {
   const parsed = postcss.parse(readFileSync(filePath, 'utf8'), {
     from: filePath,
@@ -269,19 +351,7 @@ function compileAuthorFile(filePath, slots, manifest, isLayout = false) {
     }
   }
 
-  parsed.walkRules(rule => {
-    if (
-      rule.parent?.type === 'atrule' &&
-      rule.parent.name.endsWith('keyframes')
-    ) {
-      return
-    }
-    rule.selectors = rule.selectors.map(sel =>
-      scopeAuthorSelector(slots, sel.trim())
-    )
-  })
-
-  return parsed
+  return scopeParsedTree(parsed, slots)
 }
 
 export function compile() {
@@ -299,15 +369,38 @@ export function compile() {
   const bundle = postcss.root()
   bundle.append(
     postcss.comment({
-      text: 'DazzUI HTML — semantic HTML + CSS for desktop prototypes, reports, and static interfaces.\nSix drawn theme families (bright, cobalt, frost, graphite, ember, nocturne) in light and dark.\nScoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore].',
+      text: `DazzUI HTML — semantic HTML + CSS compiled from ds tokens and ${REACT_SOURCES.length} React component stylesheets.\nSix drawn theme families (bright, cobalt, frost, graphite, ember, nocturne) in light and dark.\nScoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore].`,
     })
   )
 
+  // 1. Six-theme design tokens + full control recipe state machine from ds.
   bundle.append(scopeTokenSheet(readFileSync(tokensPath, 'utf8'), tokensPath))
   bundle.append(
-    scopeControlSheet(readFileSync(controlPath, 'utf8'), controlPath)
+    scopeControlSheet(
+      readFileSync(controlPath, 'utf8'),
+      controlPath,
+      manifest.slots
+    )
   )
 
+  // 2. Base document reset, prose typography, and responsive layout primitives.
+  for (const name of ['base.css', 'prose.css', 'layout.css']) {
+    const filePath = resolve(srcDir, name)
+    if (!existsSync(filePath)) continue
+    bundle.append(
+      compileAuthorFile(
+        filePath,
+        manifest.slots,
+        manifest,
+        name === 'layout.css'
+      )
+    )
+  }
+
+  // 3. Shared component styles compiled directly from packages/js/dazzui/src/components/*.css.
+  bundle.append(scopeParsedTree(compileReactComponents(), manifest.slots))
+
+  // 4. HTML-only extensions (reports/charts) and thin zero-JS native bridges.
   const componentDir = resolve(srcDir, 'components')
   const componentFiles = existsSync(componentDir)
     ? readdirSync(componentDir)
@@ -316,21 +409,14 @@ export function compile() {
         .map(name => resolve(componentDir, name))
     : []
 
-  const authorFiles = [
-    resolve(srcDir, 'base.css'),
-    resolve(srcDir, 'prose.css'),
-    resolve(srcDir, 'layout.css'),
-    ...componentFiles,
-    resolve(srcDir, 'states.css'),
-    resolve(srcDir, 'print.css'),
-  ]
+  for (const filePath of componentFiles) {
+    bundle.append(compileAuthorFile(filePath, manifest.slots, manifest, false))
+  }
 
-  for (const filePath of authorFiles) {
+  for (const name of ['states.css', 'print.css']) {
+    const filePath = resolve(srcDir, name)
     if (!existsSync(filePath)) continue
-    const isLayout = filePath.endsWith('/layout.css')
-    bundle.append(
-      compileAuthorFile(filePath, manifest.slots, manifest, isLayout)
-    )
+    bundle.append(compileAuthorFile(filePath, manifest.slots, manifest, false))
   }
 
   const css = bundle.toString() + '\n'

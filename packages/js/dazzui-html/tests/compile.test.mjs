@@ -65,6 +65,32 @@ test('includes only the 6 drawn theme families (12 light/dark themes)', () => {
   }
 })
 
+test('compiles shared React CSS without leaking .dz-* selectors', () => {
+  const { css, min } = compile()
+  assert.equal(
+    /\.dz-[a-z0-9_-]+/i.test(css),
+    false,
+    'no .dz-* classes may remain in CSS'
+  )
+  assert.equal(
+    /\.dz-[a-z0-9_-]+/i.test(min),
+    false,
+    'no .dz-* classes may remain in minified CSS'
+  )
+  assert.ok(
+    css.includes('--control-surface'),
+    'must preserve ds control state machine'
+  )
+  assert.ok(
+    css.includes('--wash-surface'),
+    'must include compiled React card/callout washes'
+  )
+  assert.ok(
+    css.includes('--switch-medium-width'),
+    'must include compiled React switch geometry'
+  )
+})
+
 test('skill bundle stays in sync with compiled output', () => {
   const { min, manifest } = compile()
   const skillMin = resolve(skillRoot, 'assets', 'dazzui-html.min.css')

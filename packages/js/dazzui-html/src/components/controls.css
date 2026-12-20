@@ -1,157 +1,4 @@
-/* Buttons ------------------------------------------------------------------ */
-:slot(button) {
-  --btn-bg: var(--color-surface-raised);
-  --btn-bg-hover: var(--color-surface-subtle);
-  --btn-bg-active: var(--color-surface-inset);
-  --btn-fg: var(--color-content);
-  --btn-border: var(--color-border-strong);
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--control-medium-gap);
-  height: var(--control-medium-size);
-  padding-inline: var(--control-medium-padding-inline);
-  border-radius: var(--control-medium-radius);
-  border: var(--spacing-px) solid var(--btn-border);
-  background: var(--btn-bg);
-  color: var(--btn-fg);
-  font-family: var(--control-medium-content-font-family);
-  font-size: var(--control-medium-content-font-size);
-  font-weight: var(--control-medium-content-font-weight);
-  line-height: var(--control-medium-content-line-height);
-  white-space: nowrap;
-  text-decoration: none;
-  user-select: none;
-  cursor: pointer;
-  transition:
-    background-color var(--motion-duration) var(--motion-easing),
-    border-color var(--motion-duration) var(--motion-easing),
-    color var(--motion-duration) var(--motion-easing);
-}
-
-:slot(button):hover:not(:disabled, [aria-disabled='true']) {
-  background: var(--btn-bg-hover);
-}
-
-:slot(button):active:not(:disabled, [aria-disabled='true']) {
-  background: var(--btn-bg-active);
-}
-
-:slot(button)[data-size='small'] {
-  height: var(--control-small-size);
-  gap: var(--control-small-gap);
-  padding-inline: var(--control-small-padding-inline);
-  border-radius: var(--control-small-radius);
-  font-size: var(--control-small-content-font-size);
-}
-
-:slot(button)[data-size='large'] {
-  height: var(--control-large-size);
-  gap: var(--control-large-gap);
-  padding-inline: var(--control-large-padding-inline);
-  border-radius: var(--control-large-radius);
-  font-size: var(--control-large-content-font-size);
-}
-
-:slot(button)[data-full-width='true'] {
-  width: 100%;
-}
-
-/* Variants */
-:slot(button)[data-variant='filled'] {
-  --btn-bg: var(--tint-600, var(--color-primary-600));
-  --btn-bg-hover: var(--tint-700, var(--color-primary-700));
-  --btn-bg-active: var(--tint-800, var(--color-primary-800));
-  --btn-fg: var(--color-on-accent);
-  --btn-border: transparent;
-}
-
-:slot(button)[data-variant='filled'][data-tint='neutral'] {
-  --btn-bg: var(--color-content);
-  --btn-bg-hover: var(--color-content-secondary);
-  --btn-bg-active: var(--color-content-muted);
-  --btn-fg: var(--color-surface);
-}
-
-:slot(button)[data-variant='tinted'] {
-  --btn-bg: color-mix(
-    in srgb,
-    var(--tint-500, var(--color-primary-500)) 14%,
-    transparent
-  );
-  --btn-bg-hover: color-mix(
-    in srgb,
-    var(--tint-500, var(--color-primary-500)) 22%,
-    transparent
-  );
-  --btn-bg-active: color-mix(
-    in srgb,
-    var(--tint-500, var(--color-primary-500)) 30%,
-    transparent
-  );
-  --btn-fg: var(--tint-700, var(--color-primary-700));
-  --btn-border: transparent;
-}
-
-:slot(button)[data-variant='plain'] {
-  --btn-bg: transparent;
-  --btn-bg-hover: var(--color-surface-subtle);
-  --btn-bg-active: var(--color-surface-inset);
-  --btn-fg: var(--tint-700, var(--color-content));
-  --btn-border: transparent;
-}
-
-:slot(button)[data-variant='plain']:not([data-tint]),
-:slot(button)[data-variant='plain'][data-tint='neutral'] {
-  --btn-fg: var(--color-content-secondary);
-}
-
-:slot(button)[data-variant='surface'] {
-  --btn-bg: var(--color-surface-inset);
-  --btn-bg-hover: var(--color-surface-sunken);
-  --btn-bg-active: var(--color-surface-sunken);
-  --btn-fg: var(--tint-700, var(--color-content));
-  --btn-border: var(--color-border);
-}
-
-:slot(button):not([data-variant])[data-tint]:not([data-tint='neutral']),
-:slot(button)[data-variant='outlined'][data-tint]:not([data-tint='neutral']) {
-  --btn-fg: var(--tint-700, var(--color-content));
-  --btn-border: color-mix(
-    in srgb,
-    var(--tint-500, var(--color-primary-500)) 38%,
-    var(--color-border-strong)
-  );
-}
-
-/* Dark theme adjustments for tinted / outlined foreground legibility */
-:host[data-theme$='-dark'] :slot(button)[data-variant='tinted'],
-:host[data-theme$='-dark'] :slot(button)[data-variant='plain'][data-tint]:not([data-tint='neutral']),
-:host[data-theme$='-dark'] :slot(button)[data-variant='outlined'][data-tint]:not([data-tint='neutral']) {
-  --btn-fg: var(--tint-300, var(--color-primary-300));
-}
-
-/* Links -------------------------------------------------------------------- */
-:slot(link) {
-  color: var(--color-primary-600);
-  text-decoration: underline;
-  text-underline-offset: 0.16em;
-  text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
-  transition: color var(--motion-duration) var(--motion-easing);
-}
-
-:host[data-theme$='-dark'] :slot(link) {
-  color: var(--color-primary-400);
-}
-
-:slot(link)[data-tint='neutral'] {
-  color: var(--color-content);
-}
-
-:slot(link):hover {
-  text-decoration-color: currentColor;
-}
+/* Zero-JS native form controls & bridges over React's button/link/switch CSS */
 
 /* Button group ------------------------------------------------------------- */
 :slot(button-group) {
@@ -175,6 +22,17 @@
 
 :slot(button-group) > :slot(button) + :slot(button) {
   margin-inline-start: calc(var(--spacing-px) * -1);
+}
+
+/* Native checkbox bridge for React's switch.css ---------------------------- */
+:slot(switch) {
+  appearance: none;
+  margin: 0;
+  vertical-align: middle;
+}
+
+:slot(switch)::before {
+  content: '';
 }
 
 /* Toggle button (checkbox-backed) ------------------------------------------ */
@@ -298,7 +156,7 @@
   background: var(--color-surface-raised);
   color: var(--color-content);
   border: var(--spacing-px) solid var(--color-border-strong);
-  border-radius: var(--control-medium-radius);
+  border-radius: var(--control-radius, var(--control-medium-radius));
   font-family: var(--body-medium-font-family);
   font-size: var(--body-medium-font-size);
   line-height: var(--body-medium-line-height);
@@ -309,22 +167,8 @@
 
 :slot(input),
 :slot(select) {
-  height: var(--control-medium-size);
+  height: var(--control-size, var(--control-medium-size));
   padding-inline: var(--spacing-2-5);
-}
-
-:slot(input)[data-size='small'],
-:slot(select)[data-size='small'] {
-  height: var(--control-small-size);
-  font-size: var(--body-small-font-size);
-  padding-inline: var(--spacing-2);
-}
-
-:slot(input)[data-size='large'],
-:slot(select)[data-size='large'] {
-  height: var(--control-large-size);
-  font-size: var(--body-large-font-size);
-  padding-inline: var(--spacing-3);
 }
 
 :slot(textarea) {
@@ -394,48 +238,6 @@
 
 :slot(input-group) > [data-slot='input-suffix'] {
   border-inline-start: var(--spacing-px) solid var(--color-border);
-}
-
-/* Switch ------------------------------------------------------------------- */
-:slot(switch) {
-  appearance: none;
-  position: relative;
-  display: inline-block;
-  flex-shrink: 0;
-  width: 2.25rem;
-  height: 1.25rem;
-  margin: 0;
-  border-radius: var(--radius-full);
-  background: var(--color-surface-sunken);
-  border: var(--spacing-px) solid var(--color-border-strong);
-  cursor: pointer;
-  vertical-align: middle;
-  transition:
-    background-color var(--motion-duration) var(--motion-easing),
-    border-color var(--motion-duration) var(--motion-easing);
-}
-
-:slot(switch)::before {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: calc(1.25rem - 6px);
-  height: calc(1.25rem - 6px);
-  border-radius: var(--radius-full);
-  background: var(--color-surface-raised);
-  box-shadow: var(--shadow-2xs);
-  transition: transform var(--motion-duration) var(--motion-easing);
-}
-
-:slot(switch):checked {
-  background: var(--color-primary-600);
-  border-color: transparent;
-}
-
-:slot(switch):checked::before {
-  transform: translateX(1rem);
-  background: var(--color-on-accent);
 }
 
 /* Slider ------------------------------------------------------------------- */
