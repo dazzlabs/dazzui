@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DazzUI Desktop Prototype</title>
+    <link rel="stylesheet" href="../dist/dazzui-html.css" />
+  </head>
+  <body data-dazzui data-theme="cobalt-light">
+    <main data-slot="container">
+      <section data-slot="window-frame">
+        <header data-slot="titlebar">
+          <span data-slot="traffic-lights" aria-hidden="true">
+            <i></i><i></i><i></i>
+          </span>
+          <strong>DazzBuild Studio — Workspace Prototype</strong>
+          <span style="margin-inline-start: auto" data-slot="row" data-gap="2">
+            <span data-slot="badge" data-tint="success">Connected</span>
+            <button
+              type="button"
+              data-size="small"
+              popovertarget="workspace-menu"
+              style="anchor-name: --workspace-menu"
+            >
+              Actions ▾
+            </button>
+            <button
+              type="button"
+              data-size="small"
+              data-variant="filled"
+              data-tint="primary"
+              commandfor="new-run-modal"
+              command="show-modal"
+            >
+              New Run
+            </button>
+          </span>
+        </header>
+
+        <div data-slot="app-shell">
+          <nav data-slot="activity-bar" aria-label="Primary views">
+            <a href="#builds" aria-current="page" title="Builds">B</a>
+            <a href="#hosts" title="Hosts">H</a>
+            <a href="#logs" title="Logs">L</a>
+          </nav>
+
+          <aside data-slot="sidebar" aria-label="Workspace navigation">
+            <div data-slot="nav-group">
+              <h3>Targets</h3>
+              <a data-slot="nav-item" href="#macos" aria-current="page">
+                <span>macOS 26</span>
+                <span data-slot="badge" data-tint="success">OK</span>
+              </a>
+              <a data-slot="nav-item" href="#windows">
+                <span>Windows 11</span>
+                <span data-slot="badge" data-tint="info">2</span>
+              </a>
+              <a data-slot="nav-item" href="#linux">
+                <span>Ubuntu 24.04</span>
+                <span data-slot="badge" data-tint="neutral">Idle</span>
+              </a>
+            </div>
+            <div data-slot="nav-group">
+              <h3>Packages</h3>
+              <ul data-slot="tree">
+                <li>
+                  <details open>
+                    <summary>packages/js</summary>
+                    <ul>
+                      <li><a href="#dazzui">dazzui</a></li>
+                      <li>
+                        <a href="#dazzui-html" aria-current="page"
+                          >dazzui-html</a
+                        >
+                      </li>
+                    </ul>
+                  </details>
+                </li>
+              </ul>
+            </div>
+          </aside>
+
+          <main data-slot="stack" data-gap="4">
+            <div data-slot="toolbar" role="toolbar" aria-label="Filter toolbar">
+              <div data-slot="search-field" style="flex: 1; min-width: 12rem">
+                <input
+                  type="search"
+                  data-size="small"
+                  placeholder="Filter builds, commits, or hosts..."
+                />
+              </div>
+              <fieldset data-slot="segmented-control">
+                <legend>Status filter</legend>
+                <label
+                  ><input type="radio" name="build-filter" checked />All</label
+                >
+                <label><input type="radio" name="build-filter" />Running</label>
+                <label><input type="radio" name="build-filter" />Failed</label>
+              </fieldset>
+            </div>
+
+            <div data-slot="tabs">
+              <label
+                ><input type="radio" name="proto-tab" checked />Recent
+                Builds</label
+              >
+              <section data-slot="stack" data-gap="4">
+                <div data-slot="stat-group">
+                  <article data-slot="stat">
+                    <span>Pass rate</span>
+                    <strong>98.4%</strong>
+                    <small data-slot="trend" data-direction="up" data-tint="success"
+                      >+1.2% this week</small
+                    >
+                  </article>
+                  <article data-slot="stat">
+                    <span>Median duration</span>
+                    <strong>1m 42s</strong>
+                    <small
+                      data-slot="trend"
+                      data-direction="down"
+                      data-tint="success"
+                      >-14s vs baseline</small
+                    >
+                  </article>
+                  <article data-slot="stat">
+                    <span>Active hosts</span>
+                    <strong>3 / 3</strong>
+                    <small data-slot="trend" data-direction="flat"
+                      >All healthy</small
+                    >
+                  </article>
+                </div>
+
+                <div data-slot="table" data-striped="true">
+                  <div data-slot="table-toolbar">
+                    <span data-slot="table-title">Pipeline Runs</span>
+                    <span data-slot="table-description"
+                      >Static prototype snapshot</span
+                    >
+                  </div>
+                  <div
+                    data-slot="table-scroll-container"
+                    role="region"
+                    aria-label="Pipeline runs"
+                    tabindex="0"
+                  >
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Run</th>
+                          <th>Target</th>
+                          <th>Status</th>
+                          <th data-align="end">Duration</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td><code>#418</code> Token &amp; HTML build</td>
+                          <td>macOS arm64</td>
+                          <td>
+                            <span data-slot="badge" data-tint="success"
+                              >Passed</span
+                            >
+                          </td>
+                          <td data-align="end">0m 34s</td>
+                        </tr>
+                        <tr>
+                          <td><code>#417</code> WinUI 3 smoke</td>
+                          <td>Windows x64</td>
+                          <td>
+                            <span data-slot="badge" data-tint="info"
+                              >Running</span
+                            >
+                          </td>
+                          <td data-align="end">1m 18s</td>
+                        </tr>
+                        <tr>
+                          <td><code>#416</code> GTK4 gallery</td>
+                          <td>Ubuntu x64</td>
+                          <td>
+                            <span data-slot="badge" data-tint="warning"
+                              >Queued</span
+                            >
+                          </td>
+                          <td data-align="end">—</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+
+              <label><input type="radio" name="proto-tab" />Environment</label>
+              <section>
+                <dl data-slot="key-value">
+                  <dt>Theme</dt>
+                  <dd>Cobalt Light</dd>
+                  <dt>Runtime JS</dt>
+                  <dd>0 KB (pure HTML + CSS)</dd>
+                  <dt>Shortcut</dt>
+                  <dd><kbd>⌘</kbd> <kbd>K</kbd></dd>
+                </dl>
+              </section>
+            </div>
+          </main>
+        </div>
+
+        <footer data-slot="status-bar">
+          <span
+            ><span
+              data-slot="status-dot"
+              data-tint="success"
+              aria-hidden="true"
+            ></span
+            >All 6 drawn themes synced</span
+          >
+          <span>main · UTF-8</span>
+        </footer>
+      </section>
+    </main>
+
+    <nav
+      id="workspace-menu"
+      popover
+      data-slot="dropdown"
+      data-anchored="true"
+      style="position-anchor: --workspace-menu"
+    >
+      <a href="#export">Export single-file HTML</a>
+      <a href="#copy">Copy shareable snippet</a>
+      <hr />
+      <button type="button" data-tint="danger">Reset prototype</button>
+    </nav>
+
+    <dialog
+      id="new-run-modal"
+      data-slot="modal"
+      aria-labelledby="new-run-title"
+    >
+      <header>
+        <h2 id="new-run-title">Trigger Verification Run</h2>
+        <button
+          type="button"
+          data-slot="close-button"
+          commandfor="new-run-modal"
+          command="close"
+          aria-label="Close"
+        >
+          ×
+        </button>
+      </header>
+      <div data-slot="modal-body">
+        <form data-slot="form" id="new-run-form">
+          <div data-slot="field">
+            <label data-slot="label" for="run-branch">Branch</label>
+            <input id="run-branch" type="text" value="main" required />
+          </div>
+          <div data-slot="field">
+            <label data-slot="label" for="run-host">Host</label>
+            <select id="run-host">
+              <option>macOS arm64</option>
+              <option>Windows x64</option>
+              <option>Ubuntu x64</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <footer>
+        <button
+          type="button"
+          commandfor="new-run-modal"
+          command="close"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          data-variant="filled"
+          data-tint="primary"
+          commandfor="new-run-modal"
+          command="close"
+        >
+          Start Run
+        </button>
+      </footer>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,354 @@
+/* Zero-JS native form controls & bridges over React's button/link/switch CSS */
+
+:slot(link) {
+  color: var(--color-primary-600);
+}
+
+:host[data-theme$='-dark'] :slot(link) {
+  color: var(--color-primary-400);
+}
+
+:slot(link)[data-tint='neutral'] {
+  color: var(--color-content);
+}
+
+:slot(stack) > :slot(button):not([data-full-width='true']) {
+  align-self: flex-start;
+}
+
+/* Button group ------------------------------------------------------------- */
+:slot(button-group) {
+  display: inline-flex;
+  align-items: center;
+}
+
+:slot(button-group) > :slot(button) {
+  border-radius: 0;
+}
+
+:slot(button-group) > :slot(button):first-child {
+  border-start-start-radius: var(--control-medium-radius);
+  border-end-start-radius: var(--control-medium-radius);
+}
+
+:slot(button-group) > :slot(button):last-child {
+  border-start-end-radius: var(--control-medium-radius);
+  border-end-end-radius: var(--control-medium-radius);
+}
+
+:slot(button-group) > :slot(button) + :slot(button) {
+  margin-inline-start: calc(var(--spacing-px) * -1);
+}
+
+/* Native checkbox bridge for React's switch.css ---------------------------- */
+:slot(switch) {
+  appearance: none;
+  margin: 0;
+  vertical-align: middle;
+}
+
+:slot(switch)::before {
+  content: '';
+}
+
+/* Toggle button (checkbox-backed) ------------------------------------------ */
+:slot(toggle-button) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1-5);
+  height: var(--control-medium-size);
+  padding-inline: var(--control-medium-padding-inline);
+  border-radius: var(--control-medium-radius);
+  border: var(--spacing-px) solid var(--color-border-strong);
+  background: var(--color-surface-raised);
+  color: var(--color-content-secondary);
+  @type label-medium;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--motion-duration) var(--motion-easing),
+    border-color var(--motion-duration) var(--motion-easing),
+    color var(--motion-duration) var(--motion-easing);
+}
+
+:slot(toggle-button) > input[type='checkbox'] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+:slot(toggle-button):has(> input:checked) {
+  background: color-mix(
+    in srgb,
+    var(--tint-500, var(--color-primary-500)) 16%,
+    var(--color-surface-raised)
+  );
+  border-color: color-mix(
+    in srgb,
+    var(--tint-500, var(--color-primary-500)) 45%,
+    var(--color-border-strong)
+  );
+  color: var(--tint-700, var(--color-primary-700));
+}
+
+:host[data-theme$='-dark'] :slot(toggle-button):has(> input:checked) {
+  color: var(--tint-300, var(--color-primary-300));
+}
+
+:slot(toggle-button):has(> input:focus-visible) {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* Segmented control (radio-backed) ----------------------------------------- */
+:slot(segmented-control) {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  margin: 0;
+  border: var(--spacing-px) solid var(--color-border);
+  border-radius: calc(var(--control-medium-radius) + 2px);
+  background: var(--color-surface-inset);
+}
+
+:slot(segmented-control) > legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:slot(segmented-control) > label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--control-medium-size) - 4px);
+  padding-inline: var(--spacing-3);
+  border-radius: var(--control-medium-radius);
+  color: var(--color-content-muted);
+  @type label-small;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--motion-duration) var(--motion-easing),
+    color var(--motion-duration) var(--motion-easing),
+    box-shadow var(--motion-duration) var(--motion-easing);
+}
+
+:slot(segmented-control) > label > input[type='radio'] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+:slot(segmented-control) > label:has(> input:checked) {
+  background: var(--color-surface-raised);
+  color: var(--color-content);
+  box-shadow: var(--shadow-2xs);
+}
+
+:slot(segmented-control) > label:has(> input:focus-visible) {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* Text inputs, textarea, select -------------------------------------------- */
+:slot(input),
+:slot(textarea),
+:slot(select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: var(--color-surface-raised);
+  color: var(--color-content);
+  border: var(--spacing-px) solid var(--color-border-strong);
+  border-radius: var(--control-radius, var(--control-medium-radius));
+  font-family: var(--body-medium-font-family);
+  font-size: var(--body-medium-font-size);
+  line-height: var(--body-medium-line-height);
+  transition:
+    border-color var(--motion-duration) var(--motion-easing),
+    box-shadow var(--motion-duration) var(--motion-easing);
+}
+
+:slot(input),
+:slot(select) {
+  height: var(--control-size, var(--control-medium-size));
+  padding-inline: var(--spacing-2-5);
+  line-height: normal;
+}
+
+:slot(select) {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-block;
+  padding-inline-end: var(--spacing-7);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%236b7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 0.75rem 0.75rem;
+}
+
+:slot(textarea) {
+  padding: var(--spacing-2) var(--spacing-2-5);
+  min-height: 5rem;
+  resize: vertical;
+}
+
+:slot(input)::placeholder,
+:slot(textarea)::placeholder {
+  color: var(--color-content-faint);
+}
+
+:slot(input):hover:not(:disabled),
+:slot(textarea):hover:not(:disabled),
+:slot(select):hover:not(:disabled) {
+  border-color: var(--color-border-muted);
+}
+
+:slot(input):is(:user-invalid, [aria-invalid='true']),
+:slot(textarea):is(:user-invalid, [aria-invalid='true']),
+:slot(select):is(:user-invalid, [aria-invalid='true']) {
+  border-color: var(--color-danger-500);
+}
+
+/* Search field & Input group ----------------------------------------------- */
+:slot(search-field) {
+  display: block;
+  min-width: 0;
+}
+
+:slot(input-group) {
+  display: flex;
+  align-items: stretch;
+  border: var(--spacing-px) solid var(--color-border-strong);
+  border-radius: var(--control-medium-radius);
+  background: var(--color-surface-raised);
+  overflow: hidden;
+}
+
+:slot(input-group):focus-within {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+:slot(input-group) > :slot(input) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  outline: none;
+}
+
+:slot(input-group) > [data-slot='input-prefix'],
+:slot(input-group) > [data-slot='input-suffix'] {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--spacing-2-5);
+  background: var(--color-surface-inset);
+  color: var(--color-content-muted);
+  @type body-small;
+  white-space: nowrap;
+}
+
+:slot(input-group) > [data-slot='input-prefix'] {
+  border-inline-end: var(--spacing-px) solid var(--color-border);
+}
+
+:slot(input-group) > [data-slot='input-suffix'] {
+  border-inline-start: var(--spacing-px) solid var(--color-border);
+}
+
+/* Slider ------------------------------------------------------------------- */
+:slot(slider) {
+  width: 100%;
+  accent-color: var(--color-primary-600);
+  cursor: pointer;
+}
+
+/* Form structure ----------------------------------------------------------- */
+:slot(form) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+:slot(fieldset),
+:slot(checkbox-group),
+:slot(radio-group) {
+  margin: 0;
+  padding: var(--spacing-3-5) var(--spacing-4);
+  border: var(--spacing-px) solid var(--color-border);
+  border-radius: var(--radius-large);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2-5);
+  min-width: 0;
+}
+
+:slot(fieldset) > legend,
+:slot(checkbox-group) > legend,
+:slot(radio-group) > legend {
+  @type label-medium;
+  color: var(--color-content);
+  padding-inline: var(--spacing-1);
+}
+
+:slot(checkbox-group) > label,
+:slot(radio-group) > label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  color: var(--color-content-secondary);
+  cursor: pointer;
+}
+
+:slot(field) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1-5);
+  min-width: 0;
+}
+
+label:slot(field) {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-2);
+  cursor: pointer;
+}
+
+:slot(label) {
+  @type label-medium;
+  color: var(--color-content);
+}
+
+:slot(description) {
+  @type body-small;
+  color: var(--color-content-muted);
+}
+
+:slot(field-error) {
+  @type body-small;
+  color: var(--color-danger-600);
+}
+
+:host[data-theme$='-dark'] :slot(field-error) {
+  color: var(--color-danger-400);
+}
+
+:slot(field) > :slot(field-error) {
+  display: none;
+}
+
+:slot(field):has(:is(:user-invalid, [aria-invalid='true'])) > :slot(field-error) {
+  display: block;
+}

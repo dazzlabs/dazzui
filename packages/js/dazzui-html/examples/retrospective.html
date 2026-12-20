@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>版本复盘 · DazzUI 跨平台发布</title>
+    <link rel="stylesheet" href="../dist/dazzui-html.css" />
+  </head>
+  <body data-dazzui data-theme="frost-light">
+    <main data-slot="container" data-width="reading">
+      <div data-slot="stack" data-gap="6">
+        <header data-slot="page-header">
+          <nav data-slot="breadcrumb" aria-label="面包屑">
+            <ol>
+              <li><a href="#releases">版本记录</a></li>
+              <li><a href="#2026-q4">2026 Q4</a></li>
+              <li aria-current="page">六主题体系复盘</li>
+            </ol>
+          </nav>
+          <h1>六主题体系上线复盘</h1>
+          <p>覆盖 React、Flutter、SwiftUI、GPUI、WinUI 3 与纯 HTML 六端协同。</p>
+        </header>
+
+        <ol data-slot="steps">
+          <li><span>1</span>冻结 Token 契约</li>
+          <li><span>2</span>六端回归校验</li>
+          <li aria-current="step"><span>3</span>复盘与归档</li>
+          <li><span>4</span>下一迭代启动</li>
+        </ol>
+
+        <div data-slot="row" data-justify="between">
+          <div data-slot="avatar-group" role="group" aria-label="参与成员">
+            <span data-slot="avatar" data-tint="primary" aria-label="林舟">林</span>
+            <span data-slot="avatar" data-tint="info" aria-label="苏禾">苏</span>
+            <span data-slot="avatar" data-tint="success" aria-label="陈默">陈</span>
+            <span data-slot="avatar-group-count">+3</span>
+          </div>
+          <div data-slot="tag-group">
+            <span data-slot="tag" data-tint="primary">Tokens</span>
+            <span data-slot="tag" data-tint="success">对比度零回归</span>
+            <span data-slot="tag">零 JS HTML</span>
+          </div>
+        </div>
+
+        <section data-slot="section">
+          <header data-slot="section-header">
+            <h2>里程碑时间线</h2>
+            <p>12 月 1 日 — 12 月 20 日</p>
+          </header>
+          <ol data-slot="timeline">
+            <li>
+              <time datetime="2026-12-05">12 月 5 日</time>
+              <strong>Cobalt 替换 Studio 完成</strong>
+              <p>统一 6 套手绘主题族的明暗对比度基线，清理历史遗留色阶。</p>
+            </li>
+            <li>
+              <time datetime="2026-12-14">12 月 14 日</time>
+              <strong>全平台一致性基线稳定</strong>
+              <p>修复跨平台控件尺寸偏差，CI 视觉对比通过率达 100%。</p>
+            </li>
+            <li>
+              <time datetime="2026-12-20">12 月 20 日</time>
+              <strong>发布 @dazzlabs/dazzui-html 与 Agent Skill</strong>
+              <p>直接从 React 组件 CSS 编译共有样式，零 JS 离线单文件可用。</p>
+            </li>
+          </ol>
+        </section>
+
+        <section data-slot="section">
+          <header data-slot="section-header">
+            <h2>遗留跟进项</h2>
+            <p>静态快照 · 勾选仅作本地阅读标记</p>
+          </header>
+          <div data-slot="table" data-striped="true">
+            <div data-slot="table-scroll-container" tabindex="0" role="region" aria-label="跟进事项">
+              <table>
+                <thead>
+                  <tr>
+                    <th>完成</th>
+                    <th>事项</th>
+                    <th>负责端</th>
+                    <th data-align="end">状态</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><input type="checkbox" checked aria-label="确认 React CSS 桥接编译" /></td>
+                    <td>React 组件 CSS 桥接编译与单测覆盖</td>
+                    <td>HTML / DS</td>
+                    <td data-align="end"><span data-slot="badge" data-tint="success">已完成</span></td>
+                  </tr>
+                  <tr>
+                    <td><input type="checkbox" checked aria-label="确认六套主题边界校验" /></td>
+                    <td>裁剪导入主题，仅保留 6 套手绘主题</td>
+                    <td>DS</td>
+                    <td data-align="end"><span data-slot="badge" data-tint="success">已完成</span></td>
+                  </tr>
+                  <tr>
+                    <td><input type="checkbox" aria-label="确认官网文档接入" /></td>
+                    <td>官网增加纯 HTML 示例在线预览页</td>
+                    <td>Website</td>
+                    <td data-align="end"><span data-slot="badge" data-tint="info">计划中</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,345 @@
+/* Desktop Window Frame & Titlebar ------------------------------------------ */
+:slot(window-frame) {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: var(--spacing-px) solid var(--color-border-strong);
+  border-radius: var(--frame-window-radius);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  min-width: 0;
+}
+
+:slot(titlebar) {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-height: var(--frame-titlebar-size);
+  padding-inline: var(--spacing-4);
+  background: var(--color-surface-chrome);
+  border-bottom: var(--spacing-px) solid var(--color-border);
+  user-select: none;
+}
+
+:slot(titlebar) > strong {
+  @type label-medium;
+  color: var(--color-content);
+}
+
+:slot(traffic-lights) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+:slot(traffic-lights) > i {
+  display: inline-block;
+  width: 0.72rem;
+  height: 0.72rem;
+  border-radius: var(--radius-full);
+  border: var(--spacing-px) solid color-mix(in srgb, #000000 12%, transparent);
+}
+
+:slot(traffic-lights) > i:nth-child(1) {
+  background: #ff5f57;
+}
+
+:slot(traffic-lights) > i:nth-child(2) {
+  background: #febc2e;
+}
+
+:slot(traffic-lights) > i:nth-child(3) {
+  background: #28c840;
+}
+
+/* Desktop App Shell -------------------------------------------------------- */
+:slot(app-shell) {
+  display: flex;
+  min-height: 28rem;
+  min-width: 0;
+  flex: 1;
+}
+
+:slot(app-shell) > main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--spacing-5);
+  background: var(--color-surface);
+}
+
+:slot(activity-bar) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: var(--frame-sidebar-icon-width);
+  padding: var(--spacing-2-5) var(--spacing-1-5);
+  background: var(--color-surface-chrome);
+  border-inline-end: var(--spacing-px) solid var(--color-border);
+  flex-shrink: 0;
+}
+
+:slot(activity-bar) > a,
+:slot(activity-bar) > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-small);
+  color: var(--color-content-muted);
+  text-decoration: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+:slot(activity-bar) > :is(a, button)[aria-current='page'] {
+  background: color-mix(in srgb, var(--color-primary-500) 14%, transparent);
+  color: var(--color-primary-700);
+}
+
+:host[data-theme$='-dark'] :slot(activity-bar) > :is(a, button)[aria-current='page'] {
+  color: var(--color-primary-300);
+}
+
+:slot(sidebar) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  width: var(--frame-aside-width);
+  padding: var(--spacing-3);
+  background: var(--color-surface-column);
+  border-inline-end: var(--spacing-px) solid var(--color-border);
+  flex-shrink: 0;
+}
+
+@media (max-width: 48rem) {
+  :slot(app-shell) {
+    flex-direction: column;
+  }
+
+  :slot(sidebar) {
+    width: 100%;
+    border-inline-end: 0;
+    border-bottom: var(--spacing-px) solid var(--color-border);
+  }
+}
+
+:slot(nav-group) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--frame-nav-gap);
+}
+
+:slot(nav-group) > h3 {
+  @type label-tiny;
+  color: var(--color-content-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: var(--spacing-1) var(--spacing-2);
+}
+
+:slot(nav-item) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+  padding: var(--spacing-1-5) var(--spacing-2-5);
+  border-radius: var(--radius-small);
+  color: var(--color-content-nav);
+  text-decoration: none;
+  border: 0;
+  background: transparent;
+  @type body-small;
+  font-weight: var(--base-font-weight-medium);
+  cursor: pointer;
+  transition: background-color var(--motion-duration) var(--motion-easing);
+}
+
+:slot(nav-item):hover {
+  background: var(--color-surface-subtle);
+  color: var(--color-content);
+}
+
+:slot(nav-item)[aria-current='page'] {
+  background: color-mix(in srgb, var(--color-primary-500) 14%, transparent);
+  color: var(--color-primary-700);
+  font-weight: var(--base-font-weight-semibold);
+}
+
+:host[data-theme$='-dark'] :slot(nav-item)[aria-current='page'] {
+  color: var(--color-primary-300);
+}
+
+/* Toolbar, Status Bar, Sticky Bar ------------------------------------------ */
+:slot(toolbar) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-2) var(--spacing-3-5);
+  background: var(--color-surface-chrome);
+  border-bottom: var(--spacing-px) solid var(--color-border);
+}
+
+:slot(status-bar) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding: var(--spacing-1-5) var(--spacing-3-5);
+  background: var(--color-surface-chrome);
+  border-top: var(--spacing-px) solid var(--color-border);
+  @type body-small;
+  color: var(--color-content-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+:slot(status-bar) > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1-5);
+}
+
+:slot(sticky-bar) {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding: var(--spacing-2-5) var(--spacing-4);
+  background: color-mix(in srgb, var(--color-surface-chrome) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: var(--spacing-px) solid var(--color-border);
+}
+
+:slot(sticky-bar)[data-placement='bottom'] {
+  top: auto;
+  bottom: 0;
+  border-bottom: 0;
+  border-top: var(--spacing-px) solid var(--color-border);
+}
+
+/* Preferences -------------------------------------------------------------- */
+:slot(preferences) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-5);
+}
+
+:slot(preference-group) {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: var(--spacing-px) solid var(--color-border);
+  border-radius: var(--radius-large);
+  background: var(--color-surface-grouped);
+  overflow: hidden;
+}
+
+:slot(preference-group) > h3,
+:slot(preference-group) > legend {
+  padding: var(--spacing-2-5) var(--spacing-4);
+  background: var(--color-surface-chrome);
+  border-bottom: var(--spacing-px) solid var(--color-border);
+  @type label-small;
+  color: var(--color-content-muted);
+  width: 100%;
+}
+
+:slot(preference-row) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  padding: var(--spacing-3) var(--spacing-4);
+  border-bottom: var(--spacing-px) solid var(--color-border);
+}
+
+:slot(preference-row):last-child {
+  border-bottom: 0;
+}
+
+:slot(preference-row) > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+:slot(preference-row) > div:first-child > strong {
+  @type body-medium;
+  font-weight: var(--base-font-weight-medium);
+  color: var(--color-content);
+}
+
+:slot(preference-row) > :not(:first-child) {
+  flex-shrink: 0;
+}
+
+:slot(preference-row) > :is(select, input:not([type='checkbox'], [type='radio'])) {
+  width: auto;
+}
+
+/* Breadcrumb & Pagination -------------------------------------------------- */
+:slot(breadcrumb) > ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1-5);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  @type body-small;
+  color: var(--color-content-muted);
+}
+
+:slot(breadcrumb) > ol > li + li::before {
+  content: '/';
+  margin-inline-end: var(--spacing-1-5);
+  color: var(--color-content-faint);
+}
+
+:slot(breadcrumb) [aria-current='page'] {
+  color: var(--color-content);
+  font-weight: var(--base-font-weight-medium);
+}
+
+:slot(pagination) > ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+:slot(pagination) a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.85rem;
+  height: 1.85rem;
+  padding-inline: var(--spacing-2);
+  border-radius: var(--radius-small);
+  border: var(--spacing-px) solid var(--color-border);
+  background: var(--color-surface-raised);
+  color: var(--color-content-secondary);
+  text-decoration: none;
+  @type label-small;
+  font-variant-numeric: tabular-nums;
+}
+
+:slot(pagination) a[aria-current='page'] {
+  background: var(--color-primary-600);
+  border-color: transparent;
+  color: var(--color-on-accent);
+}

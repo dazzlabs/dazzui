@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DazzUI HTML Technical Guide</title>
+    <link rel="stylesheet" href="../dist/dazzui-html.css" />
+  </head>
+  <body data-dazzui data-theme="frost-light">
+    <main data-slot="container" data-width="reading">
+      <div data-slot="stack" data-gap="6">
+        <header data-slot="page-header">
+          <nav data-slot="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="#docs">Docs</a></li>
+              <li><a href="#packages">Packages</a></li>
+              <li aria-current="page">dazzui-html</li>
+            </ol>
+          </nav>
+          <h1>Zero-JS Semantic HTML with DazzUI</h1>
+          <p>
+            One scoped stylesheet generated from the six drawn DazzUI theme
+            families — built for coding agents producing prototypes and reports.
+          </p>
+        </header>
+
+        <ol data-slot="steps">
+          <li><span>1</span>Generate tokens</li>
+          <li aria-current="step"><span>2</span>Author semantic HTML</li>
+          <li><span>3</span>Open offline</li>
+        </ol>
+
+        <article data-slot="prose">
+          <h2>Scoping &amp; Isolation</h2>
+          <p>
+            Every token and component selector is scoped to
+            <code>[data-dazzui]</code>. Nothing lands on <code>:root</code>, so
+            multiple themed islands can live inside a host page without
+            colliding with existing CSS.
+          </p>
+
+          <blockquote>
+            One token source and an implementation per UI toolkit — anything a
+            platform needs belongs in <code>ds</code>.
+            <cite>— DazzUI Architecture Spec</cite>
+          </blockquote>
+
+          <figure data-slot="code-block" data-lines="true">
+            <figcaption>snippet.html</figcaption>
+            <pre
+              tabindex="0"
+              aria-label="Minimal DazzUI HTML snippet"
+            ><code><span>&lt;div data-dazzui data-theme="cobalt-dark"&gt;</span>
+<span>  &lt;article data-slot="card"&gt;</span>
+<span>    &lt;h3 data-slot="card-title"&gt;Release Ready&lt;/h3&gt;</span>
+<span>    &lt;button type="button" data-variant="filled" data-tint="primary"&gt;Ship&lt;/button&gt;</span>
+<span>  &lt;/article&gt;</span>
+<span>&lt;/div&gt;</span></code></pre>
+          </figure>
+
+          <h2>Release Timeline</h2>
+          <ol data-slot="timeline">
+            <li>
+              <time datetime="2026-12-18">Dec 18, 2026</time>
+              <strong>Six-theme token subset</strong>
+              <p>
+                Added <code>html/tokens.css</code> and
+                <code>html/control.css</code> to the Terrazzo pipeline.
+              </p>
+            </li>
+            <li>
+              <time datetime="2026-12-20">Dec 20, 2026</time>
+              <strong>Skill &amp; Manifest shipped</strong>
+              <p>
+                Published <code>skills/dazzui-html/</code> with offline CSS,
+                manifest, and six reference templates.
+              </p>
+            </li>
+          </ol>
+        </article>
+      </div>
+    </main>
+  </body>
+</html>

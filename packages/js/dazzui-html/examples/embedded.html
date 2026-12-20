@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DazzUI Embedded &amp; Multi-Theme Isolation</title>
+    <link rel="stylesheet" href="../dist/dazzui-html.css" />
+    <style>
+      body {
+        margin: 0;
+        padding: 2rem;
+        font-family: Georgia, serif;
+        background: #f2f2f2;
+        color: #222;
+      }
+      .host-note {
+        margin-bottom: 1.5rem;
+        padding: 1rem;
+        border: 2px dashed #999;
+        background: #fff;
+      }
+      .islands {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+        gap: 1.25rem;
+      }
+      .island {
+        padding: 1.25rem;
+        border-radius: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="host-note">
+      <strong>Host Page (Unscoped):</strong> Outside
+      <code>[data-dazzui]</code>, host typography and native
+      <button type="button">Host Button</button> stay untouched.
+    </div>
+
+    <div class="islands">
+      <section class="island" data-dazzui data-theme="cobalt-light">
+        <div data-slot="stack" data-gap="3">
+          <span data-slot="badge" data-tint="primary">cobalt-light</span>
+          <p>Scoped island with DazzUI Cobalt Light tokens.</p>
+          <div data-slot="row">
+            <button type="button" data-variant="filled" data-tint="primary">
+              Primary
+            </button>
+            <span data-dazzui-ignore>
+              <button type="button">Ignored Host Button</button>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section class="island" data-dazzui data-theme="ember-dark">
+        <div data-slot="stack" data-gap="3">
+          <span data-slot="badge" data-tint="warning">ember-dark</span>
+          <p>Side-by-side Ember Dark island on the same page.</p>
+          <button type="button" data-variant="filled" data-tint="primary">
+            Action
+          </button>
+        </div>
+      </section>
+
+      <section class="island" data-dazzui data-theme="nocturne-dark">
+        <div data-slot="stack" data-gap="3">
+          <span data-slot="badge" data-tint="info">nocturne-dark</span>
+          <p>Side-by-side Nocturne Dark island with tighter corners.</p>
+          <button type="button" data-variant="tinted" data-tint="primary">
+            Inspect
+          </button>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>
