@@ -94,16 +94,21 @@ function validateManifest(manifest) {
  * Remove `--base-color-*` declarations never referenced by any of the 6 drawn
  * themes (e.g., imported Omarchy/desktop/application palettes).
  */
-function pruneUnusedBaseColors(root) {
+function pruneUnusedBaseColors(root, extraCssText = '') {
   const referenced = new Set()
   const varRef = /var\(\s*(--[a-z0-9-]+)\b/gi
 
-  root.walkDecls(decl => {
-    if (decl.prop.startsWith('--base-color-')) return
+  const collectFromText = text => {
     let match
-    while ((match = varRef.exec(decl.value)) !== null) {
+    while ((match = varRef.exec(text)) !== null) {
       referenced.add(match[1])
     }
+  }
+
+  collectFromText(extraCssText)
+  root.walkDecls(decl => {
+    if (decl.prop.startsWith('--base-color-')) return
+    collectFromText(decl.value)
   })
 
   let changed = true
@@ -128,9 +133,9 @@ function pruneUnusedBaseColors(root) {
   })
 }
 
-function scopeTokenSheet(cssText, from) {
+function scopeTokenSheet(cssText, from, controlCssText = '') {
   const parsed = postcss.parse(cssText, { from })
-  pruneUnusedBaseColors(parsed)
+  pruneUnusedBaseColors(parsed, controlCssText)
 
   parsed.walkRules(rule => {
     const selectors = rule.selectors.map(sel => {
@@ -374,14 +379,10 @@ export function compile() {
   )
 
   // 1. Six-theme design tokens + full control recipe state machine from ds.
-  bundle.append(scopeTokenSheet(readFileSync(tokensPath, 'utf8'), tokensPath))
-  bundle.append(
-    scopeControlSheet(
-      readFileSync(controlPath, 'utf8'),
-      controlPath,
-      manifest.slots
-    )
-  )
+  const tokensCss = readFileSync(tokensPath, 'utf8')
+  const controlCss = readFileSync(controlPath, 'utf8')
+  bundle.append(scopeTokenSheet(tokensCss, tokensPath, controlCss))
+  bundle.append(scopeControlSheet(controlCss, controlPath, manifest.slots))
 
   // 2. Base document reset, prose typography, and responsive layout primitives.
   for (const name of ['base.css', 'prose.css', 'layout.css']) {

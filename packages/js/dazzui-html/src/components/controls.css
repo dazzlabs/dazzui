@@ -169,6 +169,12 @@
 :slot(select) {
   height: var(--control-size, var(--control-medium-size));
   padding-inline: var(--spacing-2-5);
+  line-height: normal;
+}
+
+:slot(select) {
+  display: inline-block;
+  padding-inline-end: var(--spacing-6);
 }
 
 :slot(textarea) {

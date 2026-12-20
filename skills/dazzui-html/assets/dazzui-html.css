@@ -206,6 +206,8 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   --base-color-sky-800: #00598a;
   --base-color-sky-900: #024a70;
   --base-color-sky-950: #052f4a;
+  --base-color-transparent: #00000000;
+  --base-color-white: #ffffff;
   --base-control-height-large: 2rem;
   --base-control-height-medium: 1.75rem;
   --base-control-height-small: 1.5rem;
@@ -4672,6 +4674,12 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
 :where([data-dazzui]) :where(:is(select:not([data-slot]), select[data-slot="select"])):not([data-dazzui-ignore], [data-dazzui-ignore] *) {
   height: var(--control-size, var(--control-medium-size));
   padding-inline: var(--spacing-2-5);
+  line-height: normal;
+}
+
+:where([data-dazzui]) :where(:is(select:not([data-slot]), select[data-slot="select"])):not([data-dazzui-ignore], [data-dazzui-ignore] *) {
+  display: inline-block;
+  padding-inline-end: var(--spacing-6);
 }
 
 :where([data-dazzui]) :where(:is(textarea:not([data-slot]), textarea[data-slot="textarea"])):not([data-dazzui-ignore], [data-dazzui-ignore] *) {
@@ -5472,6 +5480,9 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
 
 :where([data-dazzui]) :where(:is(div[data-slot="preference-row"], label[data-slot="preference-row"]) > :not(:first-child)):not([data-dazzui-ignore], [data-dazzui-ignore] *) {
   flex-shrink: 0;
+}
+
+:where([data-dazzui]) :where(:is(div[data-slot="preference-row"], label[data-slot="preference-row"]) > :is(select, input:not([type='checkbox'], [type='radio']))):not([data-dazzui-ignore], [data-dazzui-ignore] *) {
   width: auto;
 }
 
@@ -6128,13 +6139,14 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   color: var(--color-content);
 }
 
-:where([data-dazzui]) :where(:is(figure[data-slot="donut-chart"]) > svg):not([data-dazzui-ignore], [data-dazzui-ignore] *) {
+:where([data-dazzui]) :where(:is(figure[data-slot="donut-chart"]) svg):not([data-dazzui-ignore], [data-dazzui-ignore] *) {
   width: 8rem;
   height: 8rem;
+  flex-shrink: 0;
   transform: rotate(-90deg);
 }
 
-:where([data-dazzui]) :where(:is(figure[data-slot="donut-chart"]) > svg > circle):not([data-dazzui-ignore], [data-dazzui-ignore] *) {
+:where([data-dazzui]) :where(:is(figure[data-slot="donut-chart"]) svg > circle):not([data-dazzui-ignore], [data-dazzui-ignore] *) {
   fill: none;
   stroke-width: 16;
 }

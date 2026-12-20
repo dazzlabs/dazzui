@@ -282,6 +282,9 @@
 
 :slot(preference-row) > :not(:first-child) {
   flex-shrink: 0;
+}
+
+:slot(preference-row) > :is(select, input:not([type='checkbox'], [type='radio'])) {
   width: auto;
 }
 

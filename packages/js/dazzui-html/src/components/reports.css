@@ -195,13 +195,14 @@
   color: var(--color-content);
 }
 
-:slot(donut-chart) > svg {
+:slot(donut-chart) svg {
   width: 8rem;
   height: 8rem;
+  flex-shrink: 0;
   transform: rotate(-90deg);
 }
 
-:slot(donut-chart) > svg > circle {
+:slot(donut-chart) svg > circle {
   fill: none;
   stroke-width: 16;
 }

@@ -82,6 +82,10 @@ test('compiles shared React CSS without leaking .dz-* selectors', () => {
     'must preserve ds control state machine'
   )
   assert.ok(
+    css.includes('--base-color-white'),
+    'must retain base colors referenced by control.css'
+  )
+  assert.ok(
     css.includes('--wash-surface'),
     'must include compiled React card/callout washes'
   )
