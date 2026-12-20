@@ -175,6 +175,14 @@ internal static class SelectPopupTests
                 await File.AppendAllTextAsync(Path.Combine(output, "select-typeahead.jsonl"), diagnostic + Environment.NewLine);
                 Check(matchedReference, $"{name}: open Select typeahead must skip disabled options and leave the committed value unchanged: {diagnostic}");
                 NativeKeyboard.Press(shell, 0x1B); await Settle(shell);
+                Check(!select.IsDropDownOpen && select.Value == "grace", $"{name}: Escape committed a typeahead match.");
+                expand.Expand(); await Settle(shell);
+                NativeKeyboard.Press(shell, 0x41); await Settle(shell);
+                Check(select.IsDropDownOpen && select.Value == "grace"
+                    && ReferenceEquals(FocusManager.GetFocusedElement(shell.XamlRoot), ada),
+                    $"{name}: reopening retained the previous search or committed Ada early.");
+                NativeKeyboard.Press(shell, 0x0D); await Settle(shell);
+                Check(!select.IsDropDownOpen && select.Value == "ada", $"{name}: Enter did not commit the typeahead match.");
             }
             finally { expand.Collapse(); await Settle(shell); }
         }

@@ -60,6 +60,7 @@ export type TextFieldProps =
   | (ControlBase & {
       multiline: true
       clearable?: never
+      onValueChange?: Input.Props['onValueChange']
       showCount?: boolean
       autoGrow?: boolean
       leading?: never
@@ -93,6 +94,10 @@ export function TextField({
   const resolvedTint = tintFor(state, tint)
   const [local, setLocal] = useState(() => String(props.defaultValue ?? ''))
   const value = String(props.value ?? local)
+  const handleValueChange: Input.Props['onValueChange'] = (next, details) => {
+    props.onValueChange?.(next, details)
+    if (props.value === undefined && !details.isCanceled) setLocal(next)
+  }
   const area = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
     const el = area.current
@@ -143,10 +148,7 @@ export function TextField({
           className="dz-text-field__input"
           style={inputStyle}
           {...inputProps}
-          onValueChange={(next, details) => {
-            inputProps.onValueChange?.(next, details)
-            if (clearable && !details.isCanceled) setLocal(next)
-          }}
+          onValueChange={clearable ? handleValueChange : props.onValueChange}
         />
         {clearable && value && !disabled && !inputProps.readOnly ? (
           <IconButton
@@ -198,7 +200,9 @@ export function TextField({
       {...shared}
       {...(props as Input.Props)}
       ref={area}
-      onValueChange={showCount || autoGrow ? setLocal : undefined}
+      onValueChange={
+        showCount || autoGrow ? handleValueChange : props.onValueChange
+      }
     />
   )
   return showCount ? (

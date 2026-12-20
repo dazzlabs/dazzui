@@ -182,9 +182,14 @@ internal static class SmokeTest
                 {
                     File.WriteAllText(Path.Combine(output, "progress.txt"), $"{choice.Id} · {page ?? "overview"} ({renders + 1}/{total})");
                     var clock = System.Diagnostics.Stopwatch.StartNew();
-                    shell.Open(page);
+                    // Consecutive imported themes exercise the same overview.
+                    // Switch its live theme instead of allocating a fresh tree
+                    // of every component before each full-window capture.
+                    if (page is not null || shell.CurrentPage is not Overview) shell.Open(page);
                     var opened = clock.ElapsedMilliseconds;
                     await Settle(shell);
+                    if (page is null && (shell.CurrentPage is not Overview overview || Appearance.GetTheme(overview).Name != choice.Id))
+                        throw new InvalidOperationException($"Overview did not inherit {choice.Id}.");
                     var settled = clock.ElapsedMilliseconds;
                     var bitmap = await CaptureAsync(shell);
                     File.AppendAllText(Path.Combine(output, "timings.txt"), $"{choice.Id} {page ?? "overview"} open={opened} settle={settled - opened} render={clock.ElapsedMilliseconds - settled} gc={GC.CollectionCount(2)}\n");

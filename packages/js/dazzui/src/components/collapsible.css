@@ -119,6 +119,14 @@
   transition: height var(--motion-duration) var(--motion-easing);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  /* Base UI checks both durations on an initially open panel. Keep the
+     reduced height transition without introducing a keyframe animation. */
+  .dz-disclosure__panel {
+    animation-duration: initial !important;
+  }
+}
+
 .dz-disclosure__panel[data-starting-style],
 .dz-disclosure__panel[data-ending-style] {
   height: 0;

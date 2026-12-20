@@ -83,8 +83,19 @@ fn main() {
     shell.list_toggle.emit_clicked();
     shell.list_toggle.emit_clicked();
     shell.themes.select(Theme::default());
+    // A busy display can finish dispatching the previous page's events
+    // before GTK has allocated the newly installed tree.
+    let settle_page = || {
+        for _ in 0..20 {
+            settle();
+            if shell.widget.width() > 0 && shell.widget.height() > 0 {
+                return;
+            }
+        }
+        panic!("The shell did not receive a layout allocation");
+    };
     shell.open(None);
-    settle();
+    settle_page();
     let directory = std::path::Path::new("/tmp/dazzui-gtk4-shell");
     std::fs::create_dir_all(directory).unwrap();
     screenshot(
@@ -96,7 +107,7 @@ fn main() {
     )
     .unwrap();
     shell.open(Some("button"));
-    settle();
+    settle_page();
     screenshot(
         shell.widget.upcast_ref(),
         shell.widget.upcast_ref(),

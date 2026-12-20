@@ -21,7 +21,7 @@ internal static class ButtonParityTests
     internal static async Task RunAsync(Shell shell, string output)
     {
         var source = JsonNode.Parse("""
-            {"$el":"Button","props":{"size":"large","shortcut":{"$el":"KeyCap","props":{"variant":"key","size":"large"},"children":["Ctrl+S"]}},"children":["Save",{"$el":"Icon","props":{"icon":{"$icon":"ArrowDownload20Regular"}}}]}
+            {"$el":"Button","props":{"size":"large","shortcut":{"$el":"KeyCap","props":{"variant":"key","size":"large"},"children":["Ctrl+S"]}},"children":["Save",{"$el":"Icon","props":{"icon":{"$icon":"ArrowDownload16Regular"}}}]}
             """)!;
         var shortcut = source["props"]!["shortcut"]!;
         var built = new List<UIElement>();

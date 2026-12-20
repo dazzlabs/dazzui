@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
+import { desktopScene } from './desktop-scene.mjs'
 
 test('checkbox groups restore mixed selections and preserve disabled children', async () => {
   const fixture = '/checkbox-group-fixture.js'
@@ -536,6 +537,27 @@ test('modal exit retains content and focus until its transitions finish', async 
   } finally {
     await browser.close()
     await server.close()
+  }
+})
+
+test('reduced motion keeps disclosure panels on a single transition', async t => {
+  const { page } = await desktopScene(t, 'collapsible')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const scene of ['collapsible/preview', 'accordion/preview']) {
+    await page.evaluate(
+      scene => window.conformance.show(scene, 'cobalt-light'),
+      scene
+    )
+    const panel = page.locator('.dz-disclosure__panel').first()
+    const trigger = page.locator('.dz-disclosure__trigger').first()
+    assert.equal(
+      await panel.evaluate(el => getComputedStyle(el).animationDuration),
+      '0s'
+    )
+    await trigger.click()
+    await panel.waitFor({ state: 'hidden' })
+    await trigger.click()
+    await panel.waitFor({ state: 'visible' })
   }
 })
 

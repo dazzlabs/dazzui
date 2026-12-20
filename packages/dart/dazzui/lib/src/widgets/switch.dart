@@ -9,7 +9,7 @@
 
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/cupertino.dart'
+import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoColors, CupertinoDynamicColor, CupertinoThemeData;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -582,39 +582,29 @@ const Duration _kToggleDuration = Duration(milliseconds: 200);
 
 class _RenderSwitch extends RenderConstrainedBox {
   _RenderSwitch({
-    required bool value,
+    required this._value,
     required double switchWidth,
     required double switchHeight,
-    required double trackWidth,
-    required double trackHeight,
+    required this._trackWidth,
+    required this._trackHeight,
     required double thumbSize,
-    required Color activeColor,
-    required Color trackColor,
+    required this._activeColor,
+    required this._trackColor,
     required Color thumbColor,
-    required Color focusColor,
-    ValueChanged<bool>? onChanged,
-    required TextDirection textDirection,
-    required bool isFocused,
+    required this._focusColor,
+    this._onChanged,
+    required this._textDirection,
+    required this._isFocused,
     required _SwitchState state,
-    required (Color onLabelColor, Color offLabelColor)? onOffLabelColors,
-  }) : _value = value,
-       _switchWidth = switchWidth,
+    required this._onOffLabelColors,
+  }) : _switchWidth = switchWidth,
        _switchHeight = switchHeight,
-       _trackWidth = trackWidth,
-       _trackHeight = trackHeight,
        _thumbSize = thumbSize,
-       _activeColor = activeColor,
-       _trackColor = trackColor,
-       _focusColor = focusColor,
        _thumbPainter = SwitchThumbPainter(
          color: thumbColor,
          radius: thumbSize / 2,
        ),
-       _onChanged = onChanged,
-       _textDirection = textDirection,
-       _isFocused = isFocused,
        _state = state,
-       _onOffLabelColors = onOffLabelColors,
        super(
          additionalConstraints: BoxConstraints.tightFor(
            width: switchWidth,

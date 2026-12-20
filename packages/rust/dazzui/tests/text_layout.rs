@@ -31,6 +31,7 @@ impl Render for Labels {
                 div()
                     .w(px(80.))
                     .type_style(cx.theme().label_medium.with_weight(500))
+                    .flex_none()
                     .truncate()
                     .debug_selector(|| "truncated".into())
                     .child(dazzui::foundation::text_child(

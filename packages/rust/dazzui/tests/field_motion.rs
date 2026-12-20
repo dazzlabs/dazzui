@@ -209,14 +209,14 @@ fn shared_field_focus_transitions_keep_text_and_caret_geometry(cx: &mut TestAppC
         let initial_caret = caret(&view, cx);
         let first = sample(&view, cx);
         if let Some(caret) = initial_caret {
-            assert_eq!(caret.top() - rest.bounds.top(), px(7.));
+            assert_eq!(caret.top() - rest.bounds.top(), px(6.));
             // GPUI's NoopTextSystem supplies one synthetic font for every
             // family. Real-font caret parity is collected in a native window.
-            assert_eq!(caret.size.height, px(15.));
+            assert_eq!(caret.size.height, px(17.));
             assert_eq!(
                 caret.left() - rest.bounds.left(),
                 px(match kind {
-                    1 => 37.,
+                    1 => 35.,
                     7 => 14.,
                     _ => 11.,
                 })

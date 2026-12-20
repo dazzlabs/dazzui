@@ -790,7 +790,7 @@ fn main() {
         );
     }
     // A segment's glyph beside its label is drawn as Button draws one: 2px
-    // under the medium profile's 16px icon, 8px before the label, and the
+    // under the medium profile's 16px icon, 6px before the label, and the
     // leading end 2px under `spacing-3`. A glyph alone keeps the full 16px.
     let segment = labelled.first_child().unwrap();
     let content = segment.first_child().unwrap();
@@ -799,7 +799,7 @@ fn main() {
     let g = glyph.compute_bounds(&content).unwrap();
     let t = text.compute_bounds(&content).unwrap();
     assert_eq!(g.width() as i32, 14, "segment glyph size");
-    assert_eq!((t.x() - g.x() - g.width()) as i32, 8, "segment glyph gap");
+    assert_eq!((t.x() - g.x() - g.width()) as i32, 6, "segment glyph gap");
     let (sb, cb) = (
         segment.compute_bounds(&segment_row).unwrap(),
         content.compute_bounds(&segment_row).unwrap(),

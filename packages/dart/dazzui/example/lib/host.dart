@@ -1,5 +1,6 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show DefaultCupertinoLocalizations;
 import 'package:dazzui/dazzui.dart';
-import 'package:flutter/cupertino.dart' show DefaultCupertinoLocalizations;
 
 /// The plumbing an app is, with material left out of it.
 ///

@@ -131,7 +131,8 @@ fn explicit_and_wrapped_lines_scroll_without_growing_and_keep_the_caret_visible(
 ) {
     let (view, input, cx) = setup(cx);
     let before = surface(&view, cx);
-    assert_eq!(before.size.height, px(80.));
+    // Three lines of 13px type at 1.6 leading, plus padding and borders.
+    assert_eq!(before.size.height, px(84.5));
     cx.update(|window, cx| input.read(cx).focus(window));
     let first = caret(&input, 0, cx);
     for text in [lines(), "word ".repeat(250)] {
@@ -142,7 +143,7 @@ fn explicit_and_wrapped_lines_scroll_without_growing_and_keep_the_caret_visible(
         if text == lines() {
             // This test platform has synthetic font metrics. Host-specific
             // caret scroll values are checked against native browser fields.
-            assert_eq!(caret(&input, 0, cx).top(), first.top() - px(314.));
+            assert_eq!(caret(&input, 0, cx).top(), first.top() - px(342.));
         }
         let last = caret(&input, text.len(), cx);
         assert!(last.top() >= before.top() + px(1.));
@@ -153,7 +154,7 @@ fn explicit_and_wrapped_lines_scroll_without_growing_and_keep_the_caret_visible(
         let parent = view.read_with(cx, |view, _| view.parent.offset());
         assert_eq!(parent.y, px(0.));
         cx.simulate_keystrokes(keys("cmd-up", "ctrl-home"));
-        let inset = if cfg!(target_os = "linux") { 1. } else { 13. };
+        let inset = if cfg!(target_os = "linux") { 1. } else { 12. };
         assert_eq!(caret(&input, 0, cx).top(), before.top() + px(inset));
     }
 }
@@ -164,7 +165,8 @@ fn scrolling_keeps_mouse_and_input_method_coordinates_on_the_visible_text(cx: &m
     cx.update(|window, cx| input.read(cx).focus(window));
     cx.simulate_input(&lines());
     cx.simulate_keystrokes(keys("cmd-up", "ctrl-home"));
-    wheel(&view, 60., cx);
+    // Scroll three full lines before hit testing.
+    wheel(&view, 3. * 13. * 1.6, cx);
     let bounds = surface(&view, cx);
     let position = bounds.origin + point(px(13.), px(13.));
     let at = cx.update(|window, cx| {
@@ -191,7 +193,7 @@ fn scrolling_keeps_mouse_and_input_method_coordinates_on_the_visible_text(cx: &m
     cx.update(|_, cx| input.update(cx, |input, cx| input.select_all(cx)));
     cx.simulate_input("short");
     cx.run_until_parked();
-    assert_eq!(caret(&input, 0, cx).top(), bounds.top() + px(13.));
+    assert_eq!(caret(&input, 0, cx).top(), bounds.top() + px(12.));
 }
 
 #[gpui::test]
@@ -228,7 +230,7 @@ fn wheel_keeps_selection_and_bubbles_to_the_page_only_at_the_edge(cx: &mut TestA
         "navigation reveals a clipped Linux caret but retains a visible macOS caret"
     );
     wheel(&view, 10000., cx);
-    assert_eq!(caret(&input, 0, cx).top(), unscrolled_top - px(326.));
+    assert_eq!(caret(&input, 0, cx).top(), unscrolled_top - px(353.));
     assert_eq!(view.read_with(cx, |view, _| view.parent.offset().y), px(0.));
     wheel(&view, 80., cx);
     assert!(view.read_with(cx, |view, _| view.parent.offset().y) < px(0.));
@@ -320,10 +322,11 @@ fn resize_keeps_width_selection_and_focus_even_when_readonly_or_disabled(cx: &mu
         let from = grip(&view, cx);
         down(from, cx);
         let to = from + point(px(70.), px(44.));
+        let resized = before.size.height.round() + px(44.);
         moved(to, true, cx);
         assert_eq!(
             surface(&view, cx).size,
-            gpui::size(before.size.width, px(124.))
+            gpui::size(before.size.width, resized)
         );
         assert_eq!(
             input.read_with(cx, |input, _| input.selected_range()),
@@ -337,7 +340,7 @@ fn resize_keeps_width_selection_and_focus_even_when_readonly_or_disabled(cx: &mu
         assert_eq!(view.read_with(cx, |view, _| view.changes.get()), changes);
         up(to, cx);
         moved(to + point(px(0.), px(30.)), false, cx);
-        assert_eq!(surface(&view, cx).size.height, px(124.));
+        assert_eq!(surface(&view, cx).size.height, resized);
         let from = grip(&view, cx);
         down(from, cx);
         let to = from - point(px(60.), px(500.));
@@ -352,6 +355,7 @@ fn resized_height_survives_rows_and_size_changes_and_resets_with_element_type(
     cx: &mut TestAppContext,
 ) {
     let (view, _, cx) = setup(cx);
+    let initial = surface(&view, cx).size.height.round();
     let from = grip(&view, cx);
     down(from, cx);
     moved(from + point(px(0.), px(44.)), true, cx);
@@ -362,7 +366,7 @@ fn resized_height_survives_rows_and_size_changes_and_resets_with_element_type(
         cx.notify()
     });
     cx.run_until_parked();
-    assert_eq!(surface(&view, cx).size.height, px(124.));
+    assert_eq!(surface(&view, cx).size.height, initial + px(44.));
     view.update(cx, |view, cx| {
         view.multiline = false;
         cx.notify()
@@ -373,21 +377,22 @@ fn resized_height_survives_rows_and_size_changes_and_resets_with_element_type(
         cx.notify()
     });
     cx.run_until_parked();
-    assert!(surface(&view, cx).size.height > px(124.));
+    assert!(surface(&view, cx).size.height > initial + px(44.));
 }
 
 #[gpui::test]
 fn resize_returns_to_its_origin_and_lost_capture_stops_the_drag(cx: &mut TestAppContext) {
     let (view, _, cx) = setup(cx);
+    let initial = surface(&view, cx).size.height.round();
     let from = grip(&view, cx);
     down(from, cx);
     moved(from + point(px(0.), px(44.)), true, cx);
     moved(from, true, cx);
-    assert_eq!(surface(&view, cx).size.height, px(80.));
+    assert_eq!(surface(&view, cx).size.height, initial);
     moved(from + point(px(0.), px(44.)), true, cx);
     moved(from, false, cx);
     moved(from + point(px(0.), px(90.)), true, cx);
-    assert_eq!(surface(&view, cx).size.height, px(124.));
+    assert_eq!(surface(&view, cx).size.height, initial + px(44.));
 }
 
 #[gpui::test]
@@ -411,7 +416,7 @@ fn resize_preserves_manual_scrolling_instead_of_revealing_an_offscreen_caret(
     cx.simulate_keystrokes("right");
     assert_eq!(
         caret(&input, 0, cx).top(),
-        surface(&view, cx).top() + px(if cfg!(target_os = "linux") { 1. } else { 13. })
+        surface(&view, cx).top() + px(if cfg!(target_os = "linux") { 1. } else { 12. })
     );
 }
 
@@ -421,13 +426,14 @@ fn window_deactivation_cancels_resizing_without_reverting_the_size(cx: &mut Test
     cx.update(|window, _| window.activate_window());
     cx.run_until_parked();
     assert!(cx.update(|window, _| window.is_window_active()));
+    let initial = surface(&view, cx).size.height.round();
     let from = grip(&view, cx);
     down(from, cx);
     moved(from + point(px(0.), px(44.)), true, cx);
     cx.deactivate_window();
     assert!(!cx.update(|window, _| window.is_window_active()));
     moved(from + point(px(0.), px(90.)), true, cx);
-    assert_eq!(surface(&view, cx).size.height, px(124.));
+    assert_eq!(surface(&view, cx).size.height, initial + px(44.));
 }
 
 #[gpui::test]

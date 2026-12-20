@@ -139,6 +139,28 @@ test('textarea corner resizes vertically without editing, focusing or revealing 
     const scrolled = await measure()
     assert.equal(scrolled.scroll, 40)
     assert.deepEqual(await drag(70, 44), { ...scrolled, height: 128 })
+
+    // Auto-sizing and counting must not consume the owner's edit callback.
+    await page.evaluate(() => {
+      window.edits = []
+      window.textFieldResize.mount({
+        autoGrow: true,
+        showCount: true,
+        onValueChange: value => window.edits.push(value),
+      })
+    })
+    const empty = await measure()
+    await input.fill(text)
+    assert.deepEqual(await page.evaluate(() => window.edits), [text])
+    const filled = await measure()
+    assert.equal(filled.changes, empty.changes + 1)
+    assert.ok(filled.height > empty.height)
+    assert.equal(
+      await page
+        .locator('#text-field-resize .dz-text-field__counted span')
+        .textContent(),
+      String(text.length)
+    )
   } finally {
     await browser.close()
     await server.close()

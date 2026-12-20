@@ -83,8 +83,9 @@ void main() {
       // 16 / 12 of the shell's own: a 28px control is 37, its 10px inset 13.
       expect(vars.controlMediumSize, 37);
       expect(vars.controlMediumPaddingInline, 13);
+      expect(vars.spacing15, 8);
       expect(vars.spacing2, 11);
-      expect(vars.controlMediumGap, 11);
+      expect(vars.controlMediumGap, vars.spacing15);
       expect(vars.iconMedium, 21);
       expect(vars.spacing0, 0);
       // Not lengths the shell scales.

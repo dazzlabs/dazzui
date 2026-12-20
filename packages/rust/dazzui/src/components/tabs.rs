@@ -733,6 +733,7 @@ impl RenderOnce for Tabs {
                         .child(Menu::new(id.clone()).items(items).trigger(
                             move |press, _, _, _| {
                                 IconButton::new(id, label)
+                                    .size(Size::Small)
                                     .on_click(move |_, window, cx| press(window, cx))
                                     .child(
                                         Icon::new(glyphs::MORE_HORIZONTAL_REGULAR)

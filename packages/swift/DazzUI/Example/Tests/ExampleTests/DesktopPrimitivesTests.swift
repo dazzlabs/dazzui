@@ -602,7 +602,12 @@ final class DesktopPrimitivesTests: XCTestCase {
     // Resuming lets it finish and auto-dismiss.
     toaster.resume(id)
     XCTAssertFalse(toaster.isPaused(id))
-    try? await Task.sleep(for: .milliseconds(250))
+    // The dismissal task and this test share the main actor. Let the task
+    // run even when the window server delays both wakeups.
+    let deadline = ContinuousClock.now + .seconds(2)
+    while !toaster.toasts.isEmpty && ContinuousClock.now < deadline {
+      try? await Task.sleep(for: .milliseconds(10))
+    }
     XCTAssertTrue(toaster.toasts.isEmpty, "Resumed toast should auto-dismiss after remaining time")
 
     // Loading toast defaults to persistent (timeout == 0) until closed manually.

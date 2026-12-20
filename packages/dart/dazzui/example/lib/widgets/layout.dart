@@ -61,9 +61,7 @@ class _RenderStretch extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _StretchData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _StretchData> {
-  _RenderStretch({required this.axis, required double gap, int? columns})
-    : _gap = gap,
-      _columns = columns;
+  _RenderStretch({required this.axis, required this._gap, this._columns});
 
   final Axis axis;
 

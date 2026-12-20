@@ -59,6 +59,7 @@ test('Mac themes use contextual controls without changing the other families', a
         await style('.dz-switch__thumb', 'width'),
         family === 'macos27' ? '20px' : '14px'
       )
+      const accent = await style('.dz-switch', 'backgroundColor')
       const choice = page.getByRole('combobox')
       await choice.press('Enter')
       await page.getByRole('option', { name: 'Chinese' }).click()
@@ -82,26 +83,28 @@ test('Mac themes use contextual controls without changing the other families', a
       assert.equal(await style('.dz-select__pair', 'display'), 'none')
       assert.equal(await style('.dz-button', 'fontWeight'), '600')
       assert.equal(await toggle.getAttribute('aria-checked'), 'false')
+
+      await show('menu/0', family + '-' + mode)
+      const trigger = page.getByRole('button', { name: 'Actions' })
+      await trigger.press('ArrowDown')
+      const highlighted = '.dz-menu .dz-popup__item[data-highlighted]'
+      // The first highlight can appear before the menu takes keyboard focus.
+      await page.locator(highlighted + ':focus').waitFor()
+      assert.equal(
+        await style('.dz-menu', 'borderRadius'),
+        family === 'macos27' ? '16px' : '10px'
+      )
+      assert.equal(await style(highlighted, 'backgroundColor'), accent)
+      assert.equal(await style(highlighted, 'color'), 'rgb(255, 255, 255)')
+      await page.keyboard.press('ArrowDown')
+      assert.equal(
+        await style(highlighted + ' .dz-key-cap', 'color'),
+        'rgb(255, 255, 255)'
+      )
+      await page.keyboard.press('Escape')
+      await page.locator('.dz-menu').waitFor({ state: 'hidden' })
     }
   }
-
-  await show('preferences/0')
-  const accent = await style('.dz-switch', 'backgroundColor')
-  await show('menu/0')
-  const trigger = page.getByRole('button', { name: 'Actions' })
-  await trigger.press('ArrowDown')
-  const highlighted = '.dz-menu .dz-popup__item[data-highlighted]'
-  await page.locator(highlighted).waitFor()
-  assert.equal(await style('.dz-menu', 'borderRadius'), '16px')
-  assert.equal(await style(highlighted, 'backgroundColor'), accent)
-  assert.equal(await style(highlighted, 'color'), 'rgb(255, 255, 255)')
-  await page.keyboard.press('ArrowDown')
-  assert.equal(
-    await style(highlighted + ' .dz-key-cap', 'color'),
-    'rgb(255, 255, 255)'
-  )
-  await page.keyboard.press('Escape')
-  await page.locator('.dz-menu').waitFor({ state: 'hidden' })
 
   await show('segmented-control/0')
   assert.equal(

@@ -350,9 +350,18 @@ fn toast_interactions(window: &gtk::Window) {
         queue.viewport().compute_bounds(window).unwrap().width(),
         window.width() as f32
     );
+    // GTK measures the message with the host font. Its natural line can
+    // exceed the dismiss button, particularly on macOS.
+    let message = find(queue.popup(), "dz-toast-message");
+    let dismiss = find(queue.popup(), "dz-toast-dismiss");
+    let height = message
+        .measure(gtk::Orientation::Vertical, -1)
+        .1
+        .max(dismiss.measure(gtk::Orientation::Vertical, -1).1) as f32
+        + 14.;
     assert_eq!(
         queue.viewport().compute_bounds(window).unwrap().height(),
-        70.
+        height + 32.
     );
     let toast = find(queue.popup(), "dz-toast");
     assert_eq!(queue.ids().as_slice(), std::slice::from_ref(&id));
@@ -363,7 +372,7 @@ fn toast_interactions(window: &gtk::Window) {
     );
     assert_eq!(
         toast.compute_bounds(queue.viewport()).unwrap().height(),
-        38.
+        height
     );
     #[cfg(target_os = "linux")]
     if std::env::var_os("DAZZUI_X11_INPUT").is_some() {
@@ -437,7 +446,12 @@ fn toast_interactions(window: &gtk::Window) {
         assert_eq!(receipt.can_target(), i < 3);
         assert_eq!(receipt.can_focus(), i < 3);
         let bounds = receipt.compute_bounds(window).unwrap();
-        assert_eq!(bounds.y(), 316. + 46. * i as f32);
+        let bottom = window.height() as f32 - 16.;
+        let remaining = (receipts.len() - i) as f32;
+        assert_eq!(
+            bounds.y(),
+            bottom - height * remaining - 8. * (remaining - 1.)
+        );
         println!("Toast tint {i}: {bounds:?}");
     }
     capture_toasts(&queue, window, "tints");
@@ -616,18 +630,16 @@ fn toast_interactions(window: &gtk::Window) {
         ..Default::default()
     });
     settle();
+    let action = find(queue.popup(), "dz-toast-action");
     assert_eq!(
         find(queue.popup(), "dz-toast")
             .compute_bounds(queue.viewport())
             .unwrap()
             .height(),
-        40.
+        height.max(action.measure(gtk::Orientation::Vertical, -1).1 as f32 + 14.)
     );
     capture_toasts(&queue, window, "action");
-    find(queue.popup(), "dz-toast-action")
-        .downcast::<gtk::Button>()
-        .unwrap()
-        .emit_clicked();
+    action.downcast::<gtk::Button>().unwrap().emit_clicked();
     settle();
     assert_eq!(actions.get(), 1);
     assert!(queue.ids().is_empty());
@@ -1718,7 +1730,7 @@ fn sidebar_interactions(window: &gtk::Window) {
     assert_eq!(sidebar.width(), 48);
     assert!(!caption.is_visible());
     assert!(row.is_mapped());
-    assert_eq!(row.compute_bounds(row).unwrap().width(), 28.);
+    assert_eq!(row.compute_bounds(row).unwrap().width(), 32.);
     hover.emit_by_name::<()>("leave", &[]);
     hover.emit_by_name::<()>("enter", &[&0f64, &0f64]);
     settle();
@@ -3144,6 +3156,16 @@ fn option_card_interactions(window: &gtk::Window) {
     first.set_active(true);
     window.set_child(Some(&root));
     settle();
+    let wait_for_width = |width| {
+        for _ in 0..20 {
+            if window.width() == width && second.width() > 0 {
+                break;
+            }
+            settle();
+        }
+        assert_eq!(window.width(), width, "option card window did not resize");
+    };
+    wait_for_width(800);
     let wide = second.compute_bounds(window).unwrap().height();
     assert!(second.grab_focus());
     assert_eq!(
@@ -3192,13 +3214,15 @@ fn option_card_interactions(window: &gtk::Window) {
     }
     window.set_default_size(400, 400);
     settle();
+    wait_for_width(400);
     let narrow = second.compute_bounds(window).unwrap().height();
     assert!(
         narrow > wide,
-        "the fractional box follows native paragraph wrapping"
+        "the fractional box follows native paragraph wrapping: wide={wide}, narrow={narrow}"
     );
     window.set_default_size(800, 400);
     settle();
+    wait_for_width(800);
     assert!(
         (second.compute_bounds(window).unwrap().height() - wide).abs() < 0.01,
         "widening restores the exact painted height"

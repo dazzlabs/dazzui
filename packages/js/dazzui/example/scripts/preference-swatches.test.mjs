@@ -190,6 +190,8 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
       value: 'nocturne-light',
     })
     // Resize the same mounted rows to check both wrapping and expansion.
+    const swatchHeight = 24 // Bright's small control
+    const swatchGap = 6 // preferences.theme-swatches-gap
     for (const [width, columns] of [
       [480, 6],
       [280, 3],
@@ -212,6 +214,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
           .querySelector('[role="radio"]')
           .getBoundingClientRect()
         return {
+          heights: boxes.map(b => b.height),
           offsets: boxes.map(b => b.top - boxes[0].top),
           separation: next.top - boxes.at(-1).bottom,
           minHeight: rows[3].getBoundingClientRect().height,
@@ -220,9 +223,13 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
             rows[2].querySelector('button').getBoundingClientRect().height,
         }
       }, width)
+      assert.deepEqual(layout.heights, Array(6).fill(swatchHeight))
       assert.deepEqual(
         layout.offsets,
-        Array.from({ length: 6 }, (_, i) => Math.floor(i / columns) * 32)
+        Array.from(
+          { length: 6 },
+          (_, i) => Math.floor(i / columns) * (swatchHeight + swatchGap)
+        )
       )
       assert.equal(layout.separation, 16)
       assert.equal(layout.minHeight, 32)

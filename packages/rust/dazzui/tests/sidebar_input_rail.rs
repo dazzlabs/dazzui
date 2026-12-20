@@ -168,9 +168,12 @@ fn bounds(
     })
 }
 #[gpui::test]
-fn sidebar_input_keeps_small_default_and_editor_callbacks(cx: &mut TestAppContext) {
+fn sidebar_input_keeps_medium_default_and_editor_callbacks(cx: &mut TestAppContext) {
     let (view, cx) = setup(cx);
-    assert_eq!(bounds(&view, cx, "field").size.height, px(26.));
+    assert_eq!(
+        bounds(&view, cx, "field").size.height,
+        cx.update(|_, cx| px(cx.theme().control_medium_size))
+    );
     click(cx, bounds(&view, cx, "field").center());
     cx.simulate_keystrokes(keys("cmd-a", "ctrl-a"));
     cx.simulate_input("héllo");

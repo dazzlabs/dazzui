@@ -525,7 +525,9 @@ final class MenuPresentationTests: XCTestCase {
       let window = try XCTUnwrap(view.window)
       let center = anchor.convert(NSPoint(x: anchor.bounds.midX, y: anchor.bounds.midY), to: nil)
       click(center, in: window, secondary: kind == 2)
-      pump()
+      // The popup is scheduled asynchronously. Keep the tracking timers
+      // alive until the menu has actually entered its event loop.
+      settle { entered }
       timer.invalidate()
       timeout.invalidate()
       XCTAssertTrue(entered, "Component \(kind) must enter native tracking")

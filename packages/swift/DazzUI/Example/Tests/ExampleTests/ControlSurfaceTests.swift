@@ -17,6 +17,14 @@ final class ControlSurfaceTests: XCTestCase {
     }
   }
 
+  private func waitForProbes(_ ready: () -> Bool) {
+    let deadline = Date().addingTimeInterval(2)
+    while !ready() && Date() < deadline {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+    }
+    XCTAssertTrue(ready(), "The hosted probes did not appear")
+  }
+
   func testOneSurfaceDoesNotChangeSiblingMaterialOrLayout() {
     var inner: SurfaceMaterial?
     var sibling: SurfaceMaterial?
@@ -48,7 +56,7 @@ final class ControlSurfaceTests: XCTestCase {
     window.orderFront(nil)
     defer { window.orderOut(nil) }
     host.layoutSubtreeIfNeeded()
-    RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+    waitForProbes { active != nil && feedback != nil && reduced != nil }
     XCTAssertNotNil(active)
     XCTAssertEqual(feedback, active)
     XCTAssertEqual(reduced, false)
@@ -81,12 +89,14 @@ final class ControlSurfaceTests: XCTestCase {
     window.contentView = host
     window.orderFront(nil)
     defer { window.orderOut(nil) }
-    RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+    waitForProbes { active != nil && feedback != nil }
     // Measure both in the same window so pixel rounding uses the same scale.
     let standard = host.fittingSize
     XCTAssertEqual(feedback, false)
+    active = nil
+    feedback = nil
     host.rootView = fixture(.glass)
-    RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+    waitForProbes { active != nil && feedback != nil }
     XCTAssertNotNil(active)
     XCTAssertEqual(feedback, active)
     XCTAssertEqual(host.fittingSize, standard)

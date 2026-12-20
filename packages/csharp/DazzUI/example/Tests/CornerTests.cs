@@ -69,9 +69,9 @@ internal static class CornerTests
             bool Near(double actual, double expected) => Math.Abs(actual - expected) < .005;
             if (!Near(Read(single, "paddingX"), single.Padding.Left))
                 throw new InvalidOperationException($"{name}: native editor viewport lost its allocated inset: {Measure.Read(single, new HashSet<DependencyObject>())}.");
-            if (!Near(Read(choice, "paddingX"), theme.Number("spacing.3")))
+            if (!Near(Read(choice, "paddingX"), theme.Number("control.medium.padding.inline")))
                 throw new InvalidOperationException($"{name}: select lost the shared field inset: {Measure.Read(choice, new HashSet<DependencyObject>())}.");
-            if (!Near(Read(number, "fontSize"), number.Input.FontSize) || !Near(Read(number, "paddingX"), theme.Number("spacing.3")) || !Near(Read(number, "paddingY"), theme.Number("control.medium.padding.block")) || !Near(Read(number, "gap"), theme.Number("spacing.1")))
+            if (!Near(Read(number, "fontSize"), number.Input.FontSize) || !Near(Read(number, "paddingX"), theme.Number("control.medium.padding.inline")) || !Near(Read(number, "paddingY"), theme.Number("control.medium.padding.block")) || !Near(Read(number, "gap"), theme.Number("spacing.1")))
                 throw new InvalidOperationException($"{name}: number field measured its unit or lost its shared field insets: {Measure.Read(number, new HashSet<DependencyObject>())}.");
             var outline = Descendants(option).OfType<Border>().First(border => border.Name == "SelectionOutline");
             if (Read(option, "stroke") != theme.Number("stroke.hairline") || Read(option, "paddingX") != theme.Number("spacing.3") || Read(option, "paddingY") != theme.Number("spacing.3.5") || Read(option, "gap") != theme.Number("spacing.1.5") || outline.Visibility != Visibility.Visible || outline.BorderThickness.Top != theme.Number("stroke.control"))

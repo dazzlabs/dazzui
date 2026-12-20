@@ -79,9 +79,14 @@ class SceneTests {
             compose.runOnIdle { family = theme; dark = appearance; current = SceneState(story.getJSONObject("scene")) }
             compose.waitForIdle()
             val roots = compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes()
+            val expectedLabels = mutableListOf<String>()
+            val actualLabels = mutableListOf<String>()
             assertEquals("Declared content: ${story.getString("id")} / $theme / $appearance",
-                declaredText(current!!).groupingBy { it }.eachCount(),
-                roots.flatMap { renderedText(it) }.groupingBy { it }.eachCount())
+                declaredText(current!!, expectedLabels).groupingBy { it }.eachCount(),
+                roots.flatMap { renderedText(it, actualLabels) }.groupingBy { it }.eachCount())
+            for (label in expectedLabels) {
+                assertTrue("Missing accessibility label: $label / ${story.getString("id")} / $theme / $appearance", actualLabels.remove(label))
+            }
             // Dialog creates a separate native root; capture each visible window.
             roots.forEach { root ->
                 val image = compose.onNode(SemanticsMatcher("root ${root.id}") { it.id == root.id }).captureToImage()

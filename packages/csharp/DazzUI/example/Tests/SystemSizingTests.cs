@@ -71,7 +71,7 @@ internal static class SystemSizingTests
                     if (initialHeight == 0) { initialHeight = field.ActualHeight; }
                     var pixel = 1 / field.XamlRoot.RasterizationScale;
                     Check(Math.Abs(field.ActualHeight - initialHeight * scale) <= pixel + .01, "The editor's box did not scale with its text.");
-                    Check(Math.Abs(fixedButton.Height - design.Number("control.small.size")) < .001,
+                    Check(Math.Abs(fixedButton.Height - design.Number("control.medium.size")) < .001,
                         "A nested design theme followed the outer system scale.");
                     fixedButton.Theme = system;
                     Check(!fixedButton.IsTextScaleFactorEnabled, "A direct button theme change kept native text scaling enabled.");

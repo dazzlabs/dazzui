@@ -253,6 +253,8 @@ public class Select : ComboBox
 {
     private readonly Dictionary<ComboBoxItem, bool> groupHeaders = new();
     private bool paintingPopup;
+    private string searchPrefix = "";
+    private long lastSearch;
     public Theme Theme { get => Appearance.GetTheme(this); set => Appearance.SetTheme(this, value); }
     public ControlSize Size { get => Appearance.GetSize(this); set => Appearance.SetSize(this, value); }
     public WidgetTint Tint { get => Appearance.GetTint(this); set => Appearance.SetTint(this, value); }
@@ -270,6 +272,7 @@ public class Select : ComboBox
         MaxDropDownHeight = double.PositiveInfinity;
         DropDownOpened += (_, _) =>
         {
+            searchPrefix = "";
             ApplyPopup();
             DispatcherQueue.TryEnqueue(ApplyPopup);
         };
@@ -310,6 +313,37 @@ public class Select : ComboBox
         SelectionPopupSkin.Row(row, Theme, heading: heading, groupGap: groupGap);
         row.PreviewKeyDown -= NavigateDisabledOption;
         row.PreviewKeyDown += NavigateDisabledOption;
+        row.CharacterReceived -= SearchOpenOptions;
+        row.CharacterReceived += SearchOpenOptions;
+    }
+    // Native ComboBox text search commits immediately. In an open popup
+    // move only the highlight, leaving Enter and Escape to the native control.
+    private void SearchOpenOptions(UIElement sender, CharacterReceivedRoutedEventArgs args)
+    {
+        if (args.Handled || !IsDropDownOpen || !IsTextSearchEnabled || IsEditable
+            || char.IsControl(args.Character) || args.Character == ' ') return;
+        args.Handled = true;
+        var now = Environment.TickCount64;
+        var key = args.Character.ToString();
+        if (now - lastSearch > Theme.Milliseconds("menu.typeahead-reset-duration")
+            || string.Equals(searchPrefix, key, StringComparison.CurrentCultureIgnoreCase))
+            searchPrefix = "";
+        lastSearch = now;
+        var start = IndexFromContainer(sender);
+        if (start < 0) start = Items.IndexOf(sender);
+        if (searchPrefix.Length == 0) start++;
+        searchPrefix += key;
+        for (var offset = 0; offset < Items.Count; offset++)
+        {
+            var index = (Math.Max(start, 0) + offset) % Items.Count;
+            var row = Items[index] as ComboBoxItem ?? ContainerFromIndex(index) as ComboBoxItem;
+            if (row is null || groupHeaders.ContainsKey(row) || !row.IsEnabled
+                || row.Visibility != Visibility.Visible || row.Content is not string label
+                || !label.StartsWith(searchPrefix, StringComparison.CurrentCultureIgnoreCase)) continue;
+            if (row.Focus(FocusState.Keyboard))
+                row.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
+            break;
+        }
     }
     private void NavigateDisabledOption(object sender, KeyRoutedEventArgs args)
     {

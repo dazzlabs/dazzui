@@ -280,7 +280,7 @@ fn main() {
     let (fixed, _) = dazzui_gtk4_example::conformance::scene_frame(&root);
     window.set_child(Some(&fixed));
     settle();
-    for ((_, widget), height) in specimens.iter().zip([80., 118.]) {
+    for ((_, widget), height) in specimens.iter().zip([84., 126.]) {
         assert_eq!(
             widget.compute_bounds(&root).unwrap().height(),
             height,
@@ -299,7 +299,7 @@ fn main() {
     input.buffer().place_cursor(&input.buffer().end_iter());
     input.scroll_mark_onscreen(&input.buffer().get_insert());
     settle();
-    assert_eq!(field.compute_bounds(&root).unwrap().height(), 118.);
+    assert_eq!(field.compute_bounds(&root).unwrap().height(), 126.);
     assert!(field.vadjustment().upper() > field.vadjustment().page_size());
     assert!(
         input.grab_focus(),

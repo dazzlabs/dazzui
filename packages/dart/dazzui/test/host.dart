@@ -1,5 +1,6 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show DefaultCupertinoLocalizations;
 import 'package:dazzui/dazzui.dart';
-import 'package:flutter/cupertino.dart' show DefaultCupertinoLocalizations;
 
 /// The plumbing a test's widget is pumped into, with material left out of it.
 ///

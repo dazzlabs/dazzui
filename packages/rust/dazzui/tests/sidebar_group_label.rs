@@ -105,7 +105,11 @@ fn a_heading_gives_its_button_a_column_of_its_own(cx: &mut TestAppContext) {
     });
     let heading = bounds(cx, "heading");
     let action = bounds(cx, "action");
-    assert_eq!(heading.size.height, px(line), "no taller than without one");
+    assert_eq!(
+        heading.size.height,
+        px(line).max(action.size.height),
+        "fit the label and the action without extra padding"
+    );
     assert_eq!(action.center().y, heading.center().y, "one centre");
     assert_eq!(
         action.right(),
