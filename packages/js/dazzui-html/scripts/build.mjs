@@ -17,7 +17,210 @@ const skillRoot = resolve(pkgRoot, '..', '..', '..', 'skills', 'dazzui-html')
 const skillAssetsDir = resolve(skillRoot, 'assets')
 const skillRefsDir = resolve(skillRoot, 'references')
 
-function buildShowcaseHtml(minCss, exampleFiles) {
+const CATEGORIES = [
+  {
+    id: 'cat-layout',
+    title: '布局与排版（Layout & Prose）',
+    slots: [
+      'prose',
+      'container',
+      'stack',
+      'row',
+      'grid',
+      'split-view',
+      'surface',
+      'separator',
+    ],
+  },
+  {
+    id: 'cat-controls',
+    title: '表单与基础控件（Controls & Forms）',
+    slots: [
+      'button',
+      'link',
+      'button-group',
+      'toggle-button',
+      'segmented-control',
+      'input',
+      'textarea',
+      'select',
+      'checkbox',
+      'checkbox-group',
+      'radio-group',
+      'switch',
+      'slider',
+      'search-field',
+      'input-group',
+      'form',
+      'fieldset',
+      'field',
+      'label',
+      'description',
+      'field-error',
+    ],
+  },
+  {
+    id: 'cat-display',
+    title: '数据展示（Data Display）',
+    slots: [
+      'card',
+      'badge',
+      'tag',
+      'tag-group',
+      'callout',
+      'banner',
+      'avatar',
+      'avatar-group',
+      'status-dot',
+      'kbd',
+      'code-block',
+      'progress',
+      'meter',
+      'progress-circle',
+      'spinner',
+      'skeleton',
+      'empty-state',
+      'table',
+      'table-content',
+      'tree',
+      'key-value',
+      'check-list',
+    ],
+  },
+  {
+    id: 'cat-reports',
+    title: '报告与文档（Reports & Documentation）',
+    slots: [
+      'cover',
+      'page-header',
+      'section',
+      'section-header',
+      'toc',
+      'footnotes',
+      'stat',
+      'stat-group',
+      'trend',
+      'sparkline',
+      'chart',
+      'bar-chart',
+      'line-chart',
+      'donut-chart',
+      'legend',
+      'ranking',
+      'comparison',
+      'timeline',
+      'steps',
+    ],
+  },
+  {
+    id: 'cat-desktop',
+    title: '桌面应用壳与导航（Desktop Chrome & Navigation）',
+    slots: [
+      'window-frame',
+      'titlebar',
+      'traffic-lights',
+      'app-shell',
+      'activity-bar',
+      'sidebar',
+      'nav-group',
+      'nav-item',
+      'toolbar',
+      'status-bar',
+      'sticky-bar',
+      'preferences',
+      'preference-group',
+      'preference-row',
+      'breadcrumb',
+      'pagination',
+    ],
+  },
+  {
+    id: 'cat-interactive',
+    title: '零 JS 交互与浮层（Zero-JS Interactive & Overlays）',
+    slots: [
+      'tabs',
+      'disclosure',
+      'disclosure-group',
+      'accordion',
+      'popover',
+      'dropdown',
+      'modal',
+      'alert-dialog',
+      'drawer',
+      'sheet',
+      'toast',
+      'tooltip',
+      'close-button',
+    ],
+  },
+]
+
+const CAPABILITY_TINT = {
+  static: 'neutral',
+  native: 'success',
+  partial: 'info',
+  snapshot: 'warning',
+}
+
+function escapeHtml(text) {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+/**
+ * Ensure every slot preview in showcase.html is self-contained, interactive,
+ * and free of duplicate `id` / `name` collisions across the page.
+ */
+function renderSlotPreview(name, slot) {
+  let html = slot.example
+
+  // Prefix common IDs / radio group names so previews never collide.
+  html = html
+    .replace(
+      /\b(id|for|commandfor|popovertarget|aria-describedby)="([^"]+)"/g,
+      (_, attr, val) => `${attr}="sc-${name}-${val}"`
+    )
+    .replace(/\bname="([^"]+)"/g, (_, val) => `name="sc-${name}-${val}"`)
+
+  // Dialogs and manual popovers without an inline trigger need a button to try them live.
+  if (name === 'alert-dialog') {
+    html =
+      `<button type="button" data-variant="outlined" data-tint="danger" commandfor="sc-alert-dialog-alert-1" command="show-modal">Open Alert Dialog</button>` +
+      html
+  } else if (name === 'drawer') {
+    html =
+      `<button type="button" commandfor="sc-drawer-drw-1" command="show-modal">Open Drawer</button>` +
+      html
+  } else if (name === 'sheet') {
+    html =
+      `<button type="button" commandfor="sc-sheet-sheet-1" command="show-modal">Open Sheet</button>` +
+      html
+  } else if (name === 'toast') {
+    html =
+      `<button type="button" popovertarget="sc-toast-toast-1">Show Toast</button>` +
+      html
+  } else if (name === 'field-error') {
+    html = `<div data-slot="field"><input type="text" value="invalid" aria-invalid="true" aria-label="Invalid sample" />${html}</div>`
+  }
+
+  return html
+}
+
+function buildShowcaseHtml(minCss, manifest, exampleFiles) {
+  const allSlotNames = Object.keys(manifest.slots)
+  const categorized = new Set(CATEGORIES.flatMap(cat => cat.slots))
+  const uncategorized = allSlotNames.filter(name => !categorized.has(name))
+  const groups =
+    uncategorized.length > 0
+      ? [
+          ...CATEGORIES,
+          { id: 'cat-other', title: '其他槽位', slots: uncategorized },
+        ]
+      : CATEGORIES
+
   const themeCards = DRAWN_THEMES.map(
     theme => `
       <section data-dazzui data-theme="${theme}" style="padding:1rem;border-radius:var(--radius-large);border:1px solid var(--color-border-strong)">
@@ -47,14 +250,64 @@ function buildShowcaseHtml(minCss, exampleFiles) {
       name =>
         `<a data-slot="button" data-variant="outlined" data-size="small" href="./examples/${name}">${name}</a>`
     )
-    .join('\n            ')
+    .join('\n                ')
+
+  const categoryNav = groups
+    .map(
+      g =>
+        `<a data-slot="button" data-variant="tinted" data-tint="primary" data-size="small" href="#${g.id}">${g.title.split('（')[0]} (${g.slots.length})</a>`
+    )
+    .join('\n              ')
+
+  const catalogSections = groups
+    .map(group => {
+      const cards = group.slots
+        .filter(name => manifest.slots[name])
+        .map(name => {
+          const slot = manifest.slots[name]
+          const tint = CAPABILITY_TINT[slot.capability] ?? 'neutral'
+          const preview = renderSlotPreview(name, slot)
+          return `
+            <article data-slot="card" id="slot-${name}" data-showcase-slot="${name}">
+              <header data-slot="card-header">
+                <div data-slot="row" data-justify="between" data-gap="2">
+                  <h3 data-slot="card-title"><code>${name}</code></h3>
+                  <span data-slot="badge" data-tint="${tint}" data-size="small">${slot.capability}</span>
+                </div>
+                <p data-slot="card-description">${escapeHtml(slot.behavior)}</p>
+              </header>
+              <div data-slot="card-content" style="padding:0.75rem;border-radius:var(--radius-medium);background:var(--color-surface-column);border:1px solid var(--color-border);overflow-x:auto">
+                ${preview}
+              </div>
+              <details>
+                <summary>查看 HTML</summary>
+                <figure data-slot="code-block">
+                  <pre tabindex="0"><code>${escapeHtml(slot.example)}</code></pre>
+                </figure>
+              </details>
+            </article>`
+        })
+        .join('\n')
+
+      return `
+        <section id="${group.id}" data-slot="section">
+          <header data-slot="section-header">
+            <h2>${group.title}</h2>
+            <p>${group.slots.length} 个组件槽位</p>
+          </header>
+          <div data-slot="grid" data-columns="2" data-gap="4">
+            ${cards}
+          </div>
+        </section>`
+    })
+    .join('\n')
 
   return `<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>DazzUI HTML Showcase — Six Drawn Themes &amp; Components</title>
+    <title>DazzUI HTML Showcase — 全部 ${allSlotNames.length} 个组件与六套主题</title>
     <style>${minCss}
       body { margin: 0; background: #ffffff; }
       .showcase-grid {
@@ -73,11 +326,11 @@ function buildShowcaseHtml(minCss, exampleFiles) {
         <div data-slot="stack" data-gap="6">
           <header data-slot="cover">
             <div data-slot="cover-content">
-              <span data-slot="badge" data-tint="primary">Zero JS · Offline Single File</span>
+              <span data-slot="badge" data-tint="primary">Zero JS · Offline Single File · ${allSlotNames.length} Slots</span>
               <h1>DazzUI HTML Showcase</h1>
               <p>
-                六套 DazzUI 手绘主题（共 12 个明暗主题）与共有组件均直接由
-                <code>ds</code> 与 React 组件 CSS 编译而成，零 JavaScript 运行时依赖。
+                完整展示六套 DazzUI 手绘主题（12 个明暗主题）与全部
+                <strong>${allSlotNames.length}</strong> 个语义化 HTML 组件槽位，零 JavaScript 运行时依赖。
               </p>
               <div data-slot="row" data-gap="2">
                 ${exampleLinks}
@@ -100,127 +353,58 @@ function buildShowcaseHtml(minCss, exampleFiles) {
     <div data-dazzui data-theme="cobalt-light">
       <main data-slot="container" style="padding-top:1rem">
         <div data-slot="stack" data-gap="8">
-
-        <section data-slot="section">
-          <header data-slot="section-header">
-            <h2>2. 控件配方与状态机（来自 ds control.css + React button.css）</h2>
-            <p>5 种 variant × 6 种 tint × 3 种尺寸，原生 hover / active / disabled</p>
-          </header>
-          <div data-slot="card">
-            <div data-slot="stack" data-gap="3">
-              <div data-slot="row" data-gap="2">
-                <button type="button" data-variant="filled" data-tint="primary">Filled Primary</button>
-                <button type="button" data-variant="filled" data-tint="neutral">Filled Neutral</button>
-                <button type="button" data-variant="filled" data-tint="info">Filled Info</button>
-                <button type="button" data-variant="filled" data-tint="success">Filled Success</button>
-                <button type="button" data-variant="filled" data-tint="warning">Filled Warning</button>
-                <button type="button" data-variant="filled" data-tint="danger">Filled Danger</button>
-              </div>
-              <div data-slot="row" data-gap="2">
-                <button type="button" data-variant="tinted" data-tint="primary">Tinted Primary</button>
-                <button type="button" data-variant="tinted" data-tint="success">Tinted Success</button>
-                <button type="button" data-variant="tinted" data-tint="warning">Tinted Warning</button>
-                <button type="button" data-variant="tinted" data-tint="danger">Tinted Danger</button>
-                <button type="button" data-variant="outlined">Outlined Default</button>
-                <button type="button" data-variant="plain" data-tint="primary">Plain</button>
-                <button type="button" data-variant="normal">Normal</button>
-                <button type="button" disabled>Disabled</button>
-              </div>
-              <div data-slot="row" data-gap="2">
-                <button type="button" data-variant="filled" data-tint="primary" data-size="small">Small</button>
-                <button type="button" data-variant="filled" data-tint="primary">Medium</button>
-                <button type="button" data-variant="filled" data-tint="primary" data-size="large">Large</button>
-                <span data-slot="badge" data-tint="primary">Primary</span>
-                <span data-slot="badge" data-tint="success">Passing</span>
-                <span data-slot="badge" data-tint="warning">Warning</span>
-                <span data-slot="badge" data-tint="danger" data-variant="filled">Error</span>
-                <span data-slot="spinner" role="status" aria-label="Loading"></span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section data-slot="section">
-          <header data-slot="section-header">
-            <h2>3. 桌面应用窗口原型</h2>
-            <p>零 JS Tabs、Segmented Control、Toolbar 与原生弹窗</p>
-          </header>
-          <section data-slot="window-frame">
-            <header data-slot="titlebar">
-              <span data-slot="traffic-lights" aria-hidden="true"><i></i><i></i><i></i></span>
-              <strong>DazzUI Inspector</strong>
-              <span style="margin-inline-start:auto" data-slot="row" data-gap="2">
-                <button type="button" data-size="small" popovertarget="sc-menu" style="anchor-name:--sc-menu">菜单 ▾</button>
-                <button type="button" data-size="small" data-variant="filled" data-tint="primary" commandfor="sc-dialog" command="show-modal">打开弹窗</button>
-              </span>
+          <section data-slot="section">
+            <header data-slot="section-header">
+              <h2>2. 控件配方与状态机（来自 ds control.css + React button.css）</h2>
+              <p>5 种 variant × 6 种 tint × 3 种尺寸，原生 hover / active / disabled</p>
             </header>
-            <div data-slot="app-shell" style="min-height:18rem">
-              <aside data-slot="sidebar">
-                <div data-slot="nav-group">
-                  <h3>工作区</h3>
-                  <a data-slot="nav-item" href="#overview" aria-current="page">概览</a>
-                  <a data-slot="nav-item" href="#tokens">主题变量</a>
-                  <a data-slot="nav-item" href="#reports">视觉报告</a>
+            <div data-slot="card">
+              <div data-slot="stack" data-gap="3">
+                <div data-slot="row" data-gap="2">
+                  <button type="button" data-variant="filled" data-tint="primary">Filled Primary</button>
+                  <button type="button" data-variant="filled" data-tint="neutral">Filled Neutral</button>
+                  <button type="button" data-variant="filled" data-tint="info">Filled Info</button>
+                  <button type="button" data-variant="filled" data-tint="success">Filled Success</button>
+                  <button type="button" data-variant="filled" data-tint="warning">Filled Warning</button>
+                  <button type="button" data-variant="filled" data-tint="danger">Filled Danger</button>
                 </div>
-              </aside>
-              <main data-slot="stack" data-gap="4">
-                <div data-slot="tabs">
-                  <label><input type="radio" name="sc-tabs" checked />指标快照</label>
-                  <section>
-                    <div data-slot="stat-group">
-                      <article data-slot="stat"><span>绘制主题</span><strong>12</strong><small data-slot="trend" data-direction="flat">6 族 × 明暗</small></article>
-                      <article data-slot="stat"><span>运行时 JS</span><strong>0 KB</strong><small data-slot="trend" data-direction="down" data-tint="success">纯静态可离线</small></article>
-                      <article data-slot="stat"><span>对比度校验</span><strong>100%</strong><small data-slot="trend" data-direction="up" data-tint="success">WCAG AA</small></article>
-                    </div>
-                  </section>
-                  <label><input type="radio" name="sc-tabs" />原生表单</label>
-                  <section>
-                    <form data-slot="preferences">
-                      <section data-slot="preference-group">
-                        <h3>导出设置</h3>
-                        <div data-slot="preference-row">
-                          <div><strong>内联样式表</strong><small>生成可离线打开的单文件 HTML。</small></div>
-                          <input type="checkbox" data-slot="switch" role="switch" checked aria-label="内联样式表" />
-                        </div>
-                        <div data-slot="preference-row">
-                          <div><strong>默认主题</strong><small>选择文档初始外观。</small></div>
-                          <select aria-label="默认主题"><option>cobalt-light</option><option>nocturne-dark</option><option>bright-light</option></select>
-                        </div>
-                      </section>
-                    </form>
-                  </section>
+                <div data-slot="row" data-gap="2">
+                  <button type="button" data-variant="tinted" data-tint="primary">Tinted Primary</button>
+                  <button type="button" data-variant="tinted" data-tint="success">Tinted Success</button>
+                  <button type="button" data-variant="tinted" data-tint="warning">Tinted Warning</button>
+                  <button type="button" data-variant="tinted" data-tint="danger">Tinted Danger</button>
+                  <button type="button" data-variant="outlined">Outlined Default</button>
+                  <button type="button" data-variant="plain" data-tint="primary">Plain</button>
+                  <button type="button" data-variant="normal">Normal</button>
+                  <button type="button" disabled>Disabled</button>
                 </div>
-              </main>
+                <div data-slot="row" data-gap="2">
+                  <button type="button" data-variant="filled" data-tint="primary" data-size="small">Small</button>
+                  <button type="button" data-variant="filled" data-tint="primary">Medium</button>
+                  <button type="button" data-variant="filled" data-tint="primary" data-size="large">Large</button>
+                  <span data-slot="badge" data-tint="primary">Primary</span>
+                  <span data-slot="badge" data-tint="success">Passing</span>
+                  <span data-slot="badge" data-tint="warning">Warning</span>
+                  <span data-slot="badge" data-tint="danger" data-variant="filled">Error</span>
+                  <span data-slot="spinner" role="status" aria-label="Loading"></span>
+                </div>
+              </div>
             </div>
-            <footer data-slot="status-bar">
-              <span><span data-slot="status-dot" data-tint="success" aria-hidden="true"></span>零 JS 就绪</span>
-              <span>Cobalt Light · UTF-8</span>
-            </footer>
           </section>
-        </section>
-      </div>
-    </main>
 
-    <nav id="sc-menu" popover data-slot="dropdown" data-anchored="true" style="position-anchor:--sc-menu">
-      <a href="./examples/desktop-app.html">桌面原型示例</a>
-      <a href="./examples/business.html">经营月报示例</a>
-      <a href="./examples/retrospective.html">版本复盘示例</a>
-      <a href="./examples/overlays.html">零 JS 浮层示例</a>
-    </nav>
+          <section data-slot="section">
+            <header data-slot="section-header">
+              <h2>3. 全部组件目录（共 ${allSlotNames.length} 个槽位）</h2>
+              <p>按分类快速跳转，每个组件均含实时可交互预览与 HTML 源码</p>
+            </header>
+            <nav data-slot="row" data-gap="2" aria-label="组件分类导航">
+              ${categoryNav}
+            </nav>
+          </section>
 
-    <dialog id="sc-dialog" data-slot="modal" aria-labelledby="sc-dialog-title">
-      <header>
-        <h2 id="sc-dialog-title">原生零 JS 弹窗</h2>
-        <button type="button" data-slot="close-button" commandfor="sc-dialog" command="close" aria-label="关闭">×</button>
-      </header>
-      <div data-slot="modal-body">
-        <p>此弹窗完全由 HTML <code>commandfor</code> / <code>command</code> 驱动，禁用脚本依然正常开关。</p>
-      </div>
-      <footer>
-        <button type="button" commandfor="sc-dialog" command="close">取消</button>
-        <button type="button" data-variant="filled" data-tint="primary" commandfor="sc-dialog" command="close">知道了</button>
-      </footer>
-    </dialog>
+          ${catalogSections}
+        </div>
+      </main>
     </div>
   </body>
 </html>
@@ -255,10 +439,10 @@ for (const name of exampleFiles) {
   )
 }
 
-// Standalone offline single-file showcase for quick visual inspection.
+// Standalone offline single-file showcase displaying all themes & all slots.
 writeFileSync(
   resolve(pkgRoot, 'showcase.html'),
-  buildShowcaseHtml(min, exampleFiles)
+  buildShowcaseHtml(min, manifest, exampleFiles)
 )
 
 // Keep the standalone skill bundle in sync with dist/.

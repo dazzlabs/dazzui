@@ -115,3 +115,16 @@ test('skill bundle stays in sync with compiled output', () => {
     JSON.stringify(manifest, null, 2) + '\n'
   )
 })
+
+test('showcase.html renders every slot declared in manifest.json', () => {
+  const { manifest } = compile()
+  const showcasePath = resolve(pkgRoot, 'showcase.html')
+  assert.ok(existsSync(showcasePath), 'showcase.html must exist')
+  const html = readFileSync(showcasePath, 'utf8')
+  for (const name of Object.keys(manifest.slots)) {
+    assert.ok(
+      html.includes(`data-showcase-slot="${name}"`),
+      `showcase.html must render slot "${name}"`
+    )
+  }
+})
