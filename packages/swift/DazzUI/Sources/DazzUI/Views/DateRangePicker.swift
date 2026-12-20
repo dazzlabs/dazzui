@@ -369,7 +369,7 @@ public struct DateRangePicker: View {
       DateRangeTriggerBox(
         minWidth: vars.dateRangePickerTriggerMinWidth,
         height: metrics.size,
-        paddingInline: vars.spacing3 + vars.strokeHairline,
+        paddingInline: metrics.paddingInline + vars.strokeHairline,
         gap: vars.spacing2,
         stretch: stretchedControl
       ) {

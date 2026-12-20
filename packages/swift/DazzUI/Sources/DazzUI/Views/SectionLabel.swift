@@ -16,6 +16,7 @@ public struct SectionLabel<Label: View>: View {
   public var faint: Bool
   @ViewBuilder public var label: () -> Label
 
+  @Environment(\.dazzStretchedControl) private var stretch
   @Environment(\.theme) private var theme
 
   public init(
@@ -40,6 +41,7 @@ public struct SectionLabel<Label: View>: View {
       // asks for, and a column of labels would space itself by the face
       // rather than by the design.
       .frame(height: vars.labelTiny.lineHeight)
+      .frame(maxWidth: stretch ? .infinity : nil, alignment: .leading)
       .foregroundStyle(color)
   }
 

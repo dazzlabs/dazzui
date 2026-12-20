@@ -67,10 +67,13 @@ public struct Fieldset<Content: View>: View {
         // control, so it takes the caption face and not the field label's.
         Text(legend)
           .font(.system(size: vars.captionSmall.size, weight: vars.labelTiny.weight))
+          .frame(height: vars.labelTiny.lineHeight)
           .foregroundStyle(vars.colorContentSubtle)
       }
       content()
+        .environment(\.dazzStretchedControl, true)
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
     .accessibilityElement(children: .contain)
     .accessibilityLabel(legend ?? "")
   }

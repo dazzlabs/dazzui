@@ -81,7 +81,8 @@ struct NodeView: View {
       if let build = components[parsed.component] {
         build(parsed)
           .environment(\.sceneLineBox, false)
-          .specimen(object["$at"]?.number.map { Int($0) })
+          // A portal reports its displayed bounds in the window overlay.
+          .specimen(parsed.component == "ToastViewport" ? nil : parsed.specimenIndex)
       } else {
         fatalError("No SwiftUI mapping for <\(parsed.component)>")
       }
@@ -188,8 +189,10 @@ struct Node {
   let props: [String: Value]
   let children: [Value]
   let context: Context
+  let specimenIndex: Int?
 
   init(_ json: Value, _ context: Context) {
+    specimenIndex = json["$at"]?.number.map(Int.init)
     component = json["$el"]?.string ?? ""
     props = json["props"]?.object ?? [:]
     children = json["children"]?.array ?? []
@@ -197,6 +200,7 @@ struct Node {
   }
 
   private init(_ node: Node, children: [Value]) {
+    specimenIndex = node.specimenIndex
     component = node.component
     props = node.props
     self.children = children

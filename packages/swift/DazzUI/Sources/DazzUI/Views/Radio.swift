@@ -54,9 +54,8 @@ public struct Radio<Label: View>: View {
         // The line box the stylesheet states. Left to itself a `Text` is as
         // tall as its font's own leading, and a row whose box is smaller
         // than that would be set by the face rather than by the design.
-        label().frame(height: vars.labelMedium.lineHeight)
+        label().choiceLabel(vars.labelMedium, checked: checked)
       }
-      .font(.system(size: vars.labelMedium.size, weight: labelWeight))
       .foregroundStyle(checked ? vars.colorContent : vars.colorContentMuted)
       .multilineTextAlignment(.leading)
       .opacity(state.enabled ? 1 : Self.disabledOpacity)
@@ -120,10 +119,6 @@ public struct Radio<Label: View>: View {
     case .medium: return theme.vars.radioMediumDot
     case .large: return theme.vars.radioLargeDot
     }
-  }
-
-  private var labelWeight: Font.Weight {
-    checked ? theme.vars.labelMedium.weight : .medium
   }
 
   /// `:disabled { opacity: 0.6 }` — the stylesheet states the number outright,

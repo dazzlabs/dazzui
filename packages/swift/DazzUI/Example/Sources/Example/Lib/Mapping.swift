@@ -1,4 +1,4 @@
-import DazzUI
+@_spi(Playground) import DazzUI
 import FluentIcons
 import SwiftUI
 
@@ -21,19 +21,21 @@ let components: [String: ComponentBuilder] = [
   "Text": stageText,
 
   "Accordion": { n in
-    AnyView(
-      Accordion(
-        items: n.children.map { child in
-          let item = Node(child, n.context)
-          return AccordionItem(item.string("value") ?? "", title: item.string("title") ?? "") {
-            Text(item.text)
-          }
-        },
-        initiallyOpen: Set(strings(n["defaultValue"])),
-        multiple: n.flag("multiple"),
-        divided: n.flag("divided")
-      )
+    var accordion = Accordion(
+      items: n.children.map { child in
+        let item = Node(child, n.context)
+        return AccordionItem(item.string("value") ?? "", title: item.string("title") ?? "") {
+          Text(item.text)
+        }
+      },
+      initiallyOpen: Set(strings(n["defaultValue"])),
+      multiple: n.flag("multiple"),
+      divided: n.flag("divided")
     )
+    accordion.itemBackground = { index in
+      AnyView(Color.clear.specimen(n.children[index]["$at"]?.number.map(Int.init)))
+    }
+    return AnyView(accordion)
   },
   "ActionBar": { n in
     AnyView(ActionBar(align: n.option("align", ActionBarAlign.start)) { n.kids })
@@ -612,7 +614,7 @@ let components: [String: ComponentBuilder] = [
       }
     )
   },
-  "StepList": { n in AnyView(StepList { n.kids }) },
+  "StepList": { n in AnyView(StepListNode(node: n)) },
   "Switch": { n in
     AnyView(
       Held(n.flag("defaultChecked")) { checked in
@@ -667,7 +669,9 @@ let components: [String: ComponentBuilder] = [
   },
   "ToastProvider": { n in AnyView(ToastProvider { HStack(spacing: 0) { n.kids } }) },
   "ToastViewport": { n in
-    AnyView(ToasterViewport(placement: n.option("placement", ToastPlacement.bottom)))
+    var viewport = ToasterViewport(placement: n.option("placement", ToastPlacement.bottom))
+    viewport.viewportBackground = AnyView(Color.clear.specimen(n.specimenIndex))
+    return AnyView(viewport)
   },
   "Toggle": { n in
     let toggle = Held(n.flag("defaultPressed")) { pressed in
@@ -691,8 +695,9 @@ let components: [String: ComponentBuilder] = [
       read: { strings($0) },
       write: { .array($0.map(Value.string)) }
     ) { value in
-      ToggleGroup(
-        items: (n["items"].array ?? []).map { item in
+      let items = n["items"].array ?? []
+      var group = ToggleGroup(
+        items: items.map { item in
           ToggleItem(
             value: item["value"]?.text ?? "",
             label: item["hint"]?.text ?? "",
@@ -704,6 +709,10 @@ let components: [String: ComponentBuilder] = [
         size: n.option("size", ControlSize.medium),
         onChange: { value.wrappedValue = $0 }
       )
+      group.iconBackground = { index in
+        AnyView(Color.clear.specimen(items[index]["label"]?["$at"]?.number.map(Int.init)))
+      }
+      return group
     }
   },
   "Tooltip": { n in
@@ -1070,6 +1079,18 @@ extension EnvironmentValues {
   }
 }
 
+private struct StepListNode: View {
+  let node: Node
+  @Environment(\.dazzStretchedControl) private var stretch
+
+  var body: some View {
+    // A standalone list sizes itself to its longest row. A column can
+    // instead offer a definite width for the trailing details to align on.
+    StepList { node.kids }
+      .fixedSize(horizontal: !stretch, vertical: false)
+  }
+}
+
 private struct SidebarProviderNode: View {
   let node: Node
   @State private var open = true
@@ -1079,9 +1100,21 @@ private struct SidebarProviderNode: View {
     let inset = node.children.contains {
       $0["$el"]?.string == "Sidebar" && $0["props"]?["variant"]?.string == "inset"
     }
-    HStack(spacing: 0) { node.kids }
-      .background(inset ? theme.vars.colorSurfaceColumn : .clear)
-      .environment(\.sidebar, SidebarState(open: open, toggle: { withAnimation(theme.vars.motion) { open.toggle() } }, inset: inset))
+    HStack(spacing: 0) {
+      ForEach(Array(node.children.enumerated()), id: \.offset) { _, child in
+        // The sheet's margin belongs outside its border box.
+        if inset && child["$el"]?.string == "SidebarInset" {
+          NodeView(child)
+            .padding(.vertical, theme.vars.spacing2)
+            .padding(.trailing, theme.vars.spacing2)
+            .padding(.leading, open ? 0 : theme.vars.spacing2)
+        } else {
+          NodeView(child)
+        }
+      }
+    }
+    .background(inset ? theme.vars.colorSurfaceColumn : .clear)
+    .environment(\.sidebar, SidebarState(open: open, toggle: { withAnimation(theme.vars.motion) { open.toggle() } }, inset: inset))
   }
 }
 
@@ -1129,9 +1162,6 @@ private struct SidebarInsetNode: View {
       content
         .clipShape(RoundedRectangle(cornerRadius: vars.radiusLarge))
         .tokenShadow(vars.shadowSm)
-        .padding(.vertical, vars.spacing2)
-        .padding(.trailing, vars.spacing2)
-        .padding(.leading, sidebar.open ? 0 : vars.spacing2)
     } else {
       content
     }

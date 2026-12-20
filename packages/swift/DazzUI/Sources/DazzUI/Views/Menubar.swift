@@ -119,7 +119,7 @@ private struct MenubarTrigger: View {
     let metrics = vars.metrics(.small)
 
     Pressable(action: toggle, enabled: !menu.disabled, cornerRadius: vars.radiusSmall) { state in
-      Text(menu.label)
+      Text(menu.label).fractionalLabelWidth()
         .font(.system(size: metrics.content.size, weight: metrics.content.weight))
         .foregroundStyle(ink)
         .padding(.horizontal, vars.spacing2)

@@ -437,6 +437,7 @@ public struct ToastProvider<Content: View>: View {
 /// is the window's, handed to its overlay.
 public struct ToasterViewport: View {
   public var placement: ToastPlacement
+  @_spi(Playground) public var viewportBackground: AnyView?
 
   @Environment(\.toaster) private var toaster
   @Environment(\.overlayStack) private var stack
@@ -450,7 +451,7 @@ public struct ToasterViewport: View {
   public var body: some View {
     Group {
       if let toaster {
-        ToasterStack(toaster: toaster, placement: placement, stack: stack, id: id)
+        ToasterStack(toaster: toaster, placement: placement, stack: stack, id: id, viewportBackground: viewportBackground)
       }
     }
     .onDisappear { stack?.hide(id) }
@@ -468,6 +469,7 @@ private struct ToasterStack: View {
   let placement: ToastPlacement
   let stack: OverlayStack?
   let id: UUID
+  let viewportBackground: AnyView?
 
   @Environment(\.theme) private var theme
   @Environment(\.surfaceMaterial) private var surfaceMaterial
@@ -530,6 +532,9 @@ private struct ToasterStack: View {
             }
           }
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .background { viewportBackground }
+        .frame(maxHeight: .infinity, alignment: placement == .bottom ? .bottom : .top)
         .allowsHitTesting(!toasts.isEmpty)
         .theme(scope.theme)
         .surfaceMaterial(scope.surfaceMaterial)

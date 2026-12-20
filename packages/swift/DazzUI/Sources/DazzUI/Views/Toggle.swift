@@ -265,6 +265,7 @@ public struct ToggleItem: Identifiable, Sendable {
 /// or none. A group that must always have exactly one is that view, and drawing
 /// it with this one would let the reader clear a choice that cannot be cleared.
 public struct ToggleGroup: View {
+  @_spi(Playground) public var iconBackground: ((Int) -> AnyView)?
   public var items: [ToggleItem]
   public var value: [String]
   public var multiple: Bool
@@ -309,12 +310,9 @@ public struct ToggleGroup: View {
     )
     let selected = Set(value)
 
-    HStack(spacing: 0) {
+    // Neighbouring buttons share one border.
+    HStack(spacing: -vars.spacingPx) {
       ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-        if index > 0 {
-          // The rule between a pair, drawn once by the group.
-          Rectangle().fill(edge).frame(width: vars.spacingPx)
-        }
         Toggle(
           pressed: selected.contains(item.value),
           size: size,
@@ -328,10 +326,12 @@ public struct ToggleGroup: View {
         ) {
           if let icon = item.icon {
             Icon(icon, size: metrics.iconSize)
+              .background { iconBackground?(index) }
           } else {
             Text(item.label)
           }
         }
+        .rule(index > 0 ? edge : .clear, edge: .leading, width: vars.spacingPx)
       }
     }
     .fixedSize()

@@ -92,11 +92,11 @@ private struct PillTab<Value: Hashable>: View {
       cornerRadius: vars.radiusFull
     ) { state in
       HStack(spacing: vars.controlSmallGap) {
-        Text(item.label)
+        Text(item.label).fractionalLabelWidth()
         if let count = item.count {
           // The count runs on in the label's own ink — "收藏 64" reads as one
           // label, not a label wearing a badge.
-          Text(String(count)).monospacedDigit()
+          Text(String(count)).monospacedDigit().fractionalLabelWidth()
         }
       }
       .font(.system(size: vars.labelTiny.size, weight: weight))

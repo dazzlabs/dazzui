@@ -57,7 +57,7 @@ public struct OtpField: View {
         cell(at: index, characters: characters, metrics: metrics, vars: vars)
           // The break between two groups of digits is a step of air rather
           // than a rule, which is what a printed code does.
-          .padding(.leading, breaks(at: index) ? vars.spacing3 - vars.spacing2 : 0)
+          .padding(.leading, breaks(at: index) ? vars.spacing3 : 0)
       }
     }
     .overlay {

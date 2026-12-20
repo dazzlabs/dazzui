@@ -183,7 +183,7 @@ private struct Segment<Value: Hashable>: View {
     Pressable(action: action, enabled: !item.disabled, cornerRadius: radius) { state in
       HStack(spacing: metrics.gap) {
         if let icon = item.icon { Icon(icon) }
-        if !glyphOnly { Text(item.label) }
+        if !glyphOnly { Text(item.label).fractionalLabelWidth() }
       }
       .environment(
         \.dazzIconSize,

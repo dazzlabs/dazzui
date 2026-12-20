@@ -183,6 +183,7 @@ public struct TableCell<Content: View>: View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
           LineStrut(style: vars.bodyMedium)
           content()
+            .alignmentGuide(.firstTextBaseline) { $0[.firstTextBaseline].rounded() }
         }
       }
     }
@@ -219,13 +220,13 @@ private struct HeadFace: ViewModifier {
 
 /// An empty line in `style`'s line box: what CSS's strut is, the line every
 /// line of inline content is at least as tall as. Zero wide and unseen, with
-/// its baseline where CSS puts it — half the leading over the face's ascent,
-/// unrounded, as a browser lays it out.
+/// the baseline snapped to the same grid as the inline content. Otherwise
+/// fractional differences add extra descent to every row with a badge.
 private struct LineStrut: View {
   let style: TypeStyle
 
   var body: some View {
-    let baseline = style.cssBaseline
+    let baseline = style.cssBaseline.rounded()
     Color.clear
       .frame(width: 0, height: style.lineHeight)
       .alignmentGuide(.firstTextBaseline) { _ in baseline }

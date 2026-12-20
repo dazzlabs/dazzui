@@ -422,7 +422,8 @@ public struct Sidebar<Content: View>: View {
     .frame(maxHeight: .infinity, alignment: .top)
     // The floating border is an overlay here. Reserve the same space
     // inside it as the border-box on the web, including the outer edge.
-    .padding(variant == .floating && theme.usesMacControls ? hairline : 0)
+    .padding(.vertical, variant == .floating ? hairline : 0)
+    .padding(.horizontal, variant == .floating && theme.usesMacControls ? hairline : 0)
     .padding(side == .left ? .trailing : .leading, variant == .sidebar ? hairline : 0)
     .frame(width: innerWidth, alignment: outerAlignment)
     .environment(\.sidebarSide, side)

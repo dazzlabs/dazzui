@@ -141,6 +141,7 @@ struct ShrinkToFit: Layout {
 struct Flow: Layout {
   var spacing: CGFloat
   var alignment: VerticalAlignment
+  var stretch = false
 
   struct Cache {
     var sizes: [CGSize]
@@ -198,7 +199,7 @@ struct Flow: Layout {
         case .bottom: height - size.height
         default: (height - size.height) / 2
         }
-        subviews[index].place(at: CGPoint(x: x, y: y + offset), proposal: ProposedViewSize(size))
+        subviews[index].place(at: CGPoint(x: x, y: y + offset), proposal: ProposedViewSize(width: size.width, height: stretch ? height : size.height))
         x += size.width + spacing
       }
       y += height + spacing
@@ -242,14 +243,21 @@ private struct StageRow: View {
             NodeView(child)
           }
         }
-      } else if align == "stretch" {
-        // Every child as tall as the tallest, as a flex row stretches them.
+      } else if align == "stretch" && node.has("width") {
+        // A definite row distributes its available space to flexible children.
         HStack(alignment: .top, spacing: gap) {
           ForEach(Array(node.children.enumerated()), id: \.offset) { _, child in
             NodeView(child).frame(maxHeight: .infinity, alignment: .top)
           }
         }
         .fixedSize(horizontal: false, vertical: true)
+      } else if align == "stretch" {
+        // Stretch within each wrapped line, preserving the children’s widths.
+        Flow(spacing: gap, alignment: .top, stretch: true) {
+          ForEach(Array(node.children.enumerated()), id: \.offset) { _, child in
+            NodeView(child).frame(maxHeight: .infinity, alignment: .top)
+          }
+        }
       } else {
         Flow(spacing: gap, alignment: vertical(align)) { node.kids }
       }

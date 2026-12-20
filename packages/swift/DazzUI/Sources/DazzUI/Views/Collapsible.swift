@@ -41,6 +41,7 @@ struct DisclosureHeader<Meta: View>: View {
         }
         Text(title)
           .lineLimit(1)
+          .frame(height: vars.labelMedium.lineHeight)
           .frame(maxWidth: .infinity, alignment: .leading)
         // A trailing aside — a count, a duration — steps back the way a menu
         // row's shortcut does, and never takes the row's weight.
@@ -101,7 +102,7 @@ struct DisclosurePanel<Content: View>: View {
 
     content()
       .font(vars.bodySmall.font)
-      .lineSpacing(vars.bodySmall.lineSpacing)
+      .lineBox(vars.bodySmall)
       .foregroundStyle(vars.colorContentSecondary)
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(.leading, vars.spacing2 + vars.iconSmall + vars.spacing2)

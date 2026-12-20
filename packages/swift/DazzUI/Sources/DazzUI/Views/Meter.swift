@@ -62,6 +62,7 @@ public struct Meter: View {
             Text(label)
               .font(.system(size: vars.labelTiny.size, weight: vars.labelMedium.weight))
               .lineBox(vars.labelTiny, lineHeight: vars.labelTiny.size)
+              .alignmentGuide(.firstTextBaseline) { $0[.firstTextBaseline].rounded() }
               .foregroundStyle(vars.colorContent)
               .frame(maxWidth: .infinity, alignment: .leading)
           }
@@ -69,8 +70,9 @@ public struct Meter: View {
             // A reading rather than a label: the mono face, so a column of
             // meters keeps its numbers on one edge.
             Text(reading)
-              .font(.system(size: vars.labelTiny.size, design: .monospaced))
-              .lineBox(vars.labelTiny, lineHeight: vars.labelTiny.size)
+              .font(vars.inlineCodeFont(size: vars.labelTiny.size))
+              .frame(height: vars.labelTiny.size)
+              .alignmentGuide(.firstTextBaseline) { $0[.firstTextBaseline].rounded() }
               .foregroundStyle(vars.colorContentMuted)
           }
         }

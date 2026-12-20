@@ -21,7 +21,7 @@ public struct Code: View {
       // A step under the prose it sits in: a monospace face at the same
       // nominal size always reads larger, and the run would ride above the
       // line. Resolved through the semantic `fontCode` token.
-      .font(vars.codeFont(size: vars.captionSmall.size))
+      .font(vars.inlineCodeFont(size: vars.captionSmall.size))
       .foregroundStyle(vars.colorContent)
       .padding(.vertical, vars.spacing05)
       .padding(.horizontal, vars.spacing1)
@@ -138,6 +138,7 @@ public struct CodeBlock<Actions: View>: View {
       }
       .padding(.vertical, vars.spacing25)
     }
+    .padding(vars.strokeHairline)
     .background(
       // The card's materials, not the popup's: this sits *in* the page rather
       // than over it, so it takes the muted surface and the ordinary border
@@ -189,6 +190,7 @@ public struct CodeBlock<Actions: View>: View {
     }
     .padding(.vertical, vars.spacing1)
     .padding(.horizontal, vars.spacing3)
+    .padding(.bottom, vars.strokeHairline)
     .frame(minHeight: vars.spacing8)
     .background(
       // Chrome, and it reads as chrome: the titlebar's step and a rule under

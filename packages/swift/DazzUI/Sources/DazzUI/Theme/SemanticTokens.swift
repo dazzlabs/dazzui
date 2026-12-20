@@ -320,6 +320,17 @@ public extension TypeStyle {
   }
 }
 
+extension ThemeVariables {
+  // The browser resolves the system mono stack to Menlo for inline
+  // runs. SF Mono has a different advance and a taller natural line.
+  func inlineCodeFont(size: CGFloat) -> Font {
+    if fontCode.first == "ui-monospace", let face = fontCode.first(where: { $0 == "Menlo" }) {
+      return .custom(face, fixedSize: size)
+    }
+    return codeFont(size: size)
+  }
+}
+
 public extension ThemeVariables {
   /// Monospaced code font resolved from the semantic `fontCode` token.
   func codeFont(size: CGFloat? = nil, weight: Font.Weight = .regular) -> Font {

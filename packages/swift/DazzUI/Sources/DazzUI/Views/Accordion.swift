@@ -42,6 +42,7 @@ public struct AccordionItem: Identifiable {
 /// the accordion's own is the run between the sections — the thing a single
 /// disclosure has no opinion about.
 public struct Accordion: View {
+  @_spi(Playground) public var itemBackground: ((Int) -> AnyView)?
   public var items: [AccordionItem]
   /// Drive it from outside. Left `nil` the view holds its own state.
   public var open: Set<String>?
@@ -99,7 +100,9 @@ public struct Accordion: View {
         // the rows are already separated by their own hover wash, and a rule
         // under every one would draw a table. `divided` is for the case where
         // they are genuinely a list.
+        .padding(.top, divided && index > 0 ? vars.strokeHairline : 0)
         .rule(divided && index > 0 ? vars.colorBorder : .clear, edge: .top, width: vars.strokeHairline)
+        .background { itemBackground?(index) }
       }
     }
     .animation(vars.motion, value: value)

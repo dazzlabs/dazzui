@@ -10,6 +10,19 @@ public enum CheckboxSize: String, CaseIterable, Sendable {
   case large
 }
 
+extension View {
+  /// SF Pro's native medium advances are slightly wider than CSS weight 500.
+  /// Match the measured difference over the Latin alphabet and digits before
+  /// SwiftUI rounds the line to display pixels. Selected labels use the
+  /// token's own weight and need no adjustment.
+  func choiceLabel(_ style: TypeStyle, checked: Bool) -> some View {
+    let mediumTracking = style.family.first == "-apple-system" ? -style.size / 800 : 0
+    return self
+      .typeStyle(style, weight: checked ? nil : .medium, tracking: checked ? 0 : mediumTracking)
+      .frame(height: style.lineHeight)
+  }
+}
+
 /// A box and a label on one row.
 ///
 /// The box defines the row — there is no minimum height, so a stacked
@@ -35,6 +48,7 @@ public struct Checkbox<Label: View>: View {
   public var enabled: Bool
   @ViewBuilder public var label: () -> Label
 
+  @Environment(\.dazzStretchedControl) private var stretch
   @Environment(\.theme) private var theme
   @Environment(\.isGlassActive) private var glass
   @Environment(\.isEnabled) private var isEnabled
@@ -87,10 +101,10 @@ public struct Checkbox<Label: View>: View {
         // than that would be set by the face rather than by the design —
         // which is the opposite of what `checkbox.css` says, where the
         // boxes set the density of a stacked checklist.
-        .frame(height: vars.labelMedium.lineHeight)
+        .choiceLabel(vars.labelMedium, checked: checked)
       }
-      .font(.system(size: vars.labelMedium.size, weight: labelWeight))
       .foregroundStyle(checked ? vars.colorContent : vars.colorContentMuted)
+      .frame(maxWidth: stretch ? .infinity : nil, alignment: .leading)
       .multilineTextAlignment(.leading)
       .opacity(state.enabled ? 1 : Self.disabledOpacity)
       .animation(vars.motion, value: checked)
@@ -164,10 +178,6 @@ public struct Checkbox<Label: View>: View {
     case .medium: return theme.vars.checkboxMediumBox
     case .large: return theme.vars.checkboxLargeBox
     }
-  }
-
-  private var labelWeight: Font.Weight {
-    checked ? theme.vars.labelMedium.weight : .medium
   }
 
   /// `:disabled { opacity: 0.6 }` — the stylesheet states the number outright,

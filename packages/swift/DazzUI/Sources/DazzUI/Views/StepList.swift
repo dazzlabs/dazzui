@@ -44,8 +44,10 @@ public struct Step<Label: View, Meta: View>: View {
         marker
       }
       label()
-      Spacer(minLength: 0)
+        .fractionalLabelWidth()
+        .frame(maxWidth: .infinity, alignment: .leading)
       meta()
+        .fractionalLabelWidth()
         .font(.system(size: vars.labelTiny.size, weight: vars.captionSmall.weight))
         .foregroundStyle(metaInk)
     }

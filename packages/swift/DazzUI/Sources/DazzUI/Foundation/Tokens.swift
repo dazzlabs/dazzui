@@ -357,6 +357,15 @@ internal final class TypeMetricsCache: @unchecked Sendable {
   }
 }
 
+extension View {
+  /// Preserve fractional text advances when summing adjacent labels. Match
+  /// the browser's 1/64 point layout grid, leaving icons and borders at the
+  /// actual display scale.
+  func fractionalLabelWidth() -> some View {
+    environment(\.displayScale, 64)
+  }
+}
+
 public extension View {
   /// Sets text in `style`'s line box, as CSS does: lines `lineHeight` apart,
   /// and half the leading above the first and below the last, so one line is
