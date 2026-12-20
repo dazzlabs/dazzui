@@ -1,0 +1,768 @@
+{
+  "root": "[data-dazzui]",
+  "ignore": "[data-dazzui-ignore]",
+  "context": {
+    "data-theme": [
+      "bright-light",
+      "bright-dark",
+      "cobalt-light",
+      "cobalt-dark",
+      "frost-light",
+      "frost-dark",
+      "graphite-light",
+      "graphite-dark",
+      "ember-light",
+      "ember-dark",
+      "nocturne-light",
+      "nocturne-dark"
+    ]
+  },
+  "slots": {
+    "prose": {
+      "tags": ["article", "section", "div", "main"],
+      "attributes": {
+        "data-width": ["full", "reading"]
+      },
+      "parts": ["math"],
+      "children": {
+        "> *": {
+          "data-break": ["auto", "before", "after", "avoid"]
+        }
+      },
+      "example": "<article data-slot=\"prose\" data-width=\"reading\"><h1>Architecture Notes</h1><p>One token source across platforms.</p></article>",
+      "behavior": "Semantic typography for headings, paragraphs, lists, quotes, code, tables, figures, details, MathML, footnotes and print breaks.",
+      "capability": "static"
+    },
+    "container": {
+      "tags": ["main", "div", "section", "article"],
+      "attributes": {
+        "data-width": ["full", "reading", "form"]
+      },
+      "example": "<main data-slot=\"container\">Content</main>",
+      "behavior": "Centered page container with responsive padding and width presets.",
+      "capability": "static"
+    },
+    "stack": {
+      "tags": ["div", "section", "form", "fieldset", "main", "nav", "aside", "article", "header", "footer"],
+      "attributes": {
+        "data-gap": ["4", "0", "1", "2", "3", "5", "6", "8"]
+      },
+      "example": "<div data-slot=\"stack\" data-gap=\"4\"><div>First</div><div>Second</div></div>",
+      "behavior": "Vertical flex stack.",
+      "capability": "static"
+    },
+    "row": {
+      "tags": ["div", "section", "form", "nav", "header", "footer"],
+      "attributes": {
+        "data-gap": ["3", "0", "1", "2", "4", "5", "6", "8"],
+        "data-align": ["center", "start", "end", "stretch"],
+        "data-justify": ["start", "between", "end", "center"]
+      },
+      "example": "<div data-slot=\"row\" data-justify=\"between\"><strong>Title</strong><button type=\"button\">Action</button></div>",
+      "behavior": "Wrapping horizontal flex row.",
+      "capability": "static"
+    },
+    "grid": {
+      "tags": ["div", "section", "main", "article", "form"],
+      "attributes": {
+        "data-gap": ["4", "0", "1", "2", "3", "5", "6", "8"],
+        "data-columns": ["2", "1", "3", "4"],
+        "data-min": ["regular", "compact"],
+        "data-ratio": ["equal", "1:2", "2:1", "1:3", "3:1"]
+      },
+      "children": {
+        "> *": {
+          "data-col-span": ["1", "2", "3", "4", "full"],
+          "data-row-span": ["1", "2", "3", "4"]
+        }
+      },
+      "example": "<div data-slot=\"grid\" data-columns=\"3\"><div>A</div><div>B</div><div>C</div></div>",
+      "behavior": "Responsive auto-fit grid or ratio-bounded multi-column tracks.",
+      "capability": "static"
+    },
+    "split-view": {
+      "tags": ["div", "section", "main"],
+      "attributes": {
+        "data-ratio": ["1:1", "1:2", "2:1", "1:3", "3:1"]
+      },
+      "example": "<div data-slot=\"split-view\" data-ratio=\"1:2\"><aside>List</aside><section>Detail</section></div>",
+      "behavior": "Two-column split layout that collapses to one column on narrow viewports.",
+      "capability": "static"
+    },
+    "surface": {
+      "tags": ["div", "section", "aside", "article"],
+      "attributes": {
+        "data-elevation": ["raised", "inset", "sunken", "chrome"]
+      },
+      "example": "<section data-slot=\"surface\" data-elevation=\"raised\">Grouped content</section>",
+      "behavior": "Tokenized surface panel with border and elevation preset.",
+      "capability": "static"
+    },
+    "separator": {
+      "tags": ["hr"],
+      "implicit": true,
+      "attributes": {
+        "data-orientation": ["horizontal", "vertical"]
+      },
+      "example": "<hr>",
+      "behavior": "Hairline divider.",
+      "capability": "static"
+    },
+    "button": {
+      "tags": ["button", "a[href]"],
+      "implicit": ["button"],
+      "attributes": {
+        "data-variant": ["outlined", "filled", "tinted", "plain", "surface"],
+        "data-tint": ["neutral", "primary", "info", "success", "warning", "danger"],
+        "data-size": ["medium", "small", "large"],
+        "data-full-width": ["false", "true"]
+      },
+      "example": "<button type=\"button\" data-variant=\"filled\" data-tint=\"primary\">Save changes</button>",
+      "behavior": "Native button or link styled with DazzUI control recipes and size profiles.",
+      "capability": "native"
+    },
+    "link": {
+      "tags": ["a[href]"],
+      "implicit": true,
+      "attributes": {
+        "data-tint": ["primary", "neutral"]
+      },
+      "example": "<a href=\"#details\">View details</a>",
+      "behavior": "Native hyperlink.",
+      "capability": "native"
+    },
+    "button-group": {
+      "tags": ["div", "nav"],
+      "example": "<div data-slot=\"button-group\" role=\"group\" aria-label=\"View\"><button type=\"button\">List</button><button type=\"button\">Grid</button></div>",
+      "behavior": "Joins adjacent buttons with shared inner hairlines.",
+      "capability": "native"
+    },
+    "toggle-button": {
+      "tags": ["label"],
+      "attributes": {
+        "data-size": ["medium", "small", "large"],
+        "data-tint": ["primary", "neutral"]
+      },
+      "example": "<label data-slot=\"toggle-button\"><input type=\"checkbox\">Pinned</label>",
+      "behavior": "Checkbox-backed toggle button with zero JavaScript.",
+      "capability": "native"
+    },
+    "segmented-control": {
+      "tags": ["fieldset", "div"],
+      "attributes": {
+        "data-size": ["medium", "small", "large"]
+      },
+      "example": "<fieldset data-slot=\"segmented-control\"><legend>Appearance</legend><label><input type=\"radio\" name=\"mode\" checked>Light</label><label><input type=\"radio\" name=\"mode\">Dark</label></fieldset>",
+      "behavior": "Radio-backed segmented selector with sunken track and raised active pill.",
+      "capability": "native"
+    },
+    "input": {
+      "tags": [
+        "input:is(:not([type]),[type=text],[type=search],[type=email],[type=tel],[type=url],[type=password],[type=number],[type=date],[type=time])"
+      ],
+      "implicit": true,
+      "attributes": {
+        "data-size": ["medium", "small", "large"]
+      },
+      "example": "<input type=\"text\" name=\"title\" placeholder=\"Release name\">",
+      "behavior": "Native single-line input with focus ring and invalid state styling.",
+      "capability": "native"
+    },
+    "textarea": {
+      "tags": ["textarea"],
+      "implicit": true,
+      "example": "<textarea name=\"notes\" rows=\"4\" placeholder=\"Write release notes...\"></textarea>",
+      "behavior": "Native multiline text input.",
+      "capability": "native"
+    },
+    "select": {
+      "tags": ["select"],
+      "implicit": true,
+      "attributes": {
+        "data-size": ["medium", "small", "large"]
+      },
+      "example": "<select name=\"theme\"><option value=\"cobalt-light\">Cobalt Light</option><option value=\"nocturne-dark\">Nocturne Dark</option></select>",
+      "behavior": "Native dropdown select.",
+      "capability": "native"
+    },
+    "checkbox": {
+      "tags": ["input[type=checkbox]"],
+      "implicit": true,
+      "example": "<label data-slot=\"field\"><input type=\"checkbox\" checked>Enable notifications</label>",
+      "behavior": "Native checkbox styled with DazzUI accent and focus ring.",
+      "capability": "native"
+    },
+    "checkbox-group": {
+      "tags": ["fieldset"],
+      "example": "<fieldset data-slot=\"checkbox-group\"><legend>Channels</legend><label><input type=\"checkbox\" checked>Email</label><label><input type=\"checkbox\">Desktop</label></fieldset>",
+      "behavior": "Grouped native checkboxes.",
+      "capability": "native"
+    },
+    "radio-group": {
+      "tags": ["fieldset"],
+      "example": "<fieldset data-slot=\"radio-group\"><legend>Density</legend><label><input type=\"radio\" name=\"d\" checked>Default</label><label><input type=\"radio\" name=\"d\">Compact</label></fieldset>",
+      "behavior": "Grouped native radio inputs.",
+      "capability": "native"
+    },
+    "switch": {
+      "tags": ["input[type=checkbox]"],
+      "example": "<input type=\"checkbox\" data-slot=\"switch\" role=\"switch\" checked aria-label=\"Auto-save\">",
+      "behavior": "Native checkbox rendered as a DazzUI pill switch.",
+      "capability": "native"
+    },
+    "slider": {
+      "tags": ["input[type=range]"],
+      "implicit": true,
+      "example": "<input type=\"range\" min=\"0\" max=\"100\" value=\"64\" aria-label=\"Opacity\">",
+      "behavior": "Native range slider.",
+      "capability": "native"
+    },
+    "search-field": {
+      "tags": ["div", "label"],
+      "example": "<div data-slot=\"search-field\"><input type=\"search\" placeholder=\"Filter components...\"></div>",
+      "behavior": "Search input wrapper with native clear affordance.",
+      "capability": "native"
+    },
+    "input-group": {
+      "tags": ["div"],
+      "parts": ["input-prefix", "input-suffix"],
+      "example": "<div data-slot=\"input-group\"><span data-slot=\"input-prefix\">https://</span><input type=\"text\" value=\"dazzui.dev\"></div>",
+      "behavior": "Combines prefix/suffix adornments with a native input.",
+      "capability": "native"
+    },
+    "form": {
+      "tags": ["form"],
+      "example": "<form data-slot=\"form\"><div data-slot=\"field\"><label for=\"n\">Name</label><input id=\"n\" required></div><button type=\"submit\" data-variant=\"filled\" data-tint=\"primary\">Submit</button></form>",
+      "behavior": "Native HTML form with stacked field spacing.",
+      "capability": "native"
+    },
+    "fieldset": {
+      "tags": ["fieldset"],
+      "example": "<fieldset data-slot=\"fieldset\"><legend>Workspace</legend><div data-slot=\"field\"><label for=\"w\">Slug</label><input id=\"w\"></div></fieldset>",
+      "behavior": "Grouped form section with legend and hairline border.",
+      "capability": "native"
+    },
+    "field": {
+      "tags": ["div", "label"],
+      "example": "<div data-slot=\"field\"><label data-slot=\"label\" for=\"email\">Email</label><input id=\"email\" type=\"email\" required><small data-slot=\"description\">Used for release alerts.</small><small data-slot=\"field-error\">Enter a valid email address.</small></div>",
+      "behavior": "Wraps label, control, helper description, and validation error.",
+      "capability": "native"
+    },
+    "label": {
+      "tags": ["label"],
+      "example": "<label data-slot=\"label\" for=\"k\">API Key</label>",
+      "behavior": "Form control label.",
+      "capability": "native"
+    },
+    "description": {
+      "tags": ["small", "p", "span"],
+      "example": "<small data-slot=\"description\">Saved locally in your workspace.</small>",
+      "behavior": "Secondary helper text for a form field.",
+      "capability": "static"
+    },
+    "field-error": {
+      "tags": ["small", "p", "span"],
+      "example": "<small data-slot=\"field-error\" role=\"alert\">Value must be between 1 and 100.</small>",
+      "behavior": "Shown automatically when sibling control is :user-invalid or aria-invalid=\"true\".",
+      "capability": "native"
+    },
+    "card": {
+      "tags": ["article", "section", "div"],
+      "attributes": {
+        "data-variant": ["raised", "outlined", "inset"]
+      },
+      "parts": ["card-header", "card-title", "card-description", "card-content", "card-footer"],
+      "example": "<article data-slot=\"card\"><header data-slot=\"card-header\"><h3 data-slot=\"card-title\">Token Build</h3><p data-slot=\"card-description\">1,315 tokens verified</p></header><div data-slot=\"card-content\">All 6 drawn families passed contrast checks.</div></article>",
+      "behavior": "Structured surface card with optional header, body, and footer.",
+      "capability": "static"
+    },
+    "badge": {
+      "tags": ["span", "strong", "em"],
+      "attributes": {
+        "data-tint": ["neutral", "primary", "info", "success", "warning", "danger"],
+        "data-variant": ["tinted", "filled", "outlined"]
+      },
+      "example": "<span data-slot=\"badge\" data-tint=\"success\">Passing</span>",
+      "behavior": "Compact status or count pill.",
+      "capability": "static"
+    },
+    "tag": {
+      "tags": ["span", "a[href]"],
+      "attributes": {
+        "data-tint": ["neutral", "primary", "info", "success", "warning", "danger"]
+      },
+      "example": "<span data-slot=\"tag\">macOS</span>",
+      "behavior": "Metadata chip.",
+      "capability": "static"
+    },
+    "tag-group": {
+      "tags": ["div", "ul"],
+      "example": "<div data-slot=\"tag-group\"><span data-slot=\"tag\">React</span><span data-slot=\"tag\">Flutter</span><span data-slot=\"tag\">SwiftUI</span></div>",
+      "behavior": "Wrapping collection of tags.",
+      "capability": "static"
+    },
+    "callout": {
+      "tags": ["aside", "div", "section"],
+      "attributes": {
+        "data-tint": ["info", "neutral", "primary", "success", "warning", "danger"]
+      },
+      "parts": ["callout-title"],
+      "example": "<aside data-slot=\"callout\" data-tint=\"warning\"><strong data-slot=\"callout-title\">Contrast floor</strong><p>Maintain 4.5:1 for body ink across all six themes.</p></aside>",
+      "behavior": "Highlighted notice block.",
+      "capability": "static"
+    },
+    "banner": {
+      "tags": ["div", "aside"],
+      "attributes": {
+        "data-tint": ["info", "primary", "success", "warning", "danger", "neutral"]
+      },
+      "example": "<div data-slot=\"banner\" data-tint=\"info\">Previewing DazzUI 6-theme static HTML snapshot.</div>",
+      "behavior": "Full-width top notice strip.",
+      "capability": "static"
+    },
+    "avatar": {
+      "tags": ["span", "figure"],
+      "attributes": {
+        "data-size": ["medium", "small", "large"],
+        "data-tint": ["primary", "neutral", "info", "success", "warning", "danger"]
+      },
+      "example": "<span data-slot=\"avatar\" data-tint=\"primary\" aria-label=\"Alex Lin\">AL</span>",
+      "behavior": "Rounded user image or monogram avatar.",
+      "capability": "static"
+    },
+    "avatar-group": {
+      "tags": ["div"],
+      "parts": ["avatar-group-count"],
+      "example": "<div data-slot=\"avatar-group\"><span data-slot=\"avatar\">AL</span><span data-slot=\"avatar\" data-tint=\"info\">MK</span><span data-slot=\"avatar-group-count\">+4</span></div>",
+      "behavior": "Overlapping avatar row.",
+      "capability": "static"
+    },
+    "status-dot": {
+      "tags": ["span"],
+      "attributes": {
+        "data-tint": ["success", "neutral", "primary", "info", "warning", "danger"]
+      },
+      "example": "<span data-slot=\"status-dot\" data-tint=\"success\" aria-hidden=\"true\"></span>",
+      "behavior": "Inline status indicator dot.",
+      "capability": "static"
+    },
+    "kbd": {
+      "tags": ["kbd"],
+      "implicit": true,
+      "example": "<kbd>⌘</kbd><kbd>K</kbd>",
+      "behavior": "Keyboard shortcut keycap.",
+      "capability": "static"
+    },
+    "code-block": {
+      "tags": ["figure", "div"],
+      "attributes": {
+        "data-lines": ["false", "true"]
+      },
+      "example": "<figure data-slot=\"code-block\"><figcaption>build.sh</figcaption><pre tabindex=\"0\"><code>pnpm tokens &amp;&amp; pnpm --filter @dazzlabs/dazzui-html build</code></pre></figure>",
+      "behavior": "Code listing with optional caption and CSS line counters.",
+      "capability": "static"
+    },
+    "progress": {
+      "tags": ["progress"],
+      "implicit": true,
+      "attributes": {
+        "data-tint": ["primary", "success", "warning", "danger", "info"]
+      },
+      "example": "<progress value=\"72\" max=\"100\">72%</progress>",
+      "behavior": "Native determinate or indeterminate progress bar.",
+      "capability": "native"
+    },
+    "meter": {
+      "tags": ["meter"],
+      "implicit": true,
+      "example": "<meter min=\"0\" max=\"100\" low=\"30\" high=\"80\" optimum=\"20\" value=\"45\">45%</meter>",
+      "behavior": "Native bounded gauge.",
+      "capability": "native"
+    },
+    "progress-circle": {
+      "tags": ["div", "span"],
+      "attributes": {
+        "data-tint": ["primary", "success", "warning", "danger", "info"]
+      },
+      "example": "<span data-slot=\"progress-circle\" role=\"progressbar\" aria-valuenow=\"75\" aria-valuemin=\"0\" aria-valuemax=\"100\"><svg viewBox=\"0 0 36 36\" aria-hidden=\"true\"><circle cx=\"18\" cy=\"18\" r=\"15\"/><circle cx=\"18\" cy=\"18\" r=\"15\" pathLength=\"100\" stroke-dasharray=\"100\" stroke-dashoffset=\"25\"/></svg><span>75%</span></span>",
+      "behavior": "SVG circular progress indicator with normalized pathLength=\"100\".",
+      "capability": "snapshot"
+    },
+    "spinner": {
+      "tags": ["span", "div"],
+      "attributes": {
+        "data-size": ["medium", "small", "large"]
+      },
+      "example": "<span data-slot=\"spinner\" role=\"status\" aria-label=\"Loading\"></span>",
+      "behavior": "CSS-only loading spinner.",
+      "capability": "static"
+    },
+    "skeleton": {
+      "tags": ["div", "span"],
+      "attributes": {
+        "data-shape": ["line", "rect", "circle"]
+      },
+      "example": "<div data-slot=\"skeleton\" data-shape=\"line\" aria-hidden=\"true\"></div>",
+      "behavior": "Placeholder shimmer block.",
+      "capability": "static"
+    },
+    "empty-state": {
+      "tags": ["div", "section"],
+      "example": "<section data-slot=\"empty-state\"><h3>No results</h3><p>Try clearing active filters.</p></section>",
+      "behavior": "Centered empty or zero-data state.",
+      "capability": "static"
+    },
+    "table": {
+      "tags": ["div", "section"],
+      "attributes": {
+        "data-striped": ["false", "true"],
+        "data-sticky": ["false", "true"]
+      },
+      "parts": ["table-title", "table-description", "table-toolbar", "table-scroll-container", "table-footer"],
+      "example": "<div data-slot=\"table\" data-striped=\"true\"><table><thead><tr><th>Platform</th><th data-align=\"end\">Coverage</th></tr></thead><tbody><tr><td>React</td><td data-align=\"end\">100%</td></tr></tbody></table></div>",
+      "behavior": "Scrollable table frame with optional sticky header, striping, toolbar, and footer.",
+      "capability": "static"
+    },
+    "table-content": {
+      "tags": ["table"],
+      "implicit": true,
+      "children": {
+        "th, td": {
+          "data-align": ["start", "center", "end"]
+        }
+      },
+      "example": "<table><thead><tr><th>Metric</th><th data-align=\"end\">Value</th></tr></thead><tbody><tr><td>Tokens</td><td data-align=\"end\">1,315</td></tr></tbody></table>",
+      "behavior": "Native HTML table with tabular numerals and aligned cells.",
+      "capability": "static"
+    },
+    "tree": {
+      "tags": ["ul", "div"],
+      "example": "<ul data-slot=\"tree\"><li><details open><summary>packages</summary><ul><li><a href=\"#dazzui\">dazzui</a></li><li><a href=\"#dazzui-html\" aria-current=\"page\">dazzui-html</a></li></ul></details></li></ul>",
+      "behavior": "Nested tree navigation built on native details/summary.",
+      "capability": "native"
+    },
+    "key-value": {
+      "tags": ["dl"],
+      "example": "<dl data-slot=\"key-value\"><dt>Theme</dt><dd>Cobalt Dark</dd><dt>Bundle</dt><dd>Zero JS</dd></dl>",
+      "behavior": "Aligned key-value specification list.",
+      "capability": "static"
+    },
+    "check-list": {
+      "tags": ["ul"],
+      "example": "<ul data-slot=\"check-list\"><li><label><input type=\"checkbox\" checked>Tokens verified</label></li><li><label><input type=\"checkbox\">Publish release</label></li></ul>",
+      "behavior": "Interactive checkbox task list.",
+      "capability": "native"
+    },
+    "cover": {
+      "tags": ["header", "section"],
+      "parts": ["cover-content", "cover-art"],
+      "example": "<header data-slot=\"cover\"><div data-slot=\"cover-content\"><span data-slot=\"badge\" data-tint=\"primary\">Q4 Report</span><h1>DazzUI Visual Audit</h1><p>Six themes, zero runtime dependencies.</p></div></header>",
+      "behavior": "Report hero banner with optional art slot.",
+      "capability": "static"
+    },
+    "page-header": {
+      "tags": ["header"],
+      "example": "<header data-slot=\"page-header\"><h1>Design System Specification</h1><p>Token pipeline, theme modes, and conformance rules.</p></header>",
+      "behavior": "Document title header with bottom hairline.",
+      "capability": "static"
+    },
+    "section": {
+      "tags": ["section"],
+      "example": "<section data-slot=\"section\"><header data-slot=\"section-header\"><h2>Summary</h2></header><p>Details.</p></section>",
+      "behavior": "Document section with vertical rhythm.",
+      "capability": "static"
+    },
+    "section-header": {
+      "tags": ["header", "div"],
+      "example": "<header data-slot=\"section-header\"><h2>Performance Metrics</h2><p>Measured on macOS 26</p></header>",
+      "behavior": "Section heading paired with optional subtitle or action.",
+      "capability": "static"
+    },
+    "toc": {
+      "tags": ["nav"],
+      "example": "<nav data-slot=\"toc\" aria-label=\"Table of contents\"><h2>Contents</h2><ol><li><a href=\"#overview\">Overview</a></li><li><a href=\"#results\">Results</a></li></ol></nav>",
+      "behavior": "In-page table of contents.",
+      "capability": "native"
+    },
+    "footnotes": {
+      "tags": ["section", "footer"],
+      "example": "<section data-slot=\"footnotes\" aria-label=\"Footnotes\"><ol><li id=\"fn-1\">Contrast measured in CIE L*. <a href=\"#ref-1\">↩</a></li></ol></section>",
+      "behavior": "Numbered footnotes with back-links.",
+      "capability": "native"
+    },
+    "stat": {
+      "tags": ["div", "article", "section"],
+      "example": "<article data-slot=\"stat\"><span>Contrast pass rate</span><strong>100%</strong><small data-slot=\"trend\" data-direction=\"up\" data-tint=\"success\">+2.4% vs last build</small></article>",
+      "behavior": "KPI metric card with tabular numerals.",
+      "capability": "static"
+    },
+    "stat-group": {
+      "tags": ["div", "section"],
+      "example": "<section data-slot=\"stat-group\"><article data-slot=\"stat\"><span>Themes</span><strong>12</strong></article><article data-slot=\"stat\"><span>JS Runtime</span><strong>0 KB</strong></article></section>",
+      "behavior": "Responsive strip of KPI stat cards.",
+      "capability": "static"
+    },
+    "trend": {
+      "tags": ["small", "span"],
+      "attributes": {
+        "data-direction": ["flat", "up", "down"],
+        "data-tint": ["neutral", "success", "danger", "warning", "info"]
+      },
+      "example": "<small data-slot=\"trend\" data-direction=\"down\" data-tint=\"success\">-18% bundle size</small>",
+      "behavior": "Directional delta indicator.",
+      "capability": "static"
+    },
+    "sparkline": {
+      "tags": ["svg"],
+      "example": "<svg data-slot=\"sparkline\" viewBox=\"0 0 80 20\" role=\"img\" aria-label=\"Upward trend\"><polyline points=\"2,16 20,13 40,14 60,7 78,4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\"/></svg>",
+      "behavior": "Compact inline SVG trend line.",
+      "capability": "snapshot"
+    },
+    "chart": {
+      "tags": ["figure"],
+      "parts": ["chart-grid", "chart-axis", "chart-series", "legend"],
+      "example": "<figure data-slot=\"chart\"><figcaption>Build Duration (ms)</figcaption><svg viewBox=\"0 0 320 140\" role=\"img\" aria-label=\"Bar chart\"></svg></figure>",
+      "behavior": "Figure container for inline SVG charts and legends.",
+      "capability": "snapshot"
+    },
+    "bar-chart": {
+      "tags": ["figure"],
+      "example": "<figure data-slot=\"bar-chart\"><figcaption>Bundle Size (KB)</figcaption><svg viewBox=\"0 0 320 120\" role=\"img\" aria-label=\"Bundle size comparison\"><rect x=\"20\" y=\"30\" width=\"48\" height=\"70\" fill=\"var(--color-primary-600)\" rx=\"3\"/></svg></figure>",
+      "behavior": "Inline SVG bar chart snapshot.",
+      "capability": "snapshot"
+    },
+    "line-chart": {
+      "tags": ["figure"],
+      "example": "<figure data-slot=\"line-chart\"><figcaption>Weekly Checks</figcaption><svg viewBox=\"0 0 320 120\" role=\"img\" aria-label=\"Line chart\"><polyline points=\"16,96 112,72 208,48 304,24\" fill=\"none\" stroke=\"var(--color-primary-600)\" stroke-width=\"2\"/></svg></figure>",
+      "behavior": "Inline SVG line chart snapshot.",
+      "capability": "snapshot"
+    },
+    "donut-chart": {
+      "tags": ["figure"],
+      "example": "<figure data-slot=\"donut-chart\"><figcaption>Share</figcaption><svg viewBox=\"0 0 120 120\" role=\"img\" aria-label=\"65% pass, 35% pending\"><circle cx=\"60\" cy=\"60\" r=\"42\" pathLength=\"100\" stroke-dasharray=\"65 35\" stroke-dashoffset=\"0\" stroke=\"var(--color-primary-600)\"/><circle cx=\"60\" cy=\"60\" r=\"42\" pathLength=\"100\" stroke-dasharray=\"35 65\" stroke-dashoffset=\"-65\" stroke=\"var(--color-neutral-300)\"/></svg></figure>",
+      "behavior": "Inline SVG donut chart using pathLength=\"100\" segment circles.",
+      "capability": "snapshot"
+    },
+    "legend": {
+      "tags": ["ul", "div"],
+      "example": "<ul data-slot=\"legend\"><li><span style=\"background:var(--color-primary-600)\"></span>React (65%)</li><li><span style=\"background:var(--color-info-500)\"></span>Flutter (35%)</li></ul>",
+      "behavior": "Color-keyed chart legend.",
+      "capability": "static"
+    },
+    "ranking": {
+      "tags": ["ol"],
+      "example": "<ol data-slot=\"ranking\"><li><span>Cobalt Dark</span><strong>42%</strong></li><li><span>Bright Light</span><strong>31%</strong></li></ol>",
+      "behavior": "Ordered leaderboard with aligned values.",
+      "capability": "static"
+    },
+    "comparison": {
+      "tags": ["div", "section"],
+      "example": "<div data-slot=\"comparison\"><article data-slot=\"card\"><h3>Before</h3><p>209 KB CSS</p></article><article data-slot=\"card\"><h3>After</h3><p>6 themes only</p></article></div>",
+      "behavior": "Side-by-side comparison grid.",
+      "capability": "static"
+    },
+    "timeline": {
+      "tags": ["ol", "ul"],
+      "example": "<ol data-slot=\"timeline\"><li><time datetime=\"2026-12-01\">Dec 1</time><strong>Tokens frozen</strong><p>Six drawn families locked.</p></li></ol>",
+      "behavior": "Vertical chronological event list.",
+      "capability": "static"
+    },
+    "steps": {
+      "tags": ["ol"],
+      "example": "<ol data-slot=\"steps\"><li><span>1</span>Define tokens</li><li aria-current=\"step\"><span>2</span>Build HTML CSS</li><li><span>3</span>Verify offline</li></ol>",
+      "behavior": "Horizontal or wrapping progress step indicator.",
+      "capability": "static"
+    },
+    "window-frame": {
+      "tags": ["div", "section", "article"],
+      "parts": ["titlebar", "traffic-lights"],
+      "example": "<section data-slot=\"window-frame\"><header data-slot=\"titlebar\"><span data-slot=\"traffic-lights\" aria-hidden=\"true\"><i></i><i></i><i></i></span><strong>DazzUI Prototype</strong></header><div data-slot=\"app-shell\">Content</div></section>",
+      "behavior": "Desktop application window chrome with rounded frame, shadow, and titlebar.",
+      "capability": "static"
+    },
+    "titlebar": {
+      "tags": ["header", "div"],
+      "example": "<header data-slot=\"titlebar\"><span data-slot=\"traffic-lights\" aria-hidden=\"true\"><i></i><i></i><i></i></span><strong>Inspector</strong></header>",
+      "behavior": "Desktop window titlebar using --frame-titlebar-size.",
+      "capability": "static"
+    },
+    "traffic-lights": {
+      "tags": ["span", "div"],
+      "example": "<span data-slot=\"traffic-lights\" aria-hidden=\"true\"><i></i><i></i><i></i></span>",
+      "behavior": "Decorative macOS-style window control dots.",
+      "capability": "static"
+    },
+    "app-shell": {
+      "tags": ["div", "section"],
+      "parts": ["activity-bar", "sidebar", "toolbar", "status-bar"],
+      "example": "<div data-slot=\"app-shell\"><aside data-slot=\"sidebar\">Nav</aside><main>Workspace</main></div>",
+      "behavior": "Multi-pane desktop layout supporting optional activity bar, sidebar, main area, and status bar.",
+      "capability": "static"
+    },
+    "activity-bar": {
+      "tags": ["nav", "aside"],
+      "example": "<nav data-slot=\"activity-bar\" aria-label=\"Views\"><a href=\"#files\" aria-current=\"page\">F</a><a href=\"#search\">S</a></nav>",
+      "behavior": "Narrow icon rail beside the sidebar.",
+      "capability": "native"
+    },
+    "sidebar": {
+      "tags": ["aside", "nav"],
+      "example": "<aside data-slot=\"sidebar\"><div data-slot=\"nav-group\"><h3>Workspace</h3><a data-slot=\"nav-item\" href=\"#inbox\" aria-current=\"page\">Inbox</a></div></aside>",
+      "behavior": "Desktop column sidebar with grouped navigation items.",
+      "capability": "native"
+    },
+    "nav-group": {
+      "tags": ["div", "section"],
+      "example": "<div data-slot=\"nav-group\"><h3>Library</h3><a data-slot=\"nav-item\" href=\"#tokens\">Tokens</a></div>",
+      "behavior": "Labeled group of sidebar navigation links.",
+      "capability": "static"
+    },
+    "nav-item": {
+      "tags": ["a[href]", "button"],
+      "example": "<a data-slot=\"nav-item\" href=\"#settings\" aria-current=\"page\">Settings</a>",
+      "behavior": "Sidebar navigation row with hover and aria-current=\"page\" selection.",
+      "capability": "native"
+    },
+    "toolbar": {
+      "tags": ["div", "header", "nav"],
+      "example": "<div data-slot=\"toolbar\" role=\"toolbar\" aria-label=\"Actions\"><button type=\"button\" data-size=\"small\">New</button><button type=\"button\" data-size=\"small\" data-variant=\"plain\">Filter</button></div>",
+      "behavior": "Horizontal desktop toolbar strip.",
+      "capability": "native"
+    },
+    "status-bar": {
+      "tags": ["footer", "div"],
+      "example": "<footer data-slot=\"status-bar\"><span><span data-slot=\"status-dot\" data-tint=\"success\"></span>Connected</span><span>UTF-8 · Cobalt Light</span></footer>",
+      "behavior": "Compact desktop bottom status strip.",
+      "capability": "static"
+    },
+    "sticky-bar": {
+      "tags": ["div", "header", "footer"],
+      "attributes": {
+        "data-placement": ["top", "bottom"]
+      },
+      "example": "<div data-slot=\"sticky-bar\" data-placement=\"bottom\"><span>2 unsaved changes</span><button type=\"button\" data-variant=\"filled\" data-tint=\"primary\">Save</button></div>",
+      "behavior": "Sticky action bar pinned to top or bottom of scroll container.",
+      "capability": "static"
+    },
+    "preferences": {
+      "tags": ["div", "form", "section"],
+      "parts": ["preference-group", "preference-row"],
+      "example": "<form data-slot=\"preferences\"><section data-slot=\"preference-group\"><h3>General</h3><div data-slot=\"preference-row\"><div><strong>Launch at login</strong><small>Start automatically when signing in.</small></div><input type=\"checkbox\" data-slot=\"switch\" role=\"switch\" checked></div></section></form>",
+      "behavior": "Desktop macOS/WinUI-style grouped settings list.",
+      "capability": "native"
+    },
+    "preference-group": {
+      "tags": ["section", "fieldset", "div"],
+      "example": "<section data-slot=\"preference-group\"><h3>Appearance</h3><div data-slot=\"preference-row\"><div><strong>Theme</strong></div><select><option>Cobalt Light</option></select></div></section>",
+      "behavior": "Grouped settings card with divided rows.",
+      "capability": "static"
+    },
+    "preference-row": {
+      "tags": ["div", "label"],
+      "example": "<div data-slot=\"preference-row\"><div><strong>Compact mode</strong><small>Tighter row padding.</small></div><input type=\"checkbox\" data-slot=\"switch\" role=\"switch\"></div>",
+      "behavior": "Two-column setting row pairing label/description with a control.",
+      "capability": "static"
+    },
+    "breadcrumb": {
+      "tags": ["nav"],
+      "example": "<nav data-slot=\"breadcrumb\" aria-label=\"Breadcrumb\"><ol><li><a href=\"#\">Workspace</a></li><li aria-current=\"page\">Tokens</li></ol></nav>",
+      "behavior": "Ordered breadcrumb path.",
+      "capability": "native"
+    },
+    "pagination": {
+      "tags": ["nav"],
+      "example": "<nav data-slot=\"pagination\" aria-label=\"Pagination\"><ol><li><a href=\"#p1\" aria-current=\"page\">1</a></li><li><a href=\"#p2\">2</a></li></ol></nav>",
+      "behavior": "Link-based page navigation.",
+      "capability": "native"
+    },
+    "tabs": {
+      "tags": ["div", "section"],
+      "attributes": {
+        "data-variant": ["underline", "pill"]
+      },
+      "example": "<div data-slot=\"tabs\"><label><input type=\"radio\" name=\"t1\" checked>Overview</label><section>Overview panel</section><label><input type=\"radio\" name=\"t1\">Tokens</label><section>Tokens panel</section></div>",
+      "behavior": "Zero-JS tabs using paired radio labels and sibling sections.",
+      "capability": "native"
+    },
+    "disclosure": {
+      "tags": ["details"],
+      "implicit": true,
+      "example": "<details><summary>Show raw CSS variables</summary><p>Variables are scoped to [data-dazzui].</p></details>",
+      "behavior": "Native collapsible details/summary.",
+      "capability": "native"
+    },
+    "disclosure-group": {
+      "tags": ["div", "section"],
+      "example": "<div data-slot=\"disclosure-group\"><details open><summary>Step 1</summary><p>Done.</p></details><details><summary>Step 2</summary><p>Pending.</p></details></div>",
+      "behavior": "Stacked independent disclosures.",
+      "capability": "native"
+    },
+    "accordion": {
+      "tags": ["div", "section"],
+      "example": "<div data-slot=\"accordion\"><details name=\"faq\" open><summary>Is JS required?</summary><p>No.</p></details><details name=\"faq\"><summary>How many themes?</summary><p>Six families in light and dark.</p></details></div>",
+      "behavior": "Mutually exclusive accordion using shared details[name].",
+      "capability": "native"
+    },
+    "popover": {
+      "tags": ["div", "section", "aside"],
+      "example": "<button type=\"button\" popovertarget=\"help-pop\">Info</button><div id=\"help-pop\" popover data-slot=\"popover\"><p>Zero-JS native popover.</p></div>",
+      "behavior": "Native HTML popover surface.",
+      "capability": "native"
+    },
+    "dropdown": {
+      "tags": ["nav", "div"],
+      "example": "<button type=\"button\" popovertarget=\"menu-1\">Actions</button><nav id=\"menu-1\" popover data-slot=\"dropdown\"><a href=\"#edit\">Edit</a><a href=\"#dup\">Duplicate</a><hr><button type=\"button\" data-tint=\"danger\">Delete</button></nav>",
+      "behavior": "Native popover menu containing links and buttons.",
+      "capability": "native"
+    },
+    "modal": {
+      "tags": ["dialog"],
+      "parts": ["modal-body"],
+      "example": "<button type=\"button\" commandfor=\"dlg-1\" command=\"show-modal\">Open</button><dialog id=\"dlg-1\" data-slot=\"modal\"><header><h2>Confirm Export</h2></header><div data-slot=\"modal-body\"><p>Export standalone HTML file.</p></div><footer><button type=\"button\" commandfor=\"dlg-1\" command=\"close\">Cancel</button><button type=\"button\" data-variant=\"filled\" data-tint=\"primary\" commandfor=\"dlg-1\" command=\"close\">Export</button></footer></dialog>",
+      "behavior": "Native modal dialog opened and closed via commandfor/command.",
+      "capability": "native"
+    },
+    "alert-dialog": {
+      "tags": ["dialog"],
+      "example": "<dialog id=\"alert-1\" data-slot=\"alert-dialog\" role=\"alertdialog\" closedby=\"none\"><header><h2>Delete workspace?</h2></header><div data-slot=\"modal-body\"><p>This action cannot be undone.</p></div><footer><button type=\"button\" commandfor=\"alert-1\" command=\"close\">Cancel</button><button type=\"button\" data-variant=\"filled\" data-tint=\"danger\" commandfor=\"alert-1\" command=\"close\">Delete</button></footer></dialog>",
+      "behavior": "Native confirmation dialog with closedby=\"none\".",
+      "capability": "native"
+    },
+    "drawer": {
+      "tags": ["dialog"],
+      "attributes": {
+        "data-placement": ["right", "left", "top", "bottom"]
+      },
+      "example": "<dialog id=\"drw-1\" data-slot=\"drawer\" data-placement=\"right\"><header><h2>Inspector</h2></header><div data-slot=\"modal-body\"><p>Properties</p></div><footer><button type=\"button\" commandfor=\"drw-1\" command=\"close\">Done</button></footer></dialog>",
+      "behavior": "Edge-anchored native dialog drawer.",
+      "capability": "native"
+    },
+    "sheet": {
+      "tags": ["dialog"],
+      "example": "<dialog id=\"sheet-1\" data-slot=\"sheet\"><header><h2>Share</h2></header><div data-slot=\"modal-body\"><p>Copy link</p></div><footer><button type=\"button\" commandfor=\"sheet-1\" command=\"close\">Close</button></footer></dialog>",
+      "behavior": "Bottom-anchored native dialog sheet.",
+      "capability": "native"
+    },
+    "toast": {
+      "tags": ["div", "aside"],
+      "attributes": {
+        "data-tint": ["neutral", "info", "success", "warning", "danger"]
+      },
+      "example": "<div id=\"toast-1\" popover=\"manual\" data-slot=\"toast\" data-tint=\"success\"><span>Saved changes</span><button type=\"button\" data-slot=\"close-button\" popovertarget=\"toast-1\" popovertargetaction=\"hide\" aria-label=\"Dismiss\">×</button></div>",
+      "behavior": "Manual popover toast with explicit close button.",
+      "capability": "partial"
+    },
+    "tooltip": {
+      "tags": ["span", "div"],
+      "example": "<span data-slot=\"tooltip\"><button type=\"button\" aria-describedby=\"tip-1\">?</button><span id=\"tip-1\" role=\"tooltip\">Keyboard shortcut: ⌘K</span></span>",
+      "behavior": "CSS hover/focus tooltip linked with aria-describedby.",
+      "capability": "partial"
+    },
+    "close-button": {
+      "tags": ["button"],
+      "example": "<button type=\"button\" data-slot=\"close-button\" aria-label=\"Close\">×</button>",
+      "behavior": "Compact icon close button for dialogs, popovers, and toasts.",
+      "capability": "native"
+    }
+  }
+}

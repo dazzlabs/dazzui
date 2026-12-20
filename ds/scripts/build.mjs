@@ -97,6 +97,11 @@ const TARGETS = [
     files: ['style.css', 'control.css', 'runtime.ts', 'themes.ts'],
   },
   {
+    package: '@dazzlabs/dazzui-html',
+    dir: path.join('..', 'packages', 'js', 'dazzui-html', 'src', 'generated'),
+    files: ['html/tokens.css', 'html/control.css'],
+  },
+  {
     package: '@dazzlabs/dazzui-mobile',
     dir: path.join('..', 'packages', 'js', 'dazzui-mobile', 'src', 'generated'),
     files: ['mobile/mobile.css', 'mobile/families.ts'],
@@ -226,7 +231,7 @@ async function distribute() {
       const source = path.join(process.cwd(), 'dist', file)
       const dest = path.join(targetDir, path.basename(file))
 
-      if (file === 'style.css') {
+      if (file === 'style.css' || file === 'html/tokens.css') {
         await fs.writeFile(dest, await stripLeaks(source))
         continue
       }

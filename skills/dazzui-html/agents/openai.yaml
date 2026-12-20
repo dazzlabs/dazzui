@@ -1,0 +1,4 @@
+interface:
+  display_name: "DazzUI HTML"
+  short_description: "使用 DazzUI 六套主题生成零 JS 的离线 HTML 桌面原型、静态报告与表单"
+  default_prompt: "用 $dazzui-html 将这份内容排成可离线打开的单文件 HTML。"

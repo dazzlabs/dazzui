@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import test from 'node:test'
+
+import { compile, DRAWN_THEMES, ROOT } from '../scripts/compile.mjs'
+
+const pkgRoot = resolve(import.meta.dirname, '..')
+const skillRoot = resolve(pkgRoot, '..', '..', '..', 'skills', 'dazzui-html')
+
+test('compiles valid CSS and minified CSS', () => {
+  const { css, min, manifest, components } = compile()
+  assert.ok(css.length > 10_000, 'css should be non-trivial')
+  assert.ok(
+    min.length > 5_000 && min.length < css.length,
+    'min should shrink css'
+  )
+  assert.equal(manifest.root, ROOT)
+  assert.ok(Object.keys(manifest.slots).length >= 70)
+  assert.equal(
+    Object.keys(components).length,
+    Object.keys(manifest.slots).length
+  )
+})
+
+test('does not leak rules onto :root', () => {
+  const { css, min } = compile()
+  assert.equal(/:root\b/.test(css), false, 'readable CSS must not target :root')
+  assert.equal(/:root\b/.test(min), false, 'minified CSS must not target :root')
+  assert.ok(css.includes('[data-dazzui]'), 'CSS must scope to [data-dazzui]')
+  assert.ok(
+    css.includes('[data-dazzui-ignore]'),
+    'CSS must honor [data-dazzui-ignore]'
+  )
+})
+
+test('includes only the 6 drawn theme families (12 light/dark themes)', () => {
+  const { css, manifest } = compile()
+  assert.deepEqual(manifest.context['data-theme'], DRAWN_THEMES)
+
+  for (const theme of DRAWN_THEMES) {
+    if (theme === 'bright-light') continue
+    assert.ok(
+      css.includes(`[data-dazzui][data-theme='${theme}']`),
+      `expected selector for drawn theme ${theme}`
+    )
+  }
+
+  for (const forbidden of [
+    'omarchy-',
+    'macos27-',
+    'macos15-',
+    'windows11-',
+    'ubuntu-',
+    'debian-',
+    'fedora-',
+    'kde-',
+    'spotify-',
+  ]) {
+    assert.equal(
+      css.includes(forbidden),
+      false,
+      `imported theme "${forbidden}" must not appear in dazzui-html CSS`
+    )
+  }
+})
+
+test('skill bundle stays in sync with compiled output', () => {
+  const { min, manifest } = compile()
+  const skillMin = resolve(skillRoot, 'assets', 'dazzui-html.min.css')
+  const skillManifest = resolve(skillRoot, 'references', 'manifest.json')
+
+  assert.ok(
+    existsSync(skillMin),
+    'skills/dazzui-html/assets/dazzui-html.min.css must exist'
+  )
+  assert.equal(readFileSync(skillMin, 'utf8'), min)
+  assert.equal(
+    readFileSync(skillManifest, 'utf8'),
+    JSON.stringify(manifest, null, 2) + '\n'
+  )
+})

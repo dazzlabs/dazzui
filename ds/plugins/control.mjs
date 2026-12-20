@@ -54,6 +54,7 @@ const PROFILE = /^control\.(?!color\.)([^.]+)\.size$/
 class ControlPlugin {
   constructor(options = {}) {
     this.modeSelectors = options.modeSelectors ?? []
+    this.filename = options.filename ?? 'control.css'
   }
 
   get name() {
@@ -75,7 +76,7 @@ class ControlPlugin {
     }
 
     outputFile(
-      'control.css',
+      this.filename,
       render(ramps, recipes, washes, sizes, focus, glow, this.modeSelectors)
     )
   }

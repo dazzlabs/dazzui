@@ -1,0 +1,329 @@
+/* Tabs (zero-JS radio + sibling section) ----------------------------------- */
+:slot(tabs) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--spacing-1);
+}
+
+:slot(tabs) > label {
+  order: 1;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1-5);
+  padding: var(--spacing-2) var(--spacing-3);
+  color: var(--color-content-muted);
+  @type label-small;
+  cursor: pointer;
+  user-select: none;
+  border-bottom: 2px solid transparent;
+  transition:
+    color var(--motion-duration) var(--motion-easing),
+    border-color var(--motion-duration) var(--motion-easing);
+}
+
+:slot(tabs) > label > input[type='radio'] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+:slot(tabs) > label:hover {
+  color: var(--color-content);
+}
+
+:slot(tabs) > label:has(> input:checked) {
+  color: var(--color-primary-600);
+  border-bottom-color: var(--color-primary-600);
+}
+
+:host[data-theme$='-dark'] :slot(tabs) > label:has(> input:checked) {
+  color: var(--color-primary-400);
+  border-bottom-color: var(--color-primary-400);
+}
+
+:slot(tabs)[data-variant='pill'] > label {
+  border-bottom: 0;
+  border-radius: var(--radius-small);
+  padding: var(--spacing-1-5) var(--spacing-2-5);
+}
+
+:slot(tabs)[data-variant='pill'] > label:has(> input:checked) {
+  background: color-mix(in srgb, var(--color-primary-500) 14%, transparent);
+}
+
+:slot(tabs) > label:has(> input:focus-visible) {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+:slot(tabs) > section {
+  order: 2;
+  flex-basis: 100%;
+  display: none;
+  padding-top: var(--spacing-4);
+  border-top: var(--spacing-px) solid var(--color-border);
+  min-width: 0;
+}
+
+:slot(tabs) > label:has(> input:checked) + section {
+  display: block;
+}
+
+/* Disclosure & Accordion --------------------------------------------------- */
+:slot(disclosure) {
+  border: var(--spacing-px) solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface-raised);
+  padding: var(--spacing-2-5) var(--spacing-3-5);
+}
+
+:slot(disclosure) > summary {
+  @type label-medium;
+  color: var(--color-content);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+}
+
+:slot(disclosure) > summary::after {
+  content: '▸';
+  color: var(--color-content-muted);
+  transition: transform var(--motion-duration) var(--motion-easing);
+}
+
+:slot(disclosure)[open] > summary::after {
+  transform: rotate(90deg);
+}
+
+:slot(disclosure) > :not(summary) {
+  margin-top: var(--spacing-2-5);
+  color: var(--color-content-secondary);
+}
+
+:slot(disclosure-group),
+:slot(accordion) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+/* Popover & Dropdown ------------------------------------------------------- */
+:slot(popover),
+:slot(dropdown) {
+  margin: auto;
+  padding: var(--spacing-3-5);
+  border: var(--spacing-px) solid var(--color-border-strong);
+  border-radius: var(--frame-popover-radius);
+  background: var(--color-surface-overlay);
+  color: var(--color-content);
+  box-shadow: var(--shadow-lg);
+  max-width: min(24rem, calc(100vw - 2rem));
+}
+
+:slot(dropdown) {
+  padding: var(--spacing-1-5);
+  min-width: 11rem;
+}
+
+:slot(dropdown):popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+:slot(dropdown) > a,
+:slot(dropdown) > button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  padding: var(--spacing-1-5) var(--spacing-2-5);
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--color-content);
+  text-decoration: none;
+  @type body-small;
+  cursor: pointer;
+}
+
+:slot(dropdown) > :is(a, button):hover {
+  background: var(--color-surface-subtle);
+}
+
+:slot(dropdown) > :is(a, button)[data-tint='danger'] {
+  color: var(--color-danger-600);
+}
+
+:host[data-theme$='-dark'] :slot(dropdown) > :is(a, button)[data-tint='danger'] {
+  color: var(--color-danger-400);
+}
+
+:slot(dropdown) > hr {
+  margin: var(--spacing-1) 0;
+}
+
+/* Dialogs: Modal, AlertDialog, Drawer, Sheet ------------------------------- */
+:slot(modal),
+:slot(alert-dialog),
+:slot(drawer),
+:slot(sheet) {
+  padding: 0;
+  border: var(--spacing-px) solid var(--color-border-strong);
+  border-radius: var(--frame-popover-radius);
+  background: var(--color-surface-overlay);
+  color: var(--color-content);
+  box-shadow: var(--shadow-2xl);
+  width: min(var(--dialog-width), calc(100vw - 2rem));
+  max-height: calc(100dvh - 3rem);
+  overflow: hidden;
+}
+
+:is(:slot(modal), :slot(alert-dialog), :slot(drawer), :slot(sheet))[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+:is(:slot(modal), :slot(alert-dialog), :slot(drawer), :slot(sheet))::backdrop {
+  background: var(--dialog-scrim, color-mix(in srgb, #000000 35%, transparent));
+  backdrop-filter: blur(2px);
+}
+
+:is(:slot(modal), :slot(alert-dialog), :slot(drawer), :slot(sheet)) > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3-5) var(--spacing-4);
+  border-bottom: var(--spacing-px) solid var(--color-border);
+}
+
+:is(:slot(modal), :slot(alert-dialog), :slot(drawer), :slot(sheet)) > header h2 {
+  @type title-medium;
+}
+
+:is(:slot(modal), :slot(alert-dialog), :slot(drawer), :slot(sheet)) > [data-slot='modal-body'] {
+  padding: var(--spacing-4);
+  overflow-y: auto;
+  color: var(--color-content-secondary);
+  flex: 1;
+}
+
+:is(:slot(modal), :slot(alert-dialog), :slot(drawer), :slot(sheet)) > footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-2);
+  padding: var(--spacing-3) var(--spacing-4);
+  border-top: var(--spacing-px) solid var(--color-border);
+  background: var(--color-surface-chrome);
+}
+
+:slot(drawer) {
+  margin: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(var(--drawer-size), 100vw);
+  border-radius: 0;
+  inset-inline-start: auto;
+}
+
+:slot(drawer)[data-placement='left'] {
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+}
+
+:slot(drawer)[data-placement='top'],
+:slot(drawer)[data-placement='bottom'] {
+  width: 100vw;
+  height: auto;
+  max-height: 75dvh;
+  inset-inline: 0;
+}
+
+:slot(drawer)[data-placement='bottom'] {
+  inset-block-start: auto;
+  inset-block-end: 0;
+}
+
+:slot(sheet) {
+  margin: auto auto 0;
+  width: min(36rem, 100vw);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/* Toast, Tooltip, CloseButton ---------------------------------------------- */
+:slot(toast) {
+  position: fixed;
+  inset: auto var(--spacing-4) var(--spacing-4) auto;
+  margin: 0;
+  padding: var(--spacing-2-5) var(--spacing-3-5);
+  border-radius: var(--radius-large);
+  border: var(--spacing-px) solid var(--color-border-strong);
+  background: var(--color-surface-overlay);
+  color: var(--color-content);
+  box-shadow: var(--shadow-lg);
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+:slot(toast):popover-open {
+  display: flex;
+}
+
+:slot(tooltip) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+:slot(tooltip) > [role='tooltip'] {
+  position: absolute;
+  inset-block-end: calc(100% + 6px);
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-small);
+  background: var(--color-content);
+  color: var(--color-surface);
+  @type label-tiny;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--motion-duration) var(--motion-easing);
+  z-index: 20;
+}
+
+:slot(tooltip):is(:hover, :focus-within) > [role='tooltip'] {
+  opacity: 1;
+}
+
+:slot(close-button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--color-content-muted);
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+:slot(close-button):hover {
+  background: var(--color-surface-subtle);
+  color: var(--color-content);
+}

@@ -1,0 +1,524 @@
+/* Buttons ------------------------------------------------------------------ */
+:slot(button) {
+  --btn-bg: var(--color-surface-raised);
+  --btn-bg-hover: var(--color-surface-subtle);
+  --btn-bg-active: var(--color-surface-inset);
+  --btn-fg: var(--color-content);
+  --btn-border: var(--color-border-strong);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--control-medium-gap);
+  height: var(--control-medium-size);
+  padding-inline: var(--control-medium-padding-inline);
+  border-radius: var(--control-medium-radius);
+  border: var(--spacing-px) solid var(--btn-border);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--control-medium-content-font-family);
+  font-size: var(--control-medium-content-font-size);
+  font-weight: var(--control-medium-content-font-weight);
+  line-height: var(--control-medium-content-line-height);
+  white-space: nowrap;
+  text-decoration: none;
+  user-select: none;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration) var(--motion-easing),
+    border-color var(--motion-duration) var(--motion-easing),
+    color var(--motion-duration) var(--motion-easing);
+}
+
+:slot(button):hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--btn-bg-hover);
+}
+
+:slot(button):active:not(:disabled, [aria-disabled='true']) {
+  background: var(--btn-bg-active);
+}
+
+:slot(button)[data-size='small'] {
+  height: var(--control-small-size);
+  gap: var(--control-small-gap);
+  padding-inline: var(--control-small-padding-inline);
+  border-radius: var(--control-small-radius);
+  font-size: var(--control-small-content-font-size);
+}
+
+:slot(button)[data-size='large'] {
+  height: var(--control-large-size);
+  gap: var(--control-large-gap);
+  padding-inline: var(--control-large-padding-inline);
+  border-radius: var(--control-large-radius);
+  font-size: var(--control-large-content-font-size);
+}
+
+:slot(button)[data-full-width='true'] {
+  width: 100%;
+}
+
+/* Variants */
+:slot(button)[data-variant='filled'] {
+  --btn-bg: var(--tint-600, var(--color-primary-600));
+  --btn-bg-hover: var(--tint-700, var(--color-primary-700));
+  --btn-bg-active: var(--tint-800, var(--color-primary-800));
+  --btn-fg: var(--color-on-accent);
+  --btn-border: transparent;
+}
+
+:slot(button)[data-variant='filled'][data-tint='neutral'] {
+  --btn-bg: var(--color-content);
+  --btn-bg-hover: var(--color-content-secondary);
+  --btn-bg-active: var(--color-content-muted);
+  --btn-fg: var(--color-surface);
+}
+
+:slot(button)[data-variant='tinted'] {
+  --btn-bg: color-mix(
+    in srgb,
+    var(--tint-500, var(--color-primary-500)) 14%,
+    transparent
+  );
+  --btn-bg-hover: color-mix(
+    in srgb,
+    var(--tint-500, var(--color-primary-500)) 22%,
+    transparent
+  );
+  --btn-bg-active: color-mix(
+    in srgb,
+    var(--tint-500, var(--color-primary-500)) 30%,
+    transparent
+  );
+  --btn-fg: var(--tint-700, var(--color-primary-700));
+  --btn-border: transparent;
+}
+
+:slot(button)[data-variant='plain'] {
+  --btn-bg: transparent;
+  --btn-bg-hover: var(--color-surface-subtle);
+  --btn-bg-active: var(--color-surface-inset);
+  --btn-fg: var(--tint-700, var(--color-content));
+  --btn-border: transparent;
+}
+
+:slot(button)[data-variant='plain']:not([data-tint]),
+:slot(button)[data-variant='plain'][data-tint='neutral'] {
+  --btn-fg: var(--color-content-secondary);
+}
+
+:slot(button)[data-variant='surface'] {
+  --btn-bg: var(--color-surface-inset);
+  --btn-bg-hover: var(--color-surface-sunken);
+  --btn-bg-active: var(--color-surface-sunken);
+  --btn-fg: var(--tint-700, var(--color-content));
+  --btn-border: var(--color-border);
+}
+
+:slot(button):not([data-variant])[data-tint]:not([data-tint='neutral']),
+:slot(button)[data-variant='outlined'][data-tint]:not([data-tint='neutral']) {
+  --btn-fg: var(--tint-700, var(--color-content));
+  --btn-border: color-mix(
+    in srgb,
+    var(--tint-500, var(--color-primary-500)) 38%,
+    var(--color-border-strong)
+  );
+}
+
+/* Dark theme adjustments for tinted / outlined foreground legibility */
+:host[data-theme$='-dark'] :slot(button)[data-variant='tinted'],
+:host[data-theme$='-dark'] :slot(button)[data-variant='plain'][data-tint]:not([data-tint='neutral']),
+:host[data-theme$='-dark'] :slot(button)[data-variant='outlined'][data-tint]:not([data-tint='neutral']) {
+  --btn-fg: var(--tint-300, var(--color-primary-300));
+}
+
+/* Links -------------------------------------------------------------------- */
+:slot(link) {
+  color: var(--color-primary-600);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
+  transition: color var(--motion-duration) var(--motion-easing);
+}
+
+:host[data-theme$='-dark'] :slot(link) {
+  color: var(--color-primary-400);
+}
+
+:slot(link)[data-tint='neutral'] {
+  color: var(--color-content);
+}
+
+:slot(link):hover {
+  text-decoration-color: currentColor;
+}
+
+/* Button group ------------------------------------------------------------- */
+:slot(button-group) {
+  display: inline-flex;
+  align-items: center;
+}
+
+:slot(button-group) > :slot(button) {
+  border-radius: 0;
+}
+
+:slot(button-group) > :slot(button):first-child {
+  border-start-start-radius: var(--control-medium-radius);
+  border-end-start-radius: var(--control-medium-radius);
+}
+
+:slot(button-group) > :slot(button):last-child {
+  border-start-end-radius: var(--control-medium-radius);
+  border-end-end-radius: var(--control-medium-radius);
+}
+
+:slot(button-group) > :slot(button) + :slot(button) {
+  margin-inline-start: calc(var(--spacing-px) * -1);
+}
+
+/* Toggle button (checkbox-backed) ------------------------------------------ */
+:slot(toggle-button) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1-5);
+  height: var(--control-medium-size);
+  padding-inline: var(--control-medium-padding-inline);
+  border-radius: var(--control-medium-radius);
+  border: var(--spacing-px) solid var(--color-border-strong);
+  background: var(--color-surface-raised);
+  color: var(--color-content-secondary);
+  @type label-medium;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--motion-duration) var(--motion-easing),
+    border-color var(--motion-duration) var(--motion-easing),
+    color var(--motion-duration) var(--motion-easing);
+}
+
+:slot(toggle-button) > input[type='checkbox'] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+:slot(toggle-button):has(> input:checked) {
+  background: color-mix(
+    in srgb,
+    var(--tint-500, var(--color-primary-500)) 16%,
+    var(--color-surface-raised)
+  );
+  border-color: color-mix(
+    in srgb,
+    var(--tint-500, var(--color-primary-500)) 45%,
+    var(--color-border-strong)
+  );
+  color: var(--tint-700, var(--color-primary-700));
+}
+
+:host[data-theme$='-dark'] :slot(toggle-button):has(> input:checked) {
+  color: var(--tint-300, var(--color-primary-300));
+}
+
+:slot(toggle-button):has(> input:focus-visible) {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* Segmented control (radio-backed) ----------------------------------------- */
+:slot(segmented-control) {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  margin: 0;
+  border: var(--spacing-px) solid var(--color-border);
+  border-radius: calc(var(--control-medium-radius) + 2px);
+  background: var(--color-surface-inset);
+}
+
+:slot(segmented-control) > legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:slot(segmented-control) > label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--control-medium-size) - 4px);
+  padding-inline: var(--spacing-3);
+  border-radius: var(--control-medium-radius);
+  color: var(--color-content-muted);
+  @type label-small;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--motion-duration) var(--motion-easing),
+    color var(--motion-duration) var(--motion-easing),
+    box-shadow var(--motion-duration) var(--motion-easing);
+}
+
+:slot(segmented-control) > label > input[type='radio'] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+:slot(segmented-control) > label:has(> input:checked) {
+  background: var(--color-surface-raised);
+  color: var(--color-content);
+  box-shadow: var(--shadow-2xs);
+}
+
+:slot(segmented-control) > label:has(> input:focus-visible) {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* Text inputs, textarea, select -------------------------------------------- */
+:slot(input),
+:slot(textarea),
+:slot(select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: var(--color-surface-raised);
+  color: var(--color-content);
+  border: var(--spacing-px) solid var(--color-border-strong);
+  border-radius: var(--control-medium-radius);
+  font-family: var(--body-medium-font-family);
+  font-size: var(--body-medium-font-size);
+  line-height: var(--body-medium-line-height);
+  transition:
+    border-color var(--motion-duration) var(--motion-easing),
+    box-shadow var(--motion-duration) var(--motion-easing);
+}
+
+:slot(input),
+:slot(select) {
+  height: var(--control-medium-size);
+  padding-inline: var(--spacing-2-5);
+}
+
+:slot(input)[data-size='small'],
+:slot(select)[data-size='small'] {
+  height: var(--control-small-size);
+  font-size: var(--body-small-font-size);
+  padding-inline: var(--spacing-2);
+}
+
+:slot(input)[data-size='large'],
+:slot(select)[data-size='large'] {
+  height: var(--control-large-size);
+  font-size: var(--body-large-font-size);
+  padding-inline: var(--spacing-3);
+}
+
+:slot(textarea) {
+  padding: var(--spacing-2) var(--spacing-2-5);
+  min-height: 5rem;
+  resize: vertical;
+}
+
+:slot(input)::placeholder,
+:slot(textarea)::placeholder {
+  color: var(--color-content-faint);
+}
+
+:slot(input):hover:not(:disabled),
+:slot(textarea):hover:not(:disabled),
+:slot(select):hover:not(:disabled) {
+  border-color: var(--color-border-muted);
+}
+
+:slot(input):is(:user-invalid, [aria-invalid='true']),
+:slot(textarea):is(:user-invalid, [aria-invalid='true']),
+:slot(select):is(:user-invalid, [aria-invalid='true']) {
+  border-color: var(--color-danger-500);
+}
+
+/* Search field & Input group ----------------------------------------------- */
+:slot(search-field) {
+  display: block;
+  min-width: 0;
+}
+
+:slot(input-group) {
+  display: flex;
+  align-items: stretch;
+  border: var(--spacing-px) solid var(--color-border-strong);
+  border-radius: var(--control-medium-radius);
+  background: var(--color-surface-raised);
+  overflow: hidden;
+}
+
+:slot(input-group):focus-within {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+:slot(input-group) > :slot(input) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  outline: none;
+}
+
+:slot(input-group) > [data-slot='input-prefix'],
+:slot(input-group) > [data-slot='input-suffix'] {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--spacing-2-5);
+  background: var(--color-surface-inset);
+  color: var(--color-content-muted);
+  @type body-small;
+  white-space: nowrap;
+}
+
+:slot(input-group) > [data-slot='input-prefix'] {
+  border-inline-end: var(--spacing-px) solid var(--color-border);
+}
+
+:slot(input-group) > [data-slot='input-suffix'] {
+  border-inline-start: var(--spacing-px) solid var(--color-border);
+}
+
+/* Switch ------------------------------------------------------------------- */
+:slot(switch) {
+  appearance: none;
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
+  border: var(--spacing-px) solid var(--color-border-strong);
+  cursor: pointer;
+  vertical-align: middle;
+  transition:
+    background-color var(--motion-duration) var(--motion-easing),
+    border-color var(--motion-duration) var(--motion-easing);
+}
+
+:slot(switch)::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.25rem - 6px);
+  height: calc(1.25rem - 6px);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-2xs);
+  transition: transform var(--motion-duration) var(--motion-easing);
+}
+
+:slot(switch):checked {
+  background: var(--color-primary-600);
+  border-color: transparent;
+}
+
+:slot(switch):checked::before {
+  transform: translateX(1rem);
+  background: var(--color-on-accent);
+}
+
+/* Slider ------------------------------------------------------------------- */
+:slot(slider) {
+  width: 100%;
+  accent-color: var(--color-primary-600);
+  cursor: pointer;
+}
+
+/* Form structure ----------------------------------------------------------- */
+:slot(form) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+:slot(fieldset),
+:slot(checkbox-group),
+:slot(radio-group) {
+  margin: 0;
+  padding: var(--spacing-3-5) var(--spacing-4);
+  border: var(--spacing-px) solid var(--color-border);
+  border-radius: var(--radius-large);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2-5);
+  min-width: 0;
+}
+
+:slot(fieldset) > legend,
+:slot(checkbox-group) > legend,
+:slot(radio-group) > legend {
+  @type label-medium;
+  color: var(--color-content);
+  padding-inline: var(--spacing-1);
+}
+
+:slot(checkbox-group) > label,
+:slot(radio-group) > label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  color: var(--color-content-secondary);
+  cursor: pointer;
+}
+
+:slot(field) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1-5);
+  min-width: 0;
+}
+
+label:slot(field) {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-2);
+  cursor: pointer;
+}
+
+:slot(label) {
+  @type label-medium;
+  color: var(--color-content);
+}
+
+:slot(description) {
+  @type body-small;
+  color: var(--color-content-muted);
+}
+
+:slot(field-error) {
+  @type body-small;
+  color: var(--color-danger-600);
+}
+
+:host[data-theme$='-dark'] :slot(field-error) {
+  color: var(--color-danger-400);
+}
+
+:slot(field) > :slot(field-error) {
+  display: none;
+}
+
+:slot(field):has(:is(:user-invalid, [aria-invalid='true'])) > :slot(field-error) {
+  display: block;
+}

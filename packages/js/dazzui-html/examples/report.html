@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DazzUI Q4 Design System Report</title>
+    <link rel="stylesheet" href="../dazzui-html.css" />
+  </head>
+  <body data-dazzui data-theme="bright-light">
+    <main data-slot="container" data-width="reading">
+      <div data-slot="stack" data-gap="6">
+        <header data-slot="cover">
+          <div data-slot="cover-content">
+            <span data-slot="badge" data-tint="primary">Audit Report</span>
+            <h1>DazzUI Six-Theme Token &amp; HTML Audit</h1>
+            <p>
+              Offline-ready report verifying contrast floors, bundle footprints,
+              and cross-platform token alignment across all six drawn families.
+            </p>
+          </div>
+          <div data-slot="cover-art">
+            <span
+              data-slot="progress-circle"
+              data-tint="success"
+              role="progressbar"
+              aria-valuenow="100"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <svg viewBox="0 0 36 36" aria-hidden="true">
+                <circle cx="18" cy="18" r="15" />
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="15"
+                  pathLength="100"
+                  stroke-dasharray="100"
+                  stroke-dashoffset="0"
+                />
+              </svg>
+              <span>100%</span>
+            </span>
+          </div>
+        </header>
+
+        <nav data-slot="toc" aria-label="Table of contents">
+          <h2>Contents</h2>
+          <ol>
+            <li><a href="#summary">Executive Summary</a></li>
+            <li><a href="#charts">Footprint &amp; Theme Share</a></li>
+            <li><a href="#matrix">Theme Contrast Matrix</a></li>
+          </ol>
+        </nav>
+
+        <section id="summary" data-slot="section">
+          <header data-slot="section-header">
+            <h2>Executive Summary</h2>
+            <p>Measured December 2026</p>
+          </header>
+
+          <div data-slot="stat-group">
+            <article data-slot="stat">
+              <span>Drawn Themes</span>
+              <strong>12</strong>
+              <small data-slot="trend" data-direction="flat"
+                >6 families × light/dark</small
+              >
+            </article>
+            <article data-slot="stat">
+              <span>Token Count</span>
+              <strong>1,315</strong>
+              <small data-slot="trend" data-direction="up" data-tint="info"
+                >+42 this cycle</small
+              >
+            </article>
+            <article data-slot="stat">
+              <span>Contrast Failures</span>
+              <strong>0</strong>
+              <small data-slot="trend" data-direction="down" data-tint="success"
+                >WCAG AA 4.5:1 floor<sup id="ref-1"
+                  ><a href="#fn-1">1</a></sup
+                ></small
+              >
+            </article>
+          </div>
+
+          <aside data-slot="callout" data-tint="info">
+            <strong data-slot="callout-title">Offline single-file ready</strong>
+            <p>
+              Inline <code>dazzui-html.min.css</code> into a single
+              <code>&lt;style&gt;</code> block to distribute reports with zero
+              network requests or scripts.
+            </p>
+          </aside>
+        </section>
+
+        <section id="charts" data-slot="section">
+          <header data-slot="section-header">
+            <h2>Footprint &amp; Theme Share</h2>
+            <p>Static inline SVG snapshots</p>
+          </header>
+
+          <div data-slot="grid" data-columns="2">
+            <figure data-slot="bar-chart">
+              <figcaption>CSS Footprint Comparison (KB)</figcaption>
+              <svg
+                viewBox="0 0 300 130"
+                role="img"
+                aria-label="Bar chart: Full React CSS 308 KB, HTML 6-Theme Minified 171 KB"
+              >
+                <g stroke="var(--color-border)" stroke-width="1">
+                  <line x1="20" y1="20" x2="280" y2="20" />
+                  <line x1="20" y1="60" x2="280" y2="60" />
+                  <line x1="20" y1="100" x2="280" y2="100" />
+                </g>
+                <rect
+                  x="56"
+                  y="24"
+                  width="64"
+                  height="76"
+                  rx="4"
+                  fill="var(--color-neutral-400)"
+                />
+                <rect
+                  x="176"
+                  y="58"
+                  width="64"
+                  height="42"
+                  rx="4"
+                  fill="var(--color-primary-600)"
+                />
+                <g
+                  fill="var(--color-content-muted)"
+                  font-size="11"
+                  text-anchor="middle"
+                >
+                  <text x="88" y="118">React (308 KB)</text>
+                  <text x="208" y="118">HTML (171 KB)</text>
+                </g>
+              </svg>
+            </figure>
+
+            <figure data-slot="donut-chart">
+              <figcaption>Slot Capability Breakdown</figcaption>
+              <div data-slot="row" data-gap="4">
+                <svg
+                  viewBox="0 0 120 120"
+                  role="img"
+                  aria-label="52% static, 38% native, 10% snapshot or partial"
+                >
+                  <circle
+                    cx="60"
+                    cy="60"
+                    r="42"
+                    pathLength="100"
+                    stroke-dasharray="52 48"
+                    stroke-dashoffset="0"
+                    stroke="var(--color-primary-600)"
+                  />
+                  <circle
+                    cx="60"
+                    cy="60"
+                    r="42"
+                    pathLength="100"
+                    stroke-dasharray="38 62"
+                    stroke-dashoffset="-52"
+                    stroke="var(--color-success-500)"
+                  />
+                  <circle
+                    cx="60"
+                    cy="60"
+                    r="42"
+                    pathLength="100"
+                    stroke-dasharray="10 90"
+                    stroke-dashoffset="-90"
+                    stroke="var(--color-info-500)"
+                  />
+                </svg>
+                <ul data-slot="legend">
+                  <li>
+                    <span style="background: var(--color-primary-600)"></span
+                    >Static (52%)
+                  </li>
+                  <li>
+                    <span style="background: var(--color-success-500)"></span
+                    >Native (38%)
+                  </li>
+                  <li>
+                    <span style="background: var(--color-info-500)"></span
+                    >Snapshot / Partial (10%)
+                  </li>
+                </ul>
+              </div>
+            </figure>
+          </div>
+        </section>
+
+        <section id="matrix" data-slot="section">
+          <header data-slot="section-header">
+            <h2>Theme Contrast Matrix</h2>
+            <p>Six drawn families</p>
+          </header>
+
+          <div data-slot="table" data-striped="true">
+            <div data-slot="table-scroll-container" tabindex="0" role="region" aria-label="Theme contrast matrix">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Family</th>
+                    <th>Light ID</th>
+                    <th>Dark ID</th>
+                    <th data-align="end">Guard</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Bright</td>
+                    <td><code>bright-light</code></td>
+                    <td><code>bright-dark</code></td>
+                    <td data-align="end">
+                      <span data-slot="badge" data-tint="success">Pass</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Cobalt</td>
+                    <td><code>cobalt-light</code></td>
+                    <td><code>cobalt-dark</code></td>
+                    <td data-align="end">
+                      <span data-slot="badge" data-tint="success">Pass</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Frost</td>
+                    <td><code>frost-light</code></td>
+                    <td><code>frost-dark</code></td>
+                    <td data-align="end">
+                      <span data-slot="badge" data-tint="success">Pass</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Graphite</td>
+                    <td><code>graphite-light</code></td>
+                    <td><code>graphite-dark</code></td>
+                    <td data-align="end">
+                      <span data-slot="badge" data-tint="success">Pass</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Ember</td>
+                    <td><code>ember-light</code></td>
+                    <td><code>ember-dark</code></td>
+                    <td data-align="end">
+                      <span data-slot="badge" data-tint="success">Pass</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Nocturne</td>
+                    <td><code>nocturne-light</code></td>
+                    <td><code>nocturne-dark</code></td>
+                    <td data-align="end">
+                      <span data-slot="badge" data-tint="success">Pass</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div data-slot="comparison">
+            <article data-slot="card">
+              <header data-slot="card-header">
+                <h3 data-slot="card-title">Top Prototype Themes</h3>
+              </header>
+              <ol data-slot="ranking">
+                <li><span>Cobalt Light</span><strong>38%</strong></li>
+                <li><span>Nocturne Dark</span><strong>29%</strong></li>
+                <li><span>Bright Light</span><strong>19%</strong></li>
+              </ol>
+            </article>
+            <article data-slot="card">
+              <header data-slot="card-header">
+                <h3 data-slot="card-title">Delivery Checklist</h3>
+              </header>
+              <ul data-slot="check-list">
+                <li>
+                  <label
+                    ><input type="checkbox" checked />Inline CSS for offline
+                    sharing</label
+                  >
+                </li>
+                <li>
+                  <label
+                    ><input type="checkbox" checked />Verify print page
+                    breaks</label
+                  >
+                </li>
+                <li>
+                  <label
+                    ><input type="checkbox" />Check narrow viewport table
+                    scroll</label
+                  >
+                </li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <section data-slot="footnotes" aria-label="Footnotes">
+          <ol>
+            <li id="fn-1">
+              Contrast is enforced automatically by
+              <code>ds/plugins/contrast.mjs</code> on every token build.
+              <a href="#ref-1" aria-label="Back to reference">↩</a>
+            </li>
+          </ol>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
