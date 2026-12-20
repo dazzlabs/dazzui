@@ -5,13 +5,14 @@
  * and each file stays an honest account of what is left. See
  * specs/conformance.md.
  *
- *   node scripts/check.ts               hold the run to every file
+ *   node scripts/check.ts --data current --against approved
+ *   node scripts/check.ts --metrics-only   explicitly check readings only
  *   node scripts/check.ts --prune       delete the lines that now pass
  *   node scripts/check.ts --baseline p  write p's first file from the run —
  *                                       refused once the file lists anything
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
@@ -26,37 +27,82 @@ import {
   parse,
   replacing,
 } from '../src/lib/expectations.ts'
-import type { Readings, Run, Tolerances } from '../src/lib/model.ts'
+import {
+  compareFills,
+  compareImages,
+  checkHistory,
+  loadCapture,
+} from './visual.ts'
+import { FAMILY_GROUPS, MODES } from '../src/lib/themes.ts'
 
 const here = fileURLToPath(new URL('..', import.meta.url))
-const data = join(here, 'data')
+
 const { values: args } = parseArgs({
   options: {
+    data: { type: 'string' },
+    against: { type: 'string' },
+    'history-only': { type: 'boolean' },
+    'metrics-only': { type: 'boolean' },
     prune: { type: 'boolean', default: false },
     baseline: { type: 'string' },
   },
 })
 
-const json = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T
-
-if (!existsSync(join(data, 'run.json'))) {
-  console.error('No run in data/ — run pnpm conformance first.')
-  process.exit(1)
-}
-const run = json<Run>(join(data, 'run.json'))
-const tolerances = json<Tolerances>(join(data, 'tolerances.json'))
-const readings = run.platforms.map(p =>
-  json<Readings>(join(data, p, 'readings.json'))
+const pathOf = (path: string) =>
+  resolve(process.env.INIT_CWD ?? process.cwd(), path)
+if (args['history-only'] && !args.against)
+  throw new Error('--history-only requires --against')
+if (
+  (args.against && args['metrics-only']) ||
+  (args['history-only'] && (args.prune || args.baseline)) ||
+  (args.prune && args.baseline)
 )
-const reference = readings.find(r => r.role === 'reference')
-if (!reference) throw new Error('The run has no reference')
-
+  throw new Error('Incompatible check modes')
+const capture = await loadCapture(
+  args.data ? pathOf(args.data) : join(here, 'data')
+)
+const { run, scope, tolerances } = capture
+const readings = Object.values(capture.readings)
+const reference = capture.readings.react!
+if (!scope.images && !args['metrics-only'])
+  throw new Error(
+    'No images collected. Use --metrics-only to check readings explicitly.'
+  )
+if (!args.against && readings.length < 2)
+  throw new Error(
+    'No implementation to compare. Supply --against for historical checks.'
+  )
+if (
+  args.baseline &&
+  !readings.some(r => r !== reference && r.platform === args.baseline)
+)
+  throw new Error('Baseline platform not measured')
+const previous = args.against
+  ? await loadCapture(pathOf(args.against))
+  : undefined
+if (previous) checkHistory(previous, capture)
+const drawn = FAMILY_GROUPS[0]!.families.flatMap(f =>
+  MODES.map(m => f.value + '-' + m.value)
+)
+const allDrawn = drawn.every(t => scope.themes.includes(t))
+if (args['metrics-only'])
+  console.log('METRICS ONLY: screenshot comparison disabled')
+if (previous)
+  console.log(
+    `Read-only history: ${previous.run.commit} -> ${run.commit} (${scope.profile})`
+  )
 const fileOf = (platform: string) =>
   join(here, 'expectations', `${platform}.txt`)
 const SHOWN = 20
 let failed = false
 
+const pending = new Map<string, string>()
+if (previous)
+  for (const r of readings) {
+    if (!(await compareImages(previous, capture, r.platform))) failed = true
+  }
 for (const implementation of readings) {
+  if (args['history-only']) break
   if (implementation === reference) continue
   const platform = implementation.platform
   if (args.baseline && args.baseline !== platform) continue
@@ -64,6 +110,32 @@ for (const implementation of readings) {
   const text = existsSync(file) ? readFileSync(file, 'utf8') : ''
   const lines = parse(text)
   const measured = measure(reference, implementation, tolerances)
+  const comparable =
+    measured.passed.size -
+    [...measured.passed].filter(id => id.endsWith(' *')).length
+  console.log(
+    `${platform}: ${comparable} matching or within tolerance, ${measured.unread.size} unread properties excluded`
+  )
+  if (!args['metrics-only']) {
+    if (
+      reference.font &&
+      reference.font === implementation.font &&
+      reference.scale === implementation.scale
+    ) {
+      if (!(await compareImages(capture, capture, platform))) failed = true
+    } else {
+      if (!(await compareFills(capture, platform))) failed = true
+      console.log(
+        `${platform}: cross-platform pixels unverified (no common named font at the same scale)`
+      )
+      if (!previous) {
+        console.error(
+          'Supply --against for same-platform screenshots or --metrics-only for an explicit readings check.'
+        )
+        failed = true
+      }
+    }
+  }
   const themes = `${measured.themes.length} theme${measured.themes.length === 1 ? '' : 's'}`
 
   if (args.baseline === platform) {
@@ -76,7 +148,7 @@ for (const implementation of readings) {
     }
     const header = text.split('\n').filter(line => line.startsWith('#'))
     const written = baseline(measured)
-    writeFileSync(
+    pending.set(
       file,
       format(
         [
@@ -87,14 +159,49 @@ for (const implementation of readings) {
         written
       )
     )
-    console.log(`${platform}: wrote ${written.length} lines over ${themes}`)
+    console.log(`${platform}: prepared ${written.length} lines over ${themes}`)
     continue
   }
 
-  const { unexpected, stale } = hold(lines, measured)
-  if (args.prune && stale.length) {
-    writeFileSync(file, pruned(text, measured))
-    console.log(`${platform}: pruned ${stale.length} lines that now pass`)
+  const held = hold(lines, measured)
+  const { stale } = held
+  // A missing specimen that appeared may expose new property differences.
+  // Validate the proposed replacement before writing any platform's file.
+  const next = args.prune && stale.length ? pruned(text, measured) : undefined
+  const unexpected =
+    next === undefined
+      ? held.unexpected
+      : hold(parse(next), measured).unexpected
+  const unresolved = lines.filter(line =>
+    measured.themes.some(theme => {
+      if (
+        (line.theme !== EVERY && line.theme !== theme) ||
+        !measured.held.get(theme)?.has(line.address)
+      )
+        return false
+      const id = `${theme} ${line.address} ${line.property}`
+      return !measured.passed.has(id) && !measured.failing.has(id)
+    })
+  )
+  if (unresolved.length) {
+    console.error(
+      `${platform}: ${unresolved.length} expectations unverified, preserving them`
+    )
+    failed = true
+  }
+  if (
+    args.prune &&
+    !allDrawn &&
+    stale.some(({ line }) => line.theme === EVERY)
+  ) {
+    console.error('Cannot prune wildcard expectations without all drawn themes')
+    failed = true
+  }
+  if (next !== undefined) {
+    pending.set(file, next)
+    console.log(
+      `${platform}: prepared to prune ${stale.length} lines that now pass`
+    )
   }
   const staleNow = args.prune ? [] : stale
   if (!unexpected.length && !staleNow.length) {
@@ -115,7 +222,7 @@ for (const implementation of readings) {
   }
   if (staleNow.length) {
     console.error(
-      `${platform}: ${staleNow.length} listed checks now pass — delete their lines (pnpm conformance:check --prune):`
+      `${platform}: ${staleNow.length} listed checks pass in the measured scope. Verify all drawn themes before --prune.`
     )
     for (const { line, passes } of staleNow.slice(0, SHOWN))
       console.error(
@@ -126,11 +233,16 @@ for (const implementation of readings) {
   }
 }
 
-for (const platform of ['flutter', 'swiftui', 'winui', 'gpui', 'nsh'])
-  if (!args.baseline && !run.platforms.includes(platform))
-    console.log(`${platform}: not in this run — not held`)
-
-if (failed) process.exitCode = 1
+capture.unchanged()
+previous?.unchanged()
+if (failed) {
+  process.exitCode = 1
+  if (pending.size) console.error('Check failed. No expectations changed.')
+} else
+  for (const [file, text] of pending) {
+    writeFileSync(file, text)
+    console.log(`Updated ${file}`)
+  }
 
 /**
  * The file with what now passes taken out, in place: comments stay where

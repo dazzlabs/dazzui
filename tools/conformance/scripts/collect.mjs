@@ -5,10 +5,13 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { release as osRelease } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
+import { FAMILY_GROUPS, MODES } from '../src/lib/themes.ts'
+import { validateCapture } from './capture.ts'
 import {
   json,
   lockRun,
@@ -44,6 +47,10 @@ const { values: options } = parseArgs({
   options: {
     out: { type: 'string', default: join(here, 'data') },
     incremental: { type: 'boolean', default: false },
+    profile: {
+      type: 'string',
+      default: [process.platform, process.arch, osRelease()].join('-'),
+    },
     platforms: { type: 'string' },
     themes: { type: 'string', default: 'drawn' },
     scenes: { type: 'string' },
@@ -76,6 +83,26 @@ const collectors = COLLECTORS.filter(([id, , , , enabled]) =>
 )
 const contract = json(join(here, 'scenes.json'))
 const scenes = selectScenes(contract, options.scenes)
+const groups =
+  options.themes === 'drawn' ? FAMILY_GROUPS.slice(0, 1) : FAMILY_GROUPS
+const themes = ['drawn', 'all'].includes(options.themes)
+  ? groups.flatMap(group =>
+      group.families.flatMap(f => MODES.map(m => f.value + '-' + m.value))
+    )
+  : options.themes.split(',').map(id => id.trim())
+const scope = {
+  platforms: collectors.map(([id]) => id),
+  themes,
+  scenes,
+  images: !options['no-images'],
+  profile: options.profile,
+}
+if (
+  !options.profile.trim() ||
+  !themes.every(Boolean) ||
+  new Set(themes).size !== themes.length
+)
+  throw new Error('Expected a capture profile and distinct, non-empty themes')
 mkdirSync(data, { recursive: true })
 const release = lockRun(data)
 const staging = mkdtempSync(join(data, '.pending-'))
@@ -84,6 +111,12 @@ try {
   const oldRun = existsSync(join(data, 'run.json'))
     ? json(join(data, 'run.json'))
     : undefined
+  if (
+    options.incremental &&
+    oldRun?.scope &&
+    oldRun.scope.profile !== scope.profile
+  )
+    throw new Error('The capture profile changed. Collect a full run.')
   if (options.incremental && oldRun)
     validateContract(
       json(join(data, 'scenes.json')),
@@ -95,7 +128,14 @@ try {
   let failed = false
   for (const [platform, command, args, cwd] of collectors) {
     const out = join(staging, platform)
-    const passed = ['--out', out, '--themes', options.themes]
+    const passed = [
+      '--out',
+      out,
+      '--themes',
+      ['all', 'drawn'].includes(options.themes)
+        ? options.themes
+        : themes.join(','),
+    ]
     if (options.scenes) passed.push('--scenes', scenes.join(','))
     if (options['no-images']) passed.push('--no-images')
     const result = spawnSync(command, [...args, ...passed], {
@@ -109,8 +149,7 @@ try {
       failed = true
     } else if (existsSync(file)) {
       const fresh = json(file)
-      if (fresh.platform !== platform || !Object.keys(fresh.themes).length)
-        throw new Error(`${platform}: collector wrote no valid themes`)
+      await validateCapture(out, platform, fresh, contract, scope, commit)
       const previous =
         options.incremental && existsSync(join(data, platform, 'readings.json'))
           ? json(join(data, platform, 'readings.json'))
@@ -127,7 +166,7 @@ try {
           )
         : undefined
       collected.push({ platform, out, fresh, previous, gaps })
-    } else if (options.incremental || selected) {
+    } else {
       console.error(`${platform}: collector produced no readings`)
       failed = true
     }
@@ -188,6 +227,7 @@ try {
     collected: new Date().toISOString(),
     commit,
     platforms,
+    scope,
     snapshots,
     revision: randomUUID(),
     incremental: options.incremental,

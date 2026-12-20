@@ -36,7 +36,17 @@ export interface Scenes {
   stories: readonly StoryScenes[]
 }
 
+/** Requested matrix, independent of what the collectors actually returned. */
+export interface Scope {
+  platforms: string[]
+  themes: string[]
+  scenes: string[]
+  images: boolean
+  profile: string
+}
+
 export interface Run {
+  scope?: Scope
   collected: string
   commit: string
   /** In the order the viewer shows them; the reference first. */
@@ -71,6 +81,7 @@ export interface Readings {
   font: string | null
   themes: Record<string, Record<string, Reading>>
   scenes: Record<string, Record<string, string>>
+  undrawn?: Record<string, string[]>
   /** Incremental runs keep the provenance of each retained scene. */
   snapshots?: Record<string, Record<string, Snapshot>>
 }

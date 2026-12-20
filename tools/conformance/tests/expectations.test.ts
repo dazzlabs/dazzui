@@ -9,7 +9,7 @@ import {
   parse,
   prune,
 } from '../src/lib/expectations.ts'
-import type { Readings, Tolerances } from '../src/lib/model.ts'
+import type { Readings, Tolerances, Values } from '../src/lib/model.ts'
 
 const tolerances: Tolerances = {
   length: 0.5,
@@ -133,4 +133,40 @@ test('a specimen that stops being missing gives way to what it is off in', () =>
     unexpected: [],
     stale: [],
   })
+})
+
+test('a null, omitted or missing measurement never retires a known issue', () => {
+  const impl = structuredClone(reference)
+  impl.role = 'implementation'
+  const light = impl.themes.light!
+  const lines = parse('light a/0/0 corner')
+  const unknown: Values[] = [{ corner: null }, {}]
+  for (const values of unknown) {
+    light['a/0/0']!.values = values
+    const m = measure(reference, impl, tolerances)
+    assert.deepEqual(hold(lines, m).stale, [])
+    assert.deepEqual(prune(lines, m), lines)
+    assert.deepEqual(prune(parse('* a/0/0 corner'), m), lines)
+  }
+  delete light['a/0/0']
+  assert.deepEqual(prune(lines, measure(reference, impl, tolerances)), lines)
+})
+
+test('a reference property that disappeared is not evidence of a fix', () => {
+  const now = structuredClone(reference)
+  delete now.themes.dark!['a/0/0']!.values.corner
+  const lines = parse('dark a/0/0 corner')
+  assert.deepEqual(prune(lines, measure(now, reference, tolerances)), lines)
+})
+
+test('zero common themes or zero reference specimens cannot pass', () => {
+  assert.throws(
+    () =>
+      measure(reference, readings('implementation', { empty: {} }), tolerances),
+    /shared themes/
+  )
+  assert.throws(
+    () => measure(readings('reference', { dark: {} }), reference, tolerances),
+    /reference specimens/
+  )
 })

@@ -112,6 +112,15 @@ export function mergeReadings(previous, fresh, scenes) {
         throw new Error(
           `${fresh.platform}: collector returned unrequested ${scene}`
         )
+    if (fresh.undrawn || previous?.undrawn) {
+      merged.undrawn ??= {}
+      merged.undrawn[theme] = [
+        ...(previous?.undrawn?.[theme] ?? []).filter(
+          a => !scope.has(sceneOf(a))
+        ),
+        ...(fresh.undrawn?.[theme] ?? []),
+      ]
+    }
     const target = (merged.themes[theme] ??= {})
     const images = (merged.scenes[theme] ??= {})
     const snapshots = (merged.snapshots[theme] ??= {})

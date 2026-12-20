@@ -1,0 +1,241 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
+
+import type { Readings, Run, Scenes, Tolerances } from '../src/lib/model.ts'
+import { colourDistance } from '../src/lib/verdict.ts'
+import { decode, imagePath, validateCapture } from './capture.ts'
+
+const json = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8'))
+export async function loadCapture(dir: string) {
+  const run = json<Run>(join(dir, 'run.json'))
+  const scope = run.scope
+  if (
+    !scope ||
+    !run.revision ||
+    !scope.profile?.trim() ||
+    typeof scope.images !== 'boolean'
+  )
+    throw new Error(
+      `${dir}: missing capture manifest. Recollect with scripts/collect.mjs.`
+    )
+  const scenes = json<Scenes>(join(dir, 'scenes.json'))
+  const tolerances = json<Tolerances>(join(dir, 'tolerances.json'))
+  if (!(tolerances.image > 0 && tolerances.image <= 1))
+    throw new Error('Invalid image threshold')
+  for (const list of [
+    scope.platforms,
+    scope.themes,
+    scope.scenes,
+    run.platforms,
+  ])
+    if (
+      !Array.isArray(list) ||
+      !list.length ||
+      new Set(list).size !== list.length ||
+      list.some(id => !id)
+    )
+      throw new Error('Empty or duplicate capture selection')
+  if (
+    !run.platforms.includes('react') ||
+    !scope.platforms.every(p => run.platforms.includes(p)) ||
+    (!run.incremental && !isDeepStrictEqual(scope.platforms, run.platforms))
+  )
+    throw new Error('Requested platforms do not match the published run')
+  const readings: Record<string, Readings> = {}
+  for (const platform of new Set(['react', ...scope.platforms])) {
+    if (!/^[a-z][a-z0-9-]*$/.test(platform))
+      throw new Error('Invalid platform name')
+    const root = join(dir, platform)
+    const r = json<Readings>(join(root, 'readings.json'))
+    const stamp = run.snapshots?.[platform]
+    if (!stamp || stamp.collected !== r.collected || stamp.commit !== r.commit)
+      throw new Error(`${platform}: stale snapshot`)
+    readings[platform] = await validateCapture(
+      root,
+      platform,
+      r,
+      scenes,
+      scope,
+      run.commit,
+      true
+    )
+  }
+  function unchanged() {
+    if (json<Run>(join(dir, 'run.json')).revision !== run.revision)
+      throw new Error(`${dir}: run changed during verification`)
+  }
+  unchanged()
+  return { dir, run, scope, readings, scenes, tolerances, unchanged }
+}
+
+type Capture = Awaited<ReturnType<typeof loadCapture>>
+type Raster = Awaited<ReturnType<typeof decode>>
+
+/** Compare at native resolution. A thin outline must not disappear in the
+ * average of a large canvas. Ignore rounding and hidden RGB under alpha. */
+export function similarity(a: Raster, b: Raster) {
+  const { width, height } = a.info
+  if (width !== b.info.width || height !== b.info.height) return 0
+  if (a.data.equals(b.data)) return 1
+  const size = 32
+  const columns = Math.ceil(width / size)
+  const tiles = new Uint16Array(columns * Math.ceil(height / size))
+  let changed = 0,
+    peak = 0
+  for (let y = 0, i = 0; y < height; y++) {
+    for (let x = 0; x < width; x++, i += 4) {
+      const alpha = a.data[i + 3]!,
+        beta = b.data[i + 3]!
+      let different = Math.abs(alpha - beta) > 2
+      for (let c = 0; c < 3 && !different; c++)
+        different =
+          Math.abs(a.data[i + c]! * alpha - b.data[i + c]! * beta) > 2 * 255
+      if (!different) continue
+      changed++
+      const tile = Math.floor(y / size) * columns + Math.floor(x / size)
+      peak = Math.max(peak, ++tiles[tile]!)
+    }
+  }
+  return 1 - Math.max(changed / (width * height), peak / (size * size))
+}
+
+export function checkHistory(before: Capture, after: Capture) {
+  if (before.run.revision === after.run.revision)
+    throw new Error('Cannot compare a capture to itself')
+  if (!before.scope.images || !after.scope.images)
+    throw new Error('History requires screenshots in both runs')
+  if (before.scope.profile !== after.scope.profile)
+    throw new Error('Capture profiles differ')
+  for (const field of ['platforms', 'themes', 'scenes'] as const)
+    for (const id of after.scope[field])
+      if (!before.scope[field].includes(id))
+        throw new Error(`Historical run lacks ${field}: ${id}`)
+  const selected = (capture: Capture) =>
+    capture.scenes.stories
+      .flatMap(s => s.scenes)
+      .filter(s => after.scope.scenes.includes(s.id))
+  if (!isDeepStrictEqual(selected(before), selected(after)))
+    throw new Error('Historical scene contract differs')
+}
+
+/** Cross-platform checks compare crops with a shared face. History also
+ * checks the whole scene, including whitespace, shadows and focus rings. */
+export async function compareImages(
+  before: Capture,
+  after: Capture,
+  platform: string
+) {
+  const history = before !== after
+  const a = before.readings[history ? platform : 'react']!
+  const b = after.readings[platform]!
+  const label = platform + (history ? ' history' : ' vs React')
+  if (!a || a.font !== b.font || a.scale !== b.scale || (!history && !a.font))
+    throw new Error(`${label}: incompatible scale or font`)
+  const differences: string[] = []
+  let compared = 0
+  async function compare(id: string, left: string, right: string) {
+    const [expected, actual] = await Promise.all([
+      decode(imagePath(join(before.dir, a.platform), left)),
+      decode(imagePath(join(after.dir, b.platform), right)),
+    ])
+    const score = similarity(expected, actual)
+    compared++
+    if (score < after.tolerances.image) {
+      const dims = (r: Raster) => `${r.info.width}x${r.info.height}`
+      differences.push(
+        `${id} image ${score.toFixed(4)} < ${after.tolerances.image} (${dims(expected)} vs ${dims(actual)})`
+      )
+    }
+  }
+  for (const theme of after.scope.themes) {
+    if (history)
+      for (const id of after.scope.scenes)
+        await compare(
+          theme + ' ' + id,
+          a.scenes[theme]![id]!,
+          b.scenes[theme]![id]!
+        )
+    const left = a.themes[theme]!,
+      right = b.themes[theme]!
+    const addresses = history
+      ? new Set([...Object.keys(left), ...Object.keys(right)])
+      : Object.keys(left)
+    for (const address of addresses) {
+      const id = theme + ' ' + address
+      const prior = left[address],
+        current = right[address]
+      if (!prior || !current) {
+        if (history) differences.push(`${id} specimen coverage changed`)
+        continue
+      }
+      if (history)
+        for (const [property, value] of Object.entries(prior.values))
+          if (value != null && current.values[property] == null)
+            differences.push(`${id} ${property} became unread`)
+      await compare(id, prior.image!, current.image!)
+    }
+  }
+  if (!compared) throw new Error(`${label}: no comparable images`)
+  console.log(
+    `${label}: ${compared} image pairs, ${differences.length} differences`
+  )
+  for (const diff of differences.slice(0, 20)) console.error('  ' + diff)
+  return differences.length === 0
+}
+
+/** A majority of opaque pixels is unambiguous for a flat surface. Do not
+ * infer text, translucent washes or strokes from the background. */
+async function majority(root: string, file: string) {
+  const { data } = await decode(imagePath(root, file))
+  let candidate = 0,
+    count = 0
+  for (let i = 0; i < data.length; i += 4) {
+    const pixel = data.readUInt32BE(i)
+    if (count === 0) candidate = pixel
+    count += pixel === candidate ? 1 : -1
+  }
+  if ((candidate & 255) !== 255) return null
+  let matches = 0
+  for (let i = 0; i < data.length; i += 4)
+    if (data.readUInt32BE(i) === candidate) matches++
+  return matches > data.length / 8
+    ? '#' + (candidate >>> 8).toString(16).padStart(6, '0')
+    : null
+}
+
+/** An independent colour probe when text rasterization is not comparable. */
+export async function compareFills(capture: Capture, platform: string) {
+  const { dir, readings, scope, tolerances } = capture
+  const ref = readings.react!,
+    impl = readings[platform]!
+  const differences: string[] = []
+  let compared = 0,
+    unknown = 0
+  for (const theme of scope.themes) {
+    for (const [address, entry] of Object.entries(ref.themes[theme]!)) {
+      const fill = entry.values.fill
+      const other = impl.themes[theme]![address]
+      if (!other || typeof fill !== 'string' || !/^#[0-9a-f]{6}$/i.test(fill))
+        continue
+      const expected = await majority(join(dir, 'react'), entry.image!)
+      if (!expected || colourDistance(expected, fill)! >= tolerances.colour)
+        continue
+      const actual = await majority(join(dir, platform), other.image!)
+      if (!actual) {
+        unknown++
+        continue
+      }
+      compared++
+      if (colourDistance(expected, actual)! >= tolerances.colour)
+        differences.push(
+          `${theme} ${address} background ${expected} vs ${actual}`
+        )
+    }
+  }
+  console.log(
+    `${platform}: ${compared} flat fills compared, ${unknown} inconclusive, ${differences.length} differences`
+  )
+  for (const diff of differences.slice(0, 20)) console.error('  ' + diff)
+  return differences.length === 0
+}

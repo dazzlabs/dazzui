@@ -71,7 +71,8 @@ const server = await createServer({
   root: example,
   cacheDir: 'node_modules/.vite-conformance',
   logLevel: 'warn',
-  server: { host: '127.0.0.1', port: 0 },
+  // A gallery reload between screenshot and crop invalidates the scene.
+  server: { host: '127.0.0.1', port: 0, watch: null, hmr: false },
 })
 await server.listen()
 const browser = await chromium.launch({
@@ -127,13 +128,15 @@ try {
     commit: process.env.DAZZUI_CONFORMANCE_COMMIT ?? commitOf(repo),
     scale: SCALE,
     // The kit sets type in the system face; no test face is embedded, so
-    // no crop is compared as a picture.
+    // only same-platform history can be compared as pixels.
     font: null,
     themes: {},
     scenes: {},
+    undrawn: {},
   }
 
   for (const theme of themes) {
+    const undrawn = (readings.undrawn[theme] = [])
     const readingsOf = (readings.themes[theme] = {})
     const scenesOf = (readings.scenes[theme] = {})
     if (images) mkdirSync(join(out, 'images', theme), { recursive: true })
@@ -234,10 +237,38 @@ try {
             SCALE,
           ]
         )
+        // A fixed portal may be wider than the scene or entirely outside
+        // it. Cropping the scene there would silently return transparent
+        // pixels. Read the displayed region from the window instead.
+        const viewport = page.viewportSize()
+        for (const [index, { rect }] of drawn.specimens.entries()) {
+          if (!rect || rect.width < 1 || rect.height < 1) continue
+          const right = rect.x + rect.width
+          const bottom = rect.y + rect.height
+          const outside =
+            rect.x < drawn.rect.x ||
+            rect.y < drawn.rect.y ||
+            right > drawn.rect.x + drawn.rect.width ||
+            bottom > drawn.rect.y + drawn.rect.height
+          if (
+            outside &&
+            rect.x >= 0 &&
+            rect.y >= 0 &&
+            right <= viewport.width &&
+            bottom <= viewport.height
+          ) {
+            const crop = await page.screenshot({ clip: rect })
+            crops[index] = crop.toString('base64')
+          }
+        }
       }
       drawn.specimens.forEach(({ reading }, index) => {
-        if (!reading) return
         const address = scene.specimens[index].address
+        // A provider or a closed popup still has a contract address.
+        if (!reading) {
+          undrawn.push(address)
+          return
+        }
         const entry = { ...reading }
         // The contract compares a container's box only; its children are
         // independent specimens with their own decoration and typography.

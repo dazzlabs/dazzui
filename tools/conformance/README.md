@@ -7,10 +7,49 @@ the viewer is developed against.
 
 ```sh
 pnpm conformance         # from the repository root: a run, into data/
-pnpm conformance:check   # hold the run to expectations/
+pnpm conformance:check --metrics-only   # readings and expectations only
 pnpm conformance:view    # the viewer on :5183
 pnpm --filter @dazzlabs/dazzui-conformance fixtures   # regenerate fixtures/
 ```
+
+## Screenshot acceptance
+
+Keep the reviewed run in a separate directory. Collect the same matrix on
+the candidate revision. These commands run from the repository root with the
+examples built. Supply the directory of an independently reviewed capture in
+`APPROVED`. The checker never writes to that directory.
+
+```sh
+OUT="$(mktemp -d)/current"
+node tools/conformance/scripts/collect.mjs --out "$OUT" \
+  --platforms react,swiftui --themes cobalt-light,cobalt-dark \
+  --scenes button,checkbox,menu,text-field
+pnpm conformance:check --data "$OUT" --against "$APPROVED"
+```
+
+- `--against` checks every platform against its own earlier scene and crop
+  PNGs, then checks the candidate ports against React. Add `--history-only`
+  to isolate temporal changes. A React-only run needs history. A second
+  independent capture of identical code tests reproducibility only.
+- Keep the OS, display, renderer and font environment fixed. `--profile` on
+  collection defaults to the host OS, architecture and release. Give it a
+  stable, more specific name for remote runners or pinned browser builds.
+  Scale and font labels must also match. History must cover the selected
+  platforms, themes and scene contracts. Reusing the same revision of the
+  capture fails. A change of run revision during verification fails too.
+- Without a common named face and equal scale, cross-platform bitmap
+  comparison is marked unverified. The CLI checks unambiguous solid fills
+  separately and requires history for pixel acceptance. `--metrics-only`
+  opts into readings alone, including for a `--no-images` collection.
+  The viewer's meters describe property checks. Use the CLI for pixels.
+- Collect fresh data for runs predating the scope manifest. The checker
+  validates the last requested matrix and its React reference, including
+  image decoding and snapshot provenance. Increments retain other scenes
+  for the viewer. Include React in updates to compare a new commit.
+  Explicitly select available collectors if a host is unavailable.
+- A failed check leaves expectation files unchanged. `--prune` requires
+  actual passing measurements. Wildcards require coverage of the drawn
+  themes. Neither `--prune` nor `--baseline` updates screenshot history.
 
 ## Layout
 

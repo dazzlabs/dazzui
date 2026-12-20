@@ -89,6 +89,12 @@ interpreter, whose JSON keeps no order among an element's props, reads the
 address straight off the node it draws. Flutter's and WinUI's collectors
 repeat the walk as well, and refuse a scene where the two disagree.
 
+For components assembled from data, the SwiftUI example attaches the child’s
+address to its rendered view. An accordion item reports the stack including
+its divider, and a grouped toggle reports its icon separately. A toast
+viewport reports from the window overlay. Its zero-size placeholder in the
+scene contributes no bounds.
+
 A specimen that draws nothing of its own — a provider, a `Tooltip` lending
 its trigger a behaviour — has no reading either: its trigger is a specimen
 of its own.
@@ -101,6 +107,11 @@ writes `readings.json`. GPUI uses the host display's actual scale and records
 it in the readings. A scene is drawn alone, in one frame every platform
 repeats: 40rem wide, `spacing-6` of padding on `color-surface`, its content
 centred, as the example's document column centres a story.
+
+React and SwiftUI keep the 40rem scene crop separate from window-level
+specimens. For a fixed toast viewport they use a 1024 × 768 window, so a
+viewport outside the scene can be measured and cropped in full even when
+there are no toasts.
 
 ```jsonc
 {
@@ -165,11 +176,24 @@ Three rules:
   special except its `role`; that is what lets a second standard — a Figma
   export, say — be dropped in later as another `reference`.
 
-Every collector also crops each specimen out of the drawn scene and keeps
-the whole scene. Scenes are for eyes, side by side in the viewer. Crops are
-compared, perceptually and with a threshold, and only when both sides
-embedded the same test face: a picture of text in two fonts differs for a
-reason that is not the component's.
+Image runs keep the scene and a crop of each measured specimen. React records
+undrawn contract addresses explicitly, including closed popup children.
+The requested platforms, themes, scenes, image mode and profile live in
+`run.json` under `scope`. Both publication and verification check the
+requested matrix. Missing references, absent scene evidence, unreadable PNGs
+or mixed commit snapshots invalidate the check.
+
+The CLI compares crops across platforms with a common named test face and
+scale. With system fonts it reports pixel parity as unverified and separately
+samples flat fills. A sample qualifies when a majority opaque colour matches
+the reference's declared opaque fill within the colour tolerance. The port's
+majority colour is compared in OKLab. Ambiguous fills remain inconclusive.
+
+`--against <directory>` also checks each platform against an independent
+capture of the same profile, including the whole scene and every crop.
+It rejects lost property coverage and changes to the specimen set. This
+read-only history detects changes shared by all ports. See the
+[collection example](../tools/conformance/README.md#screenshot-acceptance).
 
 ## Verdicts and tolerances
 
@@ -197,8 +221,12 @@ reference and an implementation are compared and the result is one of:
   written `#rrggbbaa`; its distance is weighted by how much of it shows,
   plus the difference in alpha, so two clear colours are the same colour.
 - **discrete** — `fontWeight`, `shadow`: equal or off.
-- **image** — a perceptual score over the specimen crop, `0.98`, compared
-  only when both readings name the same `font`.
+- **image** — a minimum similarity of `0.98` at original dimensions. Different
+  dimensions fail. The checker decodes sRGB, compares premultiplied channels
+  and alpha, and ignores differences of at most two channel levels. The score
+  is one minus the larger of the fraction of changed pixels in the whole
+  image and the largest changed count in a 32 × 32 tile divided by 1024.
+  This local check keeps thin outlines visible in a large scene.
 
 A score rolls up as *matched or within* over *everything but unread*:
 per property, specimen, scene, story and platform. A specimen is *missing*
@@ -222,16 +250,20 @@ cobalt-dark   segmented-control/1/3  ink
 
 `pnpm conformance:check` reads the run and the expectations
 (`src/lib/expectations.ts`, over the same `verdict.ts` the viewer uses) and
-fails on two things: a check that is *off* or *missing* and not listed, and
-a line that is listed and now passes — a `*` line that passes in any theme
+checks both unlisted *off* or *missing* results and listed checks that now
+pass. This includes a `*` line that passes in any theme
 the run measured. The second is what makes the file a ratchet — a fix has to
 delete its lines in the same change, and the file is always an honest
 account of what is left. `--prune` deletes them: a line that passes goes, a
 `*` line that passes in some themes becomes one line per theme it still
 fails in, and comments stay where they stand. A line about a theme or a
 scene the run did not measure is neither held nor stale, so a run narrowed
-with `--themes` or `--scenes` checks only what it drew; a platform missing
-from the run — WinUI with no Windows machine — is not held at all.
+with `--themes` or `--scenes` checks only what it drew; platforms omitted from the requested matrix are outside that check.
+Every requested collector must provide data. A known issue with an unread
+or omitted value is unverified and blocks pruning. Only explicit matches
+or values within tolerance can retire a property. Wildcard pruning requires
+all drawn themes. The CLI prepares updates in memory and discards them if
+any check fails.
 
 Never add a line to make the check pass; a collector that reads the wrong
 thing is fixed in the collector. Two changes add lines, and a review reads
@@ -280,7 +312,8 @@ link is a complete description of what it shows.
 ```bash
 pnpm conformance          # collect every platform's readings into tools/conformance/data/
                           #   --themes drawn|all|<id,…>  --scenes <story,…>  --no-images
-pnpm conformance:check    # derive verdicts and hold them to expectations/  (--prune, --baseline <platform>)
+pnpm conformance:check --against <approved-run>  # history, cross-platform readings and available pixels
+pnpm conformance:check --metrics-only           # explicit property check
 pnpm conformance:view     # the viewer on :5183 — over data/ when it exists, fixtures/ otherwise
 ```
 

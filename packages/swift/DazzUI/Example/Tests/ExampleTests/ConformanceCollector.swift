@@ -113,16 +113,28 @@ final class ConformanceCollector: XCTestCase {
           .frame(width: 640)
           .fixedSize(horizontal: false, vertical: true)
           .background(vars.colorSurface)
-          .coordinateSpace(name: specimenSpace)
           .font(vars.bodyMedium.font)
           .foregroundStyle(vars.colorContent)
+          .theme(choice.name)
+          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+          .overlayHost()
+          .coordinateSpace(name: specimenSpace)
           .environment(\.collectsSpecimens, true)
           .onPreferenceChange(SpecimenFrames.self) { frames.byIndex = $0 }
-          .theme(choice.name)
-          .overlayHost()
+          // Capture the settled state. Reduced motion still animates spinners.
+          .transaction { transaction in
+            transaction.animation = nil
+            transaction.disablesAnimations = true
+          }
         let host = NSHostingView(rootView: root)
         host.frame = NSRect(x: 0, y: 0, width: 640, height: 10)
-        host.frame.size = host.fittingSize
+        let sceneSize = host.fittingSize
+        // A fixed viewport belongs to the window, outside the 40rem
+        // scene. Capture it in full at the same window size as Chromium.
+        let hasViewport = want.contains("toast-viewport")
+        host.frame.size = hasViewport
+          ? CGSize(width: max(sceneSize.width, 1024), height: max(sceneSize.height, 768))
+          : sceneSize
         // In a window, layout rounds to the screen's pixels — half points on
         // a 2x display, as React's page is read — rather than whole ones.
         let window = NSWindow(
@@ -146,7 +158,11 @@ final class ConformanceCollector: XCTestCase {
         let file = id.replacingOccurrences(of: "/", with: "-")
         var crops: [String?] = rects.map { _ in nil }
         if images, let picture = Self.draw(host) {
-          try Self.png(picture, to: imageDir.appendingPathComponent("\(file).png"))
+          let sceneBounds = CGRect(
+            x: 0, y: 0, width: sceneSize.width * Self.scale, height: sceneSize.height * Self.scale
+          )
+          let sceneImage = hasViewport ? try XCTUnwrap(picture.cropping(to: sceneBounds)) : picture
+          try Self.png(sceneImage, to: imageDir.appendingPathComponent("\(file).png"))
           scenesOf[id] = "images/\(choice.id)/\(file).png"
           for (index, rect) in rects.enumerated() {
             guard let rect else { continue }

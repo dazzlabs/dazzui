@@ -1,10 +1,10 @@
 import { Button, Card, Meter } from '@dazzlabs/dazzui'
 
-import { imageOf } from '../lib/data'
 import { percent } from '../lib/format'
 import type { Index } from '../lib/index'
 import type { Loaded, StoryScenes } from '../lib/model'
 import { score } from '../lib/verdict'
+import { SceneImage } from './scene-image'
 
 interface Props {
   loaded: Loaded
@@ -19,25 +19,22 @@ interface Props {
  * it a meter per implementation. The grid is the example's.
  */
 export function Overview({ loaded, index, stories, platforms, open }: Props) {
-  const reference = loaded.readings[loaded.reference]!
   return (
     <div className="gk-page">
       <div className="gk-grid">
         {stories.map(story => {
           const preview = story.scenes[0]
-          const src = preview
-            ? imageOf(
-                loaded.reference,
-                reference.scenes[index.theme]?.[preview.id]
-              )
-            : undefined
           return (
             <Card key={story.id} variant="outlined" className="gk-tile">
               <div className="gk-stage g-tile__stage">
-                {src ? (
-                  <img src={src} alt="" />
-                ) : (
-                  <span className="g-quiet">not drawn</span>
+                {preview && (
+                  <SceneImage
+                    loaded={loaded}
+                    platform={loaded.reference}
+                    theme={index.theme}
+                    scene={preview}
+                    alt=""
+                  />
                 )}
               </div>
               <div className="g-tile__meters">

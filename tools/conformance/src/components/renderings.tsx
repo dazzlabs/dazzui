@@ -1,9 +1,9 @@
 import { Badge } from '@dazzlabs/dazzui'
 
-import { imageOf } from '../lib/data'
 import type { Index } from '../lib/index'
 import type { Loaded, Scene } from '../lib/model'
 import { Chip } from './chip'
+import { SceneImage } from './scene-image'
 
 interface Props {
   loaded: Loaded
@@ -25,7 +25,6 @@ export function Renderings({ loaded, index, scene, platforms }: Props) {
     >
       {columns.map(platform => {
         const readings = loaded.readings[platform]!
-        const src = imageOf(platform, readings.scenes[index.theme]?.[scene.id])
         const reference = platform === loaded.reference
         const snapshot =
           readings.snapshots?.[index.theme]?.[scene.id] ?? readings
@@ -45,11 +44,13 @@ export function Renderings({ loaded, index, scene, platforms }: Props) {
               )}
             </figcaption>
             <div className="g-rendering__stage">
-              {src ? (
-                <img src={src} alt={`${scene.title} on ${readings.title}`} />
-              ) : (
-                <span className="g-quiet">not drawn</span>
-              )}
+              <SceneImage
+                loaded={loaded}
+                platform={platform}
+                theme={index.theme}
+                scene={scene}
+                alt={`${scene.title} on ${readings.title}`}
+              />
             </div>
           </figure>
         )

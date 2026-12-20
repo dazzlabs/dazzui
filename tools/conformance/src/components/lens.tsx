@@ -154,6 +154,8 @@ export function LensPanel({
       </SidebarContent>
       <SidebarFooter className="g-lens__run">
         <span className="g-quiet">
+          Scores cover measured properties. Run the CLI for pixel checks.
+          <br />
           Collected {new Date(loaded.run.collected).toLocaleString()} at{' '}
           <code>{loaded.run.commit}</code>
         </span>

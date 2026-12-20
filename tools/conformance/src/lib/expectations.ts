@@ -42,6 +42,9 @@ export interface Measured {
   held: ReadonlyMap<string, ReadonlySet<string>>
   /** `theme address property` for every off check, `theme address *` for every missing specimen. */
   failing: ReadonlySet<string>
+  /** Only positive evidence can retire an expectation. */
+  passed: ReadonlySet<string>
+  unread: ReadonlySet<string>
 }
 
 export function measure(
@@ -52,10 +55,14 @@ export function measure(
   const themes = Object.keys(implementation.themes).filter(
     theme => reference.themes[theme]
   )
+  if (!themes.length) throw new Error('No shared themes')
+  const passed = new Set<string>()
+  const unread = new Set<string>()
   const held = new Map<string, Set<string>>()
   const failing = new Set<string>()
   for (const theme of themes) {
     const addresses = Object.keys(reference.themes[theme]!)
+    if (!addresses.length) throw new Error(`No reference specimens in ${theme}`)
     held.set(theme, new Set(addresses))
     for (const address of addresses) {
       const list = checks(theme, address, reference, implementation, tolerances)
@@ -63,12 +70,17 @@ export function measure(
         failing.add(key({ theme, address, property: EVERY }))
         continue
       }
-      for (const check of list)
-        if (check.verdict === 'off')
-          failing.add(key({ theme, address, property: check.property }))
+      passed.add(key({ theme, address, property: EVERY }))
+      for (const check of list) {
+        const id = key(check)
+        if (check.verdict === 'off') failing.add(id)
+        else if (check.verdict === 'match' || check.verdict === 'within')
+          passed.add(id)
+        else unread.add(id)
+      }
     }
   }
-  return { themes, held, failing }
+  return { themes, held, failing, passed, unread }
 }
 
 export interface Held {
@@ -94,8 +106,8 @@ export function hold(lines: readonly Line[], measured: Measured): Held {
     const themes = (
       line.theme === EVERY ? measured.themes : [line.theme]
     ).filter(theme => measured.held.get(theme)?.has(line.address))
-    const passes = themes.filter(
-      theme => !measured.failing.has(key({ ...line, theme }))
+    const passes = themes.filter(theme =>
+      measured.passed.has(key({ ...line, theme }))
     )
     if (passes.length) stale.push({ line, passes })
   }
@@ -134,7 +146,6 @@ export function replacing(line: Line, measured: Measured): Line[] {
   const still =
     line.theme === EVERY
       ? measured.themes
-          .filter(theme => measured.held.get(theme)?.has(line.address))
           .filter(theme => !held.passes.includes(theme))
           .map(theme => ({ ...line, theme }))
       : []
