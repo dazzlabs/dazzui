@@ -1,0 +1,75 @@
+@media print {
+  :host {
+    color-scheme: light;
+    background: #ffffff;
+    color: #111111;
+  }
+
+  :slot(container) {
+    max-width: none;
+    padding: 0;
+  }
+
+  :slot(window-frame) {
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  :slot(sticky-bar),
+  :slot(table-content) > thead {
+    position: static;
+  }
+
+  :slot(table),
+  :slot(table) > [data-slot='table-scroll-container'],
+  :slot(prose),
+  :slot(code-block) > pre {
+    overflow: visible;
+    max-height: none;
+  }
+
+  :slot(code-block) > pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  :slot(table-content) > thead {
+    display: table-header-group;
+  }
+
+  :is(h1, h2, h3, h4, h5, h6, caption),
+  :slot(page-header),
+  :slot(section-header) {
+    break-after: avoid;
+  }
+
+  :is(figure, img, tr),
+  :slot(card),
+  :slot(stat),
+  :slot(cover),
+  :slot(callout),
+  :slot(timeline) > li,
+  :slot(comparison) > *,
+  :slot(steps) {
+    break-inside: avoid;
+  }
+
+  :slot(legend),
+  :slot(steps),
+  :slot(timeline),
+  :slot(badge) {
+    print-color-adjust: exact;
+  }
+
+  :slot(prose) > [data-break='before'] {
+    break-before: page;
+  }
+
+  :slot(prose) > [data-break='after'] {
+    break-after: page;
+  }
+
+  :slot(prose) > [data-break='avoid'] {
+    break-inside: avoid;
+  }
+}

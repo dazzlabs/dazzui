@@ -1,0 +1,26 @@
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+[hidden]:not([hidden='until-found']) {
+  display: none !important;
+}
+
+:is(:slot(button), :slot(input), :slot(textarea), :slot(select), :slot(switch), :slot(close-button)):disabled,
+:slot(button)[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+:slot(button)[aria-busy='true'] {
+  cursor: wait;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: var(--motion-reduced-duration) !important;
+    transition-duration: var(--motion-reduced-duration) !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DazzUI Zero-JS Overlays &amp; Disclosures</title>
+    <link rel="stylesheet" href="../dist/dazzui-html.css" />
+  </head>
+  <body data-dazzui data-theme="nocturne-dark">
+    <main data-slot="container" data-width="reading">
+      <div data-slot="stack" data-gap="6">
+        <header data-slot="page-header">
+          <h1>Zero-JS Interactive Overlays</h1>
+          <p>
+            Declarative dialogs, drawers, popovers, toasts, and accordions in
+            Nocturne Dark.
+          </p>
+        </header>
+
+        <section data-slot="surface">
+          <div data-slot="row" data-gap="2">
+            <button
+              type="button"
+              data-variant="filled"
+              data-tint="primary"
+              commandfor="demo-modal"
+              command="show-modal"
+            >
+              Open Modal
+            </button>
+            <button
+              type="button"
+              data-variant="outlined"
+              data-tint="danger"
+              commandfor="demo-alert"
+              command="show-modal"
+            >
+              Delete Alert
+            </button>
+            <button
+              type="button"
+              commandfor="demo-drawer"
+              command="show-modal"
+            >
+              Open Drawer
+            </button>
+            <button
+              type="button"
+              commandfor="demo-sheet"
+              command="show-modal"
+            >
+              Open Sheet
+            </button>
+            <button
+              type="button"
+              popovertarget="demo-popover"
+              style="anchor-name: --demo-popover"
+            >
+              Popover
+            </button>
+            <button type="button" popovertarget="demo-toast">Show Toast</button>
+            <span data-slot="tooltip">
+              <button type="button" data-variant="plain" aria-describedby="tip-shortcut">
+                Hover Tip
+              </button>
+              <span id="tip-shortcut" role="tooltip">No JavaScript needed</span>
+            </span>
+          </div>
+        </section>
+
+        <div data-slot="accordion">
+          <details name="faq" open>
+            <summary>How do dialogs open without JavaScript?</summary>
+            <p>
+              Native HTML <code>commandfor</code> and
+              <code>command="show-modal"</code> / <code>command="close"</code>
+              drive the <code>&lt;dialog&gt;</code> element directly.
+            </p>
+          </details>
+          <details name="faq">
+            <summary>How does mutual exclusion work in accordions?</summary>
+            <p>
+              Sharing the same <code>name</code> attribute across sibling
+              <code>&lt;details&gt;</code> elements makes the browser close
+              other open items automatically.
+            </p>
+          </details>
+        </div>
+      </div>
+    </main>
+
+    <div
+      id="demo-popover"
+      popover
+      data-slot="popover"
+      data-anchored="true"
+      style="position-anchor: --demo-popover"
+    >
+      <strong>Native Popover</strong>
+      <p>Dismisses on outside click or Escape automatically.</p>
+    </div>
+
+    <div id="demo-toast" popover="manual" data-slot="toast" data-tint="success">
+      <span data-slot="status-dot" data-tint="success" aria-hidden="true"></span>
+      <span>Snapshot exported to <code>report.html</code>.</span>
+      <button
+        type="button"
+        data-slot="close-button"
+        popovertarget="demo-toast"
+        popovertargetaction="hide"
+        aria-label="Dismiss"
+      >
+        ×
+      </button>
+    </div>
+
+    <dialog id="demo-modal" data-slot="modal" aria-labelledby="demo-modal-title">
+      <header>
+        <h2 id="demo-modal-title">Export Standalone File</h2>
+        <button
+          type="button"
+          data-slot="close-button"
+          commandfor="demo-modal"
+          command="close"
+          aria-label="Close"
+        >
+          ×
+        </button>
+      </header>
+      <div data-slot="modal-body">
+        <p>Inline the minified CSS into a single HTML file for offline sharing.</p>
+      </div>
+      <footer>
+        <button type="button" commandfor="demo-modal" command="close">
+          Cancel
+        </button>
+        <button
+          type="button"
+          data-variant="filled"
+          data-tint="primary"
+          commandfor="demo-modal"
+          command="close"
+        >
+          Confirm
+        </button>
+      </footer>
+    </dialog>
+
+    <dialog
+      id="demo-alert"
+      data-slot="alert-dialog"
+      role="alertdialog"
+      closedby="none"
+      aria-labelledby="demo-alert-title"
+    >
+      <header>
+        <h2 id="demo-alert-title">Delete prototype?</h2>
+      </header>
+      <div data-slot="modal-body">
+        <p>This removes the static snapshot from the preview directory.</p>
+      </div>
+      <footer>
+        <button type="button" commandfor="demo-alert" command="close">
+          Cancel
+        </button>
+        <button
+          type="button"
+          data-variant="filled"
+          data-tint="danger"
+          commandfor="demo-alert"
+          command="close"
+        >
+          Delete
+        </button>
+      </footer>
+    </dialog>
+
+    <dialog
+      id="demo-drawer"
+      data-slot="drawer"
+      data-placement="right"
+      aria-labelledby="demo-drawer-title"
+    >
+      <header>
+        <h2 id="demo-drawer-title">Token Inspector</h2>
+        <button
+          type="button"
+          data-slot="close-button"
+          commandfor="demo-drawer"
+          command="close"
+          aria-label="Close"
+        >
+          ×
+        </button>
+      </header>
+      <div data-slot="modal-body">
+        <dl data-slot="key-value">
+          <dt>Theme</dt>
+          <dd>nocturne-dark</dd>
+          <dt>Radius</dt>
+          <dd>tightened rung</dd>
+        </dl>
+      </div>
+      <footer>
+        <button type="button" commandfor="demo-drawer" command="close">
+          Done
+        </button>
+      </footer>
+    </dialog>
+
+    <dialog id="demo-sheet" data-slot="sheet" aria-labelledby="demo-sheet-title">
+      <header>
+        <h2 id="demo-sheet-title">Share Prototype</h2>
+      </header>
+      <div data-slot="modal-body">
+        <p>Send the single-file HTML directly over chat or email.</p>
+      </div>
+      <footer>
+        <button type="button" commandfor="demo-sheet" command="close">
+          Close
+        </button>
+      </footer>
+    </dialog>
+  </body>
+</html>

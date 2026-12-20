@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DazzUI Preferences &amp; Form Example</title>
+    <link rel="stylesheet" href="../dist/dazzui-html.css" />
+  </head>
+  <body data-dazzui data-theme="graphite-light">
+    <main data-slot="container" data-width="form">
+      <div data-slot="stack" data-gap="5">
+        <header data-slot="page-header">
+          <h1>Preferences</h1>
+          <p>Native HTML form controls styled with DazzUI Graphite Light.</p>
+        </header>
+
+        <form data-slot="preferences">
+          <section data-slot="preference-group">
+            <h3>Appearance</h3>
+            <div data-slot="preference-row">
+              <div>
+                <strong>Theme Family</strong>
+                <small>Choose from the six drawn DazzUI families.</small>
+              </div>
+              <select aria-label="Theme family">
+                <option>Bright</option>
+                <option>Cobalt</option>
+                <option>Frost</option>
+                <option selected>Graphite</option>
+                <option>Ember</option>
+                <option>Nocturne</option>
+              </select>
+            </div>
+            <div data-slot="preference-row">
+              <div>
+                <strong>Color Mode</strong>
+                <small>Explicit light or dark appearance.</small>
+              </div>
+              <fieldset data-slot="segmented-control">
+                <legend>Color Mode</legend>
+                <label><input type="radio" name="pref-mode" checked />Light</label>
+                <label><input type="radio" name="pref-mode" />Dark</label>
+              </fieldset>
+            </div>
+            <div data-slot="preference-row">
+              <div>
+                <strong>Reduce Motion</strong>
+                <small>Minimize decorative transitions.</small>
+              </div>
+              <input
+                type="checkbox"
+                data-slot="switch"
+                role="switch"
+                aria-label="Reduce motion"
+              />
+            </div>
+          </section>
+
+          <fieldset data-slot="fieldset">
+            <legend>Workspace Endpoint</legend>
+            <div data-slot="field">
+              <label data-slot="label" for="ws-domain">Preview URL</label>
+              <div data-slot="input-group">
+                <span data-slot="input-prefix">https://</span>
+                <input
+                  id="ws-domain"
+                  type="text"
+                  value="dazzui.dev"
+                  required
+                />
+              </div>
+              <small data-slot="description"
+                >Used when generating shareable report links.</small
+              >
+              <small data-slot="field-error" role="alert"
+                >Enter a valid hostname.</small
+              >
+            </div>
+
+            <div data-slot="field">
+              <label data-slot="label" for="ws-email">Alert Email</label>
+              <input
+                id="ws-email"
+                type="email"
+                placeholder="ops@dazzlabs.dev"
+                required
+              />
+              <small data-slot="field-error" role="alert"
+                >Please provide a valid email address.</small
+              >
+            </div>
+
+            <div data-slot="field">
+              <label data-slot="label" for="ws-concurrency"
+                >Max Parallel Jobs</label
+              >
+              <input
+                id="ws-concurrency"
+                type="range"
+                min="1"
+                max="8"
+                value="4"
+              />
+            </div>
+          </fieldset>
+
+          <div data-slot="row" data-justify="end">
+            <button type="reset">Reset</button>
+            <button type="submit" data-variant="filled" data-tint="primary">
+              Save Preferences
+            </button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </body>
+</html>

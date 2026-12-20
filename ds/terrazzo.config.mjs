@@ -179,6 +179,18 @@ const pairedModeSelectors = modeSelectors
   }))
   .filter(entry => entry.selectors.length > 0)
 
+const drawnThemes = new Set(
+  DRAWN.flatMap(family => [`${family}-light`, `${family}-dark`])
+)
+const drawnModeSelectors = modeSelectors
+  .map(entry => ({
+    ...entry,
+    selectors: entry.selectors.filter(selector =>
+      drawnThemes.has(themeOf(selector))
+    ),
+  }))
+  .filter(entry => entry.selectors.length > 0)
+
 export default defineConfig({
   tokens: [
     './tokens/global/_base.yaml',
@@ -271,6 +283,22 @@ export default defineConfig({
     harmonyMobilePlugin({ modeSelectors: pairedModeSelectors }),
     composePlugin({ modeSelectors: pairedModeSelectors }),
     mobileCSSPlugin({ modeSelectors: pairedModeSelectors }),
+    css({
+      filename: 'html/tokens.css',
+      modeSelectors: drawnModeSelectors,
+      exclude: [
+        'control.color.**',
+        'focus.ring.*',
+        'focus.glow.*',
+        'control.pressed.*',
+        'dialog.scrim.alpha',
+      ],
+      legacyHex: true,
+    }),
+    controlPlugin({
+      filename: 'html/control.css',
+      modeSelectors: drawnModeSelectors,
+    }),
   ],
   outDir: './dist/',
   lint: {

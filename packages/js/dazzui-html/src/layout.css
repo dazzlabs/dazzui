@@ -1,0 +1,218 @@
+:slot(container) {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: var(--spacing-6);
+}
+
+:slot(container)[data-width='reading'] {
+  max-width: 50rem;
+}
+
+:slot(container)[data-width='form'] {
+  max-width: 30rem;
+}
+
+:slot(stack),
+:slot(row),
+:slot(grid) {
+  min-width: 0;
+  --gap: var(--spacing-4);
+  gap: var(--gap);
+}
+
+:slot(stack) {
+  display: flex;
+  flex-direction: column;
+}
+
+:slot(row) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  --gap: var(--spacing-3);
+}
+
+:slot(row)[data-align='start'] {
+  align-items: flex-start;
+}
+
+:slot(row)[data-align='end'] {
+  align-items: flex-end;
+}
+
+:slot(row)[data-align='stretch'] {
+  align-items: stretch;
+}
+
+:slot(row)[data-justify='between'] {
+  justify-content: space-between;
+}
+
+:slot(row)[data-justify='end'] {
+  justify-content: flex-end;
+}
+
+:slot(row)[data-justify='center'] {
+  justify-content: center;
+}
+
+:slot(grid) {
+  display: grid;
+  --columns: 2;
+  --minimum: 15rem;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(
+      min(
+        100%,
+        max(
+          var(--minimum),
+          (100% - (var(--columns) - 1) * var(--gap, var(--spacing-4))) /
+            var(--columns)
+        )
+      ),
+      1fr
+    )
+  );
+}
+
+:slot(grid)[data-columns='1'] {
+  --columns: 1;
+}
+
+:slot(grid)[data-columns='3'] {
+  --columns: 3;
+}
+
+:slot(grid)[data-columns='4'] {
+  --columns: 4;
+}
+
+:slot(grid)[data-min='compact'] {
+  --minimum: 11rem;
+}
+
+:is(:slot(stack), :slot(row), :slot(grid)) > * {
+  min-width: 0;
+}
+
+:slot(grid):has(> :is([data-col-span], [data-row-span])) {
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+}
+
+:slot(grid) > [data-col-span='2'] {
+  grid-column: span min(2, var(--columns));
+}
+
+:slot(grid) > [data-col-span='3'] {
+  grid-column: span min(3, var(--columns));
+}
+
+:slot(grid) > [data-col-span='4'] {
+  grid-column: span var(--columns);
+}
+
+:slot(grid) > [data-col-span='full'] {
+  grid-column: 1 / -1;
+}
+
+:slot(grid) > [data-row-span='2'] {
+  grid-row: span 2;
+}
+
+:slot(grid) > [data-row-span='3'] {
+  grid-row: span 3;
+}
+
+:slot(grid) > [data-row-span='4'] {
+  grid-row: span 4;
+}
+
+:slot(split-view) {
+  display: grid;
+  min-width: 0;
+  gap: var(--spacing-5);
+  --start-track: 1fr;
+  --end-track: 1fr;
+  grid-template-columns: minmax(0, var(--start-track)) minmax(
+      0,
+      var(--end-track)
+    );
+}
+
+:slot(grid):is(
+  [data-ratio='1:2'],
+  [data-ratio='2:1'],
+  [data-ratio='1:3'],
+  [data-ratio='3:1']
+) {
+  --start-track: 1fr;
+  --end-track: 1fr;
+  grid-template-columns: minmax(0, var(--start-track)) minmax(
+      0,
+      var(--end-track)
+    );
+}
+
+:is(:slot(grid), :slot(split-view))[data-ratio='1:2'] {
+  --end-track: 2fr;
+}
+
+:is(:slot(grid), :slot(split-view))[data-ratio='2:1'] {
+  --start-track: 2fr;
+}
+
+:is(:slot(grid), :slot(split-view))[data-ratio='1:3'] {
+  --end-track: 3fr;
+}
+
+:is(:slot(grid), :slot(split-view))[data-ratio='3:1'] {
+  --start-track: 3fr;
+}
+
+@media (max-width: 48rem) {
+  :slot(split-view),
+  :slot(grid):is(
+    [data-ratio='1:2'],
+    [data-ratio='2:1'],
+    [data-ratio='1:3'],
+    [data-ratio='3:1']
+  ) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+:slot(surface) {
+  background: var(--color-surface-raised);
+  border: var(--spacing-px) solid var(--color-border);
+  border-radius: var(--radius-large);
+  padding: var(--spacing-4);
+}
+
+:slot(surface)[data-elevation='inset'] {
+  background: var(--color-surface-inset);
+}
+
+:slot(surface)[data-elevation='sunken'] {
+  background: var(--color-surface-sunken);
+}
+
+:slot(surface)[data-elevation='chrome'] {
+  background: var(--color-surface-chrome);
+}
+
+:slot(separator) {
+  border: 0;
+  border-block-start: var(--spacing-px) solid var(--color-border);
+  margin: var(--spacing-3) 0;
+  height: 0;
+}
+
+:slot(separator)[data-orientation='vertical'] {
+  border-block-start: 0;
+  border-inline-start: var(--spacing-px) solid var(--color-border);
+  margin: 0 var(--spacing-1);
+  height: auto;
+  align-self: stretch;
+  width: 0;
+}

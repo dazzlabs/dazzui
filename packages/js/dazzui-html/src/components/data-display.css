@@ -1,0 +1,318 @@
+/* HTML-specific data-display extensions (card, badge, tag, callout, banner,
+   avatar, status-dot, spinner, skeleton, empty-state are compiled directly
+   from packages/js/dazzui/src/components/*.css). */
+
+:slot(stack) > :is(:slot(badge), :slot(tag)) {
+  align-self: flex-start;
+}
+
+:slot(callout):not(:has([data-slot='callout-body'])) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-1);
+}
+
+:slot(separator):not([data-orientation='vertical']) {
+  width: 100%;
+  align-self: stretch;
+}
+
+/* Restore tinted fill on single-element HTML avatars inside avatar-group
+   (React's avatar stylesheet paints the ring color on the outer wrapper under
+   a separate fallback child). */
+:slot(avatar-group) :slot(avatar):not(:has(> img)) {
+  background-color: var(--control-color-tinted-surface-normal);
+}
+
+:slot(avatar-group) [data-slot='avatar-group-count'] {
+  width: var(--spacing-7);
+  height: var(--spacing-7);
+  font-size: var(--label-tiny-font-size);
+}
+
+:slot(tag-group) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1-5);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Kbd & Code block --------------------------------------------------------- */
+:slot(kbd) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding-inline: var(--spacing-1);
+  border-radius: var(--radius-small);
+  background: var(--color-surface-raised);
+  border: var(--spacing-px) solid var(--color-border-strong);
+  box-shadow: 0 1px 0 var(--color-border);
+  font-family: var(--font-code);
+  font-size: var(--base-type-caption);
+  color: var(--color-content-secondary);
+}
+
+:slot(code-block) {
+  margin: 0;
+  border-radius: var(--radius-medium);
+  border: var(--spacing-px) solid var(--color-border);
+  background: var(--color-surface-inset);
+  overflow: hidden;
+}
+
+:slot(code-block) > figcaption {
+  padding: var(--spacing-2) var(--spacing-3);
+  border-bottom: var(--spacing-px) solid var(--color-border);
+  background: var(--color-surface-chrome);
+  color: var(--color-content-muted);
+  @type label-tiny;
+  font-family: var(--font-code);
+}
+
+:slot(code-block) > pre {
+  margin: 0;
+  padding: var(--spacing-3) var(--spacing-3-5);
+  overflow-x: auto;
+  font-family: var(--font-code);
+  font-size: var(--base-type-small);
+  line-height: 1.55;
+  color: var(--color-content);
+}
+
+:slot(code-block)[data-lines='true'] > pre > code {
+  counter-reset: line;
+  display: block;
+}
+
+:slot(code-block)[data-lines='true'] > pre > code > span {
+  counter-increment: line;
+  display: inline-block;
+  min-width: 100%;
+}
+
+:slot(code-block)[data-lines='true'] > pre > code > span::before {
+  content: counter(line);
+  display: inline-block;
+  width: 2.25rem;
+  margin-inline-end: var(--spacing-3);
+  text-align: right;
+  color: var(--color-content-faint);
+  user-select: none;
+}
+
+/* Native progress, meter & SVG progress-circle ----------------------------- */
+:slot(progress),
+:slot(meter) {
+  width: 100%;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+}
+
+:slot(progress-circle) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  @type label-small;
+  font-variant-numeric: tabular-nums;
+}
+
+:slot(progress-circle) > svg {
+  width: 2.25rem;
+  height: 2.25rem;
+  transform: rotate(-90deg);
+}
+
+:slot(progress-circle) > svg > circle {
+  fill: none;
+  stroke-width: 3.5;
+}
+
+:slot(progress-circle) > svg > circle:first-child {
+  stroke: var(--color-surface-sunken);
+}
+
+:slot(progress-circle) > svg > circle:last-child {
+  stroke: var(--tint-600, var(--color-primary-600));
+  stroke-linecap: round;
+}
+
+/* Native HTML Table -------------------------------------------------------- */
+:slot(table) {
+  display: flex;
+  flex-direction: column;
+  border: var(--spacing-px) solid var(--color-border);
+  border-radius: var(--radius-large);
+  background: var(--color-surface-raised);
+  overflow: hidden;
+}
+
+:slot(table) [data-slot='table-toolbar'],
+:slot(table) [data-slot='table-footer'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+  padding: var(--spacing-2-5) var(--spacing-3-5);
+  background: var(--color-surface-chrome);
+}
+
+:slot(table) [data-slot='table-toolbar'] {
+  border-bottom: var(--spacing-px) solid var(--color-border);
+}
+
+:slot(table) [data-slot='table-footer'] {
+  border-top: var(--spacing-px) solid var(--color-border);
+  @type body-small;
+  color: var(--color-content-muted);
+}
+
+:slot(table) [data-slot='table-title'] {
+  @type title-small;
+}
+
+:slot(table) [data-slot='table-description'] {
+  @type body-small;
+  color: var(--color-content-muted);
+}
+
+:slot(table) [data-slot='table-scroll-container'] {
+  overflow-x: auto;
+}
+
+:slot(table-content) {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  @type body-small;
+}
+
+:slot(table-content) th {
+  text-align: start;
+  @type label-tiny;
+  color: var(--color-content-muted);
+  background: var(--color-surface-chrome);
+  padding: var(--spacing-2) var(--spacing-3);
+  border-bottom: var(--spacing-px) solid var(--color-border);
+  white-space: nowrap;
+}
+
+:slot(table-content) td {
+  padding: var(--spacing-2) var(--spacing-3);
+  border-bottom: var(--spacing-px) solid var(--color-border);
+  color: var(--color-content-secondary);
+  vertical-align: middle;
+}
+
+:slot(table-content) tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+:slot(table-content) tbody tr:hover {
+  background: var(--color-surface-subtle);
+}
+
+:slot(table-content) :is(th, td)[data-align='end'] {
+  text-align: end;
+}
+
+:slot(table-content) :is(th, td)[data-align='center'] {
+  text-align: center;
+}
+
+:slot(table)[data-striped='true'] :slot(table-content) tbody tr:nth-child(even) {
+  background: var(--color-surface-column);
+}
+
+:slot(table)[data-sticky='true'] :slot(table-content) thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+/* Native details-based Tree, Key-Value, Check-list ------------------------- */
+:slot(tree) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  @type body-small;
+}
+
+:slot(tree) ul {
+  list-style: none;
+  margin: 0;
+  padding-inline-start: var(--spacing-4);
+}
+
+:slot(tree) summary,
+:slot(tree) a {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1-5);
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-small);
+  color: var(--color-content-nav);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+:slot(tree) summary:hover,
+:slot(tree) a:hover {
+  background: var(--color-surface-subtle);
+  color: var(--color-content);
+}
+
+:slot(tree) a[aria-current='page'] {
+  background: color-mix(in srgb, var(--color-primary-500) 14%, transparent);
+  color: var(--color-primary-700);
+  font-weight: var(--base-font-weight-semibold);
+}
+
+:host[data-theme$='-dark'] :slot(tree) a[aria-current='page'] {
+  color: var(--color-primary-300);
+}
+
+:slot(key-value) {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) 1fr;
+  gap: var(--spacing-1-5) var(--spacing-4);
+  margin: 0;
+  @type body-small;
+}
+
+:slot(key-value) > dt {
+  color: var(--color-content-muted);
+}
+
+:slot(key-value) > dd {
+  margin: 0;
+  color: var(--color-content);
+  font-variant-numeric: tabular-nums;
+}
+
+:slot(check-list) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1-5);
+}
+
+:slot(check-list) label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  color: var(--color-content-secondary);
+  cursor: pointer;
+}
+
+:slot(check-list) label:has(> input:checked) {
+  color: var(--color-content-muted);
+  text-decoration: line-through;
+}

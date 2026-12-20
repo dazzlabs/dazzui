@@ -63,6 +63,19 @@ of having no `package.json`. A package's own playground is its `example/`
   the two token sheets share that page. Its stories are its own;
   `pnpm codegen` does not read them, and desktop geometry conformance does
   not apply.
+- `packages/js/dazzui-html` (`@dazzlabs/dazzui-html`) — the zero-JS semantic
+  HTML + CSS package for desktop prototypes, offline reports, technical
+  documentation, native forms, and embedded snippets. Carries only DazzUI's six
+  drawn theme families (12 light/dark themes) and the `control.css` recipe
+  state machine from `ds` (`src/generated/{tokens.css,control.css}`), compiles
+  shared component geometry directly from `packages/js/dazzui/src/components/*.css`
+  via PostCSS, and layers HTML-only prose/report/native-control extensions on
+  top — all scoped to `[data-dazzui]` with `[data-dazzui-ignore]` opt-out and
+  nothing on `:root`. `pnpm html:build` compiles
+  `dist/{dazzui-html.css,dazzui-html.min.css,manifest.json,components.json}`
+  and syncs the standalone agent skill at `skills/dazzui-html/` (linked from
+  `.agents/skills/dazzui-html`); `pnpm html:test` verifies React CSS
+  compilation, scoping, theme boundaries, and skill sync.
 - `packages/dart/dazzui` (`dazzui`) — the Flutter implementation,
   migrated from `dazzui-flutter`. A plain Dart/Flutter package, invisible to pnpm:
   run `flutter analyze` / `flutter test` from inside the package. Like the
