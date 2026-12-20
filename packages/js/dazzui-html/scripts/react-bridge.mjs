@@ -195,11 +195,15 @@ export const REACT_SOURCES = [
   {
     file: 'switch.css',
     classes: {
-      '.dz-switch__thumb': '::before',
+      '.dz-switch__thumb': ':slot(switch)::before',
       '.dz-switch': ':slot(switch)',
     },
     defaults: [{ attr: "[data-size='medium']", whenMissing: 'data-size' }],
-    extraRewrite: sel => sel.replace(/\s+::before/g, '::before'),
+    extraRewrite: sel =>
+      sel.replace(
+        /(:slot\(switch\)[^\s]*)\s+:slot\(switch\)::before/g,
+        '$1::before'
+      ),
   },
   {
     file: 'activity-bar.css',

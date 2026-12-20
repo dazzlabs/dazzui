@@ -98,6 +98,11 @@ test('compiles shared React CSS without leaking .dz-* selectors', () => {
     false,
     'React BEM child classes must stay scoped and never leak onto bare a'
   )
+  assert.equal(
+    /:where\(\)/.test(css),
+    false,
+    'compiled CSS must never contain empty :where() selectors'
+  )
 })
 
 test('skill bundle stays in sync with compiled output', () => {

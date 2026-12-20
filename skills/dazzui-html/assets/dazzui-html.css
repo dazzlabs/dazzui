@@ -4384,7 +4384,7 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   outline-offset: var(--focus-offset);
 }
 
-:where([data-dazzui]) :where():not([data-dazzui-ignore], [data-dazzui-ignore] *)::before {
+:where([data-dazzui]) :where(:is(input[type=checkbox][data-slot="switch"])):not([data-dazzui-ignore], [data-dazzui-ignore] *)::before {
   display: block;
   border-radius: var(--radius-full);
   background-color: var(--color-content-faint);
