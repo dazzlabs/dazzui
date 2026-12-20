@@ -2,6 +2,34 @@
    avatar, status-dot, spinner, skeleton, empty-state are compiled directly
    from packages/js/dazzui/src/components/*.css). */
 
+:slot(stack) > :is(:slot(badge), :slot(tag)) {
+  align-self: flex-start;
+}
+
+:slot(callout):not(:has([data-slot='callout-body'])) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-1);
+}
+
+:slot(separator):not([data-orientation='vertical']) {
+  width: 100%;
+  align-self: stretch;
+}
+
+/* Restore tinted fill on single-element HTML avatars inside avatar-group
+   (React's avatar stylesheet paints the ring color on the outer wrapper under
+   a separate fallback child). */
+:slot(avatar-group) :slot(avatar):not(:has(> img)) {
+  background-color: var(--control-color-tinted-surface-normal);
+}
+
+:slot(avatar-group) [data-slot='avatar-group-count'] {
+  width: var(--spacing-7);
+  height: var(--spacing-7);
+  font-size: var(--label-tiny-font-size);
+}
+
 :slot(tag-group) {
   display: flex;
   flex-wrap: wrap;

@@ -288,7 +288,7 @@
 
 :slot(timeline) {
   list-style: none;
-  margin: 0;
+  margin: var(--spacing-2) 0 0;
   padding: 0 0 0 var(--spacing-4);
   border-inline-start: 2px solid var(--color-border-strong);
   display: flex;

@@ -15,11 +15,11 @@ const reactComponentsDir = resolve(
 /**
  * Shared React component stylesheets compiled directly into @dazzlabs/dazzui-html.
  *
- * Each entry maps `.dz-*` class selectors (longest first) to semantic HTML
- * `:slot(...)` / `[data-slot="..."]` selectors, translates Base UI runtime
- * state attributes into native HTML pseudo-classes/attributes, and expands
- * default `data-size` / `data-variant` / `data-orientation` values so authors
- * can write plain semantic HTML without repeating defaults.
+ * IMPORTANT: Every BEM child class (e.g. `.dz-empty-state__description`,
+ * `.dz-activity-bar__item`, `.dz-breadcrumb__link`) MUST be mapped to a
+ * parent-scoped selector (`:slot(empty-state) > p`, `:slot(activity-bar) > a`),
+ * NEVER to a bare HTML element (`p`, `a`, `li`, `ol`, `h3`, `img`), so rules
+ * never leak across unrelated elements on the page.
  */
 export const REACT_SOURCES = [
   {
@@ -32,7 +32,7 @@ export const REACT_SOURCES = [
   {
     file: 'link.css',
     classes: {
-      '.dz-link__external': '[data-slot="link-external"]',
+      '.dz-link__external': ':slot(link) [data-slot="link-external"]',
       '.dz-link': ':slot(link)',
     },
   },
@@ -50,20 +50,23 @@ export const REACT_SOURCES = [
   {
     file: 'tag.css',
     classes: {
-      '.dz-tag__label': '[data-slot="tag-label"]',
-      '.dz-tag__remove': '[data-slot="tag-remove"]',
-      '.dz-tag__icon': '[data-slot="tag-icon"]',
+      '.dz-tag__label': ':slot(tag) [data-slot="tag-label"]',
+      '.dz-tag__remove': ':slot(tag) [data-slot="tag-remove"]',
+      '.dz-tag__icon': ':slot(tag) [data-slot="tag-icon"]',
       '.dz-tag': ':slot(tag)',
     },
+    defaults: [
+      { attr: "[data-variant='tinted']", whenMissing: 'data-variant' },
+    ],
   },
   {
     file: 'card.css',
     classes: {
-      '.dz-card__header': '[data-slot="card-header"]',
-      '.dz-card__title': '[data-slot="card-title"]',
-      '.dz-card__description': '[data-slot="card-description"]',
-      '.dz-card__content': '[data-slot="card-content"]',
-      '.dz-card__footer': '[data-slot="card-footer"]',
+      '.dz-card__header': ':slot(card) [data-slot="card-header"]',
+      '.dz-card__title': ':slot(card) [data-slot="card-title"]',
+      '.dz-card__description': ':slot(card) [data-slot="card-description"]',
+      '.dz-card__content': ':slot(card) [data-slot="card-content"]',
+      '.dz-card__footer': ':slot(card) [data-slot="card-footer"]',
       '.dz-card': ':slot(card)',
     },
     defaults: [
@@ -74,11 +77,12 @@ export const REACT_SOURCES = [
   {
     file: 'callout.css',
     classes: {
-      '.dz-callout__icon': '[data-slot="callout-icon"]',
-      '.dz-callout__body': '[data-slot="callout-body"]',
-      '.dz-callout__title': '[data-slot="callout-title"]',
-      '.dz-callout__description': '[data-slot="callout-description"]',
-      '.dz-callout__action': '[data-slot="callout-action"]',
+      '.dz-callout__icon': ':slot(callout) [data-slot="callout-icon"]',
+      '.dz-callout__body': ':slot(callout) [data-slot="callout-body"]',
+      '.dz-callout__title': ':slot(callout) [data-slot="callout-title"]',
+      '.dz-callout__description':
+        ':slot(callout) [data-slot="callout-description"]',
+      '.dz-callout__action': ':slot(callout) [data-slot="callout-action"]',
       '.dz-callout': ':slot(callout)',
     },
     defaults: [{ attr: "[data-size='medium']", whenMissing: 'data-size' }],
@@ -93,10 +97,11 @@ export const REACT_SOURCES = [
   {
     file: 'avatar.css',
     classes: {
-      '.dz-avatar-group__rest': '[data-slot="avatar-group-count"]',
+      '.dz-avatar-group__rest':
+        ':slot(avatar-group) [data-slot="avatar-group-count"]',
       '.dz-avatar-group': ':slot(avatar-group)',
-      '.dz-avatar__image': 'img',
-      '.dz-avatar__fallback': '[data-slot="avatar-fallback"]',
+      '.dz-avatar__image': ':slot(avatar) > img',
+      '.dz-avatar__fallback': ':slot(avatar):not(:has(> img))',
       '.dz-avatar': ':slot(avatar)',
     },
     defaults: [
@@ -129,10 +134,12 @@ export const REACT_SOURCES = [
   {
     file: 'empty-state.css',
     classes: {
-      '.dz-empty-state__icon': '[data-slot="empty-state-icon"]',
-      '.dz-empty-state__title': 'h3',
-      '.dz-empty-state__description': 'p',
-      '.dz-empty-state__action': '[data-slot="empty-state-action"]',
+      '.dz-empty-state__icon':
+        ':slot(empty-state) [data-slot="empty-state-icon"]',
+      '.dz-empty-state__title': ':slot(empty-state) > h3',
+      '.dz-empty-state__description': ':slot(empty-state) > p',
+      '.dz-empty-state__action':
+        ':slot(empty-state) [data-slot="empty-state-action"]',
       '.dz-empty-state': ':slot(empty-state)',
     },
   },
@@ -152,10 +159,10 @@ export const REACT_SOURCES = [
   {
     file: 'toolbar.css',
     classes: {
-      '.dz-toolbar__separator': ':slot(separator)',
-      '.dz-toolbar__group': '[data-slot="button-group"]',
-      '.dz-toolbar__run': '[data-slot="toolbar-run"]',
-      '.dz-toolbar__ruler': '[data-slot="toolbar-ruler"]',
+      '.dz-toolbar__separator': ':slot(toolbar) :slot(separator)',
+      '.dz-toolbar__group': ':slot(toolbar) [data-slot="button-group"]',
+      '.dz-toolbar__run': ':slot(toolbar) [data-slot="toolbar-run"]',
+      '.dz-toolbar__ruler': ':slot(toolbar) [data-slot="toolbar-ruler"]',
       '.dz-toolbar': ':slot(toolbar)',
     },
   },
@@ -163,24 +170,14 @@ export const REACT_SOURCES = [
     file: 'status-bar.css',
     classes: {
       '.dz-window-frame__footer': ':slot(window-frame) > footer',
-      '.dz-status-bar__section': '[data-slot="status-bar-section"]',
-      '.dz-status-bar__item': '[data-slot="status-bar-item"]',
-      '.dz-status-bar__label': '[data-slot="status-bar-label"]',
-      '.dz-status-bar__separator': ':slot(separator)',
+      '.dz-status-bar__section':
+        ':slot(status-bar) [data-slot="status-bar-section"]',
+      '.dz-status-bar__item': ':slot(status-bar) [data-slot="status-bar-item"]',
+      '.dz-status-bar__label':
+        ':slot(status-bar) [data-slot="status-bar-label"]',
+      '.dz-status-bar__separator': ':slot(status-bar) :slot(separator)',
       '.dz-status-bar': ':slot(status-bar)',
       '.dz-progress': ':slot(progress)',
-    },
-  },
-  {
-    file: 'breadcrumb.css',
-    classes: {
-      '.dz-breadcrumb__list': 'ol',
-      '.dz-breadcrumb__item': 'li',
-      '.dz-breadcrumb__link': 'a',
-      '.dz-breadcrumb__current': '[aria-current="page"]',
-      '.dz-breadcrumb__separator': '[data-slot="breadcrumb-separator"]',
-      '.dz-breadcrumb': ':slot(breadcrumb)',
-      '.dz-button': ':slot(button)',
     },
   },
   {
@@ -202,15 +199,12 @@ export const REACT_SOURCES = [
       '.dz-switch': ':slot(switch)',
     },
     defaults: [{ attr: "[data-size='medium']", whenMissing: 'data-size' }],
-    extraRewrite: sel =>
-      // Native `<input type="checkbox">` uses `::before` directly on the input,
-      // not a descendant `.dz-switch__thumb`.
-      sel.replace(/\s+::before/g, '::before'),
+    extraRewrite: sel => sel.replace(/\s+::before/g, '::before'),
   },
   {
     file: 'activity-bar.css',
     classes: {
-      '.dz-activity-bar__item': 'a',
+      '.dz-activity-bar__item': ':slot(activity-bar) > a',
       '.dz-activity-bar': ':slot(activity-bar)',
       '.dz-badge': ':slot(badge)',
     },
@@ -260,8 +254,6 @@ function expandDefaults(selector, defaults = []) {
 
 /**
  * Compile shared component rules directly from `packages/js/dazzui/src/components/*.css`.
- * Returns a PostCSS Root whose selectors use `:slot(...)` syntax ready for the
- * main scoping pass in `compile.mjs`.
  */
 export function compileReactComponents() {
   const root = postcss.root()
@@ -292,8 +284,6 @@ export function compileReactComponents() {
       const rewritten = []
       for (const sel of rule.selectors) {
         const mapped = rewriteSelector(sel.trim(), entry)
-        // Drop any rule that still references an unmapped internal `.dz-*` class
-        // (e.g. Base UI portal/positioner wrappers not present in static HTML).
         if (/\.dz-[a-z0-9_-]+/i.test(mapped)) continue
         rewritten.push(...expandDefaults(mapped, entry.defaults))
       }
@@ -304,7 +294,6 @@ export function compileReactComponents() {
       rule.selectors = rewritten
     })
 
-    // Remove empty at-rules left after dropping internal `.dz-*` rules.
     parsed.walkAtRules(atRule => {
       if (atRule.nodes && atRule.nodes.length === 0) atRule.remove()
     })

@@ -20,6 +20,7 @@
               type="button"
               data-size="small"
               popovertarget="workspace-menu"
+              style="anchor-name: --workspace-menu"
             >
               Actions ▾
             </button>
@@ -219,7 +220,13 @@
       </section>
     </main>
 
-    <nav id="workspace-menu" popover data-slot="dropdown">
+    <nav
+      id="workspace-menu"
+      popover
+      data-slot="dropdown"
+      data-anchored="true"
+      style="position-anchor: --workspace-menu"
+    >
       <a href="#export">Export single-file HTML</a>
       <a href="#copy">Copy shareable snippet</a>
       <hr />

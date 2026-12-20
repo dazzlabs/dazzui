@@ -51,7 +51,13 @@
             >
               Open Sheet
             </button>
-            <button type="button" popovertarget="demo-popover">Popover</button>
+            <button
+              type="button"
+              popovertarget="demo-popover"
+              style="anchor-name: --demo-popover"
+            >
+              Popover
+            </button>
             <button type="button" popovertarget="demo-toast">Show Toast</button>
             <span data-slot="tooltip">
               <button type="button" data-variant="plain" aria-describedby="tip-shortcut">
@@ -83,7 +89,13 @@
       </div>
     </main>
 
-    <div id="demo-popover" popover data-slot="popover">
+    <div
+      id="demo-popover"
+      popover
+      data-slot="popover"
+      data-anchored="true"
+      style="position-anchor: --demo-popover"
+    >
       <strong>Native Popover</strong>
       <p>Dismisses on outside click or Escape automatically.</p>
     </div>

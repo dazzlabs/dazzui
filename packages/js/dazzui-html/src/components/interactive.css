@@ -95,6 +95,8 @@
 
 :slot(disclosure) > summary::after {
   content: '▸';
+  font-size: 0.9em;
+  line-height: 1;
   color: var(--color-content-muted);
   transition: transform var(--motion-duration) var(--motion-easing);
 }
@@ -126,6 +128,15 @@
   color: var(--color-content);
   box-shadow: var(--shadow-lg);
   max-width: min(24rem, calc(100vw - 2rem));
+}
+
+@supports (position-area: block-end) {
+  :is(:slot(popover), :slot(dropdown))[data-anchored='true'] {
+    margin: 0;
+    margin-block-start: var(--spacing-1-5);
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline;
+  }
 }
 
 :slot(dropdown) {
@@ -295,15 +306,18 @@
   border-radius: var(--radius-small);
   background: var(--color-content);
   color: var(--color-surface);
-  @type label-tiny;
+  border: 0;
+  box-shadow: var(--shadow-md);
   white-space: nowrap;
   pointer-events: none;
+  visibility: hidden;
   opacity: 0;
   transition: opacity var(--motion-duration) var(--motion-easing);
-  z-index: 20;
+  z-index: 30;
 }
 
 :slot(tooltip):is(:hover, :focus-within) > [role='tooltip'] {
+  visibility: visible;
   opacity: 1;
 }
 

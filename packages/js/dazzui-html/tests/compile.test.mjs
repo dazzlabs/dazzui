@@ -93,6 +93,11 @@ test('compiles shared React CSS without leaking .dz-* selectors', () => {
     css.includes('--switch-medium-width'),
     'must include compiled React switch geometry'
   )
+  assert.equal(
+    /:where\(a\)/.test(css),
+    false,
+    'React BEM child classes must stay scoped and never leak onto bare a'
+  )
 })
 
 test('skill bundle stays in sync with compiled output', () => {

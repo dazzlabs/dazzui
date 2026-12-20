@@ -1,5 +1,21 @@
 /* Zero-JS native form controls & bridges over React's button/link/switch CSS */
 
+:slot(link) {
+  color: var(--color-primary-600);
+}
+
+:host[data-theme$='-dark'] :slot(link) {
+  color: var(--color-primary-400);
+}
+
+:slot(link)[data-tint='neutral'] {
+  color: var(--color-content);
+}
+
+:slot(stack) > :slot(button):not([data-full-width='true']) {
+  align-self: flex-start;
+}
+
 /* Button group ------------------------------------------------------------- */
 :slot(button-group) {
   display: inline-flex;
@@ -173,8 +189,14 @@
 }
 
 :slot(select) {
+  appearance: none;
+  -webkit-appearance: none;
   display: inline-block;
-  padding-inline-end: var(--spacing-6);
+  padding-inline-end: var(--spacing-7);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%236b7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 0.75rem 0.75rem;
 }
 
 :slot(textarea) {

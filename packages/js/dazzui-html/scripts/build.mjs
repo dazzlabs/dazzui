@@ -55,34 +55,51 @@ function buildShowcaseHtml(minCss, exampleFiles) {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>DazzUI HTML Showcase — Six Drawn Themes &amp; Components</title>
-    <style>${minCss}</style>
+    <style>${minCss}
+      body { margin: 0; background: #ffffff; }
+      .showcase-grid {
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 0 1.5rem 2rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+        gap: 1rem;
+      }
+    </style>
   </head>
-  <body data-dazzui data-theme="cobalt-light">
-    <main data-slot="container">
-      <div data-slot="stack" data-gap="8">
-        <header data-slot="cover">
-          <div data-slot="cover-content">
-            <span data-slot="badge" data-tint="primary">Zero JS · Offline Single File</span>
-            <h1>DazzUI HTML Showcase</h1>
-            <p>
-              六套 DazzUI 手绘主题（共 12 个明暗主题）与共有组件均直接由
-              <code>ds</code> 与 React 组件 CSS 编译而成，零 JavaScript 运行时依赖。
-            </p>
-            <div data-slot="row" data-gap="2">
-              ${exampleLinks}
+  <body>
+    <div data-dazzui data-theme="cobalt-light">
+      <main data-slot="container" style="padding-bottom:1.5rem">
+        <div data-slot="stack" data-gap="6">
+          <header data-slot="cover">
+            <div data-slot="cover-content">
+              <span data-slot="badge" data-tint="primary">Zero JS · Offline Single File</span>
+              <h1>DazzUI HTML Showcase</h1>
+              <p>
+                六套 DazzUI 手绘主题（共 12 个明暗主题）与共有组件均直接由
+                <code>ds</code> 与 React 组件 CSS 编译而成，零 JavaScript 运行时依赖。
+              </p>
+              <div data-slot="row" data-gap="2">
+                ${exampleLinks}
+              </div>
             </div>
-          </div>
-        </header>
+          </header>
 
-        <section data-slot="section">
           <header data-slot="section-header">
             <h2>1. 六套手绘主题矩阵（12 明暗主题并列隔离）</h2>
-            <p>每个卡片都是独立的 <code>[data-dazzui][data-theme]</code> 作用域</p>
+            <p>每个卡片都是独立的非嵌套 <code>[data-dazzui][data-theme]</code> 作用域</p>
           </header>
-          <div data-slot="grid" data-columns="3" data-gap="4">
-            ${themeCards}
-          </div>
-        </section>
+        </div>
+      </main>
+    </div>
+
+    <div class="showcase-grid">
+      ${themeCards}
+    </div>
+
+    <div data-dazzui data-theme="cobalt-light">
+      <main data-slot="container" style="padding-top:1rem">
+        <div data-slot="stack" data-gap="8">
 
         <section data-slot="section">
           <header data-slot="section-header">
@@ -133,7 +150,7 @@ function buildShowcaseHtml(minCss, exampleFiles) {
               <span data-slot="traffic-lights" aria-hidden="true"><i></i><i></i><i></i></span>
               <strong>DazzUI Inspector</strong>
               <span style="margin-inline-start:auto" data-slot="row" data-gap="2">
-                <button type="button" data-size="small" popovertarget="sc-menu">菜单 ▾</button>
+                <button type="button" data-size="small" popovertarget="sc-menu" style="anchor-name:--sc-menu">菜单 ▾</button>
                 <button type="button" data-size="small" data-variant="filled" data-tint="primary" commandfor="sc-dialog" command="show-modal">打开弹窗</button>
               </span>
             </header>
@@ -184,7 +201,7 @@ function buildShowcaseHtml(minCss, exampleFiles) {
       </div>
     </main>
 
-    <nav id="sc-menu" popover data-slot="dropdown">
+    <nav id="sc-menu" popover data-slot="dropdown" data-anchored="true" style="position-anchor:--sc-menu">
       <a href="./examples/desktop-app.html">桌面原型示例</a>
       <a href="./examples/business.html">经营月报示例</a>
       <a href="./examples/retrospective.html">版本复盘示例</a>
@@ -204,6 +221,7 @@ function buildShowcaseHtml(minCss, exampleFiles) {
         <button type="button" data-variant="filled" data-tint="primary" commandfor="sc-dialog" command="close">知道了</button>
       </footer>
     </dialog>
+    </div>
   </body>
 </html>
 `
