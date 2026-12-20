@@ -57,6 +57,13 @@ test('links activate Enter on down, leave Space to the page and honor canceled d
       next = page.locator('#link-fixture button')
     const mount = async props => {
       await page.evaluate(props => window.linkFixture.mount(props), props)
+      // React reuses the clicked anchor. Chromium clears its old focus
+      // asynchronously when href disappears. Test a fresh focus attempt.
+      if (props?.href === null)
+        await page.waitForFunction(
+          () =>
+            document.activeElement !== document.querySelector('#link-fixture a')
+        )
       await link.focus()
     }
     const events = () => page.evaluate(() => window.linkFixture.events)

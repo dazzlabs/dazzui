@@ -10,7 +10,10 @@ test('Breadcrumb restores ancestors and commits only explicit edits', async t =>
   await show(0)
   assert.equal(await current.innerText(), 'Button.swift')
   await button('Parent folders').click()
-  assert.deepEqual(await page.getByRole('menuitem').allTextContents(), [
+  // The menu mounts in a portal. allTextContents reads immediately.
+  const ancestors = page.getByRole('menuitem')
+  await ancestors.first().waitFor()
+  assert.deepEqual(await ancestors.allTextContents(), [
     'DazzUI',
     'Sources',
     'Views',
