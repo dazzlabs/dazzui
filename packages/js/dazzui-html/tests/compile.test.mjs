@@ -133,3 +133,23 @@ test('showcase.html renders every slot declared in manifest.json', () => {
     )
   }
 })
+
+test('offline showcase pairs themes and resolves native interaction targets', () => {
+  const html = readFileSync(resolve(pkgRoot, 'showcase.html'), 'utf8')
+  assert.doesNotMatch(html, /<script\b|<link\b/i)
+  const body = html.slice(html.indexOf('<body'))
+  const themes = [...body.matchAll(/data-theme="([^"]+)" class="sample"/g)]
+  assert.deepEqual(
+    themes.map(match => match[1]),
+    DRAWN_THEMES
+  )
+
+  const ids = [...body.matchAll(/\bid="([^"]+)"/g)].map(match => match[1])
+  const targets = new Set(ids)
+  assert.equal(targets.size, ids.length, 'duplicate showcase ID')
+  for (const [, id] of body.matchAll(
+    /\b(?:href="#|(?:commandfor|popovertarget|for|aria-describedby|aria-labelledby)=")([^"]+)"/g
+  )) {
+    assert.ok(targets.has(id), 'Missing showcase target ' + id)
+  }
+})
