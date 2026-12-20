@@ -16,10 +16,10 @@ test('generated themes.ts is reproducible from modeSelectors', () => {
 
 test('catalog covers all drawn and imported themes in light/dark pairs', () => {
   const { groups, families, themes } = buildCatalog(modeSelectors)
-  assert.equal(groups.length, 4)
+  assert.equal(families.length, 28)
   assert.deepEqual(
     groups.map(group => group.id),
-    ['drawn', 'desktops', 'applications', 'omarchy']
+    ['drawn', 'omarchy']
   )
   assert.equal(families.length * 2, themes.length)
   assert.equal(families[0].family, 'bright')

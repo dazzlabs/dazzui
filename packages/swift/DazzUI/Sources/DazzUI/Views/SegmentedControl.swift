@@ -197,12 +197,11 @@ private struct Segment<Value: Hashable>: View {
       .padding(.trailing, metrics.paddingInline)
       .frame(maxWidth: stretch ? .infinity : nil)
       .frame(height: height)
-      .background(theme.usesMacControls && state.pressed && !checked
-        ? vars.colorSurfaceSubtle : surface)
+      .background(surface)
       .clipShape(RoundedRectangle(cornerRadius: radius, style: .circular))
       // Glass supplies its own lift behind the selected label.
       .tokenShadow(
-        checked && !glass ? (theme.usesMacControls ? vars.shadowXs : vars.shadow2xs) : [.none]
+        checked && !glass ? vars.shadow2xs : [.none]
       )
       .opacity(item.disabled ? Self.disabledOpacity : 1)
       .animation(vars.motion, value: state.controlState)
@@ -235,9 +234,6 @@ private struct Segment<Value: Hashable>: View {
   }
 
   private var weight: Font.Weight {
-    if theme.usesMacControls {
-      return checked ? .medium : theme.vars.bodyMedium.weight
-    }
     return checked ? theme.vars.labelMedium.weight : .medium
   }
 

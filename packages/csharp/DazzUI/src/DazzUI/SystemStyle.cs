@@ -27,19 +27,15 @@ internal static class SystemStyle
         if (Interlocked.Exchange(ref fontsDirty, 0) != 0) PlatformFonts.Refresh();
     }
 
-    // Read theme resources on the UI thread. The committed Windows metrics are
-    // the fallback when a host has not installed XamlControlsResources yet.
-    internal static double FontSize => Resource("TextControlThemeFontSize", "bodyMedium", "fontSize");
-    internal static double ControlHeight => Resource("TextControlThemeMinHeight", "control.medium.size");
+    // Keep the WinUI defaults when a host has not installed XamlControlsResources yet.
+    internal static double FontSize => Resource("TextControlThemeFontSize", 14);
+    internal static double ControlHeight => Resource("TextControlThemeMinHeight", 32);
 
-    private static double Resource(string key, string token, string? member = null)
+    private static double Resource(string key, double fallback)
     {
         if (Application.Current?.Resources.TryGetValue(key, out var value) == true && value is double number && number > 0)
             return number;
-        var theme = new Theme("windows11-light");
-        if (member is null) return theme.Number(token);
-        var dimension = theme.Token(token).GetProperty(member);
-        return dimension.GetProperty("value").GetDouble() * (dimension.GetProperty("unit").GetString() == "rem" ? 16 : 1);
+        return fallback;
     }
 
     // Exercises the same notification/dispatcher path without changing the

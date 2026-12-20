@@ -114,7 +114,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             {CATALOG_STORIES.length} {isZh ? '个组件文档' : 'components'}
           </Badge>
           <Badge variant="outlined" tint="neutral" size="small">
-            72 {isZh ? '套主题' : 'themes'}
+            56 {isZh ? '套主题' : 'themes'}
           </Badge>
         </div>
 

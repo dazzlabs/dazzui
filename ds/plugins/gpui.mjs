@@ -49,8 +49,6 @@ export function generateCatalog(modeSelectors = []) {
   const groupVariant = id =>
     ({
       drawn: 'ThemeGroup::Drawn',
-      desktops: 'ThemeGroup::Desktops',
-      applications: 'ThemeGroup::Applications',
       omarchy: 'ThemeGroup::Omarchy',
     })[id] ?? 'ThemeGroup::Omarchy'
 

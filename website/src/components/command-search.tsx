@@ -35,7 +35,7 @@ interface SearchItem {
 }
 
 /**
- * Global ⌘K / Ctrl+K command palette searching all 55 components, 36 theme
+ * Global ⌘K / Ctrl+K command palette searching all 55 components, 28 theme
  * families, 12 platforms, and documentation sections.
  */
 export function CommandSearch({
@@ -196,8 +196,8 @@ export function CommandSearch({
               }}
               placeholder={
                 isZh
-                  ? `搜索 ${CATALOG_STORIES.length} 个组件、72 套主题、平台与文档…`
-                  : `Search ${CATALOG_STORIES.length} components, 72 themes, platforms, docs…`
+                  ? `搜索 ${CATALOG_STORIES.length} 个组件、56 套主题、平台与文档…`
+                  : `Search ${CATALOG_STORIES.length} components, 56 themes, platforms, docs…`
               }
               autoFocus
               onDismiss={() => onOpenChange(false)}

@@ -36,7 +36,7 @@ internal static class ButtonParityTests
         var plain = (Button)Nodes.Build(plainSource, new Context(new SceneState(new JsonObject())))!;
         var scope = new ThemeScope { Content = new StackPanel { Spacing = 12, Children = { button, plain } }, Padding = new Thickness(24), HorizontalAlignment = HorizontalAlignment.Left };
         shell.ShowFixture(scope);
-        foreach (var name in new[] { "cobalt-light", "bright-dark", "windows11-light" })
+        foreach (var name in new[] { "cobalt-light", "bright-dark", "omarchy-nord-light" })
         {
             var theme = new Theme(name);
             scope.Theme = theme; scope.Background = theme.Brush("color.surface");

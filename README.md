@@ -63,7 +63,7 @@ smoke tests. It can also build without pnpm; see
 
 [`examples/flutter_spotify_example`](examples/flutter_spotify_example/README.md)
 is a Spotify-inspired desktop player built with the Flutter package and the
-existing Spotify theme. It includes original local audio, playlists, search,
+Graphite theme. It includes original local audio, playlists, search,
 likes, a playback queue and both appearances. From its directory, run
 `flutter pub get` and `flutter run -d macos` (or `windows`, `linux`, `chrome`).
 

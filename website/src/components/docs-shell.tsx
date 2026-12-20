@@ -103,7 +103,7 @@ function SidebarTree({
     { path: '/', label: isZh ? '概览与快速开始' : 'Overview' },
     { path: '/docs', label: isZh ? '开发指南与 Token' : 'Guides & Tokens' },
     { path: '/platforms', label: isZh ? '全平台矩阵' : 'Platform Matrix' },
-    { path: '/themes', label: isZh ? '主题实验室 (72)' : 'Themes Studio (72)' },
+    { path: '/themes', label: isZh ? '主题实验室 (56)' : 'Themes Studio (56)' },
   ]
 
   const specLinks = [
@@ -447,8 +447,8 @@ export function DocsShell({
             <Icon icon={Color16Regular} size={13} />
             <span>
               {isZh
-                ? `72 套主题 · 当前 ${THEME_FAMILY_META[family].title}`
-                : `72 themes · Active: ${THEME_FAMILY_META[family].title}`}
+                ? `56 套主题 · 当前 ${THEME_FAMILY_META[family].title}`
+                : `56 themes · Active: ${THEME_FAMILY_META[family].title}`}
             </span>
           </a>
 

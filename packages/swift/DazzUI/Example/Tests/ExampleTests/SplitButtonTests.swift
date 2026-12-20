@@ -6,7 +6,7 @@ import XCTest
 @MainActor
 final class SplitButtonTests: XCTestCase {
   func testLoadingKeepsTheOriginalButtonWidth() {
-    for theme in [ThemeName.cobaltLight, .macos27Dark] {
+    for theme in [ThemeName.cobaltLight, .graphiteDark] {
       for variant in ControlVariant.allCases {
         func width(_ loading: Bool) -> CGFloat {
           NSHostingView(rootView: DazzUI.Button(

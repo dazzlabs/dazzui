@@ -6,8 +6,6 @@ import SwiftUI
 /// The category a ``ThemeFamily`` belongs to.
 public enum ThemeGroup: String, CaseIterable, Sendable, Identifiable, Hashable {
   case drawn = "drawn"
-  case desktops = "desktops"
-  case applications = "applications"
   case omarchy = "omarchy"
 
   public var id: String { rawValue }
@@ -15,8 +13,6 @@ public enum ThemeGroup: String, CaseIterable, Sendable, Identifiable, Hashable {
   public var displayName: String {
     switch self {
     case .drawn: return "DazzUI"
-    case .desktops: return "Desktops"
-    case .applications: return "Applications"
     case .omarchy: return "Omarchy"
     }
   }
@@ -30,14 +26,6 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable 
   case graphite = "graphite"
   case ember = "ember"
   case nocturne = "nocturne"
-  case macos27 = "macos27"
-  case macos15 = "macos15"
-  case windows11 = "windows11"
-  case ubuntu = "ubuntu"
-  case debian = "debian"
-  case fedora = "fedora"
-  case kde = "kde"
-  case spotify = "spotify"
   case omarchyTokyoNight = "omarchy-tokyo-night"
   case omarchyCatppuccin = "omarchy-catppuccin"
   case omarchyCatppuccinLatte = "omarchy-catppuccin-latte"
@@ -73,7 +61,7 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable 
     .nocturne,
   ]
 
-  /// The imported families (desktops, applications, and Omarchy).
+  /// The imported families (Omarchy).
   public static let imported: [ThemeFamily] = allCases.filter { !$0.isDrawn }
 
   private static let drawnFamilies: [ThemeFamily] = [
@@ -83,20 +71,6 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable 
     .graphite,
     .ember,
     .nocturne,
-  ]
-
-  private static let desktopsFamilies: [ThemeFamily] = [
-    .macos27,
-    .macos15,
-    .windows11,
-    .ubuntu,
-    .debian,
-    .fedora,
-    .kde,
-  ]
-
-  private static let applicationsFamilies: [ThemeFamily] = [
-    .spotify,
   ]
 
   private static let omarchyFamilies: [ThemeFamily] = [
@@ -127,8 +101,6 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable 
   public static func families(in group: ThemeGroup) -> [ThemeFamily] {
     switch group {
     case .drawn: return drawnFamilies
-    case .desktops: return desktopsFamilies
-    case .applications: return applicationsFamilies
     case .omarchy: return omarchyFamilies
     }
   }
@@ -141,14 +113,6 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable 
     case .graphite: return .drawn
     case .ember: return .drawn
     case .nocturne: return .drawn
-    case .macos27: return .desktops
-    case .macos15: return .desktops
-    case .windows11: return .desktops
-    case .ubuntu: return .desktops
-    case .debian: return .desktops
-    case .fedora: return .desktops
-    case .kde: return .desktops
-    case .spotify: return .applications
     case .omarchyTokyoNight: return .omarchy
     case .omarchyCatppuccin: return .omarchy
     case .omarchyCatppuccinLatte: return .omarchy
@@ -186,14 +150,6 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable 
     case .graphite: return "Graphite"
     case .ember: return "Ember"
     case .nocturne: return "Nocturne"
-    case .macos27: return "macOS 27"
-    case .macos15: return "macOS 15"
-    case .windows11: return "Windows 11"
-    case .ubuntu: return "Ubuntu"
-    case .debian: return "Debian (GNOME)"
-    case .fedora: return "Fedora (GNOME)"
-    case .kde: return "KDE Plasma"
-    case .spotify: return "Spotify"
     case .omarchyTokyoNight: return "Tokyo Night"
     case .omarchyCatppuccin: return "Catppuccin"
     case .omarchyCatppuccinLatte: return "Catppuccin Latte"
@@ -227,14 +183,6 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable 
     case .graphite: return .graphiteLight
     case .ember: return .emberLight
     case .nocturne: return .nocturneLight
-    case .macos27: return .macos27Light
-    case .macos15: return .macos15Light
-    case .windows11: return .windows11Light
-    case .ubuntu: return .ubuntuLight
-    case .debian: return .debianLight
-    case .fedora: return .fedoraLight
-    case .kde: return .kdeLight
-    case .spotify: return .spotifyLight
     case .omarchyTokyoNight: return .omarchyTokyoNightLight
     case .omarchyCatppuccin: return .omarchyCatppuccinLight
     case .omarchyCatppuccinLatte: return .omarchyCatppuccinLatteLight
@@ -268,14 +216,6 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable 
     case .graphite: return .graphiteDark
     case .ember: return .emberDark
     case .nocturne: return .nocturneDark
-    case .macos27: return .macos27Dark
-    case .macos15: return .macos15Dark
-    case .windows11: return .windows11Dark
-    case .ubuntu: return .ubuntuDark
-    case .debian: return .debianDark
-    case .fedora: return .fedoraDark
-    case .kde: return .kdeDark
-    case .spotify: return .spotifyDark
     case .omarchyTokyoNight: return .omarchyTokyoNightDark
     case .omarchyCatppuccin: return .omarchyCatppuccinDark
     case .omarchyCatppuccinLatte: return .omarchyCatppuccinLatteDark
@@ -320,14 +260,6 @@ public extension ThemeName {
     case .graphiteLight, .graphiteDark: return .graphite
     case .emberLight, .emberDark: return .ember
     case .nocturneLight, .nocturneDark: return .nocturne
-    case .macos27Light, .macos27Dark: return .macos27
-    case .macos15Light, .macos15Dark: return .macos15
-    case .windows11Light, .windows11Dark: return .windows11
-    case .ubuntuLight, .ubuntuDark: return .ubuntu
-    case .debianLight, .debianDark: return .debian
-    case .fedoraLight, .fedoraDark: return .fedora
-    case .kdeLight, .kdeDark: return .kde
-    case .spotifyLight, .spotifyDark: return .spotify
     case .omarchyTokyoNightLight, .omarchyTokyoNightDark: return .omarchyTokyoNight
     case .omarchyCatppuccinLight, .omarchyCatppuccinDark: return .omarchyCatppuccin
     case .omarchyCatppuccinLatteLight, .omarchyCatppuccinLatteDark: return .omarchyCatppuccinLatte

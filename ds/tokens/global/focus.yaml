@@ -39,8 +39,6 @@ focus:
           nocturne: 700
           nocturne-dark: 400
           bright-dark: 600
-          spotify-light: 700
-          spotify-dark: 400
     alpha:
       $type: number
       $value: 0.55
@@ -58,4 +56,3 @@ focus:
           ember-dark: 0.55
           nocturne: 0.8
           nocturne-dark: 0.65
-          spotify-light: 0.65

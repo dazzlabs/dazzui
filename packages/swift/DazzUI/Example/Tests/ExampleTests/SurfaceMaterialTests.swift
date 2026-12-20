@@ -234,7 +234,7 @@ final class SurfaceMaterialTests: XCTestCase {
       XCTAssertEqual(size(.glass), standard, theme.rawValue, line: line)
     }
 
-    for theme in [ThemeName.macos27Light, .macos15Dark, .cobaltLight, .brightDark] {
+    for theme in [ThemeName.graphiteLight, .frostDark, .cobaltLight, .brightDark] {
       for size in CheckboxSize.allCases {
         check(Checkbox("Off", checked: false, size: size), theme: theme)
         check(Checkbox("On", checked: true, size: size, accentColor: .orange), theme: theme)
@@ -425,7 +425,7 @@ final class SurfaceMaterialTests: XCTestCase {
   }
 
   func testButtonsInStandardPanelsAcrossThemes() {
-    let themes: [ThemeName] = [.macos27Light, .macos27Dark, .nocturneDark, .brightLight, .emberDark]
+    let themes: [ThemeName] = [.graphiteLight, .graphiteDark, .nocturneDark, .brightLight, .emberDark]
     for themeName in themes {
       for material in SurfaceMaterial.allCases {
         var findState = FindReplaceState(query: "glass", expanded: true)

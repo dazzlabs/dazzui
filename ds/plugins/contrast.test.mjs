@@ -14,13 +14,13 @@ const themes = JSON.parse(
     )
   )
 )
-test('only drawn and application palettes opt into tint-specific recipes', () => {
+test('only drawn palettes opt into tint-specific recipes', () => {
   const { families } = buildCatalog(modeSelectors)
   for (const { family, group } of families) {
     for (const half of ['light', 'dark']) {
       const name = family + '-' + half
       const values = themes[name]
-      const optedIn = group === 'drawn' || group === 'applications'
+      const optedIn = group === 'drawn'
       assert.equal('control.color.tints' in values, optedIn, name)
       if (optedIn) assert.deepEqual(controlFailures(name, values), [])
       else {

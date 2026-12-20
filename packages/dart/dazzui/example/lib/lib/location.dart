@@ -3,7 +3,7 @@ import 'package:dazzui_example/lib/themes.dart';
 /// The page and theme an address names, the way the React example writes
 /// them: `?theme=ember-dark` and `#/button`. On the web that is the
 /// window's own address; native runs can choose their initial theme with
-/// `--dart-define=PLAYGROUND_THEME=spotify-dark`.
+/// `--dart-define=PLAYGROUND_THEME=graphite-dark`.
 ({String? page, ThemeChoice theme}) readLocation(Uri address) {
   final String fragment = address.fragment;
   final String page = fragment.startsWith('/') ? fragment.substring(1) : '';

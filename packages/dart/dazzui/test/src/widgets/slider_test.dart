@@ -4,7 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../host.dart';
 
 void main() {
-  for (final vars in [themeVariablesSpotifyLight, themeVariablesSpotifyDark]) {
+  for (final vars in [
+    themeVariablesGraphiteLight,
+    themeVariablesGraphiteDark,
+  ]) {
     for (final values in [
       <double>[25],
       <double>[25, 75],
@@ -22,7 +25,7 @@ void main() {
               ),
               theme: ThemeData(
                 vars: vars,
-                brightness: vars == themeVariablesSpotifyDark
+                brightness: vars == themeVariablesGraphiteDark
                     ? Brightness.dark
                     : Brightness.light,
               ),

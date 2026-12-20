@@ -252,14 +252,6 @@ public extension ThemeFamily {
     case .omarchySolitude: return "Solitude"
     case .omarchyVantablack: return "Vantablack"
     case .omarchyWhite: return "White"
-    case .macos27: return "macOS 27"
-    case .macos15: return "macOS 15"
-    case .windows11: return "Windows 11"
-    case .ubuntu: return "Ubuntu"
-    case .debian: return "Debian"
-    case .fedora: return "Fedora"
-    case .kde: return "KDE"
-    case .spotify: return "Spotify"
     }
   }
 

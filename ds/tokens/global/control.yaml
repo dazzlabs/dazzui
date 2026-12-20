@@ -7,7 +7,7 @@
 # deviates overrides the bound variable with another token's variable in its
 # own stylesheet — the profile is the default, not a cage.
 #
-# Default heights are 24, 28 and 32px. Imported themes supply their own.
+# Default heights are 24, 28 and 32px. Omarchy sets the medium height explicitly.
 #
 # A profile is lengths, so the group says so once; the two leaves that are
 # not — the press alpha, the type face — say what they are instead.
@@ -69,10 +69,8 @@ control:
   # the type — 16px against 12 — so it is drawn `shrink` under, where it sits
   # at the label's height. Its frame still carries whitespace of its own, so
   # the end it sits at reads wider than the bare-label end, and that end pads
-  # `inset` less than `padding.inline`. Both are stated against the profile
-  # rather than as lengths of their own because the desktop metrics re-pick
-  # the icon scale and the inline padding per theme, and a trim follows them
-  # where a length would have to be re-picked beside each.
+  # `inset` less than `padding.inline`. Both trims follow the profile's
+  # icon scale and inline padding.
   label-glyph:
     shrink:
       $value: "{spacing.0.5}"

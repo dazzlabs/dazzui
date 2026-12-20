@@ -42,46 +42,6 @@ pub const FAMILY_GROUPS: &[FamilyGroup] = &[
         ],
     },
     FamilyGroup {
-        title: "Desktops",
-        families: &[
-            Family {
-                value: "macos27",
-                title: "macOS 27 Golden Gate",
-            },
-            Family {
-                value: "macos15",
-                title: "macOS 15 Sequoia",
-            },
-            Family {
-                value: "windows11",
-                title: "Windows 11",
-            },
-            Family {
-                value: "ubuntu",
-                title: "Ubuntu",
-            },
-            Family {
-                value: "debian",
-                title: "Debian (GNOME)",
-            },
-            Family {
-                value: "fedora",
-                title: "Fedora (GNOME)",
-            },
-            Family {
-                value: "kde",
-                title: "KDE Plasma",
-            },
-        ],
-    },
-    FamilyGroup {
-        title: "Applications",
-        families: &[Family {
-            value: "spotify",
-            title: "Spotify",
-        }],
-    },
-    FamilyGroup {
         title: "Omarchy",
         families: &[
             Family {

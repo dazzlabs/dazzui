@@ -180,7 +180,7 @@ import { ThemeData } from '../foundation/TokenTypes'
 
 export type DazzThemeName = ${nameUnion}
 export type DazzThemeFamily = ${familyUnion}
-export type DazzThemeGroup = 'drawn' | 'desktops' | 'applications' | 'omarchy'
+export type DazzThemeGroup = 'drawn' | 'omarchy'
 
 export const BASE: ThemeData = ${JSON.stringify(data.base, null, 2)}
 export const THEMES: Record<string, ThemeData> = ${JSON.stringify(data.overrides, null, 2)}

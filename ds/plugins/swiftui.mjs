@@ -211,7 +211,7 @@ ${themes.map(theme => `    case .${swiftName(theme)}: return .${swiftName(theme)
 
 /**
  * Every paired theme family in the desktop token graph, with its display name,
- * group (`drawn`, `desktops`, `applications`, `omarchy`), and light/dark
+ * group (`drawn`, `omarchy`), and light/dark
  * `ThemeName` halves.
  */
 function generateThemeFamilyFile(modeSelectors) {
@@ -248,7 +248,7 @@ ${families.map(entry => `  case ${swiftName(entry.family)} = "${entry.family}"`)
 ${drawn.map(entry => `    .${swiftName(entry.family)},`).join('\n')}
   ]
 
-  /// The imported families (desktops, applications, and Omarchy).
+  /// The imported families (Omarchy).
   public static let imported: [ThemeFamily] = allCases.filter { !$0.isDrawn }
 
 ${groups

@@ -83,34 +83,6 @@ public enum Colors {
     950: Color(argb: 0xFF08_1F46),
   ])
 
-  public static let debianDark = ColorSwatch([
-    50: Color(argb: 0xFFF2_F7FF),
-    100: Color(argb: 0xFFE0_EDFE),
-    200: Color(argb: 0xFFC1_DBFC),
-    300: Color(argb: 0xFF98_C3FC),
-    400: Color(argb: 0xFF5B_A0F8),
-    500: Color(argb: 0xFF35_84E4),
-    600: Color(argb: 0xFF1A_6DCB),
-    700: Color(argb: 0xFF0B_5AAE),
-    800: Color(argb: 0xFF02_4891),
-    900: Color(argb: 0xFF03_3A75),
-    950: Color(argb: 0xFF05_264D),
-  ])
-
-  public static let debianLight = ColorSwatch([
-    50: Color(argb: 0xFFF2_F7FF),
-    100: Color(argb: 0xFFE4_EFFF),
-    200: Color(argb: 0xFFCA_E1FF),
-    300: Color(argb: 0xFFAA_CDFC),
-    400: Color(argb: 0xFF7A_B2FA),
-    500: Color(argb: 0xFF4C_9AFC),
-    600: Color(argb: 0xFF35_84E4),
-    700: Color(argb: 0xFF23_6BC1),
-    800: Color(argb: 0xFF13_539D),
-    900: Color(argb: 0xFF0B_407D),
-    950: Color(argb: 0xFF05_264D),
-  ])
-
   public static let ember = ColorSwatch([
     50: Color(argb: 0xFFFD_F4EC),
     100: Color(argb: 0xFFFA_E4D0),
@@ -137,34 +109,6 @@ public enum Colors {
     800: Color(argb: 0xFF7D_4718),
     900: Color(argb: 0xFF4A_2B11),
     950: Color(argb: 0xFF2C_1A0C),
-  ])
-
-  public static let fedoraDark = ColorSwatch([
-    50: Color(argb: 0xFFF2_F7FF),
-    100: Color(argb: 0xFFE0_EDFE),
-    200: Color(argb: 0xFFC1_DBFC),
-    300: Color(argb: 0xFF98_C3FC),
-    400: Color(argb: 0xFF5B_A0F8),
-    500: Color(argb: 0xFF35_84E4),
-    600: Color(argb: 0xFF1A_6DCB),
-    700: Color(argb: 0xFF0B_5AAE),
-    800: Color(argb: 0xFF02_4891),
-    900: Color(argb: 0xFF03_3A75),
-    950: Color(argb: 0xFF05_264D),
-  ])
-
-  public static let fedoraLight = ColorSwatch([
-    50: Color(argb: 0xFFF2_F7FF),
-    100: Color(argb: 0xFFE4_EFFF),
-    200: Color(argb: 0xFFCA_E1FF),
-    300: Color(argb: 0xFFAA_CDFC),
-    400: Color(argb: 0xFF7A_B2FA),
-    500: Color(argb: 0xFF4C_9AFC),
-    600: Color(argb: 0xFF35_84E4),
-    700: Color(argb: 0xFF23_6BC1),
-    800: Color(argb: 0xFF13_539D),
-    900: Color(argb: 0xFF0B_407D),
-    950: Color(argb: 0xFF05_264D),
   ])
 
   public static let frost = ColorSwatch([
@@ -249,90 +193,6 @@ public enum Colors {
     800: Color(argb: 0xFF26_3449),
     900: Color(argb: 0xFF0B_1420),
     950: Color(argb: 0xFF06_0B12),
-  ])
-
-  public static let kdeDark = ColorSwatch([
-    50: Color(argb: 0xFFEF_F8FE),
-    100: Color(argb: 0xFFDF_F2FF),
-    200: Color(argb: 0xFFC4_E7FD),
-    300: Color(argb: 0xFF9A_D8FE),
-    400: Color(argb: 0xFF63_C1F7),
-    500: Color(argb: 0xFF3D_AEE9),
-    600: Color(argb: 0xFF08_90C9),
-    700: Color(argb: 0xFF14_75A3),
-    800: Color(argb: 0xFF16_5C7F),
-    900: Color(argb: 0xFF0D_4764),
-    950: Color(argb: 0xFF05_2A3D),
-  ])
-
-  public static let kdeLight = ColorSwatch([
-    50: Color(argb: 0xFFEF_F8FE),
-    100: Color(argb: 0xFFE2_F3FF),
-    200: Color(argb: 0xFFCB_EAFE),
-    300: Color(argb: 0xFFAD_DEFD),
-    400: Color(argb: 0xFF7A_CDFE),
-    500: Color(argb: 0xFF50_BEFA),
-    600: Color(argb: 0xFF3D_AEE9),
-    700: Color(argb: 0xFF10_73A1),
-    800: Color(argb: 0xFF1B_6B93),
-    900: Color(argb: 0xFF0B_5070),
-    950: Color(argb: 0xFF05_2A3D),
-  ])
-
-  public static let macos15Dark = ColorSwatch([
-    50: Color(argb: 0xFFF2_F7FF),
-    100: Color(argb: 0xFFE1_EEFF),
-    200: Color(argb: 0xFFC2_DCFE),
-    300: Color(argb: 0xFF99_C5FE),
-    400: Color(argb: 0xFF5D_A2FC),
-    500: Color(argb: 0xFF0A_84FF),
-    600: Color(argb: 0xFF1C_6FCF),
-    700: Color(argb: 0xFF0D_5CB1),
-    800: Color(argb: 0xFF02_4993),
-    900: Color(argb: 0xFF03_3A77),
-    950: Color(argb: 0xFF04_264D),
-  ])
-
-  public static let macos15Light = ColorSwatch([
-    50: Color(argb: 0xFFF2_F7FF),
-    100: Color(argb: 0xFFE4_EFFE),
-    200: Color(argb: 0xFFCB_DFFD),
-    300: Color(argb: 0xFFA8_CCFE),
-    400: Color(argb: 0xFF77_AEFD),
-    500: Color(argb: 0xFF53_96F6),
-    600: Color(argb: 0xFF00_7AFF),
-    700: Color(argb: 0xFF0E_65CE),
-    800: Color(argb: 0xFF12_50A1),
-    900: Color(argb: 0xFF0A_3E80),
-    950: Color(argb: 0xFF00_2454),
-  ])
-
-  public static let macos27Dark = ColorSwatch([
-    50: Color(argb: 0xFFF2_F7FE),
-    100: Color(argb: 0xFFE1_EFFE),
-    200: Color(argb: 0xFFC4_DFFD),
-    300: Color(argb: 0xFF9C_CAFE),
-    400: Color(argb: 0xFF60_ACFC),
-    500: Color(argb: 0xFF00_91FF),
-    600: Color(argb: 0xFF1B_79CE),
-    700: Color(argb: 0xFF07_63B0),
-    800: Color(argb: 0xFF10_508A),
-    900: Color(argb: 0xFF0B_3F6F),
-    950: Color(argb: 0xFF02_274A),
-  ])
-
-  public static let macos27Light = ColorSwatch([
-    50: Color(argb: 0xFFF2_F7FF),
-    100: Color(argb: 0xFFE4_F0FF),
-    200: Color(argb: 0xFFCC_E2FD),
-    300: Color(argb: 0xFFAB_D0FE),
-    400: Color(argb: 0xFF7C_B6FD),
-    500: Color(argb: 0xFF58_A0F7),
-    600: Color(argb: 0xFF00_88FF),
-    700: Color(argb: 0xFF0F_6FCE),
-    800: Color(argb: 0xFF12_579F),
-    900: Color(argb: 0xFF09_437E),
-    950: Color(argb: 0xFF03_264C),
   ])
 
   public static let neutral = ColorSwatch([
@@ -1019,90 +879,6 @@ public enum Colors {
     800: Color(argb: 0xFF00_598A),
     900: Color(argb: 0xFF02_4A70),
     950: Color(argb: 0xFF05_2F4A),
-  ])
-
-  public static let spotifyDark = ColorSwatch([
-    50: Color(argb: 0xFFEC_FCEE),
-    100: Color(argb: 0xFFD9_FBDD),
-    200: Color(argb: 0xFFBA_F8C3),
-    300: Color(argb: 0xFF8D_F3A0),
-    400: Color(argb: 0xFF56_E47A),
-    500: Color(argb: 0xFF1E_D760),
-    600: Color(argb: 0xFF2A_AE52),
-    700: Color(argb: 0xFF0B_8F3C),
-    800: Color(argb: 0xFF11_6E2F),
-    900: Color(argb: 0xFF05_5421),
-    950: Color(argb: 0xFF00_300F),
-  ])
-
-  public static let spotifyLight = ColorSwatch([
-    50: Color(argb: 0xFFEF_FAF1),
-    100: Color(argb: 0xFFDD_F3E0),
-    200: Color(argb: 0xFFBC_E4C2),
-    300: Color(argb: 0xFF92_D09D),
-    400: Color(argb: 0xFF5F_B171),
-    500: Color(argb: 0xFF37_9752),
-    600: Color(argb: 0xFF10_7C38),
-    700: Color(argb: 0xFF01_692C),
-    800: Color(argb: 0xFF0F_5526),
-    900: Color(argb: 0xFF00_461B),
-    950: Color(argb: 0xFF06_2F13),
-  ])
-
-  public static let ubuntuDark = ColorSwatch([
-    50: Color(argb: 0xFFFF_F4F1),
-    100: Color(argb: 0xFFFD_E7E1),
-    200: Color(argb: 0xFFFE_CFC0),
-    300: Color(argb: 0xFFFD_AE96),
-    400: Color(argb: 0xFFFD_774D),
-    500: Color(argb: 0xFFE9_5420),
-    600: Color(argb: 0xFFC5_4313),
-    700: Color(argb: 0xFFA7_3201),
-    800: Color(argb: 0xFF84_2B0B),
-    900: Color(argb: 0xFF6B_2108),
-    950: Color(argb: 0xFF47_1101),
-  ])
-
-  public static let ubuntuLight = ColorSwatch([
-    50: Color(argb: 0xFFFF_F4F1),
-    100: Color(argb: 0xFFFE_EAE4),
-    200: Color(argb: 0xFFFD_D6CA),
-    300: Color(argb: 0xFFFD_BCA8),
-    400: Color(argb: 0xFFF9_9678),
-    500: Color(argb: 0xFFF8_7248),
-    600: Color(argb: 0xFFE9_5420),
-    700: Color(argb: 0xFFC3_3D06),
-    800: Color(argb: 0xFF97_320D),
-    900: Color(argb: 0xFF77_2304),
-    950: Color(argb: 0xFF47_1101),
-  ])
-
-  public static let windows11Dark = ColorSwatch([
-    50: Color(argb: 0xFFED_F9FF),
-    100: Color(argb: 0xFFE4_F5FE),
-    200: Color(argb: 0xFFCF_EEFF),
-    300: Color(argb: 0xFFB3_E5FF),
-    400: Color(argb: 0xFF8E_D7FC),
-    500: Color(argb: 0xFF60_CDFF),
-    600: Color(argb: 0xFF35_A8D8),
-    700: Color(argb: 0xFF18_88B3),
-    800: Color(argb: 0xFF16_6889),
-    900: Color(argb: 0xFF08_4F69),
-    950: Color(argb: 0xFF06_2A3A),
-  ])
-
-  public static let windows11Light = ColorSwatch([
-    50: Color(argb: 0xFFF2_F7FF),
-    100: Color(argb: 0xFFDE_EDFF),
-    200: Color(argb: 0xFFBD_D9FD),
-    300: Color(argb: 0xFF8F_BFFC),
-    400: Color(argb: 0xFF55_9AEE),
-    500: Color(argb: 0xFF2C_7CD7),
-    600: Color(argb: 0xFF00_5FB8),
-    700: Color(argb: 0xFF0E_5198),
-    800: Color(argb: 0xFF08_4380),
-    900: Color(argb: 0xFF08_376A),
-    950: Color(argb: 0xFF05_264C),
   ])
 
 }

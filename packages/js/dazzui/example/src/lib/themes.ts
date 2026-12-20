@@ -1,9 +1,7 @@
 /**
- * Every theme the token graph carries, as families that each come in light
- * and dark: the six drawn ones, then the imported ones in the order of
- * `ds/themes/desktops.yaml` and `ds/themes/omarchy.yaml`. Bright Light is
- * what `:root` holds, so it is applied by removing `data-theme` rather than
- * writing it, and it is the list's first family because it is the default.
+ * List the six drawn families first, then Omarchy in the order of
+ * `ds/themes/omarchy.yaml`. Bright Light is the default on `:root`,
+ * so selecting it removes the `data-theme` attribute.
  */
 export interface Family {
   value: string
@@ -26,22 +24,6 @@ export const FAMILY_GROUPS: readonly FamilyGroup[] = [
       { value: 'ember', title: 'Ember' },
       { value: 'nocturne', title: 'Nocturne' },
     ],
-  },
-  {
-    title: 'Desktops',
-    families: [
-      { value: 'macos27', title: 'macOS 27 Golden Gate' },
-      { value: 'macos15', title: 'macOS 15 Sequoia' },
-      { value: 'windows11', title: 'Windows 11' },
-      { value: 'ubuntu', title: 'Ubuntu' },
-      { value: 'debian', title: 'Debian (GNOME)' },
-      { value: 'fedora', title: 'Fedora (GNOME)' },
-      { value: 'kde', title: 'KDE Plasma' },
-    ],
-  },
-  {
-    title: 'Applications',
-    families: [{ value: 'spotify', title: 'Spotify' }],
   },
   {
     title: 'Omarchy',

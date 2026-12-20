@@ -301,9 +301,7 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   belongs to the family — a `Select` is a field with a chevron, a `Combobox` a
   select with a query — so it shares the height, the corner and the recipe
   rather than resembling them. That corner is `control.field.radius` —
-  the regular control corner in every drawn family, and its own role
-  because some families draw a field and a button differently (macOS 27's
-  capsule buttons and search fields beside rounded-rectangle text fields).
+  the regular control corner in every drawn family.
   A search field and a segmented track are controls, not field boxes, and
   keep `radius.medium`. The Flutter port went without a `Select` for a
   long time; it is the reason `pending.txt` exists, and its stories left that
@@ -543,11 +541,8 @@ back, empty and loading, and tail following when a record is appended.
 default `auto`, SwiftUI calls it `.automatic`. Both accept explicit
 `grouped` and `plain` variants.
 
-- Automatic sections use one continuous group with inset separators
-  across the drawn and imported families. Windows 11 uses a separate
-  card for each row with a small gap between cards.
-- Grouped always uses the continuous layout, including on Windows 11.
-  Plain keeps the unboxed layout.
+Automatic and grouped sections use a continuous surface with inset
+separators in all built-in themes. Plain sections leave rows unboxed.
 
 Inside a `Preferences` column, all three variants share the same leading
 text edge and trailing control edge. Group titles, descriptions and heading
@@ -560,8 +555,7 @@ retain their own spacing.
 
 The `preferences.grouped` tokens in `ds/tokens/component/preferences.yaml`
 set the horizontal inset, row minimum height, text and control padding,
-edge width and card gap. `ds/themes/desktops.yaml` adjusts these metrics
-for each desktop. Grouped sections and separate automatic rows use
+edge width and card gap. Grouped and automatic sections use
 `color.surface-grouped` with the theme's large radius, border colour
 and hairline. Bright keeps `surface-muted` in both appearances. Other
 light themes use the sRGB midpoint of `surface-column` and `surface`,
@@ -589,28 +583,6 @@ For folders use FileTrigger. macOS returns folder URLs and ignores extension
 filters in directory mode. A browser supporting webkitdirectory returns
 the contained files with relative paths, subject to the extension filter.
 The browser cannot return a directory URL or represent an empty folder.
-
-## macOS appearance in React and SwiftUI
-
-The macOS 15 and 27 families opt into these controls in light and dark
-mode. Set `data-theme="macos27-light"` on the document element in React
-so portaled menus inherit the theme too. SwiftUI reads the family from
-`.theme(.macos27Light)`. System sizing, user scaling and SwiftUI's
-`.menuPresentation(.native)` remain independent choices.
-
-- A trailing `Select` shows its value and paired chevrons, and a recessed
-  `Button` uses the smaller accessory corner.
-- `Switch` slides a circular thumb on macOS 15 and a wider thumb on 27.
-  `SegmentedControl` lifts the selected segment. `TextField` and `Select`
-  use the focus ring and preserve their error and disabled states.
-- `Sidebar` mutes the filled selection when its window is inactive.
-  Drawn `Menu` rows highlight immediately with the accent and keep the
-  shortcut and icon legible on the same fill.
-
-React scopes these rules in `src/styles/macos.css` and stops at nested
-themes. SwiftUI resolves the same choices in `Theme/MacAppearance.swift`
-and the corresponding views. Both reuse the active theme's type, colour,
-spacing, motion and control recipes.
 
 ## FilterBar, FontPicker and Rating in React and macOS SwiftUI
 

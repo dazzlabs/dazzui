@@ -36,7 +36,7 @@ function syncColorSchemeMeta(mode: AppearanceMode) {
 
 /**
  * MUI-style right-side Settings Drawer: controls Appearance (System / Light /
- * Dark), all 72 DazzUI themes across the 4 theme groups, active code language,
+ * Dark), all 56 DazzUI themes across two theme groups, active code language,
  * and site locale.
  */
 export function SettingsDrawer({
@@ -87,8 +87,8 @@ export function SettingsDrawer({
       title={isZh ? '外观与文档设置' : 'Settings'}
       description={
         isZh
-          ? '实时切换 DazzUI 72 套主题、明暗外观与默认代码语言'
-          : 'Switch any of the 72 DazzUI themes, appearance mode, and code toolkit'
+          ? '实时切换 DazzUI 56 套主题、明暗外观与默认代码语言'
+          : 'Switch any of the 56 DazzUI themes, appearance mode, and code toolkit'
       }
       trigger={
         <IconButton
@@ -159,7 +159,7 @@ export function SettingsDrawer({
           />
         </section>
 
-        {/* Theme families (all 36 families x light/dark = 72 themes) */}
+        {/* Theme families (all 28 families x light/dark = 56 themes) */}
         <section className="space-y-3 border-t pt-5">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold tracking-wide text-fg-tertiary uppercase">
@@ -175,8 +175,6 @@ export function SettingsDrawer({
             onValueChange={setGroup}
             items={[
               { value: 'drawn', label: isZh ? '自绘' : 'Drawn' },
-              { value: 'desktops', label: isZh ? '桌面' : 'OS' },
-              { value: 'applications', label: isZh ? '应用' : 'App' },
               { value: 'omarchy', label: 'Omarchy' },
             ]}
           />

@@ -36,7 +36,7 @@ export function ComponentsPage({ locale }: { locale: Locale }) {
       toc={toc}
       editPath="packages/js/dazzui/example/src/stories/index.ts"
       prev={{
-        label: isZh ? '主题实验室 (72)' : 'Themes Studio (72)',
+        label: isZh ? '主题实验室 (56)' : 'Themes Studio (56)',
         href: '/themes',
       }}
       next={

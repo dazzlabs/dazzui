@@ -41,7 +41,7 @@ export function PlatformsPage({ locale }: { locale: Locale }) {
         href: '/docs',
       }}
       next={{
-        label: isZh ? '主题实验室 (72)' : 'Themes Studio (72)',
+        label: isZh ? '主题实验室 (56)' : 'Themes Studio (56)',
         href: '/themes',
       }}
     >

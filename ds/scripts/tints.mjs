@@ -10,7 +10,7 @@ export const tints = [
   'warning',
   'danger',
 ]
-const families = new Set([...DRAWN_FAMILIES.map(f => f.family), 'spotify'])
+const families = new Set(DRAWN_FAMILIES.map(f => f.family))
 
 export function tintSources(name) {
   const family = name.replace(/-(light|dark)$/, '')

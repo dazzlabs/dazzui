@@ -3,10 +3,7 @@
  *
  * The six hand-drawn families write every role for every theme, because each
  * one was read off an artboard. An imported theme has no artboard, only the
- * few colours its source decides everything else from — Omarchy's
- * `colors.toml`, a desktop's window background, label colour and system
- * accent — so those are all a file under `themes/` holds, and this derives
- * the rest into the roles this graph already has:
+ * colours from Omarchy's `colors.toml`. This script derives the other roles:
  *
  *   surface   the background, exactly — the paper is the theme's own
  *   ladder    the other surfaces stepped off the paper towards the
@@ -18,8 +15,7 @@
  *   hairlines the foreground at the source's separator alpha when it
  *             states one, else at the 13% / 16% every family shares, the
  *             floating edge a rung above; and the control outline at 38%
- *             of it — Omarchy's own, and close to what the desktops draw
- *             their unticked boxes in
+ *             of it
  *   on-accent what the source prints on its accent when it says so, else
  *             the paper, else the ink — whichever clears 3:1 first
  *   primary   a ramp through the accent in OKLCH, with the accent itself
@@ -27,11 +23,7 @@
  *             theme, 500 in a dark one — so a filled button is the theme's
  *             accent to the digit
  *
- * A file also names its *metrics*: the geometry a family shares — Hyprland's
- * square corner, AppKit's capsule, Fluent's 4px control corner — as token
- * values applied under a family mode, beside `cobalt`, `graphite` and the
- * rest. Several themes can share one: Debian, Fedora and Ubuntu all wear
- * Adwaita's.
+ * Omarchy themes share a metrics mode for the shell's geometry and type.
  *
  * Like `recipes.mjs`, this runs on the token documents before Terrazzo parses
  * them and writes nothing back. Every theme's derived values are a mode named
@@ -43,7 +35,7 @@ import fs from 'node:fs'
 import YAML from 'yaml'
 
 const DIR = new URL('../themes/', import.meta.url)
-const SOURCES = ['omarchy.yaml', 'desktops.yaml', 'applications.yaml']
+const SOURCES = ['omarchy.yaml']
 const REQUIRED = ['title', 'scheme', 'background', 'foreground', 'accent']
 
 /**

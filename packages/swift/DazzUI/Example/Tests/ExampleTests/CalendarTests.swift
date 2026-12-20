@@ -19,7 +19,7 @@ final class CalendarTests: XCTestCase {
   }
 
   func testAMonthIsSevenCellsAndSixGapsWide() {
-    for name in [ThemeName.cobaltLight, .cobaltDark, .windows11Light] {
+    for name in [ThemeName.cobaltLight, .cobaltDark, .omarchyNordLight] {
       let vars = name.variables
       let single = NSHostingView(
         rootView: DazzUI.Calendar(selection: .constant(today), today: today).theme(name))
@@ -48,7 +48,7 @@ final class CalendarTests: XCTestCase {
   }
 
   func testTheTriggerIsAField() {
-    for name in [ThemeName.cobaltLight, .macos27Dark] {
+    for name in [ThemeName.cobaltLight, .graphiteDark] {
       let vars = name.variables
       let picker = NSHostingView(
         rootView: DateRangePicker(

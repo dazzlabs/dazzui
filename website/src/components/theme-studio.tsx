@@ -158,8 +158,6 @@ export function ThemeStudio({ locale }: { locale: Locale }) {
           onValueChange={setGroup}
           items={[
             { value: 'drawn', label: copy.groups.drawn },
-            { value: 'desktops', label: copy.groups.desktops },
-            { value: 'applications', label: copy.groups.applications },
             { value: 'omarchy', label: copy.groups.omarchy },
           ]}
         />

@@ -160,8 +160,6 @@ export interface SiteMessages {
     tokenRampDescription: string
     groups: {
       drawn: string
-      desktops: string
-      applications: string
       omarchy: string
     }
   }
@@ -253,7 +251,7 @@ const enMessages: SiteMessages = {
     heroDemoLocalOnly: 'Synced with site',
     stats: [
       { value: '12', label: 'Platform packages' },
-      { value: '72', label: 'Built-in themes' },
+      { value: '56', label: 'Built-in themes' },
       { value: '85+', label: 'Desktop components' },
       { value: '1', label: 'Token source (ds)' },
     ],
@@ -286,9 +284,9 @@ const enMessages: SiteMessages = {
       {
         id: 'living-themes',
         category: 'Theme engine',
-        title: 'Twelve drawn themes plus desktop & community palettes',
+        title: 'Six DazzUI families and 22 Omarchy palettes',
         details:
-          'Six hand-drawn families (Bright, Cobalt, Frost, Graphite, Ember, Nocturne) pair with desktop themes (macOS, Windows 11, Ubuntu, Debian, Fedora, KDE), Spotify, and 22 Omarchy palettes — all guarded by the same contrast floor.',
+          'Six hand-drawn families (Bright, Cobalt, Frost, Graphite, Ember, Nocturne) and 22 Omarchy palettes each include light and dark appearances. All 56 themes pass the same contrast checks.',
       },
     ],
     platformsEyebrow: 'Platform coverage',
@@ -384,15 +382,15 @@ const enMessages: SiteMessages = {
   themesPage: {
     metaTitle: 'Themes & Tokens — DazzUI',
     metaDescription:
-      'Preview all 12 drawn themes, 7 desktop OS themes, Spotify, and 22 Omarchy themes live with semantic token inspection.',
+      'Preview all 12 DazzUI themes and 44 Omarchy themes live with semantic token inspection.',
     eyebrow: 'Themes & Tokens',
-    title: 'Six drawn families, seventy-two themes',
+    title: '28 families, 56 themes',
     description:
       'Every theme composes modes over a single token graph and passes automated WCAG contrast checks before a single file is emitted.',
     drawnHeading: 'The twelve drawn themes',
     drawnDescription:
       'Six hand-tuned families — Bright, Cobalt, Frost, Graphite, Ember, and Nocturne — each crafted in Light and Dark.',
-    importedHeading: 'Desktop, application & Omarchy themes',
+    importedHeading: 'Omarchy themes',
     importedDescription:
       'Derived from three colours plus platform metrics (control heights, radii, and type scales) through scripts/themes.mjs and guarded by the same contrast floors.',
     applyToSite: 'Apply to site',
@@ -404,8 +402,6 @@ const enMessages: SiteMessages = {
       'These swatches read the active CSS custom properties directly from the current theme on <html>.',
     groups: {
       drawn: 'Drawn (6)',
-      desktops: 'Desktop OS (7)',
-      applications: 'Applications (1)',
       omarchy: 'Omarchy (22)',
     },
   },
@@ -556,7 +552,7 @@ const zhMessages: SiteMessages = {
     heroDemoLocalOnly: '已与全站同步',
     stats: [
       { value: '12', label: '全平台包' },
-      { value: '72', label: '内置主题' },
+      { value: '56', label: '内置主题' },
       { value: '85+', label: '桌面端组件' },
       { value: '1', label: '单一 Token 源 (ds)' },
     ],
@@ -589,9 +585,9 @@ const zhMessages: SiteMessages = {
       {
         id: 'living-themes',
         category: '主题引擎',
-        title: '12 套精绘主题，加上桌面系统与社区配色',
+        title: '6 个 DazzUI 主题家族与 22 个 Omarchy 主题家族',
         details:
-          '涵盖 Bright、Cobalt、Frost、Graphite、Ember、Nocturne 六大自绘家族，以及 macOS、Windows 11、Ubuntu、Debian、Fedora、KDE、Spotify 和 22 套 Omarchy 主题，全部遵循同一对比度守卫。',
+          '涵盖 Bright、Cobalt、Frost、Graphite、Ember、Nocturne 六大自绘家族，以及 22 个 Omarchy 主题家族。每个家族均提供明暗两种外观，全部通过同一套对比度检查。',
       },
     ],
     platformsEyebrow: '平台覆盖',
@@ -685,15 +681,15 @@ const zhMessages: SiteMessages = {
   themesPage: {
     metaTitle: '主题与 Token — DazzUI',
     metaDescription:
-      '实时预览并切换 DazzUI 12 套自绘主题、7 套桌面系统主题、Spotify 与 22 套 Omarchy 主题，检视语义 Token 色阶。',
+      '实时预览并切换 12 套 DazzUI 自绘主题与 44 套 Omarchy 主题，检视语义 Token 色阶。',
     eyebrow: '主题与 Token',
-    title: '六大自绘家族，七十二套主题',
+    title: '28 个家族，56 套主题',
     description:
       '所有主题均基于同一份 Token 图通过模式组合生成，并在构建期通过自动化 WCAG 对比度守卫校验。',
     drawnHeading: '十二套自绘主题',
     drawnDescription:
       'Bright、Cobalt、Frost、Graphite、Ember 与 Nocturne 六个手工打磨的家族，均提供浅色与深色双外观。',
-    importedHeading: '桌面系统、应用与 Omarchy 主题',
+    importedHeading: 'Omarchy 主题',
     importedDescription:
       '仅由三基色与平台几何参数（控件高度、圆角、字阶）经 scripts/themes.mjs 推导生成，同样受对比度下限约束。',
     applyToSite: '应用到全站',
@@ -705,8 +701,6 @@ const zhMessages: SiteMessages = {
       '以下色卡直接读取当前 <html> 上的活跃 CSS 变量，随主题切换实时变化。',
     groups: {
       drawn: '自绘家族 (6)',
-      desktops: '桌面系统 (7)',
-      applications: '应用主题 (1)',
       omarchy: 'Omarchy (22)',
     },
   },

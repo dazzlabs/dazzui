@@ -17,8 +17,7 @@ import winUI3Plugin from './plugins/winui3.mjs'
 import { importedSelectors } from './scripts/themes.mjs'
 
 /**
- * Six drawn families over one default, and the imported ones — Omarchy,
- * desktops and applications, each light and dark.
+ * Six drawn families and the Omarchy imports, each in light and dark.
  *
  * Bright Light is the default and needs no mode: it is what `:root` holds.
  * Every other theme is selected by `data-theme`, and the modes compose rather
@@ -49,13 +48,9 @@ import { importedSelectors } from './scripts/themes.mjs'
  * a choice the app makes, not one the OS makes for it; a host that wants to
  * follow the OS sets the attribute from `prefers-color-scheme` itself.
  *
- * The imported themes are read off another system rather than drawn:
- * Omarchy's twenty-two, `omarchy-<name>-*`, and the desktops' — `macos27-*`,
- * `macos15-*`, `windows11-*`, `ubuntu-*`, `debian-*`, `fedora-*`, `kde-*`. They come from
- * `themes/*.yaml` and take the same three places in the order: a metrics
- * mode beside the families (Hyprland's square corner, AppKit's capsule,
- * Adwaita's 9px button), `dark` for the dark ones, and a mode per theme
- * last, carrying the roles `scripts/themes.mjs` derives from its palette.
+ * Omarchy's twenty-two families come from `themes/omarchy.yaml`.
+ * They apply shared metrics, then `dark` for dark themes, then the roles
+ * that `scripts/themes.mjs` derives from each palette.
  *
  * These are the six drawn families. `bright` is the default and is applied by
  * holding no attribute at all, so its pair is the only one the baseline

@@ -11,8 +11,8 @@ import { paintBytes, tints } from '../scripts/tints.mjs'
  * and a re-pointed role that lands below the floor stops the build instead
  * of shipping.
  *
- * Imported desktop and Omarchy palettes retain their original checks.
- * DazzUI and application themes also check all enabled control states,
+ * Omarchy palettes use the ink and surface checks above.
+ * The drawn families also check all enabled control states,
  * field text, keyboard rings and empty selection controls on each ground.
  *
  * The second table is about the surfaces themselves. Two fills that sit on

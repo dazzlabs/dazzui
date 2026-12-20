@@ -32,7 +32,7 @@ internal static class SystemSizingTests
         var log = new List<string>();
         try
         {
-            foreach (var name in new[] { "cobalt-light", "cobalt-dark", "windows11-light", "ember-dark" })
+            foreach (var name in new[] { "cobalt-light", "cobalt-dark", "omarchy-nord-light", "ember-dark" })
             {
                 var design = new Theme(name);
                 var system = new Theme(name, ThemeSizing.System);

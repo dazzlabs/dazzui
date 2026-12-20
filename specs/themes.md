@@ -1,11 +1,10 @@
 # Themes
 
-The twelve drawn themes, the imported ones, and how each platform carries a
-theme.
+DazzUI provides 56 themes across six drawn families and 22 Omarchy
+families. Each family has a light and a dark appearance. All plugins
+read the same mode selectors from `terrazzo.config.mjs`.
 
-Twelve drawn themes, as six families over one default, plus the imported
-themes below — defined once in `terrazzo.config.mjs` and passed to
-every plugin so the platforms cannot drift:
+The drawn themes use these modes.
 
 | `data-theme`     | modes applied                                 |
 | ---------------- | --------------------------------------------- |
@@ -49,47 +48,20 @@ ladder. Graphite does it to draw a crisper monochrome corner; Nocturne because
 the mockups round a row at 7 and a card at 8, which is exactly where that rung
 lands.
 
-**The imported themes are read off another system, not drawn.** Beside the
-twelve sit three sources under `ds/themes/`:
+**Omarchy themes** come from [Omarchy](https://github.com/basecamp/omarchy)'s
+`colors.toml` files. `ds/themes/omarchy.yaml` records the title, scheme,
+background, foreground and accent for each of the 22 palettes. The
+`opposite` setting tells `bothModes` to derive the other appearance by
+swapping the foreground and background and adjusting the accent for
+legibility. Each pair uses `omarchy-<name>-light` and `omarchy-<name>-dark`.
 
-- `omarchy.yaml` — [Omarchy](https://github.com/basecamp/omarchy)'s
-  twenty-two themes from its `colors.toml` files, as
-  `omarchy-<name>-light` / `-dark`. Omarchy ships each in one appearance;
-  that one is exact, and the other is derived from the same three colours
-  (`opposite` in the file, `bothModes` in the script) — the foreground
-  becomes the paper, the paper the ink, the accent pressed or lifted to stay
-  legible. The derived half is DazzUI's reading, not Omarchy's.
-- `desktops.yaml` — seven desktops in light and dark: `macos27-*`,
-  `macos15-*`, `windows11-*`, `ubuntu-*`, `debian-*`, `fedora-*`, `kde-*`,
-  from the values dazzle's prototype draws its native windows with (AppKit,
-  WinUI 3 / Fluent 2, libadwaita, Yaru, Breeze). Debian and Fedora ship
-  Adwaita unchanged, so they are the same theme under two names.
-- `applications.yaml` — Spotify's application palette and capsule controls,
-  as `spotify-dark` and a DazzUI-derived `spotify-light` counterpart. See
-  [Spotify](spotify.md) for the research and mapping. A source may preserve
-  explicit semantic `colors` rather than deriving those roles; the hover
-  wash uses the overridden surfaces and the same contrast guard applies.
+All Omarchy palettes share the shell's square corners, control sizes and
+type scale. Each theme applies the shared `omarchy` metrics mode, then
+`dark` for dark appearances, then its own palette. The build checks that
+each metrics path names an existing token.
 
-A file holds two things. Per theme: a title, a scheme, and the three colours
-the source builds a window from — background, foreground (an alpha is
-composited over the background, as AppKit's 85% label is), accent — and,
-where the source says so, `on-accent`. And `metrics`: the geometry a family
-shares, as token path → value, applied under a family mode (`omarchy` —
-Hyprland's square corner and the shell's control and type sizes; `macos27` — the capsule; `macos15`; `windows11`;
-`adwaita`, which Debian, Fedora and Ubuntu all wear; `kde`). A desktop's
-metrics are its own control heights (`control.<size>.size`), its button
-inset, and a `type` scale — `[size, leading]` per `base.type` step plus
-`label`, the size its controls set their text in — which the script spreads
-over every face set at that step, keeping the design's family and weight. A theme applies
-its metrics mode, then `dark` if it is a dark one, then a mode named after
-the theme itself. Adding a theme is an entry in one of those files; the
-config reads its selectors from them, and a metrics path no token file
-declares fails the build.
-
-Glyphs use the shared `icon.small / medium / large` scale: 12/16/20px
-in the drawn families, Omarchy, macOS and KDE; 14/20/24px in Windows 11
-and the GNOME families. These are DazzUI's density decisions, identical in
-light and dark. Auxiliary glyphs (chevrons, checks, dismiss) use small;
+Glyphs use the shared 12/16/20px `icon.small / medium / large` scale.
+Auxiliary glyphs (chevrons, checks, dismiss) use small;
 leading and navigation glyphs use medium. Sized controls bind their icon
 through `control.<size>.icon-size`: small and medium use
 medium, large uses large. Marks inside constrained boxes fit that box.
@@ -98,9 +70,8 @@ standalone. An explicit `size` or inline width/height overrides the default.
 Slots size raw SVGs as well, without changing avatars or spinners.
 Flutter installs the medium default through `IconTheme` and scopes each slot;
 SwiftUI's `Icon` reads an inherited slot size before falling back to the theme.
-Both preserve explicit sizes and share the same control profiles. Generated
-native theme instances resolve spacing aliases to constants, so desktop
-metrics reach the native implementations as well as CSS.
+Both preserve explicit sizes and share the same control profiles. The
+generated Dart and Swift icon sizes follow the corresponding spacing tokens.
 
 Everything else is derived by `scripts/themes.mjs` before the graph is
 parsed, alongside the recipe expansion and in the same spirit: nothing is
@@ -108,11 +79,10 @@ written back. `surface` is the background exactly; the rest of the surface
 ladder steps off it towards the foreground (a dark column steps under it) by
 the CIE L* intervals `plugins/contrast.mjs` guards, a little above the
 floors; the quieter inks are the foreground mixed back into the paper and
-pushed up to 4.5:1; hairlines are the foreground at the source's own
-`separator` alpha where it states one (AppKit's 7–8%, Fluent's 8%,
-Adwaita's 10%), else at the shared 13/16%, with the floating edge a rung
-above, and `border-muted` at 38%; `on-accent` is the source's, else the
-paper, else the ink, whichever clears 3:1. The primary ramp is written into
+pushed up to 4.5:1; hairlines use the foreground at 13% in light mode and
+16% in dark mode. The floating edge is four percentage points stronger.
+The control outline mixes 38% foreground into the paper. The script picks
+paper or ink for `on-accent` to clear 3:1. The primary ramp is written into
 `base.color` under the theme's name — OKLCH through the accent, with the
 accent itself at the step `filled` picks (600 on paper, 500 on a dark
 ground), so a filled button is the source's accent to the digit — and the
@@ -181,8 +151,9 @@ to existing views and portals. Conformance uses 100%.
 
 **WinUI system sizing is independent from color.** `ThemeSizing.Design` is
 the library default and the conformance mode. `ThemeSizing.System` reads
-WinUI's text size and control minimum-height resources, falling back to the
-committed Windows metrics, and follows `UISettings.TextScaleFactor` changes.
+WinUI's text size and control minimum-height resources, falling back to a
+14px font and a 32px control height. It follows `UISettings.TextScaleFactor`
+changes.
 Typography and layout dimensions resolve in logical pixels; XAML retains
 monitor DPI scaling, while the resolved text suppresses a second accessibility
 scale. Corners, strokes, focus and timing roles retain their design values.
@@ -227,10 +198,8 @@ resolves the effective palette for both native controls and theme callbacks;
 it never changes the host's color-mode policy. Nested scopes remain independent.
 Typography, geometry, state treatment and motion remain native ArkUI.
 
-The mobile packages carry only themes that come in `-light`/`-dark` pairs —
-they hand a host a family and let the OS pick its half — which every theme
-now does, so the desktops and Omarchy reach them as families. The React
-mobile package carries a theme the web's way:
+The mobile packages expose all 28 families as light/dark pairs and let
+the OS select the appearance by default. The React mobile package carries a theme the web's way:
 `plugins/mobile-css.mjs` writes each family's two halves as
 `[data-family]` blocks, the dark one both under `[data-appearance='dark']`
 and under a `prefers-color-scheme: dark` media rule fenced to

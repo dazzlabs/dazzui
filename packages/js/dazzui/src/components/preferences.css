@@ -383,41 +383,6 @@
   overflow-wrap: anywhere;
 }
 
-/* Move the frame onto each row, keeping the full card clickable. */
-@scope ([data-theme^='windows11-']) to ([data-theme]) {
-  .dz-preference-section[data-variant='auto'] > .dz-preference-section__rows {
-    gap: var(--preferences-grouped-card-gap);
-    padding-inline: 0;
-    overflow: visible;
-    border: 0;
-    background-color: transparent;
-
-    > .dz-preference-row,
-    > .dz-preference-row[data-interactive='true'] {
-      box-sizing: border-box;
-      padding-inline: var(--preferences-grouped-inset);
-      border: var(--preferences-grouped-edge-width) solid var(--color-border);
-      border-radius: var(--radius-large);
-      background-color: var(--color-surface-grouped);
-      min-height: calc(
-        var(--preferences-grouped-min-height) + 2 * var(--preferences-grouped-edge-width)
-      );
-    }
-
-    > .dz-preference-row[data-interactive='true']:hover {
-      background-color: var(--color-surface-subtle);
-    }
-
-    > .dz-preference-row + .dz-preference-row {
-      margin-block-start: 0;
-
-      &::before {
-        content: none;
-      }
-    }
-  }
-}
-
 /* The theme swatches --------------------------------------------------------
  * A row's control: a run of windows in miniature, each the height of a small
  * control and half again as wide, so the run sits on the row's line the way

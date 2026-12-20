@@ -29,18 +29,6 @@ export const FAMILY_GROUPS: readonly FamilyGroup[] = [
     ],
   },
   {
-    title: 'Desktops',
-    families: [
-      { value: 'macos27', title: 'macOS 27 Golden Gate' },
-      { value: 'macos15', title: 'macOS 15 Sequoia' },
-      { value: 'windows11', title: 'Windows 11' },
-      { value: 'ubuntu', title: 'Ubuntu' },
-      { value: 'debian', title: 'Debian (GNOME)' },
-      { value: 'fedora', title: 'Fedora (GNOME)' },
-      { value: 'kde', title: 'KDE Plasma' },
-    ],
-  },
-  {
     title: 'Omarchy',
     families: [
       { value: 'omarchy-tokyo-night', title: 'Tokyo Night' },

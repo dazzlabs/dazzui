@@ -1,7 +1,7 @@
 # Spotify · DazzUI Sessions
 
 A Spotify-inspired Flutter desktop player using DazzUI's generated
-`spotify-dark` and `spotify-light` themes. Controls are DazzUI `Button`,
+`graphite-dark` and `graphite-light` themes. Controls are DazzUI `Button`,
 `IconButton`, `SearchField`, `Slider`, `Tooltip` and `Pressable`, hosted by
 `WidgetsApp`. There is no Material dependency and no copied theme values.
 

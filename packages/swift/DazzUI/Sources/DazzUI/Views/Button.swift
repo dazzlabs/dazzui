@@ -35,7 +35,6 @@ public struct Button<Label: View>: View {
   @ViewBuilder public var label: () -> Label
 
   @Environment(\.theme) private var theme
-  @Environment(\.isPreferenceAccessory) private var accessory
   @Environment(\.buttonGroupAxis) private var groupAxis
   @Environment(\.inInputGroup) private var grouped
   @FocusState private var focused: Bool
@@ -127,9 +126,8 @@ public struct Button<Label: View>: View {
   public var body: some View {
     let vars = theme.vars
     let metrics = vars.metrics(size)
-    let inline = theme.usesMacControls && accessory && variant == .recessed
-    let radius = groupAxis == nil && !grouped ? (inline ? vars.radiusTiny : metrics.radius) : 0
-    let inset = inline ? vars.spacing3 : metrics.paddingInline
+    let radius = groupAxis == nil && !grouped ? metrics.radius : 0
+    let inset = metrics.paddingInline
     let isInteractive = enabled && !loading
     let hasLeading = leading != nil
     // A glyph beside a label is drawn `control.label-glyph.shrink` under the
@@ -169,7 +167,7 @@ public struct Button<Label: View>: View {
           Text(shortcut).opacity(shortcutOpacity)
         }
       }
-      .font(font(metrics: metrics, state: state))
+      .font(metrics.content.font)
       .lineLimit(1)
       .frame(height: metrics.content.lineHeight)
       .foregroundStyle(colors.content)
@@ -222,15 +220,6 @@ public struct Button<Label: View>: View {
       cornerRadius: radius,
       width: vars.focusWidth
     )
-  }
-
-  private func font(metrics: ControlMetrics, state: PressableState) -> Font {
-    if theme.usesMacControls {
-      let weight = variant == .filled && (state.enabled || loading)
-        ? theme.vars.labelMedium.weight : theme.vars.bodyMedium.weight
-      return metrics.content.resolvedFont(weight: weight)
-    }
-    return metrics.content.font
   }
 
   /// The hairline lift the one action a view points at carries, and gives up

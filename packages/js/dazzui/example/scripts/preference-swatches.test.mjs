@@ -133,7 +133,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
       )
     const originalPreviews = await preview()
     const bright = originalPreviews[0].background
-    for (const host of ['bright-light', 'cobalt-dark', 'macos27-dark']) {
+    for (const host of ['bright-light', 'cobalt-dark', 'omarchy-nord-dark']) {
       await page.evaluate(
         host => window.conformance.show('preferences/3', host),
         host
@@ -236,7 +236,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
       assert.equal(layout.controlPad, 8)
     }
     // The theme can change around a mounted section. Rows retain focus
-    // and their swatch selection across both kinds of frame.
+    // and their swatch selection across theme changes.
     await mount({
       reset: true,
       pair: true,
@@ -263,19 +263,17 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
     const selected = first.getByRole('radio', { checked: true })
     await selected.focus()
     await fixture.evaluate(node =>
-      node.setAttribute('data-theme', 'windows11-light')
+      node.setAttribute('data-theme', 'graphite-light')
     )
-    assert.deepEqual(await geometry(), ['0px', '1px', '50px', 4])
+    assert.deepEqual(await geometry(), ['1px', '0px', '40px', 1])
     await mount({ pair: true, variant: 'grouped', width: 480 })
-    assert.deepEqual(await geometry(), ['1px', '0px', '48px', 1])
+    assert.deepEqual(await geometry(), ['1px', '0px', '40px', 1])
     assert.ok(await selected.evaluate(node => document.activeElement === node))
     await mount({ pair: true, variant: 'auto', width: 480 })
     await fixture.evaluate(node =>
-      node.setAttribute('data-theme', 'fedora-dark')
+      node.setAttribute('data-theme', 'omarchy-nord-dark')
     )
-    assert.deepEqual(await geometry(), ['1px', '0px', '48px', 1])
-    await fixture.evaluate(node => node.setAttribute('data-theme', 'kde-light'))
-    assert.deepEqual(await geometry(), ['1px', '0px', '36px', 1])
+    assert.deepEqual(await geometry(), ['1px', '0px', '40px', 1])
     await fixture.evaluate(node => node.removeAttribute('data-theme'))
     await mount({ pair: true, variant: 'auto', width: 160 })
     const rings = await rows.evaluate(node => {
@@ -330,13 +328,10 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
                 : Math.round((v + column[i]) / 2)
             )
         const rows = '.dz-preference-section__rows'
-        const auto = theme.startsWith('windows11-')
-          ? '.dz-preference-row'
-          : rows
         return {
           theme,
           expected: 'rgb(' + channels.join(', ') + ')',
-          automatic: background('[data-variant="auto"] ' + auto),
+          automatic: background('[data-variant="auto"] ' + rows),
           grouped: background('[data-variant="grouped"] ' + rows),
         }
       })
@@ -347,9 +342,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
     }
     for (const [theme, radius] of [
       ['bright-light', '12px'],
-      ['windows11-light', '8px'],
-      ['macos15-light', '6px'],
-      ['macos27-light', '10px'],
+      ['graphite-light', '10px'],
       ['omarchy-tokyo-night-light', '0px'],
     ]) {
       await page.evaluate(

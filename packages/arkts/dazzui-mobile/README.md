@@ -44,7 +44,7 @@ struct Index {
 }
 ```
 
-Bright is the default. All 36 paired ds families are available in
+Bright is the default. All 28 paired ds families are available in
 `DazzThemeFamily` and `DAZZ_THEME_FAMILIES`. `appearance` defaults to
 `ThemeColorMode.SYSTEM`; set `LIGHT` or `DARK` for a local override. This does
 not change the application's or device's color-mode policy. Nested scopes can

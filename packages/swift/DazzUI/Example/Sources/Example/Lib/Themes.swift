@@ -34,18 +34,6 @@ let themeFamilyGroups: [ThemeFamilyGroup] = [
     ThemeFamily(value: "ember", title: "Ember"),
     ThemeFamily(value: "nocturne", title: "Nocturne"),
   ]),
-  ThemeFamilyGroup(title: "Desktops", families: [
-    ThemeFamily(value: "macos27", title: "macOS 27 Golden Gate"),
-    ThemeFamily(value: "macos15", title: "macOS 15 Sequoia"),
-    ThemeFamily(value: "windows11", title: "Windows 11"),
-    ThemeFamily(value: "ubuntu", title: "Ubuntu"),
-    ThemeFamily(value: "debian", title: "Debian (GNOME)"),
-    ThemeFamily(value: "fedora", title: "Fedora (GNOME)"),
-    ThemeFamily(value: "kde", title: "KDE Plasma"),
-  ]),
-  ThemeFamilyGroup(title: "Applications", families: [
-    ThemeFamily(value: "spotify", title: "Spotify"),
-  ]),
   ThemeFamilyGroup(title: "Omarchy", families: [
     ThemeFamily(value: "omarchy-tokyo-night", title: "Tokyo Night"),
     ThemeFamily(value: "omarchy-catppuccin", title: "Catppuccin"),

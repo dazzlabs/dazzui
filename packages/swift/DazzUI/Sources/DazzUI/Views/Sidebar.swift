@@ -423,7 +423,6 @@ public struct Sidebar<Content: View>: View {
     // The floating border is an overlay here. Reserve the same space
     // inside it as the border-box on the web, including the outer edge.
     .padding(.vertical, variant == .floating ? hairline : 0)
-    .padding(.horizontal, variant == .floating && theme.usesMacControls ? hairline : 0)
     .padding(side == .left ? .trailing : .leading, variant == .sidebar ? hairline : 0)
     .frame(width: innerWidth, alignment: outerAlignment)
     .environment(\.sidebarSide, side)
@@ -805,13 +804,7 @@ public struct SidebarGroupLabel<Content: View>: View {
   public var body: some View {
     let vars = theme.vars
     HStack(spacing: 0) {
-      if theme.usesMacControls {
-        content().font(vars.bodySmall.resolvedFont(weight: vars.labelTiny.weight))
-          .lineBox(vars.bodySmall)
-          .foregroundStyle(vars.colorContentMuted)
-      } else {
-        SectionLabel(faint: true) { content() }
-      }
+      SectionLabel(faint: true) { content() }
       Spacer(minLength: 0)
     }
     .padding(.vertical, vars.spacing1)

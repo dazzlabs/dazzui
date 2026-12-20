@@ -43,11 +43,7 @@ final class ButtonMotionTests: XCTestCase {
   }
 
   func testAFlatteningButtonCrossfadesItsSurface() throws {
-    try checkCrossfade(theme: .cobaltLight, narrows: false)
-    try checkCrossfade(theme: .macos27Light, narrows: true)
-  }
-
-  private func checkCrossfade(theme: ThemeName, narrows: Bool) throws {
+    let theme = ThemeName.cobaltLight
     let toggle = Toggle()
     let host = NSHostingView(rootView: Probe(toggle: toggle, theme: theme))
     host.frame = NSRect(x: 0, y: 0, width: 400, height: 60)
@@ -69,12 +65,7 @@ final class ButtonMotionTests: XCTestCase {
     }
     let disabled = try XCTUnwrap(frames.last)
 
-    // Only Mac controls drop the filled label's extra weight when disabled.
-    if narrows {
-      XCTAssertGreaterThan(enabled.width, disabled.width, theme.rawValue)
-    } else {
-      XCTAssertEqual(enabled.width, disabled.width, theme.rawValue)
-    }
+    XCTAssertEqual(enabled.width, disabled.width, theme.rawValue)
     XCTAssertLessThan(
       enabled.surface.redComponent, disabled.surface.redComponent,
       "a flattened filled surface is a paler surface")

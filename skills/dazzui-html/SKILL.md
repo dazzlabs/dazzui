@@ -29,7 +29,7 @@ description: 用 @dazzlabs/dazzui-html 生成或检查 DazzUI 风格的纯 HTML 
 | Ember | `ember-light` | `ember-dark` | 暖琥珀强调 |
 | Nocturne | `nocturne-light` | `nocturne-dark` | 深紫蓝夜色 + 紧凑圆角，深色原型首选 |
 
-不要引用 `omarchy-*`、`macos27-*`、`windows11-*`、`spotify-*` 等导入主题——本样式表仅打包上述六套 DazzUI 手绘主题以控制单文件体积。
+不要引用 `omarchy-*` 导入主题——本样式表仅打包上述六套 DazzUI 手绘主题以控制单文件体积。
 
 ## 选择输出方式
 

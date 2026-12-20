@@ -193,7 +193,7 @@ test('two-axis theme appearance helpers resolve every family across light, dark 
     'ember',
     'nocturne',
   ])
-  assert.equal(THEME_FAMILIES.length, 36)
+  assert.equal(THEME_FAMILIES.length, 28)
 
   for (const family of THEME_FAMILIES) {
     assert.equal(isThemeFamily(family), true)

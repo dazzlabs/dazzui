@@ -92,7 +92,7 @@ function validateManifest(manifest) {
 
 /**
  * Remove `--base-color-*` declarations never referenced by any of the 6 drawn
- * themes (e.g., imported Omarchy/desktop/application palettes).
+ * themes (e.g., imported Omarchy palettes).
  */
 function pruneUnusedBaseColors(root, extraCssText = '') {
   const referenced = new Set()

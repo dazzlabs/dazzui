@@ -28,7 +28,7 @@ const extension: StoryExtension = {
   examples: [
     {
       title: 'Section variants',
-      note: 'Auto follows the theme. Try Windows 11 to see separate cards in Auto while Grouped keeps the rows together.',
+      note: 'Auto and Grouped join rows with inset separators. Plain leaves rows unboxed.',
       Demo: () => (
         <Col width="32rem">
           <Preferences>

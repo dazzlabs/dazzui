@@ -97,7 +97,7 @@ fn Settings() -> impl IntoElement {
 }
 ```
 
-`Theme::all()` contains all 72 ds themes. Themes are scoped to the owning
+`Theme::all()` contains all 56 ds themes. Themes are scoped to the owning
 component, not process globals. `theme_scope().name(...)` overrides a subtree.
 A change updates bound styles without reconstructing inputs, resetting state
 or losing focus. Unknown names passed to `Theme::set` return `false` and leave
@@ -174,7 +174,7 @@ range commit/cancel, overlay close buttons, menu switching, accordion/sidebar
 state retention, tree expansion, splitter bounds, shortcut recording and toast
 actions/timeouts. It renders every mapped scene in Bright Light and Cobalt Dark,
 cycles through every scene to exercise disposal, and checks the four button
-heights and specimen addresses in all 72 themes. The suite passes on macOS,
+heights and specimen addresses in all 56 themes. The suite passes on macOS,
 Windows x64 and Linux x64.
 These tests run the real NSH engine with the build host's desktop environment
 and a headless text measurer. The two `macos_headless_*` keyboard tests

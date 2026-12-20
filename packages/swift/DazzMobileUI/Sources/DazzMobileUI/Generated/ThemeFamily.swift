@@ -31,14 +31,6 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable {
   case omarchySolitude
   case omarchyVantablack
   case omarchyWhite
-  case macos27
-  case macos15
-  case windows11
-  case ubuntu
-  case debian
-  case fedora
-  case kde
-  case spotify
 
   public var id: String { rawValue }
 
@@ -72,14 +64,6 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable {
     case .omarchySolitude: return colorScheme == .dark ? .omarchySolitudeDark : .omarchySolitudeLight
     case .omarchyVantablack: return colorScheme == .dark ? .omarchyVantablackDark : .omarchyVantablackLight
     case .omarchyWhite: return colorScheme == .dark ? .omarchyWhiteDark : .omarchyWhiteLight
-    case .macos27: return colorScheme == .dark ? .macos27Dark : .macos27Light
-    case .macos15: return colorScheme == .dark ? .macos15Dark : .macos15Light
-    case .windows11: return colorScheme == .dark ? .windows11Dark : .windows11Light
-    case .ubuntu: return colorScheme == .dark ? .ubuntuDark : .ubuntuLight
-    case .debian: return colorScheme == .dark ? .debianDark : .debianLight
-    case .fedora: return colorScheme == .dark ? .fedoraDark : .fedoraLight
-    case .kde: return colorScheme == .dark ? .kdeDark : .kdeLight
-    case .spotify: return colorScheme == .dark ? .spotifyDark : .spotifyLight
     }
   }
 }

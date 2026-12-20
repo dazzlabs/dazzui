@@ -192,7 +192,7 @@ private extension View {
 
 /// Visual framing for a ``PreferenceSection``.
 public enum PreferenceSectionVariant: String, CaseIterable, Sendable {
-  /// Follow the theme, including separate row cards on Windows 11.
+  /// Follow the theme’s default grouping.
   case automatic
   /// Always join the rows in a single surface with inset separators.
   case grouped

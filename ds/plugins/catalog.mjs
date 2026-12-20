@@ -16,16 +16,8 @@ export const DRAWN_FAMILIES = [
   { family: 'nocturne', title: 'Nocturne' },
 ]
 
-const GROUP_BY_FILE = {
-  'desktops.yaml': { id: 'desktops', title: 'Desktops' },
-  'applications.yaml': { id: 'applications', title: 'Applications' },
-  'omarchy.yaml': { id: 'omarchy', title: 'Omarchy' },
-}
-
 const GROUP_ORDER = [
   { id: 'drawn', title: 'DazzUI' },
-  { id: 'desktops', title: 'Desktops' },
-  { id: 'applications', title: 'Applications' },
   { id: 'omarchy', title: 'Omarchy' },
 ]
 
@@ -62,24 +54,16 @@ export function buildCatalog(modeSelectors = []) {
   const importedByTheme = new Map()
   const importedByFamily = new Map()
   for (const source of IMPORTED) {
-    const group = GROUP_BY_FILE[source.file] ?? {
-      id: 'omarchy',
-      title: 'Omarchy',
-    }
     for (const theme of source.themes) {
       const family = theme.name.replace(/-(light|dark)$/, '')
       const familyTitle = familyTitleOf(theme)
       importedByTheme.set(theme.name, {
-        group: group.id,
-        family,
-        familyTitle,
         title: themeTitleOf(familyTitle, theme.scheme, theme.title),
       })
       if (!importedByFamily.has(family)) {
         importedByFamily.set(family, {
           family,
           title: familyTitle,
-          group: group.id,
         })
       }
     }
@@ -105,13 +89,8 @@ export function buildCatalog(modeSelectors = []) {
     addFamily(family, title, 'drawn')
   }
 
-  // Imported families in canonical group order: desktops, applications, omarchy.
-  for (const groupId of ['desktops', 'applications', 'omarchy']) {
-    for (const entry of importedByFamily.values()) {
-      if (entry.group === groupId) {
-        addFamily(entry.family, entry.title, entry.group)
-      }
-    }
+  for (const { family, title } of importedByFamily.values()) {
+    addFamily(family, title, 'omarchy')
   }
 
   // Any remaining paired themes discovered in `modeSelectors`.

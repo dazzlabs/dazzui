@@ -34,7 +34,7 @@
 # violet ramp and neutral surfaces stay available to every inheriting
 # theme. Cobalt's blue ramp and surfaces live in its two appearance modes.
 #
-# The imported themes — Omarchy's and the desktops' — write nothing here.
+# The imported Omarchy themes write nothing here.
 # Their modes are derived from `themes/*.yaml` by `scripts/themes.mjs` and
 # added to these tokens before the graph is parsed, so the file only ever
 # shows the families that were drawn.

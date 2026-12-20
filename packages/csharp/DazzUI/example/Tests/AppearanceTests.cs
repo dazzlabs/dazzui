@@ -49,7 +49,7 @@ internal static class AppearanceTests
         field.Select(2, 4);
         Check(field.Focus(FocusState.Programmatic), "The native editor could not receive focus.");
         foreach (var sizing in new[] { ThemeSizing.Design, ThemeSizing.System, ThemeSizing.Design })
-        foreach (var name in new[] { "cobalt-light", "cobalt-dark", "windows11-light", "bright-dark", "bright-light" })
+        foreach (var name in new[] { "cobalt-light", "cobalt-dark", "omarchy-nord-light", "bright-dark", "bright-light" })
         {
             var theme = new Theme(name, sizing);
             scope.Theme = theme;
@@ -157,7 +157,7 @@ internal static class AppearanceTests
                 await Settle(shell);
                 foreach (var (choice, sizing) in new[]
                 {
-                    (new ThemeChoice("windows11"), ThemeSizing.System),
+                    (new ThemeChoice("omarchy-nord"), ThemeSizing.System),
                     (new ThemeChoice("cobalt", true), ThemeSizing.System),
                     (new ThemeChoice("bright"), ThemeSizing.Design),
                 })

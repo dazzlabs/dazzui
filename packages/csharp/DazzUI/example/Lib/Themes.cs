@@ -31,20 +31,6 @@ public static class Themes
             new("ember", "Ember"),
             new("nocturne", "Nocturne"),
         ]),
-        new("Desktops",
-        [
-            new("macos27", "macOS 27 Golden Gate"),
-            new("macos15", "macOS 15 Sequoia"),
-            new("windows11", "Windows 11"),
-            new("ubuntu", "Ubuntu"),
-            new("debian", "Debian (GNOME)"),
-            new("fedora", "Fedora (GNOME)"),
-            new("kde", "KDE Plasma"),
-        ]),
-        new("Applications",
-        [
-            new("spotify", "Spotify"),
-        ]),
         new("Omarchy",
         [
             new("omarchy-tokyo-night", "Tokyo Night"),

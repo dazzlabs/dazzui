@@ -11,9 +11,6 @@ public enum SwitchSize: String, CaseIterable, Sendable {
 
 /// A switch: the track carries the state, the thumb slides to the side that
 /// says which.
-///
-/// Mac tracks animate the thumb along the logical inline axis. The newer
-/// family uses a wider, pill-shaped thumb; Sequoia keeps the circle.
 public struct Switch: View {
   public var checked: Bool
   public var onCheckedChange: ((Bool) -> Void)?
@@ -49,8 +46,8 @@ public struct Switch: View {
       enabled: enabled,
       cornerRadius: vars.radiusFull
     ) { state in
-      let pressed = (glass ? !reduceMotion : theme.usesMacControls) && state.pressed
-      let knobWidth = thumbWidth + (pressed ? vars.spacing05 : 0)
+      let pressed = glass && !reduceMotion && state.pressed
+      let knobWidth = thumb + (pressed ? vars.spacing05 : 0)
 
       knob(pressed: pressed)
         .frame(width: knobWidth, height: thumb)
@@ -95,7 +92,6 @@ public struct Switch: View {
   private var standardKnob: some View {
     RoundedRectangle(cornerRadius: theme.vars.radiusFull, style: .circular)
       .fill(thumbColor)
-      .tokenShadow(theme.usesMacControls ? theme.vars.shadowXs : [])
   }
 
   /// A toggle has no hover or press colour — the state it shows is the state
@@ -113,37 +109,21 @@ public struct Switch: View {
   /// nearly as loud as the on state, and a surface role on the on thumb would
   /// be white on every theme — and darker than the track on a dark canvas.
   private var thumbColor: Color {
-    if theme.usesMacControls { return theme.vars.colorOnAccent }
     guard checked else { return theme.vars.colorContentFaint }
     return theme.vars.controlColor(.filled, .content, tint: tint, state: .normal)
   }
 
-  private var wideThumb: Bool { theme.name?.family == .macos27 }
-
-  private var inset: CGFloat {
-    wideThumb ? theme.vars.spacing15 / 4 : theme.vars.spacing05
-  }
-
-  private var thumbWidth: CGFloat {
-    wideThumb ? height + theme.vars.spacing1 : thumb
-  }
+  private var inset: CGFloat { theme.vars.spacing05 }
 
   private var width: CGFloat {
     switch size {
     case .small: return theme.vars.switchSmallWidth
-    case .medium: return wideThumb ? theme.vars.spacing9 : theme.vars.switchMediumWidth
+    case .medium: return theme.vars.switchMediumWidth
     case .large: return theme.vars.switchLargeWidth
     }
   }
 
   private var height: CGFloat {
-    if wideThumb {
-      switch size {
-      case .small: return theme.vars.spacing35
-      case .medium: return theme.vars.spacing4
-      case .large: return theme.vars.spacing5
-      }
-    }
     switch size {
     case .small: return theme.vars.switchSmallHeight
     case .medium: return theme.vars.switchMediumHeight
@@ -152,7 +132,6 @@ public struct Switch: View {
   }
 
   private var thumb: CGFloat {
-    if wideThumb { return height - 2 * inset }
     switch size {
     case .small: return theme.vars.switchSmallThumb
     case .medium: return theme.vars.switchMediumThumb

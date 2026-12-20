@@ -92,8 +92,6 @@ impl AppearanceMode {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ThemeGroup {
     Drawn,
-    Desktops,
-    Applications,
     Omarchy,
 }
 
@@ -101,8 +99,6 @@ impl ThemeGroup {
     pub fn id(self) -> &'static str {
         match self {
             Self::Drawn => "drawn",
-            Self::Desktops => "desktops",
-            Self::Applications => "applications",
             Self::Omarchy => "omarchy",
         }
     }
@@ -110,8 +106,6 @@ impl ThemeGroup {
     pub fn title(self) -> &'static str {
         match self {
             Self::Drawn => "DazzUI",
-            Self::Desktops => "Desktops",
-            Self::Applications => "Applications",
             Self::Omarchy => "Omarchy",
         }
     }

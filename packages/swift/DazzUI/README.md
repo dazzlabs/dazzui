@@ -38,7 +38,7 @@ through [CrossSwiftUI](https://github.com/libnativeapi/crossswift)'s
 `xcodebuild` driver (`CrossXcodeBuild`). Windows compiles all shared DazzUI
 sources, generated tokens, and tree-shaken icons directly from upstream
 `microsoft/fluentui-system-icons`: 53 component stories, 192 preview/example
-scenes and 72 theme values. DazzUI components remain in this repository;
+scenes and 56 theme values. DazzUI components remain in this repository;
 CrossSwiftUI supplies generic SwiftUI layout, state, drawing, input and
 presentation APIs. `DazzMobileUI` is not exported on Windows.
 

@@ -4,7 +4,7 @@ import { buildCatalog } from './catalog.mjs'
  * Terrazzo plugin generating the typed web theme catalog (`themes.ts`).
  *
  * Applications consume these generated types and metadata instead of
- * hand-maintaining lists of DazzUI, desktop, application and Omarchy themes.
+ * hand-maintaining lists of DazzUI and Omarchy themes.
  */
 export function generateThemesTS(modeSelectors = []) {
   const { groups, families, themes } = buildCatalog(modeSelectors)
@@ -70,7 +70,7 @@ export function generateThemesTS(modeSelectors = []) {
 
 export type Appearance = 'light' | 'dark'
 
-export type ThemeGroup = 'drawn' | 'desktops' | 'applications' | 'omarchy'
+export type ThemeGroup = 'drawn' | 'omarchy'
 
 export const DRAWN_THEME_FAMILIES = [
 ${drawn.map(family => `  ${quote(family)},`).join('\n')}

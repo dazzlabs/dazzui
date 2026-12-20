@@ -8,14 +8,9 @@ final class IconSizingTests: XCTestCase {
   func testThemeScaleAndControlProfiles() {
     for name in ThemeName.allCases {
       let vars = name.variables
-      // The desktops whose metrics pick the wider glyph scale, and Spotify,
-      // whose application metrics do the same.
-      let wide = ["windows11", "ubuntu", "debian", "fedora", "spotify"].contains {
-        name.rawValue.hasPrefix($0 + "-")
-      }
-      XCTAssertEqual(vars.iconSmall, wide ? 14 : 12, name.rawValue)
-      XCTAssertEqual(vars.iconMedium, wide ? 20 : 16, name.rawValue)
-      XCTAssertEqual(vars.iconLarge, wide ? 24 : 20, name.rawValue)
+      XCTAssertEqual(vars.iconSmall, 12, name.rawValue)
+      XCTAssertEqual(vars.iconMedium, 16, name.rawValue)
+      XCTAssertEqual(vars.iconLarge, 20, name.rawValue)
       XCTAssertEqual(vars.metrics(.small).iconSize, vars.iconMedium)
       XCTAssertEqual(vars.metrics(.medium).iconSize, vars.iconMedium)
       XCTAssertEqual(vars.metrics(.large).iconSize, vars.iconLarge)
@@ -23,7 +18,7 @@ final class IconSizingTests: XCTestCase {
   }
 
   @MainActor func testRenderedIconSizeAndOverrides() {
-    for name in [ThemeName.cobaltLight, .windows11Light, .windows11Dark, .macos15Dark] {
+    for name in [ThemeName.cobaltLight, .omarchyNordLight, .omarchyNordDark, .frostDark] {
       let vars = name.variables
       let normal = NSHostingView(rootView: Icon(Image(systemName: "plus")).theme(name))
       XCTAssertEqual(normal.fittingSize, NSSize(width: vars.iconMedium, height: vars.iconMedium))

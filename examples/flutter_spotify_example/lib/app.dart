@@ -35,7 +35,7 @@ class _SpotifyAppState extends State<SpotifyApp> {
   @override
   Widget build(BuildContext context) {
     final theme = ThemeData(
-      vars: _light ? themeVariablesSpotifyLight : themeVariablesSpotifyDark,
+      vars: _light ? themeVariablesGraphiteLight : themeVariablesGraphiteDark,
       brightness: _light ? Brightness.light : Brightness.dark,
     );
     return WidgetsApp(

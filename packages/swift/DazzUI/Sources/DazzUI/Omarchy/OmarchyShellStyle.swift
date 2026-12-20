@@ -187,10 +187,6 @@ public struct OmarchyShellStyle: Sendable, Hashable, CustomStringConvertible {
     copy.spacing16 = space(vars.spacing16)
     copy.spacing20 = space(vars.spacing20)
 
-    copy.iconSmall = space(vars.iconSmall)
-    copy.iconMedium = space(vars.iconMedium)
-    copy.iconLarge = space(vars.iconLarge)
-
     copy.controlSmallSize = space(vars.controlSmallSize)
     copy.controlMediumSize = token("control-height", vars.controlMediumSize)
     copy.controlLargeSize = space(vars.controlLargeSize)

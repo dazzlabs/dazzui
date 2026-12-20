@@ -16,7 +16,7 @@ the query and the hash, so every path serves `index.html`.
 Choose 85%, 100% (default), 110% or 115% under **Theme → Scaling**.
 The address keeps the selection, for example `?theme=cobalt-light&scaling=110#/button`.
 The example scales rem lengths at the root and uses a Vite PostCSS plugin
-to apply the same factor to desktop themes with explicit pixel dimensions.
+to apply the same factor to explicit pixel dimensions in imported themes.
 
 ## Layout
 

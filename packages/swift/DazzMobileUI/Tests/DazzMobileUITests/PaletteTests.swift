@@ -72,7 +72,7 @@ final class PaletteTests: XCTestCase {
     for family in ThemeFamily.allCases {
       for scheme in [ColorScheme.light, ColorScheme.dark] {
         let palette = family.palette(for: scheme)
-        let adjusted = family.isDrawn || family == .spotify
+        let adjusted = family.isDrawn
         let textShade = scheme == .dark ? 300 : adjusted ? 800 : 700
         let fillShade = adjusted ? (scheme == .dark ? 500 : 700) : palette.nativeTintShade
         let warningShade = adjusted ? (scheme == .dark ? 500 : 600) : palette.nativeTintShade

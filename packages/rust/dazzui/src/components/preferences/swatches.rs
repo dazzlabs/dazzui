@@ -85,27 +85,7 @@ impl RenderOnce for PreferenceThemeSwatches {
             // geometry still inherits the host's metrics.
             let named = Theme::named(name).filter(|entry| entry.name != "bright-light");
             let metrics = host;
-            // Colour families do not reset geometry in the CSS cascade.
-            // Only the imported platform blocks explicitly set control size.
-            let size = named
-                .filter(|entry| {
-                    matches!(
-                        entry.name.rsplit_once('-').map(|(family, _)| family),
-                        Some(
-                            "macos27"
-                                | "macos15"
-                                | "windows11"
-                                | "ubuntu"
-                                | "debian"
-                                | "fedora"
-                                | "kde"
-                                | "spotify"
-                        )
-                    )
-                })
-                .map_or(host.control_small_size, |entry| {
-                    entry.tokens.control_small_size
-                });
+            let size = host.control_small_size;
             widths.push(size * 1.5);
             let palette = if name.is_empty() {
                 Theme::named("bright-light").unwrap().tokens

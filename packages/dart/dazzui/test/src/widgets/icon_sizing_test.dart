@@ -8,22 +8,22 @@ void main() {
   final themes = <String, ThemeVariables>{
     'bright': themeVariables,
     'cobalt': themeVariablesCobaltLight,
-    'windows': themeVariablesWindows11Light,
-    'windows dark': themeVariablesWindows11Dark,
-    'ubuntu': themeVariablesUbuntuLight,
-    'macos': themeVariablesMacos15Dark,
+    'graphite': themeVariablesGraphiteLight,
+    'omarchy': themeVariablesOmarchyNordLight,
   };
   for (final entry in themes.entries) {
     testWidgets('icons follow ${entry.key} and explicit sizes win', (
       tester,
     ) async {
       final vars = entry.value;
-      final wide = entry.key.startsWith('windows') || entry.key == 'ubuntu';
-      expect([
-        vars.iconSmall,
-        vars.iconMedium,
-        vars.iconLarge,
-      ], wide ? [14, 20, 24] : [12, 16, 20]);
+      expect(
+        [
+          vars.iconSmall,
+          vars.iconMedium,
+          vars.iconLarge,
+        ],
+        [12, 16, 20],
+      );
       const glyph = FluentIcons.add_20_regular;
       await tester.pumpWidget(
         host(

@@ -82,7 +82,7 @@ final class PreferenceSectionTests: XCTestCase {
   }
 
   func testTopIconCentersOnFirstTitleLine() throws {
-    for name in [ThemeName.brightLight, .emberDark, .windows11Light] {
+    for name in [ThemeName.brightLight, .emberDark, .omarchyNordLight] {
       let vars = name.variables
       let host = NSHostingView(rootView: PreferenceSection {
         PreferenceRow(title: "Test passed", subtitle: "First line\nSecond line",
@@ -128,8 +128,7 @@ final class PreferenceSectionTests: XCTestCase {
       let edge = vars.preferencesGroupedEdgeWidth
       let groupedHeight = 2 * (row + edge) + vars.strokeHairline
       XCTAssertEqual(height(.grouped), ceil(groupedHeight), accuracy: 0.5, name.rawValue)
-      let expected = name.family == .windows11 ? 2 * (row + 2 * edge) + vars.spacing1 : groupedHeight
-      XCTAssertEqual(height(.automatic), ceil(expected), accuracy: 0.5, name.rawValue)
+      XCTAssertEqual(height(.automatic), ceil(groupedHeight), accuracy: 0.5, name.rawValue)
     }
   }
 }

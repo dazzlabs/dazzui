@@ -33,14 +33,6 @@ export const FAMILIES = [
   'omarchy-solitude',
   'omarchy-vantablack',
   'omarchy-white',
-  'macos27',
-  'macos15',
-  'windows11',
-  'ubuntu',
-  'debian',
-  'fedora',
-  'kde',
-  'spotify',
 ] as const
 
 export type Family = (typeof FAMILIES)[number]

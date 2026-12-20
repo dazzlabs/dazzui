@@ -249,7 +249,7 @@ test('standalone toggles, grouped toggles and switches retain their distinct key
   }
 })
 
-test('switch transitions slide the thumb on Mac and snap it on other themes', async () => {
+test('switch transitions crossfade colours and snap the thumb', async () => {
   const server = await createServer({
     root: fileURLToPath(new URL('..', import.meta.url)),
     logLevel: 'silent',
@@ -277,8 +277,8 @@ test('switch transitions slide the thumb on Mac and snap it on other themes', as
     for (const theme of [
       'bright-light',
       'cobalt-dark',
-      'macos15-light',
-      'macos27-dark',
+      'graphite-light',
+      'omarchy-nord-dark',
     ]) {
       await page.evaluate(
         theme => window.conformance.show('switch/preview', theme),
@@ -312,15 +312,6 @@ test('switch transitions slide the thumb on Mac and snap it on other themes', as
       const first = await read(0)
       const middle = await read(75)
       const end = await read(150)
-      if (theme.startsWith('macos')) {
-        assert.equal(first.offset, off.offset)
-        assert.ok(first.offset < middle.offset && middle.offset < end.offset)
-        assert.equal(end.offset, end.end)
-        assert.equal(first.track, off.track)
-        assert.notEqual(first.track, middle.track)
-        assert.notEqual(middle.track, end.track)
-        continue
-      }
       assert.deepEqual(first.properties, [
         'background-color',
         'background-color',

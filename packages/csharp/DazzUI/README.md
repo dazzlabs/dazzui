@@ -109,8 +109,8 @@ by code, mono fields and numeric readings. Layout retains fractional logical
 sizes, and annotation labels use React's declared leading.
 `new Theme(name, ThemeSizing.System)` independently selects runtime system
 sizing. It uses WinUI's `TextControlThemeFontSize` and
-`TextControlThemeMinHeight` resources, with the committed Windows 11 metrics
-as a fallback, and follows Windows Accessibility → Text size through
+`TextControlThemeMinHeight` resources, with fallbacks of 14 and 32 logical
+pixels respectively, and follows Windows Accessibility → Text size through
 `UISettings.TextScaleFactor`. Typography, line heights, spacing, icons and
 control boxes grow together. Corners, strokes, focus rings and animation
 timings retain their design values; colors still come from the selected

@@ -201,7 +201,7 @@ fn previews_keep_own_colours_but_empty_and_unknown_theme_names_inherit_metrics(
     cx: &mut TestAppContext,
 ) {
     let (view, cx) = setup(cx);
-    for host in ["bright-light", "cobalt-dark", "macos27-dark"] {
+    for host in ["bright-light", "cobalt-dark", "omarchy-nord-dark"] {
         cx.update(|_, cx| Theme::set(host, cx));
         cx.run_until_parked();
         let painted = paint(&view, cx);
@@ -258,7 +258,7 @@ fn previews_keep_own_colours_but_empty_and_unknown_theme_names_inherit_metrics(
     let painted = paint(&view, cx);
     let previews = windows(&painted);
     assert_eq!(previews.len(), 4);
-    let host = Theme::named("macos27-dark").unwrap().tokens;
+    let host = Theme::named("omarchy-nord-dark").unwrap().tokens;
     for index in 0..3 {
         assert_eq!(
             previews[index].bounds.size.height,

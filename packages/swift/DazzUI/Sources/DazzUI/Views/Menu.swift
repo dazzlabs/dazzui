@@ -300,7 +300,7 @@ struct MenuSheet<Content: View>: View {
 
   var body: some View {
     let vars = theme.vars
-    let inset = vars.spacing1 + (theme.usesMacControls ? vars.strokeHairline : 0)
+    let inset = vars.spacing1
 
     #if os(Windows) || os(Linux) || os(WASI)
       return ScrollView(.vertical, showsIndicators: false) {
@@ -347,8 +347,8 @@ struct MenuSheet<Content: View>: View {
         }
       }
       .background(vars.colorSurfaceOverlay)
-      .clipShape(RoundedRectangle(cornerRadius: theme.menuRadius, style: .circular))
-      .border(vars.colorBorderStrong, width: vars.strokeHairline, cornerRadius: theme.menuRadius)
+      .clipShape(RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular))
+      .border(vars.colorBorderStrong, width: vars.strokeHairline, cornerRadius: vars.radiusLarge)
       .tokenShadow(vars.shadowLg)
       .fixedSize(horizontal: minWidth == nil, vertical: false)
       .accessibilityElement(children: .contain)
@@ -359,8 +359,8 @@ struct MenuSheet<Content: View>: View {
       .padding(inset)
       .frame(minWidth: minWidth ?? vars.menuMinWidth, alignment: .leading)
       .background(vars.colorSurfaceOverlay)
-      .clipShape(RoundedRectangle(cornerRadius: theme.menuRadius, style: .circular))
-      .border(vars.colorBorderStrong, width: vars.strokeHairline, cornerRadius: theme.menuRadius)
+      .clipShape(RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular))
+      .border(vars.colorBorderStrong, width: vars.strokeHairline, cornerRadius: vars.radiusLarge)
       .tokenShadow(vars.shadowLg)
       .fixedSize(horizontal: minWidth == nil, vertical: true)
       .accessibilityElement(children: .contain)
@@ -493,7 +493,7 @@ struct MenuRow: View {
 
   var body: some View {
     let vars = theme.vars
-    let radius = max(0, theme.menuRadius - vars.spacing1)
+    let radius = max(0, vars.radiusLarge - vars.spacing1)
 
     let row = Pressable(
       action: {
@@ -507,8 +507,7 @@ struct MenuRow: View {
       enabled: !item.disabled,
       cornerRadius: radius
     ) { state in
-      let highlighted = macHighlight(state)
-      let detail = highlighted ? vars.colorOnAccent : vars.colorContentMuted
+      let detail = vars.colorContentMuted
       HStack(spacing: vars.spacing2) {
         if item.checked != nil || reserveCheckColumn {
           // `Checkmark12Filled`, the glyph `menu.tsx` names. The column holds
@@ -527,9 +526,8 @@ struct MenuRow: View {
           // A faint hint in the display cut — never a boxed key cap; a cap in
           // a row this short would be furniture.
           shortcut
-            .environment(\.isHighlightedMenuItem, highlighted)
             .font(.system(size: vars.labelTiny.size, weight: vars.labelTiny.weight))
-            .foregroundStyle(highlighted ? vars.colorOnAccent : vars.colorContentFaint)
+            .foregroundStyle(vars.colorContentFaint)
         }
         if isBranch {
           // `.dz-popup__chevron`: the affordance a branch wears where a leaf
@@ -538,17 +536,15 @@ struct MenuRow: View {
             .foregroundStyle(detail)
         }
       }
-      .font(theme.usesMacControls ? vars.bodyMedium.font : vars.labelMedium.font.weight(.medium))
+      .font(vars.labelMedium.font.weight(.medium))
       .lineLimit(1)
       .foregroundStyle(content(state: state))
-      // Match the one-em line box even when an icon overhangs into the padding.
-      .frame(height: theme.usesMacControls ? vars.bodyMedium.size : nil)
-      .padding(.vertical, theme.usesMacControls ? vars.spacing15 : vars.menuItemPadding)
+      .padding(.vertical, vars.menuItemPadding)
       .padding(.horizontal, vars.spacing2)
       .frame(maxWidth: .infinity, alignment: .leading)
       .background(surface(state: state))
       .clipShape(RoundedRectangle(cornerRadius: radius, style: .circular))
-      .animation(theme.usesMacControls ? nil : vars.motion, value: state.controlState)
+      .animation(vars.motion, value: state.controlState)
     }
     .focused($focused)
     .focusRing(
@@ -578,16 +574,7 @@ struct MenuRow: View {
     }
   }
 
-  private func macHighlight(_ state: PressableState) -> Bool {
-    theme.usesMacControls && state.enabled
-      && (state.hovered || state.pressed || focused || childOpen?.wrappedValue == true)
-  }
-
   private func surface(state: PressableState) -> Color {
-    if macHighlight(state) {
-      return theme.vars.controlColor(
-        .filled, .surface, tint: tint == .neutral ? .primary : tint, state: .normal)
-    }
     guard state.enabled, state.hovered || state.pressed else { return .clear }
     return theme.vars.controlColor(.normal, .surface, tint: tint, state: .hovered)
   }
@@ -596,7 +583,6 @@ struct MenuRow: View {
     guard state.enabled else {
       return theme.vars.controlColor(.normal, .content, tint: tint, state: .disabled)
     }
-    if macHighlight(state) { return theme.vars.colorOnAccent }
     if let tone = item.tone { return theme.vars.ramp(tone)[600] }
     return theme.vars.colorContent
   }

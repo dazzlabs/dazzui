@@ -61,22 +61,6 @@ public enum ThemeName: String, CaseIterable, Sendable {
   case omarchyVantablackDark = "omarchy-vantablack-dark"
   case omarchyWhiteLight = "omarchy-white-light"
   case omarchyWhiteDark = "omarchy-white-dark"
-  case macos27Light = "macos27-light"
-  case macos27Dark = "macos27-dark"
-  case macos15Light = "macos15-light"
-  case macos15Dark = "macos15-dark"
-  case windows11Light = "windows11-light"
-  case windows11Dark = "windows11-dark"
-  case ubuntuLight = "ubuntu-light"
-  case ubuntuDark = "ubuntu-dark"
-  case debianLight = "debian-light"
-  case debianDark = "debian-dark"
-  case fedoraLight = "fedora-light"
-  case fedoraDark = "fedora-dark"
-  case kdeLight = "kde-light"
-  case kdeDark = "kde-dark"
-  case spotifyLight = "spotify-light"
-  case spotifyDark = "spotify-dark"
 
   public var variables: ThemeVariables {
     switch self {
@@ -136,22 +120,6 @@ public enum ThemeName: String, CaseIterable, Sendable {
     case .omarchyVantablackDark: return .omarchyVantablackDark
     case .omarchyWhiteLight: return .omarchyWhiteLight
     case .omarchyWhiteDark: return .omarchyWhiteDark
-    case .macos27Light: return .macos27Light
-    case .macos27Dark: return .macos27Dark
-    case .macos15Light: return .macos15Light
-    case .macos15Dark: return .macos15Dark
-    case .windows11Light: return .windows11Light
-    case .windows11Dark: return .windows11Dark
-    case .ubuntuLight: return .ubuntuLight
-    case .ubuntuDark: return .ubuntuDark
-    case .debianLight: return .debianLight
-    case .debianDark: return .debianDark
-    case .fedoraLight: return .fedoraLight
-    case .fedoraDark: return .fedoraDark
-    case .kdeLight: return .kdeLight
-    case .kdeDark: return .kdeDark
-    case .spotifyLight: return .spotifyLight
-    case .spotifyDark: return .spotifyDark
     }
   }
 

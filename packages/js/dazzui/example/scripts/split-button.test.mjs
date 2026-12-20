@@ -28,7 +28,7 @@ test('SplitButton keeps activation, focus and loading independent', async t => {
   const first = await button('Pull').boundingBox(),
     second = await button('Push').boundingBox()
   assert.equal(second.y - first.y, first.height - 1)
-  for (const theme of ['cobalt-light', 'macos27-dark']) {
+  for (const theme of ['cobalt-light', 'graphite-dark']) {
     await show(4, theme)
     const sync = button('Synchronize')
     const before = await sync.boundingBox()

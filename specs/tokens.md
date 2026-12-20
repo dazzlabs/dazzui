@@ -198,7 +198,7 @@ Four things that surprise people:
 
 `scripts/tints.mjs` maps a variant, part, state and tint to a token when
 the shared grade or foreground needs adjustment. The six drawn families
-and Spotify use this mapping. Desktop and Omarchy keep the shared recipes.
+use this mapping. Omarchy keeps the shared recipes.
 Apply the original state alpha once, after selecting the colour. A filled
 warning button, for example, needs its own ink even when the primary
 button uses white. A spinner on that fill uses the same ink.
@@ -242,7 +242,7 @@ clipped foreground viewport; their native host defaults failed the shared
 Gaussian profile. The silhouette follows the native painted border box,
 rounded to physical pixels, rather than the fractional layout rectangle.
 These conversions belong to the renderer rather than the token source.
-The current 72 themes each carry seven single-layer outer shadows with zero
+The current 56 themes each carry seven single-layer outer shadows with zero
 spread; there is no second outer layer to reproduce. Inset chrome effects are
 separate platform drawings.
 
