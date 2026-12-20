@@ -79,7 +79,7 @@ export NATIVEAPI_SWIFT_PATH=/path/to/nativeapi/bindings/swift
 swift run --package-path "$CROSS_SWIFTUI_PATH" xcodebuild \
   -project Example.xcodeproj -scheme Example -configuration Release \
   -derivedDataPath .build/linux CODE_SIGNING_ALLOWED=NO build
-.build/linux/Build/Products/Release/Example/Example -page calendar -theme studio-dark
+.build/linux/Build/Products/Release/Example/Example -page calendar -theme cobalt-dark
 ```
 
 Pass `--smoke` to open the window and exit after three seconds.

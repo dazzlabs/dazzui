@@ -30,7 +30,7 @@ control:
   # its own: its `xl`, the one finite step that family invented, rather than
   # the shared container step every other surface already wears — which would
   # have drawn this row at the card's corner and left Bright looking like the
-  # rest. Every other theme keeps that shared step, as the `studio` mode says.
+  # rest. Every other theme keeps that shared step, as the `cobalt` mode says.
   #
   # Stated against the corner metrics rather than as an alias of one radius
   # step, the way the radius scale states its own steps: it is the one role
@@ -52,7 +52,7 @@ control:
       $value: 9999px
       $extensions:
         mode:
-          studio: "{base.corner.md}"
+          cobalt: "{base.corner.md}"
           graphite: "{base.corner.sm}"
           nocturne: "{base.corner.sm}"
   container:
@@ -61,7 +61,7 @@ control:
       $value: "{base.corner.xl-bright}"
       $extensions:
         mode:
-          studio: "{base.corner.md}"
+          cobalt: "{base.corner.md}"
           graphite: "{base.corner.sm}"
           nocturne: "{base.corner.sm}"
   # A glyph that sits beside a label rather than alone. The profile's

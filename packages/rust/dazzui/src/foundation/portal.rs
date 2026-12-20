@@ -207,7 +207,7 @@ mod tests {
             );
             assert_eq!(
                 cx.theme().color_surface,
-                Theme::named("studio-dark").unwrap().tokens.color_surface,
+                Theme::named("cobalt-dark").unwrap().tokens.color_surface,
                 "detached layout retains its subtree theme"
             );
             div().size(px(8.))
@@ -218,7 +218,7 @@ mod tests {
     impl Render for Stage {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             themed(
-                Theme::named("studio-dark").unwrap(),
+                Theme::named("cobalt-dark").unwrap(),
                 portal(
                     div()
                         .size(px(100.))

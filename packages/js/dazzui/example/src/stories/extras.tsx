@@ -36,7 +36,7 @@ export default {
     <div style={{ width: 360 }}>
       <Markdown
         source={
-          '# Release notes\nWorkspace 2.0\n> Ready for review\n```ts\nconst theme = "studio"\n```'
+          '# Release notes\nWorkspace 2.0\n> Ready for review\n```ts\nconst theme = "cobalt"\n```'
         }
       />
     </div>

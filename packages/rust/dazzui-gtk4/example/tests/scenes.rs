@@ -7,7 +7,7 @@ fn main() {
         .set_gtk_enable_animations(false);
     let window = gtk::Window::builder().default_width(640).build();
     let mut count = 0;
-    for name in ["studio-light", "bright-dark"] {
+    for name in ["cobalt-light", "bright-dark"] {
         Theme::new(name).unwrap().apply(&window);
         for story in stories::all() {
             for scene in story.scenes() {

@@ -142,7 +142,7 @@ internal static class QueryFieldTests
 
     public static async Task RunAsync(Shell shell, string output)
     {
-        foreach (var name in new[] { "bright-light", "studio-dark", "graphite-light" })
+        foreach (var name in new[] { "bright-light", "cobalt-dark", "graphite-light" })
         {
             var theme = new UI.Theme(name);
             var combo = new UI.Combobox { Theme = theme, Width = 280, Empty = "No country by that name" };
@@ -235,7 +235,7 @@ internal static class QueryFieldTests
             var highlighted = rows.FirstOrDefault(row => row.IsSelected)
                 ?? throw new InvalidOperationException($"{name}: native suggestion navigation did not highlight an option.");
             var source = combo.Input.ItemsSource;
-            var nextTheme = new UI.Theme(theme.IsDark ? "studio-light" : "studio-dark");
+            var nextTheme = new UI.Theme(theme.IsDark ? "cobalt-light" : "cobalt-dark");
             combo.Theme = nextTheme;
             await Settle(shell);
             Check(combo.IsSuggestionListOpen && ReferenceEquals(source, combo.Input.ItemsSource) && highlighted.IsSelected

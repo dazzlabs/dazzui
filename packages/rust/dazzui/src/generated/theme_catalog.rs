@@ -9,13 +9,13 @@ pub const DEFAULT_THEME_FAMILY: &str = "bright";
 pub const DEFAULT_THEME: &str = "bright-light";
 
 pub const DRAWN_THEME_FAMILIES: &[&str] =
-    &["bright", "studio", "frost", "graphite", "ember", "nocturne"];
+    &["bright", "cobalt", "frost", "graphite", "ember", "nocturne"];
 
 pub const THEME_GROUPS: &[ThemeGroupInfo] = &[
     ThemeGroupInfo {
         id: ThemeGroup::Drawn,
         title: "DazzUI",
-        families: &["bright", "studio", "frost", "graphite", "ember", "nocturne"],
+        families: &["bright", "cobalt", "frost", "graphite", "ember", "nocturne"],
     },
     ThemeGroupInfo {
         id: ThemeGroup::Desktops,
@@ -74,11 +74,11 @@ pub const THEME_FAMILIES: &[ThemeFamilyMeta] = &[
         dark: "bright-dark",
     },
     ThemeFamilyMeta {
-        family: "studio",
-        title: "Studio",
+        family: "cobalt",
+        title: "Cobalt",
         group: ThemeGroup::Drawn,
-        light: "studio-light",
-        dark: "studio-dark",
+        light: "cobalt-light",
+        dark: "cobalt-dark",
     },
     ThemeFamilyMeta {
         family: "frost",
@@ -340,21 +340,21 @@ pub const THEME_META: &[ThemeMeta] = &[
         is_default: false,
     },
     ThemeMeta {
-        name: "studio-light",
-        family: "studio",
+        name: "cobalt-light",
+        family: "cobalt",
         appearance: Appearance::Light,
         group: ThemeGroup::Drawn,
-        title: "Studio Light",
-        family_title: "Studio",
+        title: "Cobalt Light",
+        family_title: "Cobalt",
         is_default: false,
     },
     ThemeMeta {
-        name: "studio-dark",
-        family: "studio",
+        name: "cobalt-dark",
+        family: "cobalt",
         appearance: Appearance::Dark,
         group: ThemeGroup::Drawn,
-        title: "Studio Dark",
-        family_title: "Studio",
+        title: "Cobalt Dark",
+        family_title: "Cobalt",
         is_default: false,
     },
     ThemeMeta {

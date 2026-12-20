@@ -134,6 +134,7 @@ class _IconButtonState extends State<IconButton> {
               get().resolveWith(
                 states,
                 variant: variant,
+                tint: tint,
                 extra: {
                   'seedColor': ramp,
                 },

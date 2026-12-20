@@ -1,3 +1,4 @@
+import { tintLookup } from './tint-lookup.mjs'
 import YAML from 'yaml'
 import { scalingRole } from './scaling.mjs'
 
@@ -197,6 +198,12 @@ import 'colors.dart';`
   const categorizedTokens = categorizeTokensBySource(tokens, sources)
 
   const generated = generateClassContent(categorizedTokens, tokens)
+  const lookup = tintLookup(
+    ['bright-light', ...collectThemes(modeSelectors).keys()],
+    false
+  )
+  generated.fields += '\n  final int tintProfile;\n' + lookup.method
+  generated.initializers += `\n    this.tintProfile = ${lookup.id('bright-light')},`
   const faces = generateFontFaces(tokens)
 
   const fields = faces.fields
@@ -220,7 +227,7 @@ ${generateCopyWith(fields, tokens)}}
 
 /// Global instance of ${className}
 const ${className.charAt(0).toLowerCase() + className.slice(1)} = ${className}();
-${generateThemeInstances(tokens, modeSelectors)}`
+${generateThemeInstances(tokens, modeSelectors, lookup)}`
 }
 
 /**
@@ -425,7 +432,7 @@ function valueForTheme(token, modes) {
  * each state taking its themed shade where it has one and the default
  * where it does not.
  */
-function generateThemeInstances(tokens, modeSelectors) {
+function generateThemeInstances(tokens, modeSelectors, lookup) {
   const themes = collectThemes(modeSelectors)
   if (themes.size === 0) return ''
 
@@ -446,7 +453,7 @@ function generateThemeInstances(tokens, modeSelectors) {
   }
 
   for (const [theme, modes] of themes) {
-    const overrides = []
+    const overrides = [`  tintProfile: ${lookup.id(theme)},`]
     const descriptorBases = new Set()
     const rampTargets = new Map()
 

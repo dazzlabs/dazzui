@@ -4,7 +4,7 @@ import SwiftUI
 // DO NOT EDIT - This file is auto-generated
 public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable {
   case bright
-  case studio
+  case cobalt
   case frost
   case graphite
   case ember
@@ -45,7 +45,7 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable {
   public func palette(for colorScheme: ColorScheme) -> Palette {
     switch self {
     case .bright: return colorScheme == .dark ? .brightDark : .brightLight
-    case .studio: return colorScheme == .dark ? .studioDark : .studioLight
+    case .cobalt: return colorScheme == .dark ? .cobaltDark : .cobaltLight
     case .frost: return colorScheme == .dark ? .frostDark : .frostLight
     case .graphite: return colorScheme == .dark ? .graphiteDark : .graphiteLight
     case .ember: return colorScheme == .dark ? .emberDark : .emberLight

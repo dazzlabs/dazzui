@@ -810,7 +810,7 @@ impl Render for Harness {
 fn setup(cx: &mut TestAppContext, options: Options) -> (Entity<Harness>, &mut VisualTestContext) {
     cx.update(|cx| {
         dazzui::init(cx);
-        Theme::set("studio-light", cx);
+        Theme::set("cobalt-light", cx);
     });
     let (view, cx) = cx.add_window_view(|_, _| Harness {
         options,

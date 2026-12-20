@@ -488,7 +488,7 @@ mod tests {
     fn all_three_columns_scroll_independently_inside_the_window(cx: &mut TestAppContext) {
         cx.update(dazzui::init);
         let (view, cx) =
-            cx.add_window_view(|_, cx| Shell::new(Some("button".into()), "studio-light", cx));
+            cx.add_window_view(|_, cx| Shell::new(Some("button".into()), "cobalt-light", cx));
         cx.simulate_resize(size(px(1280.), px(480.)));
         cx.run_until_parked();
         let handles = view.read_with(cx, |shell, _| {

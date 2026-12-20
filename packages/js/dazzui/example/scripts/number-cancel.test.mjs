@@ -38,7 +38,7 @@ test('canceled number changes retain drafts, numeric authority and valid commit 
     )
     await page.waitForFunction(() => window.conformance)
     await page.evaluate(async () => {
-      await window.conformance.show('number-field/preview', 'studio-light')
+      await window.conformance.show('number-field/preview', 'cobalt-light')
       document.getElementById('root').style.display = 'none'
       window.numberCancel = await import('/number-cancel.js')
     })

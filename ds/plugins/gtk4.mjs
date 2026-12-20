@@ -1,3 +1,4 @@
+import { paintBytes } from '../scripts/tints.mjs'
 import { resolveThemes } from './resolve.mjs'
 
 export const TINTS = [
@@ -54,11 +55,7 @@ export const color = ([a, r, g, b], alpha = 1) =>
 
 /** Resolve the authored recipe, including literal colours and baked alpha. */
 export function paint(snapshot, id, tint = 'primary') {
-  const shade = snapshot[`${id}.shade`]
-  const value =
-    shade === undefined
-      ? snapshot[`${id}.color`]
-      : snapshot[`color.${tint}.${shade}`]
+  const value = paintBytes(snapshot, id, tint)
   if (!value) throw new Error(`Missing GTK paint: ${id} / ${tint}`)
   return color(value, snapshot[`${id}.alpha`] ?? 1)
 }
@@ -114,6 +111,10 @@ function values(snapshot) {
     )
       result.set(key, color(value))
     else throw new Error(`Unsupported GTK token: ${id}`)
+  }
+  if (!snapshot['control.color.tints']) {
+    result.set('color-field-label', color(snapshot['color.content-subtle']))
+    result.set('color-field-error', color(snapshot['color.danger.700']))
   }
   // GTK has no ::after layer on the native thumb. Resolve the shared lift
   // into its shadow colour; the authored themes currently choose 0 or 1.

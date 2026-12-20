@@ -21,7 +21,7 @@ export async function desktopScene(t, story) {
     new URL('conformance.html', server.resolvedUrls.local[0]).href
   )
   await page.waitForFunction(() => window.conformance)
-  const show = (scene, theme = 'studio-light') =>
+  const show = (scene, theme = 'cobalt-light') =>
     page.evaluate(
       ([id, theme]) => window.conformance.show(id, theme),
       [story + '/' + scene, theme]

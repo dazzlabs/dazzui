@@ -45,11 +45,7 @@
   transition: background-color var(--motion-duration) var(--motion-easing);
 }
 
-/* The on thumb is the filled track's *content*, the way a filled button's
-   label is: white on Studio's accent, acid green on Bright's ink navy, navy
-   on Bright Dark's acid. A surface role here would be a white thumb on every
-   theme, which is the tell of a port — and on a dark canvas a surface is
-   darker than the track it rides in. */
+/* Use the track's filled label colour so the thumb follows the tint. */
 .dz-switch[data-checked] .dz-switch__thumb {
   background-color: var(--control-color-filled-content-normal);
 }

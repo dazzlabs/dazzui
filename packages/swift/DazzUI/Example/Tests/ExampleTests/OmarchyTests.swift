@@ -263,7 +263,7 @@ final class OmarchyTests: XCTestCase {
     }
 
     let presentHost = NSHostingView(
-      rootView: OmarchyTheme(fallback: .studioLight, directory: current.path) {
+      rootView: OmarchyTheme(fallback: .cobaltLight, directory: current.path) {
         Probe { capturedPalette = $0; capturedTheme = $1 }
       }
     )
@@ -291,7 +291,7 @@ final class OmarchyTests: XCTestCase {
 
     let missingHost = NSHostingView(
       rootView: OmarchyTheme(
-        fallback: .studioLight,
+        fallback: .cobaltLight,
         directory: current.appendingPathComponent("missing").path
       ) {
         Probe { capturedPalette = $0; capturedTheme = $1 }
@@ -303,7 +303,7 @@ final class OmarchyTests: XCTestCase {
     missingHost.layoutSubtreeIfNeeded()
 
     XCTAssertNil(capturedPalette)
-    XCTAssertEqual(capturedTheme, Theme(.studioLight))
+    XCTAssertEqual(capturedTheme, Theme(.cobaltLight))
 
     // AppView renders cleanly with a live Omarchy directory.
     let appHost = NSHostingView(

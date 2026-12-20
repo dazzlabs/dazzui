@@ -72,9 +72,9 @@ impl RenderOnce for FormField {
         // Erroring, the label and the hint join the control on the ramp the
         // wrapper is re-tinted to.
         let ink = if invalid {
-            self.state.tint(self.tint).ramp(t).shade(700).hsla()
+            t.color_field_error.hsla()
         } else {
-            t.color_content_subtle.hsla()
+            t.color_field_label.hsla()
         };
         let quiet = t.label_medium.with_weight(500);
 

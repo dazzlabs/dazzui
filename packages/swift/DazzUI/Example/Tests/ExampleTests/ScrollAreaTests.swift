@@ -8,7 +8,7 @@ final class ScrollAreaTests: XCTestCase {
   func testOverlayFollowsNativeClipWithoutReservingSpace() throws {
     let host = NSHostingView(rootView: ScrollArea(alwaysShow: true) {
       Color.white.frame(height: 400)
-    }.frame(width: 200, height: 100).theme(.studioLight))
+    }.frame(width: 200, height: 100).theme(.cobaltLight))
     let rect = NSRect(x: 0, y: 0, width: 200, height: 100)
     let window = NSWindow(contentRect: rect, styleMask: .borderless, backing: .buffered, defer: false)
     window.contentView = host

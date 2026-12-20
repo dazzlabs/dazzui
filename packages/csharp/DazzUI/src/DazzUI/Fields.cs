@@ -852,8 +852,8 @@ public sealed class FormField : Surface
     }
     protected override void RefreshAppearance()
     {
-        var subtle = Theme.Brush("color.content-subtle");
-        var danger = Theme.Brush("color.danger.700");
+        var subtle = Theme.FieldBrush(false);
+        var danger = Theme.FieldBrush(true);
         Theme.Text("", "labelTiny").CopyTo(label);
         label.Text = Label + (Required ? " *" : "");
         label.Foreground = Error is null ? subtle : danger;

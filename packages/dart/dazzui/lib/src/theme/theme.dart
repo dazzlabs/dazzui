@@ -27,18 +27,18 @@ class ThemeData extends ThemeExtension<ThemeData> with DiagnosticableTreeMixin {
     );
   }
 
-  /// Studio Light — white cards on a lilac-grey canvas, the baseline.
-  static ThemeData studioLight() {
+  /// Cobalt Light — clear blue on a pale blue canvas.
+  static ThemeData cobaltLight() {
     return ThemeData(
-      vars: themeVariablesStudioLight,
+      vars: themeVariablesCobaltLight,
       brightness: Brightness.light,
     );
   }
 
-  /// Studio Dark — the same skeleton over a near-black canvas.
-  static ThemeData studioDark() {
+  /// Cobalt Dark — sky blue on a deep navy canvas.
+  static ThemeData cobaltDark() {
     return ThemeData(
-      vars: themeVariablesStudioDark,
+      vars: themeVariablesCobaltDark,
       brightness: Brightness.dark,
     );
   }
@@ -362,6 +362,8 @@ extension ThemeVariablesX on ThemeVariables {
     return VariantedWidgetStateColor(
       normal: controlColorNormalSurface,
       recessed: controlColorRecessedSurface,
+      part: 'surface',
+      tintColor: tintColor,
       filled: controlColorFilledSurface,
       tinted: controlColorTintedSurface,
       outlined: controlColorOutlinedSurface,
@@ -373,6 +375,8 @@ extension ThemeVariablesX on ThemeVariables {
     return VariantedWidgetStateColor(
       normal: controlColorNormalContent,
       recessed: controlColorRecessedContent,
+      part: 'content',
+      tintColor: tintColor,
       filled: controlColorFilledContent,
       tinted: controlColorTintedContent,
       outlined: controlColorOutlinedContent,

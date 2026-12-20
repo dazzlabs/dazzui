@@ -84,7 +84,7 @@ impl Render for Harness {
 fn setup(cx: &mut TestAppContext, icon: bool) -> (Entity<Harness>, &mut VisualTestContext) {
     cx.update(|cx| {
         dazzui::init(cx);
-        Theme::set("studio-light", cx);
+        Theme::set("cobalt-light", cx);
     });
     let (view, cx) = cx.add_window_view(|_, _| Harness {
         icon,
@@ -658,19 +658,19 @@ fn button_icon_button_and_toggle_paint_chromiums_transition_midpoints(cx: &mut T
             [0x5252521c, 0x404040eb, 0x262626eb],
         ),
         (
-            "studio-dark",
+            "cobalt-dark",
             0,
-            [0x6b4dff10, 0, 0xc9bbffff],
-            [0x6b4dff1c, 0, 0xcdc0ffeb],
+            [0x2563eb10, 0, 0xaed6ffff],
+            [0x2563eb1c, 0, 0xb7dbffeb],
         ),
         (
-            "studio-dark",
+            "cobalt-dark",
             1,
-            [0xffffff0e, 0, 0xdbdde9ff],
-            [0xffffff12, 0, 0xf2f3faff],
+            [0xffffff0e, 0, 0xd8e2f0ff],
+            [0xffffff12, 0, 0xf0f6ffff],
         ),
         (
-            "studio-dark",
+            "cobalt-dark",
             2,
             [0x52525210, 0xc9c9c9ff, 0xe1e1e1ff],
             [0x5252521c, 0xd4d4d4eb, 0xe5e5e5eb],

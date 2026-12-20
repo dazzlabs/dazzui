@@ -105,7 +105,7 @@ internal static class BehaviorTests
         Check(Walk(tree).OfType<TextBlock>().Any(label => label.Text == "Child"), "Controlled tree expansion did not open the branch.");
         tree.ExpandedIds = []; await Settle(shell);
         Check(!Walk(tree).OfType<TextBlock>().Any(label => label.Text == "Child"), "Controlled tree expansion did not close the branch.");
-        foreach (var themeName in new[] { "studio-light", "bright-light", "bright-dark", "graphite-light", "studio-dark" })
+        foreach (var themeName in new[] { "cobalt-light", "bright-light", "bright-dark", "graphite-light", "cobalt-dark" })
         {
             tree.Theme = new UI.Theme(themeName);
             foreach (var size in new[] { UI.ControlSize.Small, UI.ControlSize.Medium })
@@ -209,7 +209,7 @@ internal static class BehaviorTests
                 if (input is UI.Autocomplete autocomplete) autocomplete.Text = "Ag 文本";
                 if (input is UI.NumberField number) number.Value = 42;
                 if (input is UI.OtpField code) code.Value = "123456";
-                input.Theme = new UI.Theme("studio-dark");
+                input.Theme = new UI.Theme("cobalt-dark");
                 await Settle(shell);
                 Check(Walk(input).OfType<Control>().Where(control => control is TextBox or PasswordBox).All(editor => editor.Padding.Top > 0 && editor.Padding.Top == editor.Padding.Bottom),
                     $"{input.GetType().Name}: changing theme reset the editor padding.");
@@ -226,7 +226,7 @@ internal static class BehaviorTests
         var otp = new UI.OtpField { Value = "12" };
         var range = new UI.RangeSlider { Width = 240 };
         var action = new UI.Button { Content = "Open" };
-        var scope = new UI.ThemeScope { Theme = new("studio-light"), Content = new StackPanel { Spacing = 12, Children = { checkbox, group, form, otp, range, action } } };
+        var scope = new UI.ThemeScope { Theme = new("cobalt-light"), Content = new StackPanel { Spacing = 12, Children = { checkbox, group, form, otp, range, action } } };
         shell.ShowFixture(scope); await Settle(shell);
 
         Pattern<IToggleProvider>(checkbox, PatternInterface.Toggle).Toggle();

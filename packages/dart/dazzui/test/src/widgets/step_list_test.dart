@@ -7,7 +7,7 @@ void main() {
   testWidgets('active step tint reaches its spinner and trailing detail', (
     tester,
   ) async {
-    final theme = ThemeData.studioLight();
+    final theme = ThemeData.cobaltLight();
     await tester.pumpWidget(
       host(
         const SizedBox(

@@ -14,7 +14,7 @@ test('preserves semantic radius modes through real Terrazzo alias flattening', a
             $type: 'dimension',
             small: {
               $value: '{base.corner}',
-              $extensions: { mode: { studio: '9999px' } },
+              $extensions: { mode: { cobalt: '9999px' } },
             },
           },
           control: { $type: 'dimension', radius: { $value: '{radius.small}' } },
@@ -24,10 +24,10 @@ test('preserves semantic radius modes through real Terrazzo alias flattening', a
     { config }
   )
   const themes = generate(tokens, [
-    { mode: 'studio', selectors: ["[data-theme='studio-light']"] },
+    { mode: 'cobalt', selectors: ["[data-theme='cobalt-light']"] },
   ])
   assert.equal(themes['bright-light']['control.radius'].value, 8)
-  assert.equal(themes['studio-light']['control.radius'].value, 9999)
+  assert.equal(themes['cobalt-light']['control.radius'].value, 9999)
 })
 
 function generate(tokens, modeSelectors = []) {

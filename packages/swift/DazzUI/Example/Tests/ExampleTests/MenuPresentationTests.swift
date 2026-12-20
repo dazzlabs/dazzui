@@ -94,7 +94,7 @@ final class MenuPresentationTests: XCTestCase {
     @Published var presentation: MenuPresentation = .native
     @Published var shown = true
     @Published var mounted = true
-    @Published var theme = Theme(.studioDark, sizing: .system)
+    @Published var theme = Theme(.cobaltDark, sizing: .system)
   }
 
   private struct FloatingFixture: View {
@@ -244,7 +244,7 @@ final class MenuPresentationTests: XCTestCase {
         .item(
           MenuItem("Ada", icon: .add20Regular, shortcut: "⌘A", checked: true)),
         .item(MenuItem("Unavailable", checked: false, disabled: true)),
-      ], theme: Theme(.studioLight))
+      ], theme: Theme(.cobaltLight))
     XCTAssertEqual(session.appKitMenu.items[0].title, "People")
     XCTAssertTrue(session.appKitMenu.items[1].title.hasPrefix("Ada"))
     XCTAssertEqual(session.appKitMenu.items[1].title, "Ada\t⌘A")

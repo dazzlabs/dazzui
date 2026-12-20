@@ -2853,9 +2853,12 @@ test('native runtime resolves all theme/tint/variant/state recipes to the shared
             const id = `control.color.${variant}.${part}.${state}`
             const shade = source[`${id}.shade`]
             const bytes =
-              shade === undefined
+              source['control.color.tints']?.[
+                `${variant}.${part}.${state}.${tint}`
+              ] ??
+              (shade === undefined
                 ? source[`${id}.color`]
-                : source[`color.${tint}.${shade}`]
+                : source[`color.${tint}.${shade}`])
             const alpha = source[`${id}.alpha`] ?? 1
             const expected =
               '#' +
@@ -2891,7 +2894,7 @@ test('control sizes map to matching labels and tiny is typography only', () => {
 
 test('theme instances are isolated, unknown names and roles fail early', () => {
   const light = new DazzTokens()
-  const dark = new DazzTokens('studio-dark')
+  const dark = new DazzTokens('cobalt-dark')
   assert.notEqual(light.color('surface'), dark.color('surface'))
   assert.equal(light.metric('control.small.size'), 24)
   assert.equal(light.type('labelSmall').size, 12)
@@ -3160,8 +3163,8 @@ test('system snapshots cannot mutate an existing scope or sibling', () => {
   style.fieldFontSize = 16
   style.fieldHeight = 40
   style.typography = { bodySmall: { size: 14, leading: 20, weight: 400 } }
-  const first = new DazzTokens('studio-light', style)
-  const second = new DazzTokens('studio-dark', style)
+  const first = new DazzTokens('cobalt-light', style)
+  const second = new DazzTokens('cobalt-dark', style)
   style.fieldHeight = 999
   style.typography.bodySmall.size = 999
   first.systemStyle.fieldHeight = 999

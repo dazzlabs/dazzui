@@ -36,7 +36,7 @@ void main() {
       );
       expect(
         tester.getSize(find.byType(Preferences)).width,
-        ThemeData.studioLight().vars.preferencesWidth,
+        ThemeData.cobaltLight().vars.preferencesWidth,
       );
 
       await tester.pumpWidget(
@@ -57,7 +57,7 @@ void main() {
       // still stop at the cap, as an explicitly sized CSS flex item does.
       expect(
         tester.getSize(find.byType(PreferenceRow)).width,
-        ThemeData.studioLight().vars.preferencesWidth,
+        ThemeData.cobaltLight().vars.preferencesWidth,
       );
     });
   });

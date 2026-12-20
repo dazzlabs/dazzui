@@ -77,7 +77,7 @@ test('Mac themes use contextual controls without changing the other families', a
         family === 'macos27' ? '0px' : '1px'
       )
       await section.evaluate(node =>
-        node.setAttribute('data-theme', 'studio-light')
+        node.setAttribute('data-theme', 'cobalt-light')
       )
       assert.equal(await style('.dz-select__pair', 'display'), 'none')
       assert.equal(await style('.dz-button', 'fontWeight'), '600')

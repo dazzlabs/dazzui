@@ -19,7 +19,7 @@ fn main() {
         .with_assets(dazzui::Assets)
         .run(|cx: &mut App| {
             dazzui::init(cx);
-            Theme::set("studio-dark", cx);
+            Theme::set("cobalt-dark", cx);
             // … open a window whose views build with the components:
             // Button::new("save").variant(Variant::Filled).child("Save")
         });

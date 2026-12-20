@@ -83,7 +83,7 @@ fn sidebar_surfaces_and_independent_collapse_match_both_react_edges(cx: &mut Tes
         collapsed: None,
         paints: std::array::from_fn(|_| Rc::new(RefCell::new(Vec::new()))),
     });
-    for theme in ["bright-light", "studio-dark"] {
+    for theme in ["bright-light", "cobalt-dark"] {
         cx.update(|_, cx| Theme::set(theme, cx));
         for variant in [
             SidebarVariant::Sidebar,

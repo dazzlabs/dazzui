@@ -44,7 +44,7 @@ pub const SHADES: [u16; 11] = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 
 
 /// A role ladder: `color.primary.50` … `color.primary.950`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Ramp(pub [Color; 11]);
+pub struct Ramp(pub [Color; 11], pub crate::Tint);
 
 impl Ramp {
     /// The step a recipe names. A shade the ladder does not have is a
@@ -64,21 +64,29 @@ impl Ramp {
 pub enum Paint {
     Shade(u16, f32),
     Color(Color, f32),
+    /// Indexed by the ramp's generated tint index. Alpha stays independent.
+    Tinted(&'static [Color; 6], f32),
 }
 
 impl Paint {
+    /// The seed before any state opacity or spinner track treatment.
+    pub fn seed(self, ramp: &Ramp) -> Color {
+        match self {
+            Paint::Shade(shade, _) => ramp.shade(shade),
+            Paint::Color(color, _) => color,
+            Paint::Tinted(colors, _) => colors[ramp.1 as usize],
+        }
+    }
+
     /// The finished colour, against the ramp the control is tinted with.
     pub fn resolve(self, ramp: &Ramp) -> Hsla {
-        match self {
-            Paint::Shade(shade, alpha) => ramp.shade(shade).alpha(alpha),
-            Paint::Color(color, alpha) => color.alpha(alpha),
-        }
+        self.seed(ramp).alpha(self.opacity())
     }
 
     /// The alpha alone — a press dims by it.
     pub fn opacity(self) -> f32 {
         match self {
-            Paint::Shade(_, alpha) | Paint::Color(_, alpha) => alpha,
+            Paint::Shade(_, alpha) | Paint::Color(_, alpha) | Paint::Tinted(_, alpha) => alpha,
         }
     }
 }

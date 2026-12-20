@@ -105,7 +105,7 @@ fn main() {
         1.,
     )
     .unwrap();
-    shell.themes.select(Theme::new("studio-light").unwrap());
+    shell.themes.select(Theme::new("cobalt-light").unwrap());
     for width in [1120, 1000, 1280] {
         window.set_default_size(width, 720);
         settle();

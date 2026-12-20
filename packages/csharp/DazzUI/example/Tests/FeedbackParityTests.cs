@@ -27,7 +27,7 @@ internal static class FeedbackParityTests
             var meter = new Meter { Width = 200, Value = 20, Label = "Quota", ShowValue = true };
             var paragraph = new SkeletonText { Width = 200, Lines = 3 };
             var panel = new StackPanel { Spacing = 16, HorizontalAlignment = HorizontalAlignment.Left, Children = { progress, measured, skeleton, spinner, meter, paragraph } };
-            var scope = new ThemeScope { Theme = new Theme("studio-light"), Content = panel };
+            var scope = new ThemeScope { Theme = new Theme("cobalt-light"), Content = panel };
             shell.ShowFixture(scope);
             await Task.Delay(120); shell.UpdateLayout();
             Check(Math.Abs(Fill(progress).ActualWidth - 80) < .1, "Indeterminate progress must occupy forty percent of its track.");
@@ -77,7 +77,7 @@ internal static class FeedbackParityTests
             Check(Math.Abs(bars[^1].ActualWidth / bars[0].ActualWidth - scope.Theme.Number("skeleton.last-line-width")) < .01,
                 "The paragraph's last bar must use the shared width proportion.");
 
-            scope.Theme = new Theme("studio-dark");
+            scope.Theme = new Theme("cobalt-dark");
             await Task.Delay(100); shell.UpdateLayout();
             Check(brush.GradientStops[1].Color == scope.Theme.Color("color.surface-subtle"), "A live theme change must recolor an existing shimmer.");
 

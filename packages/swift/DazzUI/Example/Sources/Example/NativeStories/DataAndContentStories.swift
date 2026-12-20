@@ -11,7 +11,7 @@ extension NativeStories {
     summary: "Render Markdown, compare changes with DiffViewer and track trends with Stat and Sparkline.",
     preview: {
       Markdown(
-        "# Release notes\nWorkspace 2.0\n> Ready for review\n```ts\nconst theme = \"studio\"\n```"
+        "# Release notes\nWorkspace 2.0\n> Ready for review\n```ts\nconst theme = \"cobalt\"\n```"
       )
       .frame(maxWidth: 360)
     },

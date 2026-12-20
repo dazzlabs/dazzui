@@ -57,7 +57,7 @@ internal static class PresentationParityTests
         Check(offered == "copied text", "Copy must offer exactly the displayed source without trailing newlines.");
         Check(copy.Label == "Copied" && AutomationProperties.GetName(copy) == "Copied" && copy.Content is Icon { Glyph: FluentIcons.Common.Icon.Checkmark }, "Successful copying must update the visible glyph and accessible label.");
 
-        foreach (var name in new[] { "studio-dark", "bright-light" })
+        foreach (var name in new[] { "cobalt-dark", "bright-light" })
         {
             scope.Theme = new Theme(name);
             await Task.Delay(80); shell.UpdateLayout();

@@ -21,7 +21,7 @@ final class AsideCollapseTests: XCTestCase {
         Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
       }
     }
-    .theme(.studioLight)
+    .theme(.cobaltLight)
     .frame(width: width, height: height)
 
     let host = NSHostingView(rootView: root)

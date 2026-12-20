@@ -30,7 +30,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
         const root=createRoot(host)
         let key=0
         export const changes=[]
-        const options=['bright','studio','frost','graphite','ember','nocturne'].map(name=>({value:name+'-light',label:name,...(name==='bright'?{theme:''}:{})}))
+        const options=['bright','cobalt','frost','graphite','ember','nocturne'].map(name=>({value:name+'-light',label:name,...(name==='bright'?{theme:''}:{})}))
         export function mount({value, defaultValue, width=320, row=false, pair=false, variant, special=false, reset=false}={}) {
           if(reset)key++
           host.style.width=width+'px'
@@ -38,7 +38,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
             {value:'root',label:'Root',theme:''},
             {value:'bright-light',label:'Inherited Bright name'},
             {value:'unknown-theme',label:'Inherited unknown'},
-            {value:'alias',label:'Alias',theme:'studio-light'},
+            {value:'alias',label:'Alias',theme:'cobalt-light'},
           ]:options
           const swatches=h(PreferenceThemeSwatches,{key,options:choices,value,defaultValue,onValueChange(value){changes.push(value)}})
           const content=pair?h(PreferenceSection,{variant},
@@ -65,7 +65,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
     )
     await page.waitForFunction(() => window.conformance)
     await page.evaluate(async () => {
-      await window.conformance.show('preferences/3', 'studio-dark')
+      await window.conformance.show('preferences/3', 'cobalt-dark')
       document.getElementById('root').style.visibility = 'hidden'
       window.swatchesFixture = await import('/swatches-fixture.js')
     })
@@ -99,7 +99,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
     await page.keyboard.down('Space')
     assert.deepEqual(await checked(), ['bright'])
     await page.keyboard.up('Space')
-    assert.deepEqual(await checked(), ['studio'])
+    assert.deepEqual(await checked(), ['cobalt'])
     for (const name of ['frost', 'graphite', 'ember', 'nocturne']) {
       await page.keyboard.press('Tab')
       assert.equal(
@@ -120,7 +120,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
     await radios.nth(1).click()
     assert.deepEqual(await checked(), ['bright'])
     await mount({})
-    assert.deepEqual(await checked(), ['studio'])
+    assert.deepEqual(await checked(), ['cobalt'])
     const preview = () =>
       fixture.locator('.dz-preference-themes__window').evaluateAll(nodes =>
         nodes.map(node => ({
@@ -133,7 +133,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
       )
     const originalPreviews = await preview()
     const bright = originalPreviews[0].background
-    for (const host of ['bright-light', 'studio-dark', 'macos27-dark']) {
+    for (const host of ['bright-light', 'cobalt-dark', 'macos27-dark']) {
       await page.evaluate(
         host => window.conformance.show('preferences/3', host),
         host
@@ -234,7 +234,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
       reset: true,
       pair: true,
       width: 480,
-      defaultValue: 'studio-light',
+      defaultValue: 'cobalt-light',
     })
     const section = fixture.locator('.dz-preference-section')
     const rows = section.locator('.dz-preference-section__rows')

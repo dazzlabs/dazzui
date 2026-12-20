@@ -145,7 +145,7 @@ void main() {
       ),
     );
 
-    final ThemeVariables vars = ThemeData.studioLight().vars;
+    final ThemeVariables vars = ThemeData.cobaltLight().vars;
     expect(
       tester.getSize(find.byType(Select<String>)).height,
       vars.controlMediumSize,

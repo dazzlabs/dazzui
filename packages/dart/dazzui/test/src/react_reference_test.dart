@@ -849,8 +849,8 @@ void main() {
     ) async {
       for (final (ThemeData theme, ThemeVariables themeVars) in [
         (ThemeData.brightLight(), themeVariables),
-        (ThemeData.studioLight(), themeVariablesStudioLight),
-        (ThemeData.studioDark(), themeVariablesStudioDark),
+        (ThemeData.cobaltLight(), themeVariablesCobaltLight),
+        (ThemeData.cobaltDark(), themeVariablesCobaltDark),
         (ThemeData.brightDark(), themeVariablesBrightDark),
         (ThemeData.frostLight(), themeVariablesFrostLight),
         (ThemeData.frostDark(), themeVariablesFrostDark),

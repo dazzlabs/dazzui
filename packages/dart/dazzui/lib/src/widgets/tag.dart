@@ -139,11 +139,13 @@ class Tag extends StatelessWidget {
           drawn,
           states,
           seed,
+          tint: tint,
         );
         content = vars.controlColorContent.varianted<Color>(
           drawn,
           states,
           seed,
+          tint: tint,
         );
         border = vars.controlColorBorder.varianted<Color>(drawn, states, seed);
       }
@@ -157,6 +159,7 @@ class Tag extends StatelessWidget {
           TagVariant.outlined,
           const <WidgetState>{},
           seed,
+          tint: tint,
         );
       }
 

@@ -51,7 +51,7 @@ final class TreeViewportTests: XCTestCase {
         TreeNode(id: "row-\(index)", label: MeasuredLabel(index: index, counter: counter), text: "Entry \(index)")
       }
       let roots = [TreeNode(id: "root", label: "Expanded folder", children: leaves)]
-      let view = ScrollView { Tree(items: roots, expanded: ["root"]) }.theme(.studioLight)
+      let view = ScrollView { Tree(items: roots, expanded: ["root"]) }.theme(.cobaltLight)
       let renderer = Renderer(backend: FakeBackend(), root: AnyView(view), size: Size(width: 640, height: 480))
       renderer.mount()
       defer { renderer.unmount() }

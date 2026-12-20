@@ -35,7 +35,7 @@ impl Render for Rails {
 fn fixed_rail_keeps_outer_insets_and_spacing_between_groups(cx: &mut TestAppContext) {
     cx.update(|cx: &mut App| {
         dazzui::init(cx);
-        Theme::set("studio-light", cx);
+        Theme::set("cobalt-light", cx);
     });
     let (_, cx) = cx.add_window_view(|_, _| Rails);
     cx.simulate_resize(size(px(600.), px(300.)));

@@ -8,10 +8,10 @@
 #
 #   (no mode)      Bright Light  — warm paper, ink navy, acid green marker;
 #                                   the default, and what `:root` holds
-#   studio         Studio Light  — white cards on a lilac-grey canvas; the
-#                                   baseline, selected by every theme but
-#                                   Bright's pair
-#   dark           Studio Dark   — the same skeleton over a near-black canvas
+#   cobalt         Shared baseline inherited by every family except Bright
+#   dark           Shared dark values
+#   cobalt-light   Cobalt Light    — clear blue on white and pale blue
+#   cobalt-dark    Cobalt Dark     — sky blue on navy
 #   bright-dark    Bright Dark   — the same pair with the roles swapped
 #   frost          Frost Light    — slate-grey paper, teal accent
 #   frost-dark     Frost Dark     — that teal over a deep blue-slate canvas
@@ -29,12 +29,10 @@
 # corner alone — and Frost, whose teal reads correctly in both directions,
 # needs no such mode for its ramp at all.
 #
-# Bright is the one family with no mode of its own: its values are the
-# `$value`s, so Bright Light is `:root` and every other theme is written over
-# it. That is why `studio` is here at all: a token Bright re-points carries
-# Studio's value under `studio`, and every theme but Bright's pair selects
-# that mode, so the rest of the design keeps the values it was drawn at
-# without each family restating them.
+# Bright Light takes the token defaults on `:root`. The `cobalt` mode
+# supplies the shared baseline for the remaining families. Its original
+# violet ramp and neutral surfaces stay available to every inheriting
+# theme. Cobalt's blue ramp and surfaces live in its two appearance modes.
 #
 # The imported themes — Omarchy's and the desktops' — write nothing here.
 # Their modes are derived from `themes/*.yaml` by `scripts/themes.mjs` and
@@ -46,7 +44,9 @@ color:
       $value: "{base.color.ink.50}"
       $extensions:
         mode:
-          studio: "{base.color.brand.50}"
+          cobalt: "{base.color.brand.50}"
+          cobalt-light: "{base.color.cobalt.50}"
+          cobalt-dark: "{base.color.cobalt.50}"
           bright-dark: "{base.color.acid.50}"
           frost: "{base.color.frost.50}"
           graphite: "{base.color.graphite.50}"
@@ -58,7 +58,9 @@ color:
       $value: "{base.color.ink.100}"
       $extensions:
         mode:
-          studio: "{base.color.brand.100}"
+          cobalt: "{base.color.brand.100}"
+          cobalt-light: "{base.color.cobalt.100}"
+          cobalt-dark: "{base.color.cobalt.100}"
           bright-dark: "{base.color.acid.100}"
           frost: "{base.color.frost.100}"
           graphite: "{base.color.graphite.100}"
@@ -70,7 +72,9 @@ color:
       $value: "{base.color.ink.200}"
       $extensions:
         mode:
-          studio: "{base.color.brand.200}"
+          cobalt: "{base.color.brand.200}"
+          cobalt-light: "{base.color.cobalt.200}"
+          cobalt-dark: "{base.color.cobalt.200}"
           bright-dark: "{base.color.acid.200}"
           frost: "{base.color.frost.200}"
           graphite: "{base.color.graphite.200}"
@@ -82,7 +86,9 @@ color:
       $value: "{base.color.ink.300}"
       $extensions:
         mode:
-          studio: "{base.color.brand.300}"
+          cobalt: "{base.color.brand.300}"
+          cobalt-light: "{base.color.cobalt.300}"
+          cobalt-dark: "{base.color.cobalt.300}"
           bright-dark: "{base.color.acid.300}"
           frost: "{base.color.frost.300}"
           graphite: "{base.color.graphite.300}"
@@ -94,7 +100,9 @@ color:
       $value: "{base.color.ink.400}"
       $extensions:
         mode:
-          studio: "{base.color.brand.400}"
+          cobalt: "{base.color.brand.400}"
+          cobalt-light: "{base.color.cobalt.400}"
+          cobalt-dark: "{base.color.cobalt.400}"
           bright-dark: "{base.color.acid.400}"
           frost: "{base.color.frost.400}"
           graphite: "{base.color.graphite.400}"
@@ -106,7 +114,9 @@ color:
       $value: "{base.color.ink.500}"
       $extensions:
         mode:
-          studio: "{base.color.brand.500}"
+          cobalt: "{base.color.brand.500}"
+          cobalt-light: "{base.color.cobalt.500}"
+          cobalt-dark: "{base.color.cobalt.500}"
           bright-dark: "{base.color.acid.500}"
           frost: "{base.color.frost.500}"
           graphite: "{base.color.graphite.500}"
@@ -118,7 +128,9 @@ color:
       $value: "{base.color.ink.600}"
       $extensions:
         mode:
-          studio: "{base.color.brand.600}"
+          cobalt: "{base.color.brand.600}"
+          cobalt-light: "{base.color.cobalt.600}"
+          cobalt-dark: "{base.color.cobalt.600}"
           bright-dark: "{base.color.acid.600}"
           frost: "{base.color.frost.600}"
           graphite: "{base.color.graphite.600}"
@@ -130,7 +142,9 @@ color:
       $value: "{base.color.ink.700}"
       $extensions:
         mode:
-          studio: "{base.color.brand.700}"
+          cobalt: "{base.color.brand.700}"
+          cobalt-light: "{base.color.cobalt.700}"
+          cobalt-dark: "{base.color.cobalt.700}"
           bright-dark: "{base.color.acid.700}"
           frost: "{base.color.frost.700}"
           graphite: "{base.color.graphite.700}"
@@ -142,7 +156,9 @@ color:
       $value: "{base.color.ink.800}"
       $extensions:
         mode:
-          studio: "{base.color.brand.800}"
+          cobalt: "{base.color.brand.800}"
+          cobalt-light: "{base.color.cobalt.800}"
+          cobalt-dark: "{base.color.cobalt.800}"
           bright-dark: "{base.color.acid.800}"
           frost: "{base.color.frost.800}"
           graphite: "{base.color.graphite.800}"
@@ -154,7 +170,9 @@ color:
       $value: "{base.color.ink.900}"
       $extensions:
         mode:
-          studio: "{base.color.brand.900}"
+          cobalt: "{base.color.brand.900}"
+          cobalt-light: "{base.color.cobalt.900}"
+          cobalt-dark: "{base.color.cobalt.900}"
           bright-dark: "{base.color.acid.900}"
           frost: "{base.color.frost.900}"
           graphite: "{base.color.graphite.900}"
@@ -166,7 +184,9 @@ color:
       $value: "{base.color.ink.950}"
       $extensions:
         mode:
-          studio: "{base.color.brand.950}"
+          cobalt: "{base.color.brand.950}"
+          cobalt-light: "{base.color.cobalt.950}"
+          cobalt-dark: "{base.color.cobalt.950}"
           bright-dark: "{base.color.acid.950}"
           frost: "{base.color.frost.950}"
           graphite: "{base.color.graphite.950}"
@@ -404,7 +424,9 @@ color:
     $extensions:
       mode:
         dark: "#0a0b10"
-        studio: "#eeecf6"
+        cobalt: "#eeecf6"
+        cobalt-light: "#e3edf9"
+        cobalt-dark: "#050d18"
         bright-dark: "#060b12"
         frost: "#e5edf0"
         frost-dark: "#070d11"
@@ -421,7 +443,9 @@ color:
     $extensions:
       mode:
         dark: "#0d0f14"
-        studio: "#ffffff"
+        cobalt: "#ffffff"
+        cobalt-light: "#ffffff"
+        cobalt-dark: "#0a1525"
         bright-dark: "#0c141e"
         frost: "#ffffff"
         frost-dark: "#0d151a"
@@ -435,7 +459,7 @@ color:
   # inner row. Each value is the card the artboard draws: 4c's #f7f7fa with
   # a .08 edge and 4a's #12141a; 4b's cards are *white* on the warm paper and
   # 4e's are #141d29 on the columns and in the menubar popup. "Off" is away
-  # from the paper in every theme, and Bright's is up where Studio's is down —
+  # from the paper in every theme, and Bright's is up where Cobalt's is down —
   # which is why this role and `surface-chrome` coincide in Bright Light: the
   # design draws its cards and its bars in the same white. The columns a
   # window is built out of are `surface-column`, not this. `surface-sunken`
@@ -448,7 +472,9 @@ color:
     $extensions:
       mode:
         dark: "#12141a"
-        studio: "#f7f7fa"
+        cobalt: "#f7f7fa"
+        cobalt-light: "#f2f7fd"
+        cobalt-dark: "#111f32"
         bright-dark: "#141d29"
         frost: "#f2f6f8"
         frost-dark: "#111a20"
@@ -467,7 +493,9 @@ color:
     $extensions:
       mode:
         dark: "#262a34"
-        studio: "#e3e3ec"
+        cobalt: "#e3e3ec"
+        cobalt-light: "#dce7f4"
+        cobalt-dark: "#21354e"
         bright-dark: "#1c2734"
         frost: "#dbe6ea"
         frost-dark: "#23333d"
@@ -493,7 +521,9 @@ color:
     $extensions:
       mode:
         dark: "#ffffff12"
-        studio: "#14162a0f"
+        cobalt: "#14162a0f"
+        cobalt-light: "#0a25470f"
+        cobalt-dark: "#ffffff12"
         bright-dark: "#f2f4ef12"
         frost: "#0e1f260f"
         frost-dark: "#ffffff12"
@@ -513,7 +543,9 @@ color:
     $extensions:
       mode:
         dark: "#1b1e26"
-        studio: "#f0f0f5"
+        cobalt: "#f0f0f5"
+        cobalt-light: "#eaf2fc"
+        cobalt-dark: "#192b42"
         bright-dark: "#16202c"
         frost: "#ecf2f4"
         frost-dark: "#18262e"
@@ -532,7 +564,9 @@ color:
     $extensions:
       mode:
         dark: "#3a3f4d"
-        studio: "#ffffff"
+        cobalt: "#ffffff"
+        cobalt-light: "#ffffff"
+        cobalt-dark: "#304865"
         bright-dark: "#2a3644"
         frost: "#ffffff"
         frost-dark: "#374b57"
@@ -558,7 +592,9 @@ color:
     $extensions:
       mode:
         dark: "#12141a"
-        studio: "#ffffff"
+        cobalt: "#ffffff"
+        cobalt-light: "#ffffff"
+        cobalt-dark: "#15263b"
         bright-dark: "#111a26"
         frost: "#ffffff"
         frost-dark: "#111a20"
@@ -569,7 +605,7 @@ color:
         nocturne: "#ffffff"
         nocturne-dark: "#232532"
   # The bars a window is built out of: a dialog's footer, a table's header,
-  # a titlebar. Studio takes the strip one step back from the paper, the
+  # a titlebar. Cobalt takes the strip one step back from the paper, the
   # same step a card takes, which is why it looks like `surface-muted` and
   # is not: Bright inverts the pair, and its bars are pure white on the warm
   # paper. A footer that borrowed the card fill would sit darker than the
@@ -580,7 +616,9 @@ color:
     $extensions:
       mode:
         dark: "#12141a"
-        studio: "#f7f7fa"
+        cobalt: "#f7f7fa"
+        cobalt-light: "#f2f7fd"
+        cobalt-dark: "#111f32"
         bright-dark: "#111a26"
         frost: "#f2f6f8"
         frost-dark: "#111a20"
@@ -605,7 +643,9 @@ color:
     $extensions:
       mode:
         dark: "#0a0c11"
-        studio: "#fafafc"
+        cobalt: "#fafafc"
+        cobalt-light: "#f7faff"
+        cobalt-dark: "#08111e"
         bright-dark: "#0a111a"
         frost: "#f2f6f8"
         frost-dark: "#111a20"
@@ -630,7 +670,9 @@ color:
     $extensions:
       mode:
         dark: "#f2f3fa"
-        studio: "#12142a"
+        cobalt: "#12142a"
+        cobalt-light: "#0d203b"
+        cobalt-dark: "#f0f6ff"
         bright-dark: "#f2f4ef"
         frost: "#0e1f26"
         frost-dark: "#eaf3f7"
@@ -649,7 +691,9 @@ color:
     $extensions:
       mode:
         dark: "#c3c8dc"
-        studio: "#3c405c"
+        cobalt: "#3c405c"
+        cobalt-light: "#2d4462"
+        cobalt-dark: "#c2d4eb"
         bright-dark: "#f2f4efc7"
         frost: "#2f4c58"
         frost-dark: "#bcd0d9"
@@ -665,7 +709,7 @@ color:
   # neither substitutes — a sidebar set in the first reads heavier than the
   # design, and in the second the rows go quiet enough to look disabled.
   #
-  # Studio Dark is the deliberate exception: it writes `content-muted`'s
+  # Cobalt Dark is the deliberate exception: it writes `content-muted`'s
   # value, one ink for both roles, because the compressed dark ladder has no
   # step between them worth a third grey. The roles stay separate so the
   # themes that do separate them can.
@@ -675,7 +719,9 @@ color:
     $extensions:
       mode:
         dark: "#9aa1bb"
-        studio: "#4a4f6b"
+        cobalt: "#4a4f6b"
+        cobalt-light: "#3c5576"
+        cobalt-dark: "#9eb6d3"
         bright-dark: "#f2f4efb3"
         frost: "#3a5b68"
         frost-dark: "#93aab5"
@@ -691,7 +737,9 @@ color:
     $extensions:
       mode:
         dark: "#9aa1bb"
-        studio: "#565b78"
+        cobalt: "#565b78"
+        cobalt-light: "#496282"
+        cobalt-dark: "#9eb6d3"
         bright-dark: "#f2f4efa8"
         frost: "#456573"
         frost-dark: "#93aab5"
@@ -710,7 +758,9 @@ color:
     $extensions:
       mode:
         dark: "#8b93b0"
-        studio: "#8c92aa"
+        cobalt: "#8c92aa"
+        cobalt-light: "#7b92ac"
+        cobalt-dark: "#849ebc"
         bright-dark: "#f2f4ef73"
         frost: "#7794a0"
         frost-dark: "#7f99a4"
@@ -726,7 +776,9 @@ color:
     $extensions:
       mode:
         dark: "#6a7090"
-        studio: "#a2a7bd"
+        cobalt: "#a2a7bd"
+        cobalt-light: "#99adc3"
+        cobalt-dark: "#647e9d"
         bright-dark: "#f2f4ef61"
         frost: "#9ab1ba"
         frost-dark: "#62808d"
@@ -738,21 +790,17 @@ color:
         nocturne-dark: "#595d6c"
   # Separators are an alpha of the ink, not a grey, so one hairline reads the
   # same over a card, a sidebar and a popover without a value per surface.
-  # Studio and Bright take the alpha their artboards rule with: a row or a
-  # column edge on 4c is the ink at .06–.07 and on 4b at .07–.08, and on the
-  # dark boards white at .05–.06 and the paper ink at .07–.08 — so 7% and 8%
-  # over paper, 6% and 8% over the dark ground. Nocturne's are read off its
-  # own mockups, ink at 13% over paper and 16% over the dark ground, and the
-  # three families with no artboard keep those heavier numbers, since a
-  # hairline is the one place the two designs the system is drawn to
-  # disagree, and each family follows the one it was read from.
+  # Cobalt uses 8% on paper and 7% on navy. Bright uses 8% in both
+  # appearances. The other drawn families use 13% and 16%.
   border:
     $type: color
     $value: "#111c2e14"
     $extensions:
       mode:
         dark: "#ffffff0f"
-        studio: "#14162a12"
+        cobalt: "#14162a12"
+        cobalt-light: "#09274714"
+        cobalt-dark: "#ffffff12"
         bright-dark: "#f2f4ef14"
         frost: "#0e1f2621"
         frost-dark: "#ffffff29"
@@ -762,24 +810,18 @@ color:
         ember-dark: "#ffffff29"
         nocturne: "#23242e21"
         nocturne-dark: "#e9e9ed29"
-  # The heavier hairline a floating surface is edged with — dialog, menu,
-  # toast, and the card's own edge. A popover cut with the inline separator
-  # weight stops separating from what it floats over, so this one keeps its
-  # rung above `border`: on 4a, 4c, 4b and 4e a window, a card or a dialog is
-  # edged at .08–.09 where a row is ruled at .06–.07, so Studio and Bright
-  # take 9%; Nocturne and the families read beside it keep 17% over paper and
-  # 20% over the dark ground, the same step above their heavier rule. That
-  # lands it beside the opaque `border-muted` a control is outlined in rather
-  # than under it, which is right: on a dark ground a dialog's edge and a
-  # checkbox's outline are the same weight, and what tells them apart is that
-  # only one of them is a control.
+  # Floating surfaces and cards use a stronger edge than inline rows.
+  # Cobalt takes 14% on paper and 13% on navy. Bright takes 9% in both
+  # appearances. The other drawn families take 17% and 20%.
   border-strong:
     $type: color
     $value: "#111c2e17"
     $extensions:
       mode:
         dark: "#ffffff17"
-        studio: "#14162a17"
+        cobalt: "#14162a17"
+        cobalt-light: "#09274724"
+        cobalt-dark: "#ffffff21"
         bright-dark: "#f2f4ef17"
         frost: "#0e1f262b"
         frost-dark: "#ffffff33"
@@ -789,31 +831,27 @@ color:
         ember-dark: "#ffffff33"
         nocturne: "#23242e2b"
         nocturne-dark: "#e9e9ed33"
-  # The drawn outline of an unselected checkbox, radio or step marker, and
-  # the rule under a divider. Heavier than a hairline on purpose: this one is
-  # a control's edge rather than a separation between regions, and the
-  # artboards draw it in the muted *ink*, not a pale grey — 4c's radios and
-  # checkboxes are 1.5px #5f6478 and 4a's #363c4d — so an unticked box reads
-  # as a control at rest rather than as a ghost of one. The three families
-  # with no artboard take their own muted ink for the same reason; Nocturne
-  # keeps the rung its mockups draw.
+  # Empty checkboxes and radios need a visible outline. Hairlines keep
+  # the quieter border and border-strong roles.
   border-muted:
     $type: color
-    $value: "#111c2e40"
+    $value: "#111c2e80"
     $extensions:
       mode:
-        dark: "#363c4d"
-        studio: "#5f6478"
-        bright-dark: "#35414f"
+        dark: "#f2f3fa66"
+        cobalt: "#5f6478"
+        cobalt-light: "#597390"
+        cobalt-dark: "#f0f6ff66"
+        bright-dark: "#f2f4ef66"
         frost: "#456573"
-        frost-dark: "#32454f"
+        frost-dark: "#eaf3f766"
         graphite: "#57575f"
-        graphite-dark: "#38383f"
+        graphite-dark: "#f4f4f666"
         ember: "#6a5747"
-        ember-dark: "#443a2d"
-        nocturne: "#d8d9e4"
-        nocturne-dark: "#3f424d"
-  # What is printed on a filled accent control. White on the Studio violet;
+        ember-dark: "#f6efe466"
+        nocturne: "#23242e8c"
+        nocturne-dark: "#e9e9ed66"
+  # What is printed on a filled accent control. White on Cobalt Light, navy on Cobalt Dark;
   # in Bright the primary action is ink navy printed with acid green, and
   # Bright Dark is that exact pair inverted. This is a role rather than a
   # constant precisely because those two disagree — a filled button that
@@ -823,7 +861,9 @@ color:
     $value: "#d6ff3f"
     $extensions:
       mode:
-        studio: "#ffffff"
+        cobalt: "#ffffff"
+        cobalt-light: "#ffffff"
+        cobalt-dark: "#061d3b"
         bright-dark: "#111c2e"
         frost: "#ffffff"
         frost-dark: "#04171d"
@@ -927,6 +967,8 @@ control:
             $extensions:
               mode:
                 dark: 500
+                cobalt-dark: 400
+                nocturne: 700
         hovered:
           $type: number
           shade:
@@ -934,6 +976,10 @@ control:
             $extensions:
               mode:
                 dark: 600
+                cobalt-dark: 300
+                frost-dark: 400
+                nocturne: 800
+                nocturne-dark: 400
       content:
         normal:
           color:

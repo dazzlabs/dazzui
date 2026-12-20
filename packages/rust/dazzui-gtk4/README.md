@@ -148,7 +148,7 @@ before presenting; resizing updates the same popup. `DrawerClose` maps to
 native popup dismissal. Tests cover all four edges, RTL, resizing, retained
 edits, focus entry/return, and real X11 Escape and scrim clicks on Omarchy's
 isolated display. Source title, subtitle, header, body and footer bounds also
-match the open 800×600 reference in Studio Light. Swipe dismissal, transition
+match the open 800×600 reference in Cobalt Light. Swipe dismissal, transition
 motion, controlled open state, rich headings and relative sizing remain gaps;
 the mapped stories do not establish those behaviours or screen-reader parity.
 
@@ -344,7 +344,7 @@ in the shared format:
 
 ```sh
 example/tool/conformance.sh --out /tmp/dazzui-gtk4-readings \
-  --themes studio-light,bright-dark --scenes button,checkbox,switch
+  --themes cobalt-light,bright-dark --scenes button,checkbox,switch
 ```
 
 Use `--themes drawn|all|<names>`, `--scenes <story ids>`, and `--no-images`.

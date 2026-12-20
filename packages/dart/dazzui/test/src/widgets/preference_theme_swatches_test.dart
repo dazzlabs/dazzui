@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../host.dart';
 
 const options = [
-  PreferenceThemeOption(value: 'paper', label: 'Studio', theme: ''),
+  PreferenceThemeOption(value: 'paper', label: 'Cobalt', theme: ''),
   PreferenceThemeOption(
     value: 'night',
     label: 'Nocturne',
@@ -55,7 +55,7 @@ void main() {
       (color.g * 255).round(),
       (color.b * 255).round(),
     ];
-    await tester.pumpWidget(control(ThemeData.studioDark()));
+    await tester.pumpWidget(control(ThemeData.cobaltDark()));
     await tester.pump();
     // Inside each window's column, clear of the border and rounded corner.
     expect(await pixel(4, 12), rgb(themeVariables.colorSurfaceColumn));
@@ -168,7 +168,7 @@ void main() {
                             PreferenceThemeOption(
                               value: '$row-$i',
                               label: 'Theme $i',
-                              theme: 'studio-light',
+                              theme: 'cobalt-light',
                             ),
                         ],
                       ),
@@ -220,7 +220,7 @@ void main() {
                     PreferenceThemeOption(
                       value: '$i',
                       label: 'Theme $i',
-                      theme: 'studio-light',
+                      theme: 'cobalt-light',
                     ),
                 ],
               ),

@@ -42,7 +42,7 @@ public extension ThemeName {
     family.themeName(for: scheme)
   }
 
-  /// Resolves a theme family identifier (e.g. `"bright"`, `"studio"`, `"windows11"`,
+  /// Resolves a theme family identifier (e.g. `"bright"`, `"cobalt"`, `"windows11"`,
   /// `"omarchy-tokyo-night"`) and light/dark flag into a `ThemeName`.
   static func resolve(
     family: String,

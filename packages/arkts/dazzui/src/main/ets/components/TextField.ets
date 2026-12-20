@@ -190,7 +190,7 @@ export struct DazzTextField {
     }
       if (this.validationError) {
         Text(this.validationError).fontSize(this.tokens.fontSize(this.tokens.type('captionSmall').size))
-          .fontColor(this.tokens.color('danger.700')).margin({ top: this.tokens.metric('spacing.1') })
+          .fontColor(this.tokens.color('field-error')).margin({ top: this.tokens.metric('spacing.1') })
       }
     }.width('100%').alignItems(HorizontalAlign.Start)
   }

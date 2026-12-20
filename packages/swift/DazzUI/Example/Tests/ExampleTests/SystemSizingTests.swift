@@ -43,8 +43,8 @@ final class SystemSizingTests: XCTestCase {
         accuracy: 0.001)
       XCTAssertGreaterThan(control.height, control.fontSize)
     }
-    XCTAssertEqual(Theme(.studioLight).sizing, .design)
-    XCTAssertEqual(Theme(.studioLight, sizing: .system).vars.bodyMedium.size, body)
+    XCTAssertEqual(Theme(.cobaltLight).sizing, .design)
+    XCTAssertEqual(Theme(.cobaltLight, sizing: .system).vars.bodyMedium.size, body)
   }
 
   func testAllThemesResolveSystemSizingWithoutChangingPaintOrTimings() {
@@ -120,10 +120,10 @@ final class SystemSizingTests: XCTestCase {
   }
 
   func testAbsoluteScalingAndCache() {
-    let base = Theme(.studioLight)
-    let large = Theme(.studioLight, scaling: 1.15)
+    let base = Theme(.cobaltLight)
+    let large = Theme(.cobaltLight, scaling: 1.15)
     XCTAssertEqual(large.vars.storageIdentity, base.scaled(to: 1.15).vars.storageIdentity)
-    XCTAssertEqual(large.scaled(to: 0.85), Theme(.studioLight, scaling: 0.85))
+    XCTAssertEqual(large.scaled(to: 0.85), Theme(.cobaltLight, scaling: 0.85))
     for invalid in [CGFloat.zero, -1, .infinity, .nan] {
       XCTAssertEqual(large.scaled(to: invalid), base)
     }
@@ -137,14 +137,14 @@ final class SystemSizingTests: XCTestCase {
   func testRenderedUserScaledControls() {
     for sizing in ThemeSizing.allCases {
       for factor in [CGFloat(0.85), 1, 1.10, 1.15] {
-        let base = Theme(.studioLight, sizing: sizing).vars
+        let base = Theme(.cobaltLight, sizing: sizing).vars
         let button = NSHostingView(rootView: DazzUI.Button(size: .medium, action: {}) { Text("Save") }
-          .theme(.studioLight, sizing: sizing, scaling: factor))
+          .theme(.cobaltLight, sizing: sizing, scaling: factor))
         // NSHostingView rounds its fitting size up to whole points. The token
         // tests above check the fractional values before AppKit measures them.
         XCTAssertEqual(button.fittingSize.height, ceil(base.controlMediumSize * factor))
         let icon = NSHostingView(rootView: Icon(Image(systemName: "plus"))
-          .theme(family: .studio, mode: .light, sizing: sizing, scaling: factor))
+          .theme(family: .cobalt, mode: .light, sizing: sizing, scaling: factor))
         XCTAssertEqual(icon.fittingSize.width, ceil(base.iconMedium * factor))
       }
     }
@@ -163,7 +163,7 @@ final class SystemSizingTests: XCTestCase {
       DazzUI.TextField(text: $text)
         .modifier(
           SystemThemeModifier(
-            name: .studioLight, sizing: model.sizing, scaling: model.scaling,
+            name: .cobaltLight, sizing: model.sizing, scaling: model.scaling,
             readMetrics: { model.metrics }
           )
         )
@@ -202,7 +202,7 @@ final class SystemSizingTests: XCTestCase {
     }
     for sizing in [ThemeSizing.system, .design] {
       model.sizing = sizing
-      let base = Theme(.studioLight, sizing: sizing).vars.controlMediumContent.size
+      let base = Theme(.cobaltLight, sizing: sizing).vars.controlMediumContent.size
       for factor in [CGFloat(0.85), 1.10, 1.15, 1] {
         model.scaling = factor
         RunLoop.main.run(until: Date().addingTimeInterval(0.05))
@@ -218,7 +218,7 @@ final class SystemSizingTests: XCTestCase {
 
   func testEveryStoryRendersAtLargestTestedSystemSize() throws {
     let metrics = scaled(SystemSizingMetrics.read(), by: 2.25)
-    for name in [ThemeName.studioLight, .studioDark] {
+    for name in [ThemeName.cobaltLight, .cobaltDark] {
       for story in GalleryStories.all {
         let host = NSHostingView(rootView: story.preview.makeView()
           .environment(\.theme, Theme(name, sizing: .system, metrics: metrics))

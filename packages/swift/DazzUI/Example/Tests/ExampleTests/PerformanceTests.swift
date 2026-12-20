@@ -45,7 +45,7 @@ final class PerformanceTests: XCTestCase {
 
   func testColorMathCacheDeduplicatesDerivedSemanticColors() {
     ColorMathCache.shared.resetForTesting()
-    let vars = ThemeVariables.studioLight
+    let vars = ThemeVariables.cobaltLight
 
     for _ in 0..<50 {
       _ = vars.accentSurface
@@ -59,7 +59,7 @@ final class PerformanceTests: XCTestCase {
 
   func testTypeStyleCssBaselineSharesTypeMetricsCache() {
     TypeMetricsCache.shared.resetForTesting()
-    let body = ThemeVariables.studioLight.bodyMedium
+    let body = ThemeVariables.cobaltLight.bodyMedium
 
     let natural = body.naturalLineHeight
     let baseline1 = body.cssBaseline
@@ -99,7 +99,7 @@ final class PerformanceTests: XCTestCase {
           builds.count += 1
           return Text("Panel").frame(width: 120, height: 40)
         }
-        .theme(.studioLight)
+        .theme(.cobaltLight)
     }
   }
 
@@ -138,7 +138,7 @@ final class PerformanceTests: XCTestCase {
           )
         }
       }
-      .theme(.studioLight)
+      .theme(.cobaltLight)
     )
 
     XCTAssertEqual(labelBuilds.count, 0, "Resting tooltips must not evaluate their label builder")
@@ -159,7 +159,7 @@ final class PerformanceTests: XCTestCase {
           selection: .constant("a")
         )
       }
-      .theme(.studioLight)
+      .theme(.cobaltLight)
       .menuPresentation(.custom)
     )
 
@@ -179,7 +179,7 @@ final class PerformanceTests: XCTestCase {
             return [.item(MenuItem("One"))]
           }
         )
-        .theme(.studioLight)
+        .theme(.cobaltLight)
         .menuPresentation(.native)
     )
 
@@ -220,7 +220,7 @@ final class PerformanceTests: XCTestCase {
           ToasterViewport()
         }
       }
-      .theme(.studioLight)
+      .theme(.cobaltLight)
       .overlayHost()
     )
 
@@ -250,7 +250,7 @@ final class PerformanceTests: XCTestCase {
     let baseline = SystemSizingTicker.shared.listenerCount
     _ = host(
       Text("Design")
-        .theme(.studioLight, sizing: .design)
+        .theme(.cobaltLight, sizing: .design)
     )
     XCTAssertEqual(
       SystemSizingTicker.shared.listenerCount,
@@ -277,7 +277,7 @@ final class PerformanceTests: XCTestCase {
       "ThemeVariables must remain pointer-sized (COW-boxed) to avoid multi-KB copies in SwiftUI bodies"
     )
 
-    let original = ThemeVariables.studioLight
+    let original = ThemeVariables.cobaltLight
     let originalSpacing = original.spacing4
     let originalSurface = original.controlColor(.normal, .surface, tint: .primary, state: .normal)
 
@@ -302,8 +302,8 @@ final class PerformanceTests: XCTestCase {
     let themes: [ThemeVariables] = [
       .brightLight,
       .brightDark,
-      .studioLight,
-      .studioDark,
+      .cobaltLight,
+      .cobaltDark,
     ]
     for vars in themes {
       for variant in ControlVariant.allCases {
@@ -312,16 +312,22 @@ final class PerformanceTests: XCTestCase {
             let cached = vars.controlColors(variant: variant, tint: tint, state: state)
             let expectedSurface = vars.resolve(
               vars.descriptor(variant, .surface),
+              variant: variant,
+              part: .surface,
               tint: tint,
               state: state
             )
             let expectedBorder = vars.resolve(
               vars.descriptor(variant, .border),
+              variant: variant,
+              part: .border,
               tint: tint,
               state: state
             )
             let expectedContent = vars.resolve(
               vars.descriptor(variant, .content),
+              variant: variant,
+              part: .content,
               tint: tint,
               state: state
             )
@@ -347,7 +353,7 @@ final class PerformanceTests: XCTestCase {
   }
 
   func testTypeStylePrecomputedFontAndEquality() {
-    let vars = ThemeVariables.studioLight
+    let vars = ThemeVariables.cobaltLight
     let style = vars.bodyMedium
     XCTAssertEqual(style.font, style.resolvedFont(weight: nil))
     XCTAssertEqual(
@@ -415,7 +421,7 @@ final class PerformanceTests: XCTestCase {
   // MARK: - Round 3 caches, layout & sizing isolation
 
   func testControlMetricsCacheAndInvalidationOnMutation() {
-    let original = ThemeVariables.studioLight
+    let original = ThemeVariables.cobaltLight
     let initialSmall = original.metrics(.small)
     XCTAssertEqual(initialSmall.size, original.controlSmallSize)
     XCTAssertEqual(initialSmall.content, original.controlSmallContent)
@@ -425,7 +431,7 @@ final class PerformanceTests: XCTestCase {
     XCTAssertEqual(copy.metrics(.small).size, 99)
     XCTAssertEqual(original.metrics(.small).size, initialSmall.size)
 
-    let systemTheme = Theme(.studioLight, sizing: .system)
+    let systemTheme = Theme(.cobaltLight, sizing: .system)
     for size in DazzUI.ControlSize.allCases {
       let m1 = systemTheme.vars.metrics(size)
       let m2 = systemTheme.vars.metrics(size)
@@ -442,7 +448,7 @@ final class PerformanceTests: XCTestCase {
     }
     _ = host(
       Text("Design only")
-        .modifier(SystemThemeModifier(name: .studioLight, sizing: .design, readMetrics: probe))
+        .modifier(SystemThemeModifier(name: .cobaltLight, sizing: .design, readMetrics: probe))
     )
     XCTAssertEqual(
       probes.count, 0,
@@ -488,7 +494,7 @@ final class PerformanceTests: XCTestCase {
         SkeletonText(lines: 3)
       }
       .frame(width: 240)
-      .theme(.studioLight)
+      .theme(.cobaltLight)
     )
   }
 
@@ -560,7 +566,7 @@ final class PerformanceTests: XCTestCase {
         }
       }
       .environment(\.layoutDirection, layoutDirection)
-      .theme(.studioLight)
+      .theme(.cobaltLight)
     )
     return box.rect
   }
@@ -607,7 +613,7 @@ final class PerformanceTests: XCTestCase {
         }
       }
       .frame(maxWidth: .infinity)
-      .theme(.studioLight)
+      .theme(.cobaltLight)
     )
   }
 
@@ -684,7 +690,7 @@ final class PerformanceTests: XCTestCase {
   private final class ParentTick: ObservableObject {
     @Published var tick = 0
     @Published var sizing: ThemeSizing = .system
-    @Published var themeName: ThemeName = .studioLight
+    @Published var themeName: ThemeName = .cobaltLight
   }
 
   private struct SystemSizingRedrawProbe: View {
@@ -718,7 +724,7 @@ final class PerformanceTests: XCTestCase {
 
     for i in 1...10 {
       state.tick = i
-      state.themeName = i.isMultiple(of: 2) ? .studioLight : .studioDark
+      state.themeName = i.isMultiple(of: 2) ? .cobaltLight : .cobaltDark
       RunLoop.main.run(until: Date().addingTimeInterval(0.01))
     }
 
@@ -742,7 +748,7 @@ final class PerformanceTests: XCTestCase {
           Text("Anchor")
         }
       )
-      .theme(.studioLight)
+      .theme(.cobaltLight)
     )
 
     XCTAssertEqual(labelBuilds.count, 0)
@@ -816,7 +822,7 @@ final class PerformanceTests: XCTestCase {
 
     _ = host(
       CodeBlock(code: "alpha\r\nbeta\r\ngamma\r\n", lineNumbers: true)
-        .theme(.studioLight)
+        .theme(.cobaltLight)
     )
   }
 

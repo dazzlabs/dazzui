@@ -678,7 +678,7 @@ public struct PreferenceThemeOption<Value: Hashable>: Identifiable {
   }
 
   var variables: ThemeVariables {
-    (theme ?? ThemeName(rawValue: String(describing: value)) ?? .studioLight).variables
+    (theme ?? ThemeName(rawValue: String(describing: value)) ?? .cobaltLight).variables
   }
 }
 

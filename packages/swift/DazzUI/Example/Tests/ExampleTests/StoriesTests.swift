@@ -36,7 +36,7 @@ final class StoriesTests: XCTestCase {
   }
 
   func testEveryPreviewAndExampleDraws() {
-    for theme in [ThemeName.studioLight, .studioDark] {
+    for theme in [ThemeName.cobaltLight, .cobaltDark] {
       for story in GalleryStories.all {
         draw(story.preview.makeView(), theme)
         for example in story.examples {
@@ -84,7 +84,7 @@ final class StoriesTests: XCTestCase {
   }
 
   func testTheWindowDrawsTheOverviewAndAStory() {
-    draw(AppView(), .studioLight)
+    draw(AppView(), .cobaltLight)
     draw(AppView(page: "button", theme: ThemeChoice(family: "nocturne", dark: true)), .nocturneDark)
   }
 

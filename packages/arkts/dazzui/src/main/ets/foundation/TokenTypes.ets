@@ -22,6 +22,7 @@ export interface DazzTypography {
   leading: number
 }
 export interface DazzPaint {
+  tints: Record<string, string>
   shade: number
   color: string
   alpha: number

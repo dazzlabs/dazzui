@@ -23,7 +23,7 @@ test('ScrollArea keeps keyboard and drag attached to the native viewport', async
   assert(await area.evaluate(n => n.scrollTop > 0))
   await show(1)
   assert.equal(await tracks.getAttribute('data-orientation'), 'horizontal')
-  await show(2, 'studio-dark')
+  await show(2, 'cobalt-dark')
   await tracks.nth(1).waitFor({ state: 'visible' })
   await area.evaluate(n => n.scrollTo(30, 30))
   await page.waitForSelector('[data-overflow-x-start][data-overflow-y-start]')

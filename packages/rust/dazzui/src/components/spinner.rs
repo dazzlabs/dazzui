@@ -63,10 +63,10 @@ impl RenderOnce for Spinner {
             Size::Large => t.spacing_5,
         };
         let (track, head) = if self.on_accent {
-            (
-                t.color_on_accent.alpha(t.spinner_on_accent_track_alpha),
-                t.color_on_accent.hsla(),
-            )
+            let ink = t
+                .control_color_filled_content_normal
+                .seed(self.tint.ramp(t));
+            (ink.alpha(t.spinner_on_accent_track_alpha), ink.hsla())
         } else {
             let tint = self.tint.ramp(t).shade(600);
             (tint.alpha(t.spinner_track_alpha), tint.hsla())

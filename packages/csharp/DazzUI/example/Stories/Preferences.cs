@@ -379,8 +379,8 @@ static partial class Stories
                                         "theme": ""
                                       },
                                       {
-                                        "value": "studio-light",
-                                        "label": "Studio"
+                                        "value": "cobalt-light",
+                                        "label": "Cobalt"
                                       },
                                       {
                                         "value": "frost-light",

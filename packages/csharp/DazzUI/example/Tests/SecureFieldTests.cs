@@ -44,7 +44,7 @@ internal static class SecureFieldTests
         for (var attempt = 0; attempt < 40 && field.Password.Length == 0; attempt++) await Task.Delay(25);
         Check(field.Password.Length == 1, "The secure input did not accept a real keyboard event.");
         field.Password = "changed-secret";
-        field.Invalid = true; field.Theme = new UI.Theme("studio-dark"); await Task.Delay(50); shell.UpdateLayout();
+        field.Invalid = true; field.Theme = new UI.Theme("cobalt-dark"); await Task.Delay(50); shell.UpdateLayout();
         Check(field.Password == "changed-secret" && ((SolidColorBrush)field.Input.BorderBrush).Color == field.Theme.Color("color.danger.600"), "Theme or validation changes lost the value or error styling.");
         field.IsEnabled = false; await Task.Delay(50);
         Check(!field.Input.IsEnabled, "Disabled state did not reach the native editor.");

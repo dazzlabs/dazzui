@@ -7,9 +7,9 @@
 # not by a coloured glow.
 #
 # Bright, the default on `:root`, tints these with its ink rather than with
-# black, so a shadow over warm paper reads as the paper's own depth. Studio's
+# black, so a shadow over warm paper reads as the paper's own depth. Cobalt's
 # black set is the baseline every other theme is written over; see
-# `studio`'s mode.
+# `cobalt`'s mode.
 #
 # Dark carries its own set rather than reusing these at a higher alpha: a
 # shadow over a near-black canvas has to be both larger and much darker
@@ -25,7 +25,7 @@ shadow:
       color: "#111c2e1f"
     $extensions:
       mode:
-        studio:
+        cobalt:
           offsetX: 0px
           offsetY: 1px
           blur: 2px
@@ -46,7 +46,7 @@ shadow:
       color: "#111c2e24"
     $extensions:
       mode:
-        studio:
+        cobalt:
           offsetX: 0px
           offsetY: 1px
           blur: 3px
@@ -67,7 +67,7 @@ shadow:
       color: "#111c2e24"
     $extensions:
       mode:
-        studio:
+        cobalt:
           offsetX: 0px
           offsetY: 4px
           blur: 12px
@@ -88,7 +88,7 @@ shadow:
       color: "#111c2e2e"
     $extensions:
       mode:
-        studio:
+        cobalt:
           offsetX: 0px
           offsetY: 8px
           blur: 24px
@@ -109,7 +109,7 @@ shadow:
       color: "#111c2e2e"
     $extensions:
       mode:
-        studio:
+        cobalt:
           offsetX: 0px
           offsetY: 10px
           blur: 30px
@@ -130,7 +130,7 @@ shadow:
       color: "#111c2e33"
     $extensions:
       mode:
-        studio:
+        cobalt:
           offsetX: 0px
           offsetY: 12px
           blur: 32px
@@ -151,7 +151,7 @@ shadow:
       color: "#111c2e3d"
     $extensions:
       mode:
-        studio:
+        cobalt:
           offsetX: 0px
           offsetY: 24px
           blur: 56px

@@ -115,7 +115,7 @@ test('theme swatch resolution isolates each swatch palette while keeping selecti
     'bright-light'
   )
 
-  const outer = new DazzTokens('studio-dark')
+  const outer = new DazzTokens('cobalt-dark')
   const brightLight = new DazzTokens('bright-light')
   const palette = resolveSwatchPalette(
     { value: 'bright', label: 'Bright', theme: 'bright-light' },
@@ -187,7 +187,7 @@ test('resizable sidebar width helpers clamp, reverse right-side drag, reset and 
 test('two-axis theme appearance helpers resolve every family across light, dark and system modes', () => {
   assert.deepEqual(DRAWN_THEME_FAMILIES, [
     'bright',
-    'studio',
+    'cobalt',
     'frost',
     'graphite',
     'ember',
@@ -223,7 +223,7 @@ test('two-axis theme appearance helpers resolve every family across light, dark 
     'omarchy-tokyo-night'
   )
   assert.equal(parseThemeFamily('unknown-theme'), 'bright')
-  assert.equal(parseThemeFamily('unknown-theme', 'studio'), 'studio')
+  assert.equal(parseThemeFamily('unknown-theme', 'cobalt'), 'cobalt')
 
   assert.equal(isThemeName('not-a-theme'), false)
   assert.equal(isThemeFamily('not-a-family'), false)

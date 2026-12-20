@@ -103,6 +103,7 @@ class Link extends StatelessWidget {
           _LinkVariant.plain,
           states,
           seed,
+          tint: tint,
         );
 
         final bool ruled = switch (underline) {

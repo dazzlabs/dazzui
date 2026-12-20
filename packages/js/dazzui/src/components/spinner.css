@@ -15,11 +15,10 @@
   animation: dz-spinner-turn var(--spinner-duration) linear infinite;
 }
 
-/* On a filled control the ring goes white — a tinted spinner on its own
-   tint's fill is invisible. */
+/* A spinner on a solid fill uses the same ink as its label. */
 .dz-spinner[data-on-accent='true'] {
-  border-color: color-mix(in srgb, var(--color-on-accent) calc(var(--spinner-on-accent-track-alpha) * 100%), transparent);
-  border-top-color: var(--color-on-accent);
+  border-color: color-mix(in srgb, var(--control-color-filled-content-normal) calc(var(--spinner-on-accent-track-alpha) * 100%), transparent);
+  border-top-color: var(--control-color-filled-content-normal);
 }
 
 .dz-spinner[data-size='small'] {

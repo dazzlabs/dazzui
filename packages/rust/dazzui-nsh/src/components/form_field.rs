@@ -34,9 +34,9 @@ pub fn FormField(p: FormFieldProps) -> impl IntoElement {
     provide_context(field);
     let ink = move || {
         if p.error.get() {
-            Tint::Danger.ramp(theme.tokens()).shade(700).hsla()
+            theme.tokens().color_field_error.hsla()
         } else {
-            theme.tokens().color_content_subtle.hsla()
+            theme.tokens().color_field_label.hsla()
         }
     };
     view()

@@ -849,7 +849,7 @@ fn toast_interactions(window: &gtk::Window) {
         "onClose retains the originating scene state"
     );
     let story = stories::story_of("toast").unwrap();
-    for family in ["bright", "studio", "frost", "graphite", "ember", "nocturne"] {
+    for family in ["bright", "cobalt", "frost", "graphite", "ember", "nocturne"] {
         for appearance in ["light", "dark"] {
             let theme = format!("{family}-{appearance}");
             Theme::new(&theme).unwrap().apply(window);
@@ -875,7 +875,7 @@ fn toast_interactions(window: &gtk::Window) {
             }
         }
     }
-    Theme::new("studio-light").unwrap().apply(window);
+    Theme::new("cobalt-light").unwrap().apply(window);
 }
 fn capture_toasts(queue: &ToastQueue, window: &gtk::Window, name: &str) {
     capture_toast_popup(queue.popup(), window, name);
@@ -2685,7 +2685,7 @@ fn shortcut_interactions(window: &gtk::Window) {
         recorder.is_recording(),
         "a theme update keeps the native recording session"
     );
-    Theme::new("studio-light").unwrap().apply(window);
+    Theme::new("cobalt-light").unwrap().apply(window);
     settle();
     after.grab_focus();
     settle();
@@ -3539,7 +3539,7 @@ fn main() {
         .default_height(600)
         .focus_visible(false)
         .build();
-    Theme::new("studio-light").unwrap().apply(&window);
+    Theme::new("cobalt-light").unwrap().apply(&window);
     window.present();
     settle();
     toast_interactions(&window);

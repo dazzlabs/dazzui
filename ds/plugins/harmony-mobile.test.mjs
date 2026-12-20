@@ -85,11 +85,11 @@ test('every paired theme gets only native color roles, with ds recipe alpha inta
 test('single-appearance imports stay outside the mobile family registry', () => {
   assert.deepEqual(
     mobileFamilies({
-      'studio-light': {},
-      'studio-dark': {},
+      'cobalt-light': {},
+      'cobalt-dark': {},
       'solo-light': {},
       odd: {},
     }),
-    ['studio']
+    ['cobalt']
   )
 })

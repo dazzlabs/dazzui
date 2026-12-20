@@ -13,7 +13,7 @@ import type { StoryExtension } from '../../lib/story'
 
 const THEMES = [
   { value: 'bright-light', label: 'Bright', theme: '' },
-  { value: 'studio-light', label: 'Studio' },
+  { value: 'cobalt-light', label: 'Cobalt' },
   { value: 'frost-light', label: 'Frost' },
   { value: 'graphite-light', label: 'Graphite' },
   { value: 'ember-light', label: 'Ember' },

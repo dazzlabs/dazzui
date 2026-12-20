@@ -45,7 +45,7 @@ const THEMES = {
     accent: '#d6ff3f',
     onAccent: '#111c2e',
   },
-  'studio-light': {
+  'cobalt-light': {
     surface: '#ffffff',
     column: '#f4f4f6',
     ink: '#1c1c1e',
@@ -53,7 +53,7 @@ const THEMES = {
     accent: '#2f6df6',
     onAccent: '#ffffff',
   },
-  'studio-dark': {
+  'cobalt-dark': {
     surface: '#1e1e21',
     column: '#17171a',
     ink: '#f2f2f4',

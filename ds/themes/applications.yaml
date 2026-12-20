@@ -38,6 +38,8 @@ themes:
     accent: "#107c38"
     on-accent: "#ffffff"
     separator: 0.1
+    colors:
+      border-muted: "#12121280"
   spotify-dark:
     title: Spotify Dark
     metrics: spotify
@@ -48,6 +50,7 @@ themes:
     on-accent: "#000000"
     separator: 0.1
     colors:
+      border-muted: "#ffffff59"
       canvas: "#000000"
       surface-column: "#0a0a0a"
       surface-muted: "#1f1f1f"

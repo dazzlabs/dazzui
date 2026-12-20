@@ -15,7 +15,7 @@
 
 .dz-form-field__label {
   width: fit-content;
-  color: var(--color-content-subtle);
+  color: var(--color-field-label);
   font-family: var(--label-tiny-font-family);
   font-size: var(--label-tiny-font-size);
   font-weight: var(--label-tiny-font-weight);
@@ -24,16 +24,15 @@
 
 .dz-form-field__hint {
   margin: 0;
-  color: var(--color-content-subtle);
+  color: var(--color-field-label);
   font-family: var(--font-ui);
   font-size: var(--label-medium-font-size);
   font-weight: var(--base-font-weight-medium);
   line-height: var(--form-field-hint-leading);
 }
 
-/* Erroring, the label and the hint join the control on the danger ramp, which
-   the wrapper is re-tinted to rather than given its own error colours. */
+/* Invalid labels and hints use the danger grade for this theme. */
 .dz-form-field[data-invalid] .dz-form-field__label,
 .dz-form-field[data-invalid] .dz-form-field__hint {
-  color: var(--tint-700);
+  color: var(--color-field-error);
 }

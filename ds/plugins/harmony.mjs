@@ -84,6 +84,9 @@ export function snapshot(values) {
       }
     }
   }
+  result.colors['color.field-label'] ??= result.colors['color.content']
+  result.colors['color.field-error'] ??= result.colors['color.danger.700']
+  const tints = values['control.color.tints'] ?? {}
   for (const variant of [
     'filled',
     'tinted',
@@ -97,6 +100,11 @@ export function snapshot(values) {
         const id = `control.color.${variant}.${part}.${state}`
         const shade = values[`${id}.shade`]
         result.recipes[`${variant}.${part}.${state}`] = {
+          tints: Object.fromEntries(
+            Object.entries(tints)
+              .filter(([key]) => key.startsWith(`${variant}.${part}.${state}.`))
+              .map(([key, bytes]) => [key.split('.').at(-1), color(bytes)])
+          ),
           shade: shade ?? 0,
           color: shade === undefined ? color(values[`${id}.color`]) : '',
           alpha: values[`${id}.alpha`] ?? 1,
@@ -106,7 +114,12 @@ export function snapshot(values) {
 }
 
 export function themeData(themes) {
-  const base = snapshot(themes['bright-light'])
+  // Keep tint exceptions with their owning theme. Inheriting Bright's
+  // exceptions would make every imported theme repeat the standard recipe.
+  const base = snapshot({
+    ...themes['bright-light'],
+    'control.color.tints': undefined,
+  })
   const overrides = Object.fromEntries(
     Object.entries(themes).map(([name, values]) => {
       const resolved = snapshot(values)
@@ -131,7 +144,7 @@ export function themeData(themes) {
 
 const DRAWN_FAMILIES = [
   'bright',
-  'studio',
+  'cobalt',
   'frost',
   'graphite',
   'ember',

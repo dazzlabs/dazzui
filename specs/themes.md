@@ -10,27 +10,27 @@ every plugin so the platforms cannot drift:
 | `data-theme`     | modes applied                                 |
 | ---------------- | --------------------------------------------- |
 | *(none)*         | — Bright Light, `:root`                       |
-| `studio-light`   | `studio`                                      |
-| `studio-dark`    | `studio`, `dark`                              |
+| `cobalt-light`   | `cobalt`, `cobalt-light`                      |
+| `cobalt-dark`    | `cobalt`, `dark`, `cobalt-dark`               |
 | `bright-dark`    | `dark`, `bright-dark`                         |
-| `frost-light`    | `studio`, `frost`                             |
-| `frost-dark`     | `studio`, `frost`, `dark`                     |
-| `graphite-light` | `studio`, `graphite`                          |
-| `graphite-dark`  | `studio`, `graphite`, `dark`, `graphite-dark`  |
-| `ember-light`    | `studio`, `ember`                             |
-| `ember-dark`     | `studio`, `ember`, `dark`, `ember-dark`        |
-| `nocturne-light` | `studio`, `nocturne`                          |
-| `nocturne-dark`  | `studio`, `nocturne`, `dark`, `nocturne-dark`  |
+| `frost-light`    | `cobalt`, `frost`                             |
+| `frost-dark`     | `cobalt`, `frost`, `dark`                     |
+| `graphite-light` | `cobalt`, `graphite`                          |
+| `graphite-dark`  | `cobalt`, `graphite`, `dark`, `graphite-dark`  |
+| `ember-light`    | `cobalt`, `ember`                             |
+| `ember-dark`     | `cobalt`, `ember`, `dark`, `ember-dark`        |
+| `nocturne-light` | `cobalt`, `nocturne`                          |
+| `nocturne-dark`  | `cobalt`, `nocturne`, `dark`, `nocturne-dark`  |
 
-Bright is the one family with no mode of its own: its values are the tokens'
-`$value`s, so Bright Light is `:root` and is applied by holding no attribute
-at all. `studio` is the **baseline** rather than a family mode — the values
-the design was drawn at first — and it is selected by every theme but
-Bright's pair, because every other theme is written as a re-pointing of
-Studio rather than as a second whole palette. That is how a token Bright
-moves keeps Studio's value for the rest of the design without each family
-restating it, and it is why `bright-dark` selects no baseline at all: what it
-does not carry is already Bright's.
+**Cobalt** uses the family ID `cobalt` and the theme IDs `cobalt-light`
+and `cobalt-dark`. Its two appearance modes select the blue ramp, surfaces
+and text.
+
+Bright Light takes the token defaults from `:root`, so it needs no theme
+attribute. Bright Dark adds its own overrides. Every other family inherits
+the shared `cobalt` baseline before applying its family and appearance
+overrides. Cobalt's own light and dark palette changes stay in its final
+two modes to keep them local to that family.
 
 The modes compose rather than repeat, so a value shared along the light/dark
 axis or along a family is written once. A family whose accent reads correctly
@@ -170,7 +170,7 @@ design metrics.
 
 **Desktop SwiftUI user scaling** applies a positive, finite `CGFloat` to the
 resolved theme. It defaults to 1, independently of appearance and sizing.
-`.theme(.studioLight, sizing: .system, scaling: 1.15)` resolves the live
+`.theme(.cobaltLight, sizing: .system, scaling: 1.15)` resolves the live
 control profiles first. The Swift generator scales stored dimensions and
 type styles once, including control fonts and heights. Aliases continue to
 read their stored source. Ordinary corners scale with the UI while full
@@ -253,13 +253,13 @@ the drawn families.
 Bright Light sets **no attribute at all** — selecting it means removing
 `data-theme`, not writing `bright-light`. Writing it would leave the page
 looking right for the wrong reason, since none of the theme blocks would
-match. Studio Light, by contrast, is an ordinary block (`studio`), so
-`studio-light` is written like any other theme. The React playground does
+match. Cobalt Light has a dedicated block (`cobalt-light`), so
+`cobalt-light` is written like any other theme. The React playground does
 exactly this; see `packages/js/dazzui/example/src/lib/themes.ts`.
 
 Flutter has no cascade, so `plugins/flutter.mjs` collapses each theme's mode
-chain into a whole `ThemeVariables` instance — `themeVariablesStudioLight`,
-`themeVariablesStudioDark`, `themeVariablesBrightDark` — beside the default
+chain into a whole `ThemeVariables` instance — `themeVariablesCobaltLight`,
+`themeVariablesCobaltDark`, `themeVariablesBrightDark` — beside the default
 `themeVariables`, which is Bright Light. It reads the themes back out of the
 same `modeSelectors`, so adding a theme reaches Dart without the plugin being
 touched. Swift does the same thing in its own idiom, an initialiser with

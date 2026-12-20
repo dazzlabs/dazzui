@@ -25,7 +25,7 @@ public enum ThemeGroup: String, CaseIterable, Sendable, Identifiable, Hashable {
 /// Every paired theme family the token graph carries, each with a light and dark half.
 public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable {
   case bright = "bright"
-  case studio = "studio"
+  case cobalt = "cobalt"
   case frost = "frost"
   case graphite = "graphite"
   case ember = "ember"
@@ -66,7 +66,7 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable 
   /// The six drawn DazzUI families.
   public static let drawn: [ThemeFamily] = [
     .bright,
-    .studio,
+    .cobalt,
     .frost,
     .graphite,
     .ember,
@@ -78,7 +78,7 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable 
 
   private static let drawnFamilies: [ThemeFamily] = [
     .bright,
-    .studio,
+    .cobalt,
     .frost,
     .graphite,
     .ember,
@@ -136,7 +136,7 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable 
   public var group: ThemeGroup {
     switch self {
     case .bright: return .drawn
-    case .studio: return .drawn
+    case .cobalt: return .drawn
     case .frost: return .drawn
     case .graphite: return .drawn
     case .ember: return .drawn
@@ -181,7 +181,7 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable 
   public var displayName: String {
     switch self {
     case .bright: return "Bright"
-    case .studio: return "Studio"
+    case .cobalt: return "Cobalt"
     case .frost: return "Frost"
     case .graphite: return "Graphite"
     case .ember: return "Ember"
@@ -222,7 +222,7 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable 
   public var light: ThemeName {
     switch self {
     case .bright: return .brightLight
-    case .studio: return .studioLight
+    case .cobalt: return .cobaltLight
     case .frost: return .frostLight
     case .graphite: return .graphiteLight
     case .ember: return .emberLight
@@ -263,7 +263,7 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable 
   public var dark: ThemeName {
     switch self {
     case .bright: return .brightDark
-    case .studio: return .studioDark
+    case .cobalt: return .cobaltDark
     case .frost: return .frostDark
     case .graphite: return .graphiteDark
     case .ember: return .emberDark
@@ -315,7 +315,7 @@ public extension ThemeName {
   var family: ThemeFamily {
     switch self {
     case .brightLight, .brightDark: return .bright
-    case .studioLight, .studioDark: return .studio
+    case .cobaltLight, .cobaltDark: return .cobalt
     case .frostLight, .frostDark: return .frost
     case .graphiteLight, .graphiteDark: return .graphite
     case .emberLight, .emberDark: return .ember

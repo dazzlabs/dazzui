@@ -49,7 +49,7 @@ test('links activate Enter on down, leave Space to the page and honor canceled d
     )
     await page.waitForFunction(() => window.conformance)
     await page.evaluate(async () => {
-      await window.conformance.show('link/preview', 'studio-light')
+      await window.conformance.show('link/preview', 'cobalt-light')
       document.getElementById('root').style.display = 'none'
       window.linkFixture = await import('/link-fixture.js')
     })

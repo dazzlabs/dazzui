@@ -507,7 +507,7 @@ async function captureWindowPaint(directory, theme, inactive, omarchy = false) {
 }
 
 await check('shadow-paint', async () => {
-  const theme = option('--paint-theme') ?? 'studio-light'
+  const theme = option('--paint-theme') ?? 'cobalt-light'
   const directory = path.resolve(
     option('--paint-output') ??
       'packages/arkts/dazzui/example/entry/build/verification'
@@ -529,7 +529,7 @@ await check('button-paint', async () => {
     assert.ok(button?.id, 'Actual native button inside ' + address)
     return button
   }
-  for (const theme of ['studio-light', 'studio-dark', 'bright-light']) {
+  for (const theme of ['cobalt-light', 'cobalt-dark', 'bright-light']) {
     await launch('button', [
       '--ps',
       'sizing',
@@ -604,7 +604,7 @@ await check('shadows', async () => {
   )
   fs.mkdirSync(directory, { recursive: true })
   const reports = []
-  for (const theme of ['studio-light', 'studio-dark', 'bright-light']) {
+  for (const theme of ['cobalt-light', 'cobalt-dark', 'bright-light']) {
     for (const inactive of [false, true]) {
       const file = await captureWindowPaint(directory, theme, inactive)
       const report = checkShadowPaint(file, themes)
@@ -615,7 +615,7 @@ await check('shadows', async () => {
       reports.push(report)
     }
   }
-  const plain = await captureWindowPaint(directory, 'studio-light', false, true)
+  const plain = await captureWindowPaint(directory, 'cobalt-light', false, true)
   const report = checkShadowPaint(plain, themes)
   assert.ok(
     report.passed,
@@ -624,7 +624,7 @@ await check('shadows', async () => {
   reports.push(report)
   console.log(JSON.stringify(reports, null, 2))
   console.log(
-    'Native Gaussian window shadow pixels passed on four straight edges in Studio light/dark and Bright light; Omarchy stays shadowless'
+    'Native Gaussian window shadow pixels passed on four straight edges in Cobalt light/dark and Bright light; Omarchy stays shadowless'
   )
 })
 
@@ -637,7 +637,7 @@ await check('shadow-lifecycle', async () => {
       'utf8'
     )
   )
-  const background = source['studio-light']['color.surface'].slice(1)
+  const background = source['cobalt-light']['color.surface'].slice(1)
   const open = async (query, page) => {
     const search = findNode(tree(), node => node.id === 'component-search')
     const input = flatten(search).find(node => node.type === 'TextInput')
@@ -732,7 +732,7 @@ await check('window-control-paint', async () => {
   fs.mkdirSync(directory, { recursive: true })
   const themes = option('--paint-theme')
     ? [option('--paint-theme')]
-    : ['studio-light', 'studio-dark', 'bright-light']
+    : ['cobalt-light', 'cobalt-dark', 'bright-light']
   const platforms = option('--paint-platform')
     ? [option('--paint-platform')]
     : ['macos', 'macos15']
@@ -957,7 +957,7 @@ await check('window-title', async () => {
   const story = stories.find(story => story.id === 'window-frame')
   for (const theme of option('--paint-theme')
     ? [option('--paint-theme')]
-    : ['studio-light', 'studio-dark', 'bright-light']) {
+    : ['cobalt-light', 'cobalt-dark', 'bright-light']) {
     await launch('window-frame', [
       '--ps',
       'sizing',
@@ -1085,7 +1085,7 @@ await check('window-title-live', async () => {
     'design',
     '--ps',
     'themeName',
-    'studio-light',
+    'cobalt-light',
   ])
   const processID = shell('pidof', bundle)
   const frame = stories.find(story => story.id === 'window-frame').examples[4]
@@ -1127,11 +1127,11 @@ await check('window-title-live', async () => {
   )
   const reports = []
   for (const [theme, trigger] of [
-    ['studio-light', null],
-    ['studio-dark', 'appearance-toggle'],
+    ['cobalt-light', null],
+    ['cobalt-dark', 'appearance-toggle'],
     ['bright-dark', 'theme-bright'],
     ['bright-light', 'appearance-toggle'],
-    ['studio-light', 'theme-studio'],
+    ['cobalt-light', 'theme-cobalt'],
   ]) {
     if (trigger)
       await click(node => node.id === trigger, 'Live title palette ' + theme)
@@ -1377,7 +1377,7 @@ await check('window-frame', async () => {
         'packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
         'utf8'
       )
-    )['studio-light']
+    )['cobalt-light']
     const width = tokens['frame.window.width']
     const expected = [
       width.value * (width.unit === 'rem' ? 16 : 1),
@@ -2016,10 +2016,10 @@ await check('calendar', async () => {
   const originalID = single.id
   const rootBounds = box(scope(0, current).attributes)
   const cellBounds = box(single)
-  near(rootBounds[2] - rootBounds[0], 208, 'Studio month width')
-  near(rootBounds[3] - rootBounds[1], 230, 'Studio six-week height')
-  near(cellBounds[2] - cellBounds[0], 28, 'Studio medium day width')
-  near(cellBounds[3] - cellBounds[1], 28, 'Studio medium day height')
+  near(rootBounds[2] - rootBounds[0], 208, 'Cobalt month width')
+  near(rootBounds[3] - rootBounds[1], 230, 'Cobalt six-week height')
+  near(cellBounds[2] - cellBounds[0], 28, 'Cobalt medium day width')
+  near(cellBounds[3] - cellBounds[1], 28, 'Cobalt medium day height')
   await click(
     node => node.id === originalID,
     'focus selected Calendar day',
@@ -2524,7 +2524,7 @@ await check('button-surfaces', async () => {
   ]
   const sizes = ['small', 'medium', 'large']
   const results = []
-  for (const theme of ['studio-light', 'studio-dark', 'bright-light']) {
+  for (const theme of ['cobalt-light', 'cobalt-dark', 'bright-light']) {
     await launch('', [
       '--pb',
       'paintTest',
@@ -2640,7 +2640,7 @@ await check('button-focus', async () => {
   )
   fs.mkdirSync(directory, { recursive: true })
   const results = []
-  for (const theme of ['studio-light', 'studio-dark', 'bright-light']) {
+  for (const theme of ['cobalt-light', 'cobalt-dark', 'bright-light']) {
     await launch('', [
       '--pb',
       'paintTest',
@@ -3613,7 +3613,7 @@ await check('toast-paint', async () => {
   )
   fs.mkdirSync(directory, { recursive: true })
   const reports = []
-  for (const theme of ['studio-light', 'studio-dark', 'bright-light']) {
+  for (const theme of ['cobalt-light', 'cobalt-dark', 'bright-light']) {
     for (const long of [false, true]) {
       await launch('', [
         '--pb',
@@ -4676,8 +4676,8 @@ await check('slider-paint', async () => {
   for (const theme of option('--paint-theme')
     ? [option('--paint-theme')]
     : [
-        'studio-light',
-        'studio-dark',
+        'cobalt-light',
+        'cobalt-dark',
         'bright-light',
         'omarchy-tokyo-night-dark',
       ]) {
@@ -5381,7 +5381,7 @@ await check('dialog', async () => {
       .map(byte => byte.toString(16).padStart(2, '0'))
       .join('')
       .toUpperCase()
-  for (const theme of ['studio-light', 'studio-dark', 'bright-light']) {
+  for (const theme of ['cobalt-light', 'cobalt-dark', 'bright-light']) {
     await launch('dialog', ['--ps', 'themeName', theme])
     const rail = box(flatten(tree()).find(node => node.id === 'component-list'))
     const density = (rail[2] - rail[0]) / 272
@@ -5433,7 +5433,7 @@ await check('control-shadow-paint', async () => {
   const reports = []
   for (const theme of selectedTheme
     ? [selectedTheme]
-    : ['studio-light', 'studio-dark', 'bright-light']) {
+    : ['cobalt-light', 'cobalt-dark', 'bright-light']) {
     await launch('', [
       '--pb',
       'paintTest',
@@ -5753,7 +5753,7 @@ await check('menu-viewport', async () => {
         file,
         JSON.stringify(
           {
-            theme: 'studio-light',
+            theme: 'cobalt-light',
             renderer: 'native-' + kind,
             role: 'shadow.lg',
             radiusRole: 'radius.large',
@@ -6094,7 +6094,7 @@ await check('menu-scroll', async () => {
       file,
       JSON.stringify(
         {
-          theme: 'studio-light',
+          theme: 'cobalt-light',
           renderer: 'native-long-' + kind,
           role: 'shadow.lg',
           radiusRole: 'radius.large',
@@ -6201,7 +6201,7 @@ await check('menu-paint', async () => {
   const reports = []
   for (const theme of selectedTheme
     ? [selectedTheme]
-    : ['studio-light', 'studio-dark', 'bright-light']) {
+    : ['cobalt-light', 'cobalt-dark', 'bright-light']) {
     for (const kind of selectedKind
       ? [selectedKind]
       : ['menu', 'select', 'context']) {
@@ -6368,7 +6368,7 @@ await check('popup-paint', async () => {
   )
   for (const theme of selectedTheme
     ? [selectedTheme]
-    : ['studio-light', 'studio-dark', 'bright-light']) {
+    : ['cobalt-light', 'cobalt-dark', 'bright-light']) {
     for (const side of selectedSide
       ? [selectedSide]
       : ['top', 'bottom', 'left', 'right', 'preview']) {
@@ -6530,7 +6530,7 @@ await check('dialog-paint', async () => {
   )
   fs.mkdirSync(directory, { recursive: true })
   const reports = []
-  for (const theme of ['studio-light', 'studio-dark', 'bright-light']) {
+  for (const theme of ['cobalt-light', 'cobalt-dark', 'bright-light']) {
     await launch('', [
       '--pb',
       'paintTest',
@@ -6635,7 +6635,7 @@ await check('dialog-overflow', async () => {
       path.resolve('packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json'),
       'utf8'
     )
-  )['studio-light']
+  )['cobalt-light']
   const metric = id => tokens[id].value * (tokens[id].unit === 'rem' ? 16 : 1)
   const footerHeight =
     metric('control.small.size') +
@@ -6720,7 +6720,7 @@ await check('dialog-scenes', async () => {
       path.resolve('packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json'),
       'utf8'
     )
-  )['studio-light']
+  )['cobalt-light']
   const metric = id => tokens[id].value * (tokens[id].unit === 'rem' ? 16 : 1)
   const descend = node => [node, ...(node.items ?? []).flatMap(descend)]
   for (const example of stories.find(story => story.id === 'dialog').examples) {
@@ -6839,7 +6839,7 @@ await check('sidebar-paint', async () => {
   assert.ok(!selectedKind || ['floating', 'inset'].includes(selectedKind))
   for (const theme of selectedTheme
     ? [selectedTheme]
-    : ['studio-light', 'studio-dark', 'bright-light']) {
+    : ['cobalt-light', 'cobalt-dark', 'bright-light']) {
     const tokens = themes[theme]
     const metric = id => tokens[id].value * (tokens[id].unit === 'rem' ? 16 : 1)
     for (const kind of selectedKind ? [selectedKind] : ['floating', 'inset']) {
@@ -7359,7 +7359,7 @@ await check('tooltip-paint', async () => {
   const multiline = option('--paint-label') === 'multiline'
   for (const theme of option('--paint-theme')
     ? [option('--paint-theme')]
-    : ['studio-light', 'studio-dark', 'bright-light'])
+    : ['cobalt-light', 'cobalt-dark', 'bright-light'])
     for (const side of option('--paint-side')
       ? [option('--paint-side')]
       : ['top', 'bottom', 'left', 'right']) {
@@ -9608,7 +9608,7 @@ await check('menubar-layout', async () => {
       .map(byte => byte.toString(16).padStart(2, '0'))
       .join('')
       .toUpperCase()
-  for (const theme of ['studio-light', 'studio-dark', 'bright-light']) {
+  for (const theme of ['cobalt-light', 'cobalt-dark', 'bright-light']) {
     await launch('menu', [
       '--ps',
       'sizing',
@@ -9709,7 +9709,7 @@ await check('menu-layout', async () => {
   fs.mkdirSync(directory, { recursive: true })
   const length = value => value.value * (value.unit === 'rem' ? 16 : 1)
   const reports = []
-  for (const theme of ['studio-light', 'studio-dark', 'bright-light']) {
+  for (const theme of ['cobalt-light', 'cobalt-dark', 'bright-light']) {
     const tokens = themes[theme]
     await launch('menu', [
       '--ps',
@@ -9901,7 +9901,7 @@ await check('menu-layout', async () => {
   const trigger = box(
     findNode(tree(), node => node.id === 'select/0/0').attributes
   )
-  const source = themes['studio-light']
+  const source = themes['cobalt-light']
   const hex = value =>
     '#' +
     value
@@ -9932,7 +9932,7 @@ await check('menu-layout', async () => {
   assert.ok(
     Math.abs(
       (native.$geometry.frame.y - trigger[3]) / native.$geometry.density -
-        length(themes['studio-light']['spacing.1'])
+        length(themes['cobalt-light']['spacing.1'])
     ) <= 1,
     'Select target gap follows the shared spacing role'
   )
@@ -9945,8 +9945,8 @@ await check('menu-layout', async () => {
     assert.ok(
       Math.abs(
         drawing.$geometry.frame.height / native.$geometry.density -
-          (length(themes['studio-light'].labelMedium.fontSize) +
-            2 * length(themes['studio-light']['menu.item-padding']))
+          (length(themes['cobalt-light'].labelMedium.fontSize) +
+            2 * length(themes['cobalt-light']['menu.item-padding']))
       ) <= 1,
       'Plain select options use the shared compact row height'
     )
@@ -10095,7 +10095,7 @@ await check('select', async () => {
       'packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
       'utf8'
     )
-  )['studio-light']
+  )['cobalt-light']
   const length = value => value.value * (value.unit === 'rem' ? 16 : 1)
   const headerHeight =
     length(tokens.captionSmall.fontSize) +
@@ -10259,7 +10259,7 @@ await check('select-typeahead', async () => {
       'packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
       'utf8'
     )
-  )['studio-light']
+  )['cobalt-light']
   const length = value => value.value * (value.unit === 'rem' ? 16 : 1)
   const inset =
     length(tokens['spacing.3']) +

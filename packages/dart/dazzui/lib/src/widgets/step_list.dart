@@ -77,7 +77,8 @@ class Step extends StatelessWidget {
       StepTint.danger => vars.colorDanger,
     };
     final Color metaColor = status == StepStatus.active
-        ? ramp[vars.controlColorPlainContent.normalShade!]!
+        ? vars.tintColor('plain.content.normal.${tint.name}') ??
+              ramp[vars.controlColorPlainContent.normalShade!]!
         : vars.colorContentFaint;
 
     return Opacity(

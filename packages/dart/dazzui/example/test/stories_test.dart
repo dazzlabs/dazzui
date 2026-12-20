@@ -56,7 +56,7 @@ void main() {
   });
 
   for (final dark in [false, true]) {
-    final ThemeChoice theme = ThemeChoice('studio', dark: dark);
+    final ThemeChoice theme = ThemeChoice('cobalt', dark: dark);
     for (final story in stories) {
       final scenes = <String, Scene>{
         'preview': story.preview,

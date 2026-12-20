@@ -1,3 +1,4 @@
+import { paintBytes, tints } from '../scripts/tints.mjs'
 import { buildCatalog } from './catalog.mjs'
 import { resolveThemes, themeModes } from './resolve.mjs'
 
@@ -10,7 +11,7 @@ import { resolveThemes, themeModes } from './resolve.mjs'
  * by the same walk WinUI's snapshot takes, and written as only the fields
  * that differ from Bright Light's — the default, and the whole base struct:
  *
- *     pub const STUDIO_LIGHT: ThemeTokens = ThemeTokens {
+ *     pub const COBALT_LIGHT: ThemeTokens = ThemeTokens {
  *         color_canvas: Color(0xeeecf6ff),
  *         ..BRIGHT_LIGHT
  *     };
@@ -107,6 +108,10 @@ const BASE = 'bright-light'
 export function generate(tokens, modeSelectors, { generator = 'gpui' } = {}) {
   const themes = resolveThemes(tokens, modeSelectors)
   const modes = themeModes(modeSelectors)
+  for (const snapshot of Object.values(themes)) {
+    snapshot['color.field-label'] ??= snapshot['color.content-subtle']
+    snapshot['color.field-error'] ??= snapshot['color.danger.700']
+  }
   const fields = describe(themes[BASE])
   const values = Object.fromEntries(
     Object.entries(themes).map(([name, snapshot]) => [
@@ -176,7 +181,7 @@ function describe(snapshot) {
 
   for (const id of ids) {
     // Font family stacks are emitted as module-level `FONT_*` constants.
-    if (id.startsWith('font.')) continue
+    if (id.startsWith('font.') || id === 'control.color.tints') continue
 
     const ramp = RAMP_STEP.exec(id)
     if (ramp) {
@@ -188,11 +193,14 @@ function describe(snapshot) {
           throw new Error(`Ramp ${group} has no step ${shade}`)
         }
       }
+      const tint = group.split('.')[1]
+      if (!tints.includes(tint)) throw new Error(`Unknown tint: ${group}`)
+      const role = tint[0].toUpperCase() + tint.slice(1)
       fields.push({
         name: fieldName(group),
         type: 'Ramp',
         emit: s =>
-          `Ramp([${SHADES.map(shade => color(s[`${group}.${shade}`])).join(', ')}])`,
+          `Ramp([${SHADES.map(shade => color(s[`${group}.${shade}`])).join(', ')}], crate::Tint::${role})`,
       })
       continue
     }
@@ -210,6 +218,13 @@ function describe(snapshot) {
         type: 'Paint',
         emit: s => {
           const alpha = number(s[`${group}.alpha`] ?? 1)
+          const key = group.replace(/^control\.color\./, '')
+          if (
+            tints.some(tint => s['control.color.tints']?.[key + '.' + tint])
+          ) {
+            const colors = tints.map(tint => color(paintBytes(s, group, tint)))
+            return `Paint::Tinted(&[${colors.join(', ')}], ${alpha})`
+          }
           if (`${group}.shade` in s) {
             return `Paint::Shade(${s[`${group}.shade`]}, ${alpha})`
           }

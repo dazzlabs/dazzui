@@ -43,7 +43,7 @@ private struct ControlsForm: View {
       List {
         Section("Theme") {
           Picker("Family", selection: $family) {
-            ForEach(ThemeFamily.allCases) { Text($0.rawValue.capitalized).tag($0) }
+            ForEach(ThemeFamily.allCases) { Text($0.displayName).tag($0) }
           }
           Picker("Appearance", selection: $appearance) {
             ForEach(Appearance.allCases) { Text($0.rawValue.capitalized).tag($0) }

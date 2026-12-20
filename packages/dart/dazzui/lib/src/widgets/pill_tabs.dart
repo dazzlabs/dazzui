@@ -107,13 +107,15 @@ class _Pill<T> extends StatelessWidget {
         final bool hovered = states.contains(WidgetState.hovered);
 
         final Color surface = selected
-            ? _ramp(
-                vars,
-                tint.namedTint,
-              )[vars.controlColorFilledSurface.normalShade!]!
+            ? vars.tintColor('filled.surface.normal.${tint.name}') ??
+                  _ramp(
+                    vars,
+                    tint.namedTint,
+                  )[vars.controlColorFilledSurface.normalShade!]!
             : (hovered ? vars.colorSurfaceSunken : vars.colorSurfaceInset);
         final Color content = selected
-            ? vars.colorOnAccent
+            ? vars.tintColor('filled.content.normal.${tint.name}') ??
+                  vars.colorOnAccent
             : (hovered ? vars.colorContent : vars.colorContentNav);
 
         return Opacity(

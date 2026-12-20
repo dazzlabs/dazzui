@@ -23,10 +23,10 @@ internal static class PreferenceThemeSwatchesTests
     internal static async Task RunAsync(Shell shell, string output)
     {
         var control = new UI.PreferenceThemeSwatches { Value = "paper" };
-        control.Options.Add(new("paper", "Studio", ""));
+        control.Options.Add(new("paper", "Cobalt", ""));
         control.Options.Add(new("night", "Nocturne", "nocturne-dark"));
         var row = new UI.PreferenceRow { Label = "Theme", Control = control, Width = 320 };
-        var scope = new UI.ThemeScope { Theme = new("studio-dark"), Content = row };
+        var scope = new UI.ThemeScope { Theme = new("cobalt-dark"), Content = row };
         shell.ShowFixture(scope);
         await Task.Delay(100);
         shell.UpdateLayout();
@@ -39,7 +39,7 @@ internal static class PreferenceThemeSwatchesTests
         var firstEdges = Walk(radios[0]).OfType<Border>().Take(3).ToArray();
         Check(firstEdges.Length == 3 && firstEdges.All(edge => edge.CornerRadius.TopLeft == radios[0].CornerRadius.TopLeft),
             "A selected theme swatch drew its ring, gap and window with different corner radii.");
-        var light = new UI.Theme("studio-light");
+        var light = new UI.Theme("cobalt-light");
         var dark = new UI.Theme("nocturne-dark");
         Check(((SolidColorBrush)firstWindow.Background).Color == light.Color("color.surface")
             && ((SolidColorBrush)secondWindow.Background).Color == dark.Color("color.surface"),
@@ -67,7 +67,7 @@ internal static class PreferenceThemeSwatchesTests
         control.ValueChanged += (_, _) => control.Value = "paper";
         ((ISelectionItemProvider)peer.GetPattern(PatternInterface.SelectionItem)).Select();
         Check(control.Value == "paper" && radios[0].IsChecked == true, "A refused selection did not restore the native radios.");
-        for (var i = 0; i < 4; i++) control.Options.Add(new($"extra-{i}", $"Theme {i}", "studio-light"));
+        for (var i = 0; i < 4; i++) control.Options.Add(new($"extra-{i}", $"Theme {i}", "cobalt-light"));
         row.Width = 150;
         Appearance.Refresh(row);
         await Task.Delay(80);

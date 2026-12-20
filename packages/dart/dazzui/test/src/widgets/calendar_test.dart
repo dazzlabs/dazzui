@@ -160,8 +160,8 @@ void main() {
   testWidgets('every theme draws it', (tester) async {
     final SemanticsHandle semantics = tester.ensureSemantics();
     for (final ThemeData theme in [
-      ThemeData.studioLight(),
-      ThemeData.studioDark(),
+      ThemeData.cobaltLight(),
+      ThemeData.cobaltDark(),
       ThemeData.graphiteDark(),
     ]) {
       await tester.pumpWidget(

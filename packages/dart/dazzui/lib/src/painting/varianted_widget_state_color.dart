@@ -15,6 +15,8 @@ class VariantedWidgetStateColor implements WidgetProperty<Color> {
     required this.tinted,
     required this.outlined,
     required this.plain,
+    this.part,
+    this.tintColor,
     this.debugName,
   });
 
@@ -25,6 +27,8 @@ class VariantedWidgetStateColor implements WidgetProperty<Color> {
   final ColorDescriptor outlined;
   final ColorDescriptor plain;
 
+  final String? part;
+  final Color? Function(String)? tintColor;
   final String? debugName;
 
   Map<NamedVariant?, ColorDescriptor> get _values {
@@ -81,6 +85,17 @@ class VariantedWidgetStateColor implements WidgetProperty<Color> {
       stateOpacity = descriptor.normalOpacity;
     }
 
+    if (tintColor != null && !states.contains(WidgetState.disabled)) {
+      final state = states.contains(WidgetState.pressed)
+          ? 'pressed'
+          : states.contains(WidgetState.hovered)
+          ? 'hovered'
+          : 'normal';
+      final name = tint?.namedTint.name ?? 'primary';
+      stateColor =
+          tintColor!('${variant?.namedVariant.name}.$part.$state.$name') ??
+          stateColor;
+    }
     if (stateColor != null) {
       seedColor = stateColor;
     }

@@ -6,7 +6,7 @@ import XCTest
 @MainActor
 final class SplitButtonTests: XCTestCase {
   func testLoadingKeepsTheOriginalButtonWidth() {
-    for theme in [ThemeName.studioLight, .macos27Dark] {
+    for theme in [ThemeName.cobaltLight, .macos27Dark] {
       for variant in ControlVariant.allCases {
         func width(_ loading: Bool) -> CGFloat {
           NSHostingView(rootView: DazzUI.Button(
@@ -19,11 +19,11 @@ final class SplitButtonTests: XCTestCase {
   }
 
   func testButtonGroupSharesOneEdge() {
-    let single = NSHostingView(rootView: DazzUI.Button("Pull") {}.theme(.studioLight)).fittingSize
+    let single = NSHostingView(rootView: DazzUI.Button("Pull") {}.theme(.cobaltLight)).fittingSize
     let group = NSHostingView(rootView: DazzUI.ButtonGroup {
       DazzUI.Button("Pull") {}
       DazzUI.Button("Pull") {}
-    }.theme(.studioLight)).fittingSize
+    }.theme(.cobaltLight)).fittingSize
     XCTAssertEqual(group.width, single.width * 2 - 1, accuracy: 1)
     XCTAssertEqual(group.height, single.height)
   }

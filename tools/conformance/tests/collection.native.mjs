@@ -33,7 +33,7 @@ test('NSH native collection publishes crops, merges selected scenes and retains 
     )
   const initial = collect(
     '--themes',
-    'bright-light,studio-dark',
+    'bright-light,cobalt-dark',
     '--scenes',
     'button/preview,avatar/preview'
   )
@@ -55,7 +55,7 @@ test('NSH native collection publishes crops, merges selected scenes and retains 
   const retained = join(
     out,
     'nsh',
-    before.scenes['studio-dark']['avatar/preview']
+    before.scenes['cobalt-dark']['avatar/preview']
   )
   assert(existsSync(retained))
   const retainedHash = hash(retained)
@@ -69,7 +69,7 @@ test('NSH native collection publishes crops, merges selected scenes and retains 
   )
   assert.equal(updated.status, 0, updated.stdout + updated.stderr)
   const after = json(path)
-  assert.deepEqual(after.themes['studio-dark'], before.themes['studio-dark'])
+  assert.deepEqual(after.themes['cobalt-dark'], before.themes['cobalt-dark'])
   assert.deepEqual(
     after.themes['bright-light']['avatar/preview/0'],
     before.themes['bright-light']['avatar/preview/0']

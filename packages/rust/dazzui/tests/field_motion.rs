@@ -197,7 +197,7 @@ fn assert_bytes(actual: gpui::Hsla, expected: u32) {
 #[gpui::test]
 fn shared_field_focus_transitions_keep_text_and_caret_geometry(cx: &mut TestAppContext) {
     for kind in 0..8 {
-        let (view, cx) = setup(cx, "studio-light", kind);
+        let (view, cx) = setup(cx, "cobalt-light", kind);
         let rest = sample(&view, cx).decorated_surface.unwrap();
         cx.simulate_keystrokes("tab");
         assert_editor(&view, cx, kind);
@@ -277,11 +277,11 @@ fn focused_field_error_retargets_the_whole_shadow_and_changes_ink_immediately(
             0xfdf4f4ff,
         ),
         (
-            "studio-dark",
-            0x6f52ffcb,
-            0x0e1015ff,
-            0xc34364f3,
-            0xc7bfc0ff,
+            "cobalt-dark",
+            0x2d69eccd,
+            0x0c1728ff,
+            0xb64860f4,
+            0xc7c1c5ff,
         ),
     ] {
         let (view, cx) = setup(cx, theme, 0);
@@ -340,7 +340,7 @@ fn focused_field_error_retargets_the_whole_shadow_and_changes_ink_immediately(
 
 #[gpui::test]
 fn search_clear_focus_retains_the_field_glow_until_the_control_leaves(cx: &mut TestAppContext) {
-    let (view, cx) = setup(cx, "studio-light", 1);
+    let (view, cx) = setup(cx, "cobalt-light", 1);
     cx.simulate_keystrokes("tab");
     seek(cx, 150);
     cx.simulate_keystrokes("tab");

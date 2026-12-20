@@ -75,7 +75,7 @@ final class TreeTabsPerformanceTests: XCTestCase {
 
   private final class TabDocument: ObservableObject {
     @Published var changedLabel = false
-    @Published var theme = Theme(.studioLight)
+    @Published var theme = Theme(.cobaltLight)
   }
 
   private struct MeasuredDocumentTabs: View {
@@ -126,7 +126,7 @@ final class TreeTabsPerformanceTests: XCTestCase {
     document.theme = Theme(vars: vars, colorScheme: .light)
     XCTAssertGreaterThan(try width(), renamed * 1.15)
     document.changedLabel = false
-    document.theme = Theme(.studioLight)
+    document.theme = Theme(.cobaltLight)
     XCTAssertEqual(try width(), original, accuracy: 1)
   }
 
@@ -147,7 +147,7 @@ final class TreeTabsPerformanceTests: XCTestCase {
       }
       .frame(height: 32)
       .menuPresentation(selection.presentation)
-      .theme(.studioLight)
+      .theme(.cobaltLight)
     }
   }
 
@@ -241,7 +241,7 @@ final class TreeTabsPerformanceTests: XCTestCase {
           if let target { proxy.scrollTo(target) }
         }
       }
-      .theme(.studioLight)
+      .theme(.cobaltLight)
     }
   }
 
@@ -332,7 +332,7 @@ final class TreeTabsPerformanceTests: XCTestCase {
                       })
         }
       }
-      .theme(.studioLight)
+      .theme(.cobaltLight)
     }
   }
 

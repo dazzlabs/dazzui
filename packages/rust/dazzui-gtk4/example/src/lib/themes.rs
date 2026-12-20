@@ -20,8 +20,8 @@ pub const FAMILY_GROUPS: &[FamilyGroup] = &[
                 title: "Bright",
             },
             Family {
-                value: "studio",
-                title: "Studio",
+                value: "cobalt",
+                title: "Cobalt",
             },
             Family {
                 value: "frost",

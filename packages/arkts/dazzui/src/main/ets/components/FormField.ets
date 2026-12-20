@@ -14,7 +14,7 @@ export struct DazzFormField {
         Text(this.label)
           .fontSize(this.tokens.fontSize(this.tokens.type('labelTiny').size))
           .fontWeight(this.tokens.type('labelTiny').weight)
-          .fontColor(this.tokens.color('content'))
+          .fontColor(this.tokens.color('field-label'))
       }
       this.content()
       if (this.hint) {
@@ -22,7 +22,7 @@ export struct DazzFormField {
           .fontSize(this.tokens.fontSize(this.tokens.type('captionMedium').size))
           .fontColor(
             this.tokens.color(
-              this.state === 'error' ? 'danger.700' : 'content-muted'
+              this.state === 'error' ? 'field-error' : 'content-muted'
             )
           )
       }

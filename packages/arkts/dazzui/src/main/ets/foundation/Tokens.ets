@@ -103,7 +103,7 @@ export class DazzTokens {
     const recipe = this.recipes[variant + '.' + part + '.' + state]
     if (recipe === undefined) throw new Error('Unknown DazzUI recipe')
     return withAlpha(
-      recipe.shade === 0 ? recipe.color : this.color(tint + '.' + recipe.shade),
+      recipe.tints[tint] ?? (recipe.shade === 0 ? recipe.color : this.color(tint + '.' + recipe.shade)),
       recipe.alpha
     )
   }

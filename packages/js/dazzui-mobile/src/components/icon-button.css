@@ -42,6 +42,7 @@
 
 .dzm-icon-button[data-platform='ios'][data-tone='destructive'] {
   --dzm-icon-button-accent: var(--ios-destructive);
+  --dzm-icon-button-on-accent: var(--color-on-danger, var(--ios-on-tint));
   --dzm-icon-button-wash: var(--ios-destructive-wash);
 }
 

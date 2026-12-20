@@ -10,7 +10,7 @@ use gpui::{
 use std::{cell::RefCell, rc::Rc};
 use support::paint::PaintProbe;
 fn options() -> Vec<PreferenceThemeOption> {
-    ["bright", "studio", "frost", "graphite", "ember", "nocturne"]
+    ["bright", "cobalt", "frost", "graphite", "ember", "nocturne"]
         .into_iter()
         .map(|name| {
             let option = PreferenceThemeOption::new(format!("{name}-light"), name.to_string());
@@ -40,7 +40,7 @@ impl Render for Harness {
                 PreferenceThemeOption::new("root", "Root").theme(""),
                 PreferenceThemeOption::new("bright-light", "Inherited Bright name"),
                 PreferenceThemeOption::new("unknown-theme", "Inherited unknown"),
-                PreferenceThemeOption::new("alias", "Alias").theme("studio-light"),
+                PreferenceThemeOption::new("alias", "Alias").theme("cobalt-light"),
             ]
         } else {
             options()
@@ -77,7 +77,7 @@ impl Render for Harness {
 fn setup(cx: &mut TestAppContext) -> (Entity<Harness>, &mut VisualTestContext) {
     cx.update(|cx| {
         dazzui::init(cx);
-        Theme::set("studio-dark", cx);
+        Theme::set("cobalt-dark", cx);
     });
     let (view, cx) = cx.add_window_view(|_, cx| Harness {
         width: 320.,
@@ -148,7 +148,7 @@ fn every_swatch_is_a_tab_stop_and_native_activation_always_reports_the_value(
     cx.run_until_parked();
     assert_eq!(
         view.read_with(cx, |view, _| view.changes.last().cloned()),
-        Some("studio-light".into())
+        Some("cobalt-light".into())
     );
     for name in [
         "frost-light",
@@ -187,7 +187,7 @@ fn controlled_rejection_retains_the_internal_choice_for_later_uncontrolled_use(
     assert_eq!(selected(&paint(&view, cx)), vec![boxes[0].bounds]);
     assert_eq!(
         view.read_with(cx, |view, _| view.changes.clone()),
-        ["studio-light"]
+        ["cobalt-light"]
     );
     view.update(cx, |view, cx| {
         view.value = None;
@@ -201,7 +201,7 @@ fn previews_keep_own_colours_but_empty_and_unknown_theme_names_inherit_metrics(
     cx: &mut TestAppContext,
 ) {
     let (view, cx) = setup(cx);
-    for host in ["bright-light", "studio-dark", "macos27-dark"] {
+    for host in ["bright-light", "cobalt-dark", "macos27-dark"] {
         cx.update(|_, cx| Theme::set(host, cx));
         cx.run_until_parked();
         let painted = paint(&view, cx);
@@ -209,7 +209,7 @@ fn previews_keep_own_colours_but_empty_and_unknown_theme_names_inherit_metrics(
         assert_eq!(previews.len(), 6);
         for (index, name) in [
             "bright-light",
-            "studio-light",
+            "cobalt-light",
             "frost-light",
             "graphite-light",
             "ember-light",

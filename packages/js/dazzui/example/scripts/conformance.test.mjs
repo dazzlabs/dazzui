@@ -68,7 +68,7 @@ test('checkbox groups restore mixed selections and preserve disabled children', 
     )
     await page.waitForFunction(() => window.conformance)
     await page.evaluate(() =>
-      window.conformance.show('checkbox/preview', 'studio-light')
+      window.conformance.show('checkbox/preview', 'cobalt-light')
     )
     await page.evaluate(async () => {
       window.checkboxFixture = await import('/checkbox-group-fixture.js')
@@ -220,7 +220,7 @@ test('standalone toggles, grouped toggles and switches retain their distinct key
       ],
     ]) {
       await page.evaluate(
-        scene => window.conformance.show(scene, 'studio-light'),
+        scene => window.conformance.show(scene, 'cobalt-light'),
         scene
       )
       const control = page.getByRole(
@@ -275,7 +275,7 @@ test('switch transitions slide the thumb on Mac and snap it on other themes', as
     })
     for (const theme of [
       'bright-light',
-      'studio-dark',
+      'cobalt-dark',
       'macos15-light',
       'macos27-dark',
     ]) {
@@ -440,7 +440,7 @@ test('modal exit retains content and focus until its transitions finish', async 
       ['drawer/0', '.dz-drawer'],
     ]) {
       await page.evaluate(
-        scene => window.conformance.show(scene, 'studio-light'),
+        scene => window.conformance.show(scene, 'cobalt-light'),
         scene
       )
       const opener = page.locator('[aria-haspopup="dialog"]').first()
@@ -560,7 +560,7 @@ test('loading motion uses native state attributes and retains reduced-motion exc
         reducedMotion: reduced ? 'reduce' : 'no-preference',
       })
       await page.evaluate(() =>
-        window.conformance.show('progress/2', 'studio-light')
+        window.conformance.show('progress/2', 'cobalt-light')
       )
       const progress = await page
         .locator('.dz-progress')
@@ -586,7 +586,7 @@ test('loading motion uses native state attributes and retains reduced-motion exc
       assert.equal(progress.iterations, 'infinite')
       assert.equal(progress.easing, 'cubic-bezier(0.42, 0, 0.58, 1)')
       await page.evaluate(() =>
-        window.conformance.show('spinner/0', 'studio-light')
+        window.conformance.show('spinner/0', 'cobalt-light')
       )
       const spinner = await page
         .locator('.dz-spinner')
@@ -597,7 +597,7 @@ test('loading motion uses native state attributes and retains reduced-motion exc
         })
       assert.deepEqual(spinner, [reduced ? '2.4s' : '1s', 'infinite'])
       await page.evaluate(() =>
-        window.conformance.show('skeleton/0', 'studio-light')
+        window.conformance.show('skeleton/0', 'cobalt-light')
       )
       const skeleton = await page
         .locator('.dz-skeleton')
@@ -664,7 +664,7 @@ test('collector reads compound surfaces and editable text', async () => {
     const tree = await page.evaluate(async () => {
       const scene = await window.conformance.show(
         'tree/preview',
-        'studio-light'
+        'cobalt-light'
       )
       return scene.specimens.map(specimen => specimen.reading)
     })
@@ -680,7 +680,7 @@ test('collector reads compound surfaces and editable text', async () => {
     for (const scene of ['toast/preview', 'toast/0', 'toast/1', 'toast/2']) {
       const specimens = await page.evaluate(
         async scene =>
-          (await window.conformance.show(scene, 'studio-light')).specimens,
+          (await window.conformance.show(scene, 'cobalt-light')).specimens,
         scene
       )
       assert.equal(specimens[0].component, 'ToastProvider')

@@ -7,8 +7,8 @@ import SwiftUI
 public enum ThemeName: String, CaseIterable, Sendable {
   case brightLight = "bright-light"
   case brightDark = "bright-dark"
-  case studioLight = "studio-light"
-  case studioDark = "studio-dark"
+  case cobaltLight = "cobalt-light"
+  case cobaltDark = "cobalt-dark"
   case frostLight = "frost-light"
   case frostDark = "frost-dark"
   case graphiteLight = "graphite-light"
@@ -82,8 +82,8 @@ public enum ThemeName: String, CaseIterable, Sendable {
     switch self {
     case .brightLight: return .brightLight
     case .brightDark: return .brightDark
-    case .studioLight: return .studioLight
-    case .studioDark: return .studioDark
+    case .cobaltLight: return .cobaltLight
+    case .cobaltDark: return .cobaltDark
     case .frostLight: return .frostLight
     case .frostDark: return .frostDark
     case .graphiteLight: return .graphiteLight

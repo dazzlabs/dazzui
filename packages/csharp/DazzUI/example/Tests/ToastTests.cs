@@ -52,7 +52,7 @@ internal static class ToastTests
         UI.FeedbackMotion.SetEnabledForTest(false);
         try
         {
-            foreach (var name in new[] { "studio-light", "bright-dark", "graphite-light" })
+            foreach (var name in new[] { "cobalt-light", "bright-dark", "graphite-light" })
             {
                 var theme = scope.Theme = new UI.Theme(name);
                 var closed = 0; var invoked = 0;
@@ -72,7 +72,7 @@ internal static class ToastTests
                 Check(((SolidColorBrush)row.Children.OfType<UI.Icon>().Single().Foreground).Color == theme.Color("color.success.600"), $"{name}: leading icon is not tint-600");
                 Check(((Grid)viewport.Content).RowSpacing == theme.Number("spacing.2") && viewport.Padding == new Thickness(theme.Number("spacing.4")), $"{name}: viewport gap or inset differs");
                 Check(action.Focus(FocusState.Keyboard), $"{name}: native toast action refused focus");
-                scope.Theme = new UI.Theme(name.EndsWith("-dark") ? "studio-light" : "studio-dark");
+                scope.Theme = new UI.Theme(name.EndsWith("-dark") ? "cobalt-light" : "cobalt-dark");
                 await Settle(shell);
                 Check(ReferenceEquals(toast.Content, row) && ReferenceEquals(FocusManager.GetFocusedElement(shell.XamlRoot), action) && row.Children.Contains(dismiss), $"{name}: theme update rebuilt native actions or lost focus");
                 Invoke(action); await Settle(shell);

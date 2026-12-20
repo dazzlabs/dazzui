@@ -288,7 +288,7 @@ const enMessages: SiteMessages = {
         category: 'Theme engine',
         title: 'Twelve drawn themes plus desktop & community palettes',
         details:
-          'Six hand-drawn families (Bright, Studio, Frost, Graphite, Ember, Nocturne) pair with desktop themes (macOS, Windows 11, Ubuntu, Debian, Fedora, KDE), Spotify, and 22 Omarchy palettes — all guarded by the same contrast floor.',
+          'Six hand-drawn families (Bright, Cobalt, Frost, Graphite, Ember, Nocturne) pair with desktop themes (macOS, Windows 11, Ubuntu, Debian, Fedora, KDE), Spotify, and 22 Omarchy palettes — all guarded by the same contrast floor.',
       },
     ],
     platformsEyebrow: 'Platform coverage',
@@ -391,7 +391,7 @@ const enMessages: SiteMessages = {
       'Every theme composes modes over a single token graph and passes automated WCAG contrast checks before a single file is emitted.',
     drawnHeading: 'The twelve drawn themes',
     drawnDescription:
-      'Six hand-tuned families — Bright, Studio, Frost, Graphite, Ember, and Nocturne — each crafted in Light and Dark.',
+      'Six hand-tuned families — Bright, Cobalt, Frost, Graphite, Ember, and Nocturne — each crafted in Light and Dark.',
     importedHeading: 'Desktop, application & Omarchy themes',
     importedDescription:
       'Derived from three colours plus platform metrics (control heights, radii, and type scales) through scripts/themes.mjs and guarded by the same contrast floors.',
@@ -591,7 +591,7 @@ const zhMessages: SiteMessages = {
         category: '主题引擎',
         title: '12 套精绘主题，加上桌面系统与社区配色',
         details:
-          '涵盖 Bright、Studio、Frost、Graphite、Ember、Nocturne 六大自绘家族，以及 macOS、Windows 11、Ubuntu、Debian、Fedora、KDE、Spotify 和 22 套 Omarchy 主题，全部遵循同一对比度守卫。',
+          '涵盖 Bright、Cobalt、Frost、Graphite、Ember、Nocturne 六大自绘家族，以及 macOS、Windows 11、Ubuntu、Debian、Fedora、KDE、Spotify 和 22 套 Omarchy 主题，全部遵循同一对比度守卫。',
       },
     ],
     platformsEyebrow: '平台覆盖',
@@ -692,7 +692,7 @@ const zhMessages: SiteMessages = {
       '所有主题均基于同一份 Token 图通过模式组合生成，并在构建期通过自动化 WCAG 对比度守卫校验。',
     drawnHeading: '十二套自绘主题',
     drawnDescription:
-      'Bright、Studio、Frost、Graphite、Ember 与 Nocturne 六个手工打磨的家族，均提供浅色与深色双外观。',
+      'Bright、Cobalt、Frost、Graphite、Ember 与 Nocturne 六个手工打磨的家族，均提供浅色与深色双外观。',
     importedHeading: '桌面系统、应用与 Omarchy 主题',
     importedDescription:
       '仅由三基色与平台几何参数（控件高度、圆角、字阶）经 scripts/themes.mjs 推导生成，同样受对比度下限约束。',

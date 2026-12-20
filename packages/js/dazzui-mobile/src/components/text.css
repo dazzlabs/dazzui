@@ -25,7 +25,7 @@
 }
 
 .dzm-text[data-platform='ios'][data-tone='tint'] {
-  --dzm-text-color: var(--ios-tint);
+  --dzm-text-color: var(--color-accent-text, var(--ios-tint));
 }
 
 .dzm-text[data-platform='ios'][data-role='largeTitle'] {

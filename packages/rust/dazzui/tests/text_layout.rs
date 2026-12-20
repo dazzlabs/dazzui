@@ -115,11 +115,11 @@ impl Render for Labels {
 fn labels_keep_geometry_through_type_erasure(cx: &mut TestAppContext) {
     cx.update(|cx| {
         dazzui::init(cx);
-        Theme::set("studio-light", cx);
+        Theme::set("cobalt-light", cx);
     });
     let (_, cx) = cx.add_window_view(|_, _| Labels);
     cx.simulate_resize(size(px(600.), px(400.)));
-    for theme in ["studio-light", "bright-dark", "graphite-light"] {
+    for theme in ["cobalt-light", "bright-dark", "graphite-light"] {
         cx.update(|_, cx| Theme::set(theme, cx));
         cx.run_until_parked();
         let single_line = cx.update(|_, cx| px(cx.theme().label_medium.line_height));

@@ -26,22 +26,16 @@ import { importedSelectors } from './scripts/themes.mjs'
  * every dark one, so a value shared along either axis is written once and a
  * `<family>-dark` mode carries only what is true of that corner alone.
  *
- * `studio` is the baseline rather than a family mode, and it is selected by
- * every theme but Bright's pair. Those are the values the design was drawn at
- * first, and every other theme — the drawn families and the imported ones
- * alike — is written as a re-pointing of them rather than as a second whole
- * palette. Carrying that in one mode is what lets `:root` move to Bright
- * without a copy of Studio in every theme: a token Bright moves keeps
- * Studio's value under `studio`, the family mode after it re-points what that
- * family changes, and nothing else moves. Studio's own two themes are simply
- * where nothing overrides the baseline again.
+ * Every family except Bright inherits the shared `cobalt` baseline.
+ * The final cobalt-light and cobalt-dark modes supply Cobalt's own
+ * colours without changing that baseline for the other families.
  *
  * The order is load bearing. All of these are single attribute selectors, so
  * they have equal specificity and the later block wins: the baseline first,
  * for the tokens the default re-points; then the family modes, for the
  * corners and the accent each family re-points; then `dark`, so a dark theme
  * takes the dark surfaces, the lifted status ramps and the dark recipe shades
- * rather than its family's light paper; then the four dark corners, each for
+ * rather than its family's light paper; then the appearance overrides, each for
  * the accent that is its alone.
  *
  * Frost is the one family whose accent is written once: a teal reads
@@ -67,13 +61,13 @@ import { importedSelectors } from './scripts/themes.mjs'
  * holding no attribute at all, so its pair is the only one the baseline
  * leaves alone.
  */
-const DRAWN = ['studio', 'bright', 'frost', 'graphite', 'ember', 'nocturne']
+const DRAWN = ['cobalt', 'bright', 'frost', 'graphite', 'ember', 'nocturne']
 
 const themeSelector = theme => `[data-theme='${theme}']`
 
 /**
  * The baseline's selectors: every theme but Bright's pair, which is the
- * default and so is not re-pointed at all. Studio's own themes are in it.
+ * default and so is not re-pointed at all. Cobalt's own themes are in it.
  */
 const BASELINE = [
   ...DRAWN.filter(family => family !== 'bright').flatMap(family => [
@@ -85,7 +79,7 @@ const BASELINE = [
 
 export const modeSelectors = [
   {
-    mode: 'studio',
+    mode: 'cobalt',
     selectors: BASELINE,
     scheme: 'light',
   },
@@ -150,6 +144,12 @@ export const modeSelectors = [
     scheme: 'dark',
   },
   ...importedSelectors.corners,
+  // Cobalt's own corners. The cobalt baseline is also inherited by imports.
+  ...['light', 'dark'].map(scheme => ({
+    mode: `cobalt-${scheme}`,
+    selectors: [themeSelector(`cobalt-${scheme}`)],
+    scheme,
+  })),
 ]
 
 /**

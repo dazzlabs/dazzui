@@ -111,7 +111,7 @@ try {
   )
   await page.waitForFunction(() => window.conformance)
   await page.evaluate(() =>
-    window.conformance.show('text-field/1', 'studio-light')
+    window.conformance.show('text-field/1', 'cobalt-light')
   )
   const reference = await page.evaluate(requests => {
     const fields = document.querySelectorAll('.dz-text-field')

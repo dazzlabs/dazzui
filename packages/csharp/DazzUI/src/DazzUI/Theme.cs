@@ -79,6 +79,9 @@ public sealed class Theme
     public Color Color(string token) => ReadColor(values.GetProperty(token));
     private static Color ReadColor(JsonElement value) => Windows.UI.Color.FromArgb(
         value[0].GetByte(), value[1].GetByte(), value[2].GetByte(), value[3].GetByte());
+    internal SolidColorBrush FieldBrush(bool error) => values.TryGetProperty(error ? "color.field-error" : "color.field-label", out var value)
+        ? new SolidColorBrush(ReadColor(value))
+        : Brush(error ? "color.danger.700" : "color.content-subtle");
     public SolidColorBrush Brush(string token) => new(Color(token));
     public SolidColorBrush Alpha(string token, double opacity)
     {
@@ -92,7 +95,10 @@ public sealed class Theme
     public SolidColorBrush Recipe(ControlVariant variant, WidgetTint tint, string part, string state = "normal")
     {
         var prefix = $"control.color.{Key(variant)}.{part}.{state}";
-        var color = values.TryGetProperty(prefix + ".color", out var literal)
+        var color = values.TryGetProperty("control.color.tints", out var paints)
+            && paints.TryGetProperty($"{Key(variant)}.{part}.{state}.{Key(tint)}", out var paint)
+            ? ReadColor(paint)
+            : values.TryGetProperty(prefix + ".color", out var literal)
             ? ReadColor(literal)
             : Color($"color.{Key(tint)}.{Number(prefix + ".shade")}");
         if (values.TryGetProperty(prefix + ".alpha", out var alpha))

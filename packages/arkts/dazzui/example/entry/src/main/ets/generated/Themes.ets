@@ -10,8 +10,8 @@ export const THEME_GROUPS: ThemeGroup[] = [
         "title": "Bright"
       },
       {
-        "value": "studio",
-        "title": "Studio"
+        "value": "cobalt",
+        "title": "Cobalt"
       },
       {
         "value": "frost",

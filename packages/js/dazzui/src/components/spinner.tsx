@@ -11,7 +11,7 @@ export interface SpinnerProps extends Omit<
 > {
   size?: SpinnerSize
   tint?: Tint
-  /** White ring for a spinner sitting on a filled control's own tint. */
+  /** Use the label colour of the filled control carrying this tint. */
   onAccent?: boolean
   /** Announced to assistive tech; pass your own copy to localise it. */
   label?: string

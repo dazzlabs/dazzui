@@ -76,7 +76,7 @@ fn tag_label_updates() {
     tag.set_halign(gtk::Align::Start);
     tag.set_valign(gtk::Align::Start);
     window.set_child(Some(&tag));
-    for name in ["studio-light", "studio-dark"] {
+    for name in ["cobalt-light", "cobalt-dark"] {
         Theme::new(name).unwrap().apply(&window);
         tag.set_label("Short");
         window.present();
@@ -647,8 +647,8 @@ fn main() {
     // Read the submitted render nodes, not the token we meant to draw.
     // Nested segments must remain concentric even under pill and square themes.
     for (theme, expected, card_corner) in [
-        ("studio-light", 10., 12.),
-        ("studio-dark", 10., 12.),
+        ("cobalt-light", 10., 12.),
+        ("cobalt-dark", 10., 12.),
         ("bright-light", 14., 12.),
         ("bright-dark", 14., 12.),
         ("graphite-light", 8., 10.),
@@ -679,7 +679,7 @@ fn main() {
         );
         let field_corner = if theme.starts_with("bright-") {
             None
-        } else if theme.starts_with("studio-") {
+        } else if theme.starts_with("cobalt-") {
             Some(10.)
         } else {
             Some(8.)
@@ -744,7 +744,7 @@ fn main() {
     Theme::default().apply(&window);
     drain();
     println!(
-        "Studio button heights: {:?}",
+        "Cobalt button heights: {:?}",
         buttons
             .iter()
             .map(|b| b.compute_bounds(&root).unwrap().height() as i32)
@@ -758,7 +758,7 @@ fn main() {
         );
     }
     // A glyph beside a label: shrunk 2px under the profile icon, the profile
-    // gap from the label, and its end padded 2px less (Studio).
+    // gap from the label, and its end padded 2px less (Cobalt).
     for ((lead, trail), (icon, gap)) in glyphed.iter().zip([(14, 4), (14, 6), (18, 6)]) {
         let content = |b: &gtk::Button| b.child().unwrap().downcast::<gtk::Box>().unwrap();
         let (lc, tc) = (content(lead), content(trail));

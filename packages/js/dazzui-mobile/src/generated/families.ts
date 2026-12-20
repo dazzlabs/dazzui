@@ -6,7 +6,7 @@
  */
 export const FAMILIES = [
   'bright',
-  'studio',
+  'cobalt',
   'frost',
   'graphite',
   'ember',

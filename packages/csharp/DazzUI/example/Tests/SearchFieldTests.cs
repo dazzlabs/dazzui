@@ -83,7 +83,7 @@ internal static class SearchFieldTests
         // Temporarily isolate theme ink from the physical pointer. Restore
         // hit testing before inspecting the button's interactive UIA state.
         clear.IsHitTestVisible = false;
-        foreach (var name in new[] { "bright-light", "studio-dark", "graphite-light" })
+        foreach (var name in new[] { "bright-light", "cobalt-dark", "graphite-light" })
         {
             search.Theme = new UI.Theme(name);
             await Settle(shell);

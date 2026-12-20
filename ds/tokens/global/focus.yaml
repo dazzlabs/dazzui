@@ -1,9 +1,5 @@
-# The keyboard focus ring, drawn the way macOS draws it: a soft, wide accent
-# halo hugging the control with no gap — not the crisp offset outline the web
-# defaults to. `ring` is a recipe (a shade off the tinted ramp plus an
-# alpha), resolved by plugins/control.mjs onto `[data-tint]` as
-# `--focus-ring`, with a primary-tinted default on `:root` for anything that
-# carries no tint of its own.
+# The keyboard ring follows the theme's primary ramp, independent of tint.
+# Re-evaluate its shade and opacity at each theme boundary.
 focus:
   width:
     $type: dimension
@@ -28,11 +24,38 @@ focus:
   ring:
     shade:
       $type: number
-      $value: 600
-    alpha:
-      $type: number
-      $value: 0.45
+      $value: 700
       $extensions:
         mode:
+          cobalt: 600
+          cobalt-light: 700
+          cobalt-dark: 400
+          frost: 700
+          frost-dark: 400
+          graphite: 700
+          graphite-dark: 600
+          ember: 700
+          ember-dark: 400
+          nocturne: 700
+          nocturne-dark: 400
+          bright-dark: 600
+          spotify-light: 700
+          spotify-dark: 400
+    alpha:
+      $type: number
+      $value: 0.55
+      $extensions:
+        mode:
+          cobalt: 0.45
           dark: 0.5
+          cobalt-light: 0.7
+          cobalt-dark: 0.65
           bright-dark: 0.55
+          frost: 0.7
+          frost-dark: 0.6
+          graphite: 0.55
+          ember: 0.7
+          ember-dark: 0.55
+          nocturne: 0.8
+          nocturne-dark: 0.65
+          spotify-light: 0.65

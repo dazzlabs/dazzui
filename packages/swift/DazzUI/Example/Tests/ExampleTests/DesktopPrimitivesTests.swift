@@ -133,7 +133,7 @@ final class DesktopPrimitivesTests: XCTestCase {
   func testTypeStyleNaturalLineHeightIsCachedByFamilyAndSize() {
     TypeMetricsCache.shared.resetForTesting()
 
-    let body13 = ThemeVariables.studioLight.bodyMedium
+    let body13 = ThemeVariables.cobaltLight.bodyMedium
     let first = body13.naturalLineHeight
     let second = body13.naturalLineHeight
     let spacing = body13.lineSpacing
@@ -145,13 +145,13 @@ final class DesktopPrimitivesTests: XCTestCase {
     XCTAssertEqual(TypeMetricsCache.shared.cachedEntryCount, 1)
 
     // A distinct size populates a second cache entry.
-    let title17 = ThemeVariables.studioLight.titleLarge
+    let title17 = ThemeVariables.cobaltLight.titleLarge
     let titleHeight = title17.naturalLineHeight
     XCTAssertGreaterThan(titleHeight, 0)
     XCTAssertEqual(TypeMetricsCache.shared.totalComputations, 2)
 
     // A monospaced code family populates its own entry cleanly.
-    let code11 = ThemeVariables.studioLight.codeStyle(size: 11)
+    let code11 = ThemeVariables.cobaltLight.codeStyle(size: 11)
     XCTAssertGreaterThan(code11.naturalLineHeight, 0)
     XCTAssertEqual(TypeMetricsCache.shared.totalComputations, 3)
 
@@ -231,7 +231,7 @@ final class DesktopPrimitivesTests: XCTestCase {
     }
     let previous = NSApp.appearance
     let original = first.backgroundColor
-    let model = Theme(.studioDark)
+    let model = Theme(.cobaltDark)
     let content = Color.clear.frame(width: 100, height: 40)
       .syncNativeWindowChrome()
       .environment(\.dazzWindow, second)
@@ -445,12 +445,12 @@ final class DesktopPrimitivesTests: XCTestCase {
       }
       Spacer(minLength: 0)
       WindowFooter {
-        Text("Ready").typeStyle(ThemeVariables.studioLight.captionSmall)
+        Text("Ready").typeStyle(ThemeVariables.cobaltLight.captionSmall)
         Spacer(minLength: 0)
-        Text("42").numericTypeStyle(ThemeVariables.studioLight.labelMedium)
+        Text("42").numericTypeStyle(ThemeVariables.cobaltLight.labelMedium)
       }
     }
-    .theme(family: .studio, mode: .light)
+    .theme(family: .cobalt, mode: .light)
     .frame(width: 640, height: 320)
 
     let host = NSHostingView(rootView: root)
@@ -493,7 +493,7 @@ final class DesktopPrimitivesTests: XCTestCase {
         .fill(Color.red)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
-    .theme(.studioLight)
+    .theme(.cobaltLight)
     .frame(width: width, height: height)
 
     let host = NSHostingView(rootView: root)
@@ -676,7 +676,7 @@ final class DesktopPrimitivesTests: XCTestCase {
             trailing: {
               PreferenceThemeSwatches(
                 options: ThemeFamily.drawn.map { PreferenceThemeOption(family: $0, dark: false) },
-                value: .studio
+                value: .cobalt
               )
             }
           )
@@ -702,7 +702,7 @@ final class DesktopPrimitivesTests: XCTestCase {
           )
         }
         Card(padding: .none, interactive: true) {
-          Text("Card Header").typeStyle(ThemeVariables.studioLight.labelMedium)
+          Text("Card Header").typeStyle(ThemeVariables.cobaltLight.labelMedium)
         } content: {
           TextField(
             text: textBinding,
@@ -751,7 +751,7 @@ final class DesktopPrimitivesTests: XCTestCase {
         Text("Details")
       }
     }
-    .theme(.studioLight)
+    .theme(.cobaltLight)
     .windowDialog(isPresented: .constant(false)) {
       Dialog { DialogBody { Text("Modal") } }
     }
@@ -775,22 +775,22 @@ final class DesktopPrimitivesTests: XCTestCase {
       StatusBarSection(.trailing) { StatusMarker(view: right).frame(width: 10, height: 10) }
       StatusBarSection(.leading) { StatusMarker(view: left).frame(width: 10, height: 10) }
       StatusBarSection(.center) { StatusMarker(view: middle).frame(width: 10, height: 10) }
-    }.theme(.studioLight).frame(width: 320)
+    }.theme(.cobaltLight).frame(width: 320)
     let host = NSHostingView(rootView: bar)
     host.frame = NSRect(origin: .zero, size: host.fittingSize)
     host.layoutSubtreeIfNeeded()
-    let inset = ThemeVariables.studioLight.spacing1
+    let inset = ThemeVariables.cobaltLight.spacing1
     XCTAssertEqual(left.convert(left.bounds, to: host).minX, inset, accuracy: 1)
     XCTAssertEqual(middle.convert(middle.bounds, to: host).midX, 160, accuracy: 1)
     XCTAssertEqual(right.convert(right.bounds, to: host).maxX, 320 - inset, accuracy: 1)
   }
 
   func testPreferencesAndGroupHalveSpacingAroundDividers() {
-    let vars = ThemeVariables.studioLight
+    let vars = ThemeVariables.cobaltLight
     let hairline = vars.strokeHairline
 
     func measuredHeight<V: View>(_ view: V, width: CGFloat = 480) -> CGFloat {
-      let host = NSHostingView(rootView: view.theme(.studioLight).frame(width: width))
+      let host = NSHostingView(rootView: view.theme(.cobaltLight).frame(width: width))
       host.layoutSubtreeIfNeeded()
       return host.fittingSize.height
     }

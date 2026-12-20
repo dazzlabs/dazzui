@@ -28,17 +28,17 @@ fn theme_catalog_and_two_axis_resolution_match_react() {
     assert_eq!(DEFAULT_THEME, "bright-light");
     assert_eq!(
         DRAWN_THEME_FAMILIES,
-        &["bright", "studio", "frost", "graphite", "ember", "nocturne"]
+        &["bright", "cobalt", "frost", "graphite", "ember", "nocturne"]
     );
     assert!(Theme::families().len() >= 6);
     assert!(Theme::groups().iter().any(|g| g.id == ThemeGroup::Drawn));
 
-    let studio = Theme::family_meta("studio").expect("studio family exists");
-    assert_eq!(studio.light, "studio-light");
-    assert_eq!(studio.dark, "studio-dark");
+    let cobalt = Theme::family_meta("cobalt").expect("cobalt family exists");
+    assert_eq!(cobalt.light, "cobalt-light");
+    assert_eq!(cobalt.dark, "cobalt-dark");
     assert_eq!(
-        resolve_theme_name("studio", Appearance::Dark),
-        "studio-dark"
+        resolve_theme_name("cobalt", Appearance::Dark),
+        "cobalt-dark"
     );
     assert_eq!(
         resolve_theme_name("unknown-family", Appearance::Light),

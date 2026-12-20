@@ -78,9 +78,11 @@ class Radio<T> extends StatelessWidget {
       NamedSize.medium => (vars.radioMediumBox, vars.radioMediumDot),
       _ => (vars.radioSmallBox, vars.radioSmallDot),
     };
-    final Color mark = _ramp(
-      vars,
-    )[vars.controlColorFilledSurface.normalShade!]!;
+    final Color mark =
+        vars.tintColor('filled.surface.normal.${tint.name}') ??
+        _ramp(
+          vars,
+        )[vars.controlColorFilledSurface.normalShade!]!;
 
     return Pressable(
       enabled: _enabled,

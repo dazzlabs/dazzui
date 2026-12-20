@@ -137,7 +137,7 @@ fn stage(cx: &mut TestAppContext) -> (Entity<Stage>, &mut VisualTestContext) {
     cx.update(|cx: &mut App| {
         dazzui::init(cx);
         dazzui::Motion::set_preference(dazzui::MotionPreference::Reduced, cx);
-        Theme::set("studio-light", cx);
+        Theme::set("cobalt-light", cx);
     });
     let (view, cx) = cx.add_window_view(|_, cx| Stage {
         toaster: Toaster::new(cx),

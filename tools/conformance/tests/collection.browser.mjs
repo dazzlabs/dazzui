@@ -32,7 +32,7 @@ test('real screenshots update one scene/theme and a failed capture retains the r
     )
   const initial = collect(
     '--themes',
-    'studio-light,bright-dark',
+    'cobalt-light,bright-dark',
     '--scenes',
     'table/preview,badge/preview'
   )
@@ -48,7 +48,7 @@ test('real screenshots update one scene/theme and a failed capture retains the r
   const updated = collect(
     '--incremental',
     '--themes',
-    'studio-light',
+    'cobalt-light',
     '--scenes',
     'table/preview'
   )
@@ -56,9 +56,9 @@ test('real screenshots update one scene/theme and a failed capture retains the r
   const after = json(path)
   assert.deepEqual(after.themes['bright-dark'], before.themes['bright-dark'])
   assert.deepEqual(after.scenes['bright-dark'], before.scenes['bright-dark'])
-  for (const [address, value] of Object.entries(before.themes['studio-light']))
+  for (const [address, value] of Object.entries(before.themes['cobalt-light']))
     if (address.startsWith('badge/'))
-      assert.deepEqual(after.themes['studio-light'][address], value)
+      assert.deepEqual(after.themes['cobalt-light'][address], value)
   assert.equal(hash(file), bytes)
   assert.equal(statSync(file).mtimeMs, mtime)
   assert.deepEqual(
@@ -66,8 +66,8 @@ test('real screenshots update one scene/theme and a failed capture retains the r
     before.snapshots['bright-dark']['badge/preview']
   )
   assert.notEqual(
-    after.snapshots['studio-light']['table/preview'].collected,
-    before.snapshots['studio-light']['table/preview'].collected
+    after.snapshots['cobalt-light']['table/preview'].collected,
+    before.snapshots['cobalt-light']['table/preview'].collected
   )
   assert.notEqual(json(join(out, 'run.json')).revision, oldRun.revision)
   const runHash = hash(join(out, 'run.json')),

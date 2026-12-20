@@ -22,7 +22,7 @@ test('multiline navigation retains its column and respects visual wrapped rows',
     )
     await page.waitForFunction(() => window.conformance)
     await page.evaluate(() =>
-      window.conformance.show('text-field/2', 'studio-light')
+      window.conformance.show('text-field/2', 'cobalt-light')
     )
     const input = page.locator('textarea').first()
     await input.evaluate(node => {

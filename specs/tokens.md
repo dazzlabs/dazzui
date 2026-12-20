@@ -124,22 +124,19 @@ The colour system reads in washes and grades:
   the tint at 12%, a plain hover the tint at 8%, a banner's border the tint
   at 25% — so one wash sits correctly on paper, on a card, and on a dark
   canvas without per-theme values.
-- **Accent text is a grade darker than accent fill**: content recipes read
-  700 where surfaces fill 600, deepening to 800 on hover (300/200 on a dark
-  canvas). A label set in the fill colour is the tell of a port.
+- **Accent text and fills have independent grades.** The shared light
+  text grades are 700 and 800, and dark text uses 300 and 200. The
+  tint-specific recipes below deepen light text where a wash or a press
+  would leave too little contrast.
 - **Every surface is a fill an artboard draws, and the ladder is guarded
-  at the design's own steps.** Studio's greys are 4a and 4c of the
-  BeyondTranslate design, Bright's are 4b and 4e, and the four families with
-  no artboard keep Studio's intervals. Three roles come straight off those
-  boards and are easy to conflate: `surface-column` is the nav, aside or
-  dock — a hair off the paper on 4c, *under* it on 4a and on both Bright
-  boards; `surface-muted` is the card, one step off the paper in whichever
-  direction the family leans (down in Studio, up to white in Bright); and
-  `surface-overlay` is the floating sheet — the paper in a light theme, the
-  titlebar's step in a dark one, behind a `.09` edge and a deep shadow. The
-  hover wash (`surface-subtle`, what the `normal` recipe hovers to) is an
-  alpha of the ink — 6% over paper, 7% over a dark ground — rather than an
-  opaque rung, so it moves paper, card and column by the same amount.
+  at the design's own steps.** The shared baseline follows the greys of
+  BeyondTranslate boards 4a and 4c. Bright follows 4b and 4e. Cobalt
+  overrides the shared greys with blue-tinted surfaces in both appearances.
+  `surface-column` fills navigation, the aside and the dock. Cards use
+  `surface-muted`, a step below white in Cobalt Light and a step above the
+  warm paper in Bright Light. Floating sheets use `surface-overlay` with
+  a `border-strong` edge and a deep shadow. The hover wash
+  (`surface-subtle`) blends ink over the current surface.
   `plugins/contrast.mjs` holds the adjacent rungs to a minimum L\* step read
   off the same boards, so a re-pointed theme cannot collapse two of them or
   trade their places, the way Bright Light's hover once landed on its card.
@@ -159,11 +156,11 @@ The colour system reads in washes and grades:
   `color.border`, the same two numbers in every family, since the ink each
   one substitutes already carries the difference. `border-strong` keeps its
   rung above (17% / 20%) so a popover's edge still separates from what it
-  floats over, which lands it beside the opaque `border-muted` a checkbox or
-  a radio is outlined in rather than under it.
-- **The focus ring is the system accent, always**: `--focus-ring` on
-  `:root` — 3px of primary at a per-theme alpha, offset 0, hugging the
-  control the way macOS draws it. It never follows `data-tint`.
+  floats over. Empty checkboxes and radios use `border-muted`. Its alpha
+  lets the control edge follow the host surface.
+- **Keyboard focus follows the primary accent.** Each theme supplies the
+  shade and opacity of its 3px ring. The separate field glow follows the
+  field tint.
 
 Four things that surprise people:
 
@@ -196,6 +193,21 @@ Four things that surprise people:
   step of the ramp on paper and the darkest on a near-black canvas.
   `plugins/control.mjs` resolves those into a block per theme, since the shade
   is baked into the emitted value and nothing downstream could re-pick it.
+
+### Tint-specific colour choices
+
+`scripts/tints.mjs` maps a variant, part, state and tint to a token when
+the shared grade or foreground needs adjustment. The six drawn families
+and Spotify use this mapping. Desktop and Omarchy keep the shared recipes.
+Apply the original state alpha once, after selecting the colour. A filled
+warning button, for example, needs its own ink even when the primary
+button uses white. A spinner on that fill uses the same ink.
+
+`plugins/contrast.mjs` checks normal, hovered and pressed combinations
+over the main, muted, column and overlay surfaces. It composites the fill
+first and then the label. On the adjusted families, control text and field
+labels and errors must reach 4.5∶1. The keyboard ring and unselected
+control outline must reach 3∶1 against each surface.
 
 ## GTK4
 

@@ -182,22 +182,22 @@ public extension Color {
 public extension ThemeVariables {
   /// Primary accent fill — the resting shade a filled primary control paints with.
   var accent: Color {
-    colorPrimary[controlColorFilledSurfaceNormalShade]
+    controlColor(.filled, .surface, tint: .primary, state: .normal)
   }
 
   /// Primary accent fill under pointer hover.
   var accentHover: Color {
-    colorPrimary[controlColorFilledSurfaceHoveredShade]
+    controlColor(.filled, .surface, tint: .primary, state: .hovered)
   }
 
   /// Primary accent text — readable on the theme's surface.
   var accentText: Color {
-    colorPrimary[controlColorPlainContentNormalShade]
+    controlColor(.plain, .content, tint: .primary, state: .normal)
   }
 
   /// Emphasized primary accent text (hover / active).
   var accentTextStrong: Color {
-    colorPrimary[controlColorPlainContentHoveredShade]
+    controlColor(.plain, .content, tint: .primary, state: .hovered)
   }
 
   /// Opaque accent-tinted surface resolved over `colorSurface`.
@@ -212,12 +212,12 @@ public extension ThemeVariables {
 
   /// Danger fill color.
   var danger: Color {
-    colorDanger[controlColorFilledSurfaceNormalShade]
+    controlColor(.filled, .surface, tint: .danger, state: .normal)
   }
 
   /// Danger text color.
   var dangerText: Color {
-    colorDanger[controlColorPlainContentNormalShade]
+    controlColor(.plain, .content, tint: .danger, state: .normal)
   }
 
   /// Opaque danger-tinted surface resolved over `colorSurface`.
@@ -232,12 +232,12 @@ public extension ThemeVariables {
 
   /// Warning fill color.
   var warn: Color {
-    colorWarning[controlColorFilledSurfaceNormalShade]
+    controlColor(.filled, .surface, tint: .warning, state: .normal)
   }
 
   /// Warning text color.
   var warnText: Color {
-    colorWarning[controlColorPlainContentNormalShade]
+    controlColor(.plain, .content, tint: .warning, state: .normal)
   }
 
   /// Opaque warning-tinted surface resolved over `colorSurface`.
@@ -252,12 +252,12 @@ public extension ThemeVariables {
 
   /// Success fill color.
   var success: Color {
-    colorSuccess[controlColorFilledSurfaceNormalShade]
+    controlColor(.filled, .surface, tint: .success, state: .normal)
   }
 
   /// Success text color.
   var successText: Color {
-    colorSuccess[controlColorPlainContentNormalShade]
+    controlColor(.plain, .content, tint: .success, state: .normal)
   }
 
   /// Opaque success-tinted surface resolved over `colorSurface`.

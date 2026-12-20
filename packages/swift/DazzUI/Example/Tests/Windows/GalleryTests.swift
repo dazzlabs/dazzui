@@ -112,11 +112,11 @@ final class GalleryTests: XCTestCase {
     XCTAssertTrue(initial.contains { $0.props.text == "Custom Horizon" })
     XCTAssertTrue(initial.contains { $0.props.accessibilityLabel == "Switch to light" })
 
-    let studio = try XCTUnwrap(
+    let cobalt = try XCTUnwrap(
       initial.first {
-        $0.kind == .styledButton && nodes($0).contains { $0.props.text == "Studio" }
+        $0.kind == .styledButton && nodes($0).contains { $0.props.text == "Cobalt" }
       })
-    renderer.performTap(studio.id)
+    renderer.performTap(cobalt.id)
     XCTAssertTrue(nodes(renderer.tree!).contains { $0.props.text == "This machine" })
   }
 

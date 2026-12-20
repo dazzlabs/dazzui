@@ -63,7 +63,7 @@ public enum ControlSize: String, CaseIterable, Sendable {
 }
 
 /// The interaction states the shared state machine resolves a recipe for.
-public enum ControlState: CaseIterable, Sendable {
+public enum ControlState: String, CaseIterable, Sendable {
   case normal
   case hovered
   case pressed
@@ -94,7 +94,7 @@ public enum ControlState: CaseIterable, Sendable {
 }
 
 /// The three parts a recipe paints.
-public enum ControlPart: Sendable {
+public enum ControlPart: String, Sendable {
   case surface
   case content
   case border
@@ -219,11 +219,19 @@ public extension ThemeVariables {
   /// applies to whichever it landed on.
   func resolve(
     _ descriptor: ColorDescriptor,
+    variant: ControlVariant? = nil,
+    part: ControlPart? = nil,
     tint: Tint,
     state: ControlState
   ) -> Color {
     let (color, shade, opacity) = descriptor.recipe(for: state)
-    let seed = color ?? shade.map { ramp(tint)[$0] } ?? .clear
+    let override: Color?
+    if let variant, let part {
+      override = tintColor("\(variant.rawValue).\(part.rawValue).\(state.rawValue).\(tint.rawValue)")
+    } else {
+      override = nil
+    }
+    let seed = override ?? color ?? shade.map { ramp(tint)[$0] } ?? .clear
     return opacity.map { seed.opacity($0) } ?? seed
   }
 
@@ -268,9 +276,9 @@ public extension ThemeVariables {
           for s in ControlState.allCases {
             entries.append(
               ControlColors(
-                surface: resolve(surfaceDesc, tint: t, state: s),
-                content: resolve(contentDesc, tint: t, state: s),
-                border: resolve(borderDesc, tint: t, state: s)
+                surface: resolve(surfaceDesc, variant: v, part: .surface, tint: t, state: s),
+                content: resolve(contentDesc, variant: v, part: .content, tint: t, state: s),
+                border: resolve(borderDesc, variant: v, part: .border, tint: t, state: s)
               )
             )
           }

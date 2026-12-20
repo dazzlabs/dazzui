@@ -167,7 +167,7 @@ button.Click += (_, _) => Save(input.Text);
 
 var scope = new DazzUI.ThemeScope
 {
-    Theme = new DazzUI.Theme("studio-light"),
+    Theme = new DazzUI.Theme("cobalt-light"),
     Content = new StackPanel { Children = { input, button } },
 };
 
@@ -226,7 +226,7 @@ pnpm winui3:test
 The smoke suite needs an interactive Windows desktop. It runs in a temporary
 real WinUI window, renders every component's page in each of the twelve
 themes DazzUI draws and the overview in every imported theme, and checks button geometry, state recipes and a scene's live state.
-`DAZZUI_SMOKE_THEMES=studio-light,studio-dark` narrows the themes, and
+`DAZZUI_SMOKE_THEMES=cobalt-light,cobalt-dark` narrows the themes, and
 `DAZZUI_SMOKE_SHOTS=all` keeps a picture of every page,
 `DAZZUI_SMOKE_EXAMPLES=1` a picture of each example on its own, beside which
 React's can be set, `DAZZUI_SMOKE_PAGES=a,b` narrows the pages and

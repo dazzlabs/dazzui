@@ -99,7 +99,7 @@ fn setup<'a>(
 ) -> (Entity<Harness>, &'a mut VisualTestContext) {
     cx.update(|cx| {
         dazzui::init(cx);
-        Theme::set("studio-light", cx);
+        Theme::set("cobalt-light", cx);
         Motion::set_preference(MotionPreference::Reduced, cx);
     });
     let initial: Vec<SharedString> = initial
@@ -186,7 +186,7 @@ fn changes(view: &Entity<Harness>, cx: &VisualTestContext) -> Vec<Vec<String>> {
 
 #[gpui::test]
 fn mixed_parent_cycles_preserve_disabled_values_and_restore_history(cx: &mut TestAppContext) {
-    for family in ["bright", "studio", "frost", "graphite", "ember", "nocturne"] {
+    for family in ["bright", "cobalt", "frost", "graphite", "ember", "nocturne"] {
         for mode in ["light", "dark"] {
             for (initial, expected) in [
                 (vec!["a"], vec![vec!["a", "c"], vec![], vec!["a"]]),

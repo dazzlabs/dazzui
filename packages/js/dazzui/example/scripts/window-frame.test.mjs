@@ -48,7 +48,7 @@ test('window frames retain platform chrome, control policy and native button pha
     )
     await page.waitForFunction(() => window.conformance)
     await page.evaluate(async () => {
-      await window.conformance.show('window-frame/preview', 'studio-light')
+      await window.conformance.show('window-frame/preview', 'cobalt-light')
       document.getElementById('root').style.display = 'none'
       window.frameFixture = await import('/window-frame-fixture.js')
     })

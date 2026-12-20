@@ -78,6 +78,9 @@ public struct FormField<Content: View>: View {
   /// One ink for both lines: subtle while the field is fine, and the accent's
   /// text grade off the re-tinted ramp once it is not.
   private var ink: Color {
+    if theme.vars.tintProfile != 0 {
+      return reportedState == .error ? theme.vars.controlColor(.plain, .content, tint: .danger) : theme.vars.colorContentMuted
+    }
     guard reportedState == .error else { return theme.vars.colorContentSubtle }
     return theme.vars.ramp(tintFor(reportedState, tint))[700]
   }

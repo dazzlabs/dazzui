@@ -69,7 +69,7 @@ void main() {
         Host(
           title: 'Select',
           home: Theme(
-            data: ThemeData.studioLight(),
+            data: ThemeData.cobaltLight(),
             child: const Center(child: SceneView(scene: scene)),
           ),
         ),

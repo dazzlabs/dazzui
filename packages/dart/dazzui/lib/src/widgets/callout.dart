@@ -116,8 +116,12 @@ class _CalloutState extends State<Callout> {
     // pressed. The title takes the hovered grade, a step darker than the
     // description's resting one.
     final ColorDescriptor tintedContent = vars.controlColorTintedContent;
-    final Color titleColor = ramp[tintedContent.hoveredShade!]!;
-    final Color descriptionColor = ramp[tintedContent.normalShade!]!;
+    final Color titleColor =
+        vars.tintColor('tinted.content.hovered.${widget.tint.name}') ??
+        ramp[tintedContent.hoveredShade!]!;
+    final Color descriptionColor =
+        vars.tintColor('tinted.content.normal.${widget.tint.name}') ??
+        ramp[tintedContent.normalShade!]!;
 
     return Container(
       width: double.infinity,

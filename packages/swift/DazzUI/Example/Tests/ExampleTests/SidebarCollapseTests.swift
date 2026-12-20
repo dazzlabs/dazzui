@@ -24,7 +24,7 @@ final class SidebarCollapseTests: XCTestCase {
         .fill(Color.red)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
-    .theme(.studioLight)
+    .theme(.cobaltLight)
     .frame(width: width, height: height)
 
     return try render(root)

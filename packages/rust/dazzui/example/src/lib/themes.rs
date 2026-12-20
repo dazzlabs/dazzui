@@ -20,8 +20,8 @@ pub static THEME_FAMILY_GROUPS: &[ThemeFamilyGroup] = &[
                 title: "Bright",
             },
             ThemeFamily {
-                value: "studio",
-                title: "Studio",
+                value: "cobalt",
+                title: "Cobalt",
             },
             ThemeFamily {
                 value: "frost",

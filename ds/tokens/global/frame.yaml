@@ -9,7 +9,7 @@ frame:
       $value: "{base.corner.xl}"
       $extensions:
         mode:
-          studio: "{base.corner.2xl}"
+          cobalt: "{base.corner.2xl}"
           graphite: "{base.corner.xl}"
           nocturne: "{base.corner.xl}"
     # The width a window opens at when the app names no size: a desktop
@@ -24,7 +24,7 @@ frame:
       $value: "{base.corner.xl-bright}"
       $extensions:
         mode:
-          studio: "{base.corner.xl}"
+          cobalt: "{base.corner.xl}"
           graphite: "{base.corner.lg}"
           nocturne: "{base.corner.lg}"
   titlebar:

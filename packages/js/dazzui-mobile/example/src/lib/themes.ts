@@ -21,7 +21,7 @@ export const FAMILY_GROUPS: readonly FamilyGroup[] = [
     title: 'DazzUI',
     families: [
       { value: 'bright', title: 'Bright' },
-      { value: 'studio', title: 'Studio' },
+      { value: 'cobalt', title: 'Cobalt' },
       { value: 'frost', title: 'Frost' },
       { value: 'graphite', title: 'Graphite' },
       { value: 'ember', title: 'Ember' },

@@ -153,12 +153,11 @@
     color: var(--color-content);
   }
 
-  /* A neutral menu still tracks the accent. Rebind both grades at the
-     tint scope so the filled recipe picks the right one for the mode. */
+  /* Neutral popups highlight with the theme's resolved accent and ink. */
   .dz-menu[data-tint='neutral'],
   .dz-popup-positioner[data-tint='neutral']:has(> .dz-select__popup, > .dz-combobox__popup) {
-    --tint-500: var(--color-primary-500);
-    --tint-600: var(--color-primary-600);
+    --control-color-filled-surface-normal: var(--dz-primary-filled-surface-normal);
+    --control-color-filled-content-normal: var(--dz-primary-filled-content-normal);
   }
 
   :is(.dz-menu, .dz-select__popup, .dz-combobox__popup) {

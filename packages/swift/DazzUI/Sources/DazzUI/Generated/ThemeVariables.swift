@@ -221,6 +221,7 @@ public struct ThemeVariables: Sendable {
     var controlColorPlainContentHoveredShade: Int
     var controlColorPlainContentPressedShade: Int
     var controlColorPlainBorder: ColorDescriptor
+    var tintProfile: Int
     private struct CacheState: Sendable {
       var controlColors: [ControlColors]?
       var controlMetrics: ControlMetricsTable?
@@ -515,7 +516,8 @@ public struct ThemeVariables: Sendable {
       controlColorPlainContentNormalShade: Int,
       controlColorPlainContentHoveredShade: Int,
       controlColorPlainContentPressedShade: Int,
-      controlColorPlainBorder: ColorDescriptor
+      controlColorPlainBorder: ColorDescriptor,
+      tintProfile: Int
     ) {
       self.colorPrimary = colorPrimary
       self.colorNeutral = colorNeutral
@@ -725,6 +727,7 @@ public struct ThemeVariables: Sendable {
       self.controlColorPlainContentHoveredShade = controlColorPlainContentHoveredShade
       self.controlColorPlainContentPressedShade = controlColorPlainContentPressedShade
       self.controlColorPlainBorder = controlColorPlainBorder
+      self.tintProfile = tintProfile
     }
 
     func copy() -> Storage {
@@ -936,7 +939,8 @@ public struct ThemeVariables: Sendable {
         controlColorPlainContentNormalShade: controlColorPlainContentNormalShade,
         controlColorPlainContentHoveredShade: controlColorPlainContentHoveredShade,
         controlColorPlainContentPressedShade: controlColorPlainContentPressedShade,
-        controlColorPlainBorder: controlColorPlainBorder
+        controlColorPlainBorder: controlColorPlainBorder,
+        tintProfile: tintProfile
       )
       duplicate.systemSizing = systemSizing
       return duplicate
@@ -1000,7 +1004,7 @@ public struct ThemeVariables: Sendable {
     colorContentFaint: Color = Color(argb: 0x7811_1C2E),
     colorBorder: Color = Color(argb: 0x1411_1C2E),
     colorBorderStrong: Color = Color(argb: 0x1711_1C2E),
-    colorBorderMuted: Color = Color(argb: 0x4011_1C2E),
+    colorBorderMuted: Color = Color(argb: 0x8011_1C2E),
     colorOnAccent: Color = Color(argb: 0xFFD6_FF3F),
     colorSurfaceGrouped: Color = Color(argb: 0xFFFF_FFFF),
     controlPressedAlpha: CGFloat = 0.9,
@@ -1021,8 +1025,8 @@ public struct ThemeVariables: Sendable {
     focusOffset: CGFloat = 0.0,
     focusGlowShade: Int = 600,
     focusGlowAlpha: CGFloat = 0.14,
-    focusRingShade: Int = 600,
-    focusRingAlpha: CGFloat = 0.45,
+    focusRingShade: Int = 700,
+    focusRingAlpha: CGFloat = 0.55,
     frameWindowRadius: CGFloat = 16.0,
     frameWindowWidth: CGFloat = 840.0,
     framePopoverRadius: CGFloat = 14.0,
@@ -1218,7 +1222,8 @@ public struct ThemeVariables: Sendable {
     hoveredColor: Colors.transparent,
     pressedColor: Colors.transparent,
     disabledColor: Colors.transparent
-  )
+  ),
+    tintProfile: Int = 1
   ) {
     self.storage = Storage(
       colorPrimary: colorPrimary,
@@ -1428,7 +1433,8 @@ public struct ThemeVariables: Sendable {
       controlColorPlainContentNormalShade: controlColorPlainContentNormalShade,
       controlColorPlainContentHoveredShade: controlColorPlainContentHoveredShade,
       controlColorPlainContentPressedShade: controlColorPlainContentPressedShade,
-      controlColorPlainBorder: controlColorPlainBorder
+      controlColorPlainBorder: controlColorPlainBorder,
+      tintProfile: tintProfile
     )
   }
 
@@ -2907,6 +2913,13 @@ public struct ThemeVariables: Sendable {
       storage.controlColorPlainBorder = newValue
     }
   }
+  public var tintProfile: Int {
+    get { storage.tintProfile }
+    set {
+      ensureUnique()
+      storage.tintProfile = newValue
+    }
+  }
 
   public var controlLabelGlyphShrink: CGFloat { spacing05 }
   public var controlLabelGlyphInset: CGFloat { spacing05 }
@@ -3063,6 +3076,213 @@ public struct ThemeVariables: Sendable {
     pressedOpacity: 0.9,
     disabledColor: colorContentFaint
   ) }
+  func tintColor(_ key: String) -> Color? {
+    switch tintProfile {
+    case 1:
+      switch key {
+      case "filled.surface.normal.neutral": return colorNeutral[600]
+      case "filled.surface.hovered.neutral": return colorNeutral[700]
+      case "filled.surface.pressed.neutral": return colorNeutral[700]
+      case "filled.content.normal.neutral": return Colors.white
+      case "filled.content.hovered.neutral": return Colors.white
+      case "filled.content.pressed.neutral": return Colors.white
+      case "filled.surface.normal.info": return colorInfo[700]
+      case "filled.surface.hovered.info": return colorInfo[800]
+      case "filled.surface.pressed.info": return colorInfo[800]
+      case "tinted.content.normal.info": return colorInfo[800]
+      case "tinted.content.hovered.info": return colorInfo[900]
+      case "tinted.content.pressed.info": return colorInfo[900]
+      case "filled.content.normal.info": return Colors.white
+      case "filled.content.hovered.info": return Colors.white
+      case "filled.content.pressed.info": return Colors.white
+      case "filled.surface.normal.success": return colorSuccess[700]
+      case "filled.surface.hovered.success": return colorSuccess[800]
+      case "filled.surface.pressed.success": return colorSuccess[800]
+      case "tinted.content.normal.success": return colorSuccess[800]
+      case "tinted.content.hovered.success": return colorSuccess[900]
+      case "tinted.content.pressed.success": return colorSuccess[900]
+      case "filled.content.normal.success": return Colors.white
+      case "filled.content.hovered.success": return Colors.white
+      case "filled.content.pressed.success": return Colors.white
+      case "filled.surface.normal.warning": return colorWarning[600]
+      case "filled.surface.hovered.warning": return colorWarning[500]
+      case "filled.surface.pressed.warning": return colorWarning[500]
+      case "tinted.content.normal.warning": return colorWarning[800]
+      case "tinted.content.hovered.warning": return colorWarning[900]
+      case "tinted.content.pressed.warning": return colorWarning[900]
+      case "filled.content.normal.warning": return Colors.ink[600]
+      case "filled.content.hovered.warning": return Colors.ink[600]
+      case "filled.content.pressed.warning": return Colors.ink[600]
+      case "filled.surface.normal.danger": return colorDanger[700]
+      case "filled.surface.hovered.danger": return colorDanger[800]
+      case "filled.surface.pressed.danger": return colorDanger[800]
+      case "tinted.content.normal.danger": return colorDanger[800]
+      case "tinted.content.hovered.danger": return colorDanger[900]
+      case "tinted.content.pressed.danger": return colorDanger[900]
+      case "filled.content.normal.danger": return Colors.white
+      case "filled.content.hovered.danger": return Colors.white
+      case "filled.content.pressed.danger": return Colors.white
+      case "plain.content.normal.warning": return colorWarning[800]
+      case "plain.content.hovered.warning": return colorWarning[900]
+      case "plain.content.pressed.warning": return colorWarning[900]
+      case "outlined.content.normal.warning": return colorWarning[800]
+      case "outlined.content.hovered.warning": return colorWarning[900]
+      case "outlined.content.pressed.warning": return colorWarning[900]
+      default: return nil
+      }
+    case 2:
+      switch key {
+      case "filled.surface.normal.neutral": return colorNeutral[600]
+      case "filled.surface.hovered.neutral": return colorNeutral[700]
+      case "filled.surface.pressed.neutral": return colorNeutral[700]
+      case "filled.content.normal.neutral": return Colors.white
+      case "filled.content.hovered.neutral": return Colors.white
+      case "filled.content.pressed.neutral": return Colors.white
+      case "filled.surface.normal.info": return colorInfo[700]
+      case "filled.surface.hovered.info": return colorInfo[800]
+      case "filled.surface.pressed.info": return colorInfo[800]
+      case "tinted.content.normal.info": return colorInfo[800]
+      case "tinted.content.hovered.info": return colorInfo[900]
+      case "tinted.content.pressed.info": return colorInfo[900]
+      case "filled.content.normal.info": return Colors.white
+      case "filled.content.hovered.info": return Colors.white
+      case "filled.content.pressed.info": return Colors.white
+      case "filled.surface.normal.success": return colorSuccess[700]
+      case "filled.surface.hovered.success": return colorSuccess[800]
+      case "filled.surface.pressed.success": return colorSuccess[800]
+      case "tinted.content.normal.success": return colorSuccess[800]
+      case "tinted.content.hovered.success": return colorSuccess[900]
+      case "tinted.content.pressed.success": return colorSuccess[900]
+      case "filled.content.normal.success": return Colors.white
+      case "filled.content.hovered.success": return Colors.white
+      case "filled.content.pressed.success": return Colors.white
+      case "filled.surface.normal.warning": return colorWarning[600]
+      case "filled.surface.hovered.warning": return colorWarning[500]
+      case "filled.surface.pressed.warning": return colorWarning[500]
+      case "tinted.content.normal.warning": return colorWarning[800]
+      case "tinted.content.hovered.warning": return colorWarning[900]
+      case "tinted.content.pressed.warning": return colorWarning[900]
+      case "filled.content.normal.warning": return Colors.ink[600]
+      case "filled.content.hovered.warning": return Colors.ink[600]
+      case "filled.content.pressed.warning": return Colors.ink[600]
+      case "filled.surface.normal.danger": return colorDanger[700]
+      case "filled.surface.hovered.danger": return colorDanger[800]
+      case "filled.surface.pressed.danger": return colorDanger[800]
+      case "tinted.content.normal.danger": return colorDanger[800]
+      case "tinted.content.hovered.danger": return colorDanger[900]
+      case "tinted.content.pressed.danger": return colorDanger[900]
+      case "filled.content.normal.danger": return Colors.white
+      case "filled.content.hovered.danger": return Colors.white
+      case "filled.content.pressed.danger": return Colors.white
+      case "tinted.content.normal.primary": return colorPrimary[800]
+      case "tinted.content.hovered.primary": return colorPrimary[900]
+      case "tinted.content.pressed.primary": return colorPrimary[900]
+      case "plain.content.normal.warning": return colorWarning[800]
+      case "plain.content.hovered.warning": return colorWarning[900]
+      case "plain.content.pressed.warning": return colorWarning[900]
+      case "outlined.content.normal.warning": return colorWarning[800]
+      case "outlined.content.hovered.warning": return colorWarning[900]
+      case "outlined.content.pressed.warning": return colorWarning[900]
+      default: return nil
+      }
+    case 3:
+      switch key {
+      case "filled.surface.normal.neutral": return colorNeutral[400]
+      case "filled.surface.hovered.neutral": return colorNeutral[300]
+      case "filled.surface.pressed.neutral": return colorNeutral[300]
+      case "filled.content.normal.neutral": return colorSurface
+      case "filled.content.hovered.neutral": return colorSurface
+      case "filled.content.pressed.neutral": return colorSurface
+      case "filled.surface.normal.info": return colorInfo[500]
+      case "filled.surface.hovered.info": return colorInfo[300]
+      case "filled.surface.pressed.info": return colorInfo[300]
+      case "filled.content.normal.info": return colorSurface
+      case "filled.content.hovered.info": return colorSurface
+      case "filled.content.pressed.info": return colorSurface
+      case "filled.surface.normal.success": return colorSuccess[500]
+      case "filled.surface.hovered.success": return colorSuccess[300]
+      case "filled.surface.pressed.success": return colorSuccess[300]
+      case "filled.content.normal.success": return colorSurface
+      case "filled.content.hovered.success": return colorSurface
+      case "filled.content.pressed.success": return colorSurface
+      case "filled.surface.normal.warning": return colorWarning[500]
+      case "filled.surface.hovered.warning": return colorWarning[300]
+      case "filled.surface.pressed.warning": return colorWarning[300]
+      case "filled.content.normal.warning": return colorSurface
+      case "filled.content.hovered.warning": return colorSurface
+      case "filled.content.pressed.warning": return colorSurface
+      case "filled.surface.normal.danger": return colorDanger[500]
+      case "filled.surface.hovered.danger": return colorDanger[300]
+      case "filled.surface.pressed.danger": return colorDanger[300]
+      case "filled.content.normal.danger": return colorSurface
+      case "filled.content.hovered.danger": return colorSurface
+      case "filled.content.pressed.danger": return colorSurface
+      default: return nil
+      }
+    case 4:
+      switch key {
+      case "filled.surface.normal.neutral": return colorNeutral[600]
+      case "filled.surface.hovered.neutral": return colorNeutral[700]
+      case "filled.surface.pressed.neutral": return colorNeutral[700]
+      case "filled.content.normal.neutral": return Colors.white
+      case "filled.content.hovered.neutral": return Colors.white
+      case "filled.content.pressed.neutral": return Colors.white
+      case "filled.surface.normal.info": return colorInfo[700]
+      case "filled.surface.hovered.info": return colorInfo[800]
+      case "filled.surface.pressed.info": return colorInfo[800]
+      case "tinted.content.normal.info": return colorInfo[800]
+      case "tinted.content.hovered.info": return colorInfo[900]
+      case "tinted.content.pressed.info": return colorInfo[900]
+      case "filled.content.normal.info": return Colors.white
+      case "filled.content.hovered.info": return Colors.white
+      case "filled.content.pressed.info": return Colors.white
+      case "filled.surface.normal.success": return colorSuccess[700]
+      case "filled.surface.hovered.success": return colorSuccess[800]
+      case "filled.surface.pressed.success": return colorSuccess[800]
+      case "tinted.content.normal.success": return colorSuccess[800]
+      case "tinted.content.hovered.success": return colorSuccess[900]
+      case "tinted.content.pressed.success": return colorSuccess[900]
+      case "filled.content.normal.success": return Colors.white
+      case "filled.content.hovered.success": return Colors.white
+      case "filled.content.pressed.success": return Colors.white
+      case "filled.surface.normal.warning": return colorWarning[600]
+      case "filled.surface.hovered.warning": return colorWarning[500]
+      case "filled.surface.pressed.warning": return colorWarning[500]
+      case "tinted.content.normal.warning": return colorWarning[800]
+      case "tinted.content.hovered.warning": return colorWarning[900]
+      case "tinted.content.pressed.warning": return colorWarning[900]
+      case "filled.content.normal.warning": return Colors.ink[600]
+      case "filled.content.hovered.warning": return Colors.ink[600]
+      case "filled.content.pressed.warning": return Colors.ink[600]
+      case "filled.surface.normal.danger": return colorDanger[700]
+      case "filled.surface.hovered.danger": return colorDanger[800]
+      case "filled.surface.pressed.danger": return colorDanger[800]
+      case "tinted.content.normal.danger": return colorDanger[800]
+      case "tinted.content.hovered.danger": return colorDanger[900]
+      case "tinted.content.pressed.danger": return colorDanger[900]
+      case "filled.content.normal.danger": return Colors.white
+      case "filled.content.hovered.danger": return Colors.white
+      case "filled.content.pressed.danger": return Colors.white
+      case "tinted.content.normal.primary": return colorPrimary[800]
+      case "tinted.content.hovered.primary": return colorPrimary[900]
+      case "tinted.content.pressed.primary": return colorPrimary[900]
+      case "plain.content.normal.warning": return colorWarning[800]
+      case "plain.content.hovered.warning": return colorWarning[900]
+      case "plain.content.pressed.warning": return colorWarning[900]
+      case "plain.content.normal.primary": return colorPrimary[800]
+      case "plain.content.hovered.primary": return colorPrimary[900]
+      case "plain.content.pressed.primary": return colorPrimary[900]
+      case "outlined.content.normal.warning": return colorWarning[800]
+      case "outlined.content.hovered.warning": return colorWarning[900]
+      case "outlined.content.pressed.warning": return colorWarning[900]
+      case "outlined.content.normal.primary": return colorPrimary[800]
+      case "outlined.content.hovered.primary": return colorPrimary[900]
+      case "outlined.content.pressed.primary": return colorPrimary[900]
+      default: return nil
+      }
+    default: return nil
+    }
+  }
 
   /// Resolves runtime system metrics without changing palette or recipe data.
   internal func resolvingSystemSizing(_ metrics: SystemSizingMetrics) -> ThemeVariables {
@@ -3289,7 +3509,8 @@ public struct ThemeVariables: Sendable {
       controlColorPlainContentNormalShade: controlColorPlainContentNormalShade,
       controlColorPlainContentHoveredShade: controlColorPlainContentHoveredShade,
       controlColorPlainContentPressedShade: controlColorPlainContentPressedShade,
-      controlColorPlainBorder: controlColorPlainBorder
+      controlColorPlainBorder: controlColorPlainBorder,
+      tintProfile: tintProfile
     )
     result.systemSizing = metrics
     return result
@@ -3300,34 +3521,34 @@ public extension ThemeVariables {
   /// Bright Light — the default every other theme is written against.
   static let brightLight = ThemeVariables()
 
-  /// The `studio-light` counterpart of ``brightLight``.
+  /// The `cobalt-light` counterpart of ``brightLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
-  static let studioLight = ThemeVariables(
-    colorPrimary: Colors.brand,
-    colorCanvas: Color(argb: 0xFFEE_ECF6),
+  static let cobaltLight = ThemeVariables(
+    colorPrimary: Colors.cobalt,
+    colorCanvas: Color(argb: 0xFFE3_EDF9),
     colorSurface: Color(argb: 0xFFFF_FFFF),
-    colorSurfaceMuted: Color(argb: 0xFFF7_F7FA),
-    colorSurfaceSunken: Color(argb: 0xFFE3_E3EC),
-    colorSurfaceSubtle: Color(argb: 0x0F14_162A),
-    colorSurfaceInset: Color(argb: 0xFFF0_F0F5),
+    colorSurfaceMuted: Color(argb: 0xFFF2_F7FD),
+    colorSurfaceSunken: Color(argb: 0xFFDC_E7F4),
+    colorSurfaceSubtle: Color(argb: 0x0F0A_2547),
+    colorSurfaceInset: Color(argb: 0xFFEA_F2FC),
     colorSurfaceRaised: Color(argb: 0xFFFF_FFFF),
     colorSurfaceOverlay: Color(argb: 0xFFFF_FFFF),
-    colorSurfaceChrome: Color(argb: 0xFFF7_F7FA),
-    colorSurfaceColumn: Color(argb: 0xFFFA_FAFC),
-    colorContent: Color(argb: 0xFF12_142A),
-    colorContentSecondary: Color(argb: 0xFF3C_405C),
-    colorContentNav: Color(argb: 0xFF4A_4F6B),
-    colorContentMuted: Color(argb: 0xFF56_5B78),
-    colorContentSubtle: Color(argb: 0xFF8C_92AA),
-    colorContentFaint: Color(argb: 0xFFA2_A7BD),
-    colorBorder: Color(argb: 0x1214_162A),
-    colorBorderStrong: Color(argb: 0x1714_162A),
-    colorBorderMuted: Color(argb: 0xFF5F_6478),
+    colorSurfaceChrome: Color(argb: 0xFFF2_F7FD),
+    colorSurfaceColumn: Color(argb: 0xFFF7_FAFF),
+    colorContent: Color(argb: 0xFF0D_203B),
+    colorContentSecondary: Color(argb: 0xFF2D_4462),
+    colorContentNav: Color(argb: 0xFF3C_5576),
+    colorContentMuted: Color(argb: 0xFF49_6282),
+    colorContentSubtle: Color(argb: 0xFF7B_92AC),
+    colorContentFaint: Color(argb: 0xFF99_ADC3),
+    colorBorder: Color(argb: 0x1409_2747),
+    colorBorderStrong: Color(argb: 0x2409_2747),
+    colorBorderMuted: Color(argb: 0xFF59_7390),
     colorOnAccent: Color(argb: 0xFFFF_FFFF),
-    colorSurfaceGrouped: Color(argb: 0xFFFD_FDFE),
+    colorSurfaceGrouped: Color(argb: 0xFFFB_FDFF),
     controlFieldRadius: 10.0,
     controlContainerRadius: 10.0,
     shadow2xs: [TokenShadow(x: 0.0, y: 1.0, blur: 2.0, spread: 0.0, color: Color(argb: 0x1A00_0000))],
@@ -3337,47 +3558,50 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 700,
+    focusRingAlpha: 0.7,
     frameWindowRadius: 18.0,
     framePopoverRadius: 16.0,
     radiusSmall: 8.0,
     radiusMedium: 10.0,
     radiusBig: 16.0,
     avatarRadius: 10.0,
-    progressGradientFrom: Colors.brand[600],
-    progressGradientTo: Color(argb: 0xFFA0_8CFF)
+    progressGradientFrom: Colors.cobalt[600],
+    progressGradientTo: Colors.cobalt[400],
+    tintProfile: 2
   )
 
-  /// The `studio-dark` counterpart of ``brightLight``.
+  /// The `cobalt-dark` counterpart of ``brightLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
-  static let studioDark = ThemeVariables(
-    colorPrimary: Colors.brand,
+  static let cobaltDark = ThemeVariables(
+    colorPrimary: Colors.cobalt,
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
-    colorCanvas: Color(argb: 0xFF0A_0B10),
-    colorSurface: Color(argb: 0xFF0D_0F14),
-    colorSurfaceMuted: Color(argb: 0xFF12_141A),
-    colorSurfaceSunken: Color(argb: 0xFF26_2A34),
+    colorCanvas: Color(argb: 0xFF05_0D18),
+    colorSurface: Color(argb: 0xFF0A_1525),
+    colorSurfaceMuted: Color(argb: 0xFF11_1F32),
+    colorSurfaceSunken: Color(argb: 0xFF21_354E),
     colorSurfaceSubtle: Color(argb: 0x12FF_FFFF),
-    colorSurfaceInset: Color(argb: 0xFF1B_1E26),
-    colorSurfaceRaised: Color(argb: 0xFF3A_3F4D),
-    colorSurfaceOverlay: Color(argb: 0xFF12_141A),
-    colorSurfaceChrome: Color(argb: 0xFF12_141A),
-    colorSurfaceColumn: Color(argb: 0xFF0A_0C11),
-    colorContent: Color(argb: 0xFFF2_F3FA),
-    colorContentSecondary: Color(argb: 0xFFC3_C8DC),
-    colorContentNav: Color(argb: 0xFF9A_A1BB),
-    colorContentMuted: Color(argb: 0xFF9A_A1BB),
-    colorContentSubtle: Color(argb: 0xFF8B_93B0),
-    colorContentFaint: Color(argb: 0xFF6A_7090),
-    colorBorder: Color(argb: 0x0FFF_FFFF),
-    colorBorderStrong: Color(argb: 0x17FF_FFFF),
-    colorBorderMuted: Color(argb: 0xFF36_3C4D),
-    colorOnAccent: Color(argb: 0xFFFF_FFFF),
-    colorSurfaceGrouped: Color(argb: 0xFF17_191D),
+    colorSurfaceInset: Color(argb: 0xFF19_2B42),
+    colorSurfaceRaised: Color(argb: 0xFF30_4865),
+    colorSurfaceOverlay: Color(argb: 0xFF15_263B),
+    colorSurfaceChrome: Color(argb: 0xFF11_1F32),
+    colorSurfaceColumn: Color(argb: 0xFF08_111E),
+    colorContent: Color(argb: 0xFFF0_F6FF),
+    colorContentSecondary: Color(argb: 0xFFC2_D4EB),
+    colorContentNav: Color(argb: 0xFF9E_B6D3),
+    colorContentMuted: Color(argb: 0xFF9E_B6D3),
+    colorContentSubtle: Color(argb: 0xFF84_9EBC),
+    colorContentFaint: Color(argb: 0xFF64_7E9D),
+    colorBorder: Color(argb: 0x12FF_FFFF),
+    colorBorderStrong: Color(argb: 0x21FF_FFFF),
+    colorBorderMuted: Color(argb: 0x66F0_F6FF),
+    colorOnAccent: Color(argb: 0xFF06_1D3B),
+    colorSurfaceGrouped: Color(argb: 0xFF14_1E2E),
     controlFieldRadius: 10.0,
     controlContainerRadius: 10.0,
     shadow2xs: [TokenShadow(x: 0.0, y: 1.0, blur: 2.0, spread: 0.0, color: Color(argb: 0x6600_0000))],
@@ -3387,18 +3611,19 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
-    focusRingAlpha: 0.5,
+    focusRingShade: 400,
+    focusRingAlpha: 0.65,
     frameWindowRadius: 18.0,
     framePopoverRadius: 16.0,
     radiusSmall: 8.0,
     radiusMedium: 10.0,
     radiusBig: 16.0,
     avatarRadius: 10.0,
-    progressGradientFrom: Colors.brand[500],
-    progressGradientTo: Colors.brand[300],
-    controlColorFilledSurfaceNormalShade: 500,
-    controlColorFilledSurfaceHoveredShade: 600,
-    controlColorFilledSurfacePressedShade: 600,
+    progressGradientFrom: Colors.cobalt[400],
+    progressGradientTo: Colors.cobalt[200],
+    controlColorFilledSurfaceNormalShade: 400,
+    controlColorFilledSurfaceHoveredShade: 300,
+    controlColorFilledSurfacePressedShade: 300,
     controlColorTintedContentNormalShade: 300,
     controlColorTintedContentHoveredShade: 200,
     controlColorTintedContentPressedShade: 200,
@@ -3416,7 +3641,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 3
   )
 
   /// The `frost-light` counterpart of ``brightLight``.
@@ -3456,6 +3682,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 700,
+    focusRingAlpha: 0.7,
     frameWindowRadius: 18.0,
     framePopoverRadius: 16.0,
     radiusSmall: 8.0,
@@ -3463,7 +3691,8 @@ public extension ThemeVariables {
     radiusBig: 16.0,
     avatarRadius: 10.0,
     progressGradientFrom: Colors.frost[600],
-    progressGradientTo: Colors.frost[300]
+    progressGradientTo: Colors.frost[300],
+    tintProfile: 1
   )
 
   /// The `frost-dark` counterpart of ``brightLight``.
@@ -3494,7 +3723,7 @@ public extension ThemeVariables {
     colorContentFaint: Color(argb: 0xFF62_808D),
     colorBorder: Color(argb: 0x29FF_FFFF),
     colorBorderStrong: Color(argb: 0x33FF_FFFF),
-    colorBorderMuted: Color(argb: 0xFF32_454F),
+    colorBorderMuted: Color(argb: 0x66EA_F3F7),
     colorOnAccent: Color(argb: 0xFF04_171D),
     colorSurfaceGrouped: Color(argb: 0xFF17_1E23),
     controlFieldRadius: 10.0,
@@ -3506,7 +3735,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
-    focusRingAlpha: 0.5,
+    focusRingShade: 400,
+    focusRingAlpha: 0.6,
     frameWindowRadius: 18.0,
     framePopoverRadius: 16.0,
     radiusSmall: 8.0,
@@ -3516,8 +3746,8 @@ public extension ThemeVariables {
     progressGradientFrom: Colors.frost[500],
     progressGradientTo: Colors.frost[300],
     controlColorFilledSurfaceNormalShade: 500,
-    controlColorFilledSurfaceHoveredShade: 600,
-    controlColorFilledSurfacePressedShade: 600,
+    controlColorFilledSurfaceHoveredShade: 400,
+    controlColorFilledSurfacePressedShade: 400,
     controlColorTintedContentNormalShade: 300,
     controlColorTintedContentHoveredShade: 200,
     controlColorTintedContentPressedShade: 200,
@@ -3535,7 +3765,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 3
   )
 
   /// The `graphite-light` counterpart of ``brightLight``.
@@ -3575,6 +3806,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 700,
+    focusRingAlpha: 0.55,
     frameWindowRadius: 16.0,
     framePopoverRadius: 12.0,
     radiusSmall: 7.0,
@@ -3583,7 +3816,8 @@ public extension ThemeVariables {
     radiusBig: 12.0,
     avatarRadius: 8.0,
     progressGradientFrom: Colors.graphite[600],
-    progressGradientTo: Colors.graphite[400]
+    progressGradientTo: Colors.graphite[400],
+    tintProfile: 1
   )
 
   /// The `graphite-dark` counterpart of ``brightLight``.
@@ -3614,7 +3848,7 @@ public extension ThemeVariables {
     colorContentFaint: Color(argb: 0xFF6A_6A73),
     colorBorder: Color(argb: 0x29FF_FFFF),
     colorBorderStrong: Color(argb: 0x33FF_FFFF),
-    colorBorderMuted: Color(argb: 0xFF38_383F),
+    colorBorderMuted: Color(argb: 0x66F4_F4F6),
     colorOnAccent: Color(argb: 0xFF13_1316),
     colorSurfaceGrouped: Color(argb: 0xFF19_191B),
     controlFieldRadius: 8.0,
@@ -3626,6 +3860,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 16.0,
     framePopoverRadius: 12.0,
@@ -3656,7 +3891,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 3
   )
 
   /// The `ember-light` counterpart of ``brightLight``.
@@ -3696,6 +3932,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 700,
+    focusRingAlpha: 0.7,
     frameWindowRadius: 18.0,
     framePopoverRadius: 16.0,
     radiusSmall: 8.0,
@@ -3703,7 +3941,8 @@ public extension ThemeVariables {
     radiusBig: 16.0,
     avatarRadius: 10.0,
     progressGradientFrom: Colors.ember[600],
-    progressGradientTo: Colors.ember[300]
+    progressGradientTo: Colors.ember[300],
+    tintProfile: 1
   )
 
   /// The `ember-dark` counterpart of ``brightLight``.
@@ -3734,7 +3973,7 @@ public extension ThemeVariables {
     colorContentFaint: Color(argb: 0xFF71_604F),
     colorBorder: Color(argb: 0x29FF_FFFF),
     colorBorderStrong: Color(argb: 0x33FF_FFFF),
-    colorBorderMuted: Color(argb: 0xFF44_3A2D),
+    colorBorderMuted: Color(argb: 0x66F6_EFE4),
     colorOnAccent: Color(argb: 0xFF24_1206),
     colorSurfaceGrouped: Color(argb: 0xFF1D_1A15),
     controlFieldRadius: 10.0,
@@ -3746,7 +3985,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
-    focusRingAlpha: 0.5,
+    focusRingShade: 400,
+    focusRingAlpha: 0.55,
     frameWindowRadius: 18.0,
     framePopoverRadius: 16.0,
     radiusSmall: 8.0,
@@ -3775,7 +4015,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 3
   )
 
   /// The `nocturne-light` counterpart of ``brightLight``.
@@ -3803,7 +4044,7 @@ public extension ThemeVariables {
     colorContentFaint: Color(argb: 0xFFAD_AFC1),
     colorBorder: Color(argb: 0x2123_242E),
     colorBorderStrong: Color(argb: 0x2B23_242E),
-    colorBorderMuted: Color(argb: 0xFFD8_D9E4),
+    colorBorderMuted: Color(argb: 0x8C23_242E),
     colorOnAccent: Color(argb: 0xFFFF_FFFF),
     colorSurfaceGrouped: Color(argb: 0xFFFB_FBFD),
     controlFieldRadius: 8.0,
@@ -3815,6 +4056,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 700,
+    focusRingAlpha: 0.8,
     frameWindowRadius: 16.0,
     framePopoverRadius: 12.0,
     radiusSmall: 7.0,
@@ -3823,7 +4066,11 @@ public extension ThemeVariables {
     radiusBig: 12.0,
     avatarRadius: 8.0,
     progressGradientFrom: Colors.nocturne[600],
-    progressGradientTo: Colors.nocturne[300]
+    progressGradientTo: Colors.nocturne[300],
+    controlColorFilledSurfaceNormalShade: 700,
+    controlColorFilledSurfaceHoveredShade: 800,
+    controlColorFilledSurfacePressedShade: 800,
+    tintProfile: 4
   )
 
   /// The `nocturne-dark` counterpart of ``brightLight``.
@@ -3854,7 +4101,7 @@ public extension ThemeVariables {
     colorContentFaint: Color(argb: 0xFF59_5D6C),
     colorBorder: Color(argb: 0x29E9_E9ED),
     colorBorderStrong: Color(argb: 0x33E9_E9ED),
-    colorBorderMuted: Color(argb: 0xFF3F_424D),
+    colorBorderMuted: Color(argb: 0x66E9_E9ED),
     colorOnAccent: Color(argb: 0xFF16_1826),
     colorSurfaceGrouped: Color(argb: 0xFF1F_212F),
     controlFieldRadius: 8.0,
@@ -3866,7 +4113,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
-    focusRingAlpha: 0.5,
+    focusRingShade: 400,
+    focusRingAlpha: 0.65,
     frameWindowRadius: 16.0,
     framePopoverRadius: 12.0,
     radiusSmall: 7.0,
@@ -3877,8 +4125,8 @@ public extension ThemeVariables {
     progressGradientFrom: Colors.nocturne[500],
     progressGradientTo: Colors.nocturne[300],
     controlColorFilledSurfaceNormalShade: 500,
-    controlColorFilledSurfaceHoveredShade: 600,
-    controlColorFilledSurfacePressedShade: 600,
+    controlColorFilledSurfaceHoveredShade: 400,
+    controlColorFilledSurfacePressedShade: 400,
     controlColorTintedContentNormalShade: 300,
     controlColorTintedContentHoveredShade: 200,
     controlColorTintedContentPressedShade: 200,
@@ -3896,7 +4144,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 3
   )
 
   /// The `omarchy-tokyo-night-light` counterpart of ``brightLight``.
@@ -3938,6 +4187,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -3967,7 +4218,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-tokyo-night-dark` counterpart of ``brightLight``.
@@ -4012,6 +4264,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -4063,7 +4316,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `omarchy-catppuccin-light` counterpart of ``brightLight``.
@@ -4105,6 +4359,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -4134,7 +4390,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-catppuccin-dark` counterpart of ``brightLight``.
@@ -4179,6 +4436,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -4230,7 +4488,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `omarchy-catppuccin-latte-light` counterpart of ``brightLight``.
@@ -4272,6 +4531,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -4301,7 +4562,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-catppuccin-latte-dark` counterpart of ``brightLight``.
@@ -4346,6 +4608,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -4397,7 +4660,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `omarchy-ethereal-light` counterpart of ``brightLight``.
@@ -4439,6 +4703,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -4468,7 +4734,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-ethereal-dark` counterpart of ``brightLight``.
@@ -4513,6 +4780,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -4564,7 +4832,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `omarchy-everforest-light` counterpart of ``brightLight``.
@@ -4606,6 +4875,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -4635,7 +4906,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-everforest-dark` counterpart of ``brightLight``.
@@ -4680,6 +4952,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -4731,7 +5004,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `omarchy-flexoki-light-light` counterpart of ``brightLight``.
@@ -4773,6 +5047,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -4802,7 +5078,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-flexoki-light-dark` counterpart of ``brightLight``.
@@ -4847,6 +5124,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -4898,7 +5176,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `omarchy-gruvbox-light` counterpart of ``brightLight``.
@@ -4940,6 +5219,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -4969,7 +5250,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-gruvbox-dark` counterpart of ``brightLight``.
@@ -5014,6 +5296,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -5065,7 +5348,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `omarchy-hackerman-light` counterpart of ``brightLight``.
@@ -5107,6 +5391,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -5136,7 +5422,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-hackerman-dark` counterpart of ``brightLight``.
@@ -5181,6 +5468,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -5232,7 +5520,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `omarchy-kanagawa-light` counterpart of ``brightLight``.
@@ -5274,6 +5563,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -5303,7 +5594,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-kanagawa-dark` counterpart of ``brightLight``.
@@ -5348,6 +5640,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -5399,7 +5692,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `omarchy-last-horizon-light` counterpart of ``brightLight``.
@@ -5441,6 +5735,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -5470,7 +5766,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-last-horizon-dark` counterpart of ``brightLight``.
@@ -5515,6 +5812,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -5566,7 +5864,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `omarchy-lumon-light` counterpart of ``brightLight``.
@@ -5608,6 +5907,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -5637,7 +5938,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-lumon-dark` counterpart of ``brightLight``.
@@ -5682,6 +5984,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -5733,7 +6036,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `omarchy-lupine-light` counterpart of ``brightLight``.
@@ -5775,6 +6079,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -5804,7 +6110,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-lupine-dark` counterpart of ``brightLight``.
@@ -5849,6 +6156,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -5900,7 +6208,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `omarchy-matte-black-light` counterpart of ``brightLight``.
@@ -5942,6 +6251,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -5971,7 +6282,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-matte-black-dark` counterpart of ``brightLight``.
@@ -6016,6 +6328,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -6067,7 +6380,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `omarchy-miasma-light` counterpart of ``brightLight``.
@@ -6109,6 +6423,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -6138,7 +6454,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-miasma-dark` counterpart of ``brightLight``.
@@ -6183,6 +6500,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -6234,7 +6552,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `omarchy-nord-light` counterpart of ``brightLight``.
@@ -6276,6 +6595,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -6305,7 +6626,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-nord-dark` counterpart of ``brightLight``.
@@ -6350,6 +6672,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -6401,7 +6724,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `omarchy-osaka-jade-light` counterpart of ``brightLight``.
@@ -6443,6 +6767,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -6472,7 +6798,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-osaka-jade-dark` counterpart of ``brightLight``.
@@ -6517,6 +6844,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -6568,7 +6896,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `omarchy-retro-82-light` counterpart of ``brightLight``.
@@ -6610,6 +6939,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -6639,7 +6970,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-retro-82-dark` counterpart of ``brightLight``.
@@ -6684,6 +7016,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -6735,7 +7068,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `omarchy-ristretto-light` counterpart of ``brightLight``.
@@ -6777,6 +7111,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -6806,7 +7142,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-ristretto-dark` counterpart of ``brightLight``.
@@ -6851,6 +7188,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -6902,7 +7240,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `omarchy-rose-pine-light` counterpart of ``brightLight``.
@@ -6944,6 +7283,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -6973,7 +7314,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-rose-pine-dark` counterpart of ``brightLight``.
@@ -7018,6 +7360,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -7069,7 +7412,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `omarchy-solitude-light` counterpart of ``brightLight``.
@@ -7111,6 +7455,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -7140,7 +7486,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-solitude-dark` counterpart of ``brightLight``.
@@ -7185,6 +7532,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -7236,7 +7584,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `omarchy-vantablack-light` counterpart of ``brightLight``.
@@ -7278,6 +7627,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -7307,7 +7658,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-vantablack-dark` counterpart of ``brightLight``.
@@ -7352,6 +7704,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -7403,7 +7756,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `omarchy-white-light` counterpart of ``brightLight``.
@@ -7445,6 +7799,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
     radiusTiny: 0.0,
@@ -7474,7 +7830,8 @@ public extension ThemeVariables {
     sliderThumbInk: 1,
     sliderThumbLift: 0,
     sliderThumbEdgeWidth: 2.0,
-    sliderThumbHotScale: 1.15
+    sliderThumbHotScale: 1.15,
+    tintProfile: 0
   )
 
   /// The `omarchy-white-dark` counterpart of ``brightLight``.
@@ -7519,6 +7876,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 0.0,
     framePopoverRadius: 0.0,
@@ -7570,7 +7928,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `macos27-light` counterpart of ``brightLight``.
@@ -7614,6 +7973,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 16.0,
     framePopoverRadius: 16.0,
     radiusTiny: 6.0,
@@ -7640,7 +8001,8 @@ public extension ThemeVariables {
     preferencesGroupedMinHeight: 36.0,
     preferencesGroupedEdgeWidth: 0.0,
     progressGradientFrom: Colors.macos27Light[600],
-    progressGradientTo: Colors.macos27Light[300]
+    progressGradientTo: Colors.macos27Light[300],
+    tintProfile: 0
   )
 
   /// The `macos27-dark` counterpart of ``brightLight``.
@@ -7687,6 +8049,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 16.0,
     framePopoverRadius: 16.0,
@@ -7735,7 +8098,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `macos15-light` counterpart of ``brightLight``.
@@ -7779,6 +8143,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 10.0,
     framePopoverRadius: 10.0,
     radiusTiny: 4.0,
@@ -7804,7 +8170,8 @@ public extension ThemeVariables {
     preferencesGroupedInset: 10.0,
     preferencesGroupedMinHeight: 36.0,
     progressGradientFrom: Colors.macos15Light[600],
-    progressGradientTo: Colors.macos15Light[300]
+    progressGradientTo: Colors.macos15Light[300],
+    tintProfile: 0
   )
 
   /// The `macos15-dark` counterpart of ``brightLight``.
@@ -7851,6 +8218,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 10.0,
     framePopoverRadius: 10.0,
@@ -7898,7 +8266,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `windows11-light` counterpart of ``brightLight``.
@@ -7942,6 +8311,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 8.0,
     framePopoverRadius: 8.0,
     iconSmall: 14.0,
@@ -7972,7 +8343,8 @@ public extension ThemeVariables {
     preferencesGroupedPadding: 12.0,
     preferencesGroupedCardGap: 4.0,
     progressGradientFrom: Colors.windows11Light[600],
-    progressGradientTo: Colors.windows11Light[300]
+    progressGradientTo: Colors.windows11Light[300],
+    tintProfile: 0
   )
 
   /// The `windows11-dark` counterpart of ``brightLight``.
@@ -8019,6 +8391,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 8.0,
     framePopoverRadius: 8.0,
@@ -8071,7 +8444,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `ubuntu-light` counterpart of ``brightLight``.
@@ -8115,6 +8489,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 15.0,
     framePopoverRadius: 12.0,
     iconSmall: 14.0,
@@ -8145,7 +8521,8 @@ public extension ThemeVariables {
     preferencesGroupedPadding: 12.0,
     preferencesGroupedControlPadding: 10.0,
     progressGradientFrom: Colors.ubuntuLight[600],
-    progressGradientTo: Colors.ubuntuLight[300]
+    progressGradientTo: Colors.ubuntuLight[300],
+    tintProfile: 0
   )
 
   /// The `ubuntu-dark` counterpart of ``brightLight``.
@@ -8192,6 +8569,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 15.0,
     framePopoverRadius: 12.0,
@@ -8244,7 +8622,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `debian-light` counterpart of ``brightLight``.
@@ -8288,6 +8667,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 15.0,
     framePopoverRadius: 12.0,
     iconSmall: 14.0,
@@ -8318,7 +8699,8 @@ public extension ThemeVariables {
     preferencesGroupedPadding: 12.0,
     preferencesGroupedControlPadding: 10.0,
     progressGradientFrom: Colors.debianLight[600],
-    progressGradientTo: Colors.debianLight[300]
+    progressGradientTo: Colors.debianLight[300],
+    tintProfile: 0
   )
 
   /// The `debian-dark` counterpart of ``brightLight``.
@@ -8365,6 +8747,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 15.0,
     framePopoverRadius: 12.0,
@@ -8417,7 +8800,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `fedora-light` counterpart of ``brightLight``.
@@ -8461,6 +8845,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 15.0,
     framePopoverRadius: 12.0,
     iconSmall: 14.0,
@@ -8491,7 +8877,8 @@ public extension ThemeVariables {
     preferencesGroupedPadding: 12.0,
     preferencesGroupedControlPadding: 10.0,
     progressGradientFrom: Colors.fedoraLight[600],
-    progressGradientTo: Colors.fedoraLight[300]
+    progressGradientTo: Colors.fedoraLight[300],
+    tintProfile: 0
   )
 
   /// The `fedora-dark` counterpart of ``brightLight``.
@@ -8538,6 +8925,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 15.0,
     framePopoverRadius: 12.0,
@@ -8590,7 +8978,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `kde-light` counterpart of ``brightLight``.
@@ -8634,6 +9023,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 600,
+    focusRingAlpha: 0.45,
     frameWindowRadius: 5.0,
     framePopoverRadius: 5.0,
     radiusTiny: 3.0,
@@ -8661,7 +9052,8 @@ public extension ThemeVariables {
     preferencesGroupedPadding: 8.0,
     preferencesGroupedControlPadding: 6.0,
     progressGradientFrom: Colors.kdeLight[600],
-    progressGradientTo: Colors.kdeLight[300]
+    progressGradientTo: Colors.kdeLight[300],
+    tintProfile: 0
   )
 
   /// The `kde-dark` counterpart of ``brightLight``.
@@ -8708,6 +9100,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.5,
     frameWindowRadius: 5.0,
     framePopoverRadius: 5.0,
@@ -8757,7 +9150,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 0
   )
 
   /// The `spotify-light` counterpart of ``brightLight``.
@@ -8785,7 +9179,7 @@ public extension ThemeVariables {
     colorContentFaint: Color(argb: 0xFFAA_AAAA),
     colorBorder: Color(argb: 0x1A12_1212),
     colorBorderStrong: Color(argb: 0x2112_1212),
-    colorBorderMuted: Color(argb: 0xFFA5_A5A5),
+    colorBorderMuted: Color(argb: 0x8012_1212),
     colorOnAccent: Color(argb: 0xFFFF_FFFF),
     colorSurfaceGrouped: Color(argb: 0xFFFD_FDFD),
     controlFieldRadius: 4.0,
@@ -8801,6 +9195,8 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 10.0, blur: 30.0, spread: 0.0, color: Color(argb: 0x3800_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 12.0, blur: 32.0, spread: 0.0, color: Color(argb: 0x3D00_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 56.0, spread: 0.0, color: Color(argb: 0x4700_0000))],
+    focusRingShade: 700,
+    focusRingAlpha: 0.65,
     frameWindowRadius: 8.0,
     framePopoverRadius: 8.0,
     iconSmall: 14.0,
@@ -8827,7 +9223,8 @@ public extension ThemeVariables {
     avatarRadius: 9999.0,
     checkboxRadius: 4.0,
     progressGradientFrom: Colors.spotifyLight[600],
-    progressGradientTo: Colors.spotifyLight[300]
+    progressGradientTo: Colors.spotifyLight[300],
+    tintProfile: 1
   )
 
   /// The `spotify-dark` counterpart of ``brightLight``.
@@ -8858,7 +9255,7 @@ public extension ThemeVariables {
     colorContentFaint: Color(argb: 0xFF67_6767),
     colorBorder: Color(argb: 0x1AFF_FFFF),
     colorBorderStrong: Color(argb: 0x21FF_FFFF),
-    colorBorderMuted: Color(argb: 0xFF6C_6C6C),
+    colorBorderMuted: Color(argb: 0x59FF_FFFF),
     colorOnAccent: Color(argb: 0xFF00_0000),
     colorSurfaceGrouped: Color(argb: 0xFF1B_1B1B),
     controlFieldRadius: 4.0,
@@ -8874,6 +9271,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 400,
     focusRingAlpha: 0.5,
     frameWindowRadius: 8.0,
     framePopoverRadius: 8.0,
@@ -8922,7 +9320,8 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 3
   )
 
   /// The `bright-dark` counterpart of ``brightLight``.
@@ -8953,7 +9352,7 @@ public extension ThemeVariables {
     colorContentFaint: Color(argb: 0x61F2_F4EF),
     colorBorder: Color(argb: 0x14F2_F4EF),
     colorBorderStrong: Color(argb: 0x17F2_F4EF),
-    colorBorderMuted: Color(argb: 0xFF35_414F),
+    colorBorderMuted: Color(argb: 0x66F2_F4EF),
     colorOnAccent: Color(argb: 0xFF11_1C2E),
     colorSurfaceGrouped: Color(argb: 0xFF14_1D29),
     shadow2xs: [TokenShadow(x: 0.0, y: 1.0, blur: 2.0, spread: 0.0, color: Color(argb: 0x6600_0000))],
@@ -8963,6 +9362,7 @@ public extension ThemeVariables {
     shadowLg: [TokenShadow(x: 0.0, y: 14.0, blur: 36.0, spread: 0.0, color: Color(argb: 0x9400_0000))],
     shadowXl: [TokenShadow(x: 0.0, y: 16.0, blur: 40.0, spread: 0.0, color: Color(argb: 0x9900_0000))],
     shadow2xl: [TokenShadow(x: 0.0, y: 24.0, blur: 64.0, spread: 0.0, color: Color(argb: 0xB300_0000))],
+    focusRingShade: 600,
     focusRingAlpha: 0.55,
     progressGradientFrom: Colors.acid[500],
     progressGradientTo: Colors.acid[500],
@@ -8986,6 +9386,7 @@ public extension ThemeVariables {
     ),
     controlColorPlainContentNormalShade: 300,
     controlColorPlainContentHoveredShade: 200,
-    controlColorPlainContentPressedShade: 200
+    controlColorPlainContentPressedShade: 200,
+    tintProfile: 3
   )
 }

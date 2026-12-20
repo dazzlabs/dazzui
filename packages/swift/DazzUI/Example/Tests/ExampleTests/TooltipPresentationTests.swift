@@ -98,7 +98,7 @@ final class TooltipPresentationTests: XCTestCase {
       "the label rides with the window it belongs to")
     // The box is 120 points wide and clips; the label is wider than that and
     // is not cut by it.
-    let inset = Theme(.studioLight).vars.spacing3
+    let inset = Theme(.cobaltLight).vars.spacing3
     let label = panel.frame.insetBy(dx: inset, dy: inset)
     XCTAssertGreaterThan(label.width, 120, "the label is not cut to the box")
     XCTAssertGreaterThan(label.height, 0)
@@ -107,7 +107,7 @@ final class TooltipPresentationTests: XCTestCase {
   func testTheLabelStaysInsideTheWindow() throws {
     let (window, _) = try host(ClippedBox(presented: true))
     let panel = try XCTUnwrap(settle(window).first)
-    let inset = Theme(.studioLight).vars.spacing3
+    let inset = Theme(.cobaltLight).vars.spacing3
     let label = panel.frame.insetBy(dx: inset, dy: inset)
     XCTAssertTrue(
       window.frame.contains(label),
@@ -119,7 +119,7 @@ final class TooltipPresentationTests: XCTestCase {
     RunLoop.current.run(until: Date().addingTimeInterval(0.5))
     let panels = labelPanels(of: window)
     XCTAssertEqual(panels.count, 1, "one label, not two for one control")
-    let inset = Theme(.studioLight).vars.spacing3
+    let inset = Theme(.cobaltLight).vars.spacing3
     let label = try XCTUnwrap(panels.first).frame.insetBy(dx: inset, dy: inset)
     XCTAssertLessThan(label.width, 60, "the label the control owns, not the outer one")
   }

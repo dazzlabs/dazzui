@@ -6,7 +6,7 @@ test('read-only content, aligned changes, event order and finite graphs', async 
   await show('preview')
   assert.equal(await page.getByRole('heading').innerText(), 'Release notes')
   assert.match(await page.locator('blockquote').innerText(), /Ready/)
-  assert.match(await page.locator('pre').innerText(), /studio/)
+  assert.match(await page.locator('pre').innerText(), /cobalt/)
   await show(0)
   assert.equal(await page.getByRole('row').count(), 3)
   assert(await page.getByRole('checkbox', { name: 'Build' }).isChecked())

@@ -114,7 +114,7 @@ pub fn run() -> Result<(), Box<dyn Error>> {
                 true
             } else if requested == "drawn" {
                 [
-                    "studio-",
+                    "cobalt-",
                     "bright-",
                     "frost-",
                     "graphite-",

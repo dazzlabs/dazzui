@@ -1,3 +1,5 @@
+import { themeModes } from './resolve.mjs'
+import { tintSources } from '../scripts/tints.mjs'
 /**
  * Terrazzo plugin that resolves the interactive color recipes into CSS.
  *
@@ -15,12 +17,14 @@
  *   2. Resolved recipes — `--control-color-<variant>-<part>-<state>`, each a
  *      finished color built from its own shade and alpha.
  *
- * Both halves land on `[data-tint]` rather than `:root`, and that is load
+ * Both halves meet on `[data-tint]`, and that is load
  * bearing. A custom property holding `var()` is substituted where it is
  * *declared*, not where it is used: `:root { --x: var(--tint-600) }` resolves
  * against `:root`, where no ramp is bound, and every descendant then inherits
  * that dead value no matter what it binds later. Declaring both halves on the
  * same element makes the ramp available exactly where the recipe reads it.
+ * For recipes with theme or tint overrides, the nearest theme supplies a
+ * finished colour per tint. Only the selection happens at the control.
  *
  * The rule this puts on components: anything reading `--control-color-*` has
  * to carry `data-tint`.
@@ -173,11 +177,7 @@ function collectFocusRing(tokens) {
   const alpha = tokens['focus.ring.alpha']
   if (!shade || !alpha) return null
 
-  const alphas = { '.': alpha.$value }
-  for (const [mode, value] of Object.entries(alpha.mode ?? {})) {
-    if (mode !== '.') alphas[mode] = value.$value
-  }
-  return { shade: shade.$value, alphas }
+  return { shade, alpha }
 }
 
 /**
@@ -239,12 +239,7 @@ function collectWashes(tokens) {
  * primitive the alias points at — so a change to that token still lands
  * here without this plugin knowing how colours are serialised.
  */
-function resolve(recipe, mode = '.') {
-  const override = mode === '.' ? null : recipe.modes?.[mode]
-  const source = override ? { ...recipe, ...override } : recipe
-  const { shade, color } = source
-  const alpha = source.alpha ?? 1
-
+function resolve({ shade, color, alpha = 1 }) {
   let base
   if (shade !== undefined) {
     base = `var(--tint-${shade})`
@@ -369,28 +364,72 @@ function render(ramps, recipes, washes, sizes, focus, glow, modeSelectors) {
     lines.push('}', '')
   }
 
-  const ring = alpha => applyAlpha(`var(--color-primary-${focus.shade})`, alpha)
-
-  if (focus) {
-    lines.push(
-      ':root {',
-      `  --focus-ring: ${ring(focus.alphas['.'])};`,
-      '}',
-      ''
-    )
-    for (const { mode, selectors = [] } of modeSelectors) {
-      if (focus.alphas[mode] === undefined) continue
-      lines.push(
-        `${selectors.join(',\n')} {`,
-        `  --focus-ring: ${ring(focus.alphas[mode])};`,
-        '}',
-        ''
-      )
+  const themes = themeModes(modeSelectors)
+  const overrides = new Map(
+    [...themes.keys()].map(name => [name, tintSources(name)])
+  )
+  // Scope varying colours at the closest theme boundary. Resolving an
+  // ancestor selector against [data-tint] leaks through nested themes.
+  const scoped = new Set()
+  for (const sources of overrides.values()) {
+    for (const key of Object.keys(sources ?? {})) {
+      scoped.add(key.split('.').slice(0, 3).join('-'))
     }
   }
+  for (const [name, recipe] of recipes) if (recipe.modes) scoped.add(name)
+
+  const groups = new Map()
+  for (const [theme, modes] of themes) {
+    const sources = overrides.get(theme)
+    const declarations = []
+    const pick = token =>
+      modes.reduce(
+        (value, mode) => token.mode?.[mode]?.$value ?? value,
+        token.$value
+      )
+    if (focus) {
+      const color = `var(--color-primary-${pick(focus.shade)})`
+      declarations.push(
+        `  --focus-ring: ${applyAlpha(color, pick(focus.alpha))};`
+      )
+    }
+    const label = sources ? 'muted' : 'subtle'
+    const error = sources && modes.includes('dark') ? 300 : 700
+    declarations.push(
+      `  --color-field-label: var(--color-content-${label});`,
+      `  --color-field-error: var(--color-danger-${error});`
+    )
+    for (const name of scoped) {
+      const recipe = recipes.get(name)
+      const { variant, part, state, shade, color, alpha } = Object.assign(
+        {},
+        recipe,
+        ...modes.map(mode => recipe.modes?.[mode])
+      )
+      for (const tint of ramps.keys()) {
+        const source = sources?.[`${variant}.${part}.${state}.${tint}`]
+        const base = source
+          ? `var(${cssName(source)})`
+          : shade !== undefined
+            ? `var(--color-${tint}-${shade})`
+            : color
+        declarations.push(
+          `  --dz-${tint}-${name}: ${applyAlpha(base, alpha ?? 1)};`
+        )
+      }
+    }
+    const body = declarations.join('\n')
+    if (!groups.has(body)) groups.set(body, [])
+    groups
+      .get(body)
+      .push(theme === 'bright-light' ? ':root' : `[data-theme='${theme}']`)
+  }
+  for (const [body, selectors] of groups)
+    lines.push(`${selectors.join(',\n')} {`, body, '}', '')
 
   const resolved = []
   for (const [name, recipe] of recipes) {
+    if (scoped.has(name)) continue
     const value = resolve(recipe)
     if (value === null) continue
     resolved.push(`  --control-color-${name}: ${value};`)
@@ -405,30 +444,11 @@ function render(ramps, recipes, washes, sizes, focus, glow, modeSelectors) {
     lines.push('[data-tint] {', ...resolved.sort(), '}', '')
   }
 
-  // One block per theme that re-picks a shade. Only those recipes appear;
-  // one that names a literal colour is already reading a variable that
-  // follows the theme on its own, and re-stating it here would freeze it.
-  //
-  // Each theme selector is emitted twice — as an ancestor and on the element
-  // itself — because the tinted element is usually a descendant of the
-  // themed root but may be that root. Blocks come out in the order the
-  // selectors were configured, which is what lets a theme selected by two of
-  // them take the later one's shades.
-  for (const { mode, selectors = [] } of modeSelectors) {
-    const resolvedForMode = []
-    for (const [name, recipe] of recipes) {
-      if (!recipe.modes?.[mode]) continue
-      const value = resolve(recipe, mode)
-      if (value === null) continue
-      resolvedForMode.push(`  --control-color-${name}: ${value};`)
-    }
-    if (resolvedForMode.length === 0) continue
-
-    const scoped = selectors.flatMap(selector => [
-      `${selector} [data-tint]`,
-      `${selector}[data-tint]`,
-    ])
-    lines.push(`${scoped.join(',\n')} {`, ...resolvedForMode.sort(), '}', '')
+  for (const tint of ramps.keys()) {
+    lines.push(`[data-tint='${tint}'] {`)
+    for (const name of scoped)
+      lines.push(`  --control-color-${name}: var(--dz-${tint}-${name});`)
+    lines.push('}', '')
   }
 
   lines.push(...renderSizeProfiles(sizes))

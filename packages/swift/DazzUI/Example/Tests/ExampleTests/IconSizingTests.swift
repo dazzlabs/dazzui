@@ -23,7 +23,7 @@ final class IconSizingTests: XCTestCase {
   }
 
   @MainActor func testRenderedIconSizeAndOverrides() {
-    for name in [ThemeName.studioLight, .windows11Light, .windows11Dark, .macos15Dark] {
+    for name in [ThemeName.cobaltLight, .windows11Light, .windows11Dark, .macos15Dark] {
       let vars = name.variables
       let normal = NSHostingView(rootView: Icon(Image(systemName: "plus")).theme(name))
       XCTAssertEqual(normal.fittingSize, NSSize(width: vars.iconMedium, height: vars.iconMedium))

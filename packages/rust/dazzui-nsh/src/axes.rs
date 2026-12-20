@@ -7,7 +7,9 @@ use crate::generated::ThemeTokens;
 use crate::tokens::{Paint, Ramp, TypeStyle};
 
 /// Which ramp a recipe resolves against: React's `data-tint`.
+/// Declaration order matches the generated paint table in ds/scripts/tints.mjs.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, PropEnum)]
+#[repr(u8)]
 pub enum Tint {
     #[default]
     Primary,

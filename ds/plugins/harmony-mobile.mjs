@@ -1,3 +1,4 @@
+import { paintBytes } from '../scripts/tints.mjs'
 import { resolveThemes } from './resolve.mjs'
 import { color } from './harmony.mjs'
 
@@ -6,13 +7,7 @@ export function mobileColors(values) {
   const role = name => color(values[`color.${name}`])
   const recipe = (variant, part, tint = 'primary', state = 'normal') => {
     const id = `control.color.${variant}.${part}.${state}`
-    const shade = values[`${id}.shade`]
-    return color(
-      shade === undefined
-        ? values[`${id}.color`]
-        : values[`color.${tint}.${shade}`],
-      values[`${id}.alpha`] ?? 1
-    )
+    return color(paintBytes(values, id, tint), values[`${id}.alpha`] ?? 1)
   }
   const accent = recipe('filled', 'surface')
   const emphasis = recipe('plain', 'content')

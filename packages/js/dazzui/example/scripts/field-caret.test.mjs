@@ -58,7 +58,7 @@ test('single-line field carets use actual font height and explicit input insets'
       ],
     ]) {
       await page.evaluate(
-        scene => window.conformance.show(scene, 'studio-light'),
+        scene => window.conformance.show(scene, 'cobalt-light'),
         scene
       )
       const input = page.locator(selector).first()

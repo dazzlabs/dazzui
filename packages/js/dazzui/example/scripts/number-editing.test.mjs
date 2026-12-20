@@ -43,7 +43,7 @@ test('number editing distinguishes typed text, partial values and selection-awar
     )
     await page.waitForFunction(() => window.conformance)
     await page.evaluate(async () => {
-      await window.conformance.show('number-field/preview', 'studio-light')
+      await window.conformance.show('number-field/preview', 'cobalt-light')
       document.getElementById('root').style.display = 'none'
       window.numberEditing = await import('/number-editing.js')
     })
@@ -362,7 +362,7 @@ test('number editing distinguishes typed text, partial values and selection-awar
     await page.evaluate(async () => {
       document.getElementById('number-editing').style.display = 'none'
       document.getElementById('root').style.display = ''
-      await window.conformance.show('number-field/5', 'studio-light')
+      await window.conformance.show('number-field/5', 'cobalt-light')
     })
     const example = page.locator('#root .dz-number-field__input')
     assert.equal(await example.count(), 2)

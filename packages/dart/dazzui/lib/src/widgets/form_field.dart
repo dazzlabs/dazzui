@@ -44,7 +44,9 @@ class FormField extends StatelessWidget {
     final String? hint = error ?? this.hint;
     final Color ink = invalid
         ? vars.colorDanger[vars.controlColorPlainContent.normalShade!]!
-        : vars.colorContentSubtle;
+        : vars.tintProfile == 0
+        ? vars.colorContentSubtle
+        : vars.colorContentMuted;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

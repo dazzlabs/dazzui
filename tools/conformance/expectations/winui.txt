@@ -1,7 +1,7 @@
 # Checks WinUI fails today. A line may only be deleted — see specs/conformance.md.
-# Written from the run at 6486660 over studio-light, studio-dark, bright-light, bright-dark, frost-light, frost-dark, graphite-light, graphite-dark, ember-light, ember-dark, nocturne-light, nocturne-dark.
+# Written from the run at 6486660 over cobalt-light, cobalt-dark, bright-light, bright-dark, frost-light, frost-dark, graphite-light, graphite-dark, ember-light, ember-dark, nocturne-light, nocturne-dark.
 # `*` for the theme is every theme a run measures; for the property, a specimen missing as a whole.
-# Structural checks were pruned after the component alignment pass over studio-light and bright-dark; the width checks below remain from the run above.
+# Structural checks were pruned after the component alignment pass over cobalt-light and bright-dark; the width checks below remain from the run above.
 
 *               action-bar/0/1               width
 *               action-bar/0/2               width
@@ -158,7 +158,7 @@ ember-light     select/1/1                   fill
 frost-dark      select/1/1                   fill
 graphite-dark   select/1/1                   fill
 nocturne-dark   select/1/1                   fill
-studio-dark     select/1/1                   fill
+cobalt-dark     select/1/1                   fill
 bright-light    select/1/1                   ink
 ember-dark      select/1/1                   ink
 ember-light     select/1/1                   ink
@@ -168,7 +168,7 @@ graphite-dark   select/1/1                   ink
 graphite-light  select/1/1                   ink
 nocturne-dark   select/1/1                   ink
 nocturne-light  select/1/1                   ink
-studio-dark     select/1/1                   ink
+cobalt-dark     select/1/1                   ink
 ember-dark      select/1/1                   strokeColor
 ember-light     select/1/1                   strokeColor
 frost-dark      select/1/1                   strokeColor
@@ -196,7 +196,7 @@ ember-light     text-field/1/2               fill
 frost-dark      text-field/1/2               fill
 graphite-dark   text-field/1/2               fill
 nocturne-dark   text-field/1/2               fill
-studio-dark     text-field/1/2               fill
+cobalt-dark     text-field/1/2               fill
 ember-dark      text-field/1/2               strokeColor
 ember-light     text-field/1/2               strokeColor
 frost-dark      text-field/1/2               strokeColor

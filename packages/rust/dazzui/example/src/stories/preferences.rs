@@ -372,8 +372,8 @@ pub const STORY: &str = r#"
                                 "theme": ""
                               },
                               {
-                                "value": "studio-light",
-                                "label": "Studio"
+                                "value": "cobalt-light",
+                                "label": "Cobalt"
                               },
                               {
                                 "value": "frost-light",

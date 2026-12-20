@@ -41,7 +41,7 @@ fn Controls() -> impl IntoElement {
         )
         .child(text(move || format!("Draft: {}", value.get())))
         .child(button().child(text("Dark theme")).on_press(move || {
-            theme.set("studio-dark");
+            theme.set("cobalt-dark");
         }))
         .child(button().child(text("Light theme")).on_press(move || {
             theme.set("bright-light");
@@ -74,7 +74,7 @@ fn native_controls_keep_state_when_the_theme_changes() {
         .to_owned();
     let id = app.screen().press_target("label:Accept").unwrap();
     app.press("Dark theme").unwrap();
-    app.wait_for("Theme: studio-dark").unwrap();
+    app.wait_for("Theme: cobalt-dark").unwrap();
     assert_eq!(
         app.screen().input_text("label:Draft").unwrap(),
         Some(before.as_str())
@@ -232,7 +232,7 @@ fn ScopedThemes() -> impl IntoElement {
     provide_context(theme);
     view()
         .child(theme_label())
-        .child(theme_scope().name("studio-dark").child(theme_label()))
+        .child(theme_scope().name("cobalt-dark").child(theme_label()))
         .child(button().child(text("Unknown theme")).on_press(move || {
             assert!(!theme.set("missing"));
         }))
@@ -240,12 +240,12 @@ fn ScopedThemes() -> impl IntoElement {
 #[test]
 fn nested_theme_does_not_replace_the_parent_and_unknown_names_are_rejected() {
     let mut app = Headless::start(desktop(Root::of::<ScopedThemes>())).unwrap();
-    app.wait_for("studio-dark").unwrap();
+    app.wait_for("cobalt-dark").unwrap();
     app.wait_for("bright-light").unwrap();
     app.press("Unknown theme").unwrap();
     app.wait_for("bright-light").unwrap();
     assert_ne!(
-        app.screen().span_style("studio-dark").unwrap().color,
+        app.screen().span_style("cobalt-dark").unwrap().color,
         app.screen().span_style("bright-light").unwrap().color
     );
 }

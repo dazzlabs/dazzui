@@ -6,9 +6,9 @@ import XCTest
 @MainActor
 final class BannerTests: XCTestCase {
   func testDarkBannerResolvesTextInsideItsTheme() throws {
-    let surface = Theme(.studioDark).vars.colorSurface
+    let surface = Theme(.cobaltDark).vars.colorSurface
     let host = NSHostingView(rootView: Banner("Sync failed", tint: .danger)
-      .frame(width: 240).background(surface).theme(.studioDark))
+      .frame(width: 240).background(surface).theme(.cobaltDark))
     host.frame.size = host.fittingSize
     let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
     window.contentView = host

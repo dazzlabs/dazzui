@@ -33,7 +33,7 @@ columns, drawn from the kit alone, with `shell.css` only placing things.
 ## Incremental collection
 
 ```sh
-pnpm conformance --incremental --platforms react,winui --themes studio-light --scenes table/preview
+pnpm conformance --incremental --platforms react,winui --themes cobalt-light --scenes table/preview
 ```
 
 `--incremental` updates only the requested platforms, themes and scenes.

@@ -63,7 +63,9 @@ class SectionLabel extends StatelessWidget {
         SectionLabelTint.danger => vars.colorDanger,
       };
       // The *text* grade of the tint, not its fill.
-      color = ramp[vars.controlColorPlainContent.normalShade!]!;
+      color =
+          vars.tintColor('plain.content.normal.${tint!.name}') ??
+          ramp[vars.controlColorPlainContent.normalShade!]!;
     }
 
     return Text(label, style: vars.labelTiny.copyWith(color: color));

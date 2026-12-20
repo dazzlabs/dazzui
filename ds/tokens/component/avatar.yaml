@@ -6,6 +6,6 @@ avatar:
     $value: "{base.corner.xs}"
     $extensions:
       mode:
-        studio: "{base.corner.md}"
+        cobalt: "{base.corner.md}"
         graphite: "{base.corner.sm}"
         nocturne: "{base.corner.sm}"

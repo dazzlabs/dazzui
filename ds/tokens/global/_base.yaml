@@ -52,6 +52,30 @@ base:
         $value: "#3d2aa3"
       "950":
         $value: "#2a1c6b"
+    # Cobalt. The dark action uses 400 with navy ink and lifts to 300.
+    cobalt:
+      "50":
+        $value: "#eef6ff"
+      "100":
+        $value: "#d8ebff"
+      "200":
+        $value: "#b7dbff"
+      "300":
+        $value: "#8ec5ff"
+      "400":
+        $value: "#50a2ff"
+      "500":
+        $value: "#2885fb"
+      "600":
+        $value: "#2563eb"
+      "700":
+        $value: "#1d4ed8"
+      "800":
+        $value: "#093d90"
+      "900":
+        $value: "#0c3270"
+      "950":
+        $value: "#081f46"
     # The two Bright accent ladders. Read them as a state ladder rather than
     # as a lightness ramp: `ink` runs *lighter* from 600 to 700 because the
     # Bright primary action is ink navy whose hover lifts, and its 50–200
@@ -453,7 +477,7 @@ base:
     # recipes print text in, and its dark accent (#9184d9) is the 500 the
     # dark recipes fill with, so each theme reaches its own accent through
     # the recipe table untouched. The hover dims rather than lifts on the
-    # dark canvas, as Studio's and Frost's do.
+    # dark canvas, as Cobalt's and Frost's do.
     nocturne:
       "50":
         $value: "#f5f4ff"
@@ -517,7 +541,7 @@ base:
     xl:
       $value: 1rem
     # 14px — the xl corner as Bright draws it. The pill theme pulls its
-    # floating surfaces one notch tighter than Studio's, and both takers
+    # floating surfaces one notch tighter than Cobalt's, and both takers
     # (`radius.big`, `frame.popover`) point here rather than each writing
     # the measurement down.
     xl-bright:

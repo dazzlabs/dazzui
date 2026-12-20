@@ -29,7 +29,7 @@ void main() => runApp(
       pageBuilder: (context, _, _) => builder(context),
     ),
     home: Theme(
-      data: ThemeData.studioDark(),
+      data: ThemeData.cobaltDark(),
       child: Center(
         child: Button(
           variant: ButtonVariant.filled,
@@ -50,7 +50,7 @@ use it.
 ## Themes
 
 `ThemeData` has a constructor per theme — `brightLight()` (the default),
-`studioLight()`, `frostLight()` and the rest. A component reads the theme in
+`cobaltLight()`, `frostLight()` and the rest. A component reads the theme in
 force with `Theme.of(context)`. The names come from ds, the design system's single
 token source; `lib/src/generated/` is what it wrote. **Never hand-edit it.**
 
@@ -62,7 +62,7 @@ The package requires Flutter 3.50 and Dart 3.14 or newer, matching its
 ```dart
 MenuConfiguration(
   presentation: MenuPresentation.native,
-  child: Theme(data: ThemeData.studioLight(), child: MyWindow()),
+  child: Theme(data: ThemeData.cobaltLight(), child: MyWindow()),
 )
 ```
 

@@ -45,7 +45,8 @@ pub fn Spinner(p: SpinnerProps) -> impl IntoElement {
                 Size::Large => t.spacing_5,
             };
             let color = if p.on_accent.get() {
-                t.color_on_accent
+                t.control_color_filled_content_normal
+                    .seed(p.tint.get().ramp(t))
             } else {
                 p.tint.get().ramp(t).shade(600)
             };

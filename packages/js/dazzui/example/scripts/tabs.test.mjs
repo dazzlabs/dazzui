@@ -75,9 +75,9 @@ test('navigation tabs measure, promote, close and select through their real cont
     const declared = await page.evaluate(async () => {
       const preview = await window.conformance.show(
         'tabs/preview',
-        'studio-light'
+        'cobalt-light'
       )
-      const documents = await window.conformance.show('tabs/3', 'studio-light')
+      const documents = await window.conformance.show('tabs/3', 'cobalt-light')
       return [preview, documents].map(scene =>
         scene.specimens.map(specimen => [
           specimen.component,

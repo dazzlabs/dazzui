@@ -21,7 +21,7 @@ const native = JSON.parse(
 )
 assert.deepEqual(
   native.map(row => row.theme),
-  ['studio-light', 'studio-dark', 'bright-light']
+  ['cobalt-light', 'cobalt-dark', 'bright-light']
 )
 const fixture = path.join(example, '.build/harmony-button-focus')
 fs.mkdirSync(fixture, { recursive: true })
@@ -178,7 +178,7 @@ try {
       await page.keyboard.press('Tab')
       await page.waitForTimeout(100)
     }
-    if (row.theme === 'studio-light') {
+    if (row.theme === 'cobalt-light') {
       result.sourcePhaseProbe = []
       for (const delta of [0, 0.125, 0.25, 0.375, 0.5, 0.75]) {
         const box = await page.locator('#target').evaluate(

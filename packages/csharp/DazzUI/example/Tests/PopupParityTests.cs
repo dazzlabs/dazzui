@@ -56,7 +56,7 @@ internal static class PopupParityTests
 
     public static async Task RunAsync(Shell shell, string output)
     {
-        foreach (var name in new[] { "studio-light", "studio-dark", "bright-light", "bright-dark" })
+        foreach (var name in new[] { "cobalt-light", "cobalt-dark", "bright-light", "bright-dark" })
         {
             var theme = new UI.Theme(name);
             var anchor = new UI.Button { Theme = theme, Content = "Open popup", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
@@ -208,7 +208,7 @@ internal static class PopupParityTests
                 var livePresenter = VisualTreeHelper.GetOpenPopupsForXamlRoot(shell.XamlRoot)
                     .SelectMany(popup => Walk(popup.Child)).OfType<MenuFlyoutPresenter>()
                     .Single(p => p.Items.Contains(liveRow));
-                var nextTheme = new UI.Theme(theme.IsDark ? "bright-light" : "studio-dark");
+                var nextTheme = new UI.Theme(theme.IsDark ? "bright-light" : "cobalt-dark");
                 anchor.Theme = nextTheme;
                 await Settle(shell);
                 Check(ReferenceEquals(menu.Flyout.Items[3], liveRow)

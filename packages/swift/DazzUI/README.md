@@ -23,7 +23,7 @@ import DazzUI
 struct ContentView: View {
   var body: some View {
     Button("Translate", variant: .filled) {}
-      .theme(.studioLight)
+      .theme(.cobaltLight)
   }
 }
 ```
@@ -62,7 +62,7 @@ packages/swift/DazzUI/scripts/run-windows.ps1` with `-BuildOnly`, `-Smoke`,
 `-Configuration debug|release`, `-CrossSwiftUIPath` or `-NativeApiSwiftPath` as
 needed. Defaults assume sibling `dazzlabs/dazzui` and
 `libnativeapi/{crossswift,nativeapi}` checkouts. Pass `-Page calendar -Theme
-studio-dark` to open a specific page.
+cobalt-dark` to open a specific page.
 
 Windows currently uses design sizing, including when `.system` is requested;
 it does not subscribe to Windows text-size settings. DPI scaling is native.
@@ -88,7 +88,7 @@ commands.
 
 ## System sizing on macOS
 
-Use `.theme(.studioLight, sizing: .system)` to follow AppKit typography and
+Use `.theme(.cobaltLight, sizing: .system)` to follow AppKit typography and
 control sizes independently from the color family. `ThemeSizing.design` remains
 the library default and the geometry used by conformance tests.
 
@@ -130,14 +130,14 @@ struct WindowContent: View {
       SwiftUI.Slider(value: $scale, in: 0.85...1.15)
       DazzUI.Button(action: { scale = 1 }) { Text("Reset size") }
     }
-    .theme(.studioLight, sizing: .system, scaling: scale)
+    .theme(.cobaltLight, sizing: .system, scaling: scale)
     .overlayHost()
   }
 }
 ```
 
-Use `.theme(.studioLight, scaling: 1.15)` for design sizing or
-`.theme(family: .studio, mode: .system, scaling: 1.15)` to follow the system
+Use `.theme(.cobaltLight, scaling: 1.15)` for design sizing or
+`.theme(family: .cobalt, mode: .system, scaling: 1.15)` to follow the system
 appearance. The default is 1. The factor applies once, after resolving the
 selected sizing mode. It changes text, line heights, icons, spacing, controls,
 panel dimensions and ordinary corners. Full-radius shapes, one-point rules,
@@ -286,7 +286,7 @@ Two files come out of the generator:
 
 Swift has no cascade, so a theme is not a block of overrides layered on at
 render time: `plugins/swiftui.mjs` collapses each theme's mode chain into a
-whole `ThemeVariables` value — `.studioLight`, `.studioDark`, `.brightDark` —
+whole `ThemeVariables` value — `.cobaltLight`, `.cobaltDark`, `.brightDark` —
 beside the `.brightLight` default. It reads the themes back out of the same
 `modeSelectors` the stylesheets use, so adding a theme reaches Swift without
 the plugin being touched.
@@ -298,8 +298,8 @@ a theme added to ds reaches it without an edit here.
 | `ThemeName`    | Feel |
 | -------------- | ---- |
 | `.brightLight` | Warm paper, ink navy, acid-green marker, pill controls. **The default** |
-| `.studioLight` | White card, light grey canvas, violet accent; the baseline |
-| `.studioDark`  | The same skeleton over a near-black canvas |
+| `.cobaltLight` | Cobalt Light · White cards and blue actions on a pale blue-grey canvas |
+| `.cobaltDark`  | Cobalt Dark · Sky blue actions on navy |
 | `.brightDark`  | Ink-navy canvas, with acid green as the accent itself |
 
 ## Layout

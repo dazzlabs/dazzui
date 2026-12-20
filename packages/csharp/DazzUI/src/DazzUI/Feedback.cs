@@ -281,7 +281,7 @@ public sealed class Spinner : Surface
         var size = Theme.Number(Size is ControlSize.Small ? "spacing.3.5" : Size == ControlSize.Large ? "spacing.5" : "spacing.4");
         var stroke = Theme.Number("spacing.0.5");
         Width = Height = ring.Width = ring.Height = size;
-        var ink = OnAccent ? Theme.Color("color.on-accent") : Theme.Color($"color.{Theme.Key(Tint)}.600");
+        var ink = OnAccent ? Theme.Recipe(ControlVariant.Filled, Tint, "content").Color : Theme.Color($"color.{Theme.Key(Tint)}.600");
         var wash = ink; wash.A = (byte)Math.Round(ink.A * (OnAccent ? 0.35 : 0.25));
         track.Stroke = new SolidColorBrush(wash);
         track.StrokeThickness = stroke;

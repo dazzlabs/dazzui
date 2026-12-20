@@ -9,7 +9,7 @@ import { IMPORTED } from '../scripts/themes.mjs'
  */
 export const DRAWN_FAMILIES = [
   { family: 'bright', title: 'Bright' },
-  { family: 'studio', title: 'Studio' },
+  { family: 'cobalt', title: 'Cobalt' },
   { family: 'frost', title: 'Frost' },
   { family: 'graphite', title: 'Graphite' },
   { family: 'ember', title: 'Ember' },

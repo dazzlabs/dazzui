@@ -1,3 +1,4 @@
+import { tintLookup } from './tint-lookup.mjs'
 import YAML from 'yaml'
 import { scalingRole } from './scaling.mjs'
 import { buildCatalog } from './catalog.mjs'
@@ -40,7 +41,7 @@ class SwiftUIPlugin {
   async build(context) {
     const { tokens, sources, outputFile } = context
 
-    outputFile('swiftui/Colors.swift', generateColorsFile(tokens, sources))
+    outputFile('swiftui/Colors.swift', generateColorsFile(tokens))
     outputFile(
       'swiftui/ThemeVariables.swift',
       generateThemeVariablesFile(tokens, sources, this.modeSelectors, true)
@@ -63,10 +64,7 @@ class SwiftUIPlugin {
       ...tokens['control.color.filled.surface.normal.shade'],
       id: 'native.tint-shade',
     }
-    outputFile(
-      'mobile-swiftui/Colors.swift',
-      generateColorsFile(tokens, sources)
-    )
+    outputFile('mobile-swiftui/Colors.swift', generateColorsFile(tokens))
     outputFile(
       'mobile-swiftui/Palette.swift',
       generateThemeVariablesFile(
@@ -124,7 +122,7 @@ const RECIPE_LEAF =
 // MARK: - Colors.swift
 
 /** Every `base.color.<ramp>.<shade>` in the graph becomes a `ColorSwatch`. */
-function generateColorsFile(tokens, sources) {
+function generateColorsFile(tokens) {
   const ramps = new Map()
 
   for (const [id, token] of Object.entries(tokens)) {
@@ -333,6 +331,19 @@ function generateThemeVariablesFile(
   const categories = categorizeTokensBySource(tokens, sources)
   const { stored, computed } = buildMembers(categories, tokens)
 
+  const lookup = tintLookup(
+    ['bright-light', ...collectThemes(modeSelectors).keys()],
+    true,
+    !systemSizing
+  )
+  if (!systemSizing)
+    stored.push({ name: 'isDark', type: 'Bool', value: 'false', doc: '' })
+  stored.push({
+    name: 'tintProfile',
+    type: 'Int',
+    value: String(lookup.id('bright-light')),
+    doc: '',
+  })
   const params = stored.map(
     member => `    ${member.name}: ${member.type} = ${member.value}`
   )
@@ -560,8 +571,9 @@ ${computed
       } }`
   )
   .join('\n')}
+${lookup.method}
 ${systemSizing ? generateSystemSizing(stored) : ''}}
-${generateThemeInstances(tokens, modeSelectors, stored)}`
+${generateThemeInstances(tokens, modeSelectors, stored, lookup)}`
 }
 
 // Only dimensions scale: ratios, alpha, tracking, weights and timing stay put.
@@ -762,7 +774,7 @@ function collectSemanticRamps(tokens) {
 }
 
 /** One `ThemeVariables` per theme, beside the Bright Light default. */
-function generateThemeInstances(tokens, modeSelectors, stored) {
+function generateThemeInstances(tokens, modeSelectors, stored, lookup) {
   const themes = collectThemes(modeSelectors)
   // Swift matches an initialiser's arguments in declaration order, so an
   // override list built in token order would not compile. Each theme's
@@ -787,6 +799,9 @@ public extension ThemeVariables {
 
   for (const [theme, modes] of themes) {
     const overrides = []
+    if (declarationOrder.has('isDark') && modes.includes('dark'))
+      overrides.push({ name: 'isDark', value: 'true' })
+    overrides.push({ name: 'tintProfile', value: String(lookup.id(theme)) })
     const movedRamps = new Map()
     const movedRecipes = new Map()
 

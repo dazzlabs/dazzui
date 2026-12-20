@@ -44,7 +44,7 @@ void main() {
           home: MenuConfiguration(
             presentation: MenuPresentation.native,
             child: Theme(
-              data: ThemeData.studioLight(),
+              data: ThemeData.cobaltLight(),
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

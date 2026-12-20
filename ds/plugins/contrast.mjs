@@ -1,3 +1,5 @@
+import { resolveThemes } from './resolve.mjs'
+import { paintBytes, tints } from '../scripts/tints.mjs'
 /**
  * Terrazzo plugin that holds the ink ladder to WCAG 2 contrast, and the
  * surface ladder to a minimum step, in every theme.
@@ -5,16 +7,13 @@
  * Terrazzo's own `a11y/min-contrast` rule cannot do this job here: 0.10
  * lints each token file with only that file's tokens, and it reads default
  * values only. This plugin runs on the merged graph after every mode is
- * parsed, so one table of pairs is checked four times — once per theme —
+ * parsed, so one table of pairs is checked for each theme
  * and a re-pointed role that lands below the floor stops the build instead
  * of shipping.
  *
- * What is deliberately not listed: `content-subtle` and `content-faint`,
- * the caption and disabled weights, quiet below AA by design. The filled
- * control's label (`on-accent` over the accent fill) is held to 3:1 rather
- * than 4.5:1 — the UI-component floor — because Studio Dark's violet fill
- * measures 4.35 under a white label; known, accepted, and guarded from
- * getting worse.
+ * Imported desktop and Omarchy palettes retain their original checks.
+ * DazzUI and application themes also check all enabled control states,
+ * field text, keyboard rings and empty selection controls on each ground.
  *
  * The second table is about the surfaces themselves. Two fills that sit on
  * each other — a card on the paper, a hover on the card, a table header on
@@ -120,6 +119,13 @@ class ContrastPlugin {
           failures
         )
       }
+    }
+
+    for (const [name, snapshot] of Object.entries(
+      resolveThemes(tokens, this.modeSelectors)
+    )) {
+      if (snapshot['control.color.tints'])
+        failures.push(...controlFailures(name, snapshot))
     }
 
     if (failures.length > 0) {
@@ -228,4 +234,80 @@ function luminance(rgb) {
     v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
   )
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+// Match the paint order in a control: first the surface over its host,
+// then the text over that composite, each with the recipe's own opacity.
+export function controlFailures(name, snapshot) {
+  const failures = []
+  const composite = ([a, ...rgb], ground, opacity = 1) => {
+    const alpha = (a / 255) * opacity
+    return rgb.map(
+      (channel, i) => (channel / 255) * alpha + ground[i] * (1 - alpha)
+    )
+  }
+  const checkPair = (role, fg, bg, floor) => {
+    const [lo, hi] = [luminance(fg), luminance(bg)].sort((a, b) => a - b)
+    const ratio = (hi + 0.05) / (lo + 0.05)
+    if (!(ratio >= floor))
+      failures.push(`${name} ${role}: ${ratio.toFixed(3)}, needs ${floor}`)
+  }
+  for (const host of [
+    'surface',
+    'surface-muted',
+    'surface-column',
+    'surface-overlay',
+  ]) {
+    const ground = snapshot['color.' + host].slice(1).map(v => v / 255)
+    for (const role of [
+      'color.field-label',
+      'color.field-error',
+      'color.border-muted',
+      'focus.ring',
+    ]) {
+      const ring = role === 'focus.ring'
+      const rgba = ring ? paintBytes(snapshot, role) : snapshot[role]
+      const fg = composite(
+        rgba,
+        ground,
+        ring ? snapshot['focus.ring.alpha'] : 1
+      )
+      checkPair(
+        `${role} on ${host}`,
+        fg,
+        ground,
+        role.startsWith('color.field-') ? 4.5 : 3
+      )
+    }
+
+    for (const tint of tints) {
+      for (const variant of [
+        'normal',
+        'recessed',
+        'filled',
+        'tinted',
+        'outlined',
+        'plain',
+      ]) {
+        for (const state of ['normal', 'hovered', 'pressed']) {
+          const paint = (part, bg) => {
+            const id = `control.color.${variant}.${part}.${state}`
+            return composite(
+              paintBytes(snapshot, id, tint),
+              bg,
+              snapshot[id + '.alpha']
+            )
+          }
+          const bg = paint('surface', ground)
+          checkPair(
+            `${variant}.${tint}.${state} on ${host}`,
+            paint('content', bg),
+            bg,
+            4.5
+          )
+        }
+      }
+    }
+  }
+  return failures
 }

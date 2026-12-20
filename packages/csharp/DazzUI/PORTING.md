@@ -28,7 +28,7 @@ non-width difference outside the platform's text measurement.
 Intrinsic widths must be compared with React on the same Windows host, not
 with a reference collected in another system font. Avatar rings are measured
 from their actual outset borders. Empty ToastViewports are mounted in the
-real window overlay and measured there. The four Studio Light viewport
+real window overlay and measured there. The four Cobalt Light viewport
 specimens were collected at 1024 × 32, with 16px padding and an 8px gap,
 matching the same-host React reference.
 

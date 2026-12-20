@@ -28,7 +28,7 @@ final class RenderingTests: XCTestCase {
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
       .menuPresentation(.custom)
-      .theme(.studioLight)
+      .theme(.cobaltLight)
       .overlayHost()
     }
   }

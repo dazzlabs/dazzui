@@ -30,7 +30,7 @@ fn every_supported_scene_renders_in_light_and_dark() {
             if !scene["gaps"].as_array().unwrap().is_empty() {
                 continue;
             }
-            for name in ["bright-light", "studio-dark"] {
+            for name in ["bright-light", "cobalt-dark"] {
                 let json = scene.to_string();
                 let mut app = Headless::start(EngineConfig {
                     viewport: nsh_core::Size::new(px(640.0), px(640.0)),
@@ -224,7 +224,7 @@ fn mapped_menu_opens_through_its_addressed_trigger() {
     let json = story["examples"][0].to_string();
     let mut app = Headless::start(desktop(Root::new::<SceneHost>(move || SceneHostProps {
         scene: json.clone().into(),
-        theme: "studio-dark".into(),
+        theme: "cobalt-dark".into(),
     })))
     .unwrap();
     app.wait_for("Actions").unwrap();

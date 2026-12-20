@@ -344,6 +344,7 @@ class _SwitchState extends State<Switch> with TickerProviderStateMixin {
       SwitchTint.danger => theme.vars.colorDanger,
     };
     final Color activeColor =
+        theme.vars.tintColor('filled.surface.normal.${widget.tint.name}') ??
         ramp[theme.vars.controlColorFilledSurface.normalShade!]!;
     final (Color onLabelColor, Color offLabelColor)? onOffLabelColors =
         MediaQuery.onOffSwitchLabelsOf(context)
@@ -420,11 +421,14 @@ class _SwitchState extends State<Switch> with TickerProviderStateMixin {
             // a grey thumb in a grey groove, deliberately low-contrast — and
             // only brightens once the track fills. The on thumb is the filled
             // track's *content*, the way a filled button's label is: white on
-            // Studio's accent, acid green on Bright's ink navy. A surface role
+            // Cobalt Light's blue, acid green on Bright's ink navy. A surface role
             // here would be a white thumb on every theme, and on a dark
             // canvas a surface is darker than the track it rides in.
             thumbColor: (widget.value
-                ? theme.vars.controlColorFilledContent.normalColor!
+                ? theme.vars.tintColor(
+                        'filled.content.normal.${widget.tint.name}',
+                      ) ??
+                      theme.vars.controlColorFilledContent.normalColor!
                 : theme.vars.colorContentFaint),
             thumbSize: thumbSize,
             // Opacity, lightness, and saturation values were approximated with

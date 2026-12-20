@@ -70,7 +70,7 @@ BoxDecoration fieldBoxDecoration(
   bool grows = false,
 }) {
   final ThemeVariables vars = Theme.of(context).vars;
-  final Color accent = ramp[vars.focusRingShade]!;
+  final Color accent = ramp[vars.focusGlowShade]!;
   final BorderRadius radius = BorderRadius.circular(
     grows ? vars.radiusLarge : vars.controlFieldRadius,
   );

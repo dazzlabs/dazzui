@@ -175,8 +175,8 @@ fn nested_selection_does_not_recolour_a_parent_badge(cx: &mut TestAppContext) {
     for theme in [
         "bright-light",
         "bright-dark",
-        "studio-light",
-        "studio-dark",
+        "cobalt-light",
+        "cobalt-dark",
         "frost-light",
         "frost-dark",
         "graphite-light",

@@ -31,9 +31,6 @@ public struct ThemeSwatchColors: Sendable, Equatable {
 }
 
 public extension Palette {
-  /// Whether this palette belongs to a dark colour scheme.
-  var isDark: Bool { nativeTintShade == 500 }
-
   /// Ramp step used for tinted/plain text on the palette's ground:
   /// shade 700 on light surfaces, shade 300 on dark surfaces.
   private var textShade: Int { isDark ? 300 : 700 }
@@ -41,8 +38,10 @@ public extension Palette {
   /// Foreground colour legible on top of ``accent``.
   var onAccent: Color { colorOnAccent }
 
-  /// Accent ink legible on ``colorSurface`` (grade 700 light, 300 dark).
-  var accentText: Color { colorPrimary[textShade] }
+  /// Accent ink legible on ``colorSurface``.
+  var accentText: Color {
+    tintColor("tinted.content.normal.primary") ?? colorPrimary[textShade]
+  }
 
   /// Soft translucent wash of ``accent`` (12% opacity).
   var accentSurface: Color { accent.opacity(0.12) }
@@ -51,10 +50,14 @@ public extension Palette {
   var accentHairline: Color { accent.opacity(0.25) }
 
   /// Semantic danger tint at the palette's active fill shade.
-  var danger: Color { colorDanger[nativeTintShade] }
+  var danger: Color {
+    tintColor("filled.surface.normal.danger") ?? colorDanger[nativeTintShade]
+  }
 
   /// Danger ink legible on ``colorSurface``.
-  var dangerText: Color { colorDanger[textShade] }
+  var dangerText: Color {
+    tintColor("tinted.content.normal.danger") ?? colorDanger[textShade]
+  }
 
   /// Soft translucent danger wash (12% opacity).
   var dangerSurface: Color { danger.opacity(0.12) }
@@ -63,10 +66,14 @@ public extension Palette {
   var dangerHairline: Color { danger.opacity(0.25) }
 
   /// Semantic warning tint at the palette's active fill shade.
-  var warn: Color { colorWarning[nativeTintShade] }
+  var warn: Color {
+    tintColor("filled.surface.normal.warning") ?? colorWarning[nativeTintShade]
+  }
 
   /// Warning ink legible on ``colorSurface``.
-  var warnText: Color { colorWarning[textShade] }
+  var warnText: Color {
+    tintColor("tinted.content.normal.warning") ?? colorWarning[textShade]
+  }
 
   /// Soft translucent warning wash (12% opacity).
   var warnSurface: Color { warn.opacity(0.12) }
@@ -75,10 +82,14 @@ public extension Palette {
   var warnHairline: Color { warn.opacity(0.25) }
 
   /// Semantic success tint at the palette's active fill shade.
-  var success: Color { colorSuccess[nativeTintShade] }
+  var success: Color {
+    tintColor("filled.surface.normal.success") ?? colorSuccess[nativeTintShade]
+  }
 
   /// Success ink legible on ``colorSurface``.
-  var successText: Color { colorSuccess[textShade] }
+  var successText: Color {
+    tintColor("tinted.content.normal.success") ?? colorSuccess[textShade]
+  }
 
   /// Soft translucent success wash (12% opacity).
   var successSurface: Color { success.opacity(0.12) }
@@ -87,10 +98,14 @@ public extension Palette {
   var successHairline: Color { success.opacity(0.25) }
 
   /// Semantic info tint at the palette's active fill shade.
-  var info: Color { colorInfo[nativeTintShade] }
+  var info: Color {
+    tintColor("filled.surface.normal.info") ?? colorInfo[nativeTintShade]
+  }
 
   /// Info ink legible on ``colorSurface``.
-  var infoText: Color { colorInfo[textShade] }
+  var infoText: Color {
+    tintColor("tinted.content.normal.info") ?? colorInfo[textShade]
+  }
 
   /// Soft translucent info wash (12% opacity).
   var infoSurface: Color { info.opacity(0.12) }
@@ -130,7 +145,8 @@ public extension Palette {
     switch tone {
     case .accent: return onAccent
     case .neutral: return colorSurface
-    case .info, .success, .warning, .danger: return isDark ? colorSurface : .white
+    case .warning: return tintColor("filled.content.normal.warning") ?? (isDark ? colorSurface : .white)
+    case .info, .success, .danger: return isDark ? colorSurface : .white
     }
   }
 
@@ -188,7 +204,7 @@ public extension ThemeFamily {
   /// The six drawn DazzUI theme families.
   static let drawn: [ThemeFamily] = [
     .bright,
-    .studio,
+    .cobalt,
     .frost,
     .graphite,
     .ember,
@@ -198,7 +214,7 @@ public extension ThemeFamily {
   /// Whether this family is one of the six drawn DazzUI families.
   var isDrawn: Bool {
     switch self {
-    case .bright, .studio, .frost, .graphite, .ember, .nocturne:
+    case .bright, .cobalt, .frost, .graphite, .ember, .nocturne:
       return true
     default:
       return false
@@ -209,7 +225,7 @@ public extension ThemeFamily {
   var displayName: String {
     switch self {
     case .bright: return "Bright"
-    case .studio: return "Studio"
+    case .cobalt: return "Cobalt"
     case .frost: return "Frost"
     case .graphite: return "Graphite"
     case .ember: return "Ember"

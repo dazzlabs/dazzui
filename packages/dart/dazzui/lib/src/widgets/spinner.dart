@@ -45,7 +45,8 @@ class Spinner extends StatelessWidget {
     final Color resolvedColor =
         color ??
         (onAccent
-            ? vars.colorOnAccent
+            ? vars.tintColor('filled.content.normal.${tint.name}') ??
+                  vars.colorOnAccent
             : switch (tint) {
                 SpinnerTint.primary => vars.colorPrimary[600]!,
                 SpinnerTint.neutral => vars.colorNeutral[600]!,

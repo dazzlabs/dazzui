@@ -19,7 +19,7 @@ internal static class OverlayParityTests
         await NativeKeyboard.ActivateAsync(shell);
         Tooltip.Set(trigger, "Keyboard shortcut");
         var hint = (ToolTip)ToolTipService.GetToolTip(trigger);
-        foreach (var name in new[] { "bright-light", "studio-dark", "graphite-light" })
+        foreach (var name in new[] { "bright-light", "cobalt-dark", "graphite-light" })
         {
             var theme = scope.Theme = new Theme(name);
             hint.IsOpen = true;
@@ -75,7 +75,7 @@ internal static class OverlayParityTests
             Check(ReferenceEquals(Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(shell.XamlRoot), original[index]) && original[index].IsTabStop && original.Count(item => item.IsTabStop) == 1,
                 $"Menubar key 0x{key:X2} did not move its single native tab stop to {index}: focused={Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(shell.XamlRoot)?.GetType().Name}, stops=[{string.Join(", ", original.Select(item => item.IsTabStop))}]");
         }
-        foreach (var name in new[] { "studio-dark", "bright-light", "bright-dark" })
+        foreach (var name in new[] { "cobalt-dark", "bright-light", "bright-dark" })
         {
             scope.Theme = new Theme(name);
             await Task.Delay(80); shell.UpdateLayout();
@@ -150,7 +150,7 @@ internal static class OverlayParityTests
         var previewPresenter = VisualTreeHelper.GetOpenPopupsForXamlRoot(shell.XamlRoot)
             .SelectMany(popup => OverlaySkin.Walk(popup.Child)).OfType<FlyoutPresenter>()
             .Single(p => ReferenceEquals(p.Content, previewBody));
-        scope.Theme = new Theme("studio-dark");
+        scope.Theme = new Theme("cobalt-dark");
         await Task.Delay((int)scope.Theme.Milliseconds("preview-card.close-delay") + 80);
         Check(preview.IsOpen && ReferenceEquals(Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(shell.XamlRoot), secondInput), "Moving focus within the preview dismissed it");
         Check(((SolidColorBrush)previewPresenter.Background).Color == scope.Theme.Color("color.surface-overlay"),

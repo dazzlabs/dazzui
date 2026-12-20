@@ -61,7 +61,7 @@ internal static class SelectionParityTests
         // press or hover a control that moves beneath it during layout.
         var scope = new ThemeScope { Content = panel, Padding = new Thickness(24), HorizontalAlignment = HorizontalAlignment.Left, IsHitTestVisible = false };
         shell.ShowFixture(scope);
-        foreach (var name in new[] { "studio-light", "bright-dark", "graphite-light", "windows11-dark" })
+        foreach (var name in new[] { "cobalt-light", "bright-dark", "graphite-light", "windows11-dark" })
         {
             var theme = new Theme(name);
             scope.Theme = theme;

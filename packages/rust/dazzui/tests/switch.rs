@@ -148,9 +148,9 @@ fn switch_backgrounds_match_chromium_midpoints_without_moving_the_thumb(cx: &mut
             [0x111c2eff, 0xd6ff3fff],
         ),
         (
-            "studio-dark",
-            [0x6951d1ff, 0xdedfe6ff],
-            [0x7c5cffff, 0xffffffff],
+            "cobalt-dark",
+            [0x458ad7ff, 0x1b3351ff],
+            [0x50a2ffff, 0x061d3bff],
         ),
     ] {
         let (view, cx) = setup(cx, theme, true);
@@ -200,7 +200,7 @@ fn switch_backgrounds_match_chromium_midpoints_without_moving_the_thumb(cx: &mut
 #[gpui::test]
 fn switch_keeps_base_uis_non_native_button_key_phases(cx: &mut TestAppContext) {
     for controlled in [false, true] {
-        let (view, cx) = setup(cx, "studio-light", controlled);
+        let (view, cx) = setup(cx, "cobalt-light", controlled);
         cx.simulate_keystrokes("tab");
         // Base UI's span has no keydown latch: an unpaired Space keyup
         // activates it, unlike the native button used for Toggle.
@@ -222,7 +222,7 @@ fn switch_keeps_base_uis_non_native_button_key_phases(cx: &mut TestAppContext) {
 fn switch_honors_disabled_and_prevented_events_with_non_native_space_semantics(
     cx: &mut TestAppContext,
 ) {
-    let (view, cx) = setup(cx, "studio-light", true);
+    let (view, cx) = setup(cx, "cobalt-light", true);
     cx.simulate_keystrokes("tab");
     view.update(cx, |view, cx| {
         view.prevent_down = true;

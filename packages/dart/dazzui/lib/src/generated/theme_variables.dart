@@ -32,7 +32,7 @@ class ThemeVariables {
     this.colorContentFaint = const Color(0x78111C2E),
     this.colorBorder = const Color(0x14111C2E),
     this.colorBorderStrong = const Color(0x17111C2E),
-    this.colorBorderMuted = const Color(0x40111C2E),
+    this.colorBorderMuted = const Color(0x80111C2E),
     this.colorOnAccent = const Color(0xFFD6FF3F),
     this.colorSurfaceGrouped = const Color(0xFFFFFFFF),
     this.shadow2xs = const [
@@ -95,8 +95,8 @@ class ThemeVariables {
     this.focusOffset = 0,
     this.focusGlowShade = 600,
     this.focusGlowAlpha = 0.14,
-    this.focusRingShade = 600,
-    this.focusRingAlpha = 0.45,
+    this.focusRingShade = 700,
+    this.focusRingAlpha = 0.55,
     this.frameWindowRadius = 16,
     this.frameWindowWidth = 840,
     this.framePopoverRadius = 14,
@@ -313,6 +313,7 @@ class ThemeVariables {
     this.tooltipOpenDelay = const Duration(microseconds: 600000),
     this.tooltipCloseDelay = const Duration(microseconds: 0),
     this.treeTypeaheadWindow = const Duration(microseconds: 600000),
+    this.tintProfile = 1,
     this.fontCode = const FontFace(family: 'SF Mono', fallback: ['Menlo']),
     this.fontDisplay = const FontFace(
       fallback: ['SF Pro Display', 'PingFang SC', 'Noto Sans CJK SC'],
@@ -1011,6 +1012,405 @@ class ThemeVariables {
 
   // #endregion
 
+  final int tintProfile;
+  Color? tintColor(String key) {
+    switch (tintProfile) {
+      case 1:
+        switch (key) {
+          case 'filled.surface.normal.neutral':
+            return colorNeutral[600];
+          case 'filled.surface.hovered.neutral':
+            return colorNeutral[700];
+          case 'filled.surface.pressed.neutral':
+            return colorNeutral[700];
+          case 'filled.content.normal.neutral':
+            return Colors.white;
+          case 'filled.content.hovered.neutral':
+            return Colors.white;
+          case 'filled.content.pressed.neutral':
+            return Colors.white;
+          case 'filled.surface.normal.info':
+            return colorInfo[700];
+          case 'filled.surface.hovered.info':
+            return colorInfo[800];
+          case 'filled.surface.pressed.info':
+            return colorInfo[800];
+          case 'tinted.content.normal.info':
+            return colorInfo[800];
+          case 'tinted.content.hovered.info':
+            return colorInfo[900];
+          case 'tinted.content.pressed.info':
+            return colorInfo[900];
+          case 'filled.content.normal.info':
+            return Colors.white;
+          case 'filled.content.hovered.info':
+            return Colors.white;
+          case 'filled.content.pressed.info':
+            return Colors.white;
+          case 'filled.surface.normal.success':
+            return colorSuccess[700];
+          case 'filled.surface.hovered.success':
+            return colorSuccess[800];
+          case 'filled.surface.pressed.success':
+            return colorSuccess[800];
+          case 'tinted.content.normal.success':
+            return colorSuccess[800];
+          case 'tinted.content.hovered.success':
+            return colorSuccess[900];
+          case 'tinted.content.pressed.success':
+            return colorSuccess[900];
+          case 'filled.content.normal.success':
+            return Colors.white;
+          case 'filled.content.hovered.success':
+            return Colors.white;
+          case 'filled.content.pressed.success':
+            return Colors.white;
+          case 'filled.surface.normal.warning':
+            return colorWarning[600];
+          case 'filled.surface.hovered.warning':
+            return colorWarning[500];
+          case 'filled.surface.pressed.warning':
+            return colorWarning[500];
+          case 'tinted.content.normal.warning':
+            return colorWarning[800];
+          case 'tinted.content.hovered.warning':
+            return colorWarning[900];
+          case 'tinted.content.pressed.warning':
+            return colorWarning[900];
+          case 'filled.content.normal.warning':
+            return Colors.ink[600];
+          case 'filled.content.hovered.warning':
+            return Colors.ink[600];
+          case 'filled.content.pressed.warning':
+            return Colors.ink[600];
+          case 'filled.surface.normal.danger':
+            return colorDanger[700];
+          case 'filled.surface.hovered.danger':
+            return colorDanger[800];
+          case 'filled.surface.pressed.danger':
+            return colorDanger[800];
+          case 'tinted.content.normal.danger':
+            return colorDanger[800];
+          case 'tinted.content.hovered.danger':
+            return colorDanger[900];
+          case 'tinted.content.pressed.danger':
+            return colorDanger[900];
+          case 'filled.content.normal.danger':
+            return Colors.white;
+          case 'filled.content.hovered.danger':
+            return Colors.white;
+          case 'filled.content.pressed.danger':
+            return Colors.white;
+          case 'plain.content.normal.warning':
+            return colorWarning[800];
+          case 'plain.content.hovered.warning':
+            return colorWarning[900];
+          case 'plain.content.pressed.warning':
+            return colorWarning[900];
+          case 'outlined.content.normal.warning':
+            return colorWarning[800];
+          case 'outlined.content.hovered.warning':
+            return colorWarning[900];
+          case 'outlined.content.pressed.warning':
+            return colorWarning[900];
+          default:
+            return null;
+        }
+      case 2:
+        switch (key) {
+          case 'filled.surface.normal.neutral':
+            return colorNeutral[600];
+          case 'filled.surface.hovered.neutral':
+            return colorNeutral[700];
+          case 'filled.surface.pressed.neutral':
+            return colorNeutral[700];
+          case 'filled.content.normal.neutral':
+            return Colors.white;
+          case 'filled.content.hovered.neutral':
+            return Colors.white;
+          case 'filled.content.pressed.neutral':
+            return Colors.white;
+          case 'filled.surface.normal.info':
+            return colorInfo[700];
+          case 'filled.surface.hovered.info':
+            return colorInfo[800];
+          case 'filled.surface.pressed.info':
+            return colorInfo[800];
+          case 'tinted.content.normal.info':
+            return colorInfo[800];
+          case 'tinted.content.hovered.info':
+            return colorInfo[900];
+          case 'tinted.content.pressed.info':
+            return colorInfo[900];
+          case 'filled.content.normal.info':
+            return Colors.white;
+          case 'filled.content.hovered.info':
+            return Colors.white;
+          case 'filled.content.pressed.info':
+            return Colors.white;
+          case 'filled.surface.normal.success':
+            return colorSuccess[700];
+          case 'filled.surface.hovered.success':
+            return colorSuccess[800];
+          case 'filled.surface.pressed.success':
+            return colorSuccess[800];
+          case 'tinted.content.normal.success':
+            return colorSuccess[800];
+          case 'tinted.content.hovered.success':
+            return colorSuccess[900];
+          case 'tinted.content.pressed.success':
+            return colorSuccess[900];
+          case 'filled.content.normal.success':
+            return Colors.white;
+          case 'filled.content.hovered.success':
+            return Colors.white;
+          case 'filled.content.pressed.success':
+            return Colors.white;
+          case 'filled.surface.normal.warning':
+            return colorWarning[600];
+          case 'filled.surface.hovered.warning':
+            return colorWarning[500];
+          case 'filled.surface.pressed.warning':
+            return colorWarning[500];
+          case 'tinted.content.normal.warning':
+            return colorWarning[800];
+          case 'tinted.content.hovered.warning':
+            return colorWarning[900];
+          case 'tinted.content.pressed.warning':
+            return colorWarning[900];
+          case 'filled.content.normal.warning':
+            return Colors.ink[600];
+          case 'filled.content.hovered.warning':
+            return Colors.ink[600];
+          case 'filled.content.pressed.warning':
+            return Colors.ink[600];
+          case 'filled.surface.normal.danger':
+            return colorDanger[700];
+          case 'filled.surface.hovered.danger':
+            return colorDanger[800];
+          case 'filled.surface.pressed.danger':
+            return colorDanger[800];
+          case 'tinted.content.normal.danger':
+            return colorDanger[800];
+          case 'tinted.content.hovered.danger':
+            return colorDanger[900];
+          case 'tinted.content.pressed.danger':
+            return colorDanger[900];
+          case 'filled.content.normal.danger':
+            return Colors.white;
+          case 'filled.content.hovered.danger':
+            return Colors.white;
+          case 'filled.content.pressed.danger':
+            return Colors.white;
+          case 'tinted.content.normal.primary':
+            return colorPrimary[800];
+          case 'tinted.content.hovered.primary':
+            return colorPrimary[900];
+          case 'tinted.content.pressed.primary':
+            return colorPrimary[900];
+          case 'plain.content.normal.warning':
+            return colorWarning[800];
+          case 'plain.content.hovered.warning':
+            return colorWarning[900];
+          case 'plain.content.pressed.warning':
+            return colorWarning[900];
+          case 'outlined.content.normal.warning':
+            return colorWarning[800];
+          case 'outlined.content.hovered.warning':
+            return colorWarning[900];
+          case 'outlined.content.pressed.warning':
+            return colorWarning[900];
+          default:
+            return null;
+        }
+      case 3:
+        switch (key) {
+          case 'filled.surface.normal.neutral':
+            return colorNeutral[400];
+          case 'filled.surface.hovered.neutral':
+            return colorNeutral[300];
+          case 'filled.surface.pressed.neutral':
+            return colorNeutral[300];
+          case 'filled.content.normal.neutral':
+            return colorSurface;
+          case 'filled.content.hovered.neutral':
+            return colorSurface;
+          case 'filled.content.pressed.neutral':
+            return colorSurface;
+          case 'filled.surface.normal.info':
+            return colorInfo[500];
+          case 'filled.surface.hovered.info':
+            return colorInfo[300];
+          case 'filled.surface.pressed.info':
+            return colorInfo[300];
+          case 'filled.content.normal.info':
+            return colorSurface;
+          case 'filled.content.hovered.info':
+            return colorSurface;
+          case 'filled.content.pressed.info':
+            return colorSurface;
+          case 'filled.surface.normal.success':
+            return colorSuccess[500];
+          case 'filled.surface.hovered.success':
+            return colorSuccess[300];
+          case 'filled.surface.pressed.success':
+            return colorSuccess[300];
+          case 'filled.content.normal.success':
+            return colorSurface;
+          case 'filled.content.hovered.success':
+            return colorSurface;
+          case 'filled.content.pressed.success':
+            return colorSurface;
+          case 'filled.surface.normal.warning':
+            return colorWarning[500];
+          case 'filled.surface.hovered.warning':
+            return colorWarning[300];
+          case 'filled.surface.pressed.warning':
+            return colorWarning[300];
+          case 'filled.content.normal.warning':
+            return colorSurface;
+          case 'filled.content.hovered.warning':
+            return colorSurface;
+          case 'filled.content.pressed.warning':
+            return colorSurface;
+          case 'filled.surface.normal.danger':
+            return colorDanger[500];
+          case 'filled.surface.hovered.danger':
+            return colorDanger[300];
+          case 'filled.surface.pressed.danger':
+            return colorDanger[300];
+          case 'filled.content.normal.danger':
+            return colorSurface;
+          case 'filled.content.hovered.danger':
+            return colorSurface;
+          case 'filled.content.pressed.danger':
+            return colorSurface;
+          default:
+            return null;
+        }
+      case 4:
+        switch (key) {
+          case 'filled.surface.normal.neutral':
+            return colorNeutral[600];
+          case 'filled.surface.hovered.neutral':
+            return colorNeutral[700];
+          case 'filled.surface.pressed.neutral':
+            return colorNeutral[700];
+          case 'filled.content.normal.neutral':
+            return Colors.white;
+          case 'filled.content.hovered.neutral':
+            return Colors.white;
+          case 'filled.content.pressed.neutral':
+            return Colors.white;
+          case 'filled.surface.normal.info':
+            return colorInfo[700];
+          case 'filled.surface.hovered.info':
+            return colorInfo[800];
+          case 'filled.surface.pressed.info':
+            return colorInfo[800];
+          case 'tinted.content.normal.info':
+            return colorInfo[800];
+          case 'tinted.content.hovered.info':
+            return colorInfo[900];
+          case 'tinted.content.pressed.info':
+            return colorInfo[900];
+          case 'filled.content.normal.info':
+            return Colors.white;
+          case 'filled.content.hovered.info':
+            return Colors.white;
+          case 'filled.content.pressed.info':
+            return Colors.white;
+          case 'filled.surface.normal.success':
+            return colorSuccess[700];
+          case 'filled.surface.hovered.success':
+            return colorSuccess[800];
+          case 'filled.surface.pressed.success':
+            return colorSuccess[800];
+          case 'tinted.content.normal.success':
+            return colorSuccess[800];
+          case 'tinted.content.hovered.success':
+            return colorSuccess[900];
+          case 'tinted.content.pressed.success':
+            return colorSuccess[900];
+          case 'filled.content.normal.success':
+            return Colors.white;
+          case 'filled.content.hovered.success':
+            return Colors.white;
+          case 'filled.content.pressed.success':
+            return Colors.white;
+          case 'filled.surface.normal.warning':
+            return colorWarning[600];
+          case 'filled.surface.hovered.warning':
+            return colorWarning[500];
+          case 'filled.surface.pressed.warning':
+            return colorWarning[500];
+          case 'tinted.content.normal.warning':
+            return colorWarning[800];
+          case 'tinted.content.hovered.warning':
+            return colorWarning[900];
+          case 'tinted.content.pressed.warning':
+            return colorWarning[900];
+          case 'filled.content.normal.warning':
+            return Colors.ink[600];
+          case 'filled.content.hovered.warning':
+            return Colors.ink[600];
+          case 'filled.content.pressed.warning':
+            return Colors.ink[600];
+          case 'filled.surface.normal.danger':
+            return colorDanger[700];
+          case 'filled.surface.hovered.danger':
+            return colorDanger[800];
+          case 'filled.surface.pressed.danger':
+            return colorDanger[800];
+          case 'tinted.content.normal.danger':
+            return colorDanger[800];
+          case 'tinted.content.hovered.danger':
+            return colorDanger[900];
+          case 'tinted.content.pressed.danger':
+            return colorDanger[900];
+          case 'filled.content.normal.danger':
+            return Colors.white;
+          case 'filled.content.hovered.danger':
+            return Colors.white;
+          case 'filled.content.pressed.danger':
+            return Colors.white;
+          case 'tinted.content.normal.primary':
+            return colorPrimary[800];
+          case 'tinted.content.hovered.primary':
+            return colorPrimary[900];
+          case 'tinted.content.pressed.primary':
+            return colorPrimary[900];
+          case 'plain.content.normal.warning':
+            return colorWarning[800];
+          case 'plain.content.hovered.warning':
+            return colorWarning[900];
+          case 'plain.content.pressed.warning':
+            return colorWarning[900];
+          case 'plain.content.normal.primary':
+            return colorPrimary[800];
+          case 'plain.content.hovered.primary':
+            return colorPrimary[900];
+          case 'plain.content.pressed.primary':
+            return colorPrimary[900];
+          case 'outlined.content.normal.warning':
+            return colorWarning[800];
+          case 'outlined.content.hovered.warning':
+            return colorWarning[900];
+          case 'outlined.content.pressed.warning':
+            return colorWarning[900];
+          case 'outlined.content.normal.primary':
+            return colorPrimary[800];
+          case 'outlined.content.hovered.primary':
+            return colorPrimary[900];
+          case 'outlined.content.pressed.primary':
+            return colorPrimary[900];
+          default:
+            return null;
+        }
+      default:
+        return null;
+    }
+  }
   // Type faces
 
   /// The face `font.code` declares. Everything set in it reads this
@@ -1366,6 +1766,7 @@ class ThemeVariables {
     Duration? tooltipOpenDelay,
     Duration? tooltipCloseDelay,
     Duration? treeTypeaheadWindow,
+    int? tintProfile,
     FontFace? fontCode,
     FontFace? fontDisplay,
     FontFace? fontUi,
@@ -1672,6 +2073,7 @@ class ThemeVariables {
       tooltipOpenDelay: tooltipOpenDelay ?? this.tooltipOpenDelay,
       tooltipCloseDelay: tooltipCloseDelay ?? this.tooltipCloseDelay,
       treeTypeaheadWindow: treeTypeaheadWindow ?? this.treeTypeaheadWindow,
+      tintProfile: tintProfile ?? this.tintProfile,
       fontCode: fontCode ?? this.fontCode,
       fontDisplay: fontDisplay ?? this.fontDisplay,
       fontUi: fontUi ?? this.fontUi,
@@ -1682,33 +2084,34 @@ class ThemeVariables {
 /// Global instance of ThemeVariables
 const themeVariables = ThemeVariables();
 
-/// The `studio-light` counterpart of [themeVariables].
+/// The `cobalt-light` counterpart of [themeVariables].
 ///
 /// Every token that moves under this theme is named here; the rest fall
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
-const themeVariablesStudioLight = ThemeVariables(
-  colorCanvas: Color(0xFFEEECF6),
+const themeVariablesCobaltLight = ThemeVariables(
+  tintProfile: 2,
+  colorCanvas: Color(0xFFE3EDF9),
   colorSurface: Color(0xFFFFFFFF),
-  colorSurfaceMuted: Color(0xFFF7F7FA),
-  colorSurfaceSunken: Color(0xFFE3E3EC),
-  colorSurfaceSubtle: Color(0x0F14162A),
-  colorSurfaceInset: Color(0xFFF0F0F5),
+  colorSurfaceMuted: Color(0xFFF2F7FD),
+  colorSurfaceSunken: Color(0xFFDCE7F4),
+  colorSurfaceSubtle: Color(0x0F0A2547),
+  colorSurfaceInset: Color(0xFFEAF2FC),
   colorSurfaceRaised: Color(0xFFFFFFFF),
   colorSurfaceOverlay: Color(0xFFFFFFFF),
-  colorSurfaceChrome: Color(0xFFF7F7FA),
-  colorSurfaceColumn: Color(0xFFFAFAFC),
-  colorContent: Color(0xFF12142A),
-  colorContentSecondary: Color(0xFF3C405C),
-  colorContentNav: Color(0xFF4A4F6B),
-  colorContentMuted: Color(0xFF565B78),
-  colorContentSubtle: Color(0xFF8C92AA),
-  colorContentFaint: Color(0xFFA2A7BD),
-  colorBorder: Color(0x1214162A),
-  colorBorderStrong: Color(0x1714162A),
-  colorBorderMuted: Color(0xFF5F6478),
+  colorSurfaceChrome: Color(0xFFF2F7FD),
+  colorSurfaceColumn: Color(0xFFF7FAFF),
+  colorContent: Color(0xFF0D203B),
+  colorContentSecondary: Color(0xFF2D4462),
+  colorContentNav: Color(0xFF3C5576),
+  colorContentMuted: Color(0xFF496282),
+  colorContentSubtle: Color(0xFF7B92AC),
+  colorContentFaint: Color(0xFF99ADC3),
+  colorBorder: Color(0x14092747),
+  colorBorderStrong: Color(0x24092747),
+  colorBorderMuted: Color(0xFF597390),
   colorOnAccent: Color(0xFFFFFFFF),
-  colorSurfaceGrouped: Color(0xFFFDFDFE),
+  colorSurfaceGrouped: Color(0xFFFBFDFF),
   controlFieldRadius: 10,
   controlContainerRadius: 10,
   shadow2xs: [
@@ -1767,44 +2170,47 @@ const themeVariablesStudioLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 700,
+  focusRingAlpha: 0.7,
   frameWindowRadius: 18,
   framePopoverRadius: 16,
   radiusSmall: 8,
   radiusMedium: 10,
   radiusBig: 16,
   avatarRadius: 10,
-  progressGradientFrom: Color(0xFF6B4DFF),
-  progressGradientTo: Color(0xFFA08CFF),
-  colorPrimary: Colors.brand,
+  progressGradientFrom: Color(0xFF2563EB),
+  progressGradientTo: Color(0xFF50A2FF),
+  colorPrimary: Colors.cobalt,
 );
 
-/// The `studio-dark` counterpart of [themeVariables].
+/// The `cobalt-dark` counterpart of [themeVariables].
 ///
 /// Every token that moves under this theme is named here; the rest fall
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
-const themeVariablesStudioDark = ThemeVariables(
-  colorCanvas: Color(0xFF0A0B10),
-  colorSurface: Color(0xFF0D0F14),
-  colorSurfaceMuted: Color(0xFF12141A),
-  colorSurfaceSunken: Color(0xFF262A34),
+const themeVariablesCobaltDark = ThemeVariables(
+  tintProfile: 3,
+  colorCanvas: Color(0xFF050D18),
+  colorSurface: Color(0xFF0A1525),
+  colorSurfaceMuted: Color(0xFF111F32),
+  colorSurfaceSunken: Color(0xFF21354E),
   colorSurfaceSubtle: Color(0x12FFFFFF),
-  colorSurfaceInset: Color(0xFF1B1E26),
-  colorSurfaceRaised: Color(0xFF3A3F4D),
-  colorSurfaceOverlay: Color(0xFF12141A),
-  colorSurfaceChrome: Color(0xFF12141A),
-  colorSurfaceColumn: Color(0xFF0A0C11),
-  colorContent: Color(0xFFF2F3FA),
-  colorContentSecondary: Color(0xFFC3C8DC),
-  colorContentNav: Color(0xFF9AA1BB),
-  colorContentMuted: Color(0xFF9AA1BB),
-  colorContentSubtle: Color(0xFF8B93B0),
-  colorContentFaint: Color(0xFF6A7090),
-  colorBorder: Color(0x0FFFFFFF),
-  colorBorderStrong: Color(0x17FFFFFF),
-  colorBorderMuted: Color(0xFF363C4D),
-  colorOnAccent: Color(0xFFFFFFFF),
-  colorSurfaceGrouped: Color(0xFF17191D),
+  colorSurfaceInset: Color(0xFF192B42),
+  colorSurfaceRaised: Color(0xFF304865),
+  colorSurfaceOverlay: Color(0xFF15263B),
+  colorSurfaceChrome: Color(0xFF111F32),
+  colorSurfaceColumn: Color(0xFF08111E),
+  colorContent: Color(0xFFF0F6FF),
+  colorContentSecondary: Color(0xFFC2D4EB),
+  colorContentNav: Color(0xFF9EB6D3),
+  colorContentMuted: Color(0xFF9EB6D3),
+  colorContentSubtle: Color(0xFF849EBC),
+  colorContentFaint: Color(0xFF647E9D),
+  colorBorder: Color(0x12FFFFFF),
+  colorBorderStrong: Color(0x21FFFFFF),
+  colorBorderMuted: Color(0x66F0F6FF),
+  colorOnAccent: Color(0xFF061D3B),
+  colorSurfaceGrouped: Color(0xFF141E2E),
   controlFieldRadius: 10,
   controlContainerRadius: 10,
   shadow2xs: [
@@ -1863,22 +2269,23 @@ const themeVariablesStudioDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
-  focusRingAlpha: 0.5,
+  focusRingShade: 400,
+  focusRingAlpha: 0.65,
   frameWindowRadius: 18,
   framePopoverRadius: 16,
   radiusSmall: 8,
   radiusMedium: 10,
   radiusBig: 16,
   avatarRadius: 10,
-  progressGradientFrom: Color(0xFF7C5CFF),
-  progressGradientTo: Color(0xFFB9A8FF),
+  progressGradientFrom: Color(0xFF50A2FF),
+  progressGradientTo: Color(0xFFB7DBFF),
   colorDanger: Colors.redDark,
-  colorPrimary: Colors.brand,
+  colorPrimary: Colors.cobalt,
   colorSuccess: Colors.greenDark,
   colorWarning: Colors.amberDark,
-  controlColorFilledSurfaceNormalShade: 500,
-  controlColorFilledSurfaceHoveredShade: 600,
-  controlColorFilledSurfacePressedShade: 600,
+  controlColorFilledSurfaceNormalShade: 400,
+  controlColorFilledSurfaceHoveredShade: 300,
+  controlColorFilledSurfacePressedShade: 300,
   controlColorOutlinedBorder: ColorDescriptor(
     normalShade: 400,
     normalOpacity: 1.0,
@@ -1904,6 +2311,7 @@ const themeVariablesStudioDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesFrostLight = ThemeVariables(
+  tintProfile: 1,
   colorCanvas: Color(0xFFE5EDF0),
   colorSurface: Color(0xFFFFFFFF),
   colorSurfaceMuted: Color(0xFFF2F6F8),
@@ -1983,6 +2391,8 @@ const themeVariablesFrostLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 700,
+  focusRingAlpha: 0.7,
   frameWindowRadius: 18,
   framePopoverRadius: 16,
   radiusSmall: 8,
@@ -2000,6 +2410,7 @@ const themeVariablesFrostLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesFrostDark = ThemeVariables(
+  tintProfile: 3,
   colorCanvas: Color(0xFF070D11),
   colorSurface: Color(0xFF0D151A),
   colorSurfaceMuted: Color(0xFF111A20),
@@ -2018,7 +2429,7 @@ const themeVariablesFrostDark = ThemeVariables(
   colorContentFaint: Color(0xFF62808D),
   colorBorder: Color(0x29FFFFFF),
   colorBorderStrong: Color(0x33FFFFFF),
-  colorBorderMuted: Color(0xFF32454F),
+  colorBorderMuted: Color(0x66EAF3F7),
   colorOnAccent: Color(0xFF04171D),
   colorSurfaceGrouped: Color(0xFF171E23),
   controlFieldRadius: 10,
@@ -2079,7 +2490,8 @@ const themeVariablesFrostDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
-  focusRingAlpha: 0.5,
+  focusRingShade: 400,
+  focusRingAlpha: 0.6,
   frameWindowRadius: 18,
   framePopoverRadius: 16,
   radiusSmall: 8,
@@ -2093,8 +2505,8 @@ const themeVariablesFrostDark = ThemeVariables(
   colorSuccess: Colors.greenDark,
   colorWarning: Colors.amberDark,
   controlColorFilledSurfaceNormalShade: 500,
-  controlColorFilledSurfaceHoveredShade: 600,
-  controlColorFilledSurfacePressedShade: 600,
+  controlColorFilledSurfaceHoveredShade: 400,
+  controlColorFilledSurfacePressedShade: 400,
   controlColorOutlinedBorder: ColorDescriptor(
     normalShade: 400,
     normalOpacity: 1.0,
@@ -2120,6 +2532,7 @@ const themeVariablesFrostDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesGraphiteLight = ThemeVariables(
+  tintProfile: 1,
   colorCanvas: Color(0xFFE8E8EC),
   colorSurface: Color(0xFFFFFFFF),
   colorSurfaceMuted: Color(0xFFF6F6F8),
@@ -2199,6 +2612,8 @@ const themeVariablesGraphiteLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 700,
+  focusRingAlpha: 0.55,
   frameWindowRadius: 16,
   framePopoverRadius: 12,
   radiusSmall: 7,
@@ -2217,6 +2632,7 @@ const themeVariablesGraphiteLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesGraphiteDark = ThemeVariables(
+  tintProfile: 3,
   colorCanvas: Color(0xFF08080A),
   colorSurface: Color(0xFF0F0F12),
   colorSurfaceMuted: Color(0xFF141417),
@@ -2235,7 +2651,7 @@ const themeVariablesGraphiteDark = ThemeVariables(
   colorContentFaint: Color(0xFF6A6A73),
   colorBorder: Color(0x29FFFFFF),
   colorBorderStrong: Color(0x33FFFFFF),
-  colorBorderMuted: Color(0xFF38383F),
+  colorBorderMuted: Color(0x66F4F4F6),
   colorOnAccent: Color(0xFF131316),
   colorSurfaceGrouped: Color(0xFF19191B),
   controlFieldRadius: 8,
@@ -2296,6 +2712,7 @@ const themeVariablesGraphiteDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 16,
   framePopoverRadius: 12,
@@ -2338,6 +2755,7 @@ const themeVariablesGraphiteDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesEmberLight = ThemeVariables(
+  tintProfile: 1,
   colorCanvas: Color(0xFFEAE2D4),
   colorSurface: Color(0xFFFFFDF9),
   colorSurfaceMuted: Color(0xFFF6F1E8),
@@ -2417,6 +2835,8 @@ const themeVariablesEmberLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 700,
+  focusRingAlpha: 0.7,
   frameWindowRadius: 18,
   framePopoverRadius: 16,
   radiusSmall: 8,
@@ -2434,6 +2854,7 @@ const themeVariablesEmberLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesEmberDark = ThemeVariables(
+  tintProfile: 3,
   colorCanvas: Color(0xFF0C0906),
   colorSurface: Color(0xFF14100B),
   colorSurfaceMuted: Color(0xFF191410),
@@ -2452,7 +2873,7 @@ const themeVariablesEmberDark = ThemeVariables(
   colorContentFaint: Color(0xFF71604F),
   colorBorder: Color(0x29FFFFFF),
   colorBorderStrong: Color(0x33FFFFFF),
-  colorBorderMuted: Color(0xFF443A2D),
+  colorBorderMuted: Color(0x66F6EFE4),
   colorOnAccent: Color(0xFF241206),
   colorSurfaceGrouped: Color(0xFF1D1A15),
   controlFieldRadius: 10,
@@ -2513,7 +2934,8 @@ const themeVariablesEmberDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
-  focusRingAlpha: 0.5,
+  focusRingShade: 400,
+  focusRingAlpha: 0.55,
   frameWindowRadius: 18,
   framePopoverRadius: 16,
   radiusSmall: 8,
@@ -2554,6 +2976,7 @@ const themeVariablesEmberDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesNocturneLight = ThemeVariables(
+  tintProfile: 4,
   colorCanvas: Color(0xFFE7E7EF),
   colorSurface: Color(0xFFFFFFFF),
   colorSurfaceMuted: Color(0xFFF6F6FA),
@@ -2572,7 +2995,7 @@ const themeVariablesNocturneLight = ThemeVariables(
   colorContentFaint: Color(0xFFADAFC1),
   colorBorder: Color(0x2123242E),
   colorBorderStrong: Color(0x2B23242E),
-  colorBorderMuted: Color(0xFFD8D9E4),
+  colorBorderMuted: Color(0x8C23242E),
   colorOnAccent: Color(0xFFFFFFFF),
   colorSurfaceGrouped: Color(0xFFFBFBFD),
   controlFieldRadius: 8,
@@ -2633,6 +3056,8 @@ const themeVariablesNocturneLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 700,
+  focusRingAlpha: 0.8,
   frameWindowRadius: 16,
   framePopoverRadius: 12,
   radiusSmall: 7,
@@ -2643,6 +3068,9 @@ const themeVariablesNocturneLight = ThemeVariables(
   progressGradientFrom: Color(0xFF8375D1),
   progressGradientTo: Color(0xFFB5ABFC),
   colorPrimary: Colors.nocturne,
+  controlColorFilledSurfaceNormalShade: 700,
+  controlColorFilledSurfaceHoveredShade: 800,
+  controlColorFilledSurfacePressedShade: 800,
 );
 
 /// The `nocturne-dark` counterpart of [themeVariables].
@@ -2651,6 +3079,7 @@ const themeVariablesNocturneLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesNocturneDark = ThemeVariables(
+  tintProfile: 3,
   colorCanvas: Color(0xFF101120),
   colorSurface: Color(0xFF161826),
   colorSurfaceMuted: Color(0xFF232532),
@@ -2669,7 +3098,7 @@ const themeVariablesNocturneDark = ThemeVariables(
   colorContentFaint: Color(0xFF595D6C),
   colorBorder: Color(0x29E9E9ED),
   colorBorderStrong: Color(0x33E9E9ED),
-  colorBorderMuted: Color(0xFF3F424D),
+  colorBorderMuted: Color(0x66E9E9ED),
   colorOnAccent: Color(0xFF161826),
   colorSurfaceGrouped: Color(0xFF1F212F),
   controlFieldRadius: 8,
@@ -2730,7 +3159,8 @@ const themeVariablesNocturneDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
-  focusRingAlpha: 0.5,
+  focusRingShade: 400,
+  focusRingAlpha: 0.65,
   frameWindowRadius: 16,
   framePopoverRadius: 12,
   radiusSmall: 7,
@@ -2745,8 +3175,8 @@ const themeVariablesNocturneDark = ThemeVariables(
   colorSuccess: Colors.greenDark,
   colorWarning: Colors.amberDark,
   controlColorFilledSurfaceNormalShade: 500,
-  controlColorFilledSurfaceHoveredShade: 600,
-  controlColorFilledSurfacePressedShade: 600,
+  controlColorFilledSurfaceHoveredShade: 400,
+  controlColorFilledSurfacePressedShade: 400,
   controlColorOutlinedBorder: ColorDescriptor(
     normalShade: 400,
     normalOpacity: 1.0,
@@ -2772,6 +3202,7 @@ const themeVariablesNocturneDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyTokyoNightLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFDBDCE5),
   colorSurface: Color(0xFFECEEF6),
   colorSurfaceMuted: Color(0xFFE5E6EF),
@@ -2853,6 +3284,8 @@ const themeVariablesOmarchyTokyoNightLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -2905,6 +3338,7 @@ const themeVariablesOmarchyTokyoNightLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyTokyoNightDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF161721),
   colorSurface: Color(0xFF1A1B26),
   colorSurfaceMuted: Color(0xFF20212D),
@@ -2986,6 +3420,7 @@ const themeVariablesOmarchyTokyoNightDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -3062,6 +3497,7 @@ const themeVariablesOmarchyTokyoNightDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyCatppuccinLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFE3E4EC),
   colorSurface: Color(0xFFF4F6FD),
   colorSurfaceMuted: Color(0xFFEDEEF6),
@@ -3143,6 +3579,8 @@ const themeVariablesOmarchyCatppuccinLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -3195,6 +3633,7 @@ const themeVariablesOmarchyCatppuccinLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyCatppuccinDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF1A1A29),
   colorSurface: Color(0xFF1E1E2E),
   colorSurfaceMuted: Color(0xFF242535),
@@ -3276,6 +3715,7 @@ const themeVariablesOmarchyCatppuccinDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -3352,6 +3792,7 @@ const themeVariablesOmarchyCatppuccinDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyCatppuccinLatteLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFDDDFE6),
   colorSurface: Color(0xFFEFF1F5),
   colorSurfaceMuted: Color(0xFFE7E9EF),
@@ -3433,6 +3874,8 @@ const themeVariablesOmarchyCatppuccinLatteLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -3485,6 +3928,7 @@ const themeVariablesOmarchyCatppuccinLatteLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyCatppuccinLatteDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF1E2029),
   colorSurface: Color(0xFF22242F),
   colorSurfaceMuted: Color(0xFF292B35),
@@ -3566,6 +4010,7 @@ const themeVariablesOmarchyCatppuccinLatteDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -3642,6 +4087,7 @@ const themeVariablesOmarchyCatppuccinLatteDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyEtherealLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFECE3DE),
   colorSurface: Color(0xFFFFF4ED),
   colorSurfaceMuted: Color(0xFFF7EDE6),
@@ -3723,6 +4169,8 @@ const themeVariablesOmarchyEtherealLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -3775,6 +4223,7 @@ const themeVariablesOmarchyEtherealLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyEtherealDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF02050C),
   colorSurface: Color(0xFF060B1E),
   colorSurfaceMuted: Color(0xFF111324),
@@ -3856,6 +4305,7 @@ const themeVariablesOmarchyEtherealDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -3932,6 +4382,7 @@ const themeVariablesOmarchyEtherealDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyEverforestLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFE3E1DC),
   colorSurface: Color(0xFFF5F2EC),
   colorSurfaceMuted: Color(0xFFEDEBE5),
@@ -4013,6 +4464,8 @@ const themeVariablesOmarchyEverforestLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -4065,6 +4518,7 @@ const themeVariablesOmarchyEverforestLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyEverforestDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF293036),
   colorSurface: Color(0xFF2D353B),
   colorSurfaceMuted: Color(0xFF343C40),
@@ -4146,6 +4600,7 @@ const themeVariablesOmarchyEverforestDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -4222,6 +4677,7 @@ const themeVariablesOmarchyEverforestDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyFlexokiLightLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFEDEADF),
   colorSurface: Color(0xFFFFFCF0),
   colorSurfaceMuted: Color(0xFFF7F5E9),
@@ -4303,6 +4759,8 @@ const themeVariablesOmarchyFlexokiLightLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -4355,6 +4813,7 @@ const themeVariablesOmarchyFlexokiLightLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyFlexokiLightDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF0E0E0D),
   colorSurface: Color(0xFF070707),
   colorSurfaceMuted: Color(0xFF111110),
@@ -4436,6 +4895,7 @@ const themeVariablesOmarchyFlexokiLightDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -4512,6 +4972,7 @@ const themeVariablesOmarchyFlexokiLightDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyGruvboxLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFE4E0D8),
   colorSurface: Color(0xFFF6F1E8),
   colorSurfaceMuted: Color(0xFFEEEAE1),
@@ -4593,6 +5054,8 @@ const themeVariablesOmarchyGruvboxLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -4645,6 +5108,7 @@ const themeVariablesOmarchyGruvboxLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyGruvboxDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF232323),
   colorSurface: Color(0xFF282828),
   colorSurfaceMuted: Color(0xFF2F2F2D),
@@ -4726,6 +5190,7 @@ const themeVariablesOmarchyGruvboxDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -4802,6 +5267,7 @@ const themeVariablesOmarchyGruvboxDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyHackermanLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFE7EBEE),
   colorSurface: Color(0xFFF8FDFF),
   colorSurfaceMuted: Color(0xFFF1F5F8),
@@ -4883,6 +5349,8 @@ const themeVariablesOmarchyHackermanLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -4935,6 +5403,7 @@ const themeVariablesOmarchyHackermanLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyHackermanDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF05050A),
   colorSurface: Color(0xFF0B0C16),
   colorSurfaceMuted: Color(0xFF13141E),
@@ -5016,6 +5485,7 @@ const themeVariablesOmarchyHackermanDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -5092,6 +5562,7 @@ const themeVariablesOmarchyHackermanDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyKanagawaLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFE5E4E0),
   colorSurface: Color(0xFFF7F6F0),
   colorSurfaceMuted: Color(0xFFEFEFE9),
@@ -5173,6 +5644,8 @@ const themeVariablesOmarchyKanagawaLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -5225,6 +5698,7 @@ const themeVariablesOmarchyKanagawaLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyKanagawaDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF1B1B23),
   colorSurface: Color(0xFF1F1F28),
   colorSurfaceMuted: Color(0xFF26262D),
@@ -5306,6 +5780,7 @@ const themeVariablesOmarchyKanagawaDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -5382,6 +5857,7 @@ const themeVariablesOmarchyKanagawaDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyLastHorizonLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFEDECED),
   colorSurface: Color(0xFFFEFEFE),
   colorSurfaceMuted: Color(0xFFF7F6F7),
@@ -5463,6 +5939,8 @@ const themeVariablesOmarchyLastHorizonLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -5515,6 +5993,7 @@ const themeVariablesOmarchyLastHorizonLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyLastHorizonDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF040404),
   colorSurface: Color(0xFF0C0B0C),
   colorSurfaceMuted: Color(0xFF141414),
@@ -5596,6 +6075,7 @@ const themeVariablesOmarchyLastHorizonDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -5672,6 +6152,7 @@ const themeVariablesOmarchyLastHorizonDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyLumonLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFE4E8EA),
   colorSurface: Color(0xFFF6F9FB),
   colorSurfaceMuted: Color(0xFFEEF2F4),
@@ -5753,6 +6234,8 @@ const themeVariablesOmarchyLumonLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -5805,6 +6288,7 @@ const themeVariablesOmarchyLumonLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyLumonDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF131F27),
   colorSurface: Color(0xFF16242D),
   colorSurfaceMuted: Color(0xFF1D2B34),
@@ -5886,6 +6370,7 @@ const themeVariablesOmarchyLumonDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -5962,6 +6447,7 @@ const themeVariablesOmarchyLumonDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyLupineLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFE8E8E8),
   colorSurface: Color(0xFFFAFAFA),
   colorSurfaceMuted: Color(0xFFF2F2F2),
@@ -6043,6 +6529,8 @@ const themeVariablesOmarchyLupineLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -6095,6 +6583,7 @@ const themeVariablesOmarchyLupineLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyLupineDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF080808),
   colorSurface: Color(0xFF0F0F0F),
   colorSurfaceMuted: Color(0xFF171717),
@@ -6176,6 +6665,7 @@ const themeVariablesOmarchyLupineDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -6252,6 +6742,7 @@ const themeVariablesOmarchyLupineDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyMatteBlackLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFDFDFDF),
   colorSurface: Color(0xFFF1F1F1),
   colorSurfaceMuted: Color(0xFFE9E9E9),
@@ -6333,6 +6824,8 @@ const themeVariablesOmarchyMatteBlackLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -6385,6 +6878,7 @@ const themeVariablesOmarchyMatteBlackLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyMatteBlackDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF0C0C0C),
   colorSurface: Color(0xFF121212),
   colorSurfaceMuted: Color(0xFF191919),
@@ -6466,6 +6960,7 @@ const themeVariablesOmarchyMatteBlackDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -6542,6 +7037,7 @@ const themeVariablesOmarchyMatteBlackDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyMiasmaLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFE0E0DD),
   colorSurface: Color(0xFFF2F2EE),
   colorSurfaceMuted: Color(0xFFEAEAE7),
@@ -6623,6 +7119,8 @@ const themeVariablesOmarchyMiasmaLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -6675,6 +7173,7 @@ const themeVariablesOmarchyMiasmaLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyMiasmaDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF1D1D1D),
   colorSurface: Color(0xFF222222),
   colorSurfaceMuted: Color(0xFF292928),
@@ -6756,6 +7255,7 @@ const themeVariablesOmarchyMiasmaDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -6832,6 +7332,7 @@ const themeVariablesOmarchyMiasmaDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyNordLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFE4E7E9),
   colorSurface: Color(0xFFF6F8FA),
   colorSurfaceMuted: Color(0xFFEEF1F3),
@@ -6913,6 +7414,8 @@ const themeVariablesOmarchyNordLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -6965,6 +7468,7 @@ const themeVariablesOmarchyNordLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyNordDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF2A2F3A),
   colorSurface: Color(0xFF2E3440),
   colorSurfaceMuted: Color(0xFF353B46),
@@ -7046,6 +7550,7 @@ const themeVariablesOmarchyNordDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -7122,6 +7627,7 @@ const themeVariablesOmarchyNordDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyOsakaJadeLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFDFE1D8),
   colorSurface: Color(0xFFF1F2E8),
   colorSurfaceMuted: Color(0xFFE9EBE1),
@@ -7203,6 +7709,8 @@ const themeVariablesOmarchyOsakaJadeLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -7255,6 +7763,7 @@ const themeVariablesOmarchyOsakaJadeLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyOsakaJadeDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF0E1714),
   colorSurface: Color(0xFF111C18),
   colorSurfaceMuted: Color(0xFF18221D),
@@ -7336,6 +7845,7 @@ const themeVariablesOmarchyOsakaJadeDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -7412,6 +7922,7 @@ const themeVariablesOmarchyOsakaJadeDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyRetro82Light = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFEAE6DF),
   colorSurface: Color(0xFFFDF7ED),
   colorSurfaceMuted: Color(0xFFF5EFE7),
@@ -7493,6 +8004,8 @@ const themeVariablesOmarchyRetro82Light = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -7545,6 +8058,7 @@ const themeVariablesOmarchyRetro82Light = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyRetro82Dark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF041425),
   colorSurface: Color(0xFF05182E),
   colorSurfaceMuted: Color(0xFF0D1F32),
@@ -7626,6 +8140,7 @@ const themeVariablesOmarchyRetro82Dark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -7702,6 +8217,7 @@ const themeVariablesOmarchyRetro82Dark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyRistrettoLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFE9E5E5),
   colorSurface: Color(0xFFFAF7F7),
   colorSurfaceMuted: Color(0xFFF3EFEF),
@@ -7783,6 +8299,8 @@ const themeVariablesOmarchyRistrettoLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -7835,6 +8353,7 @@ const themeVariablesOmarchyRistrettoLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyRistrettoDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF272121),
   colorSurface: Color(0xFF2C2525),
   colorSurfaceMuted: Color(0xFF332C2C),
@@ -7916,6 +8435,7 @@ const themeVariablesOmarchyRistrettoDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -7992,6 +8512,7 @@ const themeVariablesOmarchyRistrettoDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyRosePineLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFE8E2E0),
   colorSurface: Color(0xFFFAF4ED),
   colorSurfaceMuted: Color(0xFFF2ECE8),
@@ -8073,6 +8594,8 @@ const themeVariablesOmarchyRosePineLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -8125,6 +8648,7 @@ const themeVariablesOmarchyRosePineLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyRosePineDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF232130),
   colorSurface: Color(0xFF272536),
   colorSurfaceMuted: Color(0xFF2E2C3C),
@@ -8206,6 +8730,7 @@ const themeVariablesOmarchyRosePineDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -8282,6 +8807,7 @@ const themeVariablesOmarchyRosePineDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchySolitudeLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFE1E3E3),
   colorSurface: Color(0xFFF3F4F4),
   colorSurfaceMuted: Color(0xFFEBEDED),
@@ -8363,6 +8889,8 @@ const themeVariablesOmarchySolitudeLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -8415,6 +8943,7 @@ const themeVariablesOmarchySolitudeLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchySolitudeDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF0B0D0F),
   colorSurface: Color(0xFF101315),
   colorSurfaceMuted: Color(0xFF171A1B),
@@ -8496,6 +9025,7 @@ const themeVariablesOmarchySolitudeDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -8572,6 +9102,7 @@ const themeVariablesOmarchySolitudeDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyVantablackLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFEDEDED),
   colorSurface: Color(0xFFFFFFFF),
   colorSurfaceMuted: Color(0xFFF7F7F7),
@@ -8653,6 +9184,8 @@ const themeVariablesOmarchyVantablackLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -8705,6 +9238,7 @@ const themeVariablesOmarchyVantablackLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyVantablackDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF080808),
   colorSurface: Color(0xFF000000),
   colorSurfaceMuted: Color(0xFF0B0B0B),
@@ -8786,6 +9320,7 @@ const themeVariablesOmarchyVantablackDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -8862,6 +9397,7 @@ const themeVariablesOmarchyVantablackDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyWhiteLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFEDEDED),
   colorSurface: Color(0xFFFFFFFF),
   colorSurfaceMuted: Color(0xFFF7F7F7),
@@ -8943,6 +9479,8 @@ const themeVariablesOmarchyWhiteLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
   radiusTiny: 0,
@@ -8995,6 +9533,7 @@ const themeVariablesOmarchyWhiteLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyWhiteDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF080808),
   colorSurface: Color(0xFF000000),
   colorSurfaceMuted: Color(0xFF0B0B0B),
@@ -9076,6 +9615,7 @@ const themeVariablesOmarchyWhiteDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 0,
   framePopoverRadius: 0,
@@ -9152,6 +9692,7 @@ const themeVariablesOmarchyWhiteDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesMacos27Light = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFE3E3E5),
   colorSurface: Color(0xFFF5F5F7),
   colorSurfaceMuted: Color(0xFFEDEDEF),
@@ -9235,6 +9776,8 @@ const themeVariablesMacos27Light = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 16,
   framePopoverRadius: 16,
   radiusTiny: 6,
@@ -9284,6 +9827,7 @@ const themeVariablesMacos27Light = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesMacos27Dark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF1E1E21),
   colorSurface: Color(0xFF232326),
   colorSurfaceMuted: Color(0xFF2A2A2C),
@@ -9367,6 +9911,7 @@ const themeVariablesMacos27Dark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 16,
   framePopoverRadius: 16,
@@ -9440,6 +9985,7 @@ const themeVariablesMacos27Dark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesMacos15Light = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFDADADA),
   colorSurface: Color(0xFFECECEC),
   colorSurfaceMuted: Color(0xFFE4E4E4),
@@ -9523,6 +10069,8 @@ const themeVariablesMacos15Light = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 10,
   framePopoverRadius: 10,
   radiusTiny: 4,
@@ -9571,6 +10119,7 @@ const themeVariablesMacos15Light = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesMacos15Dark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF2D2D2D),
   colorSurface: Color(0xFF323232),
   colorSurfaceMuted: Color(0xFF393939),
@@ -9654,6 +10203,7 @@ const themeVariablesMacos15Dark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 10,
   framePopoverRadius: 10,
@@ -9726,6 +10276,7 @@ const themeVariablesMacos15Dark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesWindows11Light = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFE1E1E1),
   colorSurface: Color(0xFFF3F3F3),
   colorSurfaceMuted: Color(0xFFEBEBEB),
@@ -9809,6 +10360,8 @@ const themeVariablesWindows11Light = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 8,
   framePopoverRadius: 8,
   iconSmall: 14,
@@ -9862,6 +10415,7 @@ const themeVariablesWindows11Light = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesWindows11Dark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF1B1B1B),
   colorSurface: Color(0xFF202020),
   colorSurfaceMuted: Color(0xFF272727),
@@ -9945,6 +10499,7 @@ const themeVariablesWindows11Dark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 8,
   framePopoverRadius: 8,
@@ -10022,6 +10577,7 @@ const themeVariablesWindows11Dark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesUbuntuLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFE8E8E8),
   colorSurface: Color(0xFFFAFAFA),
   colorSurfaceMuted: Color(0xFFF2F2F2),
@@ -10105,6 +10661,8 @@ const themeVariablesUbuntuLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 15,
   framePopoverRadius: 12,
   iconSmall: 14,
@@ -10158,6 +10716,7 @@ const themeVariablesUbuntuLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesUbuntuDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF272727),
   colorSurface: Color(0xFF2C2C2C),
   colorSurfaceMuted: Color(0xFF333333),
@@ -10241,6 +10800,7 @@ const themeVariablesUbuntuDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 15,
   framePopoverRadius: 12,
@@ -10318,6 +10878,7 @@ const themeVariablesUbuntuDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesDebianLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFE8E8EA),
   colorSurface: Color(0xFFFAFAFB),
   colorSurfaceMuted: Color(0xFFF2F2F4),
@@ -10401,6 +10962,8 @@ const themeVariablesDebianLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 15,
   framePopoverRadius: 12,
   iconSmall: 14,
@@ -10454,6 +11017,7 @@ const themeVariablesDebianLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesDebianDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF1E1E21),
   colorSurface: Color(0xFF222226),
   colorSurfaceMuted: Color(0xFF29292C),
@@ -10537,6 +11101,7 @@ const themeVariablesDebianDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 15,
   framePopoverRadius: 12,
@@ -10614,6 +11179,7 @@ const themeVariablesDebianDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesFedoraLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFE8E8EA),
   colorSurface: Color(0xFFFAFAFB),
   colorSurfaceMuted: Color(0xFFF2F2F4),
@@ -10697,6 +11263,8 @@ const themeVariablesFedoraLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 15,
   framePopoverRadius: 12,
   iconSmall: 14,
@@ -10750,6 +11318,7 @@ const themeVariablesFedoraLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesFedoraDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF1E1E21),
   colorSurface: Color(0xFF222226),
   colorSurfaceMuted: Color(0xFF29292C),
@@ -10833,6 +11402,7 @@ const themeVariablesFedoraDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 15,
   framePopoverRadius: 12,
@@ -10910,6 +11480,7 @@ const themeVariablesFedoraDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesKdeLight = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFFDDDFE0),
   colorSurface: Color(0xFFEFF0F1),
   colorSurfaceMuted: Color(0xFFE7E9EA),
@@ -10993,6 +11564,8 @@ const themeVariablesKdeLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 600,
+  focusRingAlpha: 0.45,
   frameWindowRadius: 5,
   framePopoverRadius: 5,
   radiusTiny: 3,
@@ -11043,6 +11616,7 @@ const themeVariablesKdeLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesKdeDark = ThemeVariables(
+  tintProfile: 0,
   colorCanvas: Color(0xFF1C1E21),
   colorSurface: Color(0xFF202326),
   colorSurfaceMuted: Color(0xFF272A2C),
@@ -11126,6 +11700,7 @@ const themeVariablesKdeDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.5,
   frameWindowRadius: 5,
   framePopoverRadius: 5,
@@ -11200,6 +11775,7 @@ const themeVariablesKdeDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesSpotifyLight = ThemeVariables(
+  tintProfile: 1,
   colorCanvas: Color(0xFFEDEDED),
   colorSurface: Color(0xFFFFFFFF),
   colorSurfaceMuted: Color(0xFFF7F7F7),
@@ -11218,7 +11794,7 @@ const themeVariablesSpotifyLight = ThemeVariables(
   colorContentFaint: Color(0xFFAAAAAA),
   colorBorder: Color(0x1A121212),
   colorBorderStrong: Color(0x21121212),
-  colorBorderMuted: Color(0xFFA5A5A5),
+  colorBorderMuted: Color(0x80121212),
   colorOnAccent: Color(0xFFFFFFFF),
   colorSurfaceGrouped: Color(0xFFFDFDFD),
   controlFieldRadius: 4,
@@ -11283,6 +11859,8 @@ const themeVariablesSpotifyLight = ThemeVariables(
       color: Color(0x47000000),
     ),
   ],
+  focusRingShade: 700,
+  focusRingAlpha: 0.65,
   frameWindowRadius: 8,
   framePopoverRadius: 8,
   iconSmall: 14,
@@ -11332,6 +11910,7 @@ const themeVariablesSpotifyLight = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesSpotifyDark = ThemeVariables(
+  tintProfile: 3,
   colorCanvas: Color(0xFF000000),
   colorSurface: Color(0xFF121212),
   colorSurfaceMuted: Color(0xFF1F1F1F),
@@ -11350,7 +11929,7 @@ const themeVariablesSpotifyDark = ThemeVariables(
   colorContentFaint: Color(0xFF676767),
   colorBorder: Color(0x1AFFFFFF),
   colorBorderStrong: Color(0x21FFFFFF),
-  colorBorderMuted: Color(0xFF6C6C6C),
+  colorBorderMuted: Color(0x59FFFFFF),
   colorOnAccent: Color(0xFF000000),
   colorSurfaceGrouped: Color(0xFF1B1B1B),
   controlFieldRadius: 4,
@@ -11415,6 +11994,7 @@ const themeVariablesSpotifyDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 400,
   focusRingAlpha: 0.5,
   frameWindowRadius: 8,
   framePopoverRadius: 8,
@@ -11488,6 +12068,7 @@ const themeVariablesSpotifyDark = ThemeVariables(
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesBrightDark = ThemeVariables(
+  tintProfile: 3,
   colorCanvas: Color(0xFF060B12),
   colorSurface: Color(0xFF0C141E),
   colorSurfaceMuted: Color(0xFF141D29),
@@ -11506,7 +12087,7 @@ const themeVariablesBrightDark = ThemeVariables(
   colorContentFaint: Color(0x61F2F4EF),
   colorBorder: Color(0x14F2F4EF),
   colorBorderStrong: Color(0x17F2F4EF),
-  colorBorderMuted: Color(0xFF35414F),
+  colorBorderMuted: Color(0x66F2F4EF),
   colorOnAccent: Color(0xFF111C2E),
   colorSurfaceGrouped: Color(0xFF141D29),
   shadow2xs: [
@@ -11565,6 +12146,7 @@ const themeVariablesBrightDark = ThemeVariables(
       color: Color(0xB3000000),
     ),
   ],
+  focusRingShade: 600,
   focusRingAlpha: 0.55,
   progressGradientFrom: Color(0xFFD6FF3F),
   progressGradientTo: Color(0xFFD6FF3F),
@@ -11598,8 +12180,8 @@ const themeVariablesBrightDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const Map<String, ThemeVariables> themeVariablesByName = {
   'bright-light': themeVariables,
-  'studio-light': themeVariablesStudioLight,
-  'studio-dark': themeVariablesStudioDark,
+  'cobalt-light': themeVariablesCobaltLight,
+  'cobalt-dark': themeVariablesCobaltDark,
   'frost-light': themeVariablesFrostLight,
   'frost-dark': themeVariablesFrostDark,
   'graphite-light': themeVariablesGraphiteLight,

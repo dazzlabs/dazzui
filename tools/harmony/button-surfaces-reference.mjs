@@ -61,7 +61,7 @@ try {
   browser = await chromium.launch({
     executablePath: process.env.DAZZUI_CHROMIUM_EXECUTABLE || undefined,
   })
-  for (const theme of ['studio-light', 'studio-dark', 'bright-light']) {
+  for (const theme of ['cobalt-light', 'cobalt-dark', 'bright-light']) {
     const rows = native.filter(row => row.theme === theme),
       density = rows[0].native.$geometry.density
     assert.equal(rows.length, 42)

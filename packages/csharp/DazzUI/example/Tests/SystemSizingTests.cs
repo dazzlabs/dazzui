@@ -32,7 +32,7 @@ internal static class SystemSizingTests
         var log = new List<string>();
         try
         {
-            foreach (var name in new[] { "studio-light", "studio-dark", "windows11-light", "ember-dark" })
+            foreach (var name in new[] { "cobalt-light", "cobalt-dark", "windows11-light", "ember-dark" })
             {
                 var design = new Theme(name);
                 var system = new Theme(name, ThemeSizing.System);
@@ -83,7 +83,7 @@ internal static class SystemSizingTests
                         Check(label is not null && !label.IsTextScaleFactorEnabled, "A template label would scale twice.");
                         Check(label!.ActualHeight <= button.ActualHeight + pixel, "A scaled button clipped its label vertically.");
                     }
-                    if (name == "studio-light" && scale != 1)
+                    if (name == "cobalt-light" && scale != 1)
                         await SmokeTest.SaveAsync(scope, output, $"system-sizing-{scale:0.00}.png");
                     Check(system.Color("color.content") == design.Color("color.content"), "System sizing changed the palette.");
                     Check(system.Number("stroke.hairline") == design.Number("stroke.hairline"), "System sizing enlarged hairlines.");

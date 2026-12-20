@@ -25,7 +25,7 @@ public static class Themes
         new("DazzUI",
         [
             new("bright", "Bright"),
-            new("studio", "Studio"),
+            new("cobalt", "Cobalt"),
             new("frost", "Frost"),
             new("graphite", "Graphite"),
             new("ember", "Ember"),

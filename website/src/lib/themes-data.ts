@@ -28,18 +28,18 @@ export const drawnFamilyDetails: readonly DrawnFamilyDescription[] = [
     },
   },
   {
-    family: 'studio',
-    lightAccent: '#6b4dff',
-    darkAccent: '#7c5cff',
+    family: 'cobalt',
+    lightAccent: '#2563eb',
+    darkAccent: '#50a2ff',
     lightSurface: '#ffffff',
-    darkSurface: '#18181b',
+    darkSurface: '#0a1525',
     geometry: {
-      en: 'AppKit baseline · brand violet',
-      zh: 'AppKit 基准圆角 · 品牌紫',
+      en: 'AppKit baseline · cobalt blue',
+      zh: 'AppKit 基准圆角 · 钴蓝色',
     },
     character: {
-      en: 'The structural baseline the design was drawn at first, anchored in crisp violet.',
-      zh: '整个设计系统的基准骨架，中性灰阶搭配克制锐利的品牌紫。',
+      en: 'Cobalt blue actions on pale blue-grey in light mode, sky blue on navy in dark mode.',
+      zh: '浅色用钴蓝色搭配浅蓝灰背景，深色用天蓝色搭配深海军蓝背景。',
     },
   },
   {
@@ -49,8 +49,8 @@ export const drawnFamilyDetails: readonly DrawnFamilyDescription[] = [
     lightSurface: '#ffffff',
     darkSurface: '#18181b',
     geometry: {
-      en: 'Studio geometry · cool teal',
-      zh: 'Studio 几何 · 清透青蓝',
+      en: 'Standard corners · cool teal',
+      zh: '标准圆角 · 清透青蓝',
     },
     character: {
       en: 'Cool teal that stays legible on both light paper and dark surfaces without a dark corner override.',
@@ -79,8 +79,8 @@ export const drawnFamilyDetails: readonly DrawnFamilyDescription[] = [
     lightSurface: '#ffffff',
     darkSurface: '#18181b',
     geometry: {
-      en: 'Studio geometry · warm amber',
-      zh: 'Studio 几何 · 暖琥珀铜',
+      en: 'Standard corners · warm amber',
+      zh: '标准圆角 · 暖琥珀铜',
     },
     character: {
       en: 'Earthy amber accents tuned with an explicit dark ramp for low-glare warmth at night.',

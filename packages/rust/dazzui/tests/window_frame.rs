@@ -126,7 +126,7 @@ fn setup(cx: &mut TestAppContext, platform: Platform) -> (Entity<Harness>, &mut 
     cx.update(|cx| {
         dazzui::init(cx);
         dazzui::Motion::set_preference(dazzui::MotionPreference::Reduced, cx);
-        Theme::set("studio-light", cx);
+        Theme::set("cobalt-light", cx);
     });
     let (view, cx) = cx.add_window_view(|_, cx| Harness {
         platform,

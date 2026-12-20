@@ -71,7 +71,7 @@ test('tooltips follow activation, icon hints and nested ownership', async () => 
     )
     await page.waitForFunction(() => window.conformance)
     await page.evaluate(async () => {
-      await window.conformance.show('tooltip/1', 'studio-light')
+      await window.conformance.show('tooltip/1', 'cobalt-light')
       document.getElementById('root').style.visibility = 'hidden'
       window.tooltipFixture = await import('/tooltip-fixture.js')
     })

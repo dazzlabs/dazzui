@@ -129,7 +129,7 @@ test('sidebar geometry, hints and keyboard activation follow React', async () =>
         assert.deepEqual(frame.centers, readings[0].centers)
     }
     await motion.evaluate(style => style.remove())
-    for (const theme of ['bright-light', 'studio-dark']) {
+    for (const theme of ['bright-light', 'cobalt-dark']) {
       await page.evaluate(
         theme => window.conformance.show('sidebar/2', theme),
         theme
@@ -388,7 +388,7 @@ test('sidebar geometry, hints and keyboard activation follow React', async () =>
     await page.evaluate(async () => {
       document.getElementById('sidebar-fixture').remove()
       document.getElementById('root').style.visibility = 'visible'
-      await window.conformance.show('sidebar/3', 'studio-light')
+      await window.conformance.show('sidebar/3', 'cobalt-light')
     })
     const nested = page.locator('#root .dz-sidebar__menu-sub')
     const inbox = nested.getByRole('button', { name: 'Inbox' })
@@ -423,7 +423,7 @@ test('sidebar geometry, hints and keyboard activation follow React', async () =>
     assert.equal(await nested.isVisible(), false)
     await page.mouse.move(0, 0)
     await page.evaluate(() =>
-      window.conformance.show('sidebar/4', 'studio-light')
+      window.conformance.show('sidebar/4', 'cobalt-light')
     )
     const action = page.getByRole('button', { name: 'More document actions' })
     const add = page.getByRole('button', { name: 'Add document' })
@@ -480,7 +480,7 @@ test('sidebar geometry, hints and keyboard activation follow React', async () =>
     assert.equal(await add.isVisible(), false)
     assert.equal(await action.isVisible(), false)
     await page.evaluate(async () => {
-      await window.conformance.show('sidebar/5', 'studio-light')
+      await window.conformance.show('sidebar/5', 'cobalt-light')
       const outside = document.createElement('button')
       outside.id = 'outside-shortcut'
       outside.textContent = 'Outside sidebar'

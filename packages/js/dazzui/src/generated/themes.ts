@@ -6,7 +6,7 @@ export type ThemeGroup = 'drawn' | 'desktops' | 'applications' | 'omarchy'
 
 export const DRAWN_THEME_FAMILIES = [
   'bright',
-  'studio',
+  'cobalt',
   'frost',
   'graphite',
   'ember',
@@ -17,7 +17,7 @@ export type DrawnThemeFamily = (typeof DRAWN_THEME_FAMILIES)[number]
 
 export const THEME_FAMILIES = [
   'bright',
-  'studio',
+  'cobalt',
   'frost',
   'graphite',
   'ember',
@@ -59,8 +59,8 @@ export type ThemeFamily = (typeof THEME_FAMILIES)[number]
 export const THEMES = [
   'bright-light',
   'bright-dark',
-  'studio-light',
-  'studio-dark',
+  'cobalt-light',
+  'cobalt-dark',
   'frost-light',
   'frost-dark',
   'graphite-light',
@@ -168,12 +168,12 @@ export const THEME_FAMILY_META: Record<ThemeFamily, ThemeFamilyMeta> = {
     light: 'bright-light',
     dark: 'bright-dark',
   },
-  studio: {
-    family: 'studio',
-    title: 'Studio',
+  cobalt: {
+    family: 'cobalt',
+    title: 'Cobalt',
     group: 'drawn',
-    light: 'studio-light',
-    dark: 'studio-dark',
+    light: 'cobalt-light',
+    dark: 'cobalt-dark',
   },
   frost: {
     family: 'frost',
@@ -434,22 +434,22 @@ export const THEME_META: Readonly<Record<ThemeName, ThemeMeta>> = {
     familyTitle: 'Bright',
     isDefault: false,
   },
-  'studio-light': {
-    name: 'studio-light',
-    family: 'studio',
+  'cobalt-light': {
+    name: 'cobalt-light',
+    family: 'cobalt',
     appearance: 'light',
     group: 'drawn',
-    title: 'Studio Light',
-    familyTitle: 'Studio',
+    title: 'Cobalt Light',
+    familyTitle: 'Cobalt',
     isDefault: false,
   },
-  'studio-dark': {
-    name: 'studio-dark',
-    family: 'studio',
+  'cobalt-dark': {
+    name: 'cobalt-dark',
+    family: 'cobalt',
     appearance: 'dark',
     group: 'drawn',
-    title: 'Studio Dark',
-    familyTitle: 'Studio',
+    title: 'Cobalt Dark',
+    familyTitle: 'Cobalt',
     isDefault: false,
   },
   'frost-light': {
@@ -1070,7 +1070,7 @@ export const THEME_GROUPS: readonly ThemeGroupInfo[] = [
   {
     id: 'drawn',
     title: 'DazzUI',
-    families: ['bright', 'studio', 'frost', 'graphite', 'ember', 'nocturne'],
+    families: ['bright', 'cobalt', 'frost', 'graphite', 'ember', 'nocturne'],
   },
   {
     id: 'desktops',

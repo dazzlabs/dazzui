@@ -37,7 +37,7 @@ test('textarea corner resizes vertically without editing, focusing or revealing 
     )
     await page.waitForFunction(() => window.conformance)
     await page.evaluate(async () => {
-      await window.conformance.show('text-field/preview', 'studio-light')
+      await window.conformance.show('text-field/preview', 'cobalt-light')
       document.getElementById('root').style.display = 'none'
       window.textFieldResize = await import('/text-field-resize.js')
     })

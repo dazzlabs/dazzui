@@ -1051,8 +1051,16 @@ class _SidebarMenuButtonState extends State<SidebarMenuButton> {
           switch (widget.variant) {
             case SidebarMenuButtonVariant.filled:
               if (widget.active) {
-                surface = ramp[vars.controlColorFilledSurface.normalShade!]!;
-                ink = vars.colorOnAccent;
+                surface =
+                    vars.tintColor(
+                      'filled.surface.normal.${widget.tint.name}',
+                    ) ??
+                    ramp[vars.controlColorFilledSurface.normalShade!]!;
+                ink =
+                    vars.tintColor(
+                      'filled.content.normal.${widget.tint.name}',
+                    ) ??
+                    vars.colorOnAccent;
               } else if (hovered) {
                 surface = ramp[vars.controlColorPlainSurface.hoveredShade!]!
                     .withValues(
@@ -1066,7 +1074,11 @@ class _SidebarMenuButtonState extends State<SidebarMenuButton> {
                     .withValues(
                       alpha: vars.controlColorTintedSurface.normalOpacity,
                     );
-                ink = ramp[vars.controlColorTintedContent.normalShade!]!;
+                ink =
+                    vars.tintColor(
+                      'tinted.content.normal.${widget.tint.name}',
+                    ) ??
+                    ramp[vars.controlColorTintedContent.normalShade!]!;
               } else if (hovered) {
                 surface = vars.colorSurfaceMuted;
                 ink = vars.colorContent;
@@ -1075,7 +1087,11 @@ class _SidebarMenuButtonState extends State<SidebarMenuButton> {
               if (widget.active) {
                 borderColor =
                     ramp[vars.controlColorOutlinedBorder.normalShade!]!;
-                ink = ramp[vars.controlColorOutlinedContent.normalShade!]!;
+                ink =
+                    vars.tintColor(
+                      'outlined.content.normal.${widget.tint.name}',
+                    ) ??
+                    ramp[vars.controlColorOutlinedContent.normalShade!]!;
               } else if (hovered) {
                 surface = vars.colorSurfaceMuted;
                 ink = vars.colorContent;
@@ -1095,7 +1111,9 @@ class _SidebarMenuButtonState extends State<SidebarMenuButton> {
               borderColor = vars.colorBorder;
               ink = widget.active ? vars.colorContent : vars.colorContentNav;
             case SidebarMenuButtonVariant.plain:
-              ink = ramp[vars.controlColorPlainContent.normalShade!]!;
+              ink =
+                  vars.tintColor('plain.content.normal.${widget.tint.name}') ??
+                  ramp[vars.controlColorPlainContent.normalShade!]!;
               if (hovered) {
                 surface = ramp[vars.controlColorPlainSurface.hoveredShade!]!
                     .withValues(

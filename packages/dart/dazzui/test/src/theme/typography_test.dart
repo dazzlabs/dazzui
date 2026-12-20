@@ -27,8 +27,8 @@ void main() {
     return app.host(
       content,
       theme: vars == null
-          ? ThemeData.studioLight()
-          : ThemeData.studioLight().copyWith(vars: vars),
+          ? ThemeData.cobaltLight()
+          : ThemeData.cobaltLight().copyWith(vars: vars),
     );
   }
 

@@ -128,9 +128,11 @@ class Checkbox extends StatelessWidget {
       NamedSize.medium => vars.checkboxMediumBox,
       _ => vars.checkboxSmallBox,
     };
-    final Color fill = _ramp(
-      vars,
-    )[vars.controlColorFilledSurface.normalShade!]!;
+    final Color fill =
+        vars.tintColor('filled.surface.normal.${tint.name}') ??
+        _ramp(
+          vars,
+        )[vars.controlColorFilledSurface.normalShade!]!;
     // The box corner is the component's own token: any shared step doubles as
     // a pill under Bright, and a checkbox that goes round is a radio.
     final BorderRadius radius = BorderRadius.circular(vars.checkboxRadius);
@@ -170,7 +172,11 @@ class Checkbox extends StatelessWidget {
               // A tick says every one; a dash says some.
               child: marked
                   ? _Mark(
-                      color: vars.colorOnAccent,
+                      color:
+                          vars.tintColor(
+                            'filled.content.normal.${tint.name}',
+                          ) ??
+                          vars.colorOnAccent,
                       // The glyph sits a step under the label so it clears the
                       // box's corners.
                       dimension: vars.iconSmall.clamp(

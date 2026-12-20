@@ -107,16 +107,19 @@ Widget _toggleBody(
     drawn,
     states,
     seed,
+    tint: tint,
   );
   final Color content = vars.controlColorContent.varianted<Color>(
     drawn,
     states,
     seed,
+    tint: tint,
   );
   final Color border = vars.controlColorBorder.varianted<Color>(
     drawn,
     states,
     seed,
+    tint: tint,
   );
 
   // A toggle whose whole label is one glyph is square at the control height,
@@ -341,6 +344,7 @@ class ToggleGroup<T> extends StatelessWidget {
               WidgetState.disabled,
             },
       seed,
+      tint: tint,
     );
 
     final List<Widget> members = <Widget>[];

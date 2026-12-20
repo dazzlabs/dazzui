@@ -1,3 +1,4 @@
+import { tintSources } from '../scripts/tints.mjs'
 /** Material 3 owns the components; ds supplies only their color roles. */
 export default function composePlugin({ modeSelectors = [] } = {}) {
   return {
@@ -22,7 +23,7 @@ export function renderSchemes(tokens, modeSelectors) {
     }
   }
   const schemes = new Map(
-    [...themes].map(([name, modes]) => [name, roles(tokens, modes)])
+    [...themes].map(([name, modes]) => [name, roles(tokens, modes, name)])
   )
   const blocks = [...themes].map(([name, modes]) => {
     const colors = { ...schemes.get(name) }
@@ -54,7 +55,8 @@ export function renderSchemes(tokens, modeSelectors) {
  * Exported for the mobile CSS plugin, so the Android look on the web reads
  * the same roles the Kotlin package does rather than a second mapping.
  */
-export function roles(tokens, modes) {
+export function roles(tokens, modes, name) {
+  const sources = name && tintSources(name)
   const value = id => {
     const token = tokens[id]
     if (!token) throw new Error(`Missing Compose color input: ${id}`)
@@ -68,9 +70,12 @@ export function roles(tokens, modes) {
   const ink = color('color.content')
   const recipe = (variant, part, tint, state = 'normal') => {
     const base = `control.color.${variant}.${part}.${state}`
-    const c = tokens[`${base}.color`]
-      ? color(`${base}.color`)
-      : color(`color.${tint}.${value(`${base}.shade`)}`)
+    const override = sources?.[`${variant}.${part}.${state}.${tint}`]
+    const c = override
+      ? color(override)
+      : tokens[`${base}.color`]
+        ? color(`${base}.color`)
+        : color(`color.${tint}.${value(`${base}.shade`)}`)
     const alpha = tokens[`${base}.alpha`] ? value(`${base}.alpha`) : 1
     return [...c.slice(0, 3), c[3] * alpha]
   }

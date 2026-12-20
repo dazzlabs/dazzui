@@ -9,7 +9,7 @@
 # is right for a box whose height sets the curve, and wrong for a container
 # that grows with its content — a pill textarea reads as a lozenge. So the two
 # control steps go round in Bright while the container steps stay finite;
-# Studio's finite corners are the `studio` mode every other theme selects.
+# Cobalt's finite corners are the `cobalt` mode every other theme selects.
 #
 # Graphite goes the other way and is the reason this scale is re-pointed
 # rather than rewritten: every step moves down exactly one rung of the same
@@ -26,21 +26,21 @@ radius:
   none:
     $value: 0px
   # `tiny` carries no mode at all on purpose: the chip corner is the one
-  # control step the pill default leaves alone, and Studio agrees with it.
+  # control step the pill default leaves alone, and Cobalt agrees with it.
   tiny:
     $value: "{base.corner.xs}"
   small:
     $value: 9999px
     $extensions:
       mode:
-        studio: "{base.corner.sm}"
+        cobalt: "{base.corner.sm}"
         graphite: "{base.corner.xs}"
         nocturne: "{base.corner.xs}"
   medium:
     $value: 9999px
     $extensions:
       mode:
-        studio: "{base.corner.md}"
+        cobalt: "{base.corner.md}"
         graphite: "{base.corner.sm}"
         nocturne: "{base.corner.sm}"
   large:
@@ -53,7 +53,7 @@ radius:
     $value: "{base.corner.xl-bright}"
     $extensions:
       mode:
-        studio: "{base.corner.xl}"
+        cobalt: "{base.corner.xl}"
         graphite: "{base.corner.lg}"
         nocturne: "{base.corner.lg}"
   full:

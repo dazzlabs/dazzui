@@ -15,6 +15,13 @@
  * material's, not a theme's, and `light-dark()` picks their strength off
  * the `color-scheme` the colour sheet sets on the theme.
  */
+/* An imported palette inside another family keeps its native tint. */
+:where(.dzm-theme) {
+  --color-accent-text: initial;
+  --color-danger-text: initial;
+  --color-on-danger: initial;
+}
+
 .dzm-theme[data-platform='ios'] {
   --dzm-font:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro',

@@ -75,12 +75,12 @@ public struct Spinner: View {
   /// invisible.
   private var track: Color {
     onAccent
-      ? theme.vars.colorOnAccent.opacity(onAccentTrackAlpha)
+      ? theme.vars.controlColor(.filled, .content, tint: tint).opacity(onAccentTrackAlpha)
       : theme.vars.ramp(tint)[600].opacity(trackAlpha)
   }
 
   private var head: Color {
-    onAccent ? theme.vars.colorOnAccent : theme.vars.ramp(tint)[600]
+    onAccent ? theme.vars.controlColor(.filled, .content, tint: tint) : theme.vars.ramp(tint)[600]
   }
 
   private var diameter: CGFloat {

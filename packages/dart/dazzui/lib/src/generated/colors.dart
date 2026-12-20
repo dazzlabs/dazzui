@@ -43,6 +43,23 @@ abstract final class Colors {
     },
   );
 
+  static const ColorSwatch<int> cobalt = ColorSwatch<int>(
+    0xff2563eb,
+    <int, Color>{
+      50: Color(0xFFEEF6FF),
+      100: Color(0xFFD8EBFF),
+      200: Color(0xFFB7DBFF),
+      300: Color(0xFF8EC5FF),
+      400: Color(0xFF50A2FF),
+      500: Color(0xFF2885FB),
+      600: Color(0xFF2563EB),
+      700: Color(0xFF1D4ED8),
+      800: Color(0xFF093D90),
+      900: Color(0xFF0C3270),
+      950: Color(0xFF081F46),
+    },
+  );
+
   static const ColorSwatch<int> ink = ColorSwatch<int>(
     0xff111c2e,
     <int, Color>{

@@ -145,7 +145,11 @@ class Avatar extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                       fontSize: label.fontSize,
                       height: 1,
-                      color: ramp[vars.controlColorTintedContentNormalShade]!,
+                      color:
+                          vars.tintColor(
+                            'tinted.content.normal.${tint.name}',
+                          ) ??
+                          ramp[vars.controlColorTintedContentNormalShade]!,
                     ),
                 child: mark,
               ),

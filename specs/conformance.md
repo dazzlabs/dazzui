@@ -112,7 +112,7 @@ centred, as the example's document column centres a story.
   "scale": 2,
   "font": "Inter",                    // the embedded test face, or null
   "themes": {
-    "studio-light": {
+    "cobalt-light": {
       "button/2/5": {
         "box": { "width": 71, "height": 24 },
         "values": {
@@ -121,11 +121,11 @@ centred, as the example's document column centres a story.
           "fontSize": 12, "fontWeight": 500, "lineHeight": 16,
           "paddingX": 10, "paddingY": 4, "shadow": null
         },
-        "image": "images/studio-light/button-2-5.png"
+        "image": "images/cobalt-light/button-2-5.png"
       }
     }
   },
-  "scenes": { "studio-light": { "button/2": "images/studio-light/button-2.png" } }
+  "scenes": { "cobalt-light": { "button/2": "images/cobalt-light/button-2.png" } }
 }
 ```
 
@@ -216,7 +216,7 @@ is — and `*` for the property is a specimen missing as a whole.
 ```
 # Segmented control: the raised item's shadow is not yet drawn on Flutter
 *             segmented-control/1/2  shadow
-studio-dark   segmented-control/1/3  ink
+cobalt-dark   segmented-control/1/3  ink
 *             accordion/0/1          *
 ```
 
@@ -672,7 +672,7 @@ alone contributes ink without inventing a font size.
 ## Incremental updates
 
 `pnpm conformance --incremental` merges a collection into the published run.
-`--platforms react,winui`, `--themes studio-light` and
+`--platforms react,winui`, `--themes cobalt-light` and
 `--scenes table/preview,button/0` narrow the update; scene selectors also accept
 whole story IDs. Every collector accepts the same story-or-scene selectors.
 GTK4 can be selected explicitly without joining the default baselines.

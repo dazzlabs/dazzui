@@ -43,7 +43,7 @@ final class ButtonMotionTests: XCTestCase {
   }
 
   func testAFlatteningButtonCrossfadesItsSurface() throws {
-    try checkCrossfade(theme: .studioLight, narrows: false)
+    try checkCrossfade(theme: .cobaltLight, narrows: false)
     try checkCrossfade(theme: .macos27Light, narrows: true)
   }
 

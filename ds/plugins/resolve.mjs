@@ -1,3 +1,4 @@
+import { tintSources } from '../scripts/tints.mjs'
 /**
  * Every theme resolved whole: `{ [theme]: { [token id]: value } }`.
  *
@@ -45,6 +46,18 @@ export function resolveThemes(tokens, modeSelectors) {
         .sort()
         .map(id => [id, resolve(id)])
     )
+    const sources = tintSources(name)
+    if (sources && tokens['control.color.filled.surface.normal.shade']) {
+      const snapshot = result[name]
+      snapshot['control.color.tints'] = Object.fromEntries(
+        Object.entries(sources).map(([key, id]) => [key, resolve(id)])
+      )
+      snapshot['color.field-label'] = snapshot['color.content-muted']
+      snapshot['color.field-error'] =
+        snapshot[
+          modes.includes('dark') ? 'color.danger.300' : 'color.danger.700'
+        ]
+    }
   }
   return result
 }

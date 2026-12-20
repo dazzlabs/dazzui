@@ -56,7 +56,7 @@ internal static class SelectPopupTests
         var ada = options.Single(row => Equals(row.Tag, "ada"));
         var disabled = options.Single(row => Equals(row.Tag, "unavailable"));
         var grace = options.Single(row => Equals(row.Tag, "grace"));
-        foreach (var name in new[] { "bright-light", "studio-dark", "graphite-light" })
+        foreach (var name in new[] { "bright-light", "cobalt-dark", "graphite-light" })
         {
             var theme = select.Theme = new UI.Theme(name);
             select.Value = "ada";
@@ -149,7 +149,7 @@ internal static class SelectPopupTests
                 expand.Expand(); await Settle(shell);
                 Check(ReferenceEquals(select.SelectedItem, grace) && CheckSlot(grace).Opacity == 1 && CheckSlot(ada).Opacity == 0,
                     $"{name}: reopening lost the committed value or kept the old checkmark.");
-                var nextTheme = new UI.Theme(name == "bright-light" ? "studio-dark" : "bright-light");
+                var nextTheme = new UI.Theme(name == "bright-light" ? "cobalt-dark" : "bright-light");
                 select.Theme = nextTheme; await Settle(shell);
                 Check(border.Background is SolidColorBrush live && live.Color == nextTheme.Color("color.surface-overlay")
                     && grace.Foreground is SolidColorBrush liveInk && liveInk.Color == nextTheme.Color("color.content"),

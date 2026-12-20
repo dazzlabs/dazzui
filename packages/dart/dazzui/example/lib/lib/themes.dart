@@ -47,7 +47,7 @@ class ThemeFamilyGroup {
 const themeFamilyGroups = <ThemeFamilyGroup>[
   ThemeFamilyGroup("DazzUI", [
     ThemeFamily("bright", "Bright"),
-    ThemeFamily("studio", "Studio"),
+    ThemeFamily("cobalt", "Cobalt"),
     ThemeFamily("frost", "Frost"),
     ThemeFamily("graphite", "Graphite"),
     ThemeFamily("ember", "Ember"),
@@ -93,8 +93,8 @@ const themeFamilyGroups = <ThemeFamilyGroup>[
 ThemeVariables themeVariablesOf(String id) => switch (id) {
   "bright-light" => themeVariables,
   "bright-dark" => themeVariablesBrightDark,
-  "studio-light" => themeVariablesStudioLight,
-  "studio-dark" => themeVariablesStudioDark,
+  "cobalt-light" => themeVariablesCobaltLight,
+  "cobalt-dark" => themeVariablesCobaltDark,
   "frost-light" => themeVariablesFrostLight,
   "frost-dark" => themeVariablesFrostDark,
   "graphite-light" => themeVariablesGraphiteLight,

@@ -24,11 +24,13 @@ extension WidgetPropertyX on WidgetProperty {
   T varianted<T>(
     WidgetVariant? variant,
     Set<WidgetState> states,
-    Color? seedColor,
-  ) {
+    Color? seedColor, {
+    WidgetTint? tint,
+  }) {
     return resolveWith(
       states,
       variant: variant,
+      tint: tint,
       extra: {
         'seedColor': seedColor,
       }..removeWhere((key, value) => value == null),

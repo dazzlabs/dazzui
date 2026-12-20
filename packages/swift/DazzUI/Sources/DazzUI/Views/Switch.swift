@@ -108,7 +108,7 @@ public struct Switch: View {
 
   /// Faint ink while off — a grey thumb in a grey groove, deliberately
   /// low-contrast, "off" — and once the track fills, the filled track's
-  /// *content*, the way a filled button's label is: white on Studio's accent,
+  /// *content*, the way a filled button's label is: white on Cobalt Light's blue,
   /// acid green on Bright's ink navy. A white thumb in the off groove reads
   /// nearly as loud as the on state, and a surface role on the on thumb would
   /// be white on every theme — and darker than the track on a dark canvas.

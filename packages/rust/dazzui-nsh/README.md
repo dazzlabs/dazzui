@@ -82,7 +82,7 @@ use dazzui_nsh::prelude::*;
 
 #[component]
 fn Settings() -> impl IntoElement {
-    let theme = Theme::new("studio-light");
+    let theme = Theme::new("cobalt-light");
     provide_context(theme);
     let name = signal(SharedString::from("My project"));
     view().gap(px(16.0))
@@ -93,7 +93,7 @@ fn Settings() -> impl IntoElement {
         .child(button().variant(Variant::Filled).child(text("Save"))
             .on_press(move || println!("{}", name.get())))
         .child(button().child(text("Dark appearance"))
-            .on_press(move || { theme.set("studio-dark"); }))
+            .on_press(move || { theme.set("cobalt-dark"); }))
 }
 ```
 
@@ -172,7 +172,7 @@ changes, nested scopes, disabled choices, keyboard navigation, popup dismissal
 and labels. It also checks form validation/reset, OTP paste, numeric bounds,
 range commit/cancel, overlay close buttons, menu switching, accordion/sidebar
 state retention, tree expansion, splitter bounds, shortcut recording and toast
-actions/timeouts. It renders every mapped scene in Bright Light and Studio Dark,
+actions/timeouts. It renders every mapped scene in Bright Light and Cobalt Dark,
 cycles through every scene to exercise disposal, and checks the four button
 heights and specimen addresses in all 72 themes. The suite passes on macOS,
 Windows x64 and Linux x64.
@@ -190,7 +190,7 @@ switches theme and appearance, operates controls, and saves PNGs under
 # All scenes in the twelve drawn themes, with native screenshots and crops
 pnpm nsh:conformance
 # Focused reference/implementation run, published through shared storage
-pnpm conformance --platforms react,nsh --themes bright-light,studio-dark --scenes sidebar,button/preview
+pnpm conformance --platforms react,nsh --themes bright-light,cobalt-dark --scenes sidebar,button/preview
 pnpm conformance:check
 # Update only one scene; keep unrelated snapshots intact
 pnpm conformance --incremental --platforms react,nsh --themes bright-light --scenes sidebar/preview --no-images

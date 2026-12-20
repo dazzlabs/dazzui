@@ -6,7 +6,7 @@ test('native desktop gallery', async () => {
   await app.waitFor('One design. Native controls.')
   await app.press('label:Open Button')
   await app.waitFor('Variants')
-  await app.press('label:Studio theme')
+  await app.press('label:Cobalt theme')
   await app.press('label:Dark appearance')
   await app.screenshot('../target/native-button-dark.png')
   await app.press('label:Open Checkbox')

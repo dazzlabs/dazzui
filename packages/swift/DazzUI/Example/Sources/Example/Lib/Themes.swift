@@ -28,7 +28,7 @@ struct ThemeFamilyGroup {
 let themeFamilyGroups: [ThemeFamilyGroup] = [
   ThemeFamilyGroup(title: "DazzUI", families: [
     ThemeFamily(value: "bright", title: "Bright"),
-    ThemeFamily(value: "studio", title: "Studio"),
+    ThemeFamily(value: "cobalt", title: "Cobalt"),
     ThemeFamily(value: "frost", title: "Frost"),
     ThemeFamily(value: "graphite", title: "Graphite"),
     ThemeFamily(value: "ember", title: "Ember"),

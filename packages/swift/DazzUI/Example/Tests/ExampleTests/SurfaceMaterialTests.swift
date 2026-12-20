@@ -83,7 +83,7 @@ final class SurfaceMaterialTests: XCTestCase {
           }
         }
         .surfaceMaterial(model.material)
-        .theme(.studioLight)
+        .theme(.cobaltLight)
         .overlayHost()
     }
   }
@@ -100,7 +100,7 @@ final class SurfaceMaterialTests: XCTestCase {
           }
         }
         .surfaceMaterial(model.material)
-        .theme(.studioLight)
+        .theme(.cobaltLight)
     }
   }
 
@@ -116,7 +116,7 @@ final class SurfaceMaterialTests: XCTestCase {
             .environment(\.toaster, toaster)
         }
         .surfaceMaterial(model.material)
-        .theme(.studioDark)
+        .theme(.cobaltDark)
         .overlayHost()
         .onAppear {
           toaster.add(
@@ -205,7 +205,7 @@ final class SurfaceMaterialTests: XCTestCase {
           IconButton(label: "Back", icon: .arrowLeft16Regular, variant: variant, action: {})
         }
         .surfaceMaterial(material)
-        .theme(.studioLight)).fittingSize
+        .theme(.cobaltLight)).fittingSize
       }
       XCTAssertEqual(size(.glass), size(.standard), variant.rawValue)
     }
@@ -234,7 +234,7 @@ final class SurfaceMaterialTests: XCTestCase {
       XCTAssertEqual(size(.glass), standard, theme.rawValue, line: line)
     }
 
-    for theme in [ThemeName.macos27Light, .macos15Dark, .studioLight, .brightDark] {
+    for theme in [ThemeName.macos27Light, .macos15Dark, .cobaltLight, .brightDark] {
       for size in CheckboxSize.allCases {
         check(Checkbox("Off", checked: false, size: size), theme: theme)
         check(Checkbox("On", checked: true, size: size, accentColor: .orange), theme: theme)
@@ -365,7 +365,7 @@ final class SurfaceMaterialTests: XCTestCase {
     func edge(_ material: SurfaceMaterial, reduced: Bool = false) throws -> NSColor {
       let size = CGSize(width: 1200, height: 720)
       let root = AppView(
-        page: "button", theme: ThemeChoice(family: "studio"), surfaceMaterial: material
+        page: "button", theme: ThemeChoice(family: "cobalt"), surfaceMaterial: material
       )
       .environment(\.accessibilityDisplayPreferences,
                    AccessibilityDisplayPreferences(reduceTransparency: reduced))

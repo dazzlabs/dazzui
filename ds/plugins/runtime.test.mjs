@@ -23,7 +23,7 @@ test('React runtime constants reproduce shared theme-invariant durations', () =>
 })
 
 test('runtime constants reject theme-dependent or invalid durations', () => {
-  const first = themes['studio-light']
+  const first = themes['cobalt-light']
   assert.throws(() => generate({}), /require a theme/)
   assert.throws(
     () => generate({ a: { ...first, 'toast.notice-duration': 5000 } }),
@@ -40,7 +40,7 @@ test('runtime constants reject theme-dependent or invalid durations', () => {
 })
 
 test('runtime steps reject invalid and theme-dependent numbers', () => {
-  const first = themes['studio-light']
+  const first = themes['cobalt-light']
   assert.throws(
     () => generate({ a: { ...first, 'splitter.key-step': 0 } }),
     /Invalid runtime number/

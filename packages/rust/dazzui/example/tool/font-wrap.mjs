@@ -117,7 +117,7 @@ if (args.reference) {
     )
     await page.waitForFunction(() => window.conformance)
     await page.evaluate(() =>
-      window.conformance.show('text-field/1', 'studio-light')
+      window.conformance.show('text-field/1', 'cobalt-light')
     )
     const families = await page.evaluate(() => {
       const fields = document.querySelectorAll('.dz-text-field')
@@ -128,7 +128,7 @@ if (args.reference) {
     })
     for (const request of requests) {
       await page.evaluate(() =>
-        window.conformance.show('text-field/2', 'studio-light')
+        window.conformance.show('text-field/2', 'cobalt-light')
       )
       const input = page.locator('#root .dz-text-field').first()
       await input.evaluate(

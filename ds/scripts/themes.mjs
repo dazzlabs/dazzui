@@ -29,7 +29,7 @@
  *
  * A file also names its *metrics*: the geometry a family shares — Hyprland's
  * square corner, AppKit's capsule, Fluent's 4px control corner — as token
- * values applied under a family mode, beside `studio`, `graphite` and the
+ * values applied under a family mode, beside `cobalt`, `graphite` and the
  * rest. Several themes can share one: Debian, Fedora and Ubuntu all wear
  * Adwaita's.
  *
@@ -434,7 +434,8 @@ export function derive(theme) {
         `${theme.name}: unknown or palette-owned color role \`${role}\`.`
       )
     }
-    roles[role] = hex(parse(value, paper))
+    // A control outline can sit over several surfaces. Keep its authored alpha.
+    roles[role] = role === 'border-muted' ? value : hex(parse(value, paper))
   }
 
   const ref = step => `{base.color.${theme.name}.${step}}`

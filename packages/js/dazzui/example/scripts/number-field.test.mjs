@@ -37,7 +37,7 @@ test('number fields preserve authoritative precision, modifier steps and dirty c
     )
     await page.waitForFunction(() => window.conformance)
     await page.evaluate(async () => {
-      await window.conformance.show('number-field/preview', 'studio-light')
+      await window.conformance.show('number-field/preview', 'cobalt-light')
       document.getElementById('root').style.display = 'none'
       window.numberFixture = await import('/number-fixture.js')
     })

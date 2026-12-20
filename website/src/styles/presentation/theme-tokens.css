@@ -58,7 +58,6 @@
   --accent-surface-alt: color-mix(in srgb, var(--accent) 14%, var(--window));
   --accent-hairline: color-mix(in srgb, var(--accent) 24%, transparent);
   --accent-ring: color-mix(in srgb, var(--accent) 18%, transparent);
-  --focus-ring: color-mix(in srgb, var(--accent) 45%, transparent);
   --accent-mark: color-mix(in srgb, var(--accent) 16%, transparent);
   --accent-mark-fg: var(--accent-text-strong);
 
@@ -97,6 +96,19 @@
   --elevation-accent: var(--shadow-2xs);
   --elevation-accent-lg: var(--shadow-xs);
   --elevation-ball: var(--shadow-sm);
+}
+
+/* Cobalt inherits its ring from the shared theme and uses the same blue
+   grades for site actions and component buttons. */
+:root:not(:where([data-theme^='cobalt-'])),
+[data-theme]:not(:where([data-theme^='cobalt-'])) {
+  --focus-ring: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+[data-theme='cobalt-light'],
+[data-theme='cobalt-dark'] {
+  --accent: var(--dz-primary-filled-surface-normal);
+  --accent-hover: var(--dz-primary-filled-surface-hovered);
 }
 
 :root {

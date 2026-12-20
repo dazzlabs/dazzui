@@ -131,7 +131,7 @@ try {
   await page.getByText('Saved to Downloads', { exact: true }).waitFor()
   await page.getByLabel('Dismiss notification', { exact: true }).click()
   await open('Button')
-  await page.getByLabel('Studio theme', { exact: true }).click()
+  await page.getByLabel('Cobalt theme', { exact: true }).click()
   await page.getByLabel('Dark appearance', { exact: true }).click()
   await page.getByText('Variants', { exact: true }).waitFor()
   mkdirSync(resolve(example, '../target'), { recursive: true })

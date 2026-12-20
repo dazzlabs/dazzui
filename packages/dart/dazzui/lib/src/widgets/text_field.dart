@@ -1641,7 +1641,7 @@ class _TextFieldState extends State<TextField>
       NamedTint.warning => vars.colorWarning,
       NamedTint.danger => vars.colorDanger,
     };
-    final Color accent = ramp[vars.focusRingShade]!;
+    final Color accent = ramp[vars.focusGlowShade]!;
     final bool invalid = widget.state == TextFieldState.error;
     final (
       double controlHeight,

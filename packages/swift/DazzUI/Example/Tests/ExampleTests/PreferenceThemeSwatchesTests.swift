@@ -8,7 +8,7 @@ import XCTest
 @MainActor
 final class PreferenceThemeSwatchesTests: XCTestCase {
   private let options = [
-    PreferenceThemeOption(value: "paper", label: "Studio", theme: .studioLight),
+    PreferenceThemeOption(value: "paper", label: "Cobalt", theme: .cobaltLight),
     PreferenceThemeOption(value: "night", label: "Nocturne", theme: .nocturneDark),
   ]
 
@@ -36,11 +36,11 @@ final class PreferenceThemeSwatchesTests: XCTestCase {
     func content(_ theme: ThemeName) -> some View {
       HStack(spacing: 0) {
         control.theme(theme).frame(width: 100, height: 40)
-        ThemeName.studioLight.variables.colorSurfaceColumn.frame(width: 10)
+        ThemeName.cobaltLight.variables.colorSurfaceColumn.frame(width: 10)
         ThemeName.nocturneDark.variables.colorSurfaceColumn.frame(width: 10)
       }.frame(height: 40)
     }
-    let host = NSHostingView(rootView: content(.studioDark))
+    let host = NSHostingView(rootView: content(.cobaltDark))
     let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 120, height: 40),
       styleMask: .borderless, backing: .buffered, defer: false)
     window.isReleasedWhenClosed = false
@@ -74,9 +74,9 @@ final class PreferenceThemeSwatchesTests: XCTestCase {
   }
 
   func testAdjacentRowsReserveSpaceForBothSelectionRings() {
-    let vars = ThemeName.studioLight.variables
+    let vars = ThemeName.cobaltLight.variables
     let choices = (0..<6).map {
-      PreferenceThemeOption(value: $0, label: "Theme \($0)", theme: .studioLight)
+      PreferenceThemeOption(value: $0, label: "Theme \($0)", theme: .cobaltLight)
     }
     for variant in [PreferenceSectionVariant.plain, .automatic] {
       let grouped = variant == .automatic
@@ -91,7 +91,7 @@ final class PreferenceThemeSwatchesTests: XCTestCase {
               PreferenceThemeSwatches(options: choices, value: 5)
             })
           }
-        }.frame(width: CGFloat(width) + 2 * inset).theme(.studioLight))
+        }.frame(width: CGFloat(width) + 2 * inset).theme(.cobaltLight))
         let height = CGFloat(lines) * vars.controlSmallSize
           + CGFloat(lines - 1) * vars.preferencesThemeSwatchesGap
           + 2 * (padding + vars.preferencesThemeSwatchesPadding)
@@ -105,7 +105,7 @@ final class PreferenceThemeSwatchesTests: XCTestCase {
     var changed: String?
     let control = PreferenceThemeSwatches(options: options, value: "paper",
       onValueChange: { changed = $0 })
-    let host = NSHostingView(rootView: AnyView(control.frame(width: 100, height: 40).theme(.studioLight)))
+    let host = NSHostingView(rootView: AnyView(control.frame(width: 100, height: 40).theme(.cobaltLight)))
     let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 100, height: 40),
       styleMask: .borderless, backing: .buffered, defer: false)
     window.isReleasedWhenClosed = false
@@ -117,10 +117,10 @@ final class PreferenceThemeSwatchesTests: XCTestCase {
     XCTAssertEqual(changed, "night")
     host.rootView = AnyView(PreferenceRow(title: "Theme", trailing: {
       PreferenceThemeSwatches(options: self.options, value: "paper")
-    }).frame(width: 105).theme(.studioLight))
+    }).frame(width: 105).theme(.cobaltLight))
     let size = host.fittingSize
     host.frame = NSRect(origin: .zero, size: size)
-    XCTAssertGreaterThan(size.height, ThemeName.studioLight.variables.controlSmallSize)
+    XCTAssertGreaterThan(size.height, ThemeName.cobaltLight.variables.controlSmallSize)
     XCTAssertNotNil(try bitmap(host))
   }
 }

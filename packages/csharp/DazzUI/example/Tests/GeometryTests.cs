@@ -40,7 +40,7 @@ internal static class GeometryTests
         var panel = new StackPanel { Spacing = 20, Children = { button, disabled, group, keys, pills, inline, select } };
         var scope = new ThemeScope { Content = panel, Padding = new Thickness(24), HorizontalAlignment = HorizontalAlignment.Left };
         shell.ShowFixture(scope);
-        foreach (var name in new[] { "bright-light", "studio-dark", "windows11-light", "bright-dark", "bright-light" })
+        foreach (var name in new[] { "bright-light", "cobalt-dark", "windows11-light", "bright-dark", "bright-light" })
         {
             var theme = new Theme(name);
             scope.Theme = theme;

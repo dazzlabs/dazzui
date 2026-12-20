@@ -72,7 +72,7 @@ fn setup(
 ) -> (Entity<Harness>, FocusHandle, &mut VisualTestContext) {
     cx.update(|cx| {
         dazzui::init(cx);
-        Theme::set("studio-light", cx);
+        Theme::set("cobalt-light", cx);
         Motion::set_preference(MotionPreference::Full, cx);
         Motion::seek(Duration::ZERO, cx);
     });

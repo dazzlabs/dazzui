@@ -72,28 +72,35 @@ final class PaletteTests: XCTestCase {
     for family in ThemeFamily.allCases {
       for scheme in [ColorScheme.light, ColorScheme.dark] {
         let palette = family.palette(for: scheme)
-        let textShade = scheme == .dark ? 300 : 700
+        let adjusted = family.isDrawn || family == .spotify
+        let textShade = scheme == .dark ? 300 : adjusted ? 800 : 700
+        let fillShade = adjusted ? (scheme == .dark ? 500 : 700) : palette.nativeTintShade
+        let warningShade = adjusted ? (scheme == .dark ? 500 : 600) : palette.nativeTintShade
+        let accentShade = scheme == .dark ? 300 : (family == .cobalt || family == .nocturne ? 800 : 700)
+        if adjusted && scheme == .light {
+          XCTAssertEqual(palette.onFill(for: .warning), Colors.ink[600])
+        }
 
         XCTAssertEqual(palette.onAccent, palette.colorOnAccent)
-        XCTAssertEqual(palette.accentText, palette.colorPrimary[textShade])
+        XCTAssertEqual(palette.accentText, palette.colorPrimary[accentShade])
         XCTAssertEqual(palette.accentSurface, palette.accent.opacity(0.12))
         XCTAssertEqual(palette.accentHairline, palette.accent.opacity(0.25))
 
-        XCTAssertEqual(palette.danger, palette.colorDanger[palette.nativeTintShade])
+        XCTAssertEqual(palette.danger, palette.colorDanger[fillShade])
         XCTAssertEqual(palette.dangerText, palette.colorDanger[textShade])
         XCTAssertEqual(palette.dangerSurface, palette.danger.opacity(0.12))
         XCTAssertEqual(palette.dangerHairline, palette.danger.opacity(0.25))
 
-        XCTAssertEqual(palette.warn, palette.colorWarning[palette.nativeTintShade])
+        XCTAssertEqual(palette.warn, palette.colorWarning[warningShade])
         XCTAssertEqual(palette.warnText, palette.colorWarning[textShade])
         XCTAssertEqual(palette.warnSurface, palette.warn.opacity(0.12))
         XCTAssertEqual(palette.warnHairline, palette.warn.opacity(0.25))
 
-        XCTAssertEqual(palette.success, palette.colorSuccess[palette.nativeTintShade])
+        XCTAssertEqual(palette.success, palette.colorSuccess[fillShade])
         XCTAssertEqual(palette.successText, palette.colorSuccess[textShade])
         XCTAssertEqual(palette.successSurface, palette.success.opacity(0.12))
 
-        XCTAssertEqual(palette.info, palette.colorInfo[palette.nativeTintShade])
+        XCTAssertEqual(palette.info, palette.colorInfo[fillShade])
         XCTAssertEqual(palette.infoText, palette.colorInfo[textShade])
         XCTAssertEqual(palette.infoSurface, palette.info.opacity(0.12))
 
@@ -108,7 +115,7 @@ final class PaletteTests: XCTestCase {
   func testSwatchColorsAndMetadata() {
     XCTAssertEqual(
       ThemeFamily.drawn,
-      [.bright, .studio, .frost, .graphite, .ember, .nocturne]
+      [.bright, .cobalt, .frost, .graphite, .ember, .nocturne]
     )
     for family in ThemeFamily.allCases {
       XCTAssertFalse(family.displayName.isEmpty, family.rawValue)
@@ -129,9 +136,9 @@ final class PaletteTests: XCTestCase {
   }
 
   func testMobileThemeViewModifierOverloadsCompile() {
-    let defaultThemed = Text("Hello").mobileTheme(.studio)
-    let schemeThemed = Text("Hello").mobileTheme(.studio, colorScheme: .dark)
-    let modeThemed = Text("Hello").mobileTheme(.studio, mode: .system)
+    let defaultThemed = Text("Hello").mobileTheme(.cobalt)
+    let schemeThemed = Text("Hello").mobileTheme(.cobalt, colorScheme: .dark)
+    let modeThemed = Text("Hello").mobileTheme(.cobalt, mode: .system)
     XCTAssertNotNil(defaultThemed)
     XCTAssertNotNil(schemeThemed)
     XCTAssertNotNil(modeThemed)
@@ -139,14 +146,14 @@ final class PaletteTests: XCTestCase {
 
   func testPaletteIsPointerSizedEquatableWithCopyOnWriteIsolation() {
     XCTAssertEqual(MemoryLayout<Palette>.size, MemoryLayout<AnyObject>.size)
-    let original = Palette.studioLight
-    XCTAssertEqual(original, Palette.studioLight)
-    XCTAssertNotEqual(original, Palette.studioDark)
+    let original = Palette.cobaltLight
+    XCTAssertEqual(original, Palette.cobaltLight)
+    XCTAssertNotEqual(original, Palette.cobaltDark)
 
     var copy = original
     XCTAssertEqual(copy, original)
     copy.colorSurface = .red
     XCTAssertNotEqual(copy, original)
-    XCTAssertEqual(original, Palette.studioLight)
+    XCTAssertEqual(original, Palette.cobaltLight)
   }
 }

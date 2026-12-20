@@ -69,6 +69,20 @@ public enum Colors {
     950: Color(argb: 0xFF2A_1C6B),
   ])
 
+  public static let cobalt = ColorSwatch([
+    50: Color(argb: 0xFFEE_F6FF),
+    100: Color(argb: 0xFFD8_EBFF),
+    200: Color(argb: 0xFFB7_DBFF),
+    300: Color(argb: 0xFF8E_C5FF),
+    400: Color(argb: 0xFF50_A2FF),
+    500: Color(argb: 0xFF28_85FB),
+    600: Color(argb: 0xFF25_63EB),
+    700: Color(argb: 0xFF1D_4ED8),
+    800: Color(argb: 0xFF09_3D90),
+    900: Color(argb: 0xFF0C_3270),
+    950: Color(argb: 0xFF08_1F46),
+  ])
+
   public static let debianDark = ColorSwatch([
     50: Color(argb: 0xFFF2_F7FF),
     100: Color(argb: 0xFFE0_EDFE),

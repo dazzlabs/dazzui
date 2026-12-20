@@ -379,9 +379,9 @@ test('generates one Rust module per story, a registry and React family groups', 
   assert.match(storiesIndexRust([story]), /icon_button::STORY/)
   assert.match(
     themesRust([
-      { title: 'DazzUI', families: [{ value: 'studio', title: 'Studio' }] },
+      { title: 'DazzUI', families: [{ value: 'cobalt', title: 'Cobalt' }] },
     ]),
-    /Family \{ value: "studio", title: "Studio" \}/
+    /Family \{ value: "cobalt", title: "Cobalt" \}/
   )
 })
 

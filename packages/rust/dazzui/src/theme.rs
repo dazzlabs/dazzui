@@ -200,7 +200,7 @@ impl Theme {
         THEME_META
     }
 
-    /// Looks up a family by its canonical ID (e.g. `"bright"`, `"studio"`).
+    /// Looks up a family by its canonical ID (e.g. `"bright"`, `"cobalt"`).
     pub fn family_meta(family: &str) -> Option<&'static ThemeFamilyMeta> {
         THEME_FAMILIES.iter().find(|entry| entry.family == family)
     }

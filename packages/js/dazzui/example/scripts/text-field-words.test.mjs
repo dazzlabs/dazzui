@@ -52,7 +52,7 @@ test(
       )
       await page.waitForFunction(() => window.conformance)
       await page.evaluate(async () => {
-        await window.conformance.show('text-field/preview', 'studio-light')
+        await window.conformance.show('text-field/preview', 'cobalt-light')
         document.getElementById('root').style.display = 'none'
         window.textFieldWords = await import('/text-field-words.js')
       })

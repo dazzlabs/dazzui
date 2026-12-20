@@ -29,10 +29,10 @@ public class Card : Surface
         {
             CardVariant.Raised => Theme.Brush("color.surface"),
             CardVariant.Outlined => null,
-            CardVariant.Tinted => Theme.Alpha($"color.{Theme.Key(Tint)}.{Theme.Number("focus.ring.shade")}", Theme.Number("wash.surface")),
+            CardVariant.Tinted => Theme.Alpha($"color.{Theme.Key(Tint)}.{Theme.Number("control.color.tinted.surface.normal.shade")}", Theme.Number("wash.surface")),
             _ => Theme.Brush("color.surface-muted")
         };
-        BorderBrush = Variant == CardVariant.Tinted ? Theme.Alpha($"color.{Theme.Key(Tint)}.{Theme.Number("focus.ring.shade")}", Theme.Number("wash.edge")) : Theme.Brush("color.border");
+        BorderBrush = Variant == CardVariant.Tinted ? Theme.Alpha($"color.{Theme.Key(Tint)}.{Theme.Number("control.color.tinted.surface.normal.shade")}", Theme.Number("wash.edge")) : Theme.Brush("color.border");
         BorderThickness = new Thickness(Theme.Number("stroke.hairline"));
         Skin.SetCorner(this, Theme.Number("radius.large"));
         var block = Theme.Number(Size == ControlSize.Large ? "spacing.4" : "spacing.3");
