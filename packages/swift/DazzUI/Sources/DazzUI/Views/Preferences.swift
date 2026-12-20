@@ -78,6 +78,7 @@ public struct SettingsPage<Content: View>: View {
 }
 
 /// Hairline separator between preference rows or blocks.
+/// In a grouped section this replaces the automatic inset separator.
 public struct PreferenceDivider: View {
   public var tone: DividerTone
 
@@ -261,17 +262,33 @@ public struct PreferenceSection<Content: View, Action: View>: View {
 
       if style == .grouped {
         let edge = vars.preferencesGroupedEdgeWidth
-        VStack(alignment: .leading, spacing: vars.strokeHairline) {
+        PreferencesColumnLayout(
+          spacing: vars.strokeHairline, groupedInset: vars.preferencesGroupedInset
+        ) {
           content()
+            .anchorPreference(key: PreferenceRowBounds.self, value: .bounds) { [$0] }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-          ZStack {
-            vars.colorSurfaceGrouped
-            vars.colorBorder
-              .padding(.horizontal, vars.preferencesGroupedInset)
+        .backgroundPreferenceValue(PreferenceRowBounds.self) { anchors in
+          GeometryReader { proxy in
+            // Only automatic separators have a gap. An explicit divider
+            // occupies its own space and keeps its tone.
+            let frames = anchors.map { proxy[$0] }
+            Path { path in
+              for (above, below) in zip(frames, frames.dropFirst()) {
+                let gap = below.minY - above.maxY
+                guard gap > 0 else { continue }
+                path.addRect(CGRect(x: 0, y: above.maxY, width: proxy.size.width,
+                  height: min(gap, vars.strokeHairline)))
+              }
+            }
+            .fill(vars.colorBorder)
           }
+          .padding(.horizontal, vars.preferencesGroupedInset)
+          .allowsHitTesting(false)
         }
+        // A nested section contributes just its own frame to its parent.
+        .transformPreference(PreferenceRowBounds.self) { $0.removeAll() }
         .padding(edge)
         .background(vars.colorSurfaceGrouped)
         .clipShape(RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular))
@@ -453,17 +470,6 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
   }
 
   public var body: some View {
-    let vars = theme.vars
-
-    // Row faces leave the stack background visible only between rows.
-    let surface: Color = switch rowStyle {
-    case .grouped: vars.colorSurfaceGrouped
-    case .plain, .separate: .clear
-    }
-    control.background(surface)
-  }
-
-  @ViewBuilder private var control: some View {
     let vars = theme.vars
     let hoverInset = rowStyle == .plain ? vars.spacing2 : 0
     let separate = rowStyle == .separate
@@ -891,6 +897,14 @@ private struct PreferenceSwatchLayout: Layout {
   }
 }
 
+private struct PreferenceRowBounds: PreferenceKey {
+  static let defaultValue: [Anchor<CGRect>] = []
+
+  static func reduce(value: inout [Anchor<CGRect>], nextValue: () -> [Anchor<CGRect>]) {
+    value.append(contentsOf: nextValue())
+  }
+}
+
 internal struct PreferenceRuleLayoutKey: LayoutValueKey {
   static let defaultValue = false
 }
@@ -905,6 +919,10 @@ extension View {
 /// sits in the middle of the existing gap instead of doubling it.
 private struct PreferencesColumnLayout: Layout {
   var spacing: CGFloat
+  // A grouped section insets explicit rules and leaves no gap beside them.
+  var groupedInset: CGFloat? = nil
+
+  private var ruleSpacing: CGFloat { groupedInset == nil ? spacing / 2 : 0 }
 
   static var layoutProperties: LayoutProperties {
     var properties = LayoutProperties()
@@ -928,7 +946,7 @@ private struct PreferencesColumnLayout: Layout {
       let size = subview.sizeThatFits(childProposal)
       let currentIsRule = subview[PreferenceRuleLayoutKey.self]
       if index > 0 {
-        totalHeight += (previousWasRule || currentIsRule) ? spacing / 2 : spacing
+        totalHeight += (previousWasRule || currentIsRule) ? ruleSpacing : spacing
       }
       maxWidth = max(maxWidth, size.width)
       totalHeight += size.height
@@ -954,12 +972,13 @@ private struct PreferencesColumnLayout: Layout {
       let size = subview.sizeThatFits(childProposal)
       let currentIsRule = subview[PreferenceRuleLayoutKey.self]
       if index > 0 {
-        y += (previousWasRule || currentIsRule) ? spacing / 2 : spacing
+        y += (previousWasRule || currentIsRule) ? ruleSpacing : spacing
       }
+      let inset = currentIsRule ? groupedInset ?? 0 : 0
       subview.place(
-        at: CGPoint(x: bounds.minX, y: y),
+        at: CGPoint(x: bounds.minX + inset, y: y),
         anchor: .topLeading,
-        proposal: ProposedViewSize(width: bounds.width, height: size.height)
+        proposal: ProposedViewSize(width: max(0, bounds.width - 2 * inset), height: size.height)
       )
       y += size.height
       previousWasRule = currentIsRule
