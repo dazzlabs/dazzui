@@ -6,6 +6,81 @@ import XCTest
 
 @MainActor
 final class PreferenceSectionTests: XCTestCase {
+  func testGroupedSeparatorsAndCustomContent() throws {
+    let vars = ThemeName.nocturneLight.variables
+    let scale: CGFloat = 2
+    func render<Content: View>(
+      @ViewBuilder _ content: @escaping () -> Content
+    ) throws -> NSBitmapImageRep {
+      let renderer = ImageRenderer(content: PreferenceSection(variant: .grouped, content: content)
+        .frame(width: 460).background(Color.white).theme(.nocturneLight))
+      renderer.scale = scale
+      return NSBitmapImageRep(cgImage: try XCTUnwrap(renderer.cgImage))
+    }
+
+    let rows = try render {
+      PreferenceRow(title: "Mode")
+      PreferenceRow(title: "Size")
+    }
+    let divided = try render {
+      PreferenceRow(title: "Mode")
+      PreferenceDivider()
+      PreferenceRow(title: "Size")
+    }
+    let mixed = try render {
+      PreferenceRow(title: "Mode")
+      HStack {
+        Text("Preview")
+        Spacer()
+        Text("Nocturne")
+      }.padding(.vertical, 12)
+    }
+    let custom = try render {
+      Text("Preview").frame(maxWidth: .infinity, alignment: .leading).padding(12)
+    }
+
+    let dynamic = try render {
+      ForEach(["Mode", "Size", "Preview"], id: \.self) { title in
+        if title == "Preview" { PreferenceDivider(tone: .muted) }
+        PreferenceRow(title: title)
+      }
+    }
+
+    // The middle column is free of text in all samples.
+    let x = rows.pixelsWide / 2
+    let edge = Int(vars.preferencesGroupedEdgeWidth * scale)
+    let inset = edge + Int(vars.preferencesGroupedInset * scale)
+    let thickness = Int(vars.strokeHairline * scale)
+    let start = (rows.pixelsHigh - thickness) / 2
+    let surface = try XCTUnwrap(rows.colorAt(x: x, y: edge + 1))
+    let rule = try XCTUnwrap(rows.colorAt(x: x, y: start))
+    XCTAssertNotEqual(surface, rule)
+    XCTAssertEqual(divided.pixelsHigh, rows.pixelsHigh)
+    let line = start..<(start + thickness)
+    for (name, image) in [("rows", rows), ("divided", divided), ("mixed", mixed)] {
+      let interior = edge..<(image.pixelsHigh - edge)
+      let mismatch = interior.first { y in
+        image.colorAt(x: x, y: y) != (line.contains(y) ? rule : surface)
+      }
+      XCTAssertNil(mismatch, name)
+      for y in line {
+        XCTAssertEqual(image.colorAt(x: inset - 1, y: y), surface, name)
+        XCTAssertEqual(image.colorAt(x: inset, y: y), rule, name)
+        XCTAssertEqual(image.colorAt(x: image.pixelsWide - inset - 1, y: y), rule, name)
+        XCTAssertEqual(image.colorAt(x: image.pixelsWide - inset, y: y), surface, name)
+      }
+    }
+    let interior = edge..<(custom.pixelsHigh - edge)
+    XCTAssertNil(interior.first { custom.colorAt(x: x, y: $0) != surface })
+
+    let stride = start - edge + thickness
+    XCTAssertEqual(dynamic.pixelsHigh, rows.pixelsHigh + stride)
+    XCTAssertEqual(dynamic.colorAt(x: x, y: start), rule)
+    let muted = try XCTUnwrap(dynamic.colorAt(x: x, y: start + stride))
+    XCTAssertNotEqual(muted, surface)
+    XCTAssertNotEqual(muted, rule)
+  }
+
   func testTopIconCentersOnFirstTitleLine() throws {
     for name in [ThemeName.brightLight, .emberDark, .windows11Light] {
       let vars = name.variables
