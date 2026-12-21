@@ -33,7 +33,7 @@ function Window({ loaded }: { loaded: Loaded }) {
   const id = themeId(lens.theme)
 
   useEffect(() => {
-    applyTheme(document.documentElement, lens.theme)
+    applyTheme(document.documentElement, lens.theme).catch(console.error)
   }, [id])
 
   return (

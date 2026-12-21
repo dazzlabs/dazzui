@@ -813,7 +813,7 @@ public sealed class NumberField : Surface
         box.Background = focused && !Invalid ? Theme.Brush("color.surface") : new SolidColorBrush(((SolidColorBrush)editor.Background).Color);
         box.BorderBrush = focused || Invalid ? Theme.Brush($"color.{(Invalid ? "danger" : Theme.Key(Tint))}.600") : new SolidColorBrush(((SolidColorBrush)editor.BorderBrush).Color);
         box.BorderThickness = new Thickness(Theme.Number("stroke.hairline"));
-        box.CornerRadius = new CornerRadius(Math.Min(Theme.Number("control.field.radius"), height / 2));
+        box.CornerRadius = new CornerRadius(Math.Min(Theme.Number("radius.medium"), height / 2));
         box.Height = height;
         var block = Theme.Number($"control.{Theme.Key(Size)}.padding.block");
         box.Padding = new Thickness(Theme.Number($"control.{Theme.Key(Size)}.padding.inline"), block, Theme.Number("spacing.1"), block);

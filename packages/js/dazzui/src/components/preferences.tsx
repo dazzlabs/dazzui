@@ -41,7 +41,7 @@ export interface PreferenceSectionProps extends Omit<
   action?: ReactNode
   /** A muted note under the rows, for what the section cannot fit. */
   footer?: ReactNode
-  /** Auto follows the theme. Grouped always joins rows with inset separators. */
+  /** Both auto and grouped join rows with inset separators. */
   variant?: PreferenceSectionVariant
 }
 

@@ -30,7 +30,7 @@ export function App() {
   const platforms = parsePlatforms(platformsValue)
 
   useEffect(() => {
-    applyTheme(document.documentElement, theme, systemDark)
+    applyTheme(document.documentElement, theme, systemDark).catch(console.error)
   }, [theme.family, theme.mode, systemDark])
 
   return (

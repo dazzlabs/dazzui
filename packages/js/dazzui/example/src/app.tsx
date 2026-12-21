@@ -12,7 +12,7 @@ export function App() {
   const id = themeId(theme)
 
   useEffect(() => {
-    applyTheme(document.documentElement, parseTheme(id))
+    applyTheme(document.documentElement, parseTheme(id)).catch(console.error)
   }, [id])
 
   return (

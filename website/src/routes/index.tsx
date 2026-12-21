@@ -2,6 +2,7 @@ import {
   Badge,
   CodeBlock,
   Icon,
+  THEMES,
   THEME_FAMILY_META,
   useTheme,
 } from '@dazzlabs/dazzui'
@@ -114,7 +115,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             {CATALOG_STORIES.length} {isZh ? '个组件文档' : 'components'}
           </Badge>
           <Badge variant="outlined" tint="neutral" size="small">
-            56 {isZh ? '套主题' : 'themes'}
+            {THEMES.length} {isZh ? '套主题' : 'themes'}
           </Badge>
         </div>
 

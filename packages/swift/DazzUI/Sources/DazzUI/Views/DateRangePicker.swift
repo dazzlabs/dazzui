@@ -364,7 +364,7 @@ public struct DateRangePicker: View {
     let glass = allowsGlass && enabled && state != .error
     let iconInk = glass ? vars.colorContentMuted : vars.colorContentSubtle
 
-    return Pressable(action: toggle, enabled: enabled, cornerRadius: vars.controlFieldRadius) {
+    return Pressable(action: toggle, enabled: enabled, cornerRadius: vars.radiusMedium) {
       interaction in
       DateRangeTriggerBox(
         minWidth: vars.dateRangePickerTriggerMinWidth,
@@ -398,7 +398,7 @@ public struct DateRangePicker: View {
           enabled: enabled,
           focused: focused || open
         ),
-        cornerRadius: vars.controlFieldRadius,
+        cornerRadius: vars.radiusMedium,
         vars: vars, glass: glass
       )
       .glassPress(glass && interaction.pressed)

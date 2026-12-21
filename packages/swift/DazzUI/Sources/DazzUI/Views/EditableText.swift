@@ -55,7 +55,7 @@ import SwiftUI
         if editing {
           Color.clear.fieldChrome(
             FieldStyle(vars: v, tint: .primary, invalid: false, enabled: enabled, focused: focused),
-            cornerRadius: v.controlFieldRadius, vars: v, glass: allowsGlass && enabled)
+            cornerRadius: v.radiusMedium, vars: v, glass: allowsGlass && enabled)
         }
       }
       .foregroundStyle(enabled ? v.colorContent : v.colorContentFaint)

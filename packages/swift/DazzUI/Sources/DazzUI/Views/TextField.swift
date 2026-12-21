@@ -545,7 +545,7 @@ public struct TextField: View {
           ),
           // A growing box takes the container corner; a single line takes the
           // field corner, one step above the buttons' in every drawn family.
-          cornerRadius: multiline ? vars.radiusLarge : vars.controlFieldRadius,
+          cornerRadius: multiline ? vars.radiusLarge : vars.radiusMedium,
           vars: vars, grouped: grouped, glass: glass
         )
       }
@@ -737,7 +737,7 @@ public struct Select<Value: Hashable>: View {
     return Pressable(
       action: { open.toggle() },
       enabled: enabled,
-      cornerRadius: vars.controlFieldRadius
+      cornerRadius: vars.radiusMedium
     ) { interaction in
       HStack(spacing: vars.spacing2) {
         ZStack(alignment: .leading) {
@@ -773,7 +773,7 @@ public struct Select<Value: Hashable>: View {
           enabled: enabled,
           focused: focused || open
         ),
-        cornerRadius: vars.controlFieldRadius,
+        cornerRadius: vars.radiusMedium,
         vars: vars, grouped: grouped, glass: glass
       )
       .rule(grouped ? vars.colorBorderStrong : .clear, edge: .trailing, width: vars.strokeHairline)
@@ -915,7 +915,7 @@ public struct FieldValue<Content: View>: View {
       .frame(height: metrics.size)
       .fieldChrome(
         FieldStyle(vars: vars, tint: .primary, invalid: false, enabled: true, focused: false),
-        cornerRadius: vars.controlFieldRadius,
+        cornerRadius: vars.radiusMedium,
         vars: vars
       )
   }

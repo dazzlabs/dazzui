@@ -97,7 +97,7 @@ pub fn field(
         .w_full()
         .px(px(size.profile(t).padding_inline))
         .py(px(size.profile(t).padding_block))
-        .rounded(px(t.control_field_radius))
+        .rounded(px(t.radius_medium))
         .border(px(t.stroke_hairline))
         .border_color(if error {
             ramp.shade(600).hsla()

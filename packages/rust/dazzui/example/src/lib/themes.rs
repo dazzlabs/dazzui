@@ -49,6 +49,10 @@ pub static THEME_FAMILY_GROUPS: &[ThemeFamilyGroup] = &[
                 title: "Tokyo Night",
             },
             ThemeFamily {
+                value: "omarchy-anduril-bluechip",
+                title: "Anduril Bluechip",
+            },
+            ThemeFamily {
                 value: "omarchy-catppuccin",
                 title: "Catppuccin",
             },
@@ -75,6 +79,10 @@ pub static THEME_FAMILY_GROUPS: &[ThemeFamilyGroup] = &[
             ThemeFamily {
                 value: "omarchy-hackerman",
                 title: "Hackerman",
+            },
+            ThemeFamily {
+                value: "omarchy-jade-horse",
+                title: "Jade Horse",
             },
             ThemeFamily {
                 value: "omarchy-kanagawa",
@@ -105,10 +113,6 @@ pub static THEME_FAMILY_GROUPS: &[ThemeFamilyGroup] = &[
                 title: "Nord",
             },
             ThemeFamily {
-                value: "omarchy-osaka-jade",
-                title: "Osaka Jade",
-            },
-            ThemeFamily {
                 value: "omarchy-retro-82",
                 title: "Retro 82",
             },
@@ -123,6 +127,10 @@ pub static THEME_FAMILY_GROUPS: &[ThemeFamilyGroup] = &[
             ThemeFamily {
                 value: "omarchy-solitude",
                 title: "Solitude",
+            },
+            ThemeFamily {
+                value: "omarchy-starship",
+                title: "Starship",
             },
             ThemeFamily {
                 value: "omarchy-vantablack",

@@ -158,7 +158,7 @@ public struct NumberField: View {
         enabled: enabled,
         focused: focused
       ),
-      cornerRadius: vars.controlFieldRadius,
+      cornerRadius: vars.radiusMedium,
       vars: vars,
       glass: glassField
     )

@@ -293,7 +293,7 @@ export struct DazzOtpField {
             .textAlign(TextAlign.Center).fontColor(this.ink())
             .caretColor(this.tokens.color(this.tintName() + '.600'))
             .backgroundColor(Color.Transparent).borderWidth(0)
-            .borderRadius(this.tokens.metric('control.field.radius'))
+            .borderRadius(this.tokens.metric('radius.medium'))
             .enabled(!this.disabled)
             .tabIndex(index === this.activeIndex() ? 0 : -1)
             .accessibilityText(this.accessibilityLabel + ', ' +
@@ -352,13 +352,13 @@ export struct DazzOtpField {
           .border({
             width: this.tokens.metric('stroke.hairline'),
             color: this.edge(index),
-            radius: this.tokens.metric('control.field.radius'),
+            radius: this.tokens.metric('radius.medium'),
           })
           .outline({
             width: this.focused === index
               ? this.tokens.metric('focus.width') : 0,
             color: this.tokens.focusGlow(this.tintName()),
-            radius: this.tokens.metric('control.field.radius'),
+            radius: this.tokens.metric('radius.medium'),
           })
           .enabled(!this.disabled).accessibilityLevel('no')
           .onClick(() => this.focus(index))

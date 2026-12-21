@@ -927,6 +927,73 @@ public extension Palette {
     tintProfile: 0
   )
 
+  /// The `omarchy-anduril-bluechip-light` counterpart of ``brightLight``.
+  ///
+  /// Every token that moves under this theme is named here; the rest fall
+  /// through to the initialiser's defaults, and the computed properties
+  /// follow this instance.
+  static let omarchyAndurilBluechipLight = Palette(
+    colorPrimary: Colors.omarchyAndurilBluechipLight,
+    colorCanvas: Color(argb: 0xFFE4_E5E3),
+    colorSurface: Color(argb: 0xFFF6_F6F4),
+    colorSurfaceMuted: Color(argb: 0xFFEE_EFED),
+    colorSurfaceSunken: Color(argb: 0xFFD8_D8D7),
+    colorSurfaceSubtle: Color(argb: 0x0F0A_0B0C),
+    colorSurfaceInset: Color(argb: 0xFFE6_E6E5),
+    colorSurfaceRaised: Color(argb: 0xFFF6_F6F4),
+    colorSurfaceOverlay: Color(argb: 0xFFF6_F6F4),
+    colorSurfaceChrome: Color(argb: 0xFFEE_EFED),
+    colorSurfaceColumn: Color(argb: 0xFFF1_F1F0),
+    colorContent: Color(argb: 0xFF0A_0B0C),
+    colorContentSecondary: Color(argb: 0xFF34_3536),
+    colorContentNav: Color(argb: 0xFF4C_4D4D),
+    colorContentMuted: Color(argb: 0xFF5F_6060),
+    colorContentSubtle: Color(argb: 0xFF80_8180),
+    colorContentFaint: Color(argb: 0xFFA1_A1A0),
+    colorBorder: Color(argb: 0x210A_0B0C),
+    colorBorderStrong: Color(argb: 0x2B0A_0B0C),
+    colorBorderMuted: Color(argb: 0xFF9C_9D9C),
+    colorOnAccent: Color(argb: 0xFFF6_F6F4),
+    colorSurfaceGrouped: Color(argb: 0xFFF4_F4F2),
+    tintProfile: 0
+  )
+
+  /// The `omarchy-anduril-bluechip-dark` counterpart of ``brightLight``.
+  ///
+  /// Every token that moves under this theme is named here; the rest fall
+  /// through to the initialiser's defaults, and the computed properties
+  /// follow this instance.
+  static let omarchyAndurilBluechipDark = Palette(
+    colorPrimary: Colors.omarchyAndurilBluechipDark,
+    colorSuccess: Colors.greenDark,
+    colorWarning: Colors.amberDark,
+    colorDanger: Colors.redDark,
+    colorCanvas: Color(argb: 0xFF03_0304),
+    colorSurface: Color(argb: 0xFF0A_0B0C),
+    colorSurfaceMuted: Color(argb: 0xFF13_1414),
+    colorSurfaceSunken: Color(argb: 0xFF21_2222),
+    colorSurfaceSubtle: Color(argb: 0x13D6_D4CD),
+    colorSurfaceInset: Color(argb: 0xFF19_1A1A),
+    colorSurfaceRaised: Color(argb: 0xFF37_3736),
+    colorSurfaceOverlay: Color(argb: 0xFF13_1414),
+    colorSurfaceChrome: Color(argb: 0xFF13_1414),
+    colorSurfaceColumn: Color(argb: 0xFF05_0506),
+    colorContent: Color(argb: 0xFFD6_D4CD),
+    colorContentSecondary: Color(argb: 0xFFB1_B0AA),
+    colorContentNav: Color(argb: 0xFF9D_9C97),
+    colorContentMuted: Color(argb: 0xFF8D_8C88),
+    colorContentSubtle: Color(argb: 0xFF70_706D),
+    colorContentFaint: Color(argb: 0xFF53_5351),
+    colorBorder: Color(argb: 0x29D6_D4CD),
+    colorBorderStrong: Color(argb: 0x33D6_D4CD),
+    colorBorderMuted: Color(argb: 0xFF58_5755),
+    colorOnAccent: Color(argb: 0xFF0A_0B0C),
+    colorSurfaceGrouped: Color(argb: 0xFF14_1516),
+    nativeTintShade: 500,
+    isDark: true,
+    tintProfile: 0
+  )
+
   /// The `omarchy-catppuccin-light` counterpart of ``brightLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
@@ -1391,6 +1458,73 @@ public extension Palette {
     colorBorderMuted: Color(argb: 0xFF5B_656F),
     colorOnAccent: Color(argb: 0xFF0B_0C16),
     colorSurfaceGrouped: Color(argb: 0xFF15_161F),
+    nativeTintShade: 500,
+    isDark: true,
+    tintProfile: 0
+  )
+
+  /// The `omarchy-jade-horse-light` counterpart of ``brightLight``.
+  ///
+  /// Every token that moves under this theme is named here; the rest fall
+  /// through to the initialiser's defaults, and the computed properties
+  /// follow this instance.
+  static let omarchyJadeHorseLight = Palette(
+    colorPrimary: Colors.omarchyJadeHorseLight,
+    colorCanvas: Color(argb: 0xFFE6_EAE7),
+    colorSurface: Color(argb: 0xFFF8_FBF9),
+    colorSurfaceMuted: Color(argb: 0xFFF0_F4F2),
+    colorSurfaceSunken: Color(argb: 0xFFD8_DDDB),
+    colorSurfaceSubtle: Color(argb: 0x0F14_2620),
+    colorSurfaceInset: Color(argb: 0xFFE7_EBE9),
+    colorSurfaceRaised: Color(argb: 0xFFF8_FBF9),
+    colorSurfaceOverlay: Color(argb: 0xFFF8_FBF9),
+    colorSurfaceChrome: Color(argb: 0xFFF0_F4F2),
+    colorSurfaceColumn: Color(argb: 0xFFF3_F6F4),
+    colorContent: Color(argb: 0xFF14_2620),
+    colorContentSecondary: Color(argb: 0xFF3D_4C47),
+    colorContentNav: Color(argb: 0xFF54_625D),
+    colorContentMuted: Color(argb: 0xFF66_736E),
+    colorContentSubtle: Color(argb: 0xFF86_918D),
+    colorContentFaint: Color(argb: 0xFFA6_AEAB),
+    colorBorder: Color(argb: 0x2114_2620),
+    colorBorderStrong: Color(argb: 0x2B14_2620),
+    colorBorderMuted: Color(argb: 0xFFA1_AAA7),
+    colorOnAccent: Color(argb: 0xFFF8_FBF9),
+    colorSurfaceGrouped: Color(argb: 0xFFF6_F9F7),
+    tintProfile: 0
+  )
+
+  /// The `omarchy-jade-horse-dark` counterpart of ``brightLight``.
+  ///
+  /// Every token that moves under this theme is named here; the rest fall
+  /// through to the initialiser's defaults, and the computed properties
+  /// follow this instance.
+  static let omarchyJadeHorseDark = Palette(
+    colorPrimary: Colors.omarchyJadeHorseDark,
+    colorSuccess: Colors.greenDark,
+    colorWarning: Colors.amberDark,
+    colorDanger: Colors.redDark,
+    colorCanvas: Color(argb: 0xFF12_211C),
+    colorSurface: Color(argb: 0xFF14_2620),
+    colorSurfaceMuted: Color(argb: 0xFF1B_2D26),
+    colorSurfaceSunken: Color(argb: 0xFF2A_3C35),
+    colorSurfaceSubtle: Color(argb: 0x12DF_EDE5),
+    colorSurfaceInset: Color(argb: 0xFF21_332C),
+    colorSurfaceRaised: Color(argb: 0xFF41_534C),
+    colorSurfaceOverlay: Color(argb: 0xFF1B_2D26),
+    colorSurfaceChrome: Color(argb: 0xFF1B_2D26),
+    colorSurfaceColumn: Color(argb: 0xFF12_221D),
+    colorContent: Color(argb: 0xFFDF_EDE5),
+    colorContentSecondary: Color(argb: 0xFFBA_C9C2),
+    colorContentNav: Color(argb: 0xFFA6_B5AE),
+    colorContentMuted: Color(argb: 0xFF96_A59E),
+    colorContentSubtle: Color(argb: 0xFF7A_8A83),
+    colorContentFaint: Color(argb: 0xFF5D_6E67),
+    colorBorder: Color(argb: 0x29DF_EDE5),
+    colorBorderStrong: Color(argb: 0x33DF_EDE5),
+    colorBorderMuted: Color(argb: 0xFF61_726B),
+    colorOnAccent: Color(argb: 0xFF14_2620),
+    colorSurfaceGrouped: Color(argb: 0xFF1D_2F29),
     nativeTintShade: 500,
     isDark: true,
     tintProfile: 0
@@ -1865,73 +1999,6 @@ public extension Palette {
     tintProfile: 0
   )
 
-  /// The `omarchy-osaka-jade-light` counterpart of ``brightLight``.
-  ///
-  /// Every token that moves under this theme is named here; the rest fall
-  /// through to the initialiser's defaults, and the computed properties
-  /// follow this instance.
-  static let omarchyOsakaJadeLight = Palette(
-    colorPrimary: Colors.omarchyOsakaJadeLight,
-    colorCanvas: Color(argb: 0xFFDF_E1D8),
-    colorSurface: Color(argb: 0xFFF1_F2E8),
-    colorSurfaceMuted: Color(argb: 0xFFE9_EBE1),
-    colorSurfaceSunken: Color(argb: 0xFFD2_D4CB),
-    colorSurfaceSubtle: Color(argb: 0x0F11_1C18),
-    colorSurfaceInset: Color(argb: 0xFFE1_E2D9),
-    colorSurfaceRaised: Color(argb: 0xFFF1_F2E8),
-    colorSurfaceOverlay: Color(argb: 0xFFF1_F2E8),
-    colorSurfaceChrome: Color(argb: 0xFFE9_EBE1),
-    colorSurfaceColumn: Color(argb: 0xFFEC_EDE4),
-    colorContent: Color(argb: 0xFF11_1C18),
-    colorContentSecondary: Color(argb: 0xFF39_433D),
-    colorContentNav: Color(argb: 0xFF50_5852),
-    colorContentMuted: Color(argb: 0xFF62_6963),
-    colorContentSubtle: Color(argb: 0xFF81_8780),
-    colorContentFaint: Color(argb: 0xFFA0_A59D),
-    colorBorder: Color(argb: 0x2111_1C18),
-    colorBorderStrong: Color(argb: 0x2B11_1C18),
-    colorBorderMuted: Color(argb: 0xFF9C_A199),
-    colorOnAccent: Color(argb: 0xFFF1_F2E8),
-    colorSurfaceGrouped: Color(argb: 0xFFEF_F0E6),
-    tintProfile: 0
-  )
-
-  /// The `omarchy-osaka-jade-dark` counterpart of ``brightLight``.
-  ///
-  /// Every token that moves under this theme is named here; the rest fall
-  /// through to the initialiser's defaults, and the computed properties
-  /// follow this instance.
-  static let omarchyOsakaJadeDark = Palette(
-    colorPrimary: Colors.omarchyOsakaJadeDark,
-    colorSuccess: Colors.greenDark,
-    colorWarning: Colors.amberDark,
-    colorDanger: Colors.redDark,
-    colorCanvas: Color(argb: 0xFF0E_1714),
-    colorSurface: Color(argb: 0xFF11_1C18),
-    colorSurfaceMuted: Color(argb: 0xFF18_221D),
-    colorSurfaceSunken: Color(argb: 0xFF27_3128),
-    colorSurfaceSubtle: Color(argb: 0x12C1_C497),
-    colorSurfaceInset: Color(argb: 0xFF1E_2921),
-    colorSurfaceRaised: Color(argb: 0xFF3F_4839),
-    colorSurfaceOverlay: Color(argb: 0xFF18_221D),
-    colorSurfaceChrome: Color(argb: 0xFF18_221D),
-    colorSurfaceColumn: Color(argb: 0xFF0F_1815),
-    colorContent: Color(argb: 0xFFC1_C497),
-    colorContentSecondary: Color(argb: 0xFFA1_A680),
-    colorContentNav: Color(argb: 0xFF90_9573),
-    colorContentMuted: Color(argb: 0xFF82_8869),
-    colorContentSubtle: Color(argb: 0xFF69_7058),
-    colorContentFaint: Color(argb: 0xFF50_5846),
-    colorBorder: Color(argb: 0x29C1_C497),
-    colorBorderStrong: Color(argb: 0x33C1_C497),
-    colorBorderMuted: Color(argb: 0xFF54_5C48),
-    colorOnAccent: Color(argb: 0xFF11_1C18),
-    colorSurfaceGrouped: Color(argb: 0xFF1B_2521),
-    nativeTintShade: 500,
-    isDark: true,
-    tintProfile: 0
-  )
-
   /// The `omarchy-retro-82-light` counterpart of ``brightLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
@@ -2195,6 +2262,73 @@ public extension Palette {
     colorBorderMuted: Color(argb: 0xFF57_595B),
     colorOnAccent: Color(argb: 0xFF10_1315),
     colorSurfaceGrouped: Color(argb: 0xFF1A_1C1E),
+    nativeTintShade: 500,
+    isDark: true,
+    tintProfile: 0
+  )
+
+  /// The `omarchy-starship-light` counterpart of ``brightLight``.
+  ///
+  /// Every token that moves under this theme is named here; the rest fall
+  /// through to the initialiser's defaults, and the computed properties
+  /// follow this instance.
+  static let omarchyStarshipLight = Palette(
+    colorPrimary: Colors.omarchyStarshipLight,
+    colorCanvas: Color(argb: 0xFFEB_EBEC),
+    colorSurface: Color(argb: 0xFFFD_FDFD),
+    colorSurfaceMuted: Color(argb: 0xFFF5_F5F6),
+    colorSurfaceSunken: Color(argb: 0xFFDE_DEDF),
+    colorSurfaceSubtle: Color(argb: 0x0F1C_1C1E),
+    colorSurfaceInset: Color(argb: 0xFFED_EDEE),
+    colorSurfaceRaised: Color(argb: 0xFFFD_FDFD),
+    colorSurfaceOverlay: Color(argb: 0xFFFD_FDFD),
+    colorSurfaceChrome: Color(argb: 0xFFF5_F5F6),
+    colorSurfaceColumn: Color(argb: 0xFFF8_F8F9),
+    colorContent: Color(argb: 0xFF1C_1C1E),
+    colorContentSecondary: Color(argb: 0xFF45_4546),
+    colorContentNav: Color(argb: 0xFF5B_5B5C),
+    colorContentMuted: Color(argb: 0xFF6D_6D6E),
+    colorContentSubtle: Color(argb: 0xFF8D_8D8E),
+    colorContentFaint: Color(argb: 0xFFAC_ACAD),
+    colorBorder: Color(argb: 0x211C_1C1E),
+    colorBorderStrong: Color(argb: 0x2B1C_1C1E),
+    colorBorderMuted: Color(argb: 0xFFA8_A8A8),
+    colorOnAccent: Color(argb: 0xFFFD_FDFD),
+    colorSurfaceGrouped: Color(argb: 0xFFFB_FBFB),
+    tintProfile: 0
+  )
+
+  /// The `omarchy-starship-dark` counterpart of ``brightLight``.
+  ///
+  /// Every token that moves under this theme is named here; the rest fall
+  /// through to the initialiser's defaults, and the computed properties
+  /// follow this instance.
+  static let omarchyStarshipDark = Palette(
+    colorPrimary: Colors.omarchyStarshipDark,
+    colorSuccess: Colors.greenDark,
+    colorWarning: Colors.amberDark,
+    colorDanger: Colors.redDark,
+    colorCanvas: Color(argb: 0xFF18_181A),
+    colorSurface: Color(argb: 0xFF1C_1C1E),
+    colorSurfaceMuted: Color(argb: 0xFF23_2325),
+    colorSurfaceSunken: Color(argb: 0xFF31_3133),
+    colorSurfaceSubtle: Color(argb: 0x12F5_F5F7),
+    colorSurfaceInset: Color(argb: 0xFF29_292B),
+    colorSurfaceRaised: Color(argb: 0xFF48_484A),
+    colorSurfaceOverlay: Color(argb: 0xFF23_2325),
+    colorSurfaceChrome: Color(argb: 0xFF23_2325),
+    colorSurfaceColumn: Color(argb: 0xFF19_191B),
+    colorContent: Color(argb: 0xFFF5_F5F7),
+    colorContentSecondary: Color(argb: 0xFFCE_CED0),
+    colorContentNav: Color(argb: 0xFFB8_B8BA),
+    colorContentMuted: Color(argb: 0xFFA7_A7A9),
+    colorContentSubtle: Color(argb: 0xFF89_898B),
+    colorContentFaint: Color(argb: 0xFF6A_6A6C),
+    colorBorder: Color(argb: 0x29F5_F5F7),
+    colorBorderStrong: Color(argb: 0x33F5_F5F7),
+    colorBorderMuted: Color(argb: 0xFF6E_6E70),
+    colorOnAccent: Color(argb: 0xFF1C_1C1E),
+    colorSurfaceGrouped: Color(argb: 0xFF25_2527),
     nativeTintShade: 500,
     isDark: true,
     tintProfile: 0

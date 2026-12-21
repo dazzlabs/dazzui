@@ -80,7 +80,7 @@ const gpuiReactScenes = gpui.extensionScenes(gpuiStories, scenes)
 // shared conformance contract or claiming mappings on other platforms.
 for (const platformStories of [flutterStories, swiftStories, winuiStories])
   scenesJson(platformStories)
-const themes = await readThemes(root)
+const themes = await readThemes()
 const variables = await fs.readFile(
   path.join(
     root,

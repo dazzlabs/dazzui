@@ -27,6 +27,26 @@ import { Button, FormField, TextField } from '@dazzlabs/dazzui'
 There is no Tailwind here, and no icon set: `Icon` takes any component that
 renders an `<svg>`.
 
+## Loading Omarchy on demand
+
+Use `dynamic.css` in place of `style.css` when your bundler supports dynamic
+CSS imports. The full `style.css` entry remains available for CSS-only use.
+
+```ts
+import '@dazzlabs/dazzui/dynamic.css'
+import '@dazzlabs/dazzui/components.css'
+import { THEME_FAMILY_META } from '@dazzlabs/dazzui'
+import { loadOmarchy } from '@dazzlabs/dazzui/omarchy'
+
+const family = 'omarchy-tokyo-night'
+await loadOmarchy(family)
+const mode = THEME_FAMILY_META[family].sourceAppearance
+document.documentElement.dataset.theme = family + '-' + mode
+```
+
+The mobile package exposes its own `dynamic.css` and `omarchy` entries.
+The [theme guide](../../../specs/themes.md) covers palette sync and local CSS.
+
 ## Building
 
 ```bash

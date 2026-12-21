@@ -48,7 +48,7 @@ final class PreferenceSectionTests: XCTestCase {
 
     // The middle column is free of text in all samples.
     let x = rows.pixelsWide / 2
-    let edge = Int(vars.preferencesGroupedEdgeWidth * scale)
+    let edge = Int(vars.strokeHairline * scale)
     let inset = edge + Int(vars.preferencesGroupedInset * scale)
     let thickness = Int(vars.strokeHairline * scale)
     let start = (rows.pixelsHigh - thickness) / 2
@@ -99,13 +99,13 @@ final class PreferenceSectionTests: XCTestCase {
       let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
       host.cacheDisplay(in: host.bounds, to: bitmap)
       let scale = CGFloat(bitmap.pixelsHigh) / host.bounds.height
-      let x = Int((vars.preferencesGroupedInset + vars.preferencesGroupedEdgeWidth + 6) * scale)
+      let x = Int((vars.preferencesGroupedInset + vars.strokeHairline + 6) * scale)
       let pixels = (0..<bitmap.pixelsHigh).filter { y in
         guard let c = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { return false }
         return c.redComponent > 0.75 && c.greenComponent < 0.4 && c.blueComponent < 0.4
       }
       let center = CGFloat(try XCTUnwrap(pixels.first, name.rawValue) + XCTUnwrap(pixels.last) + 1) / (2 * scale)
-      let expected = vars.preferencesGroupedEdgeWidth + vars.preferencesGroupedPadding
+      let expected = vars.strokeHairline + vars.preferencesGroupedPadding
         + vars.bodyMedium.lineHeight / 2
       XCTAssertEqual(center, expected, accuracy: 1, name.rawValue)
     }
@@ -125,7 +125,7 @@ final class PreferenceSectionTests: XCTestCase {
       XCTAssertEqual(height(.plain), plain, accuracy: 0.5, name.rawValue)
       let row = max(vars.preferencesGroupedMinHeight,
         vars.bodyMedium.lineHeight + 2 * vars.preferencesGroupedPadding)
-      let edge = vars.preferencesGroupedEdgeWidth
+      let edge = vars.strokeHairline
       let groupedHeight = 2 * (row + edge) + vars.strokeHairline
       XCTAssertEqual(height(.grouped), ceil(groupedHeight), accuracy: 0.5, name.rawValue)
       XCTAssertEqual(height(.automatic), ceil(groupedHeight), accuracy: 0.5, name.rawValue)

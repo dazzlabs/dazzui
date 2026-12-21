@@ -48,7 +48,7 @@ import { importedSelectors } from './scripts/themes.mjs'
  * a choice the app makes, not one the OS makes for it; a host that wants to
  * follow the OS sets the attribute from `prefers-color-scheme` itself.
  *
- * Omarchy's twenty-two families come from `themes/omarchy.yaml`.
+ * Omarchy's families come from `themes/omarchy.yaml`.
  * They apply shared metrics, then `dark` for dark themes, then the roles
  * that `scripts/themes.mjs` derives from each palette.
  *
@@ -104,7 +104,7 @@ export const modeSelectors = [
     ],
     scheme: 'light',
   },
-  ...importedSelectors.families,
+  importedSelectors.metrics,
   {
     mode: 'dark',
     selectors: [
@@ -147,33 +147,8 @@ export const modeSelectors = [
   })),
 ]
 
-/**
- * The themes the mobile packages carry: those that come in pairs. Their
- * generators hand a host a family and let the OS pick its light or dark
- * half, so a theme without a `-light`/`-dark` counterpart would have nowhere
- * to go and stays on the desktop platforms, where a theme is chosen whole.
- * Every theme comes in pairs today; the filter keeps a future single-mode
- * import from breaking the mobile builds. Bright Light is `:root` and pairs
- * with `bright-dark`.
- */
+// Every drawn and synced family supplies both appearances.
 const themeOf = selector => /\[data-theme='([^']+)'\]/.exec(selector)?.[1]
-const allThemes = new Set([
-  'bright-light',
-  ...modeSelectors.flatMap(entry => entry.selectors.map(themeOf)),
-])
-const paired = theme => {
-  const match = /^(.+)-(light|dark)$/.exec(theme)
-  if (!match) return false
-  const other = match[2] === 'light' ? 'dark' : 'light'
-  return allThemes.has(`${match[1]}-${other}`)
-}
-const pairedModeSelectors = modeSelectors
-  .map(entry => ({
-    ...entry,
-    selectors: entry.selectors.filter(selector => paired(themeOf(selector))),
-  }))
-  .filter(entry => entry.selectors.length > 0)
-
 const drawnThemes = new Set(
   DRAWN.flatMap(family => [`${family}-light`, `${family}-dark`])
 )
@@ -269,19 +244,20 @@ export default defineConfig({
     runtimePlugin({ modeSelectors }),
     themesTSPlugin({ modeSelectors }),
     flutterPlugin({ modeSelectors }),
-    swiftUIPlugin({ modeSelectors, mobileModeSelectors: pairedModeSelectors }),
+    swiftUIPlugin({ modeSelectors }),
     winUI3Plugin({ modeSelectors }),
     gpuiPlugin({ modeSelectors }),
     nshPlugin({ modeSelectors }),
     gtk4Plugin({ modeSelectors }),
     harmonyPlugin({ modeSelectors }),
-    harmonyMobilePlugin({ modeSelectors: pairedModeSelectors }),
-    composePlugin({ modeSelectors: pairedModeSelectors }),
-    mobileCSSPlugin({ modeSelectors: pairedModeSelectors }),
+    harmonyMobilePlugin({ modeSelectors }),
+    composePlugin({ modeSelectors }),
+    mobileCSSPlugin({ modeSelectors }),
     css({
       filename: 'html/tokens.css',
       modeSelectors: drawnModeSelectors,
       exclude: [
+        'base.color.omarchy-*.**',
         'control.color.**',
         'focus.ring.*',
         'focus.glow.*',

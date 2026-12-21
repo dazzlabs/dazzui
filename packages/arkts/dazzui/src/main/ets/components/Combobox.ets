@@ -190,7 +190,7 @@ export struct DazzCombobox {
     }.height(this.tokens.fieldSize(this.controlSize)).width('100%')
       .padding({ left: this.tokens.fieldPadding(this.controlSize), right: this.freeText ? this.tokens.fieldPadding(this.controlSize) : this.tokens.metric('spacing.1') })
       .backgroundColor(this.tokens.color(this.disabled ? 'surface-sunken' : this.focused ? 'surface' : 'surface-muted'))
-      .border({ width: this.tokens.metric('stroke.hairline'), color: this.tokens.color(this.focused ? 'primary.600' : 'border-strong'), radius: this.tokens.metric('control.field.radius') })
+      .border({ width: this.tokens.metric('stroke.hairline'), color: this.tokens.color(this.focused ? 'primary.600' : 'border-strong'), radius: this.tokens.metric('radius.medium') })
       .onAreaChange((_previous: Area, next: Area) => { this.fieldWidth = Number(next.width) })
       .bindPopup(this.open, { builder: this.sheet, placement: Placement.BottomLeft,
         enableArrow: false, focusable: false, autoCancel: true,

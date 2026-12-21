@@ -80,10 +80,10 @@ final class PreferenceThemeSwatchesTests: XCTestCase {
     }
     for variant in [PreferenceSectionVariant.plain, .automatic] {
       let grouped = variant == .automatic
-      let inset = grouped ? vars.preferencesGroupedInset + vars.preferencesGroupedEdgeWidth : 0
+      let inset = grouped ? vars.preferencesGroupedInset + vars.strokeHairline : 0
       let padding = grouped ? vars.preferencesGroupedControlPadding : vars.preferencesRowControlPadding
       let gap = grouped ? vars.strokeHairline : vars.preferencesRowGap
-      let edge = grouped ? vars.preferencesGroupedEdgeWidth : 0
+      let edge = grouped ? vars.strokeHairline : 0
       for (width, lines) in [(480, 1), (260, 2), (150, 3)] {
         let host = NSHostingView(rootView: PreferenceSection(variant: variant) {
           ForEach(0..<2) { _ in

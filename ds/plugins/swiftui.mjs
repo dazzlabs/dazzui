@@ -31,7 +31,6 @@ class SwiftUIPlugin {
     this.modeSelectors = options.modeSelectors ?? []
     // The mobile package hands a host a family and lets the OS pick its
     // half, so it carries only the themes that come in pairs.
-    this.mobileModeSelectors = options.mobileModeSelectors ?? this.modeSelectors
   }
 
   get name() {
@@ -67,24 +66,15 @@ class SwiftUIPlugin {
     outputFile('mobile-swiftui/Colors.swift', generateColorsFile(tokens))
     outputFile(
       'mobile-swiftui/Palette.swift',
-      generateThemeVariablesFile(
-        mobileTokens,
-        sources,
-        this.mobileModeSelectors
-      )
+      generateThemeVariablesFile(mobileTokens, sources, this.modeSelectors)
         .replaceAll('ThemeVariables', 'Palette')
         .replace('The complete token set', 'The colour token set') +
         '\npublic extension Palette {\n' +
         '  /// The ds filled action colour, applied through SwiftUI tint.\n' +
         '  var accent: Color { colorPrimary[nativeTintShade] }\n}\n'
     )
-    const themes = [
-      'bright-light',
-      ...collectThemes(this.mobileModeSelectors).keys(),
-    ]
-    const families = [
-      ...new Set(themes.map(theme => theme.replace(/-(light|dark)$/, ''))),
-    ]
+    const catalog = buildCatalog(this.modeSelectors)
+    const families = catalog.families.map(entry => entry.family)
     outputFile(
       'mobile-swiftui/ThemeFamily.swift',
       `import SwiftUI
@@ -94,6 +84,12 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable {
 ${families.map(family => `  case ${swiftName(family)}`).join('\n')}
 
   public var id: String { rawValue }
+
+  public var displayName: String {
+    switch self {
+${catalog.families.map(entry => `    case .${swiftName(entry.family)}: return "${escapeSwift(entry.title)}"`).join('\n')}
+    }
+  }
 
   public func palette(for colorScheme: ColorScheme) -> Palette {
     switch self {
@@ -217,8 +213,6 @@ ${themes.map(theme => `    case .${swiftName(theme)}: return .${swiftName(theme)
 function generateThemeFamilyFile(modeSelectors) {
   const { groups, families } = buildCatalog(modeSelectors)
   const drawn = families.filter(entry => entry.group === 'drawn')
-  const escapeSwift = value =>
-    String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"')
 
   return `import SwiftUI
 
@@ -1443,3 +1437,6 @@ function orderedCategories(categories) {
   if (categories.other) keys.push('other')
   return keys.map(key => categories[key])
 }
+
+const escapeSwift = value =>
+  String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"')

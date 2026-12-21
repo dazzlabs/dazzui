@@ -6,11 +6,11 @@ export default defineConfig({
       plugins: [
         {
           postcssPlugin: 'gallery-scaling',
-          // rem values already follow the root font size. Some desktop themes
+          // rem values already follow the root font size. Omarchy themes
           // override those with px values. Scale only their literal lengths,
           // keeping aliases, full corners, strokes and focus rings intact.
           Declaration(decl) {
-            if (!decl.source?.input.file?.endsWith('/generated/style.css'))
+            if (!decl.source?.input.file?.endsWith('/generated/dynamic.css'))
               return
             if (!decl.prop.startsWith('--') || !/^[\d.]+px$/.test(decl.value))
               return

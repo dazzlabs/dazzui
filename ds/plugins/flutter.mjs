@@ -2607,7 +2607,7 @@ function convertShadowValue(value, tokens) {
  * value, which is only right while no theme moves the step: one that did
  * would leave this field behind. Such a role is stated against the
  * `base` metrics with a mode per family instead — `control.container.radius`
- * and `control.field.radius` are the model — and this says so at build time
+ * is the model — and this says so at build time
  * rather than shipping the stale corner.
  */
 function assertFixedAlias(token, tokens) {

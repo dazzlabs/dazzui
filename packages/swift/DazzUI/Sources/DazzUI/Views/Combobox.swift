@@ -169,7 +169,7 @@ public struct Combobox<Value: Hashable>: View {
         enabled: canEdit,
         focused: focused || open
       ),
-      cornerRadius: vars.controlFieldRadius,
+      cornerRadius: vars.radiusMedium,
       vars: vars, glass: glass
     )
   }

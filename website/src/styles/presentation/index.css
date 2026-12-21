@@ -1,6 +1,6 @@
 /* Application styles over upstream DazzUI tokens and controls. */
 @import 'tailwindcss' source(none);
-@import '@dazzlabs/dazzui/style.css';
+@import '@dazzlabs/dazzui/dynamic.css';
 @import '@dazzlabs/dazzui/components.css' layer(components);
 @import './constants.css';
 @import './theme-tokens.css';

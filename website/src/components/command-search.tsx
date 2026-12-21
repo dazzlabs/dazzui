@@ -6,6 +6,7 @@ import {
   KeyCap,
   SearchField,
   THEME_FAMILIES,
+  THEMES,
   THEME_FAMILY_META,
   useTheme,
   type ThemeFamily,
@@ -35,7 +36,7 @@ interface SearchItem {
 }
 
 /**
- * Global ⌘K / Ctrl+K command palette searching all 55 components, 28 theme
+ * Global ⌘K / Ctrl+K command palette searching components, theme
  * families, 12 platforms, and documentation sections.
  */
 export function CommandSearch({
@@ -196,8 +197,8 @@ export function CommandSearch({
               }}
               placeholder={
                 isZh
-                  ? `搜索 ${CATALOG_STORIES.length} 个组件、56 套主题、平台与文档…`
-                  : `Search ${CATALOG_STORIES.length} components, 56 themes, platforms, docs…`
+                  ? `搜索 ${CATALOG_STORIES.length} 个组件、${THEMES.length} 套主题、平台与文档…`
+                  : `Search ${CATALOG_STORIES.length} components, ${THEMES.length} themes, platforms, docs…`
               }
               autoFocus
               onDismiss={() => onOpenChange(false)}

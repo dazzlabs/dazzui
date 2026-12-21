@@ -46,22 +46,9 @@ test('includes only the 6 drawn theme families (12 light/dark themes)', () => {
     )
   }
 
-  for (const forbidden of [
-    'omarchy-',
-    'macos27-',
-    'macos15-',
-    'windows11-',
-    'ubuntu-',
-    'debian-',
-    'fedora-',
-    'kde-',
-    'spotify-',
-  ]) {
-    assert.equal(
-      css.includes(forbidden),
-      false,
-      `imported theme "${forbidden}" must not appear in dazzui-html CSS`
-    )
+  assert.doesNotMatch(css, /omarchy-/)
+  for (const [, theme] of css.matchAll(/\[data-theme=['"]([^'"]+)['"]\]/g)) {
+    assert.ok(DRAWN_THEMES.includes(theme), 'unexpected theme ' + theme)
   }
 })
 

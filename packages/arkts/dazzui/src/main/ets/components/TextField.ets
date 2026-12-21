@@ -97,7 +97,7 @@ export struct DazzTextField {
         .border({
           width: this.tokens.metric('stroke.hairline'),
           color: this.edge(),
-          radius: this.tokens.metric('control.field.radius'),
+          radius: this.tokens.metric('radius.medium'),
         })
         .accessibilityText(this.accessibilityLabel)
     } else if (this.multiline) {
@@ -170,7 +170,7 @@ export struct DazzTextField {
         .border({
           width: this.tokens.metric('stroke.hairline'),
           color: this.edge(),
-          radius: this.tokens.metric('control.field.radius'),
+          radius: this.tokens.metric('radius.medium'),
         })
         .enabled(!this.disabled)
         .accessibilityText(this.accessibilityLabel)
@@ -255,7 +255,7 @@ export struct DazzSearchField {
       .height(this.tokens.fieldSize(this.controlSize))
       .padding({ left: this.tokens.fieldPadding(this.controlSize), right: this.tokens.fieldPadding(this.controlSize) })
       .backgroundColor(this.tokens.color(this.focused ? 'surface' : 'surface-muted'))
-      .border({ width: this.tokens.metric('stroke.hairline'), color: this.tokens.color(this.focused ? this.tint + '.600' : 'border-strong'), radius: this.tokens.metric('control.field.radius') })
-      .outline({ width: this.focused ? this.tokens.metric('focus.width') : 0, color: this.tokens.focusGlow(this.tint), radius: this.tokens.metric('control.field.radius') })
+      .border({ width: this.tokens.metric('stroke.hairline'), color: this.tokens.color(this.focused ? this.tint + '.600' : 'border-strong'), radius: this.tokens.metric('radius.medium') })
+      .outline({ width: this.focused ? this.tokens.metric('focus.width') : 0, color: this.tokens.focusGlow(this.tint), radius: this.tokens.metric('radius.medium') })
   }
 }

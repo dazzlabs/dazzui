@@ -184,7 +184,7 @@
 .dz-combobox__group {
   padding-block: var(--control-padding-block);
   padding-inline: var(--control-padding-inline);
-  border-radius: var(--control-field-radius);
+  border-radius: var(--radius-medium);
   font-family: var(--control-font-family);
   font-size: var(--control-font-size);
   font-weight: var(--body-small-font-weight);

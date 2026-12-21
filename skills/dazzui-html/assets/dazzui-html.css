@@ -375,7 +375,6 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   --color-warning-900: var(--base-color-amber-900);
   --color-warning-950: var(--base-color-amber-950);
   --control-container-radius: var(--base-corner-xl-bright);
-  --control-field-radius: 9999px;
   --control-label-glyph-inset: var(--spacing-0-5);
   --control-label-glyph-shrink: var(--spacing-0-5);
   --control-large-content-font-family: var(--label-large-font-family);
@@ -474,9 +473,7 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   --preferences-description-leading: 1.7;
   --preferences-footer-gap: var(--spacing-1);
   --preferences-group-gap: var(--spacing-6);
-  --preferences-grouped-card-gap: var(--spacing-0);
   --preferences-grouped-control-padding: var(--spacing-2);
-  --preferences-grouped-edge-width: var(--stroke-hairline);
   --preferences-grouped-inset: var(--spacing-3);
   --preferences-grouped-min-height: var(--spacing-10);
   --preferences-grouped-padding: var(--spacing-2-5);
@@ -657,7 +654,6 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   --color-surface-subtle: #14162a0f;
   --color-surface-sunken: #e3e3ec;
   --control-container-radius: var(--base-corner-md);
-  --control-field-radius: var(--base-corner-md);
   --control-large-radius: var(--radius-medium);
   --control-medium-radius: var(--radius-small);
   --control-small-radius: var(--radius-small);
@@ -755,7 +751,6 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   --color-surface-subtle: #17171b0f;
   --color-surface-sunken: #e2e2e7;
   --control-container-radius: var(--base-corner-sm);
-  --control-field-radius: var(--base-corner-sm);
   --control-large-radius: var(--radius-medium);
   --control-medium-radius: var(--radius-small);
   --control-small-radius: var(--radius-small);
@@ -847,7 +842,6 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   --color-surface-subtle: #23242e0f;
   --color-surface-sunken: #e2e2ec;
   --control-container-radius: var(--base-corner-sm);
-  --control-field-radius: var(--base-corner-sm);
   --control-large-radius: var(--radius-medium);
   --control-medium-radius: var(--radius-small);
   --control-small-radius: var(--radius-small);

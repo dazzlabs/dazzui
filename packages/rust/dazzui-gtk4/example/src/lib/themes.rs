@@ -49,6 +49,10 @@ pub const FAMILY_GROUPS: &[FamilyGroup] = &[
                 title: "Tokyo Night",
             },
             Family {
+                value: "omarchy-anduril-bluechip",
+                title: "Anduril Bluechip",
+            },
+            Family {
                 value: "omarchy-catppuccin",
                 title: "Catppuccin",
             },
@@ -75,6 +79,10 @@ pub const FAMILY_GROUPS: &[FamilyGroup] = &[
             Family {
                 value: "omarchy-hackerman",
                 title: "Hackerman",
+            },
+            Family {
+                value: "omarchy-jade-horse",
+                title: "Jade Horse",
             },
             Family {
                 value: "omarchy-kanagawa",
@@ -105,10 +113,6 @@ pub const FAMILY_GROUPS: &[FamilyGroup] = &[
                 title: "Nord",
             },
             Family {
-                value: "omarchy-osaka-jade",
-                title: "Osaka Jade",
-            },
-            Family {
                 value: "omarchy-retro-82",
                 title: "Retro 82",
             },
@@ -123,6 +127,10 @@ pub const FAMILY_GROUPS: &[FamilyGroup] = &[
             Family {
                 value: "omarchy-solitude",
                 title: "Solitude",
+            },
+            Family {
+                value: "omarchy-starship",
+                title: "Starship",
             },
             Family {
                 value: "omarchy-vantablack",

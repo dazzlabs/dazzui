@@ -12,7 +12,8 @@ import XCTest
 final class OmarchyTests: XCTestCase {
   func testEveryBuiltInOmarchyThemeDerivesWhatTheBuildDerived() throws {
     let themes = try readSources()
-    XCTAssertEqual(themes.count, 22)
+    XCTAssertFalse(themes.isEmpty)
+    XCTAssertEqual(themes.count * 2, ThemeName.allCases.filter { !$0.family.isDrawn }.count)
 
     for (name, palette) in themes {
       for half in [palette, palette.opposite] {

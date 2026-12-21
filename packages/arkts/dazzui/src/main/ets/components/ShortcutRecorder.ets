@@ -216,14 +216,14 @@ export struct DazzShortcutRecorder {
         ))
         .border({
           width: this.tokens.metric('stroke.hairline'),
-          radius: this.tokens.metric('control.field.radius'),
+          radius: this.tokens.metric('radius.medium'),
           color: this.edge(),
         })
         .outline({
           width: this.rejected || this.recording
             ? this.tokens.metric('focus.width') : 0,
           color: this.tokens.color(this.rejected ? 'danger.50' : 'focus.glow'),
-          radius: this.tokens.metric('control.field.radius'),
+          radius: this.tokens.metric('radius.medium'),
         })
         .focusBox({
           margin: LengthMetrics.vp(this.tokens.metric('focus.offset')),

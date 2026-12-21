@@ -11,7 +11,11 @@ void main() {
   final themes = _readSources();
 
   test('the sources were read', () {
-    expect(themes, hasLength(22));
+    expect(themes, isNotEmpty);
+    final imported = themeVariablesByName.keys.where(
+      (id) => id.startsWith('omarchy-'),
+    );
+    expect(imported, hasLength(themes.length * 2));
   });
 
   for (final (name, palette) in themes) {

@@ -6,6 +6,7 @@
   "scripts": {
     "build": "pnpm run example:build",
     "packages": "pnpm run tokens && pnpm run components",
+    "omarchy:sync": "node ds/scripts/sync-omarchy.mjs",
     "tokens": "pnpm --filter @dazzlabs/dazzui-ds build",
     "components": "pnpm --filter @dazzlabs/dazzui build && pnpm --filter @dazzlabs/dazzui-mobile build && pnpm --filter @dazzlabs/dazzui-html build",
     "html:build": "pnpm --filter @dazzlabs/dazzui-html build",

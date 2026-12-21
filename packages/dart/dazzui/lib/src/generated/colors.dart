@@ -366,6 +366,40 @@ abstract final class Colors {
     },
   );
 
+  static const ColorSwatch<int> omarchyAndurilBluechipLight = ColorSwatch<int>(
+    0xff264c9e,
+    <int, Color>{
+      50: Color(0xFFF3F7FF),
+      100: Color(0xFFE0EAFE),
+      200: Color(0xFFBDD3FD),
+      300: Color(0xFF95B5F5),
+      400: Color(0xFF648CDA),
+      500: Color(0xFF426BC0),
+      600: Color(0xFF264C9E),
+      700: Color(0xFF1F428B),
+      800: Color(0xFF1A3878),
+      900: Color(0xFF173065),
+      950: Color(0xFF11244C),
+    },
+  );
+
+  static const ColorSwatch<int> omarchyAndurilBluechipDark = ColorSwatch<int>(
+    0xff2763e5,
+    <int, Color>{
+      50: Color(0xFFF3F7FE),
+      100: Color(0xFFE3EDFD),
+      200: Color(0xFFC6D9FE),
+      300: Color(0xFFA0C1FF),
+      400: Color(0xFF6C9CFC),
+      500: Color(0xFF3D7BFF),
+      600: Color(0xFF2763E5),
+      700: Color(0xFF1C51C5),
+      800: Color(0xFF1240A4),
+      900: Color(0xFF0D3386),
+      950: Color(0xFF05205D),
+    },
+  );
+
   static const ColorSwatch<int> omarchyCatppuccinLight = ColorSwatch<int>(
     0xff55709b,
     <int, Color>{
@@ -601,6 +635,40 @@ abstract final class Colors {
       800: Color(0xFF157F39),
       900: Color(0xFF145D2A),
       950: Color(0xFF00300F),
+    },
+  );
+
+  static const ColorSwatch<int> omarchyJadeHorseLight = ColorSwatch<int>(
+    0xff567e6e,
+    <int, Color>{
+      50: Color(0xFFF3F8F6),
+      100: Color(0xFFE5F0EB),
+      200: Color(0xFFCDE0D8),
+      300: Color(0xFFAFCCBF),
+      400: Color(0xFF89AE9F),
+      500: Color(0xFF6D9686),
+      600: Color(0xFF567E6E),
+      700: Color(0xFF45695B),
+      800: Color(0xFF365448),
+      900: Color(0xFF2A4339),
+      950: Color(0xFF182B24),
+    },
+  );
+
+  static const ColorSwatch<int> omarchyJadeHorseDark = ColorSwatch<int>(
+    0xff68a78e,
+    <int, Color>{
+      50: Color(0xFFF1F9F5),
+      100: Color(0xFFE6F6EF),
+      200: Color(0xFFD3EFE3),
+      300: Color(0xFFBAE7D4),
+      400: Color(0xFF9ED8C0),
+      500: Color(0xFF8BCBB1),
+      600: Color(0xFF68A78E),
+      700: Color(0xFF4F8872),
+      800: Color(0xFF386957),
+      900: Color(0xFF285041),
+      950: Color(0xFF0F2D22),
     },
   );
 
@@ -842,40 +910,6 @@ abstract final class Colors {
     },
   );
 
-  static const ColorSwatch<int> omarchyOsakaJadeLight = ColorSwatch<int>(
-    0xff325c49,
-    <int, Color>{
-      50: Color(0xFFF3F8F5),
-      100: Color(0xFFE2EDE7),
-      200: Color(0xFFC4D8CE),
-      300: Color(0xFF9FBEAE),
-      400: Color(0xFF719885),
-      500: Color(0xFF4F7A66),
-      600: Color(0xFF325C49),
-      700: Color(0xFF2A503F),
-      800: Color(0xFF234435),
-      900: Color(0xFF1F3A2E),
-      950: Color(0xFF172B22),
-    },
-  );
-
-  static const ColorSwatch<int> omarchyOsakaJadeDark = ColorSwatch<int>(
-    0xff397e60,
-    <int, Color>{
-      50: Color(0xFFF1F9F5),
-      100: Color(0xFFE0F1E8),
-      200: Color(0xFFC3E1D1),
-      300: Color(0xFF9ECDB5),
-      400: Color(0xFF71AD90),
-      500: Color(0xFF509475),
-      600: Color(0xFF397E60),
-      700: Color(0xFF2B694F),
-      800: Color(0xFF20563F),
-      900: Color(0xFF194532),
-      950: Color(0xFF0C2D20),
-    },
-  );
-
   static const ColorSwatch<int> omarchyRetro82Light = ColorSwatch<int>(
     0xff9b6940,
     <int, Color>{
@@ -1009,6 +1043,40 @@ abstract final class Colors {
       800: Color(0xFF44494D),
       900: Color(0xFF363B3E),
       950: Color(0xFF232729),
+    },
+  );
+
+  static const ColorSwatch<int> omarchyStarshipLight = ColorSwatch<int>(
+    0xff9e6306,
+    <int, Color>{
+      50: Color(0xFFFDF5ED),
+      100: Color(0xFFFAEAD8),
+      200: Color(0xFFF2D5B5),
+      300: Color(0xFFE7BA88),
+      400: Color(0xFFCE9655),
+      500: Color(0xFFB87B2D),
+      600: Color(0xFF9E6306),
+      700: Color(0xFF825311),
+      800: Color(0xFF6A4206),
+      900: Color(0xFF553405),
+      950: Color(0xFF392000),
+    },
+  );
+
+  static const ColorSwatch<int> omarchyStarshipDark = ColorSwatch<int>(
+    0xffcd831f,
+    <int, Color>{
+      50: Color(0xFFFFF5EB),
+      100: Color(0xFFFEEEDE),
+      200: Color(0xFFFEE1C4),
+      300: Color(0xFFFDD0A2),
+      400: Color(0xFFFDB669),
+      500: Color(0xFFFF9F0A),
+      600: Color(0xFFCD831F),
+      700: Color(0xFFA56A1E),
+      800: Color(0xFF825008),
+      900: Color(0xFF623D0E),
+      950: Color(0xFF382003),
     },
   );
 

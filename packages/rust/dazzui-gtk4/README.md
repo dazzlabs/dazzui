@@ -389,7 +389,7 @@ in the native selector. The six generated picker scenes are mapped. Dynamic
 structural configuration remains an explicit gallery gap.
 
 The current port has been built and tested on Omarchy with GTK 4.22.4.
-The Linux Xvfb run exercises all 56 themes, native interactions including
+The Linux Xvfb run exercises all themes, native interactions including
 clipboard, and 376 light/dark scene renders. The complete twelve-theme gallery
 comparison covers 8,292 instances and 27,684 readable properties, with zero
 out-of-tolerance or missing readings. Unread paint properties, every open-popup

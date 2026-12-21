@@ -33,7 +33,7 @@ public struct InputGroup<Content: View>: View {
       .onPreferenceChange(GroupFocus.self) { focused = $0 }
       .fieldChrome(
         FieldStyle(vars: v, tint: .primary, invalid: false, enabled: true, focused: focused),
-        cornerRadius: v.controlFieldRadius, vars: v, glass: allowsGlass)
+        cornerRadius: v.radiusMedium, vars: v, glass: allowsGlass)
       .onPreferenceChange(GlassMemberPressed.self) { pressed = $0 }
       .glassPress(allowsGlass && pressed)
   }

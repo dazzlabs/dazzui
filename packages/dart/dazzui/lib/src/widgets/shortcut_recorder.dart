@@ -259,7 +259,7 @@ class _ShortcutRecorderState extends State<ShortcutRecorder> {
         : error
         ? vars.colorDanger[800]!
         : vars.colorContent;
-    final BorderRadius radius = BorderRadius.circular(vars.controlFieldRadius);
+    final BorderRadius radius = BorderRadius.circular(vars.radiusMedium);
 
     final Widget field = Pressable(
       focusNode: _focus,

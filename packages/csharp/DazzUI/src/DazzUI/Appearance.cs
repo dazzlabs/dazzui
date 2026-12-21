@@ -311,7 +311,7 @@ internal static class Skin
     public static void Input(Control control, Theme theme, ControlSize size, bool invalid = false)
     {
         Control(control, theme, size);
-        SetCorner(control, theme.Number("control.field.radius"));
+        SetCorner(control, theme.Number("radius.medium"));
         control.BorderThickness = new Thickness(theme.Number("stroke.hairline"));
         // ComboBox measures from the outside of its border.
         var inline = control.Padding.Left + (control is ComboBox ? control.BorderThickness.Left : 0);

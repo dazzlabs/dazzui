@@ -1,4 +1,4 @@
-import { Badge } from '@dazzlabs/dazzui'
+import { Badge, THEMES } from '@dazzlabs/dazzui'
 import { createFileRoute } from '@tanstack/react-router'
 import { DocsShell, type TocItem } from '@/components/docs-shell'
 import { PlatformTable } from '@/components/platform-matrix'
@@ -41,7 +41,9 @@ export function PlatformsPage({ locale }: { locale: Locale }) {
         href: '/docs',
       }}
       next={{
-        label: isZh ? '主题实验室 (56)' : 'Themes Studio (56)',
+        label: isZh
+          ? `主题实验室 (${THEMES.length})`
+          : `Themes Studio (${THEMES.length})`,
         href: '/themes',
       }}
     >

@@ -29,6 +29,9 @@ importers:
       '@terrazzo/plugin-css':
         specifier: ^0.10.4
         version: 0.10.4(@terrazzo/cli@0.10.3(hono@4.10.6))
+      postcss:
+        specifier: 8.5.26
+        version: 8.5.26
       yaml:
         specifier: ^2.9.0
         version: 2.9.0

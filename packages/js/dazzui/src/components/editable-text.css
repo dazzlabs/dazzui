@@ -13,7 +13,7 @@
   white-space: nowrap;
   background: none;
   border: var(--stroke-hairline) solid transparent;
-  border-radius: var(--control-field-radius);
+  border-radius: var(--radius-medium);
   text-align: start;
   color: var(--color-content);
   font: inherit;

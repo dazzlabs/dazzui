@@ -24,6 +24,9 @@ export function generateThemesTS(modeSelectors = []) {
         `    family: ${quote(entry.family)},\n` +
         `    title: ${quote(entry.title)},\n` +
         `    group: ${quote(entry.group)},\n` +
+        (entry.sourceAppearance
+          ? '    sourceAppearance: ' + quote(entry.sourceAppearance) + ',\n'
+          : '') +
         `    light: ${quote(entry.light)},\n` +
         `    dark: ${quote(entry.dark)},\n` +
         `  },`
@@ -97,6 +100,7 @@ export interface ThemeFamilyMeta {
   readonly family: ThemeFamily
   readonly title: string
   readonly group: ThemeGroup
+  readonly sourceAppearance?: Appearance
   readonly light: ThemeName
   readonly dark: ThemeName
 }

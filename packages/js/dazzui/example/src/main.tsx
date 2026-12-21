@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@dazzlabs/dazzui/style.css'
+import '@dazzlabs/dazzui/dynamic.css'
 import '@dazzlabs/dazzui/components.css'
 
 import { App } from './app'

@@ -200,9 +200,9 @@ export struct DazzSelect {
         this.tokens.color(this.active() ? 'surface' : 'surface-muted'))
       .border({ width: this.tokens.metric('stroke.hairline'),
         color: this.tokens.color(this.active() ? 'primary.600' : 'border-strong'),
-        radius: this.tokens.metric('control.field.radius') })
+        radius: this.tokens.metric('radius.medium') })
       .outline({ width: this.active() ? this.tokens.metric('focus.width') : 0,
-        color: this.tokens.focusGlow(), radius: this.tokens.metric('control.field.radius') })
+        color: this.tokens.focusGlow(), radius: this.tokens.metric('radius.medium') })
       .hitTestBehavior(HitTestMode.None).touchable(false).focusable(false)
       .accessibilityLevel('no-hide-descendants')
   }
@@ -216,7 +216,7 @@ export struct DazzSelect {
       .padding(0).backgroundColor(Color.Transparent).fontColor(Color.Transparent)
       .fontSize(this.tokens.fontSize(this.tokens.fieldLabel(this.controlSize).size))
       .fontWeight(this.tokens.fieldWeight())
-      .border({ width: 0, radius: this.tokens.metric('control.field.radius') })
+      .border({ width: 0, radius: this.tokens.metric('radius.medium') })
       .shadow({ radius: 0, color: Color.Transparent })
       .outline({ width: 0, color: Color.Transparent })
       .focusBox({ strokeWidth: LengthMetrics.vp(0), strokeColor: ColorMetrics.resourceColor(Color.Transparent) })

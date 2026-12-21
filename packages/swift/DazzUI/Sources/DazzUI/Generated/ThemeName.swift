@@ -19,6 +19,8 @@ public enum ThemeName: String, CaseIterable, Sendable {
   case nocturneDark = "nocturne-dark"
   case omarchyTokyoNightLight = "omarchy-tokyo-night-light"
   case omarchyTokyoNightDark = "omarchy-tokyo-night-dark"
+  case omarchyAndurilBluechipLight = "omarchy-anduril-bluechip-light"
+  case omarchyAndurilBluechipDark = "omarchy-anduril-bluechip-dark"
   case omarchyCatppuccinLight = "omarchy-catppuccin-light"
   case omarchyCatppuccinDark = "omarchy-catppuccin-dark"
   case omarchyCatppuccinLatteLight = "omarchy-catppuccin-latte-light"
@@ -33,6 +35,8 @@ public enum ThemeName: String, CaseIterable, Sendable {
   case omarchyGruvboxDark = "omarchy-gruvbox-dark"
   case omarchyHackermanLight = "omarchy-hackerman-light"
   case omarchyHackermanDark = "omarchy-hackerman-dark"
+  case omarchyJadeHorseLight = "omarchy-jade-horse-light"
+  case omarchyJadeHorseDark = "omarchy-jade-horse-dark"
   case omarchyKanagawaLight = "omarchy-kanagawa-light"
   case omarchyKanagawaDark = "omarchy-kanagawa-dark"
   case omarchyLastHorizonLight = "omarchy-last-horizon-light"
@@ -47,8 +51,6 @@ public enum ThemeName: String, CaseIterable, Sendable {
   case omarchyMiasmaDark = "omarchy-miasma-dark"
   case omarchyNordLight = "omarchy-nord-light"
   case omarchyNordDark = "omarchy-nord-dark"
-  case omarchyOsakaJadeLight = "omarchy-osaka-jade-light"
-  case omarchyOsakaJadeDark = "omarchy-osaka-jade-dark"
   case omarchyRetro82Light = "omarchy-retro-82-light"
   case omarchyRetro82Dark = "omarchy-retro-82-dark"
   case omarchyRistrettoLight = "omarchy-ristretto-light"
@@ -57,6 +59,8 @@ public enum ThemeName: String, CaseIterable, Sendable {
   case omarchyRosePineDark = "omarchy-rose-pine-dark"
   case omarchySolitudeLight = "omarchy-solitude-light"
   case omarchySolitudeDark = "omarchy-solitude-dark"
+  case omarchyStarshipLight = "omarchy-starship-light"
+  case omarchyStarshipDark = "omarchy-starship-dark"
   case omarchyVantablackLight = "omarchy-vantablack-light"
   case omarchyVantablackDark = "omarchy-vantablack-dark"
   case omarchyWhiteLight = "omarchy-white-light"
@@ -78,6 +82,8 @@ public enum ThemeName: String, CaseIterable, Sendable {
     case .nocturneDark: return .nocturneDark
     case .omarchyTokyoNightLight: return .omarchyTokyoNightLight
     case .omarchyTokyoNightDark: return .omarchyTokyoNightDark
+    case .omarchyAndurilBluechipLight: return .omarchyAndurilBluechipLight
+    case .omarchyAndurilBluechipDark: return .omarchyAndurilBluechipDark
     case .omarchyCatppuccinLight: return .omarchyCatppuccinLight
     case .omarchyCatppuccinDark: return .omarchyCatppuccinDark
     case .omarchyCatppuccinLatteLight: return .omarchyCatppuccinLatteLight
@@ -92,6 +98,8 @@ public enum ThemeName: String, CaseIterable, Sendable {
     case .omarchyGruvboxDark: return .omarchyGruvboxDark
     case .omarchyHackermanLight: return .omarchyHackermanLight
     case .omarchyHackermanDark: return .omarchyHackermanDark
+    case .omarchyJadeHorseLight: return .omarchyJadeHorseLight
+    case .omarchyJadeHorseDark: return .omarchyJadeHorseDark
     case .omarchyKanagawaLight: return .omarchyKanagawaLight
     case .omarchyKanagawaDark: return .omarchyKanagawaDark
     case .omarchyLastHorizonLight: return .omarchyLastHorizonLight
@@ -106,8 +114,6 @@ public enum ThemeName: String, CaseIterable, Sendable {
     case .omarchyMiasmaDark: return .omarchyMiasmaDark
     case .omarchyNordLight: return .omarchyNordLight
     case .omarchyNordDark: return .omarchyNordDark
-    case .omarchyOsakaJadeLight: return .omarchyOsakaJadeLight
-    case .omarchyOsakaJadeDark: return .omarchyOsakaJadeDark
     case .omarchyRetro82Light: return .omarchyRetro82Light
     case .omarchyRetro82Dark: return .omarchyRetro82Dark
     case .omarchyRistrettoLight: return .omarchyRistrettoLight
@@ -116,6 +122,8 @@ public enum ThemeName: String, CaseIterable, Sendable {
     case .omarchyRosePineDark: return .omarchyRosePineDark
     case .omarchySolitudeLight: return .omarchySolitudeLight
     case .omarchySolitudeDark: return .omarchySolitudeDark
+    case .omarchyStarshipLight: return .omarchyStarshipLight
+    case .omarchyStarshipDark: return .omarchyStarshipDark
     case .omarchyVantablackLight: return .omarchyVantablackLight
     case .omarchyVantablackDark: return .omarchyVantablackDark
     case .omarchyWhiteLight: return .omarchyWhiteLight

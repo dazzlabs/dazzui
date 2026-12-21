@@ -18,6 +18,7 @@
     "@terrazzo/cli": "^0.10.3",
     "@terrazzo/parser": "^0.10.4",
     "@terrazzo/plugin-css": "^0.10.4",
+    "postcss": "8.5.26",
     "yaml": "^2.9.0",
     "yaml-to-momoa": "^0.0.6"
   }

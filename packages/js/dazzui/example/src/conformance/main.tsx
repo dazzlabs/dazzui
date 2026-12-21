@@ -2,7 +2,7 @@ import { TooltipProvider } from '@dazzlabs/dazzui'
 import type { ComponentType } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import '@dazzlabs/dazzui/style.css'
+import '@dazzlabs/dazzui/dynamic.css'
 import '@dazzlabs/dazzui/components.css'
 
 import { STORIES } from '../stories'
@@ -64,7 +64,7 @@ async function show(scene: string, theme: string): Promise<Drawn> {
   const Demo = SCENES.get(scene)
   if (!Demo) throw new Error(`No scene ${scene}`)
   activeScene = scene
-  applyTheme(document.documentElement, parseTheme(theme))
+  await applyTheme(document.documentElement, parseTheme(theme))
   flushSync(() =>
     root.render(
       <TooltipProvider>

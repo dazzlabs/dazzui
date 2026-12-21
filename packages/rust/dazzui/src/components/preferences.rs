@@ -162,7 +162,7 @@ impl RenderOnce for PreferenceSection {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = cx.theme();
         let grouped = self.variant == PreferenceSectionVariant::Grouped;
-        let inset = t.preferences_grouped_inset + t.preferences_grouped_edge_width;
+        let inset = t.preferences_grouped_inset + t.stroke_hairline;
         let heading = (self.label.is_some() || self.action.is_some()).then(|| {
             div()
                 .flex()
@@ -187,7 +187,7 @@ impl RenderOnce for PreferenceSection {
         if grouped {
             rows = rows
                 .overflow_hidden()
-                .border(px(t.preferences_grouped_edge_width))
+                .border(px(t.stroke_hairline))
                 .border_color(t.color_border.hsla())
                 .rounded(px(t.radius_large))
                 .bg(t.color_surface_grouped.hsla());

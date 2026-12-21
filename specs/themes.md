@@ -1,6 +1,6 @@
 # Themes
 
-DazzUI provides 56 themes across six drawn families and 22 Omarchy
+DazzUI combines six drawn families with the synced Omarchy
 families. Each family has a light and a dark appearance. All plugins
 read the same mode selectors from `terrazzo.config.mjs`.
 
@@ -50,15 +50,36 @@ lands.
 
 **Omarchy themes** come from [Omarchy](https://github.com/basecamp/omarchy)'s
 `colors.toml` files. `ds/themes/omarchy.yaml` records the title, scheme,
-background, foreground and accent for each of the 22 palettes. The
-`opposite` setting tells `bothModes` to derive the other appearance by
-swapping the foreground and background and adjusting the accent for
-legibility. Each pair uses `omarchy-<name>-light` and `omarchy-<name>-dark`.
+background, foreground, accent and other six-digit hex colours. Hyprland
+border expressions are specific to the compositor and are skipped.
+The build derives the other appearance by swapping foreground and
+background and adjusting the accent for legibility. Each pair uses `omarchy-<name>-light` and `omarchy-<name>-dark`.
 
 All Omarchy palettes share the shell's square corners, control sizes and
 type scale. Each theme applies the shared `omarchy` metrics mode, then
 `dark` for dark appearances, then its own palette. The build checks that
 each metrics path names an existing token.
+
+Run `pnpm omarchy:sync` at the repository root to fetch the official
+`themes/*/colors.toml` files and regenerate tokens and example catalogs.
+`pnpm omarchy:sync /path/to/omarchy` or `OMARCHY_PATH` selects a local
+checkout. The script validates the input before replacing the palette
+section. It leaves the shell metrics in place. Ordinary builds use the
+committed snapshot and work offline.
+
+The React gallery, mobile gallery and website load the selected family
+through `@dazzlabs/dazzui/omarchy`. `dynamic.css` includes the drawn themes,
+shared metrics and swatch colours. Each imported family has a separate
+stylesheet containing both appearances. `THEME_FAMILY_META[family].sourceAppearance`
+identifies the original. Its `--omarchy-*` variables use the source names
+with underscores converted to hyphens. For example, `--omarchy-accent`
+sets the filled control colour. The other appearance is derived.
+
+In the React gallery, choose **Omarchy → Load local CSS** to apply a
+trusted Web stylesheet directly in the current tab. **Remove CSS** restores
+the built-in styles. Use a self-contained file with browser selectors and
+absolute asset URLs. GTK directives such as `@define-color` and application
+templates require their respective renderers.
 
 Glyphs use the shared 12/16/20px `icon.small / medium / large` scale.
 Auxiliary glyphs (chevrons, checks, dismiss) use small;
@@ -91,7 +112,7 @@ guard then holds every imported theme exactly as it holds a drawn one.
 The face stays the design's own; the scale is the platform's.
 
 **Flutter and SwiftUI also read the Omarchy theme a machine is wearing now, at
-run time.** The twenty-two in `omarchy.yaml` are the built-in ones; a user's own
+run time.** The palettes in `omarchy.yaml` are the built-in ones; a user's own
 theme, or one installed from a repository, is known only to the machine. So
 `packages/dart/dazzui/lib/src/omarchy/derive.dart` and
 `packages/swift/DazzUI/Sources/DazzUI/Omarchy/Derive.swift` transcribe `derive`
@@ -188,8 +209,7 @@ default in Dart and Swift, so a theme instance has a parameter to pass.
 That is only sound while no theme moves the step it aliases — a theme that
 did would leave the stored field behind — so both generators fail the build
 when a themed length aliases a themed token; such a role is stated against
-`base` with a mode per family, as `control.container.radius` and
-`control.field.radius` are.
+`base` with a mode per family, as `control.container.radius` is.
 
 The HarmonyOS mobile HAR also carries only these paired families. Its
 `DazzMobileTheme` installs ArkUI `WithTheme` colors and follows system appearance
@@ -198,7 +218,7 @@ resolves the effective palette for both native controls and theme callbacks;
 it never changes the host's color-mode policy. Nested scopes remain independent.
 Typography, geometry, state treatment and motion remain native ArkUI.
 
-The mobile packages expose all 28 families as light/dark pairs and let
+The mobile packages expose all families as light/dark pairs and let
 the OS select the appearance by default. The React mobile package carries a theme the web's way:
 `plugins/mobile-css.mjs` writes each family's two halves as
 `[data-family]` blocks, the dark one both under `[data-appearance='dark']`

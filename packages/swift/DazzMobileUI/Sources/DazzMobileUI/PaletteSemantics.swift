@@ -221,40 +221,6 @@ public extension ThemeFamily {
     }
   }
 
-  /// Human-readable display name for pickers and theme lists.
-  var displayName: String {
-    switch self {
-    case .bright: return "Bright"
-    case .cobalt: return "Cobalt"
-    case .frost: return "Frost"
-    case .graphite: return "Graphite"
-    case .ember: return "Ember"
-    case .nocturne: return "Nocturne"
-    case .omarchyTokyoNight: return "Tokyo Night"
-    case .omarchyCatppuccin: return "Catppuccin"
-    case .omarchyCatppuccinLatte: return "Catppuccin Latte"
-    case .omarchyEthereal: return "Ethereal"
-    case .omarchyEverforest: return "Everforest"
-    case .omarchyFlexokiLight: return "Flexoki"
-    case .omarchyGruvbox: return "Gruvbox"
-    case .omarchyHackerman: return "Hackerman"
-    case .omarchyKanagawa: return "Kanagawa"
-    case .omarchyLastHorizon: return "Last Horizon"
-    case .omarchyLumon: return "Lumon"
-    case .omarchyLupine: return "Lupine"
-    case .omarchyMatteBlack: return "Matte Black"
-    case .omarchyMiasma: return "Miasma"
-    case .omarchyNord: return "Nord"
-    case .omarchyOsakaJade: return "Osaka Jade"
-    case .omarchyRetro82: return "Retro 82"
-    case .omarchyRistretto: return "Ristretto"
-    case .omarchyRosePine: return "Rosé Pine"
-    case .omarchySolitude: return "Solitude"
-    case .omarchyVantablack: return "Vantablack"
-    case .omarchyWhite: return "White"
-    }
-  }
-
   /// Resolve the palette for an ``AppearanceMode``, falling back to
   /// `systemColorScheme` when `mode` is `.system`.
   func palette(

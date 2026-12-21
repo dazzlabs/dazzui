@@ -64,7 +64,6 @@ preferences:
 
   # Continuous sections use the theme's large corner, muted surface and
   # border ink. The inset aligns headings, separators and the row content.
-  # A positive card gap gives automatic sections separate row surfaces.
   grouped:
     $type: dimension
     inset:
@@ -75,7 +74,3 @@ preferences:
       $value: "{spacing.2.5}"
     control-padding:
       $value: "{spacing.2}"
-    edge-width:
-      $value: "{stroke.hairline}"
-    card-gap:
-      $value: "{spacing.0}"

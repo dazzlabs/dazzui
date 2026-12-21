@@ -6,6 +6,7 @@ import { loadTokens, writeFiles } from '@terrazzo/cli'
 import { Logger, build, parse } from '@terrazzo/parser'
 import YAML from 'yaml'
 import yamlToMomoa from 'yaml-to-momoa'
+import { writeOmarchyCSS } from './omarchy-css.mjs'
 import config from '../terrazzo.config.mjs'
 import { expandRecipes } from './recipes.mjs'
 import { checkMetrics, expandThemes } from './themes.mjs'
@@ -233,10 +234,12 @@ async function distribute() {
 
       if (file === 'style.css' || file === 'html/tokens.css') {
         await fs.writeFile(dest, await stripLeaks(source))
-        continue
+      } else {
+        await fs.copyFile(source, dest)
       }
-
-      await fs.copyFile(source, dest)
+      if (file === 'style.css' || file === 'mobile/mobile.css') {
+        await writeOmarchyCSS(targetDir, path.basename(file))
+      }
     }
     console.log(
       `→ ${target.files.length} files to ${target.package} (${target.dir})`

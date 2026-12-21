@@ -108,7 +108,7 @@ public struct OtpField: View {
           // cells keep their paper fill and accent after a digit is entered.
           focused: here || (filled && !glass)
         ),
-        cornerRadius: vars.controlFieldRadius,
+        cornerRadius: vars.radiusMedium,
         vars: vars, glass: glass
       )
       .glassPress(glass && here)

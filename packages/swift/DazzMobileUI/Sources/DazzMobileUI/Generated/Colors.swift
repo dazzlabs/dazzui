@@ -223,6 +223,34 @@ public enum Colors {
     950: Color(argb: 0xFF2D_2465),
   ])
 
+  public static let omarchyAndurilBluechipDark = ColorSwatch([
+    50: Color(argb: 0xFFF3_F7FE),
+    100: Color(argb: 0xFFE3_EDFD),
+    200: Color(argb: 0xFFC6_D9FE),
+    300: Color(argb: 0xFFA0_C1FF),
+    400: Color(argb: 0xFF6C_9CFC),
+    500: Color(argb: 0xFF3D_7BFF),
+    600: Color(argb: 0xFF27_63E5),
+    700: Color(argb: 0xFF1C_51C5),
+    800: Color(argb: 0xFF12_40A4),
+    900: Color(argb: 0xFF0D_3386),
+    950: Color(argb: 0xFF05_205D),
+  ])
+
+  public static let omarchyAndurilBluechipLight = ColorSwatch([
+    50: Color(argb: 0xFFF3_F7FF),
+    100: Color(argb: 0xFFE0_EAFE),
+    200: Color(argb: 0xFFBD_D3FD),
+    300: Color(argb: 0xFF95_B5F5),
+    400: Color(argb: 0xFF64_8CDA),
+    500: Color(argb: 0xFF42_6BC0),
+    600: Color(argb: 0xFF26_4C9E),
+    700: Color(argb: 0xFF1F_428B),
+    800: Color(argb: 0xFF1A_3878),
+    900: Color(argb: 0xFF17_3065),
+    950: Color(argb: 0xFF11_244C),
+  ])
+
   public static let omarchyCatppuccinDark = ColorSwatch([
     50: Color(argb: 0xFFF3_F7FE),
     100: Color(argb: 0xFFE9_F1FF),
@@ -417,6 +445,34 @@ public enum Colors {
     800: Color(argb: 0xFF2A_6538),
     900: Color(argb: 0xFF1E_4E2A),
     950: Color(argb: 0xFF0A_2F14),
+  ])
+
+  public static let omarchyJadeHorseDark = ColorSwatch([
+    50: Color(argb: 0xFFF1_F9F5),
+    100: Color(argb: 0xFFE6_F6EF),
+    200: Color(argb: 0xFFD3_EFE3),
+    300: Color(argb: 0xFFBA_E7D4),
+    400: Color(argb: 0xFF9E_D8C0),
+    500: Color(argb: 0xFF8B_CBB1),
+    600: Color(argb: 0xFF68_A78E),
+    700: Color(argb: 0xFF4F_8872),
+    800: Color(argb: 0xFF38_6957),
+    900: Color(argb: 0xFF28_5041),
+    950: Color(argb: 0xFF0F_2D22),
+  ])
+
+  public static let omarchyJadeHorseLight = ColorSwatch([
+    50: Color(argb: 0xFFF3_F8F6),
+    100: Color(argb: 0xFFE5_F0EB),
+    200: Color(argb: 0xFFCD_E0D8),
+    300: Color(argb: 0xFFAF_CCBF),
+    400: Color(argb: 0xFF89_AE9F),
+    500: Color(argb: 0xFF6D_9686),
+    600: Color(argb: 0xFF56_7E6E),
+    700: Color(argb: 0xFF45_695B),
+    800: Color(argb: 0xFF36_5448),
+    900: Color(argb: 0xFF2A_4339),
+    950: Color(argb: 0xFF18_2B24),
   ])
 
   public static let omarchyKanagawaDark = ColorSwatch([
@@ -615,34 +671,6 @@ public enum Colors {
     950: Color(argb: 0xFF1E_2731),
   ])
 
-  public static let omarchyOsakaJadeDark = ColorSwatch([
-    50: Color(argb: 0xFFF1_F9F5),
-    100: Color(argb: 0xFFE0_F1E8),
-    200: Color(argb: 0xFFC3_E1D1),
-    300: Color(argb: 0xFF9E_CDB5),
-    400: Color(argb: 0xFF71_AD90),
-    500: Color(argb: 0xFF50_9475),
-    600: Color(argb: 0xFF39_7E60),
-    700: Color(argb: 0xFF2B_694F),
-    800: Color(argb: 0xFF20_563F),
-    900: Color(argb: 0xFF19_4532),
-    950: Color(argb: 0xFF0C_2D20),
-  ])
-
-  public static let omarchyOsakaJadeLight = ColorSwatch([
-    50: Color(argb: 0xFFF3_F8F5),
-    100: Color(argb: 0xFFE2_EDE7),
-    200: Color(argb: 0xFFC4_D8CE),
-    300: Color(argb: 0xFF9F_BEAE),
-    400: Color(argb: 0xFF71_9885),
-    500: Color(argb: 0xFF4F_7A66),
-    600: Color(argb: 0xFF32_5C49),
-    700: Color(argb: 0xFF2A_503F),
-    800: Color(argb: 0xFF23_4435),
-    900: Color(argb: 0xFF1F_3A2E),
-    950: Color(argb: 0xFF17_2B22),
-  ])
-
   public static let omarchyRetro82Dark = ColorSwatch([
     50: Color(argb: 0xFFFF_F5ED),
     100: Color(argb: 0xFFFE_EEE3),
@@ -753,6 +781,34 @@ public enum Colors {
     800: Color(argb: 0xFF38_3C3E),
     900: Color(argb: 0xFF30_3335),
     950: Color(argb: 0xFF24_2728),
+  ])
+
+  public static let omarchyStarshipDark = ColorSwatch([
+    50: Color(argb: 0xFFFF_F5EB),
+    100: Color(argb: 0xFFFE_EEDE),
+    200: Color(argb: 0xFFFE_E1C4),
+    300: Color(argb: 0xFFFD_D0A2),
+    400: Color(argb: 0xFFFD_B669),
+    500: Color(argb: 0xFFFF_9F0A),
+    600: Color(argb: 0xFFCD_831F),
+    700: Color(argb: 0xFFA5_6A1E),
+    800: Color(argb: 0xFF82_5008),
+    900: Color(argb: 0xFF62_3D0E),
+    950: Color(argb: 0xFF38_2003),
+  ])
+
+  public static let omarchyStarshipLight = ColorSwatch([
+    50: Color(argb: 0xFFFD_F5ED),
+    100: Color(argb: 0xFFFA_EAD8),
+    200: Color(argb: 0xFFF2_D5B5),
+    300: Color(argb: 0xFFE7_BA88),
+    400: Color(argb: 0xFFCE_9655),
+    500: Color(argb: 0xFFB8_7B2D),
+    600: Color(argb: 0xFF9E_6306),
+    700: Color(argb: 0xFF82_5311),
+    800: Color(argb: 0xFF6A_4206),
+    900: Color(argb: 0xFF55_3405),
+    950: Color(argb: 0xFF39_2000),
   ])
 
   public static let omarchyTokyoNightDark = ColorSwatch([

@@ -348,8 +348,8 @@ export struct DazzDateRangePicker {
     }.id(this.owner + '-trigger').height(this.tokens.fieldSize(this.controlSize)).width(this.fullWidth ? '100%' : this.triggerWidth())
       .constraintSize({ minWidth: this.tokens.metric('date-range-picker.trigger-min-width'), maxWidth: '100%' })
       .padding({ left: this.tokens.fieldPadding(), right: this.tokens.fieldPadding(), top: 0, bottom: 0 })
-      .backgroundColor(this.surface()).border({ width: this.tokens.metric('stroke.hairline'), color: this.edge(), radius: this.tokens.metric('control.field.radius') })
-      .outline({ width: this.focused || this.open ? this.tokens.metric('focus.width') : 0, color: this.tokens.focusGlow(this.effectiveTint()), radius: this.tokens.metric('control.field.radius') + this.tokens.metric('focus.width') })
+      .backgroundColor(this.surface()).border({ width: this.tokens.metric('stroke.hairline'), color: this.edge(), radius: this.tokens.metric('radius.medium') })
+      .outline({ width: this.focused || this.open ? this.tokens.metric('focus.width') : 0, color: this.tokens.focusGlow(this.effectiveTint()), radius: this.tokens.metric('radius.medium') + this.tokens.metric('focus.width') })
       .enabled(!this.disabled).focusOnTouch(true).stateEffect(false).accessibilityText(this.accessibilityLabel || this.summaryText())
       .accessibilityDescription(this.summaryText() + (this.open ? ', expanded' : ', collapsed'))
       .onFocus(() => {

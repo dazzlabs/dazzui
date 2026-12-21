@@ -378,7 +378,7 @@ impl RenderOnce for ShortcutRecorder {
             .px(px(if clearable { t.spacing_8 } else { t.spacing_3 }))
             .border(px(t.stroke_hairline))
             .border_color(border)
-            .rounded(px(t.control_field_radius))
+            .rounded(px(t.radius_medium))
             .bg(surface)
             .text_color(ink)
             .whitespace_nowrap()

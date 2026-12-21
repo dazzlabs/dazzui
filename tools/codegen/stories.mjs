@@ -921,13 +921,16 @@ export async function readStories(root, { platform } = {}) {
   return stories.sort((a, b) => a.name.localeCompare(b.name))
 }
 
-export async function readThemes(root) {
-  const file = 'packages/js/dazzui/example/src/lib/themes.ts'
-  const read = evaluateModule(
-    file,
-    await fs.readFile(path.join(root, file), 'utf8')
-  )
-  return read('FAMILY_GROUPS')
+export async function readThemes() {
+  const { buildCatalog } = await import('../../ds/plugins/catalog.mjs')
+  const { modeSelectors } = await import('../../ds/terrazzo.config.mjs')
+  const { groups, families } = buildCatalog(modeSelectors)
+  return groups.map(group => ({
+    title: group.title,
+    families: families
+      .filter(entry => entry.group === group.id)
+      .map(({ family, title }) => ({ value: family, title })),
+  }))
 }
 
 // Platform-specific readers can retain the same element serialization while

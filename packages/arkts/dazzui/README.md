@@ -7,7 +7,7 @@ ArkUI's V1 component state model. It is independent of pnpm's workspace.
 
 `src/main/ets/generated/ThemeData.ets` is committed output from
 `ds/plugins/harmony.mjs`. The library builds without ds, React or a WebView.
-`pnpm tokens` regenerates it; never edit generated sources. All 56 themes,
+`pnpm tokens` regenerates it; never edit generated sources. All themes,
 semantic roles, desktop metrics, typography and six tint ramps come from ds.
 Colors are ArkUI ARGB strings. Recipes keep their tint open at runtime, retain
 source alpha and pick the same per-theme shades as the other desktop ports.

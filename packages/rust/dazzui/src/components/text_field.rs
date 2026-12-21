@@ -245,7 +245,7 @@ impl FieldBox {
                 .items_center()
                 .h(px(profile.size))
                 .py(px(profile.padding_block))
-                .rounded(px(t.control_field_radius))
+                .rounded(px(t.radius_medium))
                 .line_height(px(content.line_height))
         }
     }

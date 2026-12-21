@@ -273,7 +273,7 @@ impl RenderOnce for OtpField {
                 .size(px(profile.size))
                 .border(px(t.stroke_hairline))
                 .border_color(colors.border)
-                .rounded(px(t.control_field_radius))
+                .rounded(px(t.radius_medium))
                 .bg(colors.surface)
                 .text_color(colors.content)
                 .shadow(colors.glow.into_iter().collect())

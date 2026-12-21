@@ -87,7 +87,7 @@
   background: var(--color-surface-muted);
   color: var(--color-content);
   border: var(--stroke-hairline) solid var(--color-border-strong);
-  border-radius: var(--control-field-radius);
+  border-radius: var(--radius-medium);
   min-height: calc(var(--control-size) - 2 * var(--control-padding-block) - 2 * var(--stroke-hairline));
   padding: var(--control-padding-block) var(--control-padding-inline);
   font-family: var(--control-font-family);
@@ -494,7 +494,7 @@ button.dz-preference-row:focus-visible { outline: var(--focus-width) solid var(-
 
 .dz-tree-expander:dir(rtl) > expander { margin: var(--spacing-0-5) var(--spacing-0-5) var(--spacing-0-5) calc(var(--spacing-1) + var(--spacing-0-5)); }
 /* Shortcut recording remains two native buttons, in a shared field box. */
-.dz-shortcut-recorder-button { min-height: calc(var(--control-medium-size) - 2 * var(--stroke-hairline)); min-width: calc(var(--shortcut-recorder-width) - 2 * (var(--spacing-3) + var(--stroke-hairline))); padding: 0 var(--spacing-3); margin: 0; border: var(--stroke-hairline) solid var(--color-border-strong); border-radius: var(--control-field-radius); background-color: var(--color-surface-muted); background-image: none; color: var(--color-content); box-shadow: none; text-shadow: none; outline: none; font-family: var(--font-display); font-size: var(--label-medium-font-size); font-weight: 700; line-height: var(--label-medium-line-height); transition: border-color var(--motion-duration) var(--motion-easing), background-color var(--motion-duration) var(--motion-easing), box-shadow var(--motion-duration) var(--motion-easing); }
+.dz-shortcut-recorder-button { min-height: calc(var(--control-medium-size) - 2 * var(--stroke-hairline)); min-width: calc(var(--shortcut-recorder-width) - 2 * (var(--spacing-3) + var(--stroke-hairline))); padding: 0 var(--spacing-3); margin: 0; border: var(--stroke-hairline) solid var(--color-border-strong); border-radius: var(--radius-medium); background-color: var(--color-surface-muted); background-image: none; color: var(--color-content); box-shadow: none; text-shadow: none; outline: none; font-family: var(--font-display); font-size: var(--label-medium-font-size); font-weight: 700; line-height: var(--label-medium-line-height); transition: border-color var(--motion-duration) var(--motion-easing), background-color var(--motion-duration) var(--motion-easing), box-shadow var(--motion-duration) var(--motion-easing); }
 .dz-shortcut-recorder-button:not(.dz-glyphs) { color: var(--color-content-faint); font-family: var(--font-ui); font-weight: 500; }
 .dz-shortcut-recorder-button.dz-clearable { padding: 0 var(--spacing-8); min-width: calc(var(--shortcut-recorder-width) - 2 * (var(--spacing-8) + var(--stroke-hairline))); }
 .dz-shortcut-recorder-button.dz-recording { border-color: var(--tint-600); background-color: var(--color-surface); box-shadow: 0 0 0 var(--focus-width) var(--focus-glow); }
@@ -508,7 +508,7 @@ button.dz-preference-row:focus-visible { outline: var(--focus-width) solid var(-
 .dz-shortcut-recorder-clear:hover { color: var(--color-content-subtle); }
 /* Native one-character fields use the same profile as the text controls. */
 .dz-otp-field { border-spacing: var(--spacing-2); }
-.dz-otp-cell { min-width: calc(var(--control-size) - 2 * var(--stroke-hairline)); min-height: calc(var(--control-size) - 2 * var(--stroke-hairline)); padding: 0; margin: 0; border: var(--stroke-hairline) solid var(--color-border-strong); border-radius: var(--control-field-radius); background-color: var(--color-surface-muted); background-image: none; color: var(--color-content); box-shadow: none; outline: none; font-family: var(--base-font-code); font-size: var(--control-font-size); font-variant-numeric: tabular-nums; line-height: var(--control-line-height); transition: border-color var(--motion-duration) var(--motion-easing), background-color var(--motion-duration) var(--motion-easing), box-shadow var(--motion-duration) var(--motion-easing); }
+.dz-otp-cell { min-width: calc(var(--control-size) - 2 * var(--stroke-hairline)); min-height: calc(var(--control-size) - 2 * var(--stroke-hairline)); padding: 0; margin: 0; border: var(--stroke-hairline) solid var(--color-border-strong); border-radius: var(--radius-medium); background-color: var(--color-surface-muted); background-image: none; color: var(--color-content); box-shadow: none; outline: none; font-family: var(--base-font-code); font-size: var(--control-font-size); font-variant-numeric: tabular-nums; line-height: var(--control-line-height); transition: border-color var(--motion-duration) var(--motion-easing), background-color var(--motion-duration) var(--motion-easing), box-shadow var(--motion-duration) var(--motion-easing); }
 .dz-otp-cell > text { min-width: 0; min-height: 0; margin: 0; padding: 0; color: inherit; font: inherit; }
 .dz-otp-cell:focus-within { border-color: var(--tint-600); background-color: var(--color-surface); box-shadow: 0 0 0 var(--focus-width) var(--focus-glow); }
 .dz-otp-cell.dz-filled { background-color: var(--color-surface); border-color: var(--color-border-strong); }
@@ -649,7 +649,7 @@ button.dz-preference-row:focus-visible { outline: var(--focus-width) solid var(-
 .dz-calendar-day.dz-preview { outline: var(--stroke-hairline) dashed var(--tint-600); outline-offset: calc(-1 * var(--stroke-hairline)); }
 
 /* Date-range trigger: the select's box around a composed value. */
-.dz-date-range-trigger { min-width: calc(var(--date-range-picker-trigger-min-width) - 2 * var(--spacing-3) - 2 * var(--stroke-hairline)); min-height: calc(var(--control-size) - 2 * var(--control-padding-block) - 2 * var(--stroke-hairline)); padding: var(--control-padding-block) var(--spacing-3); border: var(--stroke-hairline) solid var(--color-border-strong); border-radius: var(--control-field-radius); background: var(--color-surface-muted); color: var(--color-content); font-family: var(--control-font-family); font-size: var(--control-font-size); font-weight: var(--body-small-font-weight); line-height: var(--control-line-height); box-shadow: none; text-shadow: none; outline: none; }
+.dz-date-range-trigger { min-width: calc(var(--date-range-picker-trigger-min-width) - 2 * var(--spacing-3) - 2 * var(--stroke-hairline)); min-height: calc(var(--control-size) - 2 * var(--control-padding-block) - 2 * var(--stroke-hairline)); padding: var(--control-padding-block) var(--spacing-3); border: var(--stroke-hairline) solid var(--color-border-strong); border-radius: var(--radius-medium); background: var(--color-surface-muted); color: var(--color-content); font-family: var(--control-font-family); font-size: var(--control-font-size); font-weight: var(--body-small-font-weight); line-height: var(--control-line-height); box-shadow: none; text-shadow: none; outline: none; }
 .dz-range-trigger-content { border-spacing: var(--spacing-2); }
 .dz-date-range-trigger > .dz-range-trigger-content label { font: inherit; color: inherit; line-height: var(--control-line-height); }
 .dz-range-leading, .dz-range-chevron { color: var(--color-content-subtle); -gtk-icon-size: var(--icon-small); }

@@ -2,6 +2,7 @@ import {
   ThemeProvider,
   TooltipProvider,
   themeInitScript,
+  useTheme,
 } from '@dazzlabs/dazzui'
 import {
   createRootRoute,
@@ -10,7 +11,8 @@ import {
   Scripts,
   useRouterState,
 } from '@tanstack/react-router'
-import type { CSSProperties, ReactNode } from 'react'
+import { loadOmarchy } from '@dazzlabs/dazzui/omarchy'
+import { useEffect, type CSSProperties, type ReactNode } from 'react'
 import '../styles.css'
 import { NotFoundPage } from '@/components/not-found-page'
 import { languageTags, localeFromPath, type Locale } from '@/lib/i18n'
@@ -66,6 +68,14 @@ export const Route = createRootRoute({
   notFoundComponent: NotFoundPage,
 })
 
+function ThemeStyles() {
+  const { family } = useTheme()
+  useEffect(() => {
+    loadOmarchy(family).catch(console.error)
+  }, [family])
+  return null
+}
+
 function RootComponent() {
   const pathname = useRouterState({ select: state => state.location.pathname })
   const locale = localeFromPath(pathname)
@@ -77,6 +87,7 @@ function RootComponent() {
         familyStorageKey={THEME_FAMILY_STORAGE_KEY}
         modeStorageKey={THEME_MODE_STORAGE_KEY}
       >
+        <ThemeStyles />
         <ToolkitProvider>
           <TooltipProvider>
             <Outlet />

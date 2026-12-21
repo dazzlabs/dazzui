@@ -6,6 +6,7 @@ import {
   IconButton,
   KeyCap,
   Menu,
+  THEMES,
   THEME_FAMILY_META,
   Tooltip,
   useTheme,
@@ -103,7 +104,12 @@ function SidebarTree({
     { path: '/', label: isZh ? '概览与快速开始' : 'Overview' },
     { path: '/docs', label: isZh ? '开发指南与 Token' : 'Guides & Tokens' },
     { path: '/platforms', label: isZh ? '全平台矩阵' : 'Platform Matrix' },
-    { path: '/themes', label: isZh ? '主题实验室 (56)' : 'Themes Studio (56)' },
+    {
+      path: '/themes',
+      label: isZh
+        ? `主题实验室 (${THEMES.length})`
+        : `Themes Studio (${THEMES.length})`,
+    },
   ]
 
   const specLinks = [
@@ -447,8 +453,8 @@ export function DocsShell({
             <Icon icon={Color16Regular} size={13} />
             <span>
               {isZh
-                ? `56 套主题 · 当前 ${THEME_FAMILY_META[family].title}`
-                : `56 themes · Active: ${THEME_FAMILY_META[family].title}`}
+                ? `${THEMES.length} 套主题 · 当前 ${THEME_FAMILY_META[family].title}`
+                : `${THEMES.length} themes · Active: ${THEME_FAMILY_META[family].title}`}
             </span>
           </a>
 

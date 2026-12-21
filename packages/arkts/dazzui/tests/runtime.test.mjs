@@ -3116,7 +3116,6 @@ test('system sizing is independent of every palette and leaves design sizing sta
     )
     for (const id of [
       'radius.medium',
-      'control.field.radius',
       'frame.window.radius',
       'checkbox.radius',
       'radio.thickness',

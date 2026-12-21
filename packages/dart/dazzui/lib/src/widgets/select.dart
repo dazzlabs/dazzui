@@ -221,7 +221,7 @@ class _SelectState<T> extends State<Select<T>> with NativeMenuOwner<Select<T>> {
             return Pressable(
               onPressed: enabled ? _toggle : null,
               enabled: enabled,
-              borderRadius: BorderRadius.circular(vars.controlFieldRadius),
+              borderRadius: BorderRadius.circular(vars.radiusMedium),
               builder: (context, states) =>
                   _box(context, vars, states, bounded: bounded),
             );

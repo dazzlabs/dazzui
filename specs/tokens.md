@@ -242,7 +242,7 @@ clipped foreground viewport; their native host defaults failed the shared
 Gaussian profile. The silhouette follows the native painted border box,
 rounded to physical pixels, rather than the fractional layout rectangle.
 These conversions belong to the renderer rather than the token source.
-The current 56 themes each carry seven single-layer outer shadows with zero
+All themes carry seven single-layer outer shadows with zero
 spread; there is no second outer layer to reproduce. Inset chrome effects are
 separate platform drawings.
 

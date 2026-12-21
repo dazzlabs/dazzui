@@ -5,6 +5,7 @@ import {
   IconButton,
   PillTabs,
   SegmentedControl,
+  THEMES,
   THEME_FAMILY_META,
   THEME_GROUPS,
   useTheme,
@@ -36,7 +37,7 @@ function syncColorSchemeMeta(mode: AppearanceMode) {
 
 /**
  * MUI-style right-side Settings Drawer: controls Appearance (System / Light /
- * Dark), all 56 DazzUI themes across two theme groups, active code language,
+ * Dark), all DazzUI themes across two theme groups, active code language,
  * and site locale.
  */
 export function SettingsDrawer({
@@ -87,8 +88,8 @@ export function SettingsDrawer({
       title={isZh ? '外观与文档设置' : 'Settings'}
       description={
         isZh
-          ? '实时切换 DazzUI 56 套主题、明暗外观与默认代码语言'
-          : 'Switch any of the 56 DazzUI themes, appearance mode, and code toolkit'
+          ? `实时切换 DazzUI ${THEMES.length} 套主题、明暗外观与默认代码语言`
+          : `Switch any of the ${THEMES.length} DazzUI themes, appearance mode, and code toolkit`
       }
       trigger={
         <IconButton
@@ -159,7 +160,7 @@ export function SettingsDrawer({
           />
         </section>
 
-        {/* Theme families (all 28 families x light/dark = 56 themes) */}
+        {/* Theme families */}
         <section className="space-y-3 border-t pt-5">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold tracking-wide text-fg-tertiary uppercase">

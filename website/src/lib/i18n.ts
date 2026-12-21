@@ -1,4 +1,7 @@
+import { THEMES, THEME_FAMILIES, DRAWN_THEME_FAMILIES } from '@dazzlabs/dazzui'
 import { LOCALE_STORAGE_KEY, siteOrigin } from './site'
+
+const omarchyCount = THEME_FAMILIES.length - DRAWN_THEME_FAMILIES.length
 
 export const locales = ['en', 'zh'] as const
 export type Locale = (typeof locales)[number]
@@ -251,7 +254,7 @@ const enMessages: SiteMessages = {
     heroDemoLocalOnly: 'Synced with site',
     stats: [
       { value: '12', label: 'Platform packages' },
-      { value: '56', label: 'Built-in themes' },
+      { value: String(THEMES.length), label: 'Built-in themes' },
       { value: '85+', label: 'Desktop components' },
       { value: '1', label: 'Token source (ds)' },
     ],
@@ -284,9 +287,8 @@ const enMessages: SiteMessages = {
       {
         id: 'living-themes',
         category: 'Theme engine',
-        title: 'Six DazzUI families and 22 Omarchy palettes',
-        details:
-          'Six hand-drawn families (Bright, Cobalt, Frost, Graphite, Ember, Nocturne) and 22 Omarchy palettes each include light and dark appearances. All 56 themes pass the same contrast checks.',
+        title: `Six DazzUI families and ${omarchyCount} Omarchy palettes`,
+        details: `Six hand-drawn families (Bright, Cobalt, Frost, Graphite, Ember, Nocturne) and ${omarchyCount} Omarchy palettes each include light and dark appearances. All ${THEMES.length} themes pass the same contrast checks.`,
       },
     ],
     platformsEyebrow: 'Platform coverage',
@@ -381,10 +383,9 @@ const enMessages: SiteMessages = {
   },
   themesPage: {
     metaTitle: 'Themes & Tokens — DazzUI',
-    metaDescription:
-      'Preview all 12 DazzUI themes and 44 Omarchy themes live with semantic token inspection.',
+    metaDescription: `Preview all 12 DazzUI themes and ${omarchyCount * 2} Omarchy themes live with semantic token inspection.`,
     eyebrow: 'Themes & Tokens',
-    title: '28 families, 56 themes',
+    title: `${THEME_FAMILIES.length} families, ${THEMES.length} themes`,
     description:
       'Every theme composes modes over a single token graph and passes automated WCAG contrast checks before a single file is emitted.',
     drawnHeading: 'The twelve drawn themes',
@@ -402,7 +403,7 @@ const enMessages: SiteMessages = {
       'These swatches read the active CSS custom properties directly from the current theme on <html>.',
     groups: {
       drawn: 'Drawn (6)',
-      omarchy: 'Omarchy (22)',
+      omarchy: `Omarchy (${omarchyCount})`,
     },
   },
   componentsPage: {
@@ -552,7 +553,7 @@ const zhMessages: SiteMessages = {
     heroDemoLocalOnly: '已与全站同步',
     stats: [
       { value: '12', label: '全平台包' },
-      { value: '56', label: '内置主题' },
+      { value: String(THEMES.length), label: '内置主题' },
       { value: '85+', label: '桌面端组件' },
       { value: '1', label: '单一 Token 源 (ds)' },
     ],
@@ -585,9 +586,8 @@ const zhMessages: SiteMessages = {
       {
         id: 'living-themes',
         category: '主题引擎',
-        title: '6 个 DazzUI 主题家族与 22 个 Omarchy 主题家族',
-        details:
-          '涵盖 Bright、Cobalt、Frost、Graphite、Ember、Nocturne 六大自绘家族，以及 22 个 Omarchy 主题家族。每个家族均提供明暗两种外观，全部通过同一套对比度检查。',
+        title: `6 个 DazzUI 主题家族与 ${omarchyCount} 个 Omarchy 主题家族`,
+        details: `涵盖 Bright、Cobalt、Frost、Graphite、Ember、Nocturne 六大自绘家族，以及 ${omarchyCount} 个 Omarchy 主题家族。每个家族均提供明暗两种外观，全部通过同一套对比度检查。`,
       },
     ],
     platformsEyebrow: '平台覆盖',
@@ -680,10 +680,9 @@ const zhMessages: SiteMessages = {
   },
   themesPage: {
     metaTitle: '主题与 Token — DazzUI',
-    metaDescription:
-      '实时预览并切换 12 套 DazzUI 自绘主题与 44 套 Omarchy 主题，检视语义 Token 色阶。',
+    metaDescription: `实时预览并切换 12 套 DazzUI 自绘主题与 ${omarchyCount * 2} 套 Omarchy 主题，检视语义 Token 色阶。`,
     eyebrow: '主题与 Token',
-    title: '28 个家族，56 套主题',
+    title: `${THEME_FAMILIES.length} 个家族，${THEMES.length} 套主题`,
     description:
       '所有主题均基于同一份 Token 图通过模式组合生成，并在构建期通过自动化 WCAG 对比度守卫校验。',
     drawnHeading: '十二套自绘主题',
@@ -701,7 +700,7 @@ const zhMessages: SiteMessages = {
       '以下色卡直接读取当前 <html> 上的活跃 CSS 变量，随主题切换实时变化。',
     groups: {
       drawn: '自绘家族 (6)',
-      omarchy: 'Omarchy (22)',
+      omarchy: `Omarchy (${omarchyCount})`,
     },
   },
   componentsPage: {

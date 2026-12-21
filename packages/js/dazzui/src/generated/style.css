@@ -171,6 +171,28 @@
   --base-color-nocturne-800: #5b4bb4;
   --base-color-nocturne-900: #453897;
   --base-color-nocturne-950: #2d2465;
+  --base-color-omarchy-anduril-bluechip-dark-50: #f3f7fe;
+  --base-color-omarchy-anduril-bluechip-dark-100: #e3edfd;
+  --base-color-omarchy-anduril-bluechip-dark-200: #c6d9fe;
+  --base-color-omarchy-anduril-bluechip-dark-300: #a0c1ff;
+  --base-color-omarchy-anduril-bluechip-dark-400: #6c9cfc;
+  --base-color-omarchy-anduril-bluechip-dark-500: #3d7bff;
+  --base-color-omarchy-anduril-bluechip-dark-600: #2763e5;
+  --base-color-omarchy-anduril-bluechip-dark-700: #1c51c5;
+  --base-color-omarchy-anduril-bluechip-dark-800: #1240a4;
+  --base-color-omarchy-anduril-bluechip-dark-900: #0d3386;
+  --base-color-omarchy-anduril-bluechip-dark-950: #05205d;
+  --base-color-omarchy-anduril-bluechip-light-50: #f3f7ff;
+  --base-color-omarchy-anduril-bluechip-light-100: #e0eafe;
+  --base-color-omarchy-anduril-bluechip-light-200: #bdd3fd;
+  --base-color-omarchy-anduril-bluechip-light-300: #95b5f5;
+  --base-color-omarchy-anduril-bluechip-light-400: #648cda;
+  --base-color-omarchy-anduril-bluechip-light-500: #426bc0;
+  --base-color-omarchy-anduril-bluechip-light-600: #264c9e;
+  --base-color-omarchy-anduril-bluechip-light-700: #1f428b;
+  --base-color-omarchy-anduril-bluechip-light-800: #1a3878;
+  --base-color-omarchy-anduril-bluechip-light-900: #173065;
+  --base-color-omarchy-anduril-bluechip-light-950: #11244c;
   --base-color-omarchy-catppuccin-dark-50: #f3f7fe;
   --base-color-omarchy-catppuccin-dark-100: #e9f1ff;
   --base-color-omarchy-catppuccin-dark-200: #d7e6fe;
@@ -325,6 +347,28 @@
   --base-color-omarchy-hackerman-light-800: #2a6538;
   --base-color-omarchy-hackerman-light-900: #1e4e2a;
   --base-color-omarchy-hackerman-light-950: #0a2f14;
+  --base-color-omarchy-jade-horse-dark-50: #f1f9f5;
+  --base-color-omarchy-jade-horse-dark-100: #e6f6ef;
+  --base-color-omarchy-jade-horse-dark-200: #d3efe3;
+  --base-color-omarchy-jade-horse-dark-300: #bae7d4;
+  --base-color-omarchy-jade-horse-dark-400: #9ed8c0;
+  --base-color-omarchy-jade-horse-dark-500: #8bcbb1;
+  --base-color-omarchy-jade-horse-dark-600: #68a78e;
+  --base-color-omarchy-jade-horse-dark-700: #4f8872;
+  --base-color-omarchy-jade-horse-dark-800: #386957;
+  --base-color-omarchy-jade-horse-dark-900: #285041;
+  --base-color-omarchy-jade-horse-dark-950: #0f2d22;
+  --base-color-omarchy-jade-horse-light-50: #f3f8f6;
+  --base-color-omarchy-jade-horse-light-100: #e5f0eb;
+  --base-color-omarchy-jade-horse-light-200: #cde0d8;
+  --base-color-omarchy-jade-horse-light-300: #afccbf;
+  --base-color-omarchy-jade-horse-light-400: #89ae9f;
+  --base-color-omarchy-jade-horse-light-500: #6d9686;
+  --base-color-omarchy-jade-horse-light-600: #567e6e;
+  --base-color-omarchy-jade-horse-light-700: #45695b;
+  --base-color-omarchy-jade-horse-light-800: #365448;
+  --base-color-omarchy-jade-horse-light-900: #2a4339;
+  --base-color-omarchy-jade-horse-light-950: #182b24;
   --base-color-omarchy-kanagawa-dark-50: #f7f7f3;
   --base-color-omarchy-kanagawa-dark-100: #f5f4ed;
   --base-color-omarchy-kanagawa-dark-200: #f1efe2;
@@ -479,28 +523,6 @@
   --base-color-omarchy-nord-light-800: #364655;
   --base-color-omarchy-nord-light-900: #2d3946;
   --base-color-omarchy-nord-light-950: #1e2731;
-  --base-color-omarchy-osaka-jade-dark-50: #f1f9f5;
-  --base-color-omarchy-osaka-jade-dark-100: #e0f1e8;
-  --base-color-omarchy-osaka-jade-dark-200: #c3e1d1;
-  --base-color-omarchy-osaka-jade-dark-300: #9ecdb5;
-  --base-color-omarchy-osaka-jade-dark-400: #71ad90;
-  --base-color-omarchy-osaka-jade-dark-500: #509475;
-  --base-color-omarchy-osaka-jade-dark-600: #397e60;
-  --base-color-omarchy-osaka-jade-dark-700: #2b694f;
-  --base-color-omarchy-osaka-jade-dark-800: #20563f;
-  --base-color-omarchy-osaka-jade-dark-900: #194532;
-  --base-color-omarchy-osaka-jade-dark-950: #0c2d20;
-  --base-color-omarchy-osaka-jade-light-50: #f3f8f5;
-  --base-color-omarchy-osaka-jade-light-100: #e2ede7;
-  --base-color-omarchy-osaka-jade-light-200: #c4d8ce;
-  --base-color-omarchy-osaka-jade-light-300: #9fbeae;
-  --base-color-omarchy-osaka-jade-light-400: #719885;
-  --base-color-omarchy-osaka-jade-light-500: #4f7a66;
-  --base-color-omarchy-osaka-jade-light-600: #325c49;
-  --base-color-omarchy-osaka-jade-light-700: #2a503f;
-  --base-color-omarchy-osaka-jade-light-800: #234435;
-  --base-color-omarchy-osaka-jade-light-900: #1f3a2e;
-  --base-color-omarchy-osaka-jade-light-950: #172b22;
   --base-color-omarchy-retro-82-dark-50: #fff5ed;
   --base-color-omarchy-retro-82-dark-100: #feeee3;
   --base-color-omarchy-retro-82-dark-200: #fee2ce;
@@ -589,6 +611,28 @@
   --base-color-omarchy-solitude-light-800: #383c3e;
   --base-color-omarchy-solitude-light-900: #303335;
   --base-color-omarchy-solitude-light-950: #242728;
+  --base-color-omarchy-starship-dark-50: #fff5eb;
+  --base-color-omarchy-starship-dark-100: #feeede;
+  --base-color-omarchy-starship-dark-200: #fee1c4;
+  --base-color-omarchy-starship-dark-300: #fdd0a2;
+  --base-color-omarchy-starship-dark-400: #fdb669;
+  --base-color-omarchy-starship-dark-500: #ff9f0a;
+  --base-color-omarchy-starship-dark-600: #cd831f;
+  --base-color-omarchy-starship-dark-700: #a56a1e;
+  --base-color-omarchy-starship-dark-800: #825008;
+  --base-color-omarchy-starship-dark-900: #623d0e;
+  --base-color-omarchy-starship-dark-950: #382003;
+  --base-color-omarchy-starship-light-50: #fdf5ed;
+  --base-color-omarchy-starship-light-100: #faead8;
+  --base-color-omarchy-starship-light-200: #f2d5b5;
+  --base-color-omarchy-starship-light-300: #e7ba88;
+  --base-color-omarchy-starship-light-400: #ce9655;
+  --base-color-omarchy-starship-light-500: #b87b2d;
+  --base-color-omarchy-starship-light-600: #9e6306;
+  --base-color-omarchy-starship-light-700: #825311;
+  --base-color-omarchy-starship-light-800: #6a4206;
+  --base-color-omarchy-starship-light-900: #553405;
+  --base-color-omarchy-starship-light-950: #392000;
   --base-color-omarchy-tokyo-night-dark-50: #f3f7ff;
   --base-color-omarchy-tokyo-night-dark-100: #e8effe;
   --base-color-omarchy-tokyo-night-dark-200: #d4e2fc;
@@ -857,7 +901,6 @@
   --color-warning-900: var(--base-color-amber-900);
   --color-warning-950: var(--base-color-amber-950);
   --control-container-radius: var(--base-corner-xl-bright);
-  --control-field-radius: 9999px;
   --control-label-glyph-inset: var(--spacing-0-5);
   --control-label-glyph-shrink: var(--spacing-0-5);
   --control-large-content-font-family: var(--label-large-font-family);
@@ -956,9 +999,7 @@
   --preferences-description-leading: 1.7;
   --preferences-footer-gap: var(--spacing-1);
   --preferences-group-gap: var(--spacing-6);
-  --preferences-grouped-card-gap: var(--spacing-0);
   --preferences-grouped-control-padding: var(--spacing-2);
-  --preferences-grouped-edge-width: var(--stroke-hairline);
   --preferences-grouped-inset: var(--spacing-3);
   --preferences-grouped-min-height: var(--spacing-10);
   --preferences-grouped-padding: var(--spacing-2-5);
@@ -1107,6 +1148,8 @@
 [data-theme='nocturne-dark'],
 [data-theme='omarchy-tokyo-night-light'],
 [data-theme='omarchy-tokyo-night-dark'],
+[data-theme='omarchy-anduril-bluechip-light'],
+[data-theme='omarchy-anduril-bluechip-dark'],
 [data-theme='omarchy-catppuccin-light'],
 [data-theme='omarchy-catppuccin-dark'],
 [data-theme='omarchy-catppuccin-latte-light'],
@@ -1121,6 +1164,8 @@
 [data-theme='omarchy-gruvbox-dark'],
 [data-theme='omarchy-hackerman-light'],
 [data-theme='omarchy-hackerman-dark'],
+[data-theme='omarchy-jade-horse-light'],
+[data-theme='omarchy-jade-horse-dark'],
 [data-theme='omarchy-kanagawa-light'],
 [data-theme='omarchy-kanagawa-dark'],
 [data-theme='omarchy-last-horizon-light'],
@@ -1135,8 +1180,6 @@
 [data-theme='omarchy-miasma-dark'],
 [data-theme='omarchy-nord-light'],
 [data-theme='omarchy-nord-dark'],
-[data-theme='omarchy-osaka-jade-light'],
-[data-theme='omarchy-osaka-jade-dark'],
 [data-theme='omarchy-retro-82-light'],
 [data-theme='omarchy-retro-82-dark'],
 [data-theme='omarchy-ristretto-light'],
@@ -1145,6 +1188,8 @@
 [data-theme='omarchy-rose-pine-dark'],
 [data-theme='omarchy-solitude-light'],
 [data-theme='omarchy-solitude-dark'],
+[data-theme='omarchy-starship-light'],
+[data-theme='omarchy-starship-dark'],
 [data-theme='omarchy-vantablack-light'],
 [data-theme='omarchy-vantablack-dark'],
 [data-theme='omarchy-white-light'],
@@ -1183,7 +1228,6 @@
   --color-surface-subtle: #14162a0f;
   --color-surface-sunken: #e3e3ec;
   --control-container-radius: var(--base-corner-md);
-  --control-field-radius: var(--base-corner-md);
   --control-large-radius: var(--radius-medium);
   --control-medium-radius: var(--radius-small);
   --control-small-radius: var(--radius-small);
@@ -1281,7 +1325,6 @@
   --color-surface-subtle: #17171b0f;
   --color-surface-sunken: #e2e2e7;
   --control-container-radius: var(--base-corner-sm);
-  --control-field-radius: var(--base-corner-sm);
   --control-large-radius: var(--radius-medium);
   --control-medium-radius: var(--radius-small);
   --control-small-radius: var(--radius-small);
@@ -1373,7 +1416,6 @@
   --color-surface-subtle: #23242e0f;
   --color-surface-sunken: #e2e2ec;
   --control-container-radius: var(--base-corner-sm);
-  --control-field-radius: var(--base-corner-sm);
   --control-large-radius: var(--radius-medium);
   --control-medium-radius: var(--radius-small);
   --control-small-radius: var(--radius-small);
@@ -1391,6 +1433,8 @@
 
 [data-theme='omarchy-tokyo-night-light'],
 [data-theme='omarchy-tokyo-night-dark'],
+[data-theme='omarchy-anduril-bluechip-light'],
+[data-theme='omarchy-anduril-bluechip-dark'],
 [data-theme='omarchy-catppuccin-light'],
 [data-theme='omarchy-catppuccin-dark'],
 [data-theme='omarchy-catppuccin-latte-light'],
@@ -1405,6 +1449,8 @@
 [data-theme='omarchy-gruvbox-dark'],
 [data-theme='omarchy-hackerman-light'],
 [data-theme='omarchy-hackerman-dark'],
+[data-theme='omarchy-jade-horse-light'],
+[data-theme='omarchy-jade-horse-dark'],
 [data-theme='omarchy-kanagawa-light'],
 [data-theme='omarchy-kanagawa-dark'],
 [data-theme='omarchy-last-horizon-light'],
@@ -1419,8 +1465,6 @@
 [data-theme='omarchy-miasma-dark'],
 [data-theme='omarchy-nord-light'],
 [data-theme='omarchy-nord-dark'],
-[data-theme='omarchy-osaka-jade-light'],
-[data-theme='omarchy-osaka-jade-dark'],
 [data-theme='omarchy-retro-82-light'],
 [data-theme='omarchy-retro-82-dark'],
 [data-theme='omarchy-ristretto-light'],
@@ -1429,6 +1473,8 @@
 [data-theme='omarchy-rose-pine-dark'],
 [data-theme='omarchy-solitude-light'],
 [data-theme='omarchy-solitude-dark'],
+[data-theme='omarchy-starship-light'],
+[data-theme='omarchy-starship-dark'],
 [data-theme='omarchy-vantablack-light'],
 [data-theme='omarchy-vantablack-dark'],
 [data-theme='omarchy-white-light'],
@@ -1460,7 +1506,6 @@
   --caption-small-line-height: 13px;
   --checkbox-radius: 0;
   --control-container-radius: 0;
-  --control-field-radius: 0;
   --control-large-radius: var(--radius-medium);
   --control-medium-padding-inline: 10px;
   --control-medium-radius: var(--radius-small);
@@ -1517,6 +1562,7 @@
 [data-theme='ember-dark'],
 [data-theme='nocturne-dark'],
 [data-theme='omarchy-tokyo-night-dark'],
+[data-theme='omarchy-anduril-bluechip-dark'],
 [data-theme='omarchy-catppuccin-dark'],
 [data-theme='omarchy-catppuccin-latte-dark'],
 [data-theme='omarchy-ethereal-dark'],
@@ -1524,6 +1570,7 @@
 [data-theme='omarchy-flexoki-light-dark'],
 [data-theme='omarchy-gruvbox-dark'],
 [data-theme='omarchy-hackerman-dark'],
+[data-theme='omarchy-jade-horse-dark'],
 [data-theme='omarchy-kanagawa-dark'],
 [data-theme='omarchy-last-horizon-dark'],
 [data-theme='omarchy-lumon-dark'],
@@ -1531,11 +1578,11 @@
 [data-theme='omarchy-matte-black-dark'],
 [data-theme='omarchy-miasma-dark'],
 [data-theme='omarchy-nord-dark'],
-[data-theme='omarchy-osaka-jade-dark'],
 [data-theme='omarchy-retro-82-dark'],
 [data-theme='omarchy-ristretto-dark'],
 [data-theme='omarchy-rose-pine-dark'],
 [data-theme='omarchy-solitude-dark'],
+[data-theme='omarchy-starship-dark'],
 [data-theme='omarchy-vantablack-dark'],
 [data-theme='omarchy-white-dark'] {
   --color-border: #ffffff0f;
@@ -1852,6 +1899,84 @@
   --dialog-scrim-color: var(--color-content);
   --progress-gradient-from: var(--base-color-omarchy-tokyo-night-dark-500);
   --progress-gradient-to: var(--base-color-omarchy-tokyo-night-dark-300);
+  color-scheme: dark;
+}
+
+[data-theme='omarchy-anduril-bluechip-light'] {
+  --color-border: #0a0b0c21;
+  --color-border-muted: #9c9d9c;
+  --color-border-strong: #0a0b0c2b;
+  --color-canvas: #e4e5e3;
+  --color-content: #0a0b0c;
+  --color-content-faint: #a1a1a0;
+  --color-content-muted: #5f6060;
+  --color-content-nav: #4c4d4d;
+  --color-content-secondary: #343536;
+  --color-content-subtle: #808180;
+  --color-on-accent: #f6f6f4;
+  --color-primary-50: var(--base-color-omarchy-anduril-bluechip-light-50);
+  --color-primary-100: var(--base-color-omarchy-anduril-bluechip-light-100);
+  --color-primary-200: var(--base-color-omarchy-anduril-bluechip-light-200);
+  --color-primary-300: var(--base-color-omarchy-anduril-bluechip-light-300);
+  --color-primary-400: var(--base-color-omarchy-anduril-bluechip-light-400);
+  --color-primary-500: var(--base-color-omarchy-anduril-bluechip-light-500);
+  --color-primary-600: var(--base-color-omarchy-anduril-bluechip-light-600);
+  --color-primary-700: var(--base-color-omarchy-anduril-bluechip-light-700);
+  --color-primary-800: var(--base-color-omarchy-anduril-bluechip-light-800);
+  --color-primary-900: var(--base-color-omarchy-anduril-bluechip-light-900);
+  --color-primary-950: var(--base-color-omarchy-anduril-bluechip-light-950);
+  --color-surface: #f6f6f4;
+  --color-surface-chrome: #eeefed;
+  --color-surface-column: #f1f1f0;
+  --color-surface-grouped: #f4f4f2;
+  --color-surface-inset: #e6e6e5;
+  --color-surface-muted: #eeefed;
+  --color-surface-overlay: #f6f6f4;
+  --color-surface-raised: #f6f6f4;
+  --color-surface-subtle: #0a0b0c0f;
+  --color-surface-sunken: #d8d8d7;
+  --dialog-scrim-color: var(--color-content);
+  --progress-gradient-from: var(--base-color-omarchy-anduril-bluechip-light-600);
+  --progress-gradient-to: var(--base-color-omarchy-anduril-bluechip-light-300);
+  color-scheme: light;
+}
+
+[data-theme='omarchy-anduril-bluechip-dark'] {
+  --color-border: #d6d4cd29;
+  --color-border-muted: #585755;
+  --color-border-strong: #d6d4cd33;
+  --color-canvas: #030304;
+  --color-content: #d6d4cd;
+  --color-content-faint: #535351;
+  --color-content-muted: #8d8c88;
+  --color-content-nav: #9d9c97;
+  --color-content-secondary: #b1b0aa;
+  --color-content-subtle: #70706d;
+  --color-on-accent: #0a0b0c;
+  --color-primary-50: var(--base-color-omarchy-anduril-bluechip-dark-50);
+  --color-primary-100: var(--base-color-omarchy-anduril-bluechip-dark-100);
+  --color-primary-200: var(--base-color-omarchy-anduril-bluechip-dark-200);
+  --color-primary-300: var(--base-color-omarchy-anduril-bluechip-dark-300);
+  --color-primary-400: var(--base-color-omarchy-anduril-bluechip-dark-400);
+  --color-primary-500: var(--base-color-omarchy-anduril-bluechip-dark-500);
+  --color-primary-600: var(--base-color-omarchy-anduril-bluechip-dark-600);
+  --color-primary-700: var(--base-color-omarchy-anduril-bluechip-dark-700);
+  --color-primary-800: var(--base-color-omarchy-anduril-bluechip-dark-800);
+  --color-primary-900: var(--base-color-omarchy-anduril-bluechip-dark-900);
+  --color-primary-950: var(--base-color-omarchy-anduril-bluechip-dark-950);
+  --color-surface: #0a0b0c;
+  --color-surface-chrome: #131414;
+  --color-surface-column: #050506;
+  --color-surface-grouped: #141516;
+  --color-surface-inset: #191a1a;
+  --color-surface-muted: #131414;
+  --color-surface-overlay: #131414;
+  --color-surface-raised: #373736;
+  --color-surface-subtle: #d6d4cd13;
+  --color-surface-sunken: #212222;
+  --dialog-scrim-color: var(--color-content);
+  --progress-gradient-from: var(--base-color-omarchy-anduril-bluechip-dark-500);
+  --progress-gradient-to: var(--base-color-omarchy-anduril-bluechip-dark-300);
   color-scheme: dark;
 }
 
@@ -2401,6 +2526,84 @@
   color-scheme: dark;
 }
 
+[data-theme='omarchy-jade-horse-light'] {
+  --color-border: #14262021;
+  --color-border-muted: #a1aaa7;
+  --color-border-strong: #1426202b;
+  --color-canvas: #e6eae7;
+  --color-content: #142620;
+  --color-content-faint: #a6aeab;
+  --color-content-muted: #66736e;
+  --color-content-nav: #54625d;
+  --color-content-secondary: #3d4c47;
+  --color-content-subtle: #86918d;
+  --color-on-accent: #f8fbf9;
+  --color-primary-50: var(--base-color-omarchy-jade-horse-light-50);
+  --color-primary-100: var(--base-color-omarchy-jade-horse-light-100);
+  --color-primary-200: var(--base-color-omarchy-jade-horse-light-200);
+  --color-primary-300: var(--base-color-omarchy-jade-horse-light-300);
+  --color-primary-400: var(--base-color-omarchy-jade-horse-light-400);
+  --color-primary-500: var(--base-color-omarchy-jade-horse-light-500);
+  --color-primary-600: var(--base-color-omarchy-jade-horse-light-600);
+  --color-primary-700: var(--base-color-omarchy-jade-horse-light-700);
+  --color-primary-800: var(--base-color-omarchy-jade-horse-light-800);
+  --color-primary-900: var(--base-color-omarchy-jade-horse-light-900);
+  --color-primary-950: var(--base-color-omarchy-jade-horse-light-950);
+  --color-surface: #f8fbf9;
+  --color-surface-chrome: #f0f4f2;
+  --color-surface-column: #f3f6f4;
+  --color-surface-grouped: #f6f9f7;
+  --color-surface-inset: #e7ebe9;
+  --color-surface-muted: #f0f4f2;
+  --color-surface-overlay: #f8fbf9;
+  --color-surface-raised: #f8fbf9;
+  --color-surface-subtle: #1426200f;
+  --color-surface-sunken: #d8dddb;
+  --dialog-scrim-color: var(--color-content);
+  --progress-gradient-from: var(--base-color-omarchy-jade-horse-light-600);
+  --progress-gradient-to: var(--base-color-omarchy-jade-horse-light-300);
+  color-scheme: light;
+}
+
+[data-theme='omarchy-jade-horse-dark'] {
+  --color-border: #dfede529;
+  --color-border-muted: #61726b;
+  --color-border-strong: #dfede533;
+  --color-canvas: #12211c;
+  --color-content: #dfede5;
+  --color-content-faint: #5d6e67;
+  --color-content-muted: #96a59e;
+  --color-content-nav: #a6b5ae;
+  --color-content-secondary: #bac9c2;
+  --color-content-subtle: #7a8a83;
+  --color-on-accent: #142620;
+  --color-primary-50: var(--base-color-omarchy-jade-horse-dark-50);
+  --color-primary-100: var(--base-color-omarchy-jade-horse-dark-100);
+  --color-primary-200: var(--base-color-omarchy-jade-horse-dark-200);
+  --color-primary-300: var(--base-color-omarchy-jade-horse-dark-300);
+  --color-primary-400: var(--base-color-omarchy-jade-horse-dark-400);
+  --color-primary-500: var(--base-color-omarchy-jade-horse-dark-500);
+  --color-primary-600: var(--base-color-omarchy-jade-horse-dark-600);
+  --color-primary-700: var(--base-color-omarchy-jade-horse-dark-700);
+  --color-primary-800: var(--base-color-omarchy-jade-horse-dark-800);
+  --color-primary-900: var(--base-color-omarchy-jade-horse-dark-900);
+  --color-primary-950: var(--base-color-omarchy-jade-horse-dark-950);
+  --color-surface: #142620;
+  --color-surface-chrome: #1b2d26;
+  --color-surface-column: #12221d;
+  --color-surface-grouped: #1d2f29;
+  --color-surface-inset: #21332c;
+  --color-surface-muted: #1b2d26;
+  --color-surface-overlay: #1b2d26;
+  --color-surface-raised: #41534c;
+  --color-surface-subtle: #dfede512;
+  --color-surface-sunken: #2a3c35;
+  --dialog-scrim-color: var(--color-content);
+  --progress-gradient-from: var(--base-color-omarchy-jade-horse-dark-500);
+  --progress-gradient-to: var(--base-color-omarchy-jade-horse-dark-300);
+  color-scheme: dark;
+}
+
 [data-theme='omarchy-kanagawa-light'] {
   --color-border: #1f1f2821;
   --color-border-muted: #a5a4a4;
@@ -2947,84 +3150,6 @@
   color-scheme: dark;
 }
 
-[data-theme='omarchy-osaka-jade-light'] {
-  --color-border: #111c1821;
-  --color-border-muted: #9ca199;
-  --color-border-strong: #111c182b;
-  --color-canvas: #dfe1d8;
-  --color-content: #111c18;
-  --color-content-faint: #a0a59d;
-  --color-content-muted: #626963;
-  --color-content-nav: #505852;
-  --color-content-secondary: #39433d;
-  --color-content-subtle: #818780;
-  --color-on-accent: #f1f2e8;
-  --color-primary-50: var(--base-color-omarchy-osaka-jade-light-50);
-  --color-primary-100: var(--base-color-omarchy-osaka-jade-light-100);
-  --color-primary-200: var(--base-color-omarchy-osaka-jade-light-200);
-  --color-primary-300: var(--base-color-omarchy-osaka-jade-light-300);
-  --color-primary-400: var(--base-color-omarchy-osaka-jade-light-400);
-  --color-primary-500: var(--base-color-omarchy-osaka-jade-light-500);
-  --color-primary-600: var(--base-color-omarchy-osaka-jade-light-600);
-  --color-primary-700: var(--base-color-omarchy-osaka-jade-light-700);
-  --color-primary-800: var(--base-color-omarchy-osaka-jade-light-800);
-  --color-primary-900: var(--base-color-omarchy-osaka-jade-light-900);
-  --color-primary-950: var(--base-color-omarchy-osaka-jade-light-950);
-  --color-surface: #f1f2e8;
-  --color-surface-chrome: #e9ebe1;
-  --color-surface-column: #ecede4;
-  --color-surface-grouped: #eff0e6;
-  --color-surface-inset: #e1e2d9;
-  --color-surface-muted: #e9ebe1;
-  --color-surface-overlay: #f1f2e8;
-  --color-surface-raised: #f1f2e8;
-  --color-surface-subtle: #111c180f;
-  --color-surface-sunken: #d2d4cb;
-  --dialog-scrim-color: var(--color-content);
-  --progress-gradient-from: var(--base-color-omarchy-osaka-jade-light-600);
-  --progress-gradient-to: var(--base-color-omarchy-osaka-jade-light-300);
-  color-scheme: light;
-}
-
-[data-theme='omarchy-osaka-jade-dark'] {
-  --color-border: #c1c49729;
-  --color-border-muted: #545c48;
-  --color-border-strong: #c1c49733;
-  --color-canvas: #0e1714;
-  --color-content: #c1c497;
-  --color-content-faint: #505846;
-  --color-content-muted: #828869;
-  --color-content-nav: #909573;
-  --color-content-secondary: #a1a680;
-  --color-content-subtle: #697058;
-  --color-on-accent: #111c18;
-  --color-primary-50: var(--base-color-omarchy-osaka-jade-dark-50);
-  --color-primary-100: var(--base-color-omarchy-osaka-jade-dark-100);
-  --color-primary-200: var(--base-color-omarchy-osaka-jade-dark-200);
-  --color-primary-300: var(--base-color-omarchy-osaka-jade-dark-300);
-  --color-primary-400: var(--base-color-omarchy-osaka-jade-dark-400);
-  --color-primary-500: var(--base-color-omarchy-osaka-jade-dark-500);
-  --color-primary-600: var(--base-color-omarchy-osaka-jade-dark-600);
-  --color-primary-700: var(--base-color-omarchy-osaka-jade-dark-700);
-  --color-primary-800: var(--base-color-omarchy-osaka-jade-dark-800);
-  --color-primary-900: var(--base-color-omarchy-osaka-jade-dark-900);
-  --color-primary-950: var(--base-color-omarchy-osaka-jade-dark-950);
-  --color-surface: #111c18;
-  --color-surface-chrome: #18221d;
-  --color-surface-column: #0f1815;
-  --color-surface-grouped: #1b2521;
-  --color-surface-inset: #1e2921;
-  --color-surface-muted: #18221d;
-  --color-surface-overlay: #18221d;
-  --color-surface-raised: #3f4839;
-  --color-surface-subtle: #c1c49712;
-  --color-surface-sunken: #273128;
-  --dialog-scrim-color: var(--color-content);
-  --progress-gradient-from: var(--base-color-omarchy-osaka-jade-dark-500);
-  --progress-gradient-to: var(--base-color-omarchy-osaka-jade-dark-300);
-  color-scheme: dark;
-}
-
 [data-theme='omarchy-retro-82-light'] {
   --color-border: #05182e21;
   --color-border-muted: #9fa2a4;
@@ -3334,6 +3459,84 @@
   --dialog-scrim-color: var(--color-content);
   --progress-gradient-from: var(--base-color-omarchy-solitude-dark-500);
   --progress-gradient-to: var(--base-color-omarchy-solitude-dark-300);
+  color-scheme: dark;
+}
+
+[data-theme='omarchy-starship-light'] {
+  --color-border: #1c1c1e21;
+  --color-border-muted: #a8a8a8;
+  --color-border-strong: #1c1c1e2b;
+  --color-canvas: #ebebec;
+  --color-content: #1c1c1e;
+  --color-content-faint: #acacad;
+  --color-content-muted: #6d6d6e;
+  --color-content-nav: #5b5b5c;
+  --color-content-secondary: #454546;
+  --color-content-subtle: #8d8d8e;
+  --color-on-accent: #fdfdfd;
+  --color-primary-50: var(--base-color-omarchy-starship-light-50);
+  --color-primary-100: var(--base-color-omarchy-starship-light-100);
+  --color-primary-200: var(--base-color-omarchy-starship-light-200);
+  --color-primary-300: var(--base-color-omarchy-starship-light-300);
+  --color-primary-400: var(--base-color-omarchy-starship-light-400);
+  --color-primary-500: var(--base-color-omarchy-starship-light-500);
+  --color-primary-600: var(--base-color-omarchy-starship-light-600);
+  --color-primary-700: var(--base-color-omarchy-starship-light-700);
+  --color-primary-800: var(--base-color-omarchy-starship-light-800);
+  --color-primary-900: var(--base-color-omarchy-starship-light-900);
+  --color-primary-950: var(--base-color-omarchy-starship-light-950);
+  --color-surface: #fdfdfd;
+  --color-surface-chrome: #f5f5f6;
+  --color-surface-column: #f8f8f9;
+  --color-surface-grouped: #fbfbfb;
+  --color-surface-inset: #ededee;
+  --color-surface-muted: #f5f5f6;
+  --color-surface-overlay: #fdfdfd;
+  --color-surface-raised: #fdfdfd;
+  --color-surface-subtle: #1c1c1e0f;
+  --color-surface-sunken: #dededf;
+  --dialog-scrim-color: var(--color-content);
+  --progress-gradient-from: var(--base-color-omarchy-starship-light-600);
+  --progress-gradient-to: var(--base-color-omarchy-starship-light-300);
+  color-scheme: light;
+}
+
+[data-theme='omarchy-starship-dark'] {
+  --color-border: #f5f5f729;
+  --color-border-muted: #6e6e70;
+  --color-border-strong: #f5f5f733;
+  --color-canvas: #18181a;
+  --color-content: #f5f5f7;
+  --color-content-faint: #6a6a6c;
+  --color-content-muted: #a7a7a9;
+  --color-content-nav: #b8b8ba;
+  --color-content-secondary: #ceced0;
+  --color-content-subtle: #89898b;
+  --color-on-accent: #1c1c1e;
+  --color-primary-50: var(--base-color-omarchy-starship-dark-50);
+  --color-primary-100: var(--base-color-omarchy-starship-dark-100);
+  --color-primary-200: var(--base-color-omarchy-starship-dark-200);
+  --color-primary-300: var(--base-color-omarchy-starship-dark-300);
+  --color-primary-400: var(--base-color-omarchy-starship-dark-400);
+  --color-primary-500: var(--base-color-omarchy-starship-dark-500);
+  --color-primary-600: var(--base-color-omarchy-starship-dark-600);
+  --color-primary-700: var(--base-color-omarchy-starship-dark-700);
+  --color-primary-800: var(--base-color-omarchy-starship-dark-800);
+  --color-primary-900: var(--base-color-omarchy-starship-dark-900);
+  --color-primary-950: var(--base-color-omarchy-starship-dark-950);
+  --color-surface: #1c1c1e;
+  --color-surface-chrome: #232325;
+  --color-surface-column: #19191b;
+  --color-surface-grouped: #252527;
+  --color-surface-inset: #29292b;
+  --color-surface-muted: #232325;
+  --color-surface-overlay: #232325;
+  --color-surface-raised: #48484a;
+  --color-surface-subtle: #f5f5f712;
+  --color-surface-sunken: #313133;
+  --dialog-scrim-color: var(--color-content);
+  --progress-gradient-from: var(--base-color-omarchy-starship-dark-500);
+  --progress-gradient-to: var(--base-color-omarchy-starship-dark-300);
   color-scheme: dark;
 }
 

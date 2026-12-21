@@ -3,6 +3,8 @@ import {
   WeatherSunny20Regular as Sun,
 } from '@fluentui/react-icons'
 import {
+  Button,
+  FileTrigger,
   Icon,
   OptionCard,
   SegmentedControl,
@@ -14,7 +16,7 @@ import {
   SidebarHeader,
   Toggle,
 } from '@dazzlabs/dazzui'
-import { type ReactNode, useEffect, useLayoutEffect } from 'react'
+import { type ReactNode, useEffect, useLayoutEffect, useState } from 'react'
 
 import { useQuery } from '../lib/location'
 import { FAMILY_GROUPS, type Theme } from '../lib/themes'
@@ -63,6 +65,46 @@ function Scaling() {
   )
 }
 
+// Only a user-selected, trusted Web stylesheet is applied, for this tab.
+function LocalStyles() {
+  const [file, setFile] = useState<File>()
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    setFailed(false)
+    if (!file) return
+    const style = document.createElement('style')
+    let active = true
+    file
+      .text()
+      .then(css => {
+        if (!active) return
+        style.textContent = css
+        document.head.append(style)
+      })
+      .catch(() => {
+        if (active) setFailed(true)
+      })
+    return () => {
+      active = false
+      style.remove()
+    }
+  }, [file])
+
+  return (
+    <SidebarGroupContent>
+      <FileTrigger extensions={['css']} onSelect={files => setFile(files[0])}>
+        Load local CSS
+      </FileTrigger>
+      {file && (
+        <Button title={file.name} onClick={() => setFile(undefined)}>
+          Remove CSS
+        </Button>
+      )}
+      {failed && <span role="alert">Could not read the stylesheet.</span>}
+    </SidebarGroupContent>
+  )
+}
+
 export function ThemePanel({
   theme,
   setTheme,
@@ -107,14 +149,20 @@ export function ThemePanel({
         {FAMILY_GROUPS.map(({ title, families }) => (
           <SidebarGroup key={title}>
             <SidebarGroupLabel>{title}</SidebarGroupLabel>
+            {title === 'Omarchy' && <LocalStyles />}
             <SidebarGroupContent
               className="gk-themes__grid"
               role="radiogroup"
               aria-label={title}
             >
               {families.map(family => {
-                const row = { family: family.value, mode: theme.mode }
                 const active = family.value === theme.family
+                const row = {
+                  family: family.value,
+                  mode: active
+                    ? theme.mode
+                    : (family.sourceAppearance ?? theme.mode),
+                }
                 return (
                   <OptionCard
                     key={family.value}

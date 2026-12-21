@@ -13,7 +13,8 @@ import {
   type ThemeFamily,
   type ThemeGroup,
 } from '@dazzlabs/dazzui'
-import { useState } from 'react'
+import { loadOmarchy } from '@dazzlabs/dazzui/omarchy'
+import { useState, useRef, useEffect } from 'react'
 import { cn } from '@/lib/cn'
 import { getMessages, type Locale } from '@/lib/i18n'
 import {
@@ -38,6 +39,20 @@ function ThemePreviewCard({
   const copy = getMessages(locale).themesPage
   const { family: activeFamily, appearance, setFamily, setMode } = useTheme()
   const meta = THEME_FAMILY_META[family]
+  const preview = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (meta.group !== 'omarchy' || !preview.current) return
+    const observer = new IntersectionObserver(
+      entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return
+        observer.disconnect()
+        loadOmarchy(family).catch(console.error)
+      },
+      { rootMargin: '200px' }
+    )
+    observer.observe(preview.current)
+    return () => observer.disconnect()
+  }, [family, meta.group])
   const themeName = `${family}-${previewAppearance}` as const
   const isCurrent = activeFamily === family && appearance === previewAppearance
 
@@ -48,6 +63,7 @@ function ThemePreviewCard({
 
   return (
     <div
+      ref={preview}
       data-theme={themeName}
       className={cn(
         'flex flex-col justify-between gap-4 rounded-card border bg-window p-4 text-fg transition-shadow',

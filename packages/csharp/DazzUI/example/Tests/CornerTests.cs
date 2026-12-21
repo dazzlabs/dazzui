@@ -48,7 +48,7 @@ internal static class CornerTests
                 throw new InvalidOperationException($"{name}: generated control radius bypassed its semantic alias.");
             await Task.Delay(80); shell.UpdateLayout(); await SmokeTest.CaptureAsync(shell);
             foreach (var (control, token) in new (Control, string)[] {
-                (button, "radius.small"), (single, "control.field.radius"), (multiline, "radius.large"), (option, "radius.large"),
+                (button, "radius.small"), (single, "radius.medium"), (multiline, "radius.large"), (option, "radius.large"),
                 (small, "control.container.radius"), (medium, "radius.large"), (large, "radius.large"),
                 (skeleton, "radius.tiny"), (circle, "radius.full"), (rectangle, "radius.small"), (link, "radius.tiny"), (card, "radius.large"), (badge, "radius.tiny") })
             {

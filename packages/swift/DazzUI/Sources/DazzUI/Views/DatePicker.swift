@@ -151,7 +151,7 @@ private struct SegmentBox<Content: View>: View {
           vars: vars, tint: .primary, invalid: false, enabled: enabled,
           focused: focused || (glass && active)
         ),
-        cornerRadius: vars.controlFieldRadius, vars: vars, glass: glass
+        cornerRadius: vars.radiusMedium, vars: vars, glass: glass
       )
       .fixedSize()
       .disabled(!enabled)

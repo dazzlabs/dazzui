@@ -1,4 +1,4 @@
-import { IMPORTED } from '../scripts/themes.mjs'
+import { palettes } from '../scripts/themes.mjs'
 
 /**
  * Canonical metadata for every theme and family in the token graph.
@@ -21,13 +21,10 @@ const GROUP_ORDER = [
   { id: 'omarchy', title: 'Omarchy' },
 ]
 
-function familyTitleOf(theme) {
-  return theme.title.replace(/\s+(Light|Dark)(?:\s+\([^)]+\))?$/, '').trim()
-}
-
-function themeTitleOf(familyTitle, appearance, rawTitle) {
-  if (rawTitle && /\b(Light|Dark)\b/.test(rawTitle)) return rawTitle
-  return `${familyTitle} ${appearance === 'dark' ? 'Dark' : 'Light'}`
+function themeTitleOf(familyTitle, appearance) {
+  const suffix = appearance === 'dark' ? 'Dark' : 'Light'
+  if (familyTitle.endsWith(' ' + suffix)) return familyTitle
+  return familyTitle.replace(/ (Light|Dark)$/, '') + ' ' + suffix
 }
 
 function titleFromId(id) {
@@ -51,26 +48,8 @@ export function buildCatalog(modeSelectors = []) {
     }
   }
 
-  const importedByTheme = new Map()
-  const importedByFamily = new Map()
-  for (const source of IMPORTED) {
-    for (const theme of source.themes) {
-      const family = theme.name.replace(/-(light|dark)$/, '')
-      const familyTitle = familyTitleOf(theme)
-      importedByTheme.set(theme.name, {
-        title: themeTitleOf(familyTitle, theme.scheme, theme.title),
-      })
-      if (!importedByFamily.has(family)) {
-        importedByFamily.set(family, {
-          family,
-          title: familyTitle,
-        })
-      }
-    }
-  }
-
   const familyEntries = new Map()
-  const addFamily = (family, title, group) => {
+  const addFamily = (family, title, group, sourceAppearance) => {
     const light = `${family}-light`
     const dark = `${family}-dark`
     if (!present.has(light) || !present.has(dark)) return
@@ -79,6 +58,7 @@ export function buildCatalog(modeSelectors = []) {
       family,
       title,
       group,
+      sourceAppearance,
       light,
       dark,
     })
@@ -89,8 +69,8 @@ export function buildCatalog(modeSelectors = []) {
     addFamily(family, title, 'drawn')
   }
 
-  for (const { family, title } of importedByFamily.values()) {
-    addFamily(family, title, 'omarchy')
+  for (const { name, title, scheme } of palettes) {
+    addFamily(name, title, 'omarchy', scheme)
   }
 
   // Any remaining paired themes discovered in `modeSelectors`.
@@ -115,13 +95,12 @@ export function buildCatalog(modeSelectors = []) {
   const themes = families.flatMap(entry =>
     ['light', 'dark'].map(appearance => {
       const name = appearance === 'dark' ? entry.dark : entry.light
-      const imported = importedByTheme.get(name)
       return {
         name,
         family: entry.family,
         appearance,
         group: entry.group,
-        title: imported?.title ?? themeTitleOf(entry.title, appearance),
+        title: themeTitleOf(entry.title, appearance),
         familyTitle: entry.title,
         isDefault: name === 'bright-light',
       }

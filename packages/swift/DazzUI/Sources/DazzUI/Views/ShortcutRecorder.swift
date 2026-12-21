@@ -259,7 +259,7 @@ public struct ShortcutRecorder: View {
     Pressable(
       action: beginRecording,
       enabled: !disabled,
-      cornerRadius: vars.controlFieldRadius
+      cornerRadius: vars.radiusMedium
     ) { interaction in
       Text(label)
         .font(.system(size: vars.labelMedium.size, weight: labelWeight))
@@ -271,25 +271,25 @@ public struct ShortcutRecorder: View {
         .frame(minWidth: vars.shortcutRecorderWidth)
         .frame(height: vars.controlMediumSize)
         .background(glass ? Color.clear : surface)
-        .clipShape(RoundedRectangle(cornerRadius: vars.controlFieldRadius, style: .circular))
+        .clipShape(RoundedRectangle(cornerRadius: vars.radiusMedium, style: .circular))
         #if os(macOS)
           .background {
             if #available(macOS 26.0, *), glass {
               ControlGlass(
-                radius: vars.controlFieldRadius,
+                radius: vars.radiusMedium,
                 tint: recording ? vars.ramp(tint)[600].opacity(vars.focusGlowAlpha) : surface.opacity(0.2),
                 interactive: true
               )
             }
           }
         #endif
-        .border(border, width: vars.strokeHairline, cornerRadius: vars.controlFieldRadius)
+        .border(border, width: vars.strokeHairline, cornerRadius: vars.radiusMedium)
         // The glow behind the field: the accent while listening, danger for a
         // press it could not take.
         .focusRing(
           visible: glow != nil,
           color: glow ?? .clear,
-          cornerRadius: vars.controlFieldRadius,
+          cornerRadius: vars.radiusMedium,
           width: vars.focusWidth
         )
         .opacity(disabled ? Self.disabledOpacity : 1)
@@ -308,7 +308,7 @@ public struct ShortcutRecorder: View {
     .focusRing(
       visible: focused && !disabled,
       color: vars.focusRing,
-      cornerRadius: vars.controlFieldRadius,
+      cornerRadius: vars.radiusMedium,
       width: vars.focusWidth
     )
     .onChange(of: focused) { isFocused in

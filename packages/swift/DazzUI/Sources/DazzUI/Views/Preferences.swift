@@ -40,7 +40,7 @@ public struct Preferences<Content: View>: View {
     // one: `width: 100%; max-width` in the stylesheet.
     .frame(maxWidth: vars.preferencesWidth, alignment: .leading)
     .environment(\.preferenceColumnInset,
-      vars.preferencesGroupedInset + vars.preferencesGroupedEdgeWidth)
+      vars.preferencesGroupedInset + vars.strokeHairline)
   }
 }
 
@@ -141,7 +141,7 @@ private struct PreferenceAccessoryKey: EnvironmentKey {
 }
 
 private enum PreferenceRowStyle: Sendable {
-  case plain, grouped, separate
+  case plain, grouped
 
   var usesGroupedMetrics: Bool { self != .plain }
 }
@@ -173,26 +173,11 @@ private extension View {
   func preferenceLine(_ style: TypeStyle) -> some View {
     font(style.font).lineBox(style).frame(minHeight: style.lineHeight)
   }
-
-  // Reserve the border inside the frame. Keeping the content in place
-  // preserves field focus when a theme moves the frame onto each row.
-  func preferenceFrame(_ vars: ThemeVariables, visible: Bool, hovered: Bool = false) -> some View {
-    let edge = vars.preferencesGroupedEdgeWidth
-    return padding(.horizontal, visible ? vars.preferencesGroupedInset : 0)
-      .padding(visible ? edge : 0)
-      .background {
-        if visible {
-          RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular)
-            .fill(hovered ? vars.colorSurfaceSubtle : vars.colorSurfaceGrouped)
-            .border(vars.colorBorder, width: edge, cornerRadius: vars.radiusLarge)
-        }
-      }
-  }
 }
 
 /// Visual framing for a ``PreferenceSection``.
 public enum PreferenceSectionVariant: String, CaseIterable, Sendable {
-  /// Follow the theme’s default grouping.
+  /// Use the default grouped layout.
   case automatic
   /// Always join the rows in a single surface with inset separators.
   case grouped
@@ -206,7 +191,7 @@ public struct PreferenceSection<Content: View, Action: View>: View {
   public var label: String?
   /// A muted note under the rows, for what the section cannot fit.
   public var footer: String?
-  /// Override the theme’s default grouping for this section.
+  /// Choose the framing for this section.
   public var variant: PreferenceSectionVariant
   /// A control on the heading line, pushed to the trailing edge.
   @ViewBuilder public var action: () -> Action
@@ -232,13 +217,9 @@ public struct PreferenceSection<Content: View, Action: View>: View {
   public var body: some View {
     let vars = theme.vars
 
-    let style: PreferenceRowStyle = switch variant {
-    case .automatic: vars.preferencesGroupedCardGap > 0 ? .separate : .grouped
-    case .grouped: .grouped
-    case .plain: .plain
-    }
+    let style: PreferenceRowStyle = variant == .plain ? .plain : .grouped
     let usesGroupedMetrics = style.usesGroupedMetrics
-    let inset = columnInset ?? (usesGroupedMetrics ? vars.preferencesGroupedInset + vars.preferencesGroupedEdgeWidth : 0)
+    let inset = columnInset ?? (usesGroupedMetrics ? vars.preferencesGroupedInset + vars.strokeHairline : 0)
     let note = usesGroupedMetrics ? vars.bodySmall : vars.captionSmall
 
     VStack(alignment: .leading, spacing: 0) {
@@ -261,7 +242,7 @@ public struct PreferenceSection<Content: View, Action: View>: View {
       }
 
       if style == .grouped {
-        let edge = vars.preferencesGroupedEdgeWidth
+        let edge = vars.strokeHairline
         PreferencesColumnLayout(
           spacing: vars.strokeHairline, groupedInset: vars.preferencesGroupedInset
         ) {
@@ -294,10 +275,10 @@ public struct PreferenceSection<Content: View, Action: View>: View {
         .clipShape(RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular))
         .border(vars.colorBorder, width: edge, cornerRadius: vars.radiusLarge)
       } else {
-        VStack(alignment: .leading, spacing: usesGroupedMetrics ? vars.preferencesGroupedCardGap : vars.preferencesRowGap) {
+        VStack(alignment: .leading, spacing: vars.preferencesRowGap) {
           content()
         }
-        .padding(.horizontal, style == .plain ? inset : 0)
+        .padding(.horizontal, inset)
       }
 
       if let footer {
@@ -472,12 +453,7 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
   public var body: some View {
     let vars = theme.vars
     let hoverInset = rowStyle == .plain ? vars.spacing2 : 0
-    let separate = rowStyle == .separate
-    let radius: CGFloat = switch rowStyle {
-    case .separate: vars.radiusLarge
-    case .grouped: 0
-    case .plain: vars.controlContainerRadius
-    }
+    let radius = rowStyle == .plain ? vars.controlContainerRadius : 0
     if isInteractive {
       let trigger: () -> Void = {
         if let onOpen {
@@ -490,9 +466,8 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
         let hovered = state.hovered || state.pressed
         row
           .padding(.horizontal, hoverInset)
-          .background(background(hovered: hovered && !separate))
+          .background(background(hovered: hovered))
           .clipShape(RoundedRectangle(cornerRadius: radius, style: .circular))
-          .preferenceFrame(vars, visible: separate, hovered: hovered)
           .animation(vars.motion, value: state.controlState)
       }
       // Pulled out and pushed back in, so the wash is wider than the text
@@ -507,7 +482,7 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
         width: vars.focusWidth
       )
     } else {
-      row.preferenceFrame(vars, visible: separate)
+      row
     }
   }
 

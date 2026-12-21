@@ -1115,6 +1115,7 @@
 }
 
 [data-theme='omarchy-tokyo-night-light'],
+[data-theme='omarchy-anduril-bluechip-light'],
 [data-theme='omarchy-catppuccin-light'],
 [data-theme='omarchy-catppuccin-latte-light'],
 [data-theme='omarchy-ethereal-light'],
@@ -1122,6 +1123,7 @@
 [data-theme='omarchy-flexoki-light-light'],
 [data-theme='omarchy-gruvbox-light'],
 [data-theme='omarchy-hackerman-light'],
+[data-theme='omarchy-jade-horse-light'],
 [data-theme='omarchy-kanagawa-light'],
 [data-theme='omarchy-last-horizon-light'],
 [data-theme='omarchy-lumon-light'],
@@ -1129,11 +1131,11 @@
 [data-theme='omarchy-matte-black-light'],
 [data-theme='omarchy-miasma-light'],
 [data-theme='omarchy-nord-light'],
-[data-theme='omarchy-osaka-jade-light'],
 [data-theme='omarchy-retro-82-light'],
 [data-theme='omarchy-ristretto-light'],
 [data-theme='omarchy-rose-pine-light'],
 [data-theme='omarchy-solitude-light'],
+[data-theme='omarchy-starship-light'],
 [data-theme='omarchy-vantablack-light'],
 [data-theme='omarchy-white-light'] {
   --focus-ring: color-mix(in srgb, var(--color-primary-600) 45%, transparent);
@@ -1250,6 +1252,7 @@
 }
 
 [data-theme='omarchy-tokyo-night-dark'],
+[data-theme='omarchy-anduril-bluechip-dark'],
 [data-theme='omarchy-catppuccin-dark'],
 [data-theme='omarchy-catppuccin-latte-dark'],
 [data-theme='omarchy-ethereal-dark'],
@@ -1257,6 +1260,7 @@
 [data-theme='omarchy-flexoki-light-dark'],
 [data-theme='omarchy-gruvbox-dark'],
 [data-theme='omarchy-hackerman-dark'],
+[data-theme='omarchy-jade-horse-dark'],
 [data-theme='omarchy-kanagawa-dark'],
 [data-theme='omarchy-last-horizon-dark'],
 [data-theme='omarchy-lumon-dark'],
@@ -1264,11 +1268,11 @@
 [data-theme='omarchy-matte-black-dark'],
 [data-theme='omarchy-miasma-dark'],
 [data-theme='omarchy-nord-dark'],
-[data-theme='omarchy-osaka-jade-dark'],
 [data-theme='omarchy-retro-82-dark'],
 [data-theme='omarchy-ristretto-dark'],
 [data-theme='omarchy-rose-pine-dark'],
 [data-theme='omarchy-solitude-dark'],
+[data-theme='omarchy-starship-dark'],
 [data-theme='omarchy-vantablack-dark'],
 [data-theme='omarchy-white-dark'] {
   --focus-ring: color-mix(in srgb, var(--color-primary-600) 50%, transparent);

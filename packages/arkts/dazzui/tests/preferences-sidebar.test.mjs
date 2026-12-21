@@ -6,6 +6,7 @@ import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
+import { palettes } from '../../../../ds/scripts/themes.mjs'
 import { glyphSvg } from '../../../../tools/codegen/gpui.mjs'
 
 const require = createRequire(
@@ -193,7 +194,10 @@ test('two-axis theme appearance helpers resolve every family across light, dark 
     'ember',
     'nocturne',
   ])
-  assert.equal(THEME_FAMILIES.length, 28)
+  assert.deepEqual(THEME_FAMILIES, [
+    ...DRAWN_THEME_FAMILIES,
+    ...palettes.map(palette => palette.name),
+  ])
 
   for (const family of THEME_FAMILIES) {
     assert.equal(isThemeFamily(family), true)

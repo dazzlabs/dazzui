@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
+import { palettes } from '../scripts/themes.mjs'
 import { modeSelectors } from '../terrazzo.config.mjs'
 import { buildCatalog } from './catalog.mjs'
 import { generateThemesTS } from './themes-ts.mjs'
@@ -16,7 +17,17 @@ test('generated themes.ts is reproducible from modeSelectors', () => {
 
 test('catalog covers all drawn and imported themes in light/dark pairs', () => {
   const { groups, families, themes } = buildCatalog(modeSelectors)
-  assert.equal(families.length, 28)
+  assert.equal(groups[0].families.length, 6)
+  assert.deepEqual(
+    groups[1].families,
+    palettes.map(p => p.name)
+  )
+  for (const { name, scheme } of palettes) {
+    assert.equal(
+      families.find(entry => entry.family === name)?.sourceAppearance,
+      scheme
+    )
+  }
   assert.deepEqual(
     groups.map(group => group.id),
     ['drawn', 'omarchy']

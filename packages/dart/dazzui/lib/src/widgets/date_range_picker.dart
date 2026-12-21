@@ -439,7 +439,7 @@ class _DateRangePickerState extends State<DateRangePicker> {
           onPressed: widget.enabled ? _toggle : null,
           enabled: widget.enabled,
           semanticsLabel: widget.semanticsLabel,
-          borderRadius: BorderRadius.circular(vars.controlFieldRadius),
+          borderRadius: BorderRadius.circular(vars.radiusMedium),
           builder: (context, states) => _trigger(context, vars, states),
         ),
       ),

@@ -39,6 +39,10 @@ export const THEME_GROUPS: ThemeGroup[] = [
         "title": "Tokyo Night"
       },
       {
+        "value": "omarchy-anduril-bluechip",
+        "title": "Anduril Bluechip"
+      },
+      {
         "value": "omarchy-catppuccin",
         "title": "Catppuccin"
       },
@@ -65,6 +69,10 @@ export const THEME_GROUPS: ThemeGroup[] = [
       {
         "value": "omarchy-hackerman",
         "title": "Hackerman"
+      },
+      {
+        "value": "omarchy-jade-horse",
+        "title": "Jade Horse"
       },
       {
         "value": "omarchy-kanagawa",
@@ -95,10 +103,6 @@ export const THEME_GROUPS: ThemeGroup[] = [
         "title": "Nord"
       },
       {
-        "value": "omarchy-osaka-jade",
-        "title": "Osaka Jade"
-      },
-      {
         "value": "omarchy-retro-82",
         "title": "Retro 82"
       },
@@ -113,6 +117,10 @@ export const THEME_GROUPS: ThemeGroup[] = [
       {
         "value": "omarchy-solitude",
         "title": "Solitude"
+      },
+      {
+        "value": "omarchy-starship",
+        "title": "Starship"
       },
       {
         "value": "omarchy-vantablack",

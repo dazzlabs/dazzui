@@ -18,6 +18,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./dynamic.css": "./src/generated/dynamic.css",
+    "./omarchy": {
+      "types": "./src/generated/omarchy.d.ts",
+      "import": "./src/generated/omarchy.js"
+    },
     "./mobile.css": "./src/generated/mobile.css",
     "./components.css": "./dist/components.css",
     "./package.json": "./package.json"

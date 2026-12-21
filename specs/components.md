@@ -300,10 +300,8 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   holding all three. A control added to one of those files is a claim that it
   belongs to the family — a `Select` is a field with a chevron, a `Combobox` a
   select with a query — so it shares the height, the corner and the recipe
-  rather than resembling them. That corner is `control.field.radius` —
-  the regular control corner in every drawn family.
-  A search field and a segmented track are controls, not field boxes, and
-  keep `radius.medium`. The Flutter port went without a `Select` for a
+  rather than resembling them. Fields, search fields and segmented tracks
+  share the same corner, `radius.medium`. The Flutter port went without a `Select` for a
   long time; it is the reason `pending.txt` exists, and its stories left that
   list the day it landed.
 - **TokenField** is the multi-value member of the text-field family.
@@ -554,8 +552,8 @@ Standalone plain sections
 retain their own spacing.
 
 The `preferences.grouped` tokens in `ds/tokens/component/preferences.yaml`
-set the horizontal inset, row minimum height, text and control padding,
-edge width and card gap. Grouped and automatic sections use
+set the horizontal inset, minimum row height and padding for text and
+controls. Grouped and automatic sections use
 `color.surface-grouped` with the theme's large radius, border colour
 and hairline. Bright keeps `surface-muted` in both appearances. Other
 light themes use the sRGB midpoint of `surface-column` and `surface`,

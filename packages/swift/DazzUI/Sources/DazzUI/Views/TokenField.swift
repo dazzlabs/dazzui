@@ -117,7 +117,7 @@ public struct TokenField: View {
     .frame(minHeight: metrics.size)
     .contentShape(Rectangle())
     .onTapGesture { focused = true; open = true }
-    .fieldChrome(style, cornerRadius: vars.controlFieldRadius, vars: vars, glass: glass)
+    .fieldChrome(style, cornerRadius: vars.radiusMedium, vars: vars, glass: glass)
     .disabled(!enabled)
     .floatingPanel(isPresented: Binding(get: { enabled && open && !matches.isEmpty }, set: { open = $0 }),
                    gap: vars.spacing1, modal: false) { anchor in

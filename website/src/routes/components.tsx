@@ -1,4 +1,4 @@
-import { Badge } from '@dazzlabs/dazzui'
+import { Badge, THEMES } from '@dazzlabs/dazzui'
 import { createFileRoute } from '@tanstack/react-router'
 import { AllComponentsGrid } from '@/components/all-components-grid'
 import { DocsShell, type TocItem } from '@/components/docs-shell'
@@ -36,7 +36,9 @@ export function ComponentsPage({ locale }: { locale: Locale }) {
       toc={toc}
       editPath="packages/js/dazzui/example/src/stories/index.ts"
       prev={{
-        label: isZh ? '主题实验室 (56)' : 'Themes Studio (56)',
+        label: isZh
+          ? `主题实验室 (${THEMES.length})`
+          : `Themes Studio (${THEMES.length})`,
         href: '/themes',
       }}
       next={

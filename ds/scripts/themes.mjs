@@ -12,12 +12,9 @@
  *             then holds them to like any other theme
  *   ink       the foreground, and its quieter steps mixed back into the
  *             paper, each pushed up until it clears the contrast floor
- *   hairlines the foreground at the source's separator alpha when it
- *             states one, else at the 13% / 16% every family shares, the
- *             floating edge a rung above; and the control outline at 38%
- *             of it
- *   on-accent what the source prints on its accent when it says so, else
- *             the paper, else the ink — whichever clears 3:1 first
+ *   hairlines the foreground at 13% / 16%, with a stronger floating edge
+ *             and the control outline at 38%
+ *   on-accent the paper or ink, whichever clears 3:1 first
  *   primary   a ramp through the accent in OKLCH, with the accent itself
  *             at the step the `filled` recipe picks — 600 in a light
  *             theme, 500 in a dark one — so a filled button is the theme's
@@ -27,52 +24,26 @@
  *
  * Like `recipes.mjs`, this runs on the token documents before Terrazzo parses
  * them and writes nothing back. Every theme's derived values are a mode named
- * after the theme itself, added to the token that already carries the role;
- * every metrics group is a mode named after the group.
+ * after the theme itself, added to the token that already carries the role.
  */
 
 import fs from 'node:fs'
 import YAML from 'yaml'
 
-const DIR = new URL('../themes/', import.meta.url)
-const SOURCES = ['omarchy.yaml']
-const REQUIRED = ['title', 'scheme', 'background', 'foreground', 'accent']
-
-/**
- * `{ file, metrics, themes }` per source, in `SOURCES` order. A theme is
- * `{ name, title, scheme, background, foreground, accent, onAccent?,
- * metrics? }`, its name being its `data-theme` value.
- */
-export const IMPORTED = SOURCES.map(file => {
-  const source = YAML.parse(fs.readFileSync(new URL(file, DIR), 'utf8'))
-  const metrics = source.metrics ?? {}
-  const themes = Object.entries(source.themes ?? {}).map(([name, spec]) => {
-    const { 'on-accent': onAccent, ...rest } = spec
-    const theme = { metrics: source.defaults?.metrics, ...rest, onAccent, name }
-    for (const key of REQUIRED) {
-      if (!theme[key]) {
-        throw new Error(`themes/${file}: \`${name}\` is missing \`${key}\`.`)
-      }
-    }
-    if (theme.scheme !== 'light' && theme.scheme !== 'dark') {
-      throw new Error(
-        `themes/${file}: \`${name}\`'s scheme is \`light\` or \`dark\`.`
-      )
-    }
-    if (theme.metrics && !metrics[theme.metrics]) {
-      throw new Error(
-        `themes/${file}: \`${name}\` wears metrics \`${theme.metrics}\`, ` +
-          'which the file does not define.'
-      )
-    }
-    return theme
-  })
-  return {
-    file,
-    metrics,
-    themes: source.defaults?.opposite ? themes.flatMap(bothModes) : themes,
+const source = YAML.parse(
+  fs.readFileSync(new URL('../themes/omarchy.yaml', import.meta.url), 'utf8')
+)
+const metrics = source.metrics.omarchy
+export const palettes = Object.entries(source.themes).map(([name, spec]) => {
+  for (const key of ['background', 'foreground', 'accent']) {
+    if (!/^#[a-f0-9]{6}$/i.test(spec[key]))
+      throw new Error(name + ': invalid ' + key)
   }
+  if (!spec.title || !['light', 'dark'].includes(spec.scheme))
+    throw new Error(name + ': expected title and scheme')
+  return { name, palette: {}, ...spec }
 })
+export const omarchyThemes = palettes.flatMap(bothModes)
 
 /**
  * A theme that ships in one appearance, as the pair `<name>-light` and
@@ -102,8 +73,7 @@ function bothModes(theme) {
     {
       ...theme,
       ...derived,
-      colors: undefined,
-      onAccent: undefined,
+      palette: undefined,
       scheme: other,
       name: `${theme.name}-${other}`,
     },
@@ -124,7 +94,6 @@ function mixHex(a, b, t) {
     .join('')}`
 }
 
-const THEMES = IMPORTED.flatMap(source => source.themes)
 const selector = theme => `[data-theme='${theme.name}']`
 
 /**
@@ -134,17 +103,13 @@ const selector = theme => `[data-theme='${theme.name}']`
  * corners, last, since it carries what is that theme's alone.
  */
 export const importedSelectors = {
-  families: IMPORTED.flatMap(source =>
-    Object.keys(source.metrics).map(mode => ({
-      mode,
-      selectors: source.themes
-        .filter(theme => theme.metrics === mode)
-        .map(selector),
-      scheme: 'light',
-    }))
-  ),
-  dark: THEMES.filter(theme => theme.scheme === 'dark').map(selector),
-  corners: THEMES.map(theme => ({
+  metrics: {
+    mode: 'omarchy',
+    selectors: omarchyThemes.map(selector),
+    scheme: 'light',
+  },
+  dark: omarchyThemes.filter(theme => theme.scheme === 'dark').map(selector),
+  corners: omarchyThemes.map(theme => ({
     mode: theme.name,
     selectors: [selector(theme)],
     scheme: theme.scheme,
@@ -182,22 +147,16 @@ export function expandThemes(source) {
     touched = true
   }
 
-  for (const { metrics } of IMPORTED) {
-    for (const [mode, values] of Object.entries(metrics)) {
-      for (const [path, value] of Object.entries(values)) {
-        if (path === 'type') continue
-        put(path, mode, value)
-        if (path === 'radius.medium') put('avatar.radius', mode, value)
-      }
-      if (values.type) {
-        for (const [face, value] of typeFaces(document, values.type)) {
-          put(face, mode, value)
-        }
-      }
+  for (const [path, value] of Object.entries(metrics)) {
+    if (path === 'type') {
+      for (const [face, style] of typeFaces(document, value))
+        put(face, 'omarchy', style)
+    } else {
+      put(path, 'omarchy', value)
     }
   }
 
-  for (const theme of THEMES) {
+  for (const theme of omarchyThemes) {
     const derived = derive(theme)
     const base = document?.base?.color
     if (base && base.brand) {
@@ -212,7 +171,7 @@ export function expandThemes(source) {
   }
 
   // Grouped surfaces keep Bright's card colour. Derive the rest
-  // from the final surfaces, including imported palette overrides.
+  // from the final surfaces, including the Omarchy palettes.
   const colors = document.color
   if (colors?.['surface-muted']) {
     const muted = colors['surface-muted']
@@ -282,17 +241,10 @@ function typeFaces(document, scale) {
  * token path fails the build rather than quietly setting nothing.
  */
 export function checkMetrics(documents) {
-  for (const { file, metrics } of IMPORTED) {
-    for (const [mode, values] of Object.entries(metrics)) {
-      for (const path of Object.keys(values)) {
-        if (path === 'type') continue
-        if (!documents.some(document => at(document, path))) {
-          throw new Error(
-            `themes/${file}: metrics \`${mode}\` sets \`${path}\`, ` +
-              'which no token file declares.'
-          )
-        }
-      }
+  for (const path of Object.keys(metrics)) {
+    if (path === 'type') continue
+    if (!documents.some(document => at(document, path))) {
+      throw new Error('themes/omarchy.yaml: unknown metric ' + path)
     }
   }
 }
@@ -334,10 +286,8 @@ const LADDER = {
 export function derive(theme) {
   const dark = theme.scheme === 'dark'
   const paper = parse(theme.background)
-  // A label colour written with an alpha — AppKit's `labelColor` is black
-  // at 85% — is what it paints over the paper, so it is composited first.
-  const ink = parse(theme.foreground, paper)
-  const accent = parse(theme.accent, paper)
+  const ink = parse(theme.foreground)
+  const accent = parse(theme.accent)
   const steps = LADDER[theme.scheme]
   const anchor = dark ? '500' : '600'
   const ramp = rampThrough(accent, anchor, paper, dark)
@@ -347,20 +297,13 @@ export function derive(theme) {
   // nowhere under it to go, and lifts instead.
   const under = dL => stepOff(paper, [0, 0, 0], dL) ?? off(dL)
 
-  // A source that publishes a surface ladder can retain those exact roles.
-  // Derive the hover wash against the actual surfaces, including overrides.
-  const color = (role, fallback) =>
-    theme.colors?.[role] ? parse(theme.colors[role], paper) : fallback
-  const muted = color('surface-muted', off(steps.muted))
-  const column = color(
-    'surface-column',
-    dark ? under(steps.column) : off(steps.column)
-  )
-  const inset = color('surface-inset', off(steps.inset))
-  const sunken = color('surface-sunken', off(steps.sunken))
-  const raised = color('surface-raised', dark ? off(steps.raised) : paper)
-  const canvas = color('canvas', dark ? under(steps.canvas) : off(steps.canvas))
-  const overlay = color('surface-overlay', dark ? muted : paper)
+  const muted = off(steps.muted)
+  const column = dark ? under(steps.column) : off(steps.column)
+  const inset = off(steps.inset)
+  const sunken = off(steps.sunken)
+  const raised = dark ? off(steps.raised) : paper
+  const canvas = dark ? under(steps.canvas) : off(steps.canvas)
+  const overlay = dark ? muted : paper
 
   // The hover wash: the ink at the least alpha that moves every fill it
   // lands on by the guard's step, and never under the design's own 6% / 7%.
@@ -383,14 +326,8 @@ export function derive(theme) {
   const navT = Math.max(legible(paper, ink, 0.72, 4.6), mutedT)
   const secondaryT = Math.max(legible(paper, ink, 0.82, 4.6), navT)
 
-  // The source's own separator alpha when it states one (AppKit rules at
-  // 7–8%, far lighter than the families here); the shared 13% / 16%
-  // otherwise. The floating edge keeps its rung above it.
-  const separator = theme.separator ?? (dark ? 0.16 : 0.13)
-
-  const onAccent = theme.onAccent
-    ? parse(theme.onAccent)
-    : ([paper, ink].find(c => contrast(c, accent) >= 3) ?? paper)
+  const separator = dark ? 0.16 : 0.13
+  const onAccent = [paper, ink].find(c => contrast(c, accent) >= 3) ?? paper
 
   const roles = {
     canvas: hex(canvas),
@@ -410,24 +347,9 @@ export function derive(theme) {
     'content-subtle': hex(subtleInk),
     'content-faint': hex(faint),
     border: hex(ink, separator),
-    'border-strong': hex(ink, separator + (theme.separator ? 0.03 : 0.04)),
+    'border-strong': hex(ink, separator + 0.04),
     'border-muted': hex(mix(paper, ink, 0.38)),
     'on-accent': hex(onAccent),
-  }
-
-  for (const [role, value] of Object.entries(theme.colors ?? {})) {
-    if (
-      !(role in roles) ||
-      role === 'surface' ||
-      role === 'content' ||
-      role === 'on-accent'
-    ) {
-      throw new Error(
-        `${theme.name}: unknown or palette-owned color role \`${role}\`.`
-      )
-    }
-    // A control outline can sit over several surfaces. Keep its authored alpha.
-    roles[role] = role === 'border-muted' ? value : hex(parse(value, paper))
   }
 
   const ref = step => `{base.color.${theme.name}.${step}}`
@@ -562,12 +484,8 @@ function legible(paper, ink, t, min) {
 
 /* Colour ------------------------------------------------------------------- */
 
-/** A hex colour; one with an alpha is composited over `ground` first. */
-function parse(value, ground = [1, 1, 1]) {
-  const h = value.replace('#', '')
-  const rgb = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
-  const alpha = h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1
-  return rgb.map((v, i) => v * alpha + ground[i] * (1 - alpha))
+function parse(value) {
+  return [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16) / 255)
 }
 
 function hex(rgb, alpha = 1) {
