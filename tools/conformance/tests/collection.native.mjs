@@ -33,7 +33,7 @@ test('NSH native collection publishes crops, merges selected scenes and retains 
     )
   const initial = collect(
     '--themes',
-    'bright-light,cobalt-dark',
+    'lime-light,cobalt-dark',
     '--scenes',
     'button/preview,avatar/preview'
   )
@@ -42,14 +42,14 @@ test('NSH native collection publishes crops, merges selected scenes and retains 
   const before = json(path)
   assert.equal(before.platform, 'nsh')
   assert.equal(before.font, null)
-  const specimen = before.themes['bright-light']['button/preview/0']
+  const specimen = before.themes['lime-light']['button/preview/0']
   assert.equal(specimen.box.height, 26)
   assert.deepEqual(specimen.values, {})
   const image = await sharp(join(out, 'nsh', specimen.image)).metadata()
   assert.equal(image.width, Math.round(specimen.box.width * before.scale))
   assert.equal(image.height, Math.round(specimen.box.height * before.scale))
   const scene = await sharp(
-    join(out, 'nsh', before.scenes['bright-light']['button/preview'])
+    join(out, 'nsh', before.scenes['lime-light']['button/preview'])
   ).metadata()
   assert.equal(scene.width, 640 * before.scale)
   const retained = join(
@@ -62,7 +62,7 @@ test('NSH native collection publishes crops, merges selected scenes and retains 
   const updated = collect(
     '--incremental',
     '--themes',
-    'bright-light',
+    'lime-light',
     '--scenes',
     'button/preview',
     '--no-images'
@@ -71,14 +71,11 @@ test('NSH native collection publishes crops, merges selected scenes and retains 
   const after = json(path)
   assert.deepEqual(after.themes['cobalt-dark'], before.themes['cobalt-dark'])
   assert.deepEqual(
-    after.themes['bright-light']['avatar/preview/0'],
-    before.themes['bright-light']['avatar/preview/0']
+    after.themes['lime-light']['avatar/preview/0'],
+    before.themes['lime-light']['avatar/preview/0']
   )
-  assert.equal(
-    after.themes['bright-light']['button/preview/0'].image,
-    undefined
-  )
-  assert.equal(after.scenes['bright-light']['button/preview'], undefined)
+  assert.equal(after.themes['lime-light']['button/preview/0'].image, undefined)
+  assert.equal(after.scenes['lime-light']['button/preview'], undefined)
   assert.equal(hash(retained), retainedHash)
   const runHash = hash(join(out, 'run.json')),
     readingsHash = hash(path)

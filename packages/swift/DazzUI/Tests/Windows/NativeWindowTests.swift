@@ -17,7 +17,7 @@ final class NativeWindowTests: XCTestCase {
         DazzUI.Button("Disabled", enabled: false) { count = -1 }
         DazzUI.Button("Theme") { dark.toggle() }
         Card { Badge(dark ? "Dark" : "Light") }
-      }.theme(dark ? .cobaltDark : .brightLight)
+      }.theme(dark ? .cobaltDark : .limeLight)
     }
   }
   private func nodes(_ node: Element) -> [Element] { [node] + node.children.flatMap(nodes) }

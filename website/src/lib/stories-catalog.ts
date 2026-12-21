@@ -402,7 +402,7 @@ import SwiftUI
 struct ${pascal}Example: View {
   var body: some View {
     Dazz${pascal}()
-      .dazzTheme(.brightLight)
+      .dazzTheme(.limeLight)
   }
 }`
   }

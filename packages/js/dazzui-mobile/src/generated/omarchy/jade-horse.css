@@ -12,6 +12,8 @@
   --color-content-secondary: #3d4c47;
   --color-content-subtle: #86918d;
   --color-on-accent: #f8fbf9;
+  --color-status-success: #44ad78;
+  --color-status-warning: #f0bc78;
   --color-surface: #f8fbf9;
   --color-surface-chrome: #f0f4f2;
   --color-surface-column: #f3f6f4;
@@ -82,6 +84,8 @@
   --color-content-secondary: #bac9c2;
   --color-content-subtle: #7a8a83;
   --color-on-accent: #142620;
+  --color-status-success: #34d399;
+  --color-status-warning: #f0bc78;
   --color-surface: var(--omarchy-background);
   --color-surface-chrome: #1b2d26;
   --color-surface-column: #12221d;
@@ -179,6 +183,8 @@
     --color-content-secondary: #bac9c2;
     --color-content-subtle: #7a8a83;
     --color-on-accent: #142620;
+    --color-status-success: #34d399;
+    --color-status-warning: #f0bc78;
     --color-surface: var(--omarchy-background);
     --color-surface-chrome: #1b2d26;
     --color-surface-column: #12221d;

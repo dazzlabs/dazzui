@@ -459,7 +459,7 @@ class _DateRangePickerState extends State<DateRangePicker> {
     final Color ink = !widget.enabled
         ? vars.controlColorNormalContent.disabledColor!
         : (value == null
-              ? vars.colorContentFaint
+              ? vars.colorContentMuted
               : (invalid ? vars.colorDanger[800]! : vars.colorContent));
     final TextStyle face = metrics.face.copyWith(
       fontWeight: vars.bodySmall.fontWeight,

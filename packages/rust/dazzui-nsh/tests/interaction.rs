@@ -4,7 +4,7 @@ use nsh_testing::Headless;
 
 #[component]
 fn Controls() -> impl IntoElement {
-    let theme = Theme::new("bright-light");
+    let theme = Theme::new("lime-light");
     provide_context(theme);
     let count = signal(0);
     let checked = signal(false);
@@ -44,7 +44,7 @@ fn Controls() -> impl IntoElement {
             theme.set("cobalt-dark");
         }))
         .child(button().child(text("Light theme")).on_press(move || {
-            theme.set("bright-light");
+            theme.set("lime-light");
         }))
         .child(text(move || format!("Theme: {}", theme.name())))
 }
@@ -82,7 +82,7 @@ fn native_controls_keep_state_when_the_theme_changes() {
     assert_eq!(app.screen().press_target("label:Accept").unwrap(), id);
     app.wait_for("Accepted: true").unwrap();
     app.press("Light theme").unwrap();
-    app.wait_for("Theme: bright-light").unwrap();
+    app.wait_for("Theme: lime-light").unwrap();
     app.wait_for("Count: 1").unwrap();
 }
 
@@ -228,7 +228,7 @@ fn ThemeLabel() -> impl IntoElement {
 }
 #[component]
 fn ScopedThemes() -> impl IntoElement {
-    let theme = Theme::new("bright-light");
+    let theme = Theme::new("lime-light");
     provide_context(theme);
     view()
         .child(theme_label())
@@ -241,12 +241,12 @@ fn ScopedThemes() -> impl IntoElement {
 fn nested_theme_does_not_replace_the_parent_and_unknown_names_are_rejected() {
     let mut app = Headless::start(desktop(Root::of::<ScopedThemes>())).unwrap();
     app.wait_for("cobalt-dark").unwrap();
-    app.wait_for("bright-light").unwrap();
+    app.wait_for("lime-light").unwrap();
     app.press("Unknown theme").unwrap();
-    app.wait_for("bright-light").unwrap();
+    app.wait_for("lime-light").unwrap();
     assert_ne!(
         app.screen().span_style("cobalt-dark").unwrap().color,
-        app.screen().span_style("bright-light").unwrap().color
+        app.screen().span_style("lime-light").unwrap().color
     );
 }
 

@@ -63,7 +63,7 @@ fn setup<'a>(
 ) -> &'a mut VisualTestContext {
     cx.update(|cx| {
         dazzui::init(cx);
-        Theme::set("bright-light", cx);
+        Theme::set("lime-light", cx);
     });
     let (_, cx) = cx.add_window_view(|_, _| Harness {
         title,
@@ -145,7 +145,7 @@ fn a_long_label_wraps_before_the_button(cx: &mut TestAppContext) {
 fn icon_stays_below_the_same_wrapped_heading(cx: &mut TestAppContext) {
     cx.update(|cx| {
         dazzui::init(cx);
-        Theme::set("bright-light", cx);
+        Theme::set("lime-light", cx);
     });
     let (view, cx) = cx.add_window_view(|_, _| Harness {
         title: "A label long enough to reach the button",

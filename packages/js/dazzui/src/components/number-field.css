@@ -30,7 +30,8 @@
 }
 
 .dz-number-field__input::placeholder {
-  color: var(--color-content-faint);
+  color: var(--color-content-muted);
+  opacity: 1;
 }
 
 /* The browser's own stepper, which this replaces. */

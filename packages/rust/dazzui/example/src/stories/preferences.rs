@@ -367,8 +367,8 @@ pub const STORY: &str = r#"
                             "aria-label": "Theme",
                             "options": [
                               {
-                                "value": "bright-light",
-                                "label": "Bright",
+                                "value": "lime-light",
+                                "label": "Lime",
                                 "theme": ""
                               },
                               {
@@ -392,7 +392,7 @@ pub const STORY: &str = r#"
                                 "label": "Nocturne"
                               }
                             ],
-                            "defaultValue": "bright-light"
+                            "defaultValue": "lime-light"
                           },
                           "$at": 3
                         }

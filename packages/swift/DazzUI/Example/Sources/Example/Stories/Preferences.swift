@@ -369,8 +369,8 @@ extension Stories {
                                 "aria-label": "Theme",
                                 "options": [
                                   {
-                                    "value": "bright-light",
-                                    "label": "Bright",
+                                    "value": "lime-light",
+                                    "label": "Lime",
                                     "theme": ""
                                   },
                                   {
@@ -394,7 +394,7 @@ extension Stories {
                                     "label": "Nocturne"
                                   }
                                 ],
-                                "defaultValue": "bright-light"
+                                "defaultValue": "lime-light"
                               },
                               "$at": 3
                             }

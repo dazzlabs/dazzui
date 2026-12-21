@@ -20,7 +20,7 @@ public enum ThemeGroup: String, CaseIterable, Sendable, Identifiable, Hashable {
 
 /// Every paired theme family the token graph carries, each with a light and dark half.
 public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable {
-  case bright = "bright"
+  case lime = "lime"
   case cobalt = "cobalt"
   case frost = "frost"
   case graphite = "graphite"
@@ -55,7 +55,7 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable 
 
   /// The six drawn DazzUI families.
   public static let drawn: [ThemeFamily] = [
-    .bright,
+    .lime,
     .cobalt,
     .frost,
     .graphite,
@@ -67,7 +67,7 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable 
   public static let imported: [ThemeFamily] = allCases.filter { !$0.isDrawn }
 
   private static let drawnFamilies: [ThemeFamily] = [
-    .bright,
+    .lime,
     .cobalt,
     .frost,
     .graphite,
@@ -111,7 +111,7 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable 
 
   public var group: ThemeGroup {
     switch self {
-    case .bright: return .drawn
+    case .lime: return .drawn
     case .cobalt: return .drawn
     case .frost: return .drawn
     case .graphite: return .drawn
@@ -150,7 +150,7 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable 
 
   public var displayName: String {
     switch self {
-    case .bright: return "Bright"
+    case .lime: return "Lime"
     case .cobalt: return "Cobalt"
     case .frost: return "Frost"
     case .graphite: return "Graphite"
@@ -185,7 +185,7 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable 
 
   public var light: ThemeName {
     switch self {
-    case .bright: return .brightLight
+    case .lime: return .limeLight
     case .cobalt: return .cobaltLight
     case .frost: return .frostLight
     case .graphite: return .graphiteLight
@@ -220,7 +220,7 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable, Hashable 
 
   public var dark: ThemeName {
     switch self {
-    case .bright: return .brightDark
+    case .lime: return .limeDark
     case .cobalt: return .cobaltDark
     case .frost: return .frostDark
     case .graphite: return .graphiteDark
@@ -266,7 +266,7 @@ public extension ThemeName {
   /// The ``ThemeFamily`` this palette belongs to.
   var family: ThemeFamily {
     switch self {
-    case .brightLight, .brightDark: return .bright
+    case .limeLight, .limeDark: return .lime
     case .cobaltLight, .cobaltDark: return .cobalt
     case .frostLight, .frostDark: return .frost
     case .graphiteLight, .graphiteDark: return .graphite

@@ -152,7 +152,7 @@ public struct Card<Header: View, Content: View>: View {
   }
 
   /// The container corner at every size: a card grows with what it holds,
-  /// and Bright's pill on the control steps is wrong for that.
+  /// and Lime's pill on the control steps is wrong for that.
   private var radius: CGFloat { theme.vars.radiusLarge }
 
   private var surface: Color {

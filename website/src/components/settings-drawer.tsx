@@ -19,7 +19,6 @@ import { useEffect, useState } from 'react'
 import { cn } from '@/lib/cn'
 import { languageNames, locales, localizedPath, type Locale } from '@/lib/i18n'
 import { LOCALE_STORAGE_KEY } from '@/lib/site'
-import { drawnFamilyDetails } from '@/lib/themes-data'
 import {
   CODE_TOOLKITS,
   useToolkit,
@@ -61,7 +60,6 @@ export function SettingsDrawer({
     syncColorSchemeMeta(mode)
   }, [mode])
 
-  const drawnMap = new Map(drawnFamilyDetails.map(d => [d.family, d]))
   const activeGroup =
     THEME_GROUPS.find(item => item.id === group) ?? THEME_GROUPS[0]
 
@@ -183,7 +181,6 @@ export function SettingsDrawer({
           <div className="grid grid-cols-2 gap-1.5">
             {activeGroup.families.map((itemFamily: ThemeFamily) => {
               const active = family === itemFamily
-              const detail = drawnMap.get(itemFamily as never)
               const swatchTheme = `${itemFamily}-${appearance}` as const
               return (
                 <button
@@ -199,19 +196,14 @@ export function SettingsDrawer({
                   )}
                 >
                   <span
+                    data-theme-preview=""
                     data-theme={swatchTheme}
                     className="flex size-4 shrink-0 items-center justify-center rounded-full border border-hairline-strong bg-window"
                     aria-hidden="true"
                   >
                     <span
                       className="size-2 rounded-full"
-                      style={{
-                        background: detail
-                          ? appearance === 'dark'
-                            ? detail.darkAccent
-                            : detail.lightAccent
-                          : 'var(--accent)',
-                      }}
+                      style={{ background: 'var(--accent)' }}
                     />
                   </span>
                   <span className="truncate">

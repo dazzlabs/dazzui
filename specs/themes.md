@@ -8,12 +8,12 @@ The drawn themes use these modes.
 
 | `data-theme`     | modes applied                                 |
 | ---------------- | --------------------------------------------- |
-| *(none)*         | — Bright Light, `:root`                       |
+| *(none)*         | — Lime Light, `:root`                       |
 | `cobalt-light`   | `cobalt`, `cobalt-light`                      |
 | `cobalt-dark`    | `cobalt`, `dark`, `cobalt-dark`               |
-| `bright-dark`    | `dark`, `bright-dark`                         |
+| `lime-dark`      | `dark`, `lime-dark`                         |
 | `frost-light`    | `cobalt`, `frost`                             |
-| `frost-dark`     | `cobalt`, `frost`, `dark`                     |
+| `frost-dark`     | `cobalt`, `frost`, `dark`, `frost-dark`       |
 | `graphite-light` | `cobalt`, `graphite`                          |
 | `graphite-dark`  | `cobalt`, `graphite`, `dark`, `graphite-dark`  |
 | `ember-light`    | `cobalt`, `ember`                             |
@@ -21,26 +21,30 @@ The drawn themes use these modes.
 | `nocturne-light` | `cobalt`, `nocturne`                          |
 | `nocturne-dark`  | `cobalt`, `nocturne`, `dark`, `nocturne-dark`  |
 
-**Cobalt** uses the family ID `cobalt` and the theme IDs `cobalt-light`
-and `cobalt-dark`. Its two appearance modes select the blue ramp, surfaces
-and text.
+**Lime** (`lime-light`, `lime-dark`) pairs navy with lime green,
+swapping their roles on the dark canvas. **Cobalt** keeps its blue
+action and uses cyan for information. **Frost** has a cool teal accent,
+**Graphite** uses neutral ink, **Ember** pairs red copper with warm
+paper, and **Nocturne** uses blue-violet on white or midnight.
+Each sidebar has a distinct fill from its cards.
 
-Bright Light takes the token defaults from `:root`, so it needs no theme
-attribute. Bright Dark adds its own overrides. Every other family inherits
+The workbench uses `surface-column` for the main sidebar, `surface-chrome`
+for the pane titlebar and `surface` for the document. A pinned secondary
+navigation column takes a 50% sRGB mix of the sidebar and document.
+Cobalt, Graphite, Frost and Ember match the titlebar to the sidebar in
+both appearances. Lime keeps its white bar over warm paper and its lifted
+navy bar at night. Nocturne has a separate chrome step in dark mode.
+
+Lime Light takes the token defaults from `:root`, so it needs no theme
+attribute. Lime Dark adds its own overrides. Every other family inherits
 the shared `cobalt` baseline before applying its family and appearance
 overrides. Cobalt's own light and dark palette changes stay in its final
 two modes to keep them local to that family.
 
-The modes compose rather than repeat, so a value shared along the light/dark
-axis or along a family is written once. A family whose accent reads correctly
-in both directions needs no dark corner at all — Frost is the one that does
-not have one, because a teal is a teal on either canvas, where Bright,
-Graphite and Ember each invert or lift their ramp and so carry a second
-ladder. Nocturne's blurple is written once the same way, and its dark corner
-carries only the surfaces and ink of the design system it is read off — the
-Tiller mockups' own ground, `#161826` under `#e9e9ed`. The order in that config is load bearing: every selector is a single
-attribute and so has equal specificity, and the later block wins — the
-baseline first, then the family modes, then `dark`, then the corners.
+Frost and Nocturne reuse one accent ramp across appearances. Their dark
+modes set the surfaces and text. The order in the config matters because
+selectors have equal specificity. The shared baseline comes first,
+followed by family modes, `dark` and the appearance-specific overrides.
 
 Graphite and Nocturne are the two families that move geometry: `radius.small`
 through `radius.big` and both `frame` corners step down one rung of the same
@@ -225,7 +229,7 @@ the OS select the appearance by default. The React mobile package carries a them
 and under a `prefers-color-scheme: dark` media rule fenced to
 `:not([data-appearance='light'])`, so `MobileTheme` follows the OS unless
 told otherwise, exactly as `mobileTheme` and `DazzTheme` do; all three
-default to the Bright family. Each block also sets `color-scheme`, which is
+default to the Lime family. Each block also sets `color-scheme`, which is
 what lets the glass material pick its highlight with `light-dark()` rather
 than carry a dark block of its own. The React playground picks a theme in
 two steps, *family* then *mode* (`FAMILY_GROUPS` and `MODES` in `themes.ts`;
@@ -239,23 +243,28 @@ out of `THEMES` and `PlaygroundTheme`, and so out of the conformance
 reference, the golden suite and the every-story test: the ports are held to
 the drawn families.
 
-Bright Light sets **no attribute at all** — selecting it means removing
-`data-theme`, not writing `bright-light`. Writing it would leave the page
+Lime Light sets **no attribute at all** — selecting it means removing
+`data-theme`, not writing `lime-light`. Writing it would leave the page
 looking right for the wrong reason, since none of the theme blocks would
 match. Cobalt Light has a dedicated block (`cobalt-light`), so
 `cobalt-light` is written like any other theme. The React playground does
 exactly this; see `packages/js/dazzui/example/src/lib/themes.ts`.
 
+The website's nested previews pair `data-theme-preview` with an explicit
+`data-theme`, including `lime-light`. The React token and control sheets
+apply the root defaults at this boundary before the selected theme's
+overrides, so the surrounding page cannot tint a preview.
+
 Flutter has no cascade, so `plugins/flutter.mjs` collapses each theme's mode
 chain into a whole `ThemeVariables` instance — `themeVariablesCobaltLight`,
-`themeVariablesCobaltDark`, `themeVariablesBrightDark` — beside the default
-`themeVariables`, which is Bright Light. It reads the themes back out of the
+`themeVariablesCobaltDark`, `themeVariablesLimeDark` — beside the default
+`themeVariables`, which is Lime Light. It reads the themes back out of the
 same `modeSelectors`, so adding a theme reaches Dart without the plugin being
 touched. Swift does the same thing in its own idiom, an initialiser with
 defaults and computed properties. Rust has struct update syntax in a `const`,
 so `plugins/gpui.mjs` resolves every theme whole — by the walk WinUI's
 snapshot takes, shared in `plugins/resolve.mjs` — and writes each as the
-fields that differ from Bright Light's over `..BRIGHT_LIGHT`. Only the tint
+fields that differ from Lime Light's over `..LIME_LIGHT`. Only the tint
 is left open: a recipe cell that picks a shade off the control's ramp stays a
 `Paint::Shade`, resolved where it is drawn.
 

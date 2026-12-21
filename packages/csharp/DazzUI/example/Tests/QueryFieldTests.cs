@@ -142,7 +142,7 @@ internal static class QueryFieldTests
 
     public static async Task RunAsync(Shell shell, string output)
     {
-        foreach (var name in new[] { "bright-light", "cobalt-dark", "graphite-light" })
+        foreach (var name in new[] { "lime-light", "cobalt-dark", "graphite-light" })
         {
             var theme = new UI.Theme(name);
             var combo = new UI.Combobox { Theme = theme, Width = 280, Empty = "No country by that name" };
@@ -271,7 +271,7 @@ internal static class QueryFieldTests
 
         var bottom = new UI.Combobox
         {
-            Width = 280, Theme = new UI.Theme("bright-light"),
+            Width = 280, Theme = new UI.Theme("lime-light"),
             HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
         };
         for (var index = 0; index < 10; index++) bottom.Options.Add(new(index.ToString(), $"Option {index}"));
@@ -292,7 +292,7 @@ internal static class QueryFieldTests
             var popup = UI.QueryPopupSkin.Walk(bottom.Input).OfType<Popup>().Single(part => part.Name == "SuggestionsPopup");
             Check(bottom.IsSuggestionListOpen && popup.VerticalOffset < 0,
                 $"A bottom-edge query did not flip its native suggestion list above (open={bottom.IsSuggestionListOpen}, offset={popup.VerticalOffset}).");
-            await CapturePopup(shell, bottom, output, "bright-light-query-above");
+            await CapturePopup(shell, bottom, output, "lime-light-query-above");
         }
         finally { bottom.IsSuggestionListOpen = false; bottom.RenderTransform = null; }
 

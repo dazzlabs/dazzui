@@ -5,6 +5,7 @@ import {
 import {
   Button,
   Card,
+  Divider,
   Icon,
   IconButton,
   SearchField,
@@ -22,7 +23,8 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
-  Tooltip,
+  WindowMain,
+  WindowTitlebar,
 } from '@dazzlabs/dazzui'
 import { type CSSProperties, useState } from 'react'
 
@@ -132,38 +134,41 @@ export function Shell({ page, open, theme, setTheme }: ShellProps) {
           setWidth={setListWidth}
           label="Resize the component list"
         />
-        <header className="gk-toolbar">
-          <Tooltip label="Toggle sidebar  ⌘B" side="bottom">
-            <SidebarTrigger />
-          </Tooltip>
-          <div className="gk-title">
-            <strong>{story ? story.name : 'Overview'}</strong>
-            <span className="gk-quiet">
-              {story
+        <WindowMain>
+          <WindowTitlebar
+            controls={false}
+            leading={
+              <SidebarTrigger
+                label="Toggle sidebar  ⌘B"
+                aria-label="Toggle sidebar"
+                aria-keyshortcuts="Meta+B Control+B"
+              />
+            }
+            title={<strong>{story?.name ?? 'Overview'}</strong>}
+            subtitle={
+              story
                 ? `${story.examples.length} examples`
-                : `${STORIES.length} components`}
-            </span>
+                : `${STORIES.length} components`
+            }
+            trailing={
+              <IconButton
+                label="Toggle theme panel"
+                aria-expanded={inspecting}
+                onClick={() => setInspecting(!inspecting)}
+              >
+                <Icon icon={PanelGlyph} />
+              </IconButton>
+            }
+          />
+          <Divider />
+          <div className="gk-document">
+            {story ? (
+              <Document key={story.id} story={story} />
+            ) : (
+              <Overview query={query} open={open} />
+            )}
           </div>
-          <span className="gk-space" />
-          <Tooltip label="Toggle theme panel" side="bottom">
-            <IconButton
-              label="Toggle theme panel"
-              className="dz-sidebar__trigger"
-              aria-expanded={inspecting}
-              onClick={() => setInspecting(!inspecting)}
-            >
-              <Icon icon={PanelGlyph} />
-            </IconButton>
-          </Tooltip>
-        </header>
-
-        <main className="gk-document">
-          {story ? (
-            <Document key={story.id} story={story} />
-          ) : (
-            <Overview query={query} open={open} />
-          )}
-        </main>
+        </WindowMain>
       </SidebarInset>
 
       {/* The panel is never unmounted: putting it away sweeps it shut, so

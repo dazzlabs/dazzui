@@ -342,7 +342,7 @@ export struct DazzDateRangePicker {
       Row({ space: this.tokens.metric('spacing.2') }) {
         DazzIcon({ name: 'CalendarLtr16Regular', iconSize: this.tokens.metric('icon.small'), color: this.tokens.color('content-subtle') })
         if (this.current()) { DateRangeSummary({ value: this.current()!, locale: this.locale, controlSize: this.controlSize, ink: this.ink() }).layoutWeight(1) }
-        else { Text(dateRangeLabels(this.labels)['placeholder']).fontSize(this.tokens.fontSize(this.tokens.fieldLabel(this.controlSize).size)).fontWeight(this.tokens.fieldWeight()).fontColor(this.tokens.color('content-faint')).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis }).layoutWeight(1) }
+        else { Text(dateRangeLabels(this.labels)['placeholder']).fontSize(this.tokens.fontSize(this.tokens.fieldLabel(this.controlSize).size)).fontWeight(this.tokens.fieldWeight()).fontColor(this.tokens.color('content-muted')).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis }).layoutWeight(1) }
         DazzIcon({ name: 'ChevronDown12Regular', iconSize: this.tokens.metric('icon.small'), color: this.tokens.color('content-subtle') })
       }.width('100%')
     }.id(this.owner + '-trigger').height(this.tokens.fieldSize(this.controlSize)).width(this.fullWidth ? '100%' : this.triggerWidth())

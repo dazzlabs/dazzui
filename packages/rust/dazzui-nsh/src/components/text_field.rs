@@ -94,7 +94,7 @@ pub fn TextField(p: TextFieldProps, cx: Scope<TextFieldEvent>) -> impl IntoEleme
                 .or_else(|| field.map(|f| f.label.get()))
         })
         .hint(move || field.map(|f| f.hint.get()).unwrap_or_default())
-        .placeholder_color(move || theme.tokens().color_content_faint.hsla())
+        .placeholder_color(move || theme.tokens().color_content_muted.hsla())
         .style_with(move |s| {
             let t = theme.tokens();
             let tint = tint();

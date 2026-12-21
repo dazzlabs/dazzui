@@ -1114,7 +1114,7 @@
   --dz-danger-outlined-border-pressed: color-mix(in srgb, var(--color-danger-300) 90%, transparent);
 }
 
-[data-theme='bright-dark'] {
+[data-theme='lime-dark'] {
   --focus-ring: color-mix(in srgb, var(--color-primary-600) 55%, transparent);
   --color-field-label: var(--color-content-muted);
   --color-field-error: var(--color-danger-300);

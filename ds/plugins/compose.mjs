@@ -13,7 +13,7 @@ export default function composePlugin({ modeSelectors = [] } = {}) {
 }
 
 export function renderSchemes(tokens, modeSelectors) {
-  const themes = new Map([['bright-light', []]])
+  const themes = new Map([['lime-light', []]])
   for (const { mode, selectors = [] } of modeSelectors) {
     for (const selector of selectors) {
       const name = /\[data-theme='([^']+)'\]/.exec(selector)?.[1]
@@ -85,7 +85,7 @@ export function roles(tokens, modes, name) {
   const primary = recipe('filled', 'surface', 'primary')
   const tertiary = recipe('filled', 'surface', 'info')
   const error = recipe('filled', 'surface', 'danger')
-  // on-accent is specific to the brand (acid text in Bright), so semantic
+  // on-accent is specific to the brand (acid text in Lime), so semantic
   // fills choose the more legible of this theme's paper and ink instead.
   const onFill = fill => {
     const preferred = contrast(paper, fill) >= contrast(ink, fill) ? paper : ink
@@ -115,7 +115,12 @@ export function roles(tokens, modes, name) {
     surface: paper,
     onSurface: ink,
     surfaceVariant: color('color.surface-inset'),
-    onSurfaceVariant: color('color.content-muted'),
+    // Filled Material fields use the highest container, like raised HTML fields.
+    onSurfaceVariant: color(
+      sources && modes.includes('dark')
+        ? 'color.content-secondary'
+        : 'color.content-muted'
+    ),
     surfaceTint: primary,
     inverseSurface: ink,
     inverseOnSurface: paper,

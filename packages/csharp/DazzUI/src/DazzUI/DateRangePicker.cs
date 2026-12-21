@@ -272,7 +272,7 @@ public sealed class DateRangePicker : Surface
             }
             caption = line;
         }
-        else { words.Text = Strings.Placeholder; words.Foreground = Theme.Brush("color.content-faint"); }
+        else { words.Text = Strings.Placeholder; words.Foreground = Theme.Brush("color.content-muted"); }
         Grid.SetColumn(caption, 1);
         grid.Children.Add(caption);
         var chevron = new Icon { Glyph = FluentIcons.Common.Icon.ChevronDown, GlyphSize = Theme.Number("icon.small"), Foreground = glyphInk, VerticalAlignment = VerticalAlignment.Center };

@@ -16,7 +16,7 @@ struct Family {
 }
 
 pub fn gallery() -> impl IntoElement {
-    let theme = Theme::new("bright-light");
+    let theme = Theme::new("lime-light");
     provide_context(theme);
     let selected = signal(String::new());
     let query = signal(SharedString::default());
@@ -103,6 +103,7 @@ pub fn gallery() -> impl IntoElement {
                     view()
                         .flex_row()
                         .items_center()
+                        .bg(move || theme.tokens().color_surface_chrome.hsla())
                         .h(move || px(theme.tokens().frame_titlebar_size))
                         .px(move || px(theme.tokens().spacing_4))
                         .gap(move || px(theme.tokens().spacing_2))

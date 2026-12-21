@@ -99,7 +99,7 @@ class Avatar extends StatelessWidget {
     final double dimension = dimensionOf(vars, size);
     final ColorSwatch<int> ramp = _ramp(vars);
 
-    // Square avatars keep a finite corner in Bright, even on the smallest size.
+    // Square avatars keep a finite corner in Lime, even on the smallest size.
     final BorderRadius radius = shape == AvatarShape.circle
         ? BorderRadius.circular(vars.radiusFull)
         : BorderRadius.circular(vars.avatarRadius);

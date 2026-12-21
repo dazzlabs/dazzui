@@ -54,12 +54,12 @@ struct NativeFontSpecimen {
 @Entry({ useSharedStorage: true })
 @Component
 struct SystemFonts {
-  @State family: DazzThemeFamily = DazzThemeFamily.Bright
+  @State family: DazzThemeFamily = DazzThemeFamily.Lime
   @LocalBuilder specimen() { NativeFontSpecimen() }
   build() {
     Column({ space: 16 }) {
       Button('Change theme').id('font-theme').onClick(() => {
-        this.family = this.family === DazzThemeFamily.Bright ? DazzThemeFamily.Ember : DazzThemeFamily.Bright
+        this.family = this.family === DazzThemeFamily.Lime ? DazzThemeFamily.Ember : DazzThemeFamily.Lime
       })
       DazzMobileTheme({ family: this.family, content: this.specimen })
     }

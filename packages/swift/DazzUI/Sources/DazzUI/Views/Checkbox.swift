@@ -171,7 +171,7 @@ public struct Checkbox<Label: View>: View {
   }
 
   /// The box corner is the component's own token: any shared step doubles as a
-  /// pill under Bright, and a checkbox that goes round is a radio.
+  /// pill under Lime, and a checkbox that goes round is a radio.
   private var boxSize: CGFloat {
     switch size {
     case .small: return theme.vars.checkboxSmallBox

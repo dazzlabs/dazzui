@@ -135,13 +135,13 @@ export struct DazzPreferenceRow {
 struct PreferenceThemeSwatch {
   @Consume('dazzui.theme') @Watch('syncPalette') tokens: DazzTokens
   @Prop label: string = ''
-  @Prop @Watch('syncPalette') themeName: string = 'bright-light'
+  @Prop @Watch('syncPalette') themeName: string = 'lime-light'
   @Prop selected: boolean = false
   @Prop disabled: boolean = false
   onSelect: () => void = () => {}
   @State private palette: DazzSwatchPalette = resolveSwatchPalette(
-    { value: 'bright-light', label: '', theme: 'bright-light' },
-    new DazzTokens('bright-light')
+    { value: 'lime-light', label: '', theme: 'lime-light' },
+    new DazzTokens('lime-light')
   )
   aboutToAppear(): void {
     this.syncPalette()

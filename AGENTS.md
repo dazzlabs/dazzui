@@ -158,7 +158,7 @@ rather than four designs that resemble each other.
   package, with `--features runtime-shaders` on a Mac without the Metal
   toolchain. `src/generated/theme_tokens.rs` is what `ds/plugins/gpui.mjs`
   wrote and is committed: every theme a `const` naming only what differs
-  from Bright Light's, over `..BRIGHT_LIGHT`. `src/glyphs.rs` — the Fluent
+  from Lime Light's, over `..LIME_LIGHT`. `src/glyphs.rs` — the Fluent
   glyphs the kit draws, rendered from the icons React imports — is written
   by `pnpm codegen`. A theme is a global the app sets and a subtree may
   override with `themed`; a component reads it with `cx.theme()`. Native
@@ -291,6 +291,8 @@ pnpm mobile             # build the tokens and the mobile package, then serve th
 ```
 
 ```bash
+pnpm contrast:test     # verify contrast cases and rendered CSS after pnpm packages
+
 pnpm conformance       # collect readings into tools/conformance/data/ — React, Flutter, SwiftUI, GPUI, NSH, and WinUI over SSH
 ```
 

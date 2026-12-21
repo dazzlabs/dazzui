@@ -498,7 +498,7 @@ final class NativeGalleryTests: XCTestCase {
     return true
   }
   func testNativeSelectAndDialogActions() throws {
-    try withWindow(SceneView(scene: Stories.select.preview).theme(.brightLight).overlayHost()) {
+    try withWindow(SceneView(scene: Stories.select.preview).theme(.limeLight).overlayHost()) {
       renderer, backend in
       backend.activate(try XCTUnwrap(button(renderer, "English")).id)
       XCTAssertNotNil(button(renderer, "Japanese"))
@@ -506,7 +506,7 @@ final class NativeGalleryTests: XCTestCase {
       XCTAssertNotNil(button(renderer, "Japanese"))
       XCTAssertNil(button(renderer, "German"), "Selecting a value dismisses the popup")
     }
-    try withWindow(SceneView(scene: Stories.dialog.preview).theme(.brightLight).overlayHost()) {
+    try withWindow(SceneView(scene: Stories.dialog.preview).theme(.limeLight).overlayHost()) {
       renderer, backend in
       backend.activate(try XCTUnwrap(button(renderer, "Rename…")).id)
       XCTAssertTrue(nodes(renderer.tree!).contains { $0.props.text == "Rename project" })
@@ -518,7 +518,7 @@ final class NativeGalleryTests: XCTestCase {
     }
   }
   func testNativeComboboxTypingAndOtpPaste() throws {
-    try withWindow(SceneView(scene: Stories.combobox.preview).theme(.brightLight)) {
+    try withWindow(SceneView(scene: Stories.combobox.preview).theme(.limeLight)) {
       renderer, backend in
       func field() throws -> Element {
         try XCTUnwrap(nodes(renderer.tree!).first { $0.kind == .textField })
@@ -532,7 +532,7 @@ final class NativeGalleryTests: XCTestCase {
       XCTAssertEqual(try field().props.text, "Germany")
       XCTAssertNil(button(renderer, "Germany"))
     }
-    try withWindow(SceneView(scene: Stories.otpField.preview).theme(.brightLight)) {
+    try withWindow(SceneView(scene: Stories.otpField.preview).theme(.limeLight)) {
       renderer, backend in
       let field = try XCTUnwrap(nodes(renderer.tree!).first { $0.kind == .textField })
       XCTAssertEqual(field.props.opacity, 0)
@@ -545,7 +545,7 @@ final class NativeGalleryTests: XCTestCase {
     }
   }
   func testNativeSliderDrag() throws {
-    try withWindow(SceneView(scene: Stories.slider.examples[1].demo).theme(.brightLight)) {
+    try withWindow(SceneView(scene: Stories.slider.examples[1].demo).theme(.limeLight)) {
       renderer, backend in
       let slider = try XCTUnwrap(
         nodes(renderer.tree!).first { $0.props.accessibilityLabel == "Quality" })
@@ -561,7 +561,7 @@ final class NativeGalleryTests: XCTestCase {
   }
   func testNativeAutocompleteSelectionStaysDismissedAfterBatchedUpdate() throws {
     let example = try XCTUnwrap(Stories.combobox.examples.first { $0.title == "Autocomplete" })
-    try withWindow(SceneView(scene: example.demo).theme(.brightLight)) {
+    try withWindow(SceneView(scene: example.demo).theme(.limeLight)) {
       renderer, backend in
       func field() throws -> Element {
         try XCTUnwrap(nodes(renderer.tree!).first { $0.kind == .textField })

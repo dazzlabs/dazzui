@@ -42,12 +42,12 @@ public extension ThemeName {
     family.themeName(for: scheme)
   }
 
-  /// Resolves a theme family identifier (e.g. `"bright"`, `"cobalt"`,
+  /// Resolves a theme family identifier (e.g. `"lime"`, `"cobalt"`,
   /// `"omarchy-tokyo-night"`) and light/dark flag into a `ThemeName`.
   static func resolve(
     family: String,
     dark: Bool,
-    fallback: ThemeName = .brightLight
+    fallback: ThemeName = .limeLight
   ) -> ThemeName {
     if let typed = ThemeFamily(rawValue: family) {
       return typed.themeName(dark: dark)
@@ -66,7 +66,7 @@ public extension ThemeName {
   static func resolve(
     family: String,
     scheme: ColorScheme,
-    fallback: ThemeName = .brightLight
+    fallback: ThemeName = .limeLight
   ) -> ThemeName {
     resolve(family: family, dark: scheme == .dark, fallback: fallback)
   }

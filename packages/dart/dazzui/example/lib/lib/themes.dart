@@ -27,7 +27,7 @@ class ThemeChoice {
   int get hashCode => Object.hash(family, dark);
 }
 
-const defaultTheme = ThemeChoice("bright");
+const defaultTheme = ThemeChoice("lime");
 
 /// A theme family: one name, in light and in dark.
 class ThemeFamily {
@@ -46,7 +46,7 @@ class ThemeFamilyGroup {
 
 const themeFamilyGroups = <ThemeFamilyGroup>[
   ThemeFamilyGroup("DazzUI", [
-    ThemeFamily("bright", "Bright"),
+    ThemeFamily("lime", "Lime"),
     ThemeFamily("cobalt", "Cobalt"),
     ThemeFamily("frost", "Frost"),
     ThemeFamily("graphite", "Graphite"),
@@ -83,8 +83,8 @@ const themeFamilyGroups = <ThemeFamilyGroup>[
 
 /// The variables a theme is drawn with, by its React name.
 ThemeVariables themeVariablesOf(String id) => switch (id) {
-  "bright-light" => themeVariables,
-  "bright-dark" => themeVariablesBrightDark,
+  "lime-light" => themeVariables,
+  "lime-dark" => themeVariablesLimeDark,
   "cobalt-light" => themeVariablesCobaltLight,
   "cobalt-dark" => themeVariablesCobaltDark,
   "frost-light" => themeVariablesFrostLight,

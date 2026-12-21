@@ -282,6 +282,7 @@ pub fn SearchField(p: SearchFieldProps, cx: Scope<SearchFieldEvent>) -> impl Int
                 .element_ref(&field)
                 .value(move || value().to_string())
                 .placeholder(move || p.placeholder.get().to_string())
+                .placeholder_color(move || theme.tokens().color_content_muted.hsla())
                 .optional_label(p.accessibility_label)
                 .disabled(p.disabled)
                 .flex_1()

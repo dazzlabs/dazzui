@@ -3,6 +3,7 @@ import {
   PanelRight20Regular as PanelGlyph,
 } from '@fluentui/react-icons'
 import {
+  Divider,
   Icon,
   IconButton,
   SearchField,
@@ -19,7 +20,9 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
-  Tooltip,
+  WindowContent,
+  WindowMain,
+  WindowTitlebar,
 } from '@dazzlabs/dazzui'
 import { type CSSProperties, useState } from 'react'
 
@@ -139,30 +142,33 @@ export function Shell({
           setWidth={setListWidth}
           label="Resize the story list"
         />
-        <header className="gk-toolbar">
-          <Tooltip label="Toggle sidebar  ⌘B" side="bottom">
-            <SidebarTrigger />
-          </Tooltip>
-          <div className="gk-title">
-            <strong>{story.name}</strong>
-            <span className="gk-quiet">{story.summary}</span>
-          </div>
-          <span className="gk-space" />
-          <Tooltip label="Toggle theme panel" side="bottom">
-            <IconButton
-              label="Toggle theme panel"
-              className="dz-sidebar__trigger"
-              aria-expanded={inspecting}
-              onClick={() => setInspecting(!inspecting)}
-            >
-              <Icon icon={PanelGlyph} />
-            </IconButton>
-          </Tooltip>
-        </header>
-
-        <main className="gk-document">
-          <Desk story={story} theme={theme} platforms={platforms} />
-        </main>
+        <WindowMain>
+          <WindowTitlebar
+            controls={false}
+            leading={
+              <SidebarTrigger
+                label="Toggle sidebar  ⌘B"
+                aria-label="Toggle sidebar"
+                aria-keyshortcuts="Meta+B Control+B"
+              />
+            }
+            title={<strong>{story.name}</strong>}
+            subtitle={story.summary}
+            trailing={
+              <IconButton
+                label="Toggle theme panel"
+                aria-expanded={inspecting}
+                onClick={() => setInspecting(!inspecting)}
+              >
+                <Icon icon={PanelGlyph} />
+              </IconButton>
+            }
+          />
+          <Divider />
+          <WindowContent>
+            <Desk story={story} theme={theme} platforms={platforms} />
+          </WindowContent>
+        </WindowMain>
       </SidebarInset>
 
       {inspecting && (

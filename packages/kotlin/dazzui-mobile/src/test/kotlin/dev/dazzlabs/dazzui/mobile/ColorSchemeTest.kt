@@ -1,6 +1,7 @@
 package dev.dazzlabs.dazzui.mobile
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import dev.dazzlabs.dazzui.mobile.generated.DazzThemeFamily
 import dev.dazzlabs.dazzui.mobile.generated.dazzColorScheme
@@ -27,11 +28,26 @@ class ColorSchemeTest {
     }
 
     @Test
-    fun brightUsesItsAcidAndNavyPairInsteadOfWhiteOnEveryAccent() {
-        val light = dazzColorScheme(DazzThemeFamily.Bright, false)
-        val dark = dazzColorScheme(DazzThemeFamily.Bright, true)
+    fun limeUsesItsAcidAndNavyPairInsteadOfWhiteOnEveryAccent() {
+        val light = dazzColorScheme(DazzThemeFamily.Lime, false)
+        val dark = dazzColorScheme(DazzThemeFamily.Lime, true)
         assertEquals(Color(0xFFD6FF3F), light.onPrimary)
         assertEquals(Color(0xFF111C2E), dark.onPrimary)
+    }
+
+    @Test
+    fun drawnFieldHintsRemainReadableOnTheHighestContainer() {
+        for (family in listOf(
+            DazzThemeFamily.Lime, DazzThemeFamily.Cobalt, DazzThemeFamily.Frost,
+            DazzThemeFamily.Graphite, DazzThemeFamily.Ember, DazzThemeFamily.Nocturne,
+        )) {
+            for (dark in listOf(false, true)) {
+                val scheme = dazzColorScheme(family, dark)
+                val surface = scheme.surfaceContainerHighest
+                val hint = scheme.onSurfaceVariant.compositeOver(surface)
+                assertTrue("$family dark=$dark placeholder", contrast(hint, surface) >= 4.5f)
+            }
+        }
     }
 
     private fun contrast(a: Color, b: Color): Float {

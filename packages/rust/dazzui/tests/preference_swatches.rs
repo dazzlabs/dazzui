@@ -10,11 +10,11 @@ use gpui::{
 use std::{cell::RefCell, rc::Rc};
 use support::paint::PaintProbe;
 fn options() -> Vec<PreferenceThemeOption> {
-    ["bright", "cobalt", "frost", "graphite", "ember", "nocturne"]
+    ["lime", "cobalt", "frost", "graphite", "ember", "nocturne"]
         .into_iter()
         .map(|name| {
             let option = PreferenceThemeOption::new(format!("{name}-light"), name.to_string());
-            if name == "bright" {
+            if name == "lime" {
                 option.theme("")
             } else {
                 option
@@ -38,7 +38,7 @@ impl Render for Harness {
         let choices = if self.special {
             vec![
                 PreferenceThemeOption::new("root", "Root").theme(""),
-                PreferenceThemeOption::new("bright-light", "Inherited Bright name"),
+                PreferenceThemeOption::new("lime-light", "Inherited Lime name"),
                 PreferenceThemeOption::new("unknown-theme", "Inherited unknown"),
                 PreferenceThemeOption::new("alias", "Alias").theme("cobalt-light"),
             ]
@@ -130,7 +130,7 @@ fn every_swatch_is_a_tab_stop_and_native_activation_always_reports_the_value(
     cx.run_until_parked();
     assert_eq!(
         view.read_with(cx, |view, _| view.changes.clone()),
-        ["bright-light"]
+        ["lime-light"]
     );
     cx.simulate_keystrokes("enter");
     cx.run_until_parked();
@@ -174,7 +174,7 @@ fn controlled_rejection_retains_the_internal_choice_for_later_uncontrolled_use(
 ) {
     let (view, cx) = setup(cx);
     view.update(cx, |view, cx| {
-        view.value = Some("bright-light".into());
+        view.value = Some("lime-light".into());
         cx.notify();
     });
     cx.run_until_parked();
@@ -201,14 +201,14 @@ fn previews_keep_own_colours_but_empty_and_unknown_theme_names_inherit_metrics(
     cx: &mut TestAppContext,
 ) {
     let (view, cx) = setup(cx);
-    for host in ["bright-light", "cobalt-dark", "omarchy-nord-dark"] {
+    for host in ["lime-light", "cobalt-dark", "omarchy-nord-dark"] {
         cx.update(|_, cx| Theme::set(host, cx));
         cx.run_until_parked();
         let painted = paint(&view, cx);
         let previews = windows(&painted);
         assert_eq!(previews.len(), 6);
         for (index, name) in [
-            "bright-light",
+            "lime-light",
             "cobalt-light",
             "frost-light",
             "graphite-light",

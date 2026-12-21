@@ -18,9 +18,9 @@ import '../widgets/key_cap_theme.dart';
 
 /// A theme data.
 class ThemeData extends ThemeExtension<ThemeData> with DiagnosticableTreeMixin {
-  /// Bright Light — warm paper, ink navy, acid green marker. The default,
+  /// Lime Light — warm paper, ink navy, acid green marker. The default,
   /// and the instance every other theme is written against.
-  static ThemeData brightLight() {
+  static ThemeData limeLight() {
     return ThemeData(
       vars: themeVariables,
       brightness: Brightness.light,
@@ -43,10 +43,10 @@ class ThemeData extends ThemeExtension<ThemeData> with DiagnosticableTreeMixin {
     );
   }
 
-  /// Bright Dark — the same pair with the roles swapped.
-  static ThemeData brightDark() {
+  /// Lime Dark — the same pair with the roles swapped.
+  static ThemeData limeDark() {
     return ThemeData(
-      vars: themeVariablesBrightDark,
+      vars: themeVariablesLimeDark,
       brightness: Brightness.dark,
     );
   }
@@ -115,11 +115,11 @@ class ThemeData extends ThemeExtension<ThemeData> with DiagnosticableTreeMixin {
     );
   }
 
-  /// Creates a dark theme — Bright Dark under its older name.
-  static ThemeData dark() => brightDark();
+  /// Creates a dark theme — Lime Dark under its older name.
+  static ThemeData dark() => limeDark();
 
-  /// Creates a light theme — Bright Light under its older name.
-  static ThemeData light() => brightLight();
+  /// Creates a light theme — Lime Light under its older name.
+  static ThemeData light() => limeLight();
 
   const ThemeData({
     this.vars = themeVariables,
@@ -294,7 +294,7 @@ class Theme extends InheritedTheme {
     );
   }
 
-  /// The theme the current subtree is rendered under, falling back to Bright
+  /// The theme the current subtree is rendered under, falling back to Lime
   /// Light so a widget dropped into a bare app still paints correctly rather
   /// than throwing on a missing ancestor.
   ///
@@ -304,7 +304,7 @@ class Theme extends InheritedTheme {
   /// the playground does around one window rather than around the process.
   static ThemeData of(BuildContext context) {
     final theme = context.dependOnInheritedWidgetOfExactType<Theme>();
-    return theme?.data ?? ThemeData.brightLight();
+    return theme?.data ?? ThemeData.limeLight();
   }
 }
 

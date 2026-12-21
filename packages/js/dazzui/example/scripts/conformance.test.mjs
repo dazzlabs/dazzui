@@ -275,7 +275,7 @@ test('switch transitions crossfade colours and snap the thumb', async () => {
             rule.style.removeProperty('transition')
     })
     for (const theme of [
-      'bright-light',
+      'lime-light',
       'cobalt-dark',
       'graphite-light',
       'omarchy-nord-dark',
@@ -770,7 +770,7 @@ test('collector reads compound surfaces and editable text', async () => {
   }
 })
 
-test('Bright keeps square avatars distinct from circles at every size', async t => {
+test('Lime keeps square avatars distinct from circles at every size', async t => {
   const server = await createServer({
     root: fileURLToPath(new URL('..', import.meta.url)),
     logLevel: 'silent',
@@ -787,7 +787,7 @@ test('Bright keeps square avatars distinct from circles at every size', async t 
     new URL('conformance.html', server.resolvedUrls.local[0]).href
   )
   await page.waitForFunction(() => window.conformance)
-  for (const theme of ['bright-light', 'bright-dark']) {
+  for (const theme of ['lime-light', 'lime-dark']) {
     await page.evaluate(
       name => window.conformance.show('avatar/0', name),
       theme

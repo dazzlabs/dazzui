@@ -22,7 +22,7 @@ component by component: icon sizing from the theme's `icon.medium`; the
 sidebar's row inset, group heading, icon elements and count badge; card and
 stage leading; slider height and reading; field block padding; the menubar's
 control height; and disabled fields, whose native template now takes the
-selected theme's disabled recipe. Graphite and Bright were measured with no
+selected theme's disabled recipe. Graphite and Lime were measured with no
 non-width difference outside the platform's text measurement.
 
 Intrinsic widths must be compared with React on the same Windows host, not

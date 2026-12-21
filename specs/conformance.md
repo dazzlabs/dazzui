@@ -753,7 +753,7 @@ backend through the NSH 0.4.0 CLI. It accepts the common `--out`, `--themes`
 (`drawn`, `all` or comma-separated names), `--scenes` (story or scene selectors)
 and `--no-images` flags. The default is all 190 scenes in the twelve drawn
 themes. Use `pnpm conformance --platforms react,nsh` for a reference comparison,
-or add `--incremental --themes bright-light --scenes sidebar` for a focused
+or add `--incremental --themes lime-light --scenes sidebar` for a focused
 update. Incremental publication and failed-run retention use the shared storage
 pipeline. `pnpm --filter @dazzlabs/dazzui-conformance test:nsh` exercises this
 contract against real native windows, including crops and image removal.

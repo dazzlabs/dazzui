@@ -270,7 +270,7 @@ fn focused_field_error_retargets_the_whole_shadow_and_changes_ink_immediately(
 ) {
     for (theme, focus_border, focus_fill, error_border, error_fill) in [
         (
-            "bright-light",
+            "lime-light",
             0x111c2ecb,
             0xfcfbf9ff,
             0xb1393df3,
@@ -368,7 +368,7 @@ fn search_clear_focus_retains_the_field_glow_until_the_control_leaves(cx: &mut T
 
 #[gpui::test]
 fn invalid_otp_focus_uses_the_danger_glow(cx: &mut TestAppContext) {
-    let (view, cx) = setup(cx, "bright-light", 7);
+    let (view, cx) = setup(cx, "lime-light", 7);
     view.update(cx, |view, cx| {
         view.error = true;
         cx.notify();

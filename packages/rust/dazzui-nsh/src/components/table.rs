@@ -56,7 +56,7 @@ pub fn TableCell(p: TableCellProps) -> impl IntoElement {
             if p.head.get() {
                 styles::typography(s, t.label_tiny)
                     .py(px(t.spacing_2))
-                    .text_color(t.color_content_faint.hsla())
+                    .text_color(t.color_content_subtle.hsla())
             } else {
                 s
             }

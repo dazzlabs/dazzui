@@ -32,18 +32,18 @@ export interface DazzSwatchPalette {
 /**
  * Resolve the palette name a swatch draws in.
  * Matches React/Flutter: uses `option.theme` when provided (with `""` denoting
- * the `:root` baseline `'bright-light'`), falling back to `option.value`, then
- * `fallback` or `'bright-light'`.
+ * the `:root` baseline `'lime-light'`), falling back to `option.value`, then
+ * `fallback` or `'lime-light'`.
  */
 export function resolveSwatchThemeName(
   option: DazzPreferenceThemeOption,
-  fallback: string = 'bright-light'
+  fallback: string = 'lime-light'
 ): string {
   const candidate = option.theme !== undefined ? option.theme : option.value
-  if (candidate === '') return 'bright-light'
+  if (candidate === '') return 'lime-light'
   if (THEME_NAMES.indexOf(candidate) >= 0) return candidate
   if (THEME_NAMES.indexOf(fallback) >= 0) return fallback
-  return 'bright-light'
+  return 'lime-light'
 }
 
 export function resolveSwatchPalette(

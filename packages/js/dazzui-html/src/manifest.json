@@ -3,8 +3,8 @@
   "ignore": "[data-dazzui-ignore]",
   "context": {
     "data-theme": [
-      "bright-light",
-      "bright-dark",
+      "lime-light",
+      "lime-dark",
       "cobalt-light",
       "cobalt-dark",
       "frost-light",
@@ -551,7 +551,7 @@
     },
     "ranking": {
       "tags": ["ol"],
-      "example": "<ol data-slot=\"ranking\"><li><span>Cobalt Dark</span><strong>42%</strong></li><li><span>Bright Light</span><strong>31%</strong></li></ol>",
+      "example": "<ol data-slot=\"ranking\"><li><span>Cobalt Dark</span><strong>42%</strong></li><li><span>Lime Light</span><strong>31%</strong></li></ol>",
       "behavior": "Ordered leaderboard with aligned values.",
       "capability": "static"
     },

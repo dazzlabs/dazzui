@@ -303,8 +303,8 @@ const story = Story(
                             "aria-label": "Theme",
                             "options": [
                               {
-                                "value": "bright-light",
-                                "label": "Bright",
+                                "value": "lime-light",
+                                "label": "Lime",
                                 "theme": "",
                               },
                               {"value": "cobalt-light", "label": "Cobalt"},
@@ -313,7 +313,7 @@ const story = Story(
                               {"value": "ember-light", "label": "Ember"},
                               {"value": "nocturne-light", "label": "Nocturne"},
                             ],
-                            "defaultValue": "bright-light",
+                            "defaultValue": "lime-light",
                           },
                           "\$at": 3,
                         },

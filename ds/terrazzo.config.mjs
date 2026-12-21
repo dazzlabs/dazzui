@@ -19,13 +19,13 @@ import { importedSelectors } from './scripts/themes.mjs'
 /**
  * Six drawn families and the Omarchy imports, each in light and dark.
  *
- * Bright Light is the default and needs no mode: it is what `:root` holds.
+ * Lime Light is the default and needs no mode: it is what `:root` holds.
  * Every other theme is selected by `data-theme`, and the modes compose rather
  * than repeat — a family mode is selected by both of its themes and `dark` by
  * every dark one, so a value shared along either axis is written once and a
  * `<family>-dark` mode carries only what is true of that corner alone.
  *
- * Every family except Bright inherits the shared `cobalt` baseline.
+ * Every family except Lime inherits the shared `cobalt` baseline.
  * The final cobalt-light and cobalt-dark modes supply Cobalt's own
  * colours without changing that baseline for the other families.
  *
@@ -52,20 +52,20 @@ import { importedSelectors } from './scripts/themes.mjs'
  * They apply shared metrics, then `dark` for dark themes, then the roles
  * that `scripts/themes.mjs` derives from each palette.
  *
- * These are the six drawn families. `bright` is the default and is applied by
+ * These are the six drawn families. `lime` is the default and is applied by
  * holding no attribute at all, so its pair is the only one the baseline
  * leaves alone.
  */
-const DRAWN = ['cobalt', 'bright', 'frost', 'graphite', 'ember', 'nocturne']
+const DRAWN = ['cobalt', 'lime', 'frost', 'graphite', 'ember', 'nocturne']
 
 const themeSelector = theme => `[data-theme='${theme}']`
 
 /**
- * The baseline's selectors: every theme but Bright's pair, which is the
+ * The baseline's selectors: every theme but Lime's pair, which is the
  * default and so is not re-pointed at all. Cobalt's own themes are in it.
  */
 const BASELINE = [
-  ...DRAWN.filter(family => family !== 'bright').flatMap(family => [
+  ...DRAWN.filter(family => family !== 'lime').flatMap(family => [
     themeSelector(`${family}-light`),
     themeSelector(`${family}-dark`),
   ]),
@@ -114,8 +114,8 @@ export const modeSelectors = [
     scheme: 'dark',
   },
   {
-    mode: 'bright-dark',
-    selectors: ["[data-theme='bright-dark']"],
+    mode: 'lime-dark',
+    selectors: ["[data-theme='lime-dark']"],
     scheme: 'dark',
   },
   {
@@ -160,6 +160,10 @@ const drawnModeSelectors = modeSelectors
     ),
   }))
   .filter(entry => entry.selectors.length > 0)
+
+// A gallery preview starts from the same defaults as a standalone page.
+// Keep specificity below every family and appearance selector.
+const baseSelector = ':root,\n:where([data-theme-preview][data-theme])'
 
 export default defineConfig({
   tokens: [
@@ -207,6 +211,7 @@ export default defineConfig({
   plugins: [
     css({
       filename: 'style.css',
+      baseSelector,
       modeSelectors,
       /**
        * Everything under `control.color` belongs to the control plugin: the
@@ -240,7 +245,7 @@ export default defineConfig({
       legacyHex: true,
     }),
     contrastPlugin({ modeSelectors }),
-    controlPlugin({ modeSelectors }),
+    controlPlugin({ modeSelectors, baseSelector }),
     runtimePlugin({ modeSelectors }),
     themesTSPlugin({ modeSelectors }),
     flutterPlugin({ modeSelectors }),

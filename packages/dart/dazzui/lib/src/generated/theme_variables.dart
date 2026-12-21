@@ -14,6 +14,8 @@ class ThemeVariables {
     this.colorSuccess = Colors.green,
     this.colorWarning = Colors.amber,
     this.colorDanger = Colors.red,
+    this.colorStatusSuccess = const Color(0xFF1F9D5E),
+    this.colorStatusWarning = const Color(0xFFB96F12),
     this.colorCanvas = const Color(0xFFE6EADE),
     this.colorSurface = const Color(0xFFFBFAF7),
     this.colorSurfaceMuted = const Color(0xFFFFFFFF),
@@ -28,10 +30,10 @@ class ThemeVariables {
     this.colorContentSecondary = const Color(0xC7111C2E),
     this.colorContentNav = const Color(0xB3111C2E),
     this.colorContentMuted = const Color(0xA8111C2E),
-    this.colorContentSubtle = const Color(0x94111C2E),
+    this.colorContentSubtle = const Color(0x9E111C2E),
     this.colorContentFaint = const Color(0x78111C2E),
-    this.colorBorder = const Color(0x14111C2E),
-    this.colorBorderStrong = const Color(0x17111C2E),
+    this.colorBorder = const Color(0x19111C2E),
+    this.colorBorderStrong = const Color(0x20111C2E),
     this.colorBorderMuted = const Color(0x80111C2E),
     this.colorOnAccent = const Color(0xFFD6FF3F),
     this.colorSurfaceGrouped = const Color(0xFFFFFFFF),
@@ -322,6 +324,8 @@ class ThemeVariables {
   final ColorSwatch<int> colorSuccess;
   final ColorSwatch<int> colorWarning;
   final ColorSwatch<int> colorDanger;
+  final Color colorStatusSuccess;
+  final Color colorStatusWarning;
   final Color colorCanvas;
   final Color colorSurface;
   final Color colorSurfaceMuted;
@@ -1528,6 +1532,8 @@ class ThemeVariables {
     ColorSwatch<int>? colorSuccess,
     ColorSwatch<int>? colorWarning,
     ColorSwatch<int>? colorDanger,
+    Color? colorStatusSuccess,
+    Color? colorStatusWarning,
     Color? colorCanvas,
     Color? colorSurface,
     Color? colorSurfaceMuted,
@@ -1745,6 +1751,8 @@ class ThemeVariables {
       colorSuccess: colorSuccess ?? this.colorSuccess,
       colorWarning: colorWarning ?? this.colorWarning,
       colorDanger: colorDanger ?? this.colorDanger,
+      colorStatusSuccess: colorStatusSuccess ?? this.colorStatusSuccess,
+      colorStatusWarning: colorStatusWarning ?? this.colorStatusWarning,
       colorCanvas: colorCanvas ?? this.colorCanvas,
       colorSurface: colorSurface ?? this.colorSurface,
       colorSurfaceMuted: colorSurfaceMuted ?? this.colorSurfaceMuted,
@@ -2049,13 +2057,13 @@ const themeVariablesCobaltLight = ThemeVariables(
   colorSurfaceInset: Color(0xFFEAF2FC),
   colorSurfaceRaised: Color(0xFFFFFFFF),
   colorSurfaceOverlay: Color(0xFFFFFFFF),
-  colorSurfaceChrome: Color(0xFFF2F7FD),
+  colorSurfaceChrome: Color(0xFFF7FAFF),
   colorSurfaceColumn: Color(0xFFF7FAFF),
   colorContent: Color(0xFF0D203B),
   colorContentSecondary: Color(0xFF2D4462),
   colorContentNav: Color(0xFF3C5576),
   colorContentMuted: Color(0xFF496282),
-  colorContentSubtle: Color(0xFF7B92AC),
+  colorContentSubtle: Color(0xFF607089),
   colorContentFaint: Color(0xFF99ADC3),
   colorBorder: Color(0x14092747),
   colorBorderStrong: Color(0x24092747),
@@ -2129,6 +2137,7 @@ const themeVariablesCobaltLight = ThemeVariables(
   avatarRadius: 10,
   progressGradientFrom: Color(0xFF2563EB),
   progressGradientTo: Color(0xFF50A2FF),
+  colorInfo: Colors.cyan,
   colorPrimary: Colors.cobalt,
 );
 
@@ -2139,6 +2148,8 @@ const themeVariablesCobaltLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesCobaltDark = ThemeVariables(
   tintProfile: 3,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF050D18),
   colorSurface: Color(0xFF0A1525),
   colorSurfaceMuted: Color(0xFF111F32),
@@ -2147,7 +2158,7 @@ const themeVariablesCobaltDark = ThemeVariables(
   colorSurfaceInset: Color(0xFF192B42),
   colorSurfaceRaised: Color(0xFF304865),
   colorSurfaceOverlay: Color(0xFF15263B),
-  colorSurfaceChrome: Color(0xFF111F32),
+  colorSurfaceChrome: Color(0xFF08111E),
   colorSurfaceColumn: Color(0xFF08111E),
   colorContent: Color(0xFFF0F6FF),
   colorContentSecondary: Color(0xFFC2D4EB),
@@ -2228,6 +2239,7 @@ const themeVariablesCobaltDark = ThemeVariables(
   progressGradientFrom: Color(0xFF50A2FF),
   progressGradientTo: Color(0xFFB7DBFF),
   colorDanger: Colors.redDark,
+  colorInfo: Colors.cyan,
   colorPrimary: Colors.cobalt,
   colorSuccess: Colors.greenDark,
   colorWarning: Colors.amberDark,
@@ -2262,10 +2274,10 @@ const themeVariablesFrostLight = ThemeVariables(
   tintProfile: 1,
   colorCanvas: Color(0xFFE5EDF0),
   colorSurface: Color(0xFFFFFFFF),
-  colorSurfaceMuted: Color(0xFFF2F6F8),
+  colorSurfaceMuted: Color(0xFFF7FAFA),
   colorSurfaceSunken: Color(0xFFDBE6EA),
   colorSurfaceSubtle: Color(0x0F0E1F26),
-  colorSurfaceInset: Color(0xFFECF2F4),
+  colorSurfaceInset: Color(0xFFE9F1F2),
   colorSurfaceRaised: Color(0xFFFFFFFF),
   colorSurfaceOverlay: Color(0xFFFFFFFF),
   colorSurfaceChrome: Color(0xFFF2F6F8),
@@ -2274,7 +2286,7 @@ const themeVariablesFrostLight = ThemeVariables(
   colorContentSecondary: Color(0xFF2F4C58),
   colorContentNav: Color(0xFF3A5B68),
   colorContentMuted: Color(0xFF456573),
-  colorContentSubtle: Color(0xFF7794A0),
+  colorContentSubtle: Color(0xFF576F78),
   colorContentFaint: Color(0xFF9AB1BA),
   colorBorder: Color(0x210E1F26),
   colorBorderStrong: Color(0x2B0E1F26),
@@ -2346,8 +2358,8 @@ const themeVariablesFrostLight = ThemeVariables(
   radiusMedium: 10,
   radiusBig: 16,
   avatarRadius: 10,
-  progressGradientFrom: Color(0xFF0F7A92),
-  progressGradientTo: Color(0xFF74C9DC),
+  progressGradientFrom: Color(0xFF087976),
+  progressGradientTo: Color(0xFF6BCFC7),
   colorPrimary: Colors.frost,
 );
 
@@ -2358,9 +2370,11 @@ const themeVariablesFrostLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesFrostDark = ThemeVariables(
   tintProfile: 3,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF070D11),
   colorSurface: Color(0xFF0D151A),
-  colorSurfaceMuted: Color(0xFF111A20),
+  colorSurfaceMuted: Color(0xFF151E24),
   colorSurfaceSunken: Color(0xFF23333D),
   colorSurfaceSubtle: Color(0x12FFFFFF),
   colorSurfaceInset: Color(0xFF18262E),
@@ -2444,8 +2458,8 @@ const themeVariablesFrostDark = ThemeVariables(
   radiusMedium: 10,
   radiusBig: 16,
   avatarRadius: 10,
-  progressGradientFrom: Color(0xFF1690A9),
-  progressGradientTo: Color(0xFF74C9DC),
+  progressGradientFrom: Color(0xFF159891),
+  progressGradientTo: Color(0xFF6BCFC7),
   colorDanger: Colors.redDark,
   colorPrimary: Colors.frost,
   colorSuccess: Colors.greenDark,
@@ -2481,7 +2495,7 @@ const themeVariablesGraphiteLight = ThemeVariables(
   tintProfile: 1,
   colorCanvas: Color(0xFFE8E8EC),
   colorSurface: Color(0xFFFFFFFF),
-  colorSurfaceMuted: Color(0xFFF6F6F8),
+  colorSurfaceMuted: Color(0xFFFAFAFB),
   colorSurfaceSunken: Color(0xFFE2E2E7),
   colorSurfaceSubtle: Color(0x0F17171B),
   colorSurfaceInset: Color(0xFFEFEFF2),
@@ -2493,7 +2507,7 @@ const themeVariablesGraphiteLight = ThemeVariables(
   colorContentSecondary: Color(0xFF3D3D45),
   colorContentNav: Color(0xFF4C4C56),
   colorContentMuted: Color(0xFF57575F),
-  colorContentSubtle: Color(0xFF8A8A93),
+  colorContentSubtle: Color(0xFF6B6B73),
   colorContentFaint: Color(0xFFA3A3AB),
   colorBorder: Color(0x2117171B),
   colorBorderStrong: Color(0x2B17171B),
@@ -2578,9 +2592,11 @@ const themeVariablesGraphiteLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesGraphiteDark = ThemeVariables(
   tintProfile: 3,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF08080A),
   colorSurface: Color(0xFF0F0F12),
-  colorSurfaceMuted: Color(0xFF141417),
+  colorSurfaceMuted: Color(0xFF18181B),
   colorSurfaceSunken: Color(0xFF27272C),
   colorSurfaceSubtle: Color(0x12FFFFFF),
   colorSurfaceInset: Color(0xFF1C1C21),
@@ -2702,7 +2718,7 @@ const themeVariablesEmberLight = ThemeVariables(
   tintProfile: 1,
   colorCanvas: Color(0xFFEAE2D4),
   colorSurface: Color(0xFFFFFDF9),
-  colorSurfaceMuted: Color(0xFFF6F1E8),
+  colorSurfaceMuted: Color(0xFFFBF7F0),
   colorSurfaceSunken: Color(0xFFE6DDCD),
   colorSurfaceSubtle: Color(0x0F241A11),
   colorSurfaceInset: Color(0xFFF2EBDF),
@@ -2714,7 +2730,7 @@ const themeVariablesEmberLight = ThemeVariables(
   colorContentSecondary: Color(0xFF4B3A2B),
   colorContentNav: Color(0xFF5B4839),
   colorContentMuted: Color(0xFF6A5747),
-  colorContentSubtle: Color(0xFF96867A),
+  colorContentSubtle: Color(0xFF78695F),
   colorContentFaint: Color(0xFFB0A294),
   colorBorder: Color(0x21241A11),
   colorBorderStrong: Color(0x2B241A11),
@@ -2786,8 +2802,8 @@ const themeVariablesEmberLight = ThemeVariables(
   radiusMedium: 10,
   radiusBig: 16,
   avatarRadius: 10,
-  progressGradientFrom: Color(0xFFAD5717),
-  progressGradientTo: Color(0xFFE9A969),
+  progressGradientFrom: Color(0xFFB24D23),
+  progressGradientTo: Color(0xFFEFA074),
   colorPrimary: Colors.ember,
 );
 
@@ -2798,9 +2814,11 @@ const themeVariablesEmberLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesEmberDark = ThemeVariables(
   tintProfile: 3,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF0C0906),
   colorSurface: Color(0xFF14100B),
-  colorSurfaceMuted: Color(0xFF191410),
+  colorSurfaceMuted: Color(0xFF1D1814),
   colorSurfaceSunken: Color(0xFF2F271E),
   colorSurfaceSubtle: Color(0x12FFFFFF),
   colorSurfaceInset: Color(0xFF231D16),
@@ -2884,8 +2902,8 @@ const themeVariablesEmberDark = ThemeVariables(
   radiusMedium: 10,
   radiusBig: 16,
   avatarRadius: 10,
-  progressGradientFrom: Color(0xFFD9832E),
-  progressGradientTo: Color(0xFFF0B877),
+  progressGradientFrom: Color(0xFFE57D4B),
+  progressGradientTo: Color(0xFFF8B18D),
   colorDanger: Colors.redDark,
   colorPrimary: Colors.emberDark,
   colorSuccess: Colors.greenDark,
@@ -2921,10 +2939,10 @@ const themeVariablesNocturneLight = ThemeVariables(
   tintProfile: 4,
   colorCanvas: Color(0xFFE7E7EF),
   colorSurface: Color(0xFFFFFFFF),
-  colorSurfaceMuted: Color(0xFFF6F6FA),
+  colorSurfaceMuted: Color(0xFFFAF9FF),
   colorSurfaceSunken: Color(0xFFE2E2EC),
   colorSurfaceSubtle: Color(0x0F23242E),
-  colorSurfaceInset: Color(0xFFEEEEF5),
+  colorSurfaceInset: Color(0xFFEBEBF4),
   colorSurfaceRaised: Color(0xFFFFFFFF),
   colorSurfaceOverlay: Color(0xFFFFFFFF),
   colorSurfaceChrome: Color(0xFFF6F6FA),
@@ -2933,7 +2951,7 @@ const themeVariablesNocturneLight = ThemeVariables(
   colorContentSecondary: Color(0xFF383A49),
   colorContentNav: Color(0xFF4C4E61),
   colorContentMuted: Color(0xFF63667D),
-  colorContentSubtle: Color(0xFF85889E),
+  colorContentSubtle: Color(0xFF6A6B80),
   colorContentFaint: Color(0xFFADAFC1),
   colorBorder: Color(0x2123242E),
   colorBorderStrong: Color(0x2B23242E),
@@ -3021,9 +3039,11 @@ const themeVariablesNocturneLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesNocturneDark = ThemeVariables(
   tintProfile: 3,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF101120),
   colorSurface: Color(0xFF161826),
-  colorSurfaceMuted: Color(0xFF232532),
+  colorSurfaceMuted: Color(0xFF1D1F2C),
   colorSurfaceSunken: Color(0xFF2F313C),
   colorSurfaceSubtle: Color(0x12E9E9ED),
   colorSurfaceInset: Color(0xFF292B31),
@@ -3035,7 +3055,7 @@ const themeVariablesNocturneDark = ThemeVariables(
   colorContentSecondary: Color(0xFFCFD3E5),
   colorContentNav: Color(0xFFB2B6CA),
   colorContentMuted: Color(0xFF9397AB),
-  colorContentSubtle: Color(0xFF75798C),
+  colorContentSubtle: Color(0xFF888CA1),
   colorContentFaint: Color(0xFF595D6C),
   colorBorder: Color(0x29E9E9ED),
   colorBorderStrong: Color(0x33E9E9ED),
@@ -3143,6 +3163,8 @@ const themeVariablesNocturneDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyTokyoNightLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFDBDCE5),
   colorSurface: Color(0xFFECEEF6),
   colorSurfaceMuted: Color(0xFFE5E6EF),
@@ -3278,6 +3300,8 @@ const themeVariablesOmarchyTokyoNightLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyTokyoNightDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF161721),
   colorSurface: Color(0xFF1A1B26),
   colorSurfaceMuted: Color(0xFF20212D),
@@ -3436,6 +3460,8 @@ const themeVariablesOmarchyTokyoNightDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyAndurilBluechipLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFE4E5E3),
   colorSurface: Color(0xFFF6F6F4),
   colorSurfaceMuted: Color(0xFFEEEFED),
@@ -3571,6 +3597,8 @@ const themeVariablesOmarchyAndurilBluechipLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyAndurilBluechipDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF030304),
   colorSurface: Color(0xFF0A0B0C),
   colorSurfaceMuted: Color(0xFF131414),
@@ -3729,6 +3757,8 @@ const themeVariablesOmarchyAndurilBluechipDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyCatppuccinLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFE3E4EC),
   colorSurface: Color(0xFFF4F6FD),
   colorSurfaceMuted: Color(0xFFEDEEF6),
@@ -3864,6 +3894,8 @@ const themeVariablesOmarchyCatppuccinLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyCatppuccinDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF1A1A29),
   colorSurface: Color(0xFF1E1E2E),
   colorSurfaceMuted: Color(0xFF242535),
@@ -4022,6 +4054,8 @@ const themeVariablesOmarchyCatppuccinDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyCatppuccinLatteLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFDDDFE6),
   colorSurface: Color(0xFFEFF1F5),
   colorSurfaceMuted: Color(0xFFE7E9EF),
@@ -4157,6 +4191,8 @@ const themeVariablesOmarchyCatppuccinLatteLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyCatppuccinLatteDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF1E2029),
   colorSurface: Color(0xFF22242F),
   colorSurfaceMuted: Color(0xFF292B35),
@@ -4315,6 +4351,8 @@ const themeVariablesOmarchyCatppuccinLatteDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyEtherealLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFECE3DE),
   colorSurface: Color(0xFFFFF4ED),
   colorSurfaceMuted: Color(0xFFF7EDE6),
@@ -4450,6 +4488,8 @@ const themeVariablesOmarchyEtherealLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyEtherealDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF02050C),
   colorSurface: Color(0xFF060B1E),
   colorSurfaceMuted: Color(0xFF111324),
@@ -4608,6 +4648,8 @@ const themeVariablesOmarchyEtherealDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyEverforestLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFE3E1DC),
   colorSurface: Color(0xFFF5F2EC),
   colorSurfaceMuted: Color(0xFFEDEBE5),
@@ -4743,6 +4785,8 @@ const themeVariablesOmarchyEverforestLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyEverforestDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF293036),
   colorSurface: Color(0xFF2D353B),
   colorSurfaceMuted: Color(0xFF343C40),
@@ -4901,6 +4945,8 @@ const themeVariablesOmarchyEverforestDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyFlexokiLightLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFEDEADF),
   colorSurface: Color(0xFFFFFCF0),
   colorSurfaceMuted: Color(0xFFF7F5E9),
@@ -5036,6 +5082,8 @@ const themeVariablesOmarchyFlexokiLightLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyFlexokiLightDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF0E0E0D),
   colorSurface: Color(0xFF070707),
   colorSurfaceMuted: Color(0xFF111110),
@@ -5194,6 +5242,8 @@ const themeVariablesOmarchyFlexokiLightDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyGruvboxLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFE4E0D8),
   colorSurface: Color(0xFFF6F1E8),
   colorSurfaceMuted: Color(0xFFEEEAE1),
@@ -5329,6 +5379,8 @@ const themeVariablesOmarchyGruvboxLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyGruvboxDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF232323),
   colorSurface: Color(0xFF282828),
   colorSurfaceMuted: Color(0xFF2F2F2D),
@@ -5487,6 +5539,8 @@ const themeVariablesOmarchyGruvboxDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyHackermanLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFE7EBEE),
   colorSurface: Color(0xFFF8FDFF),
   colorSurfaceMuted: Color(0xFFF1F5F8),
@@ -5622,6 +5676,8 @@ const themeVariablesOmarchyHackermanLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyHackermanDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF05050A),
   colorSurface: Color(0xFF0B0C16),
   colorSurfaceMuted: Color(0xFF13141E),
@@ -5780,6 +5836,8 @@ const themeVariablesOmarchyHackermanDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyJadeHorseLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFE6EAE7),
   colorSurface: Color(0xFFF8FBF9),
   colorSurfaceMuted: Color(0xFFF0F4F2),
@@ -5915,6 +5973,8 @@ const themeVariablesOmarchyJadeHorseLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyJadeHorseDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF12211C),
   colorSurface: Color(0xFF142620),
   colorSurfaceMuted: Color(0xFF1B2D26),
@@ -6073,6 +6133,8 @@ const themeVariablesOmarchyJadeHorseDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyKanagawaLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFE5E4E0),
   colorSurface: Color(0xFFF7F6F0),
   colorSurfaceMuted: Color(0xFFEFEFE9),
@@ -6208,6 +6270,8 @@ const themeVariablesOmarchyKanagawaLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyKanagawaDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF1B1B23),
   colorSurface: Color(0xFF1F1F28),
   colorSurfaceMuted: Color(0xFF26262D),
@@ -6366,6 +6430,8 @@ const themeVariablesOmarchyKanagawaDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyLastHorizonLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFEDECED),
   colorSurface: Color(0xFFFEFEFE),
   colorSurfaceMuted: Color(0xFFF7F6F7),
@@ -6501,6 +6567,8 @@ const themeVariablesOmarchyLastHorizonLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyLastHorizonDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF040404),
   colorSurface: Color(0xFF0C0B0C),
   colorSurfaceMuted: Color(0xFF141414),
@@ -6659,6 +6727,8 @@ const themeVariablesOmarchyLastHorizonDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyLumonLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFE4E8EA),
   colorSurface: Color(0xFFF6F9FB),
   colorSurfaceMuted: Color(0xFFEEF2F4),
@@ -6794,6 +6864,8 @@ const themeVariablesOmarchyLumonLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyLumonDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF131F27),
   colorSurface: Color(0xFF16242D),
   colorSurfaceMuted: Color(0xFF1D2B34),
@@ -6952,6 +7024,8 @@ const themeVariablesOmarchyLumonDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyLupineLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFE8E8E8),
   colorSurface: Color(0xFFFAFAFA),
   colorSurfaceMuted: Color(0xFFF2F2F2),
@@ -7087,6 +7161,8 @@ const themeVariablesOmarchyLupineLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyLupineDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF080808),
   colorSurface: Color(0xFF0F0F0F),
   colorSurfaceMuted: Color(0xFF171717),
@@ -7245,6 +7321,8 @@ const themeVariablesOmarchyLupineDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyMatteBlackLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFDFDFDF),
   colorSurface: Color(0xFFF1F1F1),
   colorSurfaceMuted: Color(0xFFE9E9E9),
@@ -7380,6 +7458,8 @@ const themeVariablesOmarchyMatteBlackLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyMatteBlackDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF0C0C0C),
   colorSurface: Color(0xFF121212),
   colorSurfaceMuted: Color(0xFF191919),
@@ -7538,6 +7618,8 @@ const themeVariablesOmarchyMatteBlackDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyMiasmaLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFE0E0DD),
   colorSurface: Color(0xFFF2F2EE),
   colorSurfaceMuted: Color(0xFFEAEAE7),
@@ -7673,6 +7755,8 @@ const themeVariablesOmarchyMiasmaLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyMiasmaDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF1D1D1D),
   colorSurface: Color(0xFF222222),
   colorSurfaceMuted: Color(0xFF292928),
@@ -7831,6 +7915,8 @@ const themeVariablesOmarchyMiasmaDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyNordLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFE4E7E9),
   colorSurface: Color(0xFFF6F8FA),
   colorSurfaceMuted: Color(0xFFEEF1F3),
@@ -7966,6 +8052,8 @@ const themeVariablesOmarchyNordLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyNordDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF2A2F3A),
   colorSurface: Color(0xFF2E3440),
   colorSurfaceMuted: Color(0xFF353B46),
@@ -8124,6 +8212,8 @@ const themeVariablesOmarchyNordDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyRetro82Light = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFEAE6DF),
   colorSurface: Color(0xFFFDF7ED),
   colorSurfaceMuted: Color(0xFFF5EFE7),
@@ -8259,6 +8349,8 @@ const themeVariablesOmarchyRetro82Light = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyRetro82Dark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF041425),
   colorSurface: Color(0xFF05182E),
   colorSurfaceMuted: Color(0xFF0D1F32),
@@ -8417,6 +8509,8 @@ const themeVariablesOmarchyRetro82Dark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyRistrettoLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFE9E5E5),
   colorSurface: Color(0xFFFAF7F7),
   colorSurfaceMuted: Color(0xFFF3EFEF),
@@ -8552,6 +8646,8 @@ const themeVariablesOmarchyRistrettoLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyRistrettoDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF272121),
   colorSurface: Color(0xFF2C2525),
   colorSurfaceMuted: Color(0xFF332C2C),
@@ -8710,6 +8806,8 @@ const themeVariablesOmarchyRistrettoDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyRosePineLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFE8E2E0),
   colorSurface: Color(0xFFFAF4ED),
   colorSurfaceMuted: Color(0xFFF2ECE8),
@@ -8845,6 +8943,8 @@ const themeVariablesOmarchyRosePineLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyRosePineDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF232130),
   colorSurface: Color(0xFF272536),
   colorSurfaceMuted: Color(0xFF2E2C3C),
@@ -9003,6 +9103,8 @@ const themeVariablesOmarchyRosePineDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchySolitudeLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFE1E3E3),
   colorSurface: Color(0xFFF3F4F4),
   colorSurfaceMuted: Color(0xFFEBEDED),
@@ -9138,6 +9240,8 @@ const themeVariablesOmarchySolitudeLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchySolitudeDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF0B0D0F),
   colorSurface: Color(0xFF101315),
   colorSurfaceMuted: Color(0xFF171A1B),
@@ -9296,6 +9400,8 @@ const themeVariablesOmarchySolitudeDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyStarshipLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFEBEBEC),
   colorSurface: Color(0xFFFDFDFD),
   colorSurfaceMuted: Color(0xFFF5F5F6),
@@ -9431,6 +9537,8 @@ const themeVariablesOmarchyStarshipLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyStarshipDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF18181A),
   colorSurface: Color(0xFF1C1C1E),
   colorSurfaceMuted: Color(0xFF232325),
@@ -9589,6 +9697,8 @@ const themeVariablesOmarchyStarshipDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyVantablackLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFEDEDED),
   colorSurface: Color(0xFFFFFFFF),
   colorSurfaceMuted: Color(0xFFF7F7F7),
@@ -9724,6 +9834,8 @@ const themeVariablesOmarchyVantablackLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyVantablackDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF080808),
   colorSurface: Color(0xFF000000),
   colorSurfaceMuted: Color(0xFF0B0B0B),
@@ -9882,6 +9994,8 @@ const themeVariablesOmarchyVantablackDark = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyWhiteLight = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF44AD78),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFFEDEDED),
   colorSurface: Color(0xFFFFFFFF),
   colorSurfaceMuted: Color(0xFFF7F7F7),
@@ -10017,6 +10131,8 @@ const themeVariablesOmarchyWhiteLight = ThemeVariables(
 /// DO NOT EDIT - This file is auto-generated
 const themeVariablesOmarchyWhiteDark = ThemeVariables(
   tintProfile: 0,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF080808),
   colorSurface: Color(0xFF000000),
   colorSurfaceMuted: Color(0xFF0B0B0B),
@@ -10168,13 +10284,15 @@ const themeVariablesOmarchyWhiteDark = ThemeVariables(
   controlColorTintedContentPressedShade: 200,
 );
 
-/// The `bright-dark` counterpart of [themeVariables].
+/// The `lime-dark` counterpart of [themeVariables].
 ///
 /// Every token that moves under this theme is named here; the rest fall
 /// through to the default, and the derived getters follow this instance.
 /// DO NOT EDIT - This file is auto-generated
-const themeVariablesBrightDark = ThemeVariables(
+const themeVariablesLimeDark = ThemeVariables(
   tintProfile: 3,
+  colorStatusSuccess: Color(0xFF34D399),
+  colorStatusWarning: Color(0xFFF0BC78),
   colorCanvas: Color(0xFF060B12),
   colorSurface: Color(0xFF0C141E),
   colorSurfaceMuted: Color(0xFF141D29),
@@ -10189,7 +10307,7 @@ const themeVariablesBrightDark = ThemeVariables(
   colorContentSecondary: Color(0xC7F2F4EF),
   colorContentNav: Color(0xB3F2F4EF),
   colorContentMuted: Color(0xA8F2F4EF),
-  colorContentSubtle: Color(0x73F2F4EF),
+  colorContentSubtle: Color(0x80F2F4EF),
   colorContentFaint: Color(0x61F2F4EF),
   colorBorder: Color(0x14F2F4EF),
   colorBorderStrong: Color(0x17F2F4EF),
@@ -10285,7 +10403,7 @@ const themeVariablesBrightDark = ThemeVariables(
 /// Every theme, by the name `data-theme` gives it on the web.
 /// DO NOT EDIT - This file is auto-generated
 const Map<String, ThemeVariables> themeVariablesByName = {
-  'bright-light': themeVariables,
+  'lime-light': themeVariables,
   'cobalt-light': themeVariablesCobaltLight,
   'cobalt-dark': themeVariablesCobaltDark,
   'frost-light': themeVariablesFrostLight,
@@ -10344,5 +10462,5 @@ const Map<String, ThemeVariables> themeVariablesByName = {
   'omarchy-vantablack-dark': themeVariablesOmarchyVantablackDark,
   'omarchy-white-light': themeVariablesOmarchyWhiteLight,
   'omarchy-white-dark': themeVariablesOmarchyWhiteDark,
-  'bright-dark': themeVariablesBrightDark,
+  'lime-dark': themeVariablesLimeDark,
 };

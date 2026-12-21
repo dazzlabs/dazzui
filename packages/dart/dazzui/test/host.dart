@@ -16,7 +16,7 @@ import 'package:dazzui/dazzui.dart';
 /// replacement here: the ambient text style it carried is the [Theme]'s own
 /// now, which is where a test wants it anyway.
 Widget host(Widget child, {ThemeData? theme}) {
-  final ThemeData data = theme ?? ThemeData.brightLight();
+  final ThemeData data = theme ?? ThemeData.limeLight();
 
   return WidgetsApp(
     color: data.vars.colorCanvas,

@@ -135,7 +135,7 @@
 
 :slot(nav-group) > h3 {
   @type label-tiny;
-  color: var(--color-content-faint);
+  color: var(--color-content-subtle);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   padding: var(--spacing-1) var(--spacing-2);

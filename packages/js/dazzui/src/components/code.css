@@ -31,7 +31,7 @@
   background-color: var(--color-surface-muted);
   border: var(--stroke-hairline) solid var(--color-border);
   /* A panel that grows with its listing, so the shared corner for a box that
-     grows — the container step where Bright's control step is a pill. */
+     grows — the container step where Lime's control step is a pill. */
   border-radius: var(--control-container-radius);
 }
 

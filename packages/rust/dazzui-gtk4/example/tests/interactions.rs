@@ -861,7 +861,7 @@ fn toast_interactions(window: &gtk::Window) {
         "onClose retains the originating scene state"
     );
     let story = stories::story_of("toast").unwrap();
-    for family in ["bright", "cobalt", "frost", "graphite", "ember", "nocturne"] {
+    for family in ["lime", "cobalt", "frost", "graphite", "ember", "nocturne"] {
         for appearance in ["light", "dark"] {
             let theme = format!("{family}-{appearance}");
             Theme::new(&theme).unwrap().apply(window);
@@ -2691,7 +2691,7 @@ fn shortcut_interactions(window: &gtk::Window) {
     window.set_child(Some(&column));
     settle();
     button.emit_clicked();
-    Theme::new("bright-dark").unwrap().apply(window);
+    Theme::new("lime-dark").unwrap().apply(window);
     settle();
     assert!(
         recorder.is_recording(),

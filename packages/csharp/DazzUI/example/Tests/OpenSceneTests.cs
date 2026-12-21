@@ -13,7 +13,7 @@ internal static class OpenSceneTests
     internal static async Task RunAsync(Shell shell, string output)
     {
         var report = new JsonObject();
-        foreach (var name in new[] { "bright-light", "cobalt-dark", "graphite-light" })
+        foreach (var name in new[] { "lime-light", "cobalt-dark", "graphite-light" })
         foreach (var id in new[] { "menu", "popover", "tooltip" })
         {
             var theme = new Theme(name);

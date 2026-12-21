@@ -509,7 +509,7 @@ class PreferenceRow extends StatelessWidget {
   }
 }
 
-/// One theme preview. An empty [theme] names Bright Light, as on React.
+/// One theme preview. An empty [theme] names Lime Light, as on React.
 @immutable
 class PreferenceThemeOption<T> {
   const PreferenceThemeOption({
@@ -524,12 +524,12 @@ class PreferenceThemeOption<T> {
 
   ThemeVariables get variables {
     final String id = theme ?? '$value';
-    return themeVariablesByName[id.isEmpty ? 'bright-light' : id] ??
+    return themeVariablesByName[id.isEmpty ? 'lime-light' : id] ??
         themeVariables;
   }
 }
 
-/// A swatch is a card, not a pill: Bright's radius-small is 9999.
+/// A swatch is a card, not a pill: Lime's radius-small is 9999.
 const double _themeSwatchRadius = 8;
 
 /// Theme previews in a preference row. Choosing one reports a value; the host

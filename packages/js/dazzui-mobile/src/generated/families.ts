@@ -5,7 +5,7 @@
  * the same list `DazzMobileUI` and `dazzui-mobile` hand their hosts.
  */
 export const FAMILIES = [
-  'bright',
+  'lime',
   'cobalt',
   'frost',
   'graphite',

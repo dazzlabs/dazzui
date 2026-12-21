@@ -230,20 +230,37 @@ abstract final class Colors {
     },
   );
 
-  static const ColorSwatch<int> frost = ColorSwatch<int>(
-    0xff0f7a92,
+  static const ColorSwatch<int> cyan = ColorSwatch<int>(
+    0xff00839e,
     <int, Color>{
-      50: Color(0xFFEEF8FA),
-      100: Color(0xFFD7EFF4),
-      200: Color(0xFFB2E0EA),
-      300: Color(0xFF74C9DC),
-      400: Color(0xFF35ABC4),
-      500: Color(0xFF1690A9),
-      600: Color(0xFF0F7A92),
-      700: Color(0xFF0C6277),
-      800: Color(0xFF0B4F61),
-      900: Color(0xFF0D3C4A),
-      950: Color(0xFF08262F),
+      50: Color(0xFFEEFBFE),
+      100: Color(0xFFD4F4FB),
+      200: Color(0xFFA9E9F6),
+      300: Color(0xFF70D8EC),
+      400: Color(0xFF27BEDB),
+      500: Color(0xFF06A9C9),
+      600: Color(0xFF00839E),
+      700: Color(0xFF006981),
+      800: Color(0xFF00556A),
+      900: Color(0xFF004355),
+      950: Color(0xFF072E3A),
+    },
+  );
+
+  static const ColorSwatch<int> frost = ColorSwatch<int>(
+    0xff087976,
+    <int, Color>{
+      50: Color(0xFFEDF9F8),
+      100: Color(0xFFD4F1EE),
+      200: Color(0xFFACE4DF),
+      300: Color(0xFF6BCFC7),
+      400: Color(0xFF31B1AA),
+      500: Color(0xFF159891),
+      600: Color(0xFF087976),
+      700: Color(0xFF08615F),
+      800: Color(0xFF094E4E),
+      900: Color(0xFF0A3C3D),
+      950: Color(0xFF06282B),
     },
   );
 
@@ -282,36 +299,36 @@ abstract final class Colors {
   );
 
   static const ColorSwatch<int> ember = ColorSwatch<int>(
-    0xffad5717,
+    0xffb24d23,
     <int, Color>{
-      50: Color(0xFFFDF4EC),
-      100: Color(0xFFFAE4D0),
-      200: Color(0xFFF3C8A0),
-      300: Color(0xFFE9A969),
-      400: Color(0xFFD9863A),
-      500: Color(0xFFC46A1E),
-      600: Color(0xFFAD5717),
-      700: Color(0xFF8C4415),
-      800: Color(0xFF6D3513),
-      900: Color(0xFF512810),
-      950: Color(0xFF33190B),
+      50: Color(0xFFFFF3EC),
+      100: Color(0xFFFBE1D0),
+      200: Color(0xFFF6C3A4),
+      300: Color(0xFFEFA074),
+      400: Color(0xFFDF7D49),
+      500: Color(0xFFC96030),
+      600: Color(0xFFB24D23),
+      700: Color(0xFF903B1C),
+      800: Color(0xFF702E17),
+      900: Color(0xFF532315),
+      950: Color(0xFF35160D),
     },
   );
 
   static const ColorSwatch<int> emberDark = ColorSwatch<int>(
-    0xffe0954a,
+    0xffeb9062,
     <int, Color>{
-      50: Color(0xFFFDF2E4),
-      100: Color(0xFFFAE0C4),
-      200: Color(0xFFF6CF9F),
-      300: Color(0xFFF0B877),
-      400: Color(0xFFE9A45C),
-      500: Color(0xFFD9832E),
-      600: Color(0xFFE0954A),
-      700: Color(0xFFB96A20),
-      800: Color(0xFF7D4718),
-      900: Color(0xFF4A2B11),
-      950: Color(0xFF2C1A0C),
+      50: Color(0xFFFFF1E7),
+      100: Color(0xFFFCDDC8),
+      200: Color(0xFFFFCBB0),
+      300: Color(0xFFF8B18D),
+      400: Color(0xFFF1986A),
+      500: Color(0xFFE57D4B),
+      600: Color(0xFFEB9062),
+      700: Color(0xFFBD5B2C),
+      800: Color(0xFF823D20),
+      900: Color(0xFF512613),
+      950: Color(0xFF30170D),
     },
   );
 

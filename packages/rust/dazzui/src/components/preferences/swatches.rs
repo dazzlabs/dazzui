@@ -80,15 +80,15 @@ impl RenderOnce for PreferenceThemeSwatches {
         let mut widths = Vec::with_capacity(self.options.len());
         for option in self.options {
             let name = option.theme.as_ref().unwrap_or(&option.value);
-            // Bright Light is :root, with no data-theme selector. Explicit
+            // Lime Light is :root, with no data-theme selector. Explicit
             // root previews override only the five colours read by React;
             // geometry still inherits the host's metrics.
-            let named = Theme::named(name).filter(|entry| entry.name != "bright-light");
+            let named = Theme::named(name).filter(|entry| entry.name != "lime-light");
             let metrics = host;
             let size = host.control_small_size;
             widths.push(size * 1.5);
             let palette = if name.is_empty() {
-                Theme::named("bright-light").unwrap().tokens
+                Theme::named("lime-light").unwrap().tokens
             } else {
                 named.map_or(host, |entry| entry.tokens)
             };

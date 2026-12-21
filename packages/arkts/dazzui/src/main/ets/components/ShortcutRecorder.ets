@@ -113,7 +113,7 @@ export struct DazzShortcutRecorder {
   ink(): string {
     return this.tokens.color(
       this.disabled ? 'content-faint' : this.state === 'error'
-        ? 'danger.800' : this.glyphs() ? 'content' : 'content-faint'
+        ? 'danger.800' : this.glyphs() ? 'content' : 'content-muted'
     )
   }
   edge(): string {

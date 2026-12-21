@@ -79,7 +79,7 @@
   padding-inline: var(--spacing-3);
   /* The small callout is the one whose size takes the control step; it is still
      a box that grows, so it takes the shared corner for one — the container
-     step in Bright, where that control step would be a pill. */
+     step in Lime, where that control step would be a pill. */
   border-radius: var(--control-container-radius);
 }
 

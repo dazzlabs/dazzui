@@ -89,7 +89,7 @@ impl RenderOnce for EmptyState {
                         .max_w(px(t.dialog_width))
                         .text_center()
                         .type_style(t.body_small)
-                        .text_color(t.color_content_faint.hsla())
+                        .text_color(t.color_content_subtle.hsla())
                         .child(crate::foundation::text_child(description)),
                 )
             })

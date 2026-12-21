@@ -286,8 +286,8 @@ Two files come out of the generator:
 
 Swift has no cascade, so a theme is not a block of overrides layered on at
 render time: `plugins/swiftui.mjs` collapses each theme's mode chain into a
-whole `ThemeVariables` value — `.cobaltLight`, `.cobaltDark`, `.brightDark` —
-beside the `.brightLight` default. It reads the themes back out of the same
+whole `ThemeVariables` value — `.cobaltLight`, `.cobaltDark`, `.limeDark` —
+beside the `.limeLight` default. It reads the themes back out of the same
 `modeSelectors` the stylesheets use, so adding a theme reaches Swift without
 the plugin being touched.
 
@@ -297,10 +297,10 @@ a theme added to ds reaches it without an edit here.
 
 | `ThemeName`    | Feel |
 | -------------- | ---- |
-| `.brightLight` | Warm paper, ink navy, acid-green marker, pill controls. **The default** |
+| `.limeLight` | Warm paper, ink navy, acid-green marker, pill controls. **The default** |
 | `.cobaltLight` | Cobalt Light · White cards and blue actions on a pale blue-grey canvas |
 | `.cobaltDark`  | Cobalt Dark · Sky blue actions on navy |
-| `.brightDark`  | Ink-navy canvas, with acid green as the accent itself |
+| `.limeDark`  | Ink-navy canvas, with acid green as the accent itself |
 
 ## Layout
 

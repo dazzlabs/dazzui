@@ -91,8 +91,8 @@ internal static class CornerTests
                 throw new InvalidOperationException($"{name}: a transparent preference row lost its corner.");
             if (!ReferenceEquals(Collector.PaintedRoot(fraction, "Skeleton"), fractionBone) || fractionBone.ActualWidth != 128)
                 throw new InvalidOperationException($"{name}: percentage skeleton measured its layout wrapper.");
-            if (name.StartsWith("bright-")) await SmokeTest.SaveAsync(shell, output, name + "-corners.png");
-            if (name.StartsWith("bright-"))
+            if (name.StartsWith("lime-")) await SmokeTest.SaveAsync(shell, output, name + "-corners.png");
+            if (name.StartsWith("lime-"))
             {
                 foreach (var height in new[] { 60d, 28d })
                 {

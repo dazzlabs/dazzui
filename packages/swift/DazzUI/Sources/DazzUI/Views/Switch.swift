@@ -102,14 +102,9 @@ public struct Switch: View {
     return theme.vars.controlColor(.filled, .surface, tint: tint, state: .normal)
   }
 
-  /// Faint ink while off — a grey thumb in a grey groove, deliberately
-  /// low-contrast, "off" — and once the track fills, the filled track's
-  /// *content*, the way a filled button's label is: white on Cobalt Light's blue,
-  /// acid green on Bright's ink navy. A white thumb in the off groove reads
-  /// nearly as loud as the on state, and a surface role on the on thumb would
-  /// be white on every theme — and darker than the track on a dark canvas.
+  /// Muted ink over the groove, filled label ink over the active track.
   private var thumbColor: Color {
-    guard checked else { return theme.vars.colorContentFaint }
+    guard checked else { return theme.vars.colorContentMuted }
     return theme.vars.controlColor(.filled, .content, tint: tint, state: .normal)
   }
 

@@ -130,6 +130,7 @@ impl Shell {
         middle.set_vexpand(true);
         let toolbar = box_(gtk::Orientation::Horizontal, "2");
         toolbar.add_css_class("gk-toolbar");
+        toolbar.add_css_class("gk-titlebar");
         let list_toggle = icon_button(
             "dazzui-PanelLeft20Regular-symbolic",
             "Toggle sidebar",

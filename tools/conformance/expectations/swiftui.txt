@@ -1,5 +1,5 @@
 # Checks SwiftUI fails today. A line may only be deleted — see specs/conformance.md.
-# Written from the run at fed948c over cobalt-dark, bright-light, frost-light, graphite-light, cobalt-light, ember-dark, nocturne-dark, nocturne-light, graphite-dark, bright-dark, frost-dark, ember-light.
+# Written from the run at fed948c over cobalt-dark, lime-light, frost-light, graphite-light, cobalt-light, ember-dark, nocturne-dark, nocturne-light, graphite-dark, lime-dark, frost-dark, ember-light.
 # `*` for the theme is every theme a run measures; for the property, a specimen missing as a whole.
 
 *  toast/0/0                    width

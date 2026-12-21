@@ -32,12 +32,12 @@ pub use theme::{
     ThemeMeta, resolve_appearance, resolve_theme_name, themed,
 };
 
-/// Installs what the kit needs app-wide: the theme, Bright Light until one
+/// Installs what the kit needs app-wide: the theme, Lime Light until one
 /// is set, the keyboard watch that decides when focus is shown, and the keys
 /// a text field edits with.
 pub fn init(cx: &mut gpui::App) {
     if !cx.has_global::<Theme>() {
-        Theme::set("bright-light", cx);
+        Theme::set("lime-light", cx);
     }
     foundation::focus::init(cx);
     foundation::motion::Motion::init(cx);

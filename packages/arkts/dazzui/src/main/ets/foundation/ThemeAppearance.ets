@@ -55,7 +55,7 @@ export function resolveThemeForMode(
 
 export function parseThemeFamily(
   theme: string,
-  fallback: DazzThemeFamily = 'bright'
+  fallback: DazzThemeFamily = 'lime'
 ): DazzThemeFamily {
   if (isThemeFamily(theme)) return theme as DazzThemeFamily
   if (theme.endsWith('-light')) {

@@ -3,21 +3,13 @@ import type { Locale } from './i18n'
 
 export interface DrawnFamilyDescription {
   family: DrawnThemeFamily
-  lightAccent: string
-  darkAccent: string
-  lightSurface: string
-  darkSurface: string
   geometry: Record<Locale, string>
   character: Record<Locale, string>
 }
 
 export const drawnFamilyDetails: readonly DrawnFamilyDescription[] = [
   {
-    family: 'bright',
-    lightAccent: '#111c2e',
-    darkAccent: '#d6ff3f',
-    lightSurface: '#fbfaf7',
-    darkSurface: '#0c141e',
+    family: 'lime',
     geometry: {
       en: 'Pill controls · warm paper',
       zh: '胶囊控件 · 暖纸底色',
@@ -29,10 +21,6 @@ export const drawnFamilyDetails: readonly DrawnFamilyDescription[] = [
   },
   {
     family: 'cobalt',
-    lightAccent: '#2563eb',
-    darkAccent: '#50a2ff',
-    lightSurface: '#ffffff',
-    darkSurface: '#0a1525',
     geometry: {
       en: 'AppKit baseline · cobalt blue',
       zh: 'AppKit 基准圆角 · 钴蓝色',
@@ -44,25 +32,17 @@ export const drawnFamilyDetails: readonly DrawnFamilyDescription[] = [
   },
   {
     family: 'frost',
-    lightAccent: '#0f7a92',
-    darkAccent: '#1690a9',
-    lightSurface: '#ffffff',
-    darkSurface: '#18181b',
     geometry: {
       en: 'Standard corners · cool teal',
-      zh: '标准圆角 · 清透青蓝',
+      zh: '标准圆角 · 清透青绿',
     },
     character: {
       en: 'Cool teal that stays legible on both light paper and dark surfaces without a dark corner override.',
-      zh: '冷冽清透的青蓝色阶，在浅色与深色画布上天然保持高对比度。',
+      zh: '冷冽清透的青绿色阶，在浅色与深色画布上天然保持高对比度。',
     },
   },
   {
     family: 'graphite',
-    lightAccent: '#3f3f46',
-    darkAccent: '#ededf0',
-    lightSurface: '#ffffff',
-    darkSurface: '#18181b',
     geometry: {
       en: 'Tighter corners · monochrome',
       zh: '紧凑锐利圆角 · 纯粹单色',
@@ -74,25 +54,17 @@ export const drawnFamilyDetails: readonly DrawnFamilyDescription[] = [
   },
   {
     family: 'ember',
-    lightAccent: '#ad5717',
-    darkAccent: '#d9832e',
-    lightSurface: '#ffffff',
-    darkSurface: '#18181b',
     geometry: {
-      en: 'Standard corners · warm amber',
-      zh: '标准圆角 · 暖琥珀铜',
+      en: 'Standard corners · red copper',
+      zh: '标准圆角 · 暖红铜',
     },
     character: {
-      en: 'Earthy amber accents tuned with an explicit dark ramp for low-glare warmth at night.',
-      zh: '温润的琥珀铜色阶，并配以专属深色色阶，夜间柔和不刺眼。',
+      en: 'Warm copper accents tuned with an explicit dark ramp for low-glare warmth at night.',
+      zh: '温润的红铜色阶，并配以专属深色色阶，夜间柔和不刺眼。',
     },
   },
   {
     family: 'nocturne',
-    lightAccent: '#5865f2',
-    darkAccent: '#7280ff',
-    lightSurface: '#ffffff',
-    darkSurface: '#161826',
     geometry: {
       en: 'Tighter corners · deep indigo',
       zh: '紧凑圆角 · 深邃靛蓝',

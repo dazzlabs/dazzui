@@ -27,7 +27,7 @@ export interface ThemeContextValue {
   mode: AppearanceMode
   /** Concrete resolved appearance (`'light'` or `'dark'`). */
   appearance: Appearance
-  /** Concrete resolved DazzUI theme name (e.g. `'bright-dark'`). */
+  /** Concrete resolved DazzUI theme name (e.g. `'lime-dark'`). */
   theme: ThemeName
   setFamily: (family: ThemeFamily) => void
   setMode: (mode: AppearanceMode) => void

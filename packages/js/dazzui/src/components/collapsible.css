@@ -20,7 +20,7 @@
   padding-inline: var(--spacing-2);
   border: 0;
   /* A header row grows with what it holds — a badge, a wrapped title — so it
-     takes the shared corner for a box that grows rather than Bright's pill. */
+     takes the shared corner for a box that grows rather than Lime's pill. */
   border-radius: var(--control-container-radius);
   background: none;
   color: var(--color-content);

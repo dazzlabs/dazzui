@@ -2,6 +2,7 @@
 .gk { background: var(--color-surface); }
 .gk-list, .gk-themes { background: var(--color-surface-column); }
 .gk-toolbar { min-height: calc(var(--frame-titlebar-size) - var(--stroke-hairline)); padding: 0 var(--spacing-4); border-bottom: var(--stroke-hairline) solid var(--color-border); }
+.gk-titlebar { background: var(--color-surface-chrome); }
 .gk-title { margin-left: var(--spacing-1); font-weight: 700; }
 .gk-brand { min-height: var(--frame-titlebar-size); padding: 0 var(--spacing-2-5); border: 0; border-radius: 0; background: none; box-shadow: none; }
 .gk-search { margin: 0 var(--spacing-2-5) var(--spacing-3); }

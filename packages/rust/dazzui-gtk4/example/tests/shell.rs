@@ -71,11 +71,11 @@ fn main() {
     assert_eq!(shell.page(), "button");
     shell.open(Some("missing"));
     assert_eq!(shell.page(), "overview");
-    shell.themes.select(Theme::new("bright-light").unwrap());
+    shell.themes.select(Theme::new("lime-light").unwrap());
     shell.themes.set_dark(true);
     settle();
-    assert_eq!(shell.themes.theme().name(), "bright-dark");
-    assert_eq!(Theme::of(&shell.search).unwrap().name(), "bright-dark");
+    assert_eq!(shell.themes.theme().name(), "lime-dark");
+    assert_eq!(Theme::of(&shell.search).unwrap().name(), "lime-dark");
     shell.theme_toggle.emit_clicked();
     assert!(!shell.themes.widget.is_visible());
     shell.theme_toggle.emit_clicked();

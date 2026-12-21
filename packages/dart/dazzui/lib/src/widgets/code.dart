@@ -165,7 +165,7 @@ class _CodeBlockState extends State<CodeBlock> {
           width: vars.strokeHairline,
         ),
         // A panel that grows with its listing, so it takes the shared corner
-        // for a box that grows rather than Bright's control pill.
+        // for a box that grows rather than Lime's control pill.
         borderRadius: BorderRadius.circular(vars.controlContainerRadius),
       ),
       child: Column(

@@ -19,7 +19,7 @@ internal static class OverlayParityTests
         await NativeKeyboard.ActivateAsync(shell);
         Tooltip.Set(trigger, "Keyboard shortcut");
         var hint = (ToolTip)ToolTipService.GetToolTip(trigger);
-        foreach (var name in new[] { "bright-light", "cobalt-dark", "graphite-light" })
+        foreach (var name in new[] { "lime-light", "cobalt-dark", "graphite-light" })
         {
             var theme = scope.Theme = new Theme(name);
             hint.IsOpen = true;
@@ -53,7 +53,7 @@ internal static class OverlayParityTests
 
         hint.IsOpen = true;
         await Task.Delay(60);
-        scope.Theme = new Theme("bright-dark");
+        scope.Theme = new Theme("lime-dark");
         await Task.Delay(80); shell.UpdateLayout();
         Check(((SolidColorBrush)hint.Background).Color == scope.Theme.Color("color.surface-raised"), "An open hint retained its old palette");
         hint.IsOpen = false;
@@ -75,7 +75,7 @@ internal static class OverlayParityTests
             Check(ReferenceEquals(Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(shell.XamlRoot), original[index]) && original[index].IsTabStop && original.Count(item => item.IsTabStop) == 1,
                 $"Menubar key 0x{key:X2} did not move its single native tab stop to {index}: focused={Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(shell.XamlRoot)?.GetType().Name}, stops=[{string.Join(", ", original.Select(item => item.IsTabStop))}]");
         }
-        foreach (var name in new[] { "cobalt-dark", "bright-light", "bright-dark" })
+        foreach (var name in new[] { "cobalt-dark", "lime-light", "lime-dark" })
         {
             scope.Theme = new Theme(name);
             await Task.Delay(80); shell.UpdateLayout();

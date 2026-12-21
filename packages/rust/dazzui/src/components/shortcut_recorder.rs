@@ -259,7 +259,7 @@ impl RenderOnce for ShortcutRecorder {
                 .in_face(crate::tokens::Face::Display)
                 .with_weight(700)
         } else {
-            ink = t.color_content_faint.hsla();
+            ink = t.color_content_muted.hsla();
             crate::tokens::TypeStyle {
                 face: t.label_medium.face,
                 weight: 500,

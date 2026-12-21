@@ -73,7 +73,7 @@ test('every variable in the GTK sheets has a declaration', () => {
 
 test('translates the web system font generic before the CJK fallback', () => {
   const generated = generateCSS(
-    { 'bright-light': snapshots['bright-light'] },
+    { 'lime-light': snapshots['lime-light'] },
     codeFont
   )
   assert.match(

@@ -216,7 +216,7 @@ public sealed class Switch : Toggle
             thumb.Width = thumb.Height = Theme.Number($"switch.{Skin.SizeKey(Size)}.thumb");
             thumb.CornerRadius = CornerRadius;
             thumb.HorizontalAlignment = IsChecked == true ? HorizontalAlignment.Right : HorizontalAlignment.Left;
-            thumb.Background = IsChecked == true ? Theme.Recipe(ControlVariant.Filled, Tint, "content") : Theme.Brush("color.content-faint");
+            thumb.Background = IsChecked == true ? Theme.Recipe(ControlVariant.Filled, Tint, "content") : Theme.Brush("color.content-muted");
         }
     }
 }

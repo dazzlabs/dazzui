@@ -300,8 +300,8 @@ final class PerformanceTests: XCTestCase {
 
   func testCachedControlColorsMatchesUncachedResolutionAcrossAllCombinations() {
     let themes: [ThemeVariables] = [
-      .brightLight,
-      .brightDark,
+      .limeLight,
+      .limeDark,
       .cobaltLight,
       .cobaltDark,
     ]

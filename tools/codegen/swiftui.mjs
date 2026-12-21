@@ -145,7 +145,7 @@ struct ThemeChoice: Hashable {
   /// The theme's name, as the web's \`data-theme\` writes it.
   var id: String { "\\(family)-\\(dark ? "dark" : "light")" }
 
-  var name: ThemeName { ThemeName(rawValue: id) ?? .brightLight }
+  var name: ThemeName { ThemeName(rawValue: id) ?? .limeLight }
 }
 
 let defaultTheme = ThemeChoice(family: ${JSON.stringify(groups[0].families[0].value)})

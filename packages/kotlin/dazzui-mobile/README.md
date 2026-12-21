@@ -40,7 +40,7 @@ import dev.dazzlabs.dazzui.mobile.generated.DazzThemeFamily
 
 @Composable
 fun App() {
-    DazzTheme(family = DazzThemeFamily.Bright) {
+    DazzTheme(family = DazzThemeFamily.Lime) {
         Surface {
             Button(onClick = { /* action */ }) { Text("Continue") }
         }
@@ -48,7 +48,7 @@ fun App() {
 }
 ```
 
-Bright is the default family. Cobalt (`Cobalt`), Bright, Frost, Graphite, Ember, and
+Lime is the default family. Cobalt (`Cobalt`), Lime, Frost, Graphite, Ember, and
 Nocturne each have light and dark schemes. Appearance follows the system
 unless `darkTheme` is supplied. Wallpaper dynamic colors are not enabled,
 so the selected ds palette remains authoritative.

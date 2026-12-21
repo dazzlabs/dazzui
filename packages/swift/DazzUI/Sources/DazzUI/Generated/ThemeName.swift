@@ -5,8 +5,8 @@ import SwiftUI
 
 /// Every theme the token graph carries, named as `data-theme` names it.
 public enum ThemeName: String, CaseIterable, Sendable {
-  case brightLight = "bright-light"
-  case brightDark = "bright-dark"
+  case limeLight = "lime-light"
+  case limeDark = "lime-dark"
   case cobaltLight = "cobalt-light"
   case cobaltDark = "cobalt-dark"
   case frostLight = "frost-light"
@@ -68,8 +68,8 @@ public enum ThemeName: String, CaseIterable, Sendable {
 
   public var variables: ThemeVariables {
     switch self {
-    case .brightLight: return .brightLight
-    case .brightDark: return .brightDark
+    case .limeLight: return .limeLight
+    case .limeDark: return .limeDark
     case .cobaltLight: return .cobaltLight
     case .cobaltDark: return .cobaltDark
     case .frostLight: return .frostLight

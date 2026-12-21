@@ -40,7 +40,7 @@ internal static class GeometryTests
         var panel = new StackPanel { Spacing = 20, Children = { button, disabled, group, keys, pills, inline, select } };
         var scope = new ThemeScope { Content = panel, Padding = new Thickness(24), HorizontalAlignment = HorizontalAlignment.Left };
         shell.ShowFixture(scope);
-        foreach (var name in new[] { "bright-light", "cobalt-dark", "omarchy-nord-light", "bright-dark", "bright-light" })
+        foreach (var name in new[] { "lime-light", "cobalt-dark", "omarchy-nord-light", "lime-dark", "lime-light" })
         {
             var theme = new Theme(name);
             scope.Theme = theme;
@@ -81,7 +81,7 @@ internal static class GeometryTests
                 x = box.X, y = box.Y, buttonWidth = box.Width, buttonHeight = box.Height, surface = Measure.Hex(theme.Color("color.surface")),
             }));
         }
-        var changing = new Theme("bright-light").Text("AV", "labelMedium", Microsoft.UI.Text.FontWeights.Bold);
+        var changing = new Theme("lime-light").Text("AV", "labelMedium", Microsoft.UI.Text.FontWeights.Bold);
         changing.Text = "primary";
         Check(changing.Text == "primary" && changing.Inlines.Single() is Span, "Updating a formatted label discarded its words or OpenType formatting");
         var sizing = new Border { Width = 172 };

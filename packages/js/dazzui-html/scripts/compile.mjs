@@ -14,8 +14,8 @@ const pkgRoot = resolve(import.meta.dirname, '..')
 const srcDir = resolve(pkgRoot, 'src')
 
 export const DRAWN_THEMES = [
-  'bright-light',
-  'bright-dark',
+  'lime-light',
+  'lime-dark',
   'cobalt-light',
   'cobalt-dark',
   'frost-light',
@@ -374,7 +374,7 @@ export function compile() {
   const bundle = postcss.root()
   bundle.append(
     postcss.comment({
-      text: `DazzUI HTML — semantic HTML + CSS compiled from ds tokens and ${REACT_SOURCES.length} React component stylesheets.\nSix drawn theme families (bright, cobalt, frost, graphite, ember, nocturne) in light and dark.\nScoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore].`,
+      text: `DazzUI HTML — semantic HTML + CSS compiled from ds tokens and ${REACT_SOURCES.length} React component stylesheets.\nSix drawn theme families (lime, cobalt, frost, graphite, ember, nocturne) in light and dark.\nScoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore].`,
     })
   )
 

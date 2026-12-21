@@ -538,6 +538,7 @@
  * keep the inset they have in the platform's own band.
  */
 .dz-window-frame__main > .dz-window-frame__titlebar {
+  --dz-window-titlebar-background: var(--color-surface-chrome);
   --dz-window-lead-inset: 0;
   --dz-window-controls-inset: 0;
   --dz-window-title-justify: flex-start;

@@ -43,7 +43,7 @@
 
 .dz-empty-state__description {
   max-width: var(--dialog-width);
-  color: var(--color-content-faint);
+  color: var(--color-content-subtle);
   font-family: var(--body-small-font-family);
   font-size: var(--body-small-font-size);
   font-weight: var(--body-small-font-weight);

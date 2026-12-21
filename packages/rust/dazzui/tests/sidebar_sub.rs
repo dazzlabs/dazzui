@@ -121,7 +121,7 @@ impl Render for Harness {
 fn setup(cx: &mut TestAppContext) -> (Entity<Harness>, &mut gpui::VisualTestContext) {
     cx.update(|cx| {
         dazzui::init(cx);
-        Theme::set("bright-light", cx);
+        Theme::set("lime-light", cx);
     });
     let (view, cx) = cx.add_window_view(|_, cx| Harness {
         open: true,
@@ -173,8 +173,8 @@ fn sub_rows_activate_on_native_key_phases_and_skip_disabled_rows(cx: &mut TestAp
 fn nested_selection_does_not_recolour_a_parent_badge(cx: &mut TestAppContext) {
     let (view, cx) = setup(cx);
     for theme in [
-        "bright-light",
-        "bright-dark",
+        "lime-light",
+        "lime-dark",
         "cobalt-light",
         "cobalt-dark",
         "frost-light",

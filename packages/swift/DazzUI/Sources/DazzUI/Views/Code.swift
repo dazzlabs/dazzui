@@ -146,7 +146,7 @@ public struct CodeBlock<Actions: View>: View {
       vars.colorSurfaceMuted
     )
     // A panel that grows with its listing, so it takes the shared corner for a
-    // box that grows rather than Bright's control pill.
+    // box that grows rather than Lime's control pill.
     .clipShape(
       RoundedRectangle(
         cornerRadius: vars.controlContainerRadius,

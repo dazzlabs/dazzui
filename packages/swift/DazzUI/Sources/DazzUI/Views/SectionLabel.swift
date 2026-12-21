@@ -52,7 +52,7 @@ public struct SectionLabel<Label: View>: View {
     if let tint {
       return vars.controlColor(.plain, .content, tint: tint, state: .normal)
     }
-    return faint ? vars.colorContentFaint : vars.colorContentSubtle
+    return faint ? vars.colorContentSubtle : vars.colorContentMuted
   }
 }
 

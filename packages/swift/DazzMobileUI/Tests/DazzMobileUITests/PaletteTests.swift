@@ -22,8 +22,8 @@ final class PaletteTests: XCTestCase {
     }
   }
 
-  func testBrightChangesItsAccentRampInDarkMode() {
-    XCTAssertNotEqual(Palette.brightLight.colorPrimary, Palette.brightDark.colorPrimary)
+  func testLimeChangesItsAccentRampInDarkMode() {
+    XCTAssertNotEqual(Palette.limeLight.colorPrimary, Palette.limeDark.colorPrimary)
   }
 
   func testARGBPreservesAlphaAndChannelOrder() {
@@ -115,7 +115,7 @@ final class PaletteTests: XCTestCase {
   func testSwatchColorsAndMetadata() {
     XCTAssertEqual(
       ThemeFamily.drawn,
-      [.bright, .cobalt, .frost, .graphite, .ember, .nocturne]
+      [.lime, .cobalt, .frost, .graphite, .ember, .nocturne]
     )
     for family in ThemeFamily.allCases {
       XCTAssertFalse(family.displayName.isEmpty, family.rawValue)

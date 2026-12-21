@@ -208,7 +208,7 @@ mod tests {
         cx.update(|cx| {
             dazzui::init(cx);
             dazzui::Motion::set_preference(dazzui::MotionPreference::Reduced, cx);
-            dazzui::Theme::set("bright-light", cx);
+            dazzui::Theme::set("lime-light", cx);
         });
         let scene = &crate::lib::story::story("window-frame").unwrap().examples[8].demo;
         crate::lib::specimen::start();

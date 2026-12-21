@@ -20,7 +20,7 @@ final class GalleryTests: XCTestCase {
     for story in Stories.all {
       for scene in [story.preview] + story.examples.map({ $0.demo }) {
         let renderer = render(
-          SceneView(scene: scene).theme(.brightLight).overlayHost(),
+          SceneView(scene: scene).theme(.limeLight).overlayHost(),
           size: .init(width: 720, height: 600))
         let all = nodes(try XCTUnwrap(renderer.tree))
         XCTAssertTrue(all.contains { $0.frame.width > 0 && $0.frame.height > 0 }, story.id)

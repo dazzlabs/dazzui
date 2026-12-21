@@ -580,7 +580,7 @@
     "tags": [
       "ol"
     ],
-    "example": "<ol data-slot=\"ranking\"><li><span>Cobalt Dark</span><strong>42%</strong></li><li><span>Bright Light</span><strong>31%</strong></li></ol>"
+    "example": "<ol data-slot=\"ranking\"><li><span>Cobalt Dark</span><strong>42%</strong></li><li><span>Lime Light</span><strong>31%</strong></li></ol>"
   },
   "comparison": {
     "capability": "static",

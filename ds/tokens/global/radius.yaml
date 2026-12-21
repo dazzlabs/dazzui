@@ -4,17 +4,17 @@
 # `frame`, since they belong to the chrome rather than to anything a
 # component draws.
 #
-# Bright, the default, makes its controls full pills, and that is exactly why
+# Lime, the default, makes its controls full pills, and that is exactly why
 # `medium` and `large` are separate axes rather than one shared corner: a pill
 # is right for a box whose height sets the curve, and wrong for a container
 # that grows with its content — a pill textarea reads as a lozenge. So the two
-# control steps go round in Bright while the container steps stay finite;
+# control steps go round in Lime while the container steps stay finite;
 # Cobalt's finite corners are the `cobalt` mode every other theme selects.
 #
 # Graphite goes the other way and is the reason this scale is re-pointed
 # rather than rewritten: every step moves down exactly one rung of the same
 # ladder, so the monochrome theme draws a crisper corner without inventing a
-# measurement. `tiny` is where the ladder runs out and, like Bright, it is
+# measurement. `tiny` is where the ladder runs out and, like Lime, it is
 # left alone — a chip at 7px is already the tightest corner the design has.
 #
 # Nocturne takes the same step down, for a different reason: the mockups it
@@ -50,7 +50,7 @@ radius:
         graphite: "{base.corner.md}"
         nocturne: "{base.corner.md}"
   big:
-    $value: "{base.corner.xl-bright}"
+    $value: "{base.corner.xl-lime}"
     $extensions:
       mode:
         cobalt: "{base.corner.xl}"

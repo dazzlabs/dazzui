@@ -218,7 +218,7 @@ import { Button, ThemeProvider } from '@dazzlabs/dazzui'
 
 export function App() {
   return (
-    <ThemeProvider defaultFamily="bright" defaultMode="system">
+    <ThemeProvider defaultFamily="lime" defaultMode="system">
       <Button variant="filled">Get started</Button>
     </ThemeProvider>
   )
@@ -294,6 +294,7 @@ export function App() {
                 type="button"
                 onClick={() => setFamily(item.family)}
                 aria-pressed={active}
+                data-theme-preview=""
                 data-theme={previewTheme}
                 className={cn(
                   'flex flex-col gap-2.5 rounded-card border bg-window p-4 text-left text-fg transition-all hover:-translate-y-0.5',

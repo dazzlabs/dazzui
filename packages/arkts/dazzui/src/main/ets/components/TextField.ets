@@ -109,7 +109,7 @@ export struct DazzTextField {
         .fontColor(
           this.tokens.color(this.disabled ? 'content-faint' : 'content')
         )
-        .placeholderColor(this.tokens.color('content-faint'))
+        .placeholderColor(this.tokens.color('content-muted'))
         .placeholderFont({
           size: this.tokens.fontSize(this.tokens.fieldLabel(this.controlSize).size),
           weight: this.tokens.fieldWeight(),
@@ -152,7 +152,7 @@ export struct DazzTextField {
         .fontColor(
           this.tokens.color(this.disabled ? 'content-faint' : 'content')
         )
-        .placeholderColor(this.tokens.color('content-faint'))
+        .placeholderColor(this.tokens.color('content-muted'))
         .placeholderFont({
           size: this.tokens.fontSize(this.tokens.fieldLabel(this.controlSize).size),
           weight: this.tokens.fieldWeight(),
@@ -230,7 +230,7 @@ export struct DazzSearchField {
       TextInput({ text: this.text(), placeholder: this.placeholder })
         .id(this.inputID).layoutWeight(1).height('100%').padding(0).backgroundColor(Color.Transparent)
         .fontSize(this.tokens.fontSize(this.tokens.fieldLabel(this.controlSize).size)).fontWeight(this.tokens.fieldWeight())
-        .fontColor(this.tokens.color('content')).placeholderColor(this.tokens.color('content-faint'))
+        .fontColor(this.tokens.color('content')).placeholderColor(this.tokens.color('content-muted'))
         .placeholderFont({ size: this.tokens.fontSize(this.tokens.fieldLabel(this.controlSize).size), weight: this.tokens.fieldWeight() })
         .caretColor(this.tokens.color(this.tint + '.600')).enabled(!this.disabled).accessibilityText(this.accessibilityLabel)
         .onFocus(() => { this.focused = true; rememberFocus(this.getUIContext().getWindowName() ?? '', this.inputID) }).onBlur(() => { this.focused = false; this.editing.clear(this.inputID); forgetFocus(this.getUIContext().getWindowName() ?? '', this.inputID) })

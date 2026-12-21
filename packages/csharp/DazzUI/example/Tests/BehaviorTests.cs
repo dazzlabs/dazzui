@@ -105,7 +105,7 @@ internal static class BehaviorTests
         Check(Walk(tree).OfType<TextBlock>().Any(label => label.Text == "Child"), "Controlled tree expansion did not open the branch.");
         tree.ExpandedIds = []; await Settle(shell);
         Check(!Walk(tree).OfType<TextBlock>().Any(label => label.Text == "Child"), "Controlled tree expansion did not close the branch.");
-        foreach (var themeName in new[] { "cobalt-light", "bright-light", "bright-dark", "graphite-light", "cobalt-dark" })
+        foreach (var themeName in new[] { "cobalt-light", "lime-light", "lime-dark", "graphite-light", "cobalt-dark" })
         {
             tree.Theme = new UI.Theme(themeName);
             foreach (var size in new[] { UI.ControlSize.Small, UI.ControlSize.Medium })
@@ -123,7 +123,7 @@ internal static class BehaviorTests
                     Check(tree.SelectedId == "leaf" && !Walk(tree).OfType<TextBlock>().Any(label => label.Text == "Child"),
                         "Tree theme and size changes lost selection or controlled expansion.");
                 }
-                if (themeName.StartsWith("bright-")) await SmokeTest.SaveAsync(tree, output, $"{themeName}-tree-{size}.png");
+                if (themeName.StartsWith("lime-")) await SmokeTest.SaveAsync(tree, output, $"{themeName}-tree-{size}.png");
             }
         }
         var buttonSamples = new StackPanel { Spacing = 16, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
@@ -256,9 +256,9 @@ internal static class BehaviorTests
         Check(Math.Abs(Canvas.GetTop(range.Lower) - Canvas.GetTop(range.Upper)) < .1, "Range handles do not share one track.");
 
         VisualStateManager.GoToState(action, "PointerOver", false);
-        scope.Theme = new("bright-dark"); await Settle(shell);
+        scope.Theme = new("lime-dark"); await Settle(shell);
         Check(checkbox.IsChecked == true && text.Text == "Handbook" && otp.Value == "987654", "Changing theme reset editing or selection state.");
-        Check(action.Theme.Name == "bright-dark", "A nested control did not inherit the new theme.");
+        Check(action.Theme.Name == "lime-dark", "A nested control did not inherit the new theme.");
         var presenter = Walk(action).OfType<ContentPresenter>().First();
         Check(((SolidColorBrush)presenter.Background).Color == action.Theme.Recipe(action.Variant, action.Tint, "surface", "hovered").Color, "A live theme change left the active button state stale.");
         await SmokeTest.SaveAsync(shell, output, "interactive.png");
@@ -271,7 +271,7 @@ internal static class BehaviorTests
         await Settle(shell); Check(menuInvoked, "Menu action did not invoke."); menu.Flyout.Hide();
         var popover = new UI.Popover { Content = new UI.TextField { PlaceholderText = "Rename" } };
         popover.Show(action); await Settle(shell);
-        Check(popover.IsOpen && UI.Appearance.GetTheme(popover.Content!).Name == "bright-dark", "Popover did not open with its anchor's theme.");
+        Check(popover.IsOpen && UI.Appearance.GetTheme(popover.Content!).Name == "lime-dark", "Popover did not open with its anchor's theme.");
         popover.Hide(); await Settle(shell);
 
         var dialog = new UI.Dialog { Title = "Confirm export", Content = new TextBlock { Text = "Export the document?" } };

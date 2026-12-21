@@ -21,46 +21,6 @@
   overflow: hidden;
 }
 
-.gk-toolbar {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: var(--spacing-2);
-  height: var(--frame-titlebar-size);
-  padding-inline: var(--spacing-4);
-  border-block-end: var(--stroke-hairline) solid var(--color-border);
-}
-
-.gk-title {
-  display: flex;
-  align-items: baseline;
-  gap: var(--spacing-2);
-  min-width: 0;
-  padding-inline-start: var(--spacing-1);
-}
-
-.gk-title > .gk-quiet {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.gk-space {
-  flex: 1;
-}
-
-.gk-quiet {
-  color: var(--color-content-secondary);
-  font-size: var(--caption-large-font-size);
-}
-
-.gk-document {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-}
-
 /* The desk: the devices at their own size on the sunken surface, scaled
    down together when the window is shorter than a phone. */
 .gk-desk {

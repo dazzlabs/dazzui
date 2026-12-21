@@ -85,9 +85,9 @@ pub fn SectionLabel(p: SectionLabelProps) -> impl IntoElement {
                     .map(|tint| t.control_color_plain_content_normal.resolve(tint.ramp(t)))
                     .unwrap_or_else(|| {
                         if p.faint.get() {
-                            t.color_content_faint.hsla()
-                        } else {
                             t.color_content_subtle.hsla()
+                        } else {
+                            t.color_content_muted.hsla()
                         }
                     }),
             )

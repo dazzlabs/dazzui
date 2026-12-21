@@ -30,13 +30,13 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
         const root=createRoot(host)
         let key=0
         export const changes=[]
-        const options=['bright','cobalt','frost','graphite','ember','nocturne'].map(name=>({value:name+'-light',label:name,...(name==='bright'?{theme:''}:{})}))
+        const options=['lime','cobalt','frost','graphite','ember','nocturne'].map(name=>({value:name+'-light',label:name,...(name==='lime'?{theme:''}:{})}))
         export function mount({value, defaultValue, width=320, row=false, pair=false, variant, special=false, reset=false}={}) {
           if(reset)key++
           host.style.width=width+'px'
           const choices=special?[
             {value:'root',label:'Root',theme:''},
-            {value:'bright-light',label:'Inherited Bright name'},
+            {value:'lime-light',label:'Inherited Lime name'},
             {value:'unknown-theme',label:'Inherited unknown'},
             {value:'alias',label:'Alias',theme:'cobalt-light'},
           ]:options
@@ -88,16 +88,16 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
       true
     )
     await page.keyboard.down('Enter')
-    assert.deepEqual(await checked(), ['bright'])
+    assert.deepEqual(await checked(), ['lime'])
     await page.keyboard.up('Enter')
     await page.keyboard.press('Enter')
     assert.deepEqual(
       await page.evaluate(() => window.swatchesFixture.changes),
-      ['bright-light', 'bright-light']
+      ['lime-light', 'lime-light']
     )
     await page.keyboard.press('Tab')
     await page.keyboard.down('Space')
-    assert.deepEqual(await checked(), ['bright'])
+    assert.deepEqual(await checked(), ['lime'])
     await page.keyboard.up('Space')
     assert.deepEqual(await checked(), ['cobalt'])
     for (const name of ['frost', 'graphite', 'ember', 'nocturne']) {
@@ -116,9 +116,9 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
         .evaluate(button => button === document.activeElement),
       true
     )
-    await mount({ reset: true, value: 'bright-light' })
+    await mount({ reset: true, value: 'lime-light' })
     await radios.nth(1).click()
-    assert.deepEqual(await checked(), ['bright'])
+    assert.deepEqual(await checked(), ['lime'])
     await mount({})
     assert.deepEqual(await checked(), ['cobalt'])
     const preview = () =>
@@ -132,15 +132,15 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
         }))
       )
     const originalPreviews = await preview()
-    const bright = originalPreviews[0].background
-    for (const host of ['bright-light', 'cobalt-dark', 'omarchy-nord-dark']) {
+    const lime = originalPreviews[0].background
+    for (const host of ['lime-light', 'cobalt-dark', 'omarchy-nord-dark']) {
       await page.evaluate(
         host => window.conformance.show('preferences/3', host),
         host
       )
       await mount({ reset: true })
       const previews = await preview()
-      assert.equal(previews[0].background, bright)
+      assert.equal(previews[0].background, lime)
       assert.deepEqual(
         previews.slice(1).map(({ height: _height, ...colours }) => colours),
         originalPreviews
@@ -154,7 +154,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
     }
     await mount({ reset: true, special: true })
     const special = await preview()
-    assert.equal(special[0].background, bright)
+    assert.equal(special[0].background, lime)
     assert.equal(special[0].height, special[1].height)
     assert.equal(special[1].background, special[2].background)
     assert.notEqual(special[0].background, special[1].background)
@@ -180,7 +180,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
       if (width < 300) assert.ok(actual.boxes.at(-1).top > actual.boxes[0].top)
     }
     await page.evaluate(() =>
-      window.conformance.show('preferences/3', 'bright-light')
+      window.conformance.show('preferences/3', 'lime-light')
     )
     await mount({
       reset: true,
@@ -190,7 +190,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
       value: 'nocturne-light',
     })
     // Resize the same mounted rows to check both wrapping and expansion.
-    const swatchHeight = 24 // Bright's small control
+    const swatchHeight = 24 // Lime's small control
     const swatchGap = 6 // preferences.theme-swatches-gap
     for (const [width, columns] of [
       [480, 6],
@@ -289,7 +289,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
     // The panel and swatches use the host card corner even when the
     // nested preview is painted with a different theme.
     await page.goto(
-      new URL('?theme=bright-light#/preferences', server.resolvedUrls.local[0])
+      new URL('?theme=lime-light#/preferences', server.resolvedUrls.local[0])
         .href
     )
     await page
@@ -320,7 +320,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
             .map(byte => parseInt(byte, 16))
         const paper = rgb('surface')
         const column = rgb('surface-column')
-        const channels = theme.startsWith('bright-')
+        const channels = theme.startsWith('lime-')
           ? rgb('surface-muted')
           : paper.map((v, i) =>
               theme.endsWith('-dark')
@@ -341,7 +341,7 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
       assert.equal(grouped, expected, theme + ' grouped')
     }
     for (const [theme, radius] of [
-      ['bright-light', '12px'],
+      ['lime-light', '12px'],
       ['graphite-light', '10px'],
       ['omarchy-tokyo-night-light', '0px'],
     ]) {

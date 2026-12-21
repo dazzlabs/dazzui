@@ -318,7 +318,7 @@ pub(crate) fn part_id(id: &ElementId, part: &'static str) -> ElementId {
 
 /// What a text control's placeholder is set in: `::placeholder`.
 pub fn placeholder_color(t: &ThemeTokens) -> Hsla {
-    t.color_content_faint.hsla()
+    t.color_content_muted.hsla()
 }
 
 /// The selection's wash. The browser paints the system's highlight, which no

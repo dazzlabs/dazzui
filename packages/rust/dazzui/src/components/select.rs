@@ -330,7 +330,7 @@ impl RenderOnce for Select {
                     .text_ellipsis()
                     .whitespace_nowrap()
                     .when(placeholder, |this| {
-                        this.text_color(t.color_content_faint.hsla())
+                        this.text_color(t.color_content_muted.hsla())
                     })
                     .child(label.unwrap_or_else(|| self.placeholder.clone())),
             )

@@ -189,7 +189,7 @@ export function generateCSS(themes, codeFontFamily) {
         .join('\n')}\n}`
     )
   }
-  for (const [id, value] of Object.entries(themes['bright-light'])) {
+  for (const [id, value] of Object.entries(themes['lime-light'])) {
     if (id.startsWith('spacing.') && value?.unit)
       blocks.push(
         `.dz-gap-${name(id.slice(8))} { border-spacing: var(--${name(id)}); }`

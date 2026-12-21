@@ -340,9 +340,9 @@ internal static class Skin
                 StateBrush(control, prefix + "Foreground" + state, (SolidColorBrush)control.Foreground);
             StateBrush(control, prefix + "ForegroundDisabled", theme.Recipe(ControlVariant.Normal, WidgetTint.Neutral, "content", "disabled"));
         }
-        var faint = theme.Brush("color.content-faint");
+        var placeholder = theme.Brush(control.IsEnabled ? "color.content-muted" : "color.content-faint");
         foreach (var state in new[] { "", "PointerOver", "Focused", "Disabled" })
-            StateBrush(control, "TextControlPlaceholderForeground" + state, faint);
+            StateBrush(control, "TextControlPlaceholderForeground" + state, placeholder);
         if (control is ComboBox)
         {
             // The native focus border and selection pill otherwise keep the
@@ -353,8 +353,8 @@ internal static class Skin
                 StateBrush(control, "ComboBoxDropDownGlyphForeground" + state,
                     state == "Disabled" ? theme.Recipe(ControlVariant.Normal, WidgetTint.Neutral, "content", "disabled") : theme.Brush("color.content-subtle"));
         }
-        if (control is TextBox text) text.PlaceholderForeground = faint;
-        if (control is ComboBox choice) choice.PlaceholderForeground = faint;
+        if (control is TextBox text) text.PlaceholderForeground = placeholder;
+        if (control is ComboBox choice) choice.PlaceholderForeground = placeholder;
         control.Resources["TextControlBorderThemeThickness"] = control.BorderThickness;
         control.Resources["TextControlBorderThemeThicknessFocused"] = control.BorderThickness;
         control.Resources["TextControlThemeMinHeight"] = theme.Number($"control.{Theme.Key(size)}.size");

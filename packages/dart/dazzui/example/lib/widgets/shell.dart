@@ -317,6 +317,7 @@ class _Toolbar extends StatelessWidget {
       height: vars.frameTitlebarSize,
       padding: EdgeInsets.symmetric(horizontal: vars.spacing4),
       decoration: BoxDecoration(
+        color: vars.colorSurfaceChrome,
         border: Border(
           bottom: BorderSide(
             color: vars.colorBorder,

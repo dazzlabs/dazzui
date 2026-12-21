@@ -33,8 +33,8 @@ test('catalog covers all drawn and imported themes in light/dark pairs', () => {
     ['drawn', 'omarchy']
   )
   assert.equal(families.length * 2, themes.length)
-  assert.equal(families[0].family, 'bright')
-  assert.equal(themes[0].name, 'bright-light')
+  assert.equal(families[0].family, 'lime')
+  assert.equal(themes[0].name, 'lime-light')
   assert.equal(themes[0].isDefault, true)
   for (const theme of themes.slice(1)) {
     assert.equal(theme.isDefault, false)

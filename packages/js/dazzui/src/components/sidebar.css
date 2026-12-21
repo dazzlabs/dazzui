@@ -668,7 +668,7 @@
 }
 
 /* The container corner rather than the control one: a two-line row is a box
-   that grows with what it holds, and Bright's pill is wrong for that. */
+   that grows with what it holds, and Lime's pill is wrong for that. */
 .dz-sidebar__menu-button[data-size='large'] {
   min-height: var(--spacing-12);
   padding-block: var(--spacing-2);

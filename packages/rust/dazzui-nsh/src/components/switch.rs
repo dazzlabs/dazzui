@@ -67,7 +67,7 @@ pub fn Switch(p: SwitchProps, cx: Scope<SwitchEvent>) -> impl IntoElement {
                     .bg(if checked() {
                         c.content
                     } else {
-                        t.color_content_faint.hsla()
+                        t.color_content_muted.hsla()
                     })
             })
         })

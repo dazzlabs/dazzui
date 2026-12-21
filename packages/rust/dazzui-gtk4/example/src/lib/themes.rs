@@ -16,8 +16,8 @@ pub const FAMILY_GROUPS: &[FamilyGroup] = &[
         title: "DazzUI",
         families: &[
             Family {
-                value: "bright",
-                title: "Bright",
+                value: "lime",
+                title: "Lime",
             },
             Family {
                 value: "cobalt",

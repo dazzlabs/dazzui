@@ -22,32 +22,6 @@
   overflow: hidden;
 }
 
-.gk-toolbar {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: var(--spacing-2);
-  padding-inline: var(--spacing-3);
-}
-
-.gk-toolbar {
-  height: var(--frame-titlebar-size);
-  padding-inline: var(--spacing-4);
-  background-color: var(--color-surface-chrome);
-  border-block-end: var(--stroke-hairline) solid var(--color-border);
-}
-
-.gk-title {
-  display: flex;
-  align-items: baseline;
-  gap: var(--spacing-2);
-  padding-inline-start: var(--spacing-1);
-}
-
-.gk-space {
-  flex: 1;
-}
-
 .gk-quiet {
   color: var(--color-content-secondary);
   font-size: var(--caption-large-font-size);

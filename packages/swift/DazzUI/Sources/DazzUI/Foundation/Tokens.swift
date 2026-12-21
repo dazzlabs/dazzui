@@ -12,7 +12,7 @@ import SwiftUI
 
 /// A colour ramp — a role ladder indexed by shade.
 ///
-/// Reading it as a lightness ramp is the mistake it invites: Bright's ink
+/// Reading it as a lightness ramp is the mistake it invites: Lime's ink
 /// ladder puts a *lighter* colour at 700 than at 600, because its primary
 /// action is ink navy whose hover lifts. A step only ever means the role the
 /// recipe reaching for it gives it.

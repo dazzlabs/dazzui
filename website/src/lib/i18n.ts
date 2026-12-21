@@ -288,7 +288,7 @@ const enMessages: SiteMessages = {
         id: 'living-themes',
         category: 'Theme engine',
         title: `Six DazzUI families and ${omarchyCount} Omarchy palettes`,
-        details: `Six hand-drawn families (Bright, Cobalt, Frost, Graphite, Ember, Nocturne) and ${omarchyCount} Omarchy palettes each include light and dark appearances. All ${THEMES.length} themes pass the same contrast checks.`,
+        details: `Six hand-drawn families (Lime, Cobalt, Frost, Graphite, Ember, Nocturne) and ${omarchyCount} Omarchy palettes each include light and dark appearances. All ${THEMES.length} themes pass the same contrast checks.`,
       },
     ],
     platformsEyebrow: 'Platform coverage',
@@ -390,7 +390,7 @@ const enMessages: SiteMessages = {
       'Every theme composes modes over a single token graph and passes automated WCAG contrast checks before a single file is emitted.',
     drawnHeading: 'The twelve drawn themes',
     drawnDescription:
-      'Six hand-tuned families — Bright, Cobalt, Frost, Graphite, Ember, and Nocturne — each crafted in Light and Dark.',
+      'Six hand-tuned families — Lime, Cobalt, Frost, Graphite, Ember, and Nocturne — each crafted in Light and Dark.',
     importedHeading: 'Omarchy themes',
     importedDescription:
       'Derived from three colours plus platform metrics (control heights, radii, and type scales) through scripts/themes.mjs and guarded by the same contrast floors.',
@@ -587,7 +587,7 @@ const zhMessages: SiteMessages = {
         id: 'living-themes',
         category: '主题引擎',
         title: `6 个 DazzUI 主题家族与 ${omarchyCount} 个 Omarchy 主题家族`,
-        details: `涵盖 Bright、Cobalt、Frost、Graphite、Ember、Nocturne 六大自绘家族，以及 ${omarchyCount} 个 Omarchy 主题家族。每个家族均提供明暗两种外观，全部通过同一套对比度检查。`,
+        details: `涵盖 Lime、Cobalt、Frost、Graphite、Ember、Nocturne 六大自绘家族，以及 ${omarchyCount} 个 Omarchy 主题家族。每个家族均提供明暗两种外观，全部通过同一套对比度检查。`,
       },
     ],
     platformsEyebrow: '平台覆盖',
@@ -687,7 +687,7 @@ const zhMessages: SiteMessages = {
       '所有主题均基于同一份 Token 图通过模式组合生成，并在构建期通过自动化 WCAG 对比度守卫校验。',
     drawnHeading: '十二套自绘主题',
     drawnDescription:
-      'Bright、Cobalt、Frost、Graphite、Ember 与 Nocturne 六个手工打磨的家族，均提供浅色与深色双外观。',
+      'Lime、Cobalt、Frost、Graphite、Ember 与 Nocturne 六个手工打磨的家族，均提供浅色与深色双外观。',
     importedHeading: 'Omarchy 主题',
     importedDescription:
       '仅由三基色与平台几何参数（控件高度、圆角、字阶）经 scripts/themes.mjs 推导生成，同样受对比度下限约束。',

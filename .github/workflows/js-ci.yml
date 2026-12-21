@@ -56,7 +56,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm codegen:check
       - run: pnpm codegen:test
-      - run: pnpm components
+      - run: pnpm packages
+      - run: pnpm --filter @dazzlabs/dazzui-example exec playwright install --with-deps --only-shell chromium
+      - run: pnpm contrast:test
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm format:check

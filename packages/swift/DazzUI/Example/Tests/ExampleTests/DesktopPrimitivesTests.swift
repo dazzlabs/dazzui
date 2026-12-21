@@ -187,9 +187,9 @@ final class DesktopPrimitivesTests: XCTestCase {
       XCTAssertEqual(ThemeName.resolve(family: family.rawValue, dark: true), dark)
     }
 
-    // Unknown family string falls back to Bright (`:root` default) in the requested light/dark half.
-    XCTAssertEqual(ThemeName.resolve(family: "nonexistent", dark: false), .brightLight)
-    XCTAssertEqual(ThemeName.resolve(family: "nonexistent", dark: true), .brightDark)
+    // Unknown family string falls back to Lime (`:root` default) in the requested light/dark half.
+    XCTAssertEqual(ThemeName.resolve(family: "nonexistent", dark: false), .limeLight)
+    XCTAssertEqual(ThemeName.resolve(family: "nonexistent", dark: true), .limeDark)
   }
 
   func testThemeAppearanceControllerAppliesAndReleasesNativeOverride() {

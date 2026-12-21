@@ -39,7 +39,7 @@ internal static class PresentationParityTests
         var resizer = new Resizer(1, new ColumnWidth(272, 200, 420), applied.Add, "Resize list") { Height = 32, IsHitTestVisible = false };
         var reverse = new Resizer(-1, new ColumnWidth(336, 280, 560), _ => { }, "Resize themes") { Height = 32, IsHitTestVisible = false };
         var panel = new StackPanel { Spacing = 12, Children = { action, glyph, avatar, empty, single, plain, copyable, resizer, reverse } };
-        var scope = new ThemeScope { Theme = new Theme("bright-light"), Content = panel, Width = 360 };
+        var scope = new ThemeScope { Theme = new Theme("lime-light"), Content = panel, Width = 360 };
         shell.ShowFixture(scope);
         await Task.Delay(100); shell.UpdateLayout();
 
@@ -57,7 +57,7 @@ internal static class PresentationParityTests
         Check(offered == "copied text", "Copy must offer exactly the displayed source without trailing newlines.");
         Check(copy.Label == "Copied" && AutomationProperties.GetName(copy) == "Copied" && copy.Content is Icon { Glyph: FluentIcons.Common.Icon.Checkmark }, "Successful copying must update the visible glyph and accessible label.");
 
-        foreach (var name in new[] { "cobalt-dark", "bright-light" })
+        foreach (var name in new[] { "cobalt-dark", "lime-light" })
         {
             scope.Theme = new Theme(name);
             await Task.Delay(80); shell.UpdateLayout();

@@ -10,7 +10,7 @@ public sealed record ThemeChoice(string Family, bool Dark = false)
 
     public Theme Theme => new(Id);
 
-    public static ThemeChoice Default { get; } = new("bright");
+    public static ThemeChoice Default { get; } = new("lime");
 }
 
 /// <summary>A theme family: one name, in light and in dark.</summary>
@@ -24,7 +24,7 @@ public static class Themes
     [
         new("DazzUI",
         [
-            new("bright", "Bright"),
+            new("lime", "Lime"),
             new("cobalt", "Cobalt"),
             new("frost", "Frost"),
             new("graphite", "Graphite"),

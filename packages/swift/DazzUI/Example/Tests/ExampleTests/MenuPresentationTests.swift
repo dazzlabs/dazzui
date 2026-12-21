@@ -155,9 +155,9 @@ final class MenuPresentationTests: XCTestCase {
     model.presentation = .custom
     pump()
     XCTAssertEqual(read?.0, .custom)
-    model.theme = Theme(.brightLight)
+    model.theme = Theme(.limeLight)
     pump()
-    XCTAssertEqual(read?.1.name, .brightLight)
+    XCTAssertEqual(read?.1.name, .limeLight)
     XCTAssertEqual(read?.1.sizing, .design)
     XCTAssertEqual(read?.1.vars.bodyMedium.size, model.theme.vars.bodyMedium.size)
   }

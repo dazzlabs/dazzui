@@ -21,7 +21,7 @@ const native = JSON.parse(
 )
 assert.deepEqual(
   native.map(row => row.theme),
-  ['cobalt-light', 'cobalt-dark', 'bright-light']
+  ['cobalt-light', 'cobalt-dark', 'lime-light']
 )
 const fixture = path.join(example, '.build/harmony-button-focus')
 fs.mkdirSync(fixture, { recursive: true })

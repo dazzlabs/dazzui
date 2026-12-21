@@ -383,7 +383,7 @@ public struct ShortcutRecorder: View {
     let vars = theme.vars
     if disabled { return vars.colorContentFaint }
     if state == .error { return vars.colorDanger[800] }
-    if !showsGlyphs { return glass ? vars.colorContentMuted : vars.colorContentFaint }
+    if !showsGlyphs { return vars.colorContentMuted }
     return vars.colorContent
   }
 

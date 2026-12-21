@@ -5,7 +5,7 @@ export type Appearance = 'light' | 'dark'
 export type ThemeGroup = 'drawn' | 'omarchy'
 
 export const DRAWN_THEME_FAMILIES = [
-  'bright',
+  'lime',
   'cobalt',
   'frost',
   'graphite',
@@ -16,7 +16,7 @@ export const DRAWN_THEME_FAMILIES = [
 export type DrawnThemeFamily = (typeof DRAWN_THEME_FAMILIES)[number]
 
 export const THEME_FAMILIES = [
-  'bright',
+  'lime',
   'cobalt',
   'frost',
   'graphite',
@@ -51,8 +51,8 @@ export const THEME_FAMILIES = [
 export type ThemeFamily = (typeof THEME_FAMILIES)[number]
 
 export const THEMES = [
-  'bright-light',
-  'bright-dark',
+  'lime-light',
+  'lime-dark',
   'cobalt-light',
   'cobalt-dark',
   'frost-light',
@@ -115,8 +115,8 @@ export const THEMES = [
 
 export type ThemeName = (typeof THEMES)[number]
 
-export const DEFAULT_THEME_FAMILY: ThemeFamily = 'bright'
-export const DEFAULT_THEME: ThemeName = 'bright-light'
+export const DEFAULT_THEME_FAMILY: ThemeFamily = 'lime'
+export const DEFAULT_THEME: ThemeName = 'lime-light'
 
 export interface ThemeFamilyMeta {
   readonly family: ThemeFamily
@@ -144,12 +144,12 @@ export interface ThemeGroupInfo {
 }
 
 export const THEME_FAMILY_META: Record<ThemeFamily, ThemeFamilyMeta> = {
-  bright: {
-    family: 'bright',
-    title: 'Bright',
+  lime: {
+    family: 'lime',
+    title: 'Lime',
     group: 'drawn',
-    light: 'bright-light',
-    dark: 'bright-dark',
+    light: 'lime-light',
+    dark: 'lime-dark',
   },
   cobalt: {
     family: 'cobalt',
@@ -381,22 +381,22 @@ export const THEME_FAMILY_META: Record<ThemeFamily, ThemeFamilyMeta> = {
 }
 
 export const THEME_META: Readonly<Record<ThemeName, ThemeMeta>> = {
-  'bright-light': {
-    name: 'bright-light',
-    family: 'bright',
+  'lime-light': {
+    name: 'lime-light',
+    family: 'lime',
     appearance: 'light',
     group: 'drawn',
-    title: 'Bright Light',
-    familyTitle: 'Bright',
+    title: 'Lime Light',
+    familyTitle: 'Lime',
     isDefault: true,
   },
-  'bright-dark': {
-    name: 'bright-dark',
-    family: 'bright',
+  'lime-dark': {
+    name: 'lime-dark',
+    family: 'lime',
     appearance: 'dark',
     group: 'drawn',
-    title: 'Bright Dark',
-    familyTitle: 'Bright',
+    title: 'Lime Dark',
+    familyTitle: 'Lime',
     isDefault: false,
   },
   'cobalt-light': {
@@ -927,7 +927,7 @@ export const THEME_GROUPS: readonly ThemeGroupInfo[] = [
   {
     id: 'drawn',
     title: 'DazzUI',
-    families: ['bright', 'cobalt', 'frost', 'graphite', 'ember', 'nocturne'],
+    families: ['lime', 'cobalt', 'frost', 'graphite', 'ember', 'nocturne'],
   },
   {
     id: 'omarchy',

@@ -186,7 +186,7 @@ fn changes(view: &Entity<Harness>, cx: &VisualTestContext) -> Vec<Vec<String>> {
 
 #[gpui::test]
 fn mixed_parent_cycles_preserve_disabled_values_and_restore_history(cx: &mut TestAppContext) {
-    for family in ["bright", "cobalt", "frost", "graphite", "ember", "nocturne"] {
+    for family in ["lime", "cobalt", "frost", "graphite", "ember", "nocturne"] {
         for mode in ["light", "dark"] {
             for (initial, expected) in [
                 (vec!["a"], vec![vec!["a", "c"], vec![], vec!["a"]]),

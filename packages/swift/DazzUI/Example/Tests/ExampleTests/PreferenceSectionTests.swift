@@ -82,7 +82,7 @@ final class PreferenceSectionTests: XCTestCase {
   }
 
   func testTopIconCentersOnFirstTitleLine() throws {
-    for name in [ThemeName.brightLight, .emberDark, .omarchyNordLight] {
+    for name in [ThemeName.limeLight, .emberDark, .omarchyNordLight] {
       let vars = name.variables
       let host = NSHostingView(rootView: PreferenceSection {
         PreferenceRow(title: "Test passed", subtitle: "First line\nSecond line",

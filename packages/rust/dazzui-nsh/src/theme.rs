@@ -41,11 +41,11 @@ impl Theme {
         self.entry().name
     }
 
-    /// Call inside an NSH component or owner. Without a scope, Bright Light is
+    /// Call inside an NSH component or owner. Without a scope, Lime Light is
     /// installed locally, rather than a process-wide global shared by windows.
     pub fn current() -> Self {
         use_context::<Self>().unwrap_or_else(|| {
-            let theme = Self::new("bright-light");
+            let theme = Self::new("lime-light");
             provide_context(theme);
             theme
         })

@@ -76,9 +76,9 @@ base:
         $value: "#0c3270"
       "950":
         $value: "#081f46"
-    # The two Bright accent ladders. Read them as a state ladder rather than
+    # The two Lime accent ladders. Read them as a state ladder rather than
     # as a lightness ramp: `ink` runs *lighter* from 600 to 700 because the
-    # Bright primary action is ink navy whose hover lifts, and its 50–200
+    # Lime primary action is ink navy whose hover lifts, and its 50–200
     # steps are acid-tinted washes rather than pale navy, because that is
     # what the design tints a selected row with. A ramp is only ever indexed
     # by the recipes, and each step is a role — which is what lets a theme
@@ -106,7 +106,7 @@ base:
         $value: "#0b1420"
       "950":
         $value: "#060b12"
-    # Bright Dark's accent, the exact inversion: acid green fills and ink
+    # Lime Dark's accent, the exact inversion: acid green fills and ink
     # navy is printed on it. The dark recipes read 500 for a filled surface
     # and 300 for tinted text, so those carry the acid itself.
     acid:
@@ -335,33 +335,54 @@ base:
         $value: "#024a70"
       "950":
         $value: "#052f4a"
-    # Frost's accent, and the first cool ramp here that is not violet. It is
-    # an ordinary lightness ramp — 600 fills, 700 prints, 500/300 are those
-    # two roles on a dark canvas — because a teal reads correctly in both
-    # directions and needs no second ladder the way the two below do.
+    # Cyan keeps Cobalt information separate from its blue actions.
+    cyan:
+      "50":
+        $value: "#eefbfe"
+      "100":
+        $value: "#d4f4fb"
+      "200":
+        $value: "#a9e9f6"
+      "300":
+        $value: "#70d8ec"
+      "400":
+        $value: "#27bedb"
+      "500":
+        $value: "#06a9c9"
+      "600":
+        $value: "#00839e"
+      "700":
+        $value: "#006981"
+      "800":
+        $value: "#00556a"
+      "900":
+        $value: "#004355"
+      "950":
+        $value: "#072e3a"
+    # One cool teal ramp for both Frost appearances.
     frost:
       "50":
-        $value: "#eef8fa"
+        $value: "#edf9f8"
       "100":
-        $value: "#d7eff4"
+        $value: "#d4f1ee"
       "200":
-        $value: "#b2e0ea"
+        $value: "#ace4df"
       "300":
-        $value: "#74c9dc"
+        $value: "#6bcfc7"
       "400":
-        $value: "#35abc4"
+        $value: "#31b1aa"
       "500":
-        $value: "#1690a9"
+        $value: "#159891"
       "600":
-        $value: "#0f7a92"
+        $value: "#087976"
       "700":
-        $value: "#0c6277"
+        $value: "#08615f"
       "800":
-        $value: "#0b4f61"
+        $value: "#094e4e"
       "900":
-        $value: "#0d3c4a"
+        $value: "#0a3c3d"
       "950":
-        $value: "#08262f"
+        $value: "#06282b"
     # Graphite is the monochrome theme: its accent is the ink itself, so the
     # ramp is a neutral with a trace of blue in it rather than a hue. Only
     # the status hues stay coloured, which is the whole point of the theme —
@@ -390,7 +411,7 @@ base:
       "950":
         $value: "#0b0b0e"
     # And its dark companion, inverted rather than lifted: a near-white fill
-    # printed with ink. It has to be a ramp of its own, exactly as Bright
+    # printed with ink. It has to be a ramp of its own, exactly as Lime
     # carries `acid` beside `ink` — a wash is always an alpha of 600, so a
     # dark theme needs a 600 that is light, and the one above cannot be
     # both. Read 500/300/400 for the fill, the tinted text and the outline.
@@ -417,59 +438,54 @@ base:
         $value: "#52525b"
       "950":
         $value: "#3f3f46"
-    # Ember's copper, over warm paper. The one ramp here that sits near a
-    # status hue (`amber`): the two are told apart by depth rather than by
-    # hue, the accent resting three grades deeper than the warning wash.
+    # Red copper keeps Ember distinct from amber warnings.
     ember:
       "50":
-        $value: "#fdf4ec"
+        $value: "#fff3ec"
       "100":
-        $value: "#fae4d0"
+        $value: "#fbe1d0"
       "200":
-        $value: "#f3c8a0"
+        $value: "#f6c3a4"
       "300":
-        $value: "#e9a969"
+        $value: "#efa074"
       "400":
-        $value: "#d9863a"
+        $value: "#df7d49"
       "500":
-        $value: "#c46a1e"
+        $value: "#c96030"
       "600":
-        $value: "#ad5717"
+        $value: "#b24d23"
       "700":
-        $value: "#8c4415"
+        $value: "#903b1c"
       "800":
-        $value: "#6d3513"
+        $value: "#702e17"
       "900":
-        $value: "#512810"
+        $value: "#532315"
       "950":
-        $value: "#33190b"
-    # Ember on a dark canvas, lifted the way the three status hues are: the
-    # same copper one grade brighter, so 500 fills without going muddy and
-    # 300 prints. 600 stays a step under 500 because it is the hover *and*
-    # the wash — a wash off a brighter step would glow.
+        $value: "#35160d"
+    # The lifted copper uses 500 for the fill and 600 for hover and washes.
     ember-dark:
       "50":
-        $value: "#fdf2e4"
+        $value: "#fff1e7"
       "100":
-        $value: "#fae0c4"
+        $value: "#fcddc8"
       "200":
-        $value: "#f6cf9f"
+        $value: "#ffcbb0"
       "300":
-        $value: "#f0b877"
+        $value: "#f8b18d"
       "400":
-        $value: "#e9a45c"
+        $value: "#f1986a"
       "500":
-        $value: "#d9832e"
+        $value: "#e57d4b"
       "600":
-        $value: "#e0954a"
+        $value: "#eb9062"
       "700":
-        $value: "#b96a20"
+        $value: "#bd5b2c"
       "800":
-        $value: "#7d4718"
+        $value: "#823d20"
       "900":
-        $value: "#4a2b11"
+        $value: "#512613"
       "950":
-        $value: "#2c1a0c"
+        $value: "#30170d"
     # Nocturne's blurple, read off the design system the Tiller mockups are
     # drawn in: a quiet blue-grey interface whose accent is "a line and a
     # glow rather than a flood". One ladder serves both directions, the way
@@ -540,11 +556,11 @@ base:
       $value: 0.75rem
     xl:
       $value: 1rem
-    # 14px — the xl corner as Bright draws it. The pill theme pulls its
+    # 14px — the xl corner as Lime draws it. The pill theme pulls its
     # floating surfaces one notch tighter than Cobalt's, and both takers
     # (`radius.big`, `frame.popover`) point here rather than each writing
     # the measurement down.
-    xl-bright:
+    xl-lime:
       $value: 0.875rem
     2xl:
       $value: 1.125rem

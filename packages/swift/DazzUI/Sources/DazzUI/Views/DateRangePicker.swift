@@ -381,7 +381,7 @@ public struct DateRangePicker: View {
           if let value {
             Summary(value: value, strings: strings, math: math, onGlass: glass)
           } else {
-            Text(strings.placeholder).foregroundStyle(glass ? vars.colorContentMuted : vars.colorContentFaint)
+            Text(strings.placeholder).foregroundStyle(enabled ? vars.colorContentMuted : vars.colorContentFaint)
           }
         }
         .lineLimit(1)

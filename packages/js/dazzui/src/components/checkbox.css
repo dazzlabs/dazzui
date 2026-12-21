@@ -117,7 +117,7 @@
  * Only the gap comes off the size profile; type is the quiet/label pair and
  * the box keeps its own per-size square — that is the point of
  * `checkbox.<size>.box`. The box corner is the component's own token: any
- * shared step doubles as a pill under Bright, and a checkbox that goes round
+ * shared step doubles as a pill under Lime, and a checkbox that goes round
  * is a radio. */
 
 .dz-checkbox {

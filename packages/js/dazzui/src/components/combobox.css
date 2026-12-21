@@ -27,7 +27,8 @@
 }
 
 .dz-combobox__input::placeholder {
-  color: var(--color-content-faint);
+  color: var(--color-content-muted);
+  opacity: 1;
 }
 
 .dz-combobox__actions {

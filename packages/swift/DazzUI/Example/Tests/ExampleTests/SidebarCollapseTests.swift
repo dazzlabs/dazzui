@@ -98,7 +98,7 @@ final class SidebarCollapseTests: XCTestCase {
         }
         if side == .left { Spacer(minLength: 0) }
       }
-      .theme(.brightLight)
+      .theme(.limeLight)
       .frame(width: width, height: height)
 
       let image = try render(root)

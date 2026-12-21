@@ -220,7 +220,7 @@ public struct TreeDataGrid: View {
         } label: {
           Text(title)
             .lineLimit(1)
-            .foregroundStyle(sorted ? vars.colorContent : vars.colorContentFaint)
+            .foregroundStyle(sorted ? vars.colorContent : vars.colorContentSubtle)
             .padding(.horizontal, vars.spacing3)
             .frame(width: width(column), alignment: column.align == .end ? .trailing : .leading)
             .contentShape(Rectangle())

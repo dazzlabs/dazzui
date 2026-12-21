@@ -86,7 +86,7 @@ enum AppearanceChoice {
       light => false,
       AppearanceChoice.dark => true,
     };
-    return dark ? ThemeData.brightDark() : ThemeData.brightLight();
+    return dark ? ThemeData.limeDark() : ThemeData.limeLight();
   }
 }
 

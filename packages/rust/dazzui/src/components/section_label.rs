@@ -45,8 +45,8 @@ impl RenderOnce for SectionLabel {
         let t = cx.theme();
         let color = match self.tint {
             Some(tint) => t.control_color_plain_content_normal.resolve(tint.ramp(t)),
-            None if self.faint => t.color_content_faint.hsla(),
-            None => t.color_content_subtle.hsla(),
+            None if self.faint => t.color_content_subtle.hsla(),
+            None => t.color_content_muted.hsla(),
         };
         div()
             .flex()

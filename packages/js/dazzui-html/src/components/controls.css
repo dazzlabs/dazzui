@@ -207,7 +207,10 @@
 
 :slot(input)::placeholder,
 :slot(textarea)::placeholder {
-  color: var(--color-content-faint);
+  /* Raised fields are lighter than cards in the dark themes. */
+  color: var(--color-content-secondary);
+  color: light-dark(var(--color-content-muted), var(--color-content-secondary));
+  opacity: 1;
 }
 
 :slot(input):hover:not(:disabled),

@@ -76,7 +76,7 @@
 
 .dz-table__cell[data-head='true'] {
   padding-block: var(--spacing-2);
-  color: var(--color-content-faint);
+  color: var(--color-content-subtle);
   font-family: var(--label-tiny-font-family);
   font-size: var(--label-tiny-font-size);
   font-weight: var(--label-tiny-font-weight);

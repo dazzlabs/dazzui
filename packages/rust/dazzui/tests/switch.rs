@@ -143,7 +143,7 @@ fn switch_backgrounds_match_chromium_midpoints_without_moving_the_thumb(cx: &mut
     // Paused 75ms CSS transition samples from React's Switch preview.
     for (theme, middle, end) in [
         (
-            "bright-light",
+            "lime-light",
             [0x414955ff, 0xbee43de1],
             [0x111c2eff, 0xd6ff3fff],
         ),

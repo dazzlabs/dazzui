@@ -1,5 +1,5 @@
 avatar:
-  # Bright's medium corner is a pill. Keep square avatars distinct even at
+  # Lime's medium corner is a pill. Keep square avatars distinct even at
   # 20px. Other families retain their medium corner.
   radius:
     $type: dimension

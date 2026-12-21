@@ -199,11 +199,11 @@ import 'colors.dart';`
 
   const generated = generateClassContent(categorizedTokens, tokens)
   const lookup = tintLookup(
-    ['bright-light', ...collectThemes(modeSelectors).keys()],
+    ['lime-light', ...collectThemes(modeSelectors).keys()],
     false
   )
   generated.fields += '\n  final int tintProfile;\n' + lookup.method
-  generated.initializers += `\n    this.tintProfile = ${lookup.id('bright-light')},`
+  generated.initializers += `\n    this.tintProfile = ${lookup.id('lime-light')},`
   const faces = generateFontFaces(tokens)
 
   const fields = faces.fields
@@ -380,7 +380,7 @@ function formatOpacity(value) {
  * use, so the two platforms cannot drift: a theme selected by two modes gets
  * both, later-wins, exactly as the equal-specificity CSS blocks would.
  *
- * `[data-theme='bright-dark']` -> ['bright', 'dark', 'bright-dark']
+ * `[data-theme='lime-dark']` -> ['lime', 'dark', 'lime-dark']
  */
 function collectThemes(modeSelectors) {
   const themes = new Map()
@@ -397,7 +397,7 @@ function collectThemes(modeSelectors) {
   return themes
 }
 
-/** `bright-dark` -> `themeVariablesBrightDark`. */
+/** `lime-dark` -> `themeVariablesLimeDark`. */
 function themeInstanceName(theme) {
   const suffix = theme
     .split(/[-_\s]+/)
@@ -613,9 +613,9 @@ ${overrides.join('\n')}
 
   // Every theme by the name `data-theme` gives it, so a host — or a
   // playground offering seventy of them — can pick one by name rather than
-  // by a hand-written case per theme. Bright Light is the default instance.
+  // by a hand-written case per theme. Lime Light is the default instance.
   const entries = [
-    `  'bright-light': themeVariables,`,
+    `  'lime-light': themeVariables,`,
     ...emitted.map(theme => `  '${theme}': ${themeInstanceName(theme)},`),
   ]
   blocks.push(`

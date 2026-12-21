@@ -251,7 +251,7 @@ impl RenderOnce for TableCell {
             })
             .when(self.head, |this| {
                 this.py(px(t.spacing_2))
-                    .text_color(t.color_content_faint.hsla())
+                    .text_color(t.color_content_subtle.hsla())
                     .type_style(t.label_tiny)
             })
             .children(self.children)

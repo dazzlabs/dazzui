@@ -64,6 +64,7 @@ function ThemePreviewCard({
   return (
     <div
       ref={preview}
+      data-theme-preview=""
       data-theme={themeName}
       className={cn(
         'flex flex-col justify-between gap-4 rounded-card border bg-window p-4 text-fg transition-shadow',

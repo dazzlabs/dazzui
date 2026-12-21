@@ -87,7 +87,7 @@ public struct TokenField: View {
         .overlay(alignment: .leading) {
           if tokens.isEmpty && query.isEmpty {
             Text(placeholder)
-              .foregroundStyle(glass ? vars.colorContentMuted : vars.colorContentFaint)
+              .foregroundStyle(enabled ? vars.colorContentMuted : vars.colorContentFaint)
               .lineLimit(1)
               .allowsHitTesting(false)
               .accessibilityHidden(true)

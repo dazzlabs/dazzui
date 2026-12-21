@@ -19,6 +19,8 @@ public struct ThemeVariables: Sendable {
     var colorSuccess: ColorSwatch
     var colorWarning: ColorSwatch
     var colorDanger: ColorSwatch
+    var colorStatusSuccess: Color
+    var colorStatusWarning: Color
     var colorCanvas: Color
     var colorSurface: Color
     var colorSurfaceMuted: Color
@@ -305,6 +307,8 @@ public struct ThemeVariables: Sendable {
       colorSuccess: ColorSwatch,
       colorWarning: ColorSwatch,
       colorDanger: ColorSwatch,
+      colorStatusSuccess: Color,
+      colorStatusWarning: Color,
       colorCanvas: Color,
       colorSurface: Color,
       colorSurfaceMuted: Color,
@@ -505,6 +509,8 @@ public struct ThemeVariables: Sendable {
       self.colorSuccess = colorSuccess
       self.colorWarning = colorWarning
       self.colorDanger = colorDanger
+      self.colorStatusSuccess = colorStatusSuccess
+      self.colorStatusWarning = colorStatusWarning
       self.colorCanvas = colorCanvas
       self.colorSurface = colorSurface
       self.colorSurfaceMuted = colorSurfaceMuted
@@ -708,6 +714,8 @@ public struct ThemeVariables: Sendable {
         colorSuccess: colorSuccess,
         colorWarning: colorWarning,
         colorDanger: colorDanger,
+        colorStatusSuccess: colorStatusSuccess,
+        colorStatusWarning: colorStatusWarning,
         colorCanvas: colorCanvas,
         colorSurface: colorSurface,
         colorSurfaceMuted: colorSurfaceMuted,
@@ -946,6 +954,8 @@ public struct ThemeVariables: Sendable {
     colorSuccess: ColorSwatch = Colors.green,
     colorWarning: ColorSwatch = Colors.amber,
     colorDanger: ColorSwatch = Colors.red,
+    colorStatusSuccess: Color = Colors.green[600],
+    colorStatusWarning: Color = Colors.amber[700],
     colorCanvas: Color = Color(argb: 0xFFE6_EADE),
     colorSurface: Color = Color(argb: 0xFFFB_FAF7),
     colorSurfaceMuted: Color = Color(argb: 0xFFFF_FFFF),
@@ -960,10 +970,10 @@ public struct ThemeVariables: Sendable {
     colorContentSecondary: Color = Color(argb: 0xC711_1C2E),
     colorContentNav: Color = Color(argb: 0xB311_1C2E),
     colorContentMuted: Color = Color(argb: 0xA811_1C2E),
-    colorContentSubtle: Color = Color(argb: 0x9411_1C2E),
+    colorContentSubtle: Color = Color(argb: 0x9E11_1C2E),
     colorContentFaint: Color = Color(argb: 0x7811_1C2E),
-    colorBorder: Color = Color(argb: 0x1411_1C2E),
-    colorBorderStrong: Color = Color(argb: 0x1711_1C2E),
+    colorBorder: Color = Color(argb: 0x1911_1C2E),
+    colorBorderStrong: Color = Color(argb: 0x2011_1C2E),
     colorBorderMuted: Color = Color(argb: 0x8011_1C2E),
     colorOnAccent: Color = Color(argb: 0xFFD6_FF3F),
     colorSurfaceGrouped: Color = Color(argb: 0xFFFF_FFFF),
@@ -1182,6 +1192,8 @@ public struct ThemeVariables: Sendable {
       colorSuccess: colorSuccess,
       colorWarning: colorWarning,
       colorDanger: colorDanger,
+      colorStatusSuccess: colorStatusSuccess,
+      colorStatusWarning: colorStatusWarning,
       colorCanvas: colorCanvas,
       colorSurface: colorSurface,
       colorSurfaceMuted: colorSurfaceMuted,
@@ -1418,6 +1430,20 @@ public struct ThemeVariables: Sendable {
     set {
       ensureUnique()
       storage.colorDanger = newValue
+    }
+  }
+  public var colorStatusSuccess: Color {
+    get { storage.colorStatusSuccess }
+    set {
+      ensureUnique()
+      storage.colorStatusSuccess = newValue
+    }
+  }
+  public var colorStatusWarning: Color {
+    get { storage.colorStatusWarning }
+    set {
+      ensureUnique()
+      storage.colorStatusWarning = newValue
     }
   }
   public var colorCanvas: Color {
@@ -3185,6 +3211,8 @@ public struct ThemeVariables: Sendable {
       colorSuccess: colorSuccess,
       colorWarning: colorWarning,
       colorDanger: colorDanger,
+      colorStatusSuccess: colorStatusSuccess,
+      colorStatusWarning: colorStatusWarning,
       colorCanvas: colorCanvas,
       colorSurface: colorSurface,
       colorSurfaceMuted: colorSurfaceMuted,
@@ -3385,16 +3413,17 @@ public struct ThemeVariables: Sendable {
 }
 
 public extension ThemeVariables {
-  /// Bright Light — the default every other theme is written against.
-  static let brightLight = ThemeVariables()
+  /// Lime Light — the default every other theme is written against.
+  static let limeLight = ThemeVariables()
 
-  /// The `cobalt-light` counterpart of ``brightLight``.
+  /// The `cobalt-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let cobaltLight = ThemeVariables(
     colorPrimary: Colors.cobalt,
+    colorInfo: Colors.cyan,
     colorCanvas: Color(argb: 0xFFE3_EDF9),
     colorSurface: Color(argb: 0xFFFF_FFFF),
     colorSurfaceMuted: Color(argb: 0xFFF2_F7FD),
@@ -3403,13 +3432,13 @@ public extension ThemeVariables {
     colorSurfaceInset: Color(argb: 0xFFEA_F2FC),
     colorSurfaceRaised: Color(argb: 0xFFFF_FFFF),
     colorSurfaceOverlay: Color(argb: 0xFFFF_FFFF),
-    colorSurfaceChrome: Color(argb: 0xFFF2_F7FD),
+    colorSurfaceChrome: Color(argb: 0xFFF7_FAFF),
     colorSurfaceColumn: Color(argb: 0xFFF7_FAFF),
     colorContent: Color(argb: 0xFF0D_203B),
     colorContentSecondary: Color(argb: 0xFF2D_4462),
     colorContentNav: Color(argb: 0xFF3C_5576),
     colorContentMuted: Color(argb: 0xFF49_6282),
-    colorContentSubtle: Color(argb: 0xFF7B_92AC),
+    colorContentSubtle: Color(argb: 0xFF60_7089),
     colorContentFaint: Color(argb: 0xFF99_ADC3),
     colorBorder: Color(argb: 0x1409_2747),
     colorBorderStrong: Color(argb: 0x2409_2747),
@@ -3437,16 +3466,19 @@ public extension ThemeVariables {
     tintProfile: 2
   )
 
-  /// The `cobalt-dark` counterpart of ``brightLight``.
+  /// The `cobalt-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let cobaltDark = ThemeVariables(
     colorPrimary: Colors.cobalt,
+    colorInfo: Colors.cyan,
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF05_0D18),
     colorSurface: Color(argb: 0xFF0A_1525),
     colorSurfaceMuted: Color(argb: 0xFF11_1F32),
@@ -3455,7 +3487,7 @@ public extension ThemeVariables {
     colorSurfaceInset: Color(argb: 0xFF19_2B42),
     colorSurfaceRaised: Color(argb: 0xFF30_4865),
     colorSurfaceOverlay: Color(argb: 0xFF15_263B),
-    colorSurfaceChrome: Color(argb: 0xFF11_1F32),
+    colorSurfaceChrome: Color(argb: 0xFF08_111E),
     colorSurfaceColumn: Color(argb: 0xFF08_111E),
     colorContent: Color(argb: 0xFFF0_F6FF),
     colorContentSecondary: Color(argb: 0xFFC2_D4EB),
@@ -3510,7 +3542,7 @@ public extension ThemeVariables {
     tintProfile: 3
   )
 
-  /// The `frost-light` counterpart of ``brightLight``.
+  /// The `frost-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -3519,10 +3551,10 @@ public extension ThemeVariables {
     colorPrimary: Colors.frost,
     colorCanvas: Color(argb: 0xFFE5_EDF0),
     colorSurface: Color(argb: 0xFFFF_FFFF),
-    colorSurfaceMuted: Color(argb: 0xFFF2_F6F8),
+    colorSurfaceMuted: Color(argb: 0xFFF7_FAFA),
     colorSurfaceSunken: Color(argb: 0xFFDB_E6EA),
     colorSurfaceSubtle: Color(argb: 0x0F0E_1F26),
-    colorSurfaceInset: Color(argb: 0xFFEC_F2F4),
+    colorSurfaceInset: Color(argb: 0xFFE9_F1F2),
     colorSurfaceRaised: Color(argb: 0xFFFF_FFFF),
     colorSurfaceOverlay: Color(argb: 0xFFFF_FFFF),
     colorSurfaceChrome: Color(argb: 0xFFF2_F6F8),
@@ -3531,7 +3563,7 @@ public extension ThemeVariables {
     colorContentSecondary: Color(argb: 0xFF2F_4C58),
     colorContentNav: Color(argb: 0xFF3A_5B68),
     colorContentMuted: Color(argb: 0xFF45_6573),
-    colorContentSubtle: Color(argb: 0xFF77_94A0),
+    colorContentSubtle: Color(argb: 0xFF57_6F78),
     colorContentFaint: Color(argb: 0xFF9A_B1BA),
     colorBorder: Color(argb: 0x210E_1F26),
     colorBorderStrong: Color(argb: 0x2B0E_1F26),
@@ -3559,7 +3591,7 @@ public extension ThemeVariables {
     tintProfile: 1
   )
 
-  /// The `frost-dark` counterpart of ``brightLight``.
+  /// The `frost-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -3569,9 +3601,11 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF07_0D11),
     colorSurface: Color(argb: 0xFF0D_151A),
-    colorSurfaceMuted: Color(argb: 0xFF11_1A20),
+    colorSurfaceMuted: Color(argb: 0xFF15_1E24),
     colorSurfaceSunken: Color(argb: 0xFF23_333D),
     colorSurfaceSubtle: Color(argb: 0x12FF_FFFF),
     colorSurfaceInset: Color(argb: 0xFF18_262E),
@@ -3632,7 +3666,7 @@ public extension ThemeVariables {
     tintProfile: 3
   )
 
-  /// The `graphite-light` counterpart of ``brightLight``.
+  /// The `graphite-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -3641,7 +3675,7 @@ public extension ThemeVariables {
     colorPrimary: Colors.graphite,
     colorCanvas: Color(argb: 0xFFE8_E8EC),
     colorSurface: Color(argb: 0xFFFF_FFFF),
-    colorSurfaceMuted: Color(argb: 0xFFF6_F6F8),
+    colorSurfaceMuted: Color(argb: 0xFFFA_FAFB),
     colorSurfaceSunken: Color(argb: 0xFFE2_E2E7),
     colorSurfaceSubtle: Color(argb: 0x0F17_171B),
     colorSurfaceInset: Color(argb: 0xFFEF_EFF2),
@@ -3653,7 +3687,7 @@ public extension ThemeVariables {
     colorContentSecondary: Color(argb: 0xFF3D_3D45),
     colorContentNav: Color(argb: 0xFF4C_4C56),
     colorContentMuted: Color(argb: 0xFF57_575F),
-    colorContentSubtle: Color(argb: 0xFF8A_8A93),
+    colorContentSubtle: Color(argb: 0xFF6B_6B73),
     colorContentFaint: Color(argb: 0xFFA3_A3AB),
     colorBorder: Color(argb: 0x2117_171B),
     colorBorderStrong: Color(argb: 0x2B17_171B),
@@ -3682,7 +3716,7 @@ public extension ThemeVariables {
     tintProfile: 1
   )
 
-  /// The `graphite-dark` counterpart of ``brightLight``.
+  /// The `graphite-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -3692,9 +3726,11 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF08_080A),
     colorSurface: Color(argb: 0xFF0F_0F12),
-    colorSurfaceMuted: Color(argb: 0xFF14_1417),
+    colorSurfaceMuted: Color(argb: 0xFF18_181B),
     colorSurfaceSunken: Color(argb: 0xFF27_272C),
     colorSurfaceSubtle: Color(argb: 0x12FF_FFFF),
     colorSurfaceInset: Color(argb: 0xFF1C_1C21),
@@ -3756,7 +3792,7 @@ public extension ThemeVariables {
     tintProfile: 3
   )
 
-  /// The `ember-light` counterpart of ``brightLight``.
+  /// The `ember-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -3765,7 +3801,7 @@ public extension ThemeVariables {
     colorPrimary: Colors.ember,
     colorCanvas: Color(argb: 0xFFEA_E2D4),
     colorSurface: Color(argb: 0xFFFF_FDF9),
-    colorSurfaceMuted: Color(argb: 0xFFF6_F1E8),
+    colorSurfaceMuted: Color(argb: 0xFFFB_F7F0),
     colorSurfaceSunken: Color(argb: 0xFFE6_DDCD),
     colorSurfaceSubtle: Color(argb: 0x0F24_1A11),
     colorSurfaceInset: Color(argb: 0xFFF2_EBDF),
@@ -3777,7 +3813,7 @@ public extension ThemeVariables {
     colorContentSecondary: Color(argb: 0xFF4B_3A2B),
     colorContentNav: Color(argb: 0xFF5B_4839),
     colorContentMuted: Color(argb: 0xFF6A_5747),
-    colorContentSubtle: Color(argb: 0xFF96_867A),
+    colorContentSubtle: Color(argb: 0xFF78_695F),
     colorContentFaint: Color(argb: 0xFFB0_A294),
     colorBorder: Color(argb: 0x2124_1A11),
     colorBorderStrong: Color(argb: 0x2B24_1A11),
@@ -3805,7 +3841,7 @@ public extension ThemeVariables {
     tintProfile: 1
   )
 
-  /// The `ember-dark` counterpart of ``brightLight``.
+  /// The `ember-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -3815,9 +3851,11 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF0C_0906),
     colorSurface: Color(argb: 0xFF14_100B),
-    colorSurfaceMuted: Color(argb: 0xFF19_1410),
+    colorSurfaceMuted: Color(argb: 0xFF1D_1814),
     colorSurfaceSunken: Color(argb: 0xFF2F_271E),
     colorSurfaceSubtle: Color(argb: 0x12FF_FFFF),
     colorSurfaceInset: Color(argb: 0xFF23_1D16),
@@ -3878,7 +3916,7 @@ public extension ThemeVariables {
     tintProfile: 3
   )
 
-  /// The `nocturne-light` counterpart of ``brightLight``.
+  /// The `nocturne-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -3887,10 +3925,10 @@ public extension ThemeVariables {
     colorPrimary: Colors.nocturne,
     colorCanvas: Color(argb: 0xFFE7_E7EF),
     colorSurface: Color(argb: 0xFFFF_FFFF),
-    colorSurfaceMuted: Color(argb: 0xFFF6_F6FA),
+    colorSurfaceMuted: Color(argb: 0xFFFA_F9FF),
     colorSurfaceSunken: Color(argb: 0xFFE2_E2EC),
     colorSurfaceSubtle: Color(argb: 0x0F23_242E),
-    colorSurfaceInset: Color(argb: 0xFFEE_EEF5),
+    colorSurfaceInset: Color(argb: 0xFFEB_EBF4),
     colorSurfaceRaised: Color(argb: 0xFFFF_FFFF),
     colorSurfaceOverlay: Color(argb: 0xFFFF_FFFF),
     colorSurfaceChrome: Color(argb: 0xFFF6_F6FA),
@@ -3899,7 +3937,7 @@ public extension ThemeVariables {
     colorContentSecondary: Color(argb: 0xFF38_3A49),
     colorContentNav: Color(argb: 0xFF4C_4E61),
     colorContentMuted: Color(argb: 0xFF63_667D),
-    colorContentSubtle: Color(argb: 0xFF85_889E),
+    colorContentSubtle: Color(argb: 0xFF6A_6B80),
     colorContentFaint: Color(argb: 0xFFAD_AFC1),
     colorBorder: Color(argb: 0x2123_242E),
     colorBorderStrong: Color(argb: 0x2B23_242E),
@@ -3931,7 +3969,7 @@ public extension ThemeVariables {
     tintProfile: 4
   )
 
-  /// The `nocturne-dark` counterpart of ``brightLight``.
+  /// The `nocturne-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -3941,9 +3979,11 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF10_1120),
     colorSurface: Color(argb: 0xFF16_1826),
-    colorSurfaceMuted: Color(argb: 0xFF23_2532),
+    colorSurfaceMuted: Color(argb: 0xFF1D_1F2C),
     colorSurfaceSunken: Color(argb: 0xFF2F_313C),
     colorSurfaceSubtle: Color(argb: 0x12E9_E9ED),
     colorSurfaceInset: Color(argb: 0xFF29_2B31),
@@ -3955,7 +3995,7 @@ public extension ThemeVariables {
     colorContentSecondary: Color(argb: 0xFFCF_D3E5),
     colorContentNav: Color(argb: 0xFFB2_B6CA),
     colorContentMuted: Color(argb: 0xFF93_97AB),
-    colorContentSubtle: Color(argb: 0xFF75_798C),
+    colorContentSubtle: Color(argb: 0xFF88_8CA1),
     colorContentFaint: Color(argb: 0xFF59_5D6C),
     colorBorder: Color(argb: 0x29E9_E9ED),
     colorBorderStrong: Color(argb: 0x33E9_E9ED),
@@ -4005,13 +4045,15 @@ public extension ThemeVariables {
     tintProfile: 3
   )
 
-  /// The `omarchy-tokyo-night-light` counterpart of ``brightLight``.
+  /// The `omarchy-tokyo-night-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyTokyoNightLight = ThemeVariables(
     colorPrimary: Colors.omarchyTokyoNightLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFDB_DCE5),
     colorSurface: Color(argb: 0xFFEC_EEF6),
     colorSurfaceMuted: Color(argb: 0xFFE5_E6EF),
@@ -4078,7 +4120,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-tokyo-night-dark` counterpart of ``brightLight``.
+  /// The `omarchy-tokyo-night-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -4088,6 +4130,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF16_1721),
     colorSurface: Color(argb: 0xFF1A_1B26),
     colorSurfaceMuted: Color(argb: 0xFF20_212D),
@@ -4175,13 +4219,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-anduril-bluechip-light` counterpart of ``brightLight``.
+  /// The `omarchy-anduril-bluechip-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyAndurilBluechipLight = ThemeVariables(
     colorPrimary: Colors.omarchyAndurilBluechipLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFE4_E5E3),
     colorSurface: Color(argb: 0xFFF6_F6F4),
     colorSurfaceMuted: Color(argb: 0xFFEE_EFED),
@@ -4248,7 +4294,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-anduril-bluechip-dark` counterpart of ``brightLight``.
+  /// The `omarchy-anduril-bluechip-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -4258,6 +4304,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF03_0304),
     colorSurface: Color(argb: 0xFF0A_0B0C),
     colorSurfaceMuted: Color(argb: 0xFF13_1414),
@@ -4345,13 +4393,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-catppuccin-light` counterpart of ``brightLight``.
+  /// The `omarchy-catppuccin-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyCatppuccinLight = ThemeVariables(
     colorPrimary: Colors.omarchyCatppuccinLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFE3_E4EC),
     colorSurface: Color(argb: 0xFFF4_F6FD),
     colorSurfaceMuted: Color(argb: 0xFFED_EEF6),
@@ -4418,7 +4468,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-catppuccin-dark` counterpart of ``brightLight``.
+  /// The `omarchy-catppuccin-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -4428,6 +4478,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF1A_1A29),
     colorSurface: Color(argb: 0xFF1E_1E2E),
     colorSurfaceMuted: Color(argb: 0xFF24_2535),
@@ -4515,13 +4567,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-catppuccin-latte-light` counterpart of ``brightLight``.
+  /// The `omarchy-catppuccin-latte-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyCatppuccinLatteLight = ThemeVariables(
     colorPrimary: Colors.omarchyCatppuccinLatteLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFDD_DFE6),
     colorSurface: Color(argb: 0xFFEF_F1F5),
     colorSurfaceMuted: Color(argb: 0xFFE7_E9EF),
@@ -4588,7 +4642,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-catppuccin-latte-dark` counterpart of ``brightLight``.
+  /// The `omarchy-catppuccin-latte-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -4598,6 +4652,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF1E_2029),
     colorSurface: Color(argb: 0xFF22_242F),
     colorSurfaceMuted: Color(argb: 0xFF29_2B35),
@@ -4685,13 +4741,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-ethereal-light` counterpart of ``brightLight``.
+  /// The `omarchy-ethereal-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyEtherealLight = ThemeVariables(
     colorPrimary: Colors.omarchyEtherealLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFEC_E3DE),
     colorSurface: Color(argb: 0xFFFF_F4ED),
     colorSurfaceMuted: Color(argb: 0xFFF7_EDE6),
@@ -4758,7 +4816,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-ethereal-dark` counterpart of ``brightLight``.
+  /// The `omarchy-ethereal-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -4768,6 +4826,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF02_050C),
     colorSurface: Color(argb: 0xFF06_0B1E),
     colorSurfaceMuted: Color(argb: 0xFF11_1324),
@@ -4855,13 +4915,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-everforest-light` counterpart of ``brightLight``.
+  /// The `omarchy-everforest-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyEverforestLight = ThemeVariables(
     colorPrimary: Colors.omarchyEverforestLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFE3_E1DC),
     colorSurface: Color(argb: 0xFFF5_F2EC),
     colorSurfaceMuted: Color(argb: 0xFFED_EBE5),
@@ -4928,7 +4990,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-everforest-dark` counterpart of ``brightLight``.
+  /// The `omarchy-everforest-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -4938,6 +5000,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF29_3036),
     colorSurface: Color(argb: 0xFF2D_353B),
     colorSurfaceMuted: Color(argb: 0xFF34_3C40),
@@ -5025,13 +5089,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-flexoki-light-light` counterpart of ``brightLight``.
+  /// The `omarchy-flexoki-light-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyFlexokiLightLight = ThemeVariables(
     colorPrimary: Colors.omarchyFlexokiLightLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFED_EADF),
     colorSurface: Color(argb: 0xFFFF_FCF0),
     colorSurfaceMuted: Color(argb: 0xFFF7_F5E9),
@@ -5098,7 +5164,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-flexoki-light-dark` counterpart of ``brightLight``.
+  /// The `omarchy-flexoki-light-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -5108,6 +5174,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF0E_0E0D),
     colorSurface: Color(argb: 0xFF07_0707),
     colorSurfaceMuted: Color(argb: 0xFF11_1110),
@@ -5195,13 +5263,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-gruvbox-light` counterpart of ``brightLight``.
+  /// The `omarchy-gruvbox-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyGruvboxLight = ThemeVariables(
     colorPrimary: Colors.omarchyGruvboxLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFE4_E0D8),
     colorSurface: Color(argb: 0xFFF6_F1E8),
     colorSurfaceMuted: Color(argb: 0xFFEE_EAE1),
@@ -5268,7 +5338,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-gruvbox-dark` counterpart of ``brightLight``.
+  /// The `omarchy-gruvbox-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -5278,6 +5348,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF23_2323),
     colorSurface: Color(argb: 0xFF28_2828),
     colorSurfaceMuted: Color(argb: 0xFF2F_2F2D),
@@ -5365,13 +5437,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-hackerman-light` counterpart of ``brightLight``.
+  /// The `omarchy-hackerman-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyHackermanLight = ThemeVariables(
     colorPrimary: Colors.omarchyHackermanLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFE7_EBEE),
     colorSurface: Color(argb: 0xFFF8_FDFF),
     colorSurfaceMuted: Color(argb: 0xFFF1_F5F8),
@@ -5438,7 +5512,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-hackerman-dark` counterpart of ``brightLight``.
+  /// The `omarchy-hackerman-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -5448,6 +5522,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF05_050A),
     colorSurface: Color(argb: 0xFF0B_0C16),
     colorSurfaceMuted: Color(argb: 0xFF13_141E),
@@ -5535,13 +5611,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-jade-horse-light` counterpart of ``brightLight``.
+  /// The `omarchy-jade-horse-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyJadeHorseLight = ThemeVariables(
     colorPrimary: Colors.omarchyJadeHorseLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFE6_EAE7),
     colorSurface: Color(argb: 0xFFF8_FBF9),
     colorSurfaceMuted: Color(argb: 0xFFF0_F4F2),
@@ -5608,7 +5686,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-jade-horse-dark` counterpart of ``brightLight``.
+  /// The `omarchy-jade-horse-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -5618,6 +5696,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF12_211C),
     colorSurface: Color(argb: 0xFF14_2620),
     colorSurfaceMuted: Color(argb: 0xFF1B_2D26),
@@ -5705,13 +5785,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-kanagawa-light` counterpart of ``brightLight``.
+  /// The `omarchy-kanagawa-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyKanagawaLight = ThemeVariables(
     colorPrimary: Colors.omarchyKanagawaLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFE5_E4E0),
     colorSurface: Color(argb: 0xFFF7_F6F0),
     colorSurfaceMuted: Color(argb: 0xFFEF_EFE9),
@@ -5778,7 +5860,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-kanagawa-dark` counterpart of ``brightLight``.
+  /// The `omarchy-kanagawa-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -5788,6 +5870,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF1B_1B23),
     colorSurface: Color(argb: 0xFF1F_1F28),
     colorSurfaceMuted: Color(argb: 0xFF26_262D),
@@ -5875,13 +5959,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-last-horizon-light` counterpart of ``brightLight``.
+  /// The `omarchy-last-horizon-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyLastHorizonLight = ThemeVariables(
     colorPrimary: Colors.omarchyLastHorizonLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFED_ECED),
     colorSurface: Color(argb: 0xFFFE_FEFE),
     colorSurfaceMuted: Color(argb: 0xFFF7_F6F7),
@@ -5948,7 +6034,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-last-horizon-dark` counterpart of ``brightLight``.
+  /// The `omarchy-last-horizon-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -5958,6 +6044,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF04_0404),
     colorSurface: Color(argb: 0xFF0C_0B0C),
     colorSurfaceMuted: Color(argb: 0xFF14_1414),
@@ -6045,13 +6133,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-lumon-light` counterpart of ``brightLight``.
+  /// The `omarchy-lumon-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyLumonLight = ThemeVariables(
     colorPrimary: Colors.omarchyLumonLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFE4_E8EA),
     colorSurface: Color(argb: 0xFFF6_F9FB),
     colorSurfaceMuted: Color(argb: 0xFFEE_F2F4),
@@ -6118,7 +6208,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-lumon-dark` counterpart of ``brightLight``.
+  /// The `omarchy-lumon-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -6128,6 +6218,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF13_1F27),
     colorSurface: Color(argb: 0xFF16_242D),
     colorSurfaceMuted: Color(argb: 0xFF1D_2B34),
@@ -6215,13 +6307,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-lupine-light` counterpart of ``brightLight``.
+  /// The `omarchy-lupine-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyLupineLight = ThemeVariables(
     colorPrimary: Colors.omarchyLupineLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFE8_E8E8),
     colorSurface: Color(argb: 0xFFFA_FAFA),
     colorSurfaceMuted: Color(argb: 0xFFF2_F2F2),
@@ -6288,7 +6382,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-lupine-dark` counterpart of ``brightLight``.
+  /// The `omarchy-lupine-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -6298,6 +6392,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF08_0808),
     colorSurface: Color(argb: 0xFF0F_0F0F),
     colorSurfaceMuted: Color(argb: 0xFF17_1717),
@@ -6385,13 +6481,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-matte-black-light` counterpart of ``brightLight``.
+  /// The `omarchy-matte-black-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyMatteBlackLight = ThemeVariables(
     colorPrimary: Colors.omarchyMatteBlackLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFDF_DFDF),
     colorSurface: Color(argb: 0xFFF1_F1F1),
     colorSurfaceMuted: Color(argb: 0xFFE9_E9E9),
@@ -6458,7 +6556,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-matte-black-dark` counterpart of ``brightLight``.
+  /// The `omarchy-matte-black-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -6468,6 +6566,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF0C_0C0C),
     colorSurface: Color(argb: 0xFF12_1212),
     colorSurfaceMuted: Color(argb: 0xFF19_1919),
@@ -6555,13 +6655,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-miasma-light` counterpart of ``brightLight``.
+  /// The `omarchy-miasma-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyMiasmaLight = ThemeVariables(
     colorPrimary: Colors.omarchyMiasmaLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFE0_E0DD),
     colorSurface: Color(argb: 0xFFF2_F2EE),
     colorSurfaceMuted: Color(argb: 0xFFEA_EAE7),
@@ -6628,7 +6730,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-miasma-dark` counterpart of ``brightLight``.
+  /// The `omarchy-miasma-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -6638,6 +6740,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF1D_1D1D),
     colorSurface: Color(argb: 0xFF22_2222),
     colorSurfaceMuted: Color(argb: 0xFF29_2928),
@@ -6725,13 +6829,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-nord-light` counterpart of ``brightLight``.
+  /// The `omarchy-nord-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyNordLight = ThemeVariables(
     colorPrimary: Colors.omarchyNordLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFE4_E7E9),
     colorSurface: Color(argb: 0xFFF6_F8FA),
     colorSurfaceMuted: Color(argb: 0xFFEE_F1F3),
@@ -6798,7 +6904,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-nord-dark` counterpart of ``brightLight``.
+  /// The `omarchy-nord-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -6808,6 +6914,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF2A_2F3A),
     colorSurface: Color(argb: 0xFF2E_3440),
     colorSurfaceMuted: Color(argb: 0xFF35_3B46),
@@ -6895,13 +7003,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-retro-82-light` counterpart of ``brightLight``.
+  /// The `omarchy-retro-82-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyRetro82Light = ThemeVariables(
     colorPrimary: Colors.omarchyRetro82Light,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFEA_E6DF),
     colorSurface: Color(argb: 0xFFFD_F7ED),
     colorSurfaceMuted: Color(argb: 0xFFF5_EFE7),
@@ -6968,7 +7078,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-retro-82-dark` counterpart of ``brightLight``.
+  /// The `omarchy-retro-82-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -6978,6 +7088,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF04_1425),
     colorSurface: Color(argb: 0xFF05_182E),
     colorSurfaceMuted: Color(argb: 0xFF0D_1F32),
@@ -7065,13 +7177,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-ristretto-light` counterpart of ``brightLight``.
+  /// The `omarchy-ristretto-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyRistrettoLight = ThemeVariables(
     colorPrimary: Colors.omarchyRistrettoLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFE9_E5E5),
     colorSurface: Color(argb: 0xFFFA_F7F7),
     colorSurfaceMuted: Color(argb: 0xFFF3_EFEF),
@@ -7138,7 +7252,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-ristretto-dark` counterpart of ``brightLight``.
+  /// The `omarchy-ristretto-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -7148,6 +7262,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF27_2121),
     colorSurface: Color(argb: 0xFF2C_2525),
     colorSurfaceMuted: Color(argb: 0xFF33_2C2C),
@@ -7235,13 +7351,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-rose-pine-light` counterpart of ``brightLight``.
+  /// The `omarchy-rose-pine-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyRosePineLight = ThemeVariables(
     colorPrimary: Colors.omarchyRosePineLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFE8_E2E0),
     colorSurface: Color(argb: 0xFFFA_F4ED),
     colorSurfaceMuted: Color(argb: 0xFFF2_ECE8),
@@ -7308,7 +7426,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-rose-pine-dark` counterpart of ``brightLight``.
+  /// The `omarchy-rose-pine-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -7318,6 +7436,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF23_2130),
     colorSurface: Color(argb: 0xFF27_2536),
     colorSurfaceMuted: Color(argb: 0xFF2E_2C3C),
@@ -7405,13 +7525,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-solitude-light` counterpart of ``brightLight``.
+  /// The `omarchy-solitude-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchySolitudeLight = ThemeVariables(
     colorPrimary: Colors.omarchySolitudeLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFE1_E3E3),
     colorSurface: Color(argb: 0xFFF3_F4F4),
     colorSurfaceMuted: Color(argb: 0xFFEB_EDED),
@@ -7478,7 +7600,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-solitude-dark` counterpart of ``brightLight``.
+  /// The `omarchy-solitude-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -7488,6 +7610,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF0B_0D0F),
     colorSurface: Color(argb: 0xFF10_1315),
     colorSurfaceMuted: Color(argb: 0xFF17_1A1B),
@@ -7575,13 +7699,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-starship-light` counterpart of ``brightLight``.
+  /// The `omarchy-starship-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyStarshipLight = ThemeVariables(
     colorPrimary: Colors.omarchyStarshipLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFEB_EBEC),
     colorSurface: Color(argb: 0xFFFD_FDFD),
     colorSurfaceMuted: Color(argb: 0xFFF5_F5F6),
@@ -7648,7 +7774,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-starship-dark` counterpart of ``brightLight``.
+  /// The `omarchy-starship-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -7658,6 +7784,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF18_181A),
     colorSurface: Color(argb: 0xFF1C_1C1E),
     colorSurfaceMuted: Color(argb: 0xFF23_2325),
@@ -7745,13 +7873,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-vantablack-light` counterpart of ``brightLight``.
+  /// The `omarchy-vantablack-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyVantablackLight = ThemeVariables(
     colorPrimary: Colors.omarchyVantablackLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFED_EDED),
     colorSurface: Color(argb: 0xFFFF_FFFF),
     colorSurfaceMuted: Color(argb: 0xFFF7_F7F7),
@@ -7818,7 +7948,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-vantablack-dark` counterpart of ``brightLight``.
+  /// The `omarchy-vantablack-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -7828,6 +7958,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF08_0808),
     colorSurface: Color(argb: 0xFF00_0000),
     colorSurfaceMuted: Color(argb: 0xFF0B_0B0B),
@@ -7915,13 +8047,15 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-white-light` counterpart of ``brightLight``.
+  /// The `omarchy-white-light` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
   static let omarchyWhiteLight = ThemeVariables(
     colorPrimary: Colors.omarchyWhiteLight,
+    colorStatusSuccess: Colors.green[500],
+    colorStatusWarning: Colors.amber[400],
     colorCanvas: Color(argb: 0xFFED_EDED),
     colorSurface: Color(argb: 0xFFFF_FFFF),
     colorSurfaceMuted: Color(argb: 0xFFF7_F7F7),
@@ -7988,7 +8122,7 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `omarchy-white-dark` counterpart of ``brightLight``.
+  /// The `omarchy-white-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -7998,6 +8132,8 @@ public extension ThemeVariables {
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF08_0808),
     colorSurface: Color(argb: 0xFF00_0000),
     colorSurfaceMuted: Color(argb: 0xFF0B_0B0B),
@@ -8085,16 +8221,18 @@ public extension ThemeVariables {
     tintProfile: 0
   )
 
-  /// The `bright-dark` counterpart of ``brightLight``.
+  /// The `lime-dark` counterpart of ``limeLight``.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
   /// follow this instance.
-  static let brightDark = ThemeVariables(
+  static let limeDark = ThemeVariables(
     colorPrimary: Colors.acid,
     colorSuccess: Colors.greenDark,
     colorWarning: Colors.amberDark,
     colorDanger: Colors.redDark,
+    colorStatusSuccess: Colors.greenDark[500],
+    colorStatusWarning: Colors.amberDark[400],
     colorCanvas: Color(argb: 0xFF06_0B12),
     colorSurface: Color(argb: 0xFF0C_141E),
     colorSurfaceMuted: Color(argb: 0xFF14_1D29),
@@ -8109,7 +8247,7 @@ public extension ThemeVariables {
     colorContentSecondary: Color(argb: 0xC7F2_F4EF),
     colorContentNav: Color(argb: 0xB3F2_F4EF),
     colorContentMuted: Color(argb: 0xA8F2_F4EF),
-    colorContentSubtle: Color(argb: 0x73F2_F4EF),
+    colorContentSubtle: Color(argb: 0x80F2_F4EF),
     colorContentFaint: Color(argb: 0x61F2_F4EF),
     colorBorder: Color(argb: 0x14F2_F4EF),
     colorBorderStrong: Color(argb: 0x17F2_F4EF),

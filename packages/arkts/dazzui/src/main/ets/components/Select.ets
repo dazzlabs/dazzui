@@ -177,7 +177,7 @@ export struct DazzSelect {
   active(): boolean { return this.focused || this.open }
   labelColor(): string {
     if (this.disabled) return this.tokens.paint('normal', 'content', 'disabled', 'neutral')
-    return this.tokens.color(optionLabel(this.options, this.value ?? this.localValue) ? 'content' : 'content-faint')
+    return this.tokens.color(optionLabel(this.options, this.value ?? this.localValue) ? 'content' : 'content-muted')
   }
   @LocalBuilder face() {
     Row({ space: this.tokens.metric('spacing.2') }) {

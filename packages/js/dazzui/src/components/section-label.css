@@ -7,7 +7,7 @@
  */
 .dz-section-label {
   display: inline-block;
-  color: var(--color-content-subtle);
+  color: var(--color-content-muted);
   font-family: var(--label-tiny-font-family);
   font-size: var(--label-tiny-font-size);
   font-weight: var(--label-tiny-font-weight);
@@ -15,7 +15,7 @@
 }
 
 .dz-section-label[data-tone='faint'] {
-  color: var(--color-content-faint);
+  color: var(--color-content-subtle);
 }
 
 /* Set only when the caller asks for a tint, so the untinted label keeps the

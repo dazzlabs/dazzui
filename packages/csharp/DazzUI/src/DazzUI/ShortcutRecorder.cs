@@ -76,7 +76,7 @@ public sealed class ShortcutRecorder : Surface
         var danger = Invalid && !recording;
         field.Background = recording ? Theme.Brush("color.surface") : danger ? Theme.Brush("color.danger.50") : Theme.Brush("color.surface-muted");
         field.BorderBrush = recording ? Theme.Brush($"color.{Theme.Key(Tint)}.600") : danger ? Theme.Brush("color.danger.600") : Theme.Brush("color.border-strong");
-        field.Foreground = danger ? Theme.Brush("color.danger.800") : Theme.Brush(empty || !IsEnabled ? "color.content-faint" : "color.content");
+        field.Foreground = danger ? Theme.Brush("color.danger.800") : Theme.Brush(!IsEnabled ? "color.content-faint" : empty ? "color.content-muted" : "color.content");
         Skin.Focus(field, Theme);
         Opacity = IsEnabled ? 1 : 0.6;
         clear.Visibility = clearable ? Visibility.Visible : Visibility.Collapsed;

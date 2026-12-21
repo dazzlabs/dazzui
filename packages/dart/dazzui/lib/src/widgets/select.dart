@@ -279,7 +279,7 @@ class _SelectState<T> extends State<Select<T>> with NativeMenuOwner<Select<T>> {
       color: !enabled
           ? vars.controlColorNormalContent.disabledColor!
           : (_chosen == null
-                ? vars.colorContentFaint
+                ? vars.colorContentMuted
                 : (widget.state == TextFieldState.error
                       ? vars.colorDanger[800]!
                       : vars.colorContent)),

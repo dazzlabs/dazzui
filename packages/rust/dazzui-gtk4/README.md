@@ -29,7 +29,7 @@ use dazzui_gtk4::{gtk, prelude::*, *};
 
 gtk::init().unwrap();
 let window = gtk::Window::new();
-Theme::new("bright-light").unwrap().apply(&window);
+Theme::new("lime-light").unwrap().apply(&window);
 let column = box_(gtk::Orientation::Vertical, "3");
 let email = text_field("you@example.com", Size::Medium);
 column.append(&form_field("Email", &email, Some("Used for receipts")));
@@ -101,7 +101,7 @@ document contains its summary and examples (with notes). Native splitters
 resize the columns, and toolbar buttons toggle the two side panels.
 Theme families and their group headings come from React's `FAMILY_GROUPS`;
 the panel switches appearance and displays a miniature of every family.
-Use `pnpm gtk4 -- --story button --theme bright-dark` to open a specific page.
+Use `pnpm gtk4 -- --story button --theme lime-dark` to open a specific page.
 Pass `--new-instance` after Cargo's `--` to open the rebuilt executable in a
 separate gallery process while another gallery is running.
 
@@ -344,7 +344,7 @@ in the shared format:
 
 ```sh
 example/tool/conformance.sh --out /tmp/dazzui-gtk4-readings \
-  --themes cobalt-light,bright-dark --scenes button,checkbox,switch
+  --themes cobalt-light,lime-dark --scenes button,checkbox,switch
 ```
 
 Use `--themes drawn|all|<names>`, `--scenes <story ids>`, and `--no-images`.

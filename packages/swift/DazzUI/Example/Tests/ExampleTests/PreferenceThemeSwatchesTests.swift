@@ -51,7 +51,7 @@ final class PreferenceThemeSwatchesTests: XCTestCase {
     let before = try bitmap(host)
     click(host.convert(NSPoint(x: 70, y: 20), to: nil), in: window)
     XCTAssertEqual(changed, "night")
-    host.rootView = content(.brightLight)
+    host.rootView = content(.limeLight)
     let after = try bitmap(host)
     // Each preview's column keeps its own palette when the page changes.
     for (point, reference) in [(CGPoint(x: 15, y: 20), CGFloat(105)),

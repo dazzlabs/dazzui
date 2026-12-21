@@ -32,7 +32,7 @@ const THEME_ATTRIBUTE =
  * while preserving DazzUI's shared `:root` foundations.
  *
  * Pass the `data-theme` names your application uses (for example
- * `['bright-light', 'bright-dark']`). Bright Light lives on `:root` and is
+ * `['lime-light', 'lime-dark']`). Lime Light lives on `:root` and is
  * always retained.
  */
 export function pruneUnusedThemes(keep: readonly string[]): PostcssPluginLike {

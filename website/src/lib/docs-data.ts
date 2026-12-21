@@ -43,7 +43,7 @@ import { Button, Card, CardHeader, ThemeProvider } from '@dazzlabs/dazzui'
 
 export function App() {
   return (
-    <ThemeProvider defaultFamily="bright" defaultMode="system">
+    <ThemeProvider defaultFamily="lime" defaultMode="system">
       <Card size="large">
         <CardHeader title="Workspace" description="Powered by DazzUI" />
         <Button variant="filled">Publish tokens</Button>
@@ -65,11 +65,11 @@ export function App() {
     paragraphs: {
       en: [
         '@dazzlabs/dazzui ships themeInitScript() to generate a zero-dependency inline script. It safely reads localStorage (falling back cleanly in private browsing), tracks prefers-color-scheme when set to system, and sets data-theme on <html> before hydration.',
-        'If your site only ships a single brand family (such as Bright Light and Bright Dark), use the included pruneUnusedThemes PostCSS plugin from @dazzlabs/dazzui/postcss to strip all other palettes at build time.',
+        'If your site only ships a single brand family (such as Lime Light and Lime Dark), use the included pruneUnusedThemes PostCSS plugin from @dazzlabs/dazzui/postcss to strip all other palettes at build time.',
       ],
       zh: [
         '@dazzlabs/dazzui 内置 themeInitScript()，生成零依赖的内联脚本，在首屏渲染前安全读取 localStorage、监听系统 prefers-color-scheme，并在 <html> 上应用 data-theme。',
-        '如果站点只需固定单一主题家族（例如仅使用 Bright 浅/深色），可配合 @dazzlabs/dazzui/postcss 中的 pruneUnusedThemes 插件在构建期裁剪其余主题 CSS。',
+        '如果站点只需固定单一主题家族（例如仅使用 Lime 浅/深色），可配合 @dazzlabs/dazzui/postcss 中的 pruneUnusedThemes 插件在构建期裁剪其余主题 CSS。',
       ],
     },
     codeTitle: 'routes/__root.tsx',
@@ -77,7 +77,7 @@ export function App() {
     code: `import { themeInitScript } from '@dazzlabs/dazzui'
 
 const bootScript = themeInitScript({
-  defaultFamily: 'bright',
+  defaultFamily: 'lime',
   defaultMode: 'system',
   familyStorageKey: 'dazzui-site-family',
   modeStorageKey: 'dazzui-site-mode',

@@ -88,8 +88,8 @@ public struct Theme: Sendable, Equatable {
     return lhs.sizing == rhs.sizing && lhs.resolved.metrics == rhs.resolved.metrics
   }
 
-  /// The default is Bright Light, the same theme `:root` holds.
-  public static let `default` = Theme(.brightLight)
+  /// The default is Lime Light, the same theme `:root` holds.
+  public static let `default` = Theme(.limeLight)
 }
 
 private final class ResolvedTheme: Sendable {

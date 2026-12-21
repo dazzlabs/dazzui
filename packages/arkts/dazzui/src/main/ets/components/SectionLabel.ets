@@ -14,9 +14,9 @@ export struct DazzSectionLabel {
       .lineHeight(this.tokens.fontSize(this.tokens.type('labelTiny').leading))
       .fontColor(
         this.faint
-          ? this.tokens.color('content-faint')
+          ? this.tokens.color('content-subtle')
           : this.tint === 'neutral'
-            ? this.tokens.color('content-subtle')
+            ? this.tokens.color('content-muted')
             : this.tokens.paint('plain', 'content', 'normal', this.tint)
       )
   }

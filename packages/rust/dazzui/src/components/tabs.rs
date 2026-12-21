@@ -38,10 +38,10 @@ impl TabStatus {
 
     fn color(self, t: &ThemeTokens) -> gpui::Hsla {
         match self {
-            Self::Neutral => t.color_border_strong.hsla(),
-            Self::Primary => t.color_primary.shade(500).hsla(),
-            Self::Success => t.color_success.shade(500).hsla(),
-            Self::Warning => t.color_warning.shade(400).hsla(),
+            Self::Neutral => t.color_border_muted.hsla(),
+            Self::Primary => t.control_color_filled_surface_normal.resolve(&t.color_primary),
+            Self::Success => t.color_status_success.hsla(),
+            Self::Warning => t.color_status_warning.hsla(),
             Self::Danger => t.color_danger.shade(500).hsla(),
         }
     }

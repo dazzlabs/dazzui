@@ -172,7 +172,7 @@ var scope = new DazzUI.ThemeScope
 };
 
 // A theme change preserves editing and selection state.
-scope.Theme = new DazzUI.Theme("bright-dark", DazzUI.ThemeSizing.System);
+scope.Theme = new DazzUI.Theme("lime-dark", DazzUI.ThemeSizing.System);
 ```
 
 `Appearance.SetTheme(root, theme)` also themes an existing subtree. An explicit

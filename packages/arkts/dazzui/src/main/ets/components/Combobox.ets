@@ -170,7 +170,7 @@ export struct DazzCombobox {
       TextInput({ text: this.displayValue(), placeholder: this.placeholder })
         .id(this.inputID).fontSize(this.tokens.fontSize(this.tokens.fieldLabel(this.controlSize).size))
         .fontWeight(this.tokens.fieldWeight()).fontColor(this.tokens.color('content'))
-        .placeholderColor(this.tokens.color('content-faint'))
+        .placeholderColor(this.tokens.color('content-muted'))
         .placeholderFont({ size: this.tokens.fontSize(this.tokens.fieldLabel(this.controlSize).size), weight: this.tokens.fieldWeight() })
         .backgroundColor(Color.Transparent).borderRadius(0).padding(0).layoutWeight(1)
         .height('100%').enabled(!this.disabled)

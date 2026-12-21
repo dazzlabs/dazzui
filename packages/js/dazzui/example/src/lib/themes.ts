@@ -3,7 +3,7 @@ import { THEME_FAMILY_META, THEME_GROUPS } from '@dazzlabs/dazzui'
 
 /**
  * List the six drawn families first, then Omarchy in the order of
- * `ds/themes/omarchy.yaml`. Bright Light is the default on `:root`,
+ * `ds/themes/omarchy.yaml`. Lime Light is the default on `:root`,
  * so selecting it removes the `data-theme` attribute.
  */
 export interface Family {
@@ -42,7 +42,7 @@ export interface Theme {
   mode: Mode
 }
 
-export const DEFAULT_THEME: Theme = { family: 'bright', mode: 'light' }
+export const DEFAULT_THEME: Theme = { family: 'lime', mode: 'light' }
 
 export const themeId = ({ family, mode }: Theme) => `${family}-${mode}`
 

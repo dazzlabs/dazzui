@@ -640,19 +640,19 @@ fn button_icon_button_and_toggle_paint_chromiums_transition_midpoints(cx: &mut T
     // IconButton preview and outlined Toggle/0. Alpha is rounded to one byte.
     let cases = [
         (
-            "bright-light",
+            "lime-light",
             0,
             [0x111c2e10, 0, 0x243247ff],
             [0x111c2e1c, 0, 0x263449eb],
         ),
         (
-            "bright-light",
+            "lime-light",
             1,
             [0x111c2e0c, 0, 0x111c2ee7],
             [0x111c2e0f, 0, 0x111c2eff],
         ),
         (
-            "bright-light",
+            "lime-light",
             2,
             [0x52525210, 0x444444ff, 0x2c2c2cff],
             [0x5252521c, 0x404040eb, 0x262626eb],

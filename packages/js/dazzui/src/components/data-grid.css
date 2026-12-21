@@ -18,7 +18,7 @@
 .dz-data-grid__head {
   height: var(--spacing-8);
   background: var(--color-surface-chrome);
-  color: var(--color-content-faint);
+  color: var(--color-content-subtle);
   font: var(--label-tiny-font-weight) var(--label-tiny-font-size)/var(--label-tiny-line-height) var(--label-tiny-font-family);
 }
 

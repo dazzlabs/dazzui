@@ -39,7 +39,7 @@ test('includes only the 6 drawn theme families (12 light/dark themes)', () => {
   assert.deepEqual(manifest.context['data-theme'], DRAWN_THEMES)
 
   for (const theme of DRAWN_THEMES) {
-    if (theme === 'bright-light') continue
+    if (theme === 'lime-light') continue
     assert.ok(
       css.includes(`[data-dazzui][data-theme='${theme}']`),
       `expected selector for drawn theme ${theme}`

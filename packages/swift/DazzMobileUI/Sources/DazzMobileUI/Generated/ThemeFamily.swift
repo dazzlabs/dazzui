@@ -3,7 +3,7 @@ import SwiftUI
 // Design tokens generated from Terrazzo
 // DO NOT EDIT - This file is auto-generated
 public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable {
-  case bright
+  case lime
   case cobalt
   case frost
   case graphite
@@ -38,7 +38,7 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable {
 
   public var displayName: String {
     switch self {
-    case .bright: return "Bright"
+    case .lime: return "Lime"
     case .cobalt: return "Cobalt"
     case .frost: return "Frost"
     case .graphite: return "Graphite"
@@ -73,7 +73,7 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable {
 
   public func palette(for colorScheme: ColorScheme) -> Palette {
     switch self {
-    case .bright: return colorScheme == .dark ? .brightDark : .brightLight
+    case .lime: return colorScheme == .dark ? .limeDark : .limeLight
     case .cobalt: return colorScheme == .dark ? .cobaltDark : .cobaltLight
     case .frost: return colorScheme == .dark ? .frostDark : .frostLight
     case .graphite: return colorScheme == .dark ? .graphiteDark : .graphiteLight

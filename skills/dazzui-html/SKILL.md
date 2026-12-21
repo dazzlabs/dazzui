@@ -18,15 +18,15 @@ description: 用 @dazzlabs/dazzui-html 生成或检查 DazzUI 风格的纯 HTML 
 
 ## 主题选择（仅六套手绘主题）
 
-在根节点 `[data-dazzui]` 上通过 `data-theme` 指定主题（省略时默认为 `bright-light`）：
+在根节点 `[data-dazzui]` 上通过 `data-theme` 指定主题（省略时默认为 `lime-light`）：
 
 | 主题族 | 浅色 (`-light`) | 深色 (`-dark`) | 风格特征 |
 | --- | --- | --- | --- |
-| Bright | `bright-light`（默认） | `bright-dark` | 暖纸底 + 高对比高亮 |
+| Lime | `lime-light`（默认） | `lime-dark` | 暖纸底 + 高对比高亮 |
 | Cobalt | `cobalt-light` | `cobalt-dark` | 蓝调桌面工作台，通用原型首选 |
 | Frost | `frost-light` | `frost-dark` | 清冷青蓝，技术文档/工具首选 |
 | Graphite | `graphite-light` | `graphite-dark` | 单色克制 + 紧凑圆角，设置/数据页首选 |
-| Ember | `ember-light` | `ember-dark` | 暖琥珀强调 |
+| Ember | `ember-light` | `ember-dark` | 暖红铜强调 |
 | Nocturne | `nocturne-light` | `nocturne-dark` | 深紫蓝夜色 + 紧凑圆角，深色原型首选 |
 
 不要引用 `omarchy-*` 导入主题——本样式表仅打包上述六套 DazzUI 手绘主题以控制单文件体积。

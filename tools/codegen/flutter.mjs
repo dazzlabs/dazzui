@@ -347,12 +347,12 @@ const camel = id =>
 
 /**
  * The themes, as the React window groups them, and the generated variables
- * each one is. Bright Light is the package's own `themeVariables`; every
+ * each one is. Lime Light is the package's own `themeVariables`; every
  * other theme is `themeVariables` and its name.
  */
 export function themesDart(groups, variables) {
   const constant = id =>
-    id === 'bright-light'
+    id === 'lime-light'
       ? 'themeVariables'
       : `themeVariables${camel(id).replace(/^./, c => c.toUpperCase())}`
   const ids = groups.flatMap(group =>

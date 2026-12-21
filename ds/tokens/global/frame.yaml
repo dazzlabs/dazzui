@@ -21,7 +21,7 @@ frame:
   popover:
     radius:
       $type: dimension
-      $value: "{base.corner.xl-bright}"
+      $value: "{base.corner.xl-lime}"
       $extensions:
         mode:
           cobalt: "{base.corner.xl}"

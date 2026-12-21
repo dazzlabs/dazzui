@@ -2,7 +2,7 @@
 
 Zero-JS semantic HTML + CSS stylesheet for DazzUI desktop prototypes, offline reports, technical documentation, native forms, and embedded snippets.
 
-- **Six drawn theme families** (`bright`, `cobalt`, `frost`, `graphite`, `ember`, `nocturne`) in both light and dark modes (12 themes total).
+- **Six drawn theme families** (`lime`, `cobalt`, `frost`, `graphite`, `ember`, `nocturne`) in both light and dark modes (12 themes total).
 - **Scoped to `[data-dazzui]`**: writes nothing onto `:root`, supports multiple themed islands on one page, and skips host subtrees marked with `[data-dazzui-ignore]`.
 - **Standalone Agent Skill**: `skills/dazzui-html/` stays synced with `dist/` on every build.
 

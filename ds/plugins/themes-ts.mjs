@@ -93,8 +93,8 @@ ${themes.map(entry => `  ${quote(entry.name)},`).join('\n')}
 
 export type ThemeName = (typeof THEMES)[number]
 
-export const DEFAULT_THEME_FAMILY: ThemeFamily = 'bright'
-export const DEFAULT_THEME: ThemeName = 'bright-light'
+export const DEFAULT_THEME_FAMILY: ThemeFamily = 'lime'
+export const DEFAULT_THEME: ThemeName = 'lime-light'
 
 export interface ThemeFamilyMeta {
   readonly family: ThemeFamily

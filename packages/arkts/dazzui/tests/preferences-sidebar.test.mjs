@@ -89,8 +89,8 @@ test('paired 20px directional chevron icons exist and match Fluent SVGs', () => 
 
 test('theme swatch resolution isolates each swatch palette while keeping selection ring on host theme', () => {
   assert.equal(
-    resolveSwatchThemeName({ value: 'bright', label: 'Bright', theme: '' }),
-    'bright-light'
+    resolveSwatchThemeName({ value: 'lime', label: 'Lime', theme: '' }),
+    'lime-light'
   )
   assert.equal(
     resolveSwatchThemeName({
@@ -113,24 +113,24 @@ test('theme swatch resolution isolates each swatch palette while keeping selecti
   )
   assert.equal(
     resolveSwatchThemeName({ value: 'unknown', label: 'Unknown' }, 'invalid'),
-    'bright-light'
+    'lime-light'
   )
 
   const outer = new DazzTokens('cobalt-dark')
-  const brightLight = new DazzTokens('bright-light')
+  const limeLight = new DazzTokens('lime-light')
   const palette = resolveSwatchPalette(
-    { value: 'bright', label: 'Bright', theme: 'bright-light' },
+    { value: 'lime', label: 'Lime', theme: 'lime-light' },
     outer
   )
-  assert.equal(palette.themeName, 'bright-light')
-  assert.equal(palette.surface, brightLight.color('surface'))
-  assert.equal(palette.column, brightLight.color('surface-column'))
-  assert.equal(palette.border, brightLight.color('border-strong'))
-  assert.equal(palette.ink, brightLight.color('content'))
-  assert.equal(palette.accent, brightLight.color('primary.500'))
+  assert.equal(palette.themeName, 'lime-light')
+  assert.equal(palette.surface, limeLight.color('surface'))
+  assert.equal(palette.column, limeLight.color('surface-column'))
+  assert.equal(palette.border, limeLight.color('border-strong'))
+  assert.equal(palette.ink, limeLight.color('content'))
+  assert.equal(palette.accent, limeLight.color('primary.500'))
   assert.equal(palette.radius, SWATCH_CORNER_RADIUS)
-  assert.equal(palette.swatchHeight, brightLight.size('small'))
-  assert.equal(palette.swatchWidth, brightLight.size('small') * 1.5)
+  assert.equal(palette.swatchHeight, limeLight.size('small'))
+  assert.equal(palette.swatchWidth, limeLight.size('small') * 1.5)
   assert.equal(palette.ringGap, outer.metric('stroke.hairline'))
   assert.equal(palette.ringGapColor, outer.color('surface'))
   assert.equal(palette.ringStroke, outer.metric('stroke.control'))
@@ -187,7 +187,7 @@ test('resizable sidebar width helpers clamp, reverse right-side drag, reset and 
 
 test('two-axis theme appearance helpers resolve every family across light, dark and system modes', () => {
   assert.deepEqual(DRAWN_THEME_FAMILIES, [
-    'bright',
+    'lime',
     'cobalt',
     'frost',
     'graphite',
@@ -226,7 +226,7 @@ test('two-axis theme appearance helpers resolve every family across light, dark 
     parseThemeFamily('omarchy-tokyo-night-light'),
     'omarchy-tokyo-night'
   )
-  assert.equal(parseThemeFamily('unknown-theme'), 'bright')
+  assert.equal(parseThemeFamily('unknown-theme'), 'lime')
   assert.equal(parseThemeFamily('unknown-theme', 'cobalt'), 'cobalt')
 
   assert.equal(isThemeName('not-a-theme'), false)
@@ -289,7 +289,7 @@ test('Index.ets exports new theme, swatch and sidebar symbols without ArkUI rese
 })
 
 test('equal theme previews balance without adding lines', () => {
-  const theme = new DazzTokens('bright-light')
+  const theme = new DazzTokens('lime-light')
   const gap = theme.metric('preferences.theme-swatches-gap')
   const width = theme.size('small') * 1.5
   const run = n => (width + gap) * n - gap

@@ -12,7 +12,7 @@ const DRAWN = [
 ] as const
 
 /**
- * Bright Light's values, read off the document before any theme is applied.
+ * Lime Light's values, read off the document before any theme is applied.
  * Every other theme can be asked for by nesting its `data-theme`; this one
  * lives on `:root`, so inside another theme there is no selector to ask.
  */

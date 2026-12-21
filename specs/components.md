@@ -555,7 +555,7 @@ The `preferences.grouped` tokens in `ds/tokens/component/preferences.yaml`
 set the horizontal inset, minimum row height and padding for text and
 controls. Grouped and automatic sections use
 `color.surface-grouped` with the theme's large radius, border colour
-and hairline. Bright keeps `surface-muted` in both appearances. Other
+and hairline. Lime keeps `surface-muted` in both appearances. Other
 light themes use the sRGB midpoint of `surface-column` and `surface`,
 even with a single sidebar. Other dark themes mix 4% white into `surface`.
 A section title uses `titleSmall`,

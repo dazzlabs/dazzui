@@ -38,7 +38,7 @@ focus:
           ember-dark: 400
           nocturne: 700
           nocturne-dark: 400
-          bright-dark: 600
+          lime-dark: 600
     alpha:
       $type: number
       $value: 0.55
@@ -48,7 +48,7 @@ focus:
           dark: 0.5
           cobalt-light: 0.7
           cobalt-dark: 0.65
-          bright-dark: 0.55
+          lime-dark: 0.55
           frost: 0.7
           frost-dark: 0.6
           graphite: 0.55

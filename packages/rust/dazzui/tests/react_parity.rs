@@ -24,11 +24,11 @@ use gpui::{
 
 #[test]
 fn theme_catalog_and_two_axis_resolution_match_react() {
-    assert_eq!(DEFAULT_THEME_FAMILY, "bright");
-    assert_eq!(DEFAULT_THEME, "bright-light");
+    assert_eq!(DEFAULT_THEME_FAMILY, "lime");
+    assert_eq!(DEFAULT_THEME, "lime-light");
     assert_eq!(
         DRAWN_THEME_FAMILIES,
-        &["bright", "cobalt", "frost", "graphite", "ember", "nocturne"]
+        &["lime", "cobalt", "frost", "graphite", "ember", "nocturne"]
     );
     assert!(Theme::families().len() >= 6);
     assert!(Theme::groups().iter().any(|g| g.id == ThemeGroup::Drawn));
@@ -42,7 +42,7 @@ fn theme_catalog_and_two_axis_resolution_match_react() {
     );
     assert_eq!(
         resolve_theme_name("unknown-family", Appearance::Light),
-        "bright-light"
+        "lime-light"
     );
     assert_eq!(
         resolve_appearance(AppearanceMode::System, true),
@@ -61,9 +61,9 @@ fn theme_catalog_and_two_axis_resolution_match_react() {
         Appearance::Dark
     );
 
-    let meta = Theme::meta("bright-light").expect("bright-light meta");
+    let meta = Theme::meta("lime-light").expect("lime-light meta");
     assert!(meta.is_default);
-    assert_eq!(meta.family, "bright");
+    assert_eq!(meta.family, "lime");
     assert_eq!(meta.appearance, Appearance::Light);
 }
 

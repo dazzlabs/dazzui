@@ -183,7 +183,7 @@ public struct DataGrid<Row: Identifiable>: View {
             SwiftUI.Button(action: { cycle(column.id) }) { heading }.buttonStyle(.plain)
           } else { heading }
         }
-        .foregroundStyle(sorted ? vars.colorContent : vars.colorContentFaint)
+        .foregroundStyle(sorted ? vars.colorContent : vars.colorContentSubtle)
         .overlay(alignment: .trailing) {
           Rectangle().fill(vars.colorBorderMuted)
             .frame(width: vars.strokeHairline, height: vars.spacing5)

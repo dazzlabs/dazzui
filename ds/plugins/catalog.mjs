@@ -8,7 +8,7 @@ import { palettes } from '../scripts/themes.mjs'
  * titles, grouping, and light/dark pairs.
  */
 export const DRAWN_FAMILIES = [
-  { family: 'bright', title: 'Bright' },
+  { family: 'lime', title: 'Lime' },
   { family: 'cobalt', title: 'Cobalt' },
   { family: 'frost', title: 'Frost' },
   { family: 'graphite', title: 'Graphite' },
@@ -37,10 +37,10 @@ function titleFromId(id) {
 
 /**
  * Build the ordered catalog of theme groups, families and individual themes
- * present in `modeSelectors` (plus the `:root` `bright-light` default).
+ * present in `modeSelectors` (plus the `:root` `lime-light` default).
  */
 export function buildCatalog(modeSelectors = []) {
-  const present = new Set(['bright-light'])
+  const present = new Set(['lime-light'])
   for (const { selectors = [] } of modeSelectors) {
     for (const selector of selectors) {
       const match = /\[data-theme='([^']+)'\]/.exec(selector)
@@ -64,7 +64,7 @@ export function buildCatalog(modeSelectors = []) {
     })
   }
 
-  // Drawn families first, in canonical order (Bright leads as `:root` default).
+  // Drawn families first, in canonical order (Lime leads as `:root` default).
   for (const { family, title } of DRAWN_FAMILIES) {
     addFamily(family, title, 'drawn')
   }
@@ -102,7 +102,7 @@ export function buildCatalog(modeSelectors = []) {
         group: entry.group,
         title: themeTitleOf(entry.title, appearance),
         familyTitle: entry.title,
-        isDefault: name === 'bright-light',
+        isDefault: name === 'lime-light',
       }
     })
   )

@@ -73,7 +73,7 @@ public struct NumberField: View {
     // The validation recipe pairs dark red text with a light surface even in
     // dark mode. Keep that pair together when reporting an error.
     let glassField = glass && enabled && isEnabled && state != .error
-    let hintInk = glassField ? vars.colorContentMuted : vars.colorContentFaint
+    let hintInk = enabled && isEnabled ? vars.colorContentMuted : vars.colorContentFaint
 
     #if os(Windows) || os(Linux) || os(WASI)
       let nativePlaceholder = placeholder

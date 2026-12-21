@@ -37,7 +37,7 @@ internal static class SearchFieldTests
 
     public static async Task RunAsync(Shell shell)
     {
-        var search = new UI.SearchField { Width = 320, Text = "matching query", Theme = new UI.Theme("bright-light") };
+        var search = new UI.SearchField { Width = 320, Text = "matching query", Theme = new UI.Theme("lime-light") };
         var after = new Microsoft.UI.Xaml.Controls.Button { Content = "After search" };
         var host = new StackPanel { Children = { search, after } };
         var dismissals = 0;
@@ -83,7 +83,7 @@ internal static class SearchFieldTests
         // Temporarily isolate theme ink from the physical pointer. Restore
         // hit testing before inspecting the button's interactive UIA state.
         clear.IsHitTestVisible = false;
-        foreach (var name in new[] { "bright-light", "cobalt-dark", "graphite-light" })
+        foreach (var name in new[] { "lime-light", "cobalt-dark", "graphite-light" })
         {
             search.Theme = new UI.Theme(name);
             await Settle(shell);
@@ -124,7 +124,7 @@ internal static class SearchFieldTests
         Check(search.Text == "disabled query", "Disabled search allowed its query to be cleared.");
         search.IsEnabled = true;
         search.Text = "";
-        search.Theme = new UI.Theme("bright-dark");
+        search.Theme = new UI.Theme("lime-dark");
         await Settle(shell);
         Check(keycap.Visibility == Visibility.Visible && Walk(keycap).OfType<TextBlock>().Any(text => text.Text == search.Hint),
             "Clearing a search or changing theme lost its hint.");

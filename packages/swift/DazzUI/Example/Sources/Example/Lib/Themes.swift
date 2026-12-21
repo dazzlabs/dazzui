@@ -9,10 +9,10 @@ struct ThemeChoice: Hashable {
   /// The theme's name, as the web's `data-theme` writes it.
   var id: String { "\(family)-\(dark ? "dark" : "light")" }
 
-  var name: ThemeName { ThemeName(rawValue: id) ?? .brightLight }
+  var name: ThemeName { ThemeName(rawValue: id) ?? .limeLight }
 }
 
-let defaultTheme = ThemeChoice(family: "bright")
+let defaultTheme = ThemeChoice(family: "lime")
 
 /// A theme family: one name, in light and in dark.
 struct ThemeFamily: Hashable {
@@ -27,7 +27,7 @@ struct ThemeFamilyGroup {
 
 let themeFamilyGroups: [ThemeFamilyGroup] = [
   ThemeFamilyGroup(title: "DazzUI", families: [
-    ThemeFamily(value: "bright", title: "Bright"),
+    ThemeFamily(value: "lime", title: "Lime"),
     ThemeFamily(value: "cobalt", title: "Cobalt"),
     ThemeFamily(value: "frost", title: "Frost"),
     ThemeFamily(value: "graphite", title: "Graphite"),

@@ -374,8 +374,8 @@ static partial class Stories
                                     "aria-label": "Theme",
                                     "options": [
                                       {
-                                        "value": "bright-light",
-                                        "label": "Bright",
+                                        "value": "lime-light",
+                                        "label": "Lime",
                                         "theme": ""
                                       },
                                       {
@@ -399,7 +399,7 @@ static partial class Stories
                                         "label": "Nocturne"
                                       }
                                     ],
-                                    "defaultValue": "bright-light"
+                                    "defaultValue": "lime-light"
                                   },
                                   "$at": 3
                                 }

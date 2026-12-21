@@ -15,7 +15,7 @@
   box-sizing: border-box;
   background: var(--color-surface-chrome);
   border-bottom: var(--stroke-hairline) solid var(--color-border);
-  color: var(--color-content-faint);
+  color: var(--color-content-subtle);
   font: var(--label-tiny-font-weight) var(--label-tiny-font-size)/var(--label-tiny-line-height) var(--label-tiny-font-family);
 }
 

@@ -229,7 +229,7 @@ public sealed class TableCell : Surface
     {
         var type = Head ? "labelTiny" : "bodyMedium";
         Theme.Typography(this, type);
-        Foreground = Theme.Brush(Head ? "color.content-faint" : "color.content");
+        Foreground = Theme.Brush(Head ? "color.content-subtle" : "color.content");
         Background = null;
         BorderThickness = new Thickness(0);
         CornerRadius = new CornerRadius(0);

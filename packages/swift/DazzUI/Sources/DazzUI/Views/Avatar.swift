@@ -116,7 +116,7 @@ public struct Avatar<Fallback: View>: View {
     theme.vars.controlColor(.tinted, part, tint: tint, state: .normal)
   }
 
-  /// Square avatars keep a finite corner in Bright, even on the smallest size.
+  /// Square avatars keep a finite corner in Lime, even on the smallest size.
   private var corner: CGFloat {
     switch shape {
     case .circle: return theme.vars.radiusFull

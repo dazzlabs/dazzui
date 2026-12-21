@@ -21,7 +21,7 @@ struct ContentView: View {
       }
       .navigationTitle("Welcome")
     }
-    .mobileTheme(.bright)
+    .mobileTheme(.lime)
   }
 }
 ```
@@ -29,9 +29,9 @@ struct ContentView: View {
 `mobileTheme` applies the ds action colour through SwiftUI's `.tint`, paints
 the theme's `colorSurface` ground and `colorContent` ink ladder, hides default
 scroll backgrounds, and publishes the palette as `@Environment(\.mobilePalette)`.
-Cobalt (`.cobalt`), Bright, Frost, Graphite, Ember and Nocturne each have light and dark
+Cobalt (`.cobalt`), Lime, Frost, Graphite, Ember and Nocturne each have light and dark
 palettes. The modifier follows the system by default; use
-`.mobileTheme(.bright, colorScheme: .dark)` or `.mobileTheme(.bright, mode: .dark)`
+`.mobileTheme(.lime, colorScheme: .dark)` or `.mobileTheme(.lime, mode: .dark)`
 (via ``AppearanceMode``) to choose an appearance. Place it
 on the scene's root view so navigation and presentations inherit it. Inside a
 `NavigationStack` or sheet, apply `.mobileBackground()` to paint the inner

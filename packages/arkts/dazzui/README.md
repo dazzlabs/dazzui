@@ -474,7 +474,7 @@ preserving explicit strong text or color overrides. Windows rich titles use
 the 12-vp platform size instead of body sizing; system sizing scales it once.
 Title and subtitle retain the inherited body line height and baseline layout.
 `window-title` measures 45 title and nine subtitle styles across Cobalt
-light/dark and Bright light; their size, weight, line height and ink match the
+light/dark and Lime light; their size, weight, line height and ink match the
 actual React story in a browser. It also checks the native image's color and
 size in those three palettes. These are attribute/geometry
 checks, not full typography paint conformance.
@@ -636,7 +636,7 @@ node tools/harmony/paint.mjs packages/arkts/dazzui/example/entry/build/verificat
 ```
 
 `window-control-paint` captures modern and flat macOS chrome in Cobalt
-light/dark and Bright light, with enabled, inactive, disabled and hidden
+light/dark and Lime light, with enabled, inactive, disabled and hidden
 controls. It checks that moving above the lights leaves glyphs hidden,
 hovering reveals only enabled glyphs, and only enabled controls invoke actions.
 The React reference tool runs where the React example's Vite, Playwright and
@@ -651,7 +651,7 @@ two-byte limit. That material gate remains failing; it is not full paint
 conformance. Window geometry, slots, accessory/workspace interaction and
 two same-process shadow unmount/remount cycles passed separately.
 
-The `shadows` check captures Cobalt light/dark and Bright light, for active and
+The `shadows` check captures Cobalt light/dark and Lime light, for active and
 inactive windows, plus a shadowless Omarchy window. `shadow-lifecycle` navigates
 away and back twice in one process and checks that remounted drawing nodes
 paint outside the window bounds. `shadow-paint` saves additional diagnostic
@@ -660,7 +660,7 @@ baselines.
 
 `dialog-paint` opens real native dialogs over an otherwise solid page. The same
 edge/corner check includes the shared dialog scrim in its expected backdrop, in
-Cobalt light/dark and Bright light. `dialog-overflow` scrolls a long body to its
+Cobalt light/dark and Lime light. `dialog-overflow` scrolls a long body to its
 final action, checks that the header and full-height footer stay pinned, and
 closes it through that footer. The `dialog` check also keeps short forms at their
 natural height. Address wrappers around fixed modal chrome must preserve
@@ -682,7 +682,7 @@ collapsed to icons and restored, plus the inset pane over the column-colored
 ground. It captures four
 edge and four outer-corner profiles, records the independently queried native
 frame, and exercises foreground controls and input outside the allocated
-column. The default covers all four states in Cobalt light/dark and Bright
+column. The default covers all four states in Cobalt light/dark and Lime
 light; `--paint-theme`, `--paint-sidebar floating` and `--paint-sidebar inset`
 isolate diagnostics.
 The composition rejects a shadow hidden behind its peer pane. Main menu items
@@ -690,7 +690,7 @@ keep the leading edge, while badges use an independent trailing row and bind
 their scene address to the actual painted label.
 
 `popup-paint` captures the four native Popover placements and a real PreviewCard
-in Cobalt light/dark and Bright light. The unchanged Gaussian edge/corner gate
+in Cobalt light/dark and Lime light. The unchanged Gaussian edge/corner gate
 compares the pixels with `shadow.lg`, measures the visual anchor gap, exercises
 the foreground button and closes through Escape. The flat native trigger
 leaves a uniform backdrop beneath the blur. `--paint-theme` and `--paint-side`
@@ -699,14 +699,14 @@ Popover cases also reopen and dismiss through a press in the visible shadow,
 which must remain outside the popup's response region.
 
 `control-shadow-paint` checks an actual filled Button at its normal size in
-Cobalt light/dark and Bright light. Its small shadow is sampled pixel by pixel
+Cobalt light/dark and Lime light. Its small shadow is sampled pixel by pixel
 outside the unfocused border box, using native floating-point geometry rather
 than a rounded accessibility rectangle. Every profile still requires at least
 eight samples; the maximum and RMS error limits are unchanged. No screenshot
 magnification or design-value adjustment is used by this check.
 
 `menu-paint` captures Menu, Select and right-click menus in Cobalt light/dark
-and Bright light, on first open and reopening. It checks the four straight
+and Lime light, on first open and reopening. It checks the four straight
 edges and four outer corners against `shadow.lg`, exercises the foreground
 action, dismisses from the visible shadow and rejects residual paint after
 closure. Context-menu bounds come from the public native window element dump;
@@ -735,7 +735,7 @@ and the existing badge reserve do not compete with its intrinsic width.
 `tooltip` checks focus without moving focus into the hint, Escape, refocusing,
 presses through the label, touch activation and disabled hints retaining the
 original control's action. `tooltip-paint` captures four directions in Cobalt
-light/dark and Bright light; `--paint-label multiline` adds a two-line label.
+light/dark and Lime light; `--paint-label multiline` adds a two-line label.
 `tools/harmony/tooltip-reference.mjs` compares the captured font, border, padding,
 height and gap with the actual React component. The native Text padding includes
 the border inset that CSS reports separately; each native text line receives
@@ -752,7 +752,7 @@ the key. `tools/harmony/tooltip-nesting-reference.mjs` exercises the actual Reac
 components, including removal/restoration of the inner hint under StrictMode.
 
 `slider-paint` captures all three sizes, both endpoints, a range and a disabled
-control in Cobalt light/dark, Bright light and Omarchy Tokyo Night dark.
+control in Cobalt light/dark, Lime light and Omarchy Tokyo Night dark.
 `--paint-state rest|hover|focus` selects the interaction state.
 `tools/harmony/slider-reference.mjs` renders the actual React Slider with the
 example's stylesheet reset and checks the full track and thumb regions without
@@ -833,7 +833,7 @@ straight computed sRGB channels rather than recovering translucent colours
 from a premultiplied 8-bit canvas.
 
 `button-focus` captures the actual keyboard-focused button in Cobalt Light,
-Cobalt Dark and Bright Light. The default system focus box is suppressed so it
+Cobalt Dark and Lime Light. The default system focus box is suppressed so it
 does not paint an extra opaque blue ring over the ds outline.
 `tools/harmony/button-focus-reference.mjs <capture-directory>` compares four
 straight edge profiles with actual React at the captured density and border-box
@@ -886,9 +886,9 @@ The native checks completed during the alignment work include:
 | Area | Checked on the API 26 PC emulator |
 | --- | --- |
 | Gallery | The 51 portable pages and 125 example containers; all overview previews; padded stage dimensions and centering; search binding; both shell panels; splitter widths surviving restore/maximize. The four additional native pages have targeted checks below. |
-| Button paint | Filled Button shadow pixels match the shared small-shadow recipe at actual scale in Cobalt light/dark and Bright light. The native foreground has no duplicate shadow; disabled and normal buttons and filled IconButtons stay flat. A text Toggle changes to the strong label weight when latched, restores its profile weight when released, and stays flat. |
-| Dialog | Overlay fill, rounded content clipping, short-form sizing, activation and Cancel dismissal in Cobalt light/dark and Bright light. Real dialog Gaussian shadow pixels pass the straight-edge and outer-corner check over the shared scrim in those three themes. A long body scrolls to its final action while the header and full-height footer stay pinned; the sheet leaves the shared fixed viewport padding. All five generated examples preserve their header/body/footer bounds and dismiss through their footer actions. |
-| Toast paint | Native Gaussian shadows pass the four straight-edge and four outer-corner profiles for short and width-capped long receipts in Cobalt light/dark and Bright light. The capped message preserves both control gaps, its action fires once, and action/dismissal remove the live drawing scope. |
+| Button paint | Filled Button shadow pixels match the shared small-shadow recipe at actual scale in Cobalt light/dark and Lime light. The native foreground has no duplicate shadow; disabled and normal buttons and filled IconButtons stay flat. A text Toggle changes to the strong label weight when latched, restores its profile weight when released, and stays flat. |
+| Dialog | Overlay fill, rounded content clipping, short-form sizing, activation and Cancel dismissal in Cobalt light/dark and Lime light. Real dialog Gaussian shadow pixels pass the straight-edge and outer-corner check over the shared scrim in those three themes. A long body scrolls to its final action while the header and full-height footer stay pinned; the sheet leaves the shared fixed viewport padding. All five generated examples preserve their header/body/footer bounds and dismiss through their footer actions. |
+| Toast paint | Native Gaussian shadows pass the four straight-edge and four outer-corner profiles for short and width-capped long receipts in Cobalt light/dark and Lime light. The capped message preserves both control gaps, its action fires once, and action/dismissal remove the live drawing scope. |
 | Forms and choices | Required validation/reset; accordion selection; clipboard copy; Select groups and Home/End; Combobox/Autocomplete filtering, arrows, Enter, clear, empty results, Escape and free text; segmented/pill keyboard selection and one-stop Tab exit. |
 | Menu and Select | Three-palette native row heights, typography, shortcuts, neutral pointer highlights, panel insets and intrinsic/anchor widths. Compact group captions preserve pointer selection, Home/End, arrow traversal that skips headings, and Space. Radio checks reserve columns only on checkable rows. Native prefix search, closed Select matching, Enter, right-click actions and trigger focus return have targeted checks. Gaussian edge/corner pixels, reopening, shadow dismissal and paint cleanup cover Menu, Select and context menus in three palettes. Sixty-row lists check clipping, visible viewport-shadow profiles, arrows, endpoints and selected-value reopening. Wheel/touch scrolling, resize shrink/grow, retained scroll/focus and stationary-pointer keyboard scrolling have native checks. Select's four opening keys cover first/selected focus and key-release containment; mouse and keyboard resize dismissal preserve its value. Assistive-technology semantics remain a separate requirement. |
 | Menubar | One-stop forward/reverse Tab, remembered trigger, disabled skipping, wrap and endpoints, first/last opening, lateral popup switching, Escape and forward/reverse popup Tab. Modal hover, touch/mouse handoff, disabled labels and same-label toggle; modal outside consumption, nonmodal outside actions and independent bar scopes. Three-palette control heights, typography, gaps and open wash are measured from the source gallery. |
@@ -904,7 +904,7 @@ The native checks completed during the alignment work include:
 | Tabs | Four authored header dimensions, hidden-item selection, a fully visible promoted History tab beside the overflow control, Home, selected-document removal and the source-authored trailing action. Live width/name/count/trailing changes, stable native button identity, native hover titles and actual busy-dot pixels through stop/restart/remount have targeted checks. Twenty-two action states match React, including close/more hints, controlled refusal, focus after removal, Tab in both directions, menu return and touch opening; twenty glyph captures match the source ink. |
 | Calendar | 208×230 vp single and 404×218 vp two-month grids; single/range selection; day/week/month keyboard navigation; min/max bounds; Tab and reverse Tab; localized accessible date labels. Nine live states match the actual React component, including one/two-month fallback Tab entry, controlled month acceptance/refusal and mouse-to-keyboard range preview. |
 | DateRangePicker | Default 404×276 vp popup and wider two-month layout, draft duration/Cancel/reopening, coordinated start/end times, all-day disabling, controlled Done, Escape/outside cancellation and custom presets. Nineteen live states match React, including controlled refusal, input-dependent opening focus, focus return, nested Escape and forward/reverse Tab traversal. |
-| WindowFrame | All seven platform frame sizes and all ten example sections, independent Pin slots, accessory selection, workspace title/sidebar geometry, fixed 384 vp workspace height, and controlled search/clear/Escape without losing the title. Default/minimum widths and maximum-height clipping have native checks. Plain/rich title and subtitle font attributes match React in three palettes; rich glyph size and ink are checked separately. Native Gaussian shadow pixels pass the four-edge check in Cobalt light/dark and Bright light for active/inactive windows; Omarchy remains shadowless. Modern and flat macOS traffic lights have native material, hover-region, glyph-centre and callback checks. Rounded corners, shadow transitions and all-theme paint remain separate checks. |
+| WindowFrame | All seven platform frame sizes and all ten example sections, independent Pin slots, accessory selection, workspace title/sidebar geometry, fixed 384 vp workspace height, and controlled search/clear/Escape without losing the title. Default/minimum widths and maximum-height clipping have native checks. Plain/rich title and subtitle font attributes match React in three palettes; rich glyph size and ink are checked separately. Native Gaussian shadow pixels pass the four-edge check in Cobalt light/dark and Lime light for active/inactive windows; Omarchy remains shadowless. Modern and flat macOS traffic lights have native material, hover-region, glyph-centre and callback checks. Rounded corners, shadow transitions and all-theme paint remain separate checks. |
 
 System-font checks passed on both PC and phone emulators at 1x and 2x,
 including palette independence and a nested fixed design scope. Desktop native

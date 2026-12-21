@@ -46,7 +46,7 @@ class DisclosureHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeVariables vars = Theme.of(context).vars;
     // A header row grows with what it holds — a badge, a wrapped title — so it
-    // takes the shared corner for a box that grows rather than Bright's pill.
+    // takes the shared corner for a box that grows rather than Lime's pill.
     final BorderRadius radius = BorderRadius.circular(
       vars.controlContainerRadius,
     );

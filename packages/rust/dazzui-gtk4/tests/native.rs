@@ -384,7 +384,7 @@ fn main() {
     let nested_button = button("Nested", Variant::Normal, Tint::Neutral, Size::Small);
     nested.append(&nested_button);
     root.append(&nested);
-    Theme::new("bright-dark").unwrap().apply(&nested);
+    Theme::new("lime-dark").unwrap().apply(&nested);
     let pressed = Rc::new(RefCell::new(0));
     let count = pressed.clone();
     buttons[0].connect_clicked(move |_| *count.borrow_mut() += 1);
@@ -541,7 +541,7 @@ fn main() {
             "full-width composite button caption stays centered in {name}"
         );
         assert_eq!(Theme::of(&field), Some(theme));
-        assert_eq!(Theme::of(&nested_button).unwrap().name(), "bright-dark");
+        assert_eq!(Theme::of(&nested_button).unwrap().name(), "lime-dark");
         assert_eq!(field.text(), "persist@example.com");
         assert!(check.is_active());
         assert!(sw.is_active());
@@ -649,8 +649,8 @@ fn main() {
     for (theme, expected, card_corner) in [
         ("cobalt-light", 10., 12.),
         ("cobalt-dark", 10., 12.),
-        ("bright-light", 14., 12.),
-        ("bright-dark", 14., 12.),
+        ("lime-light", 14., 12.),
+        ("lime-dark", 14., 12.),
         ("graphite-light", 8., 10.),
         ("nocturne-dark", 8., 10.),
     ] {
@@ -677,7 +677,7 @@ fn main() {
             Some([card_corner; 4]),
             "{theme}: selected option card corners"
         );
-        let field_corner = if theme.starts_with("bright-") {
+        let field_corner = if theme.starts_with("lime-") {
             None
         } else if theme.starts_with("cobalt-") {
             Some(10.)
@@ -694,7 +694,7 @@ fn main() {
             24.,
             "{theme}: preference action must keep its control height"
         );
-        if theme.starts_with("bright-") {
+        if theme.starts_with("lime-") {
             assert_eq!(
                 paint::corners(&preference_action),
                 Some([12.; 4]),
@@ -712,7 +712,7 @@ fn main() {
                 height,
                 "{theme}: search field height"
             );
-            let expected = if theme.starts_with("bright-") {
+            let expected = if theme.starts_with("lime-") {
                 height / 2.
             } else {
                 field_corner.unwrap()
@@ -1025,7 +1025,7 @@ fn check_sidebar_icons() {
         }
         window.set_default_size(500, 220);
         window.set_child(Some(&provider));
-        Theme::new("bright-light").unwrap().apply(&window);
+        Theme::new("lime-light").unwrap().apply(&window);
         window.present();
         drain();
         let center = || {

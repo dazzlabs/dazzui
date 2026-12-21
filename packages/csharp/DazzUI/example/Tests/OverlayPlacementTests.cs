@@ -50,7 +50,7 @@ internal static class OverlayPlacementTests
     internal static async Task RunAsync(Shell shell, string output)
     {
         var trigger = new Button { Content = "Placement", Width = 100, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        var scope = new ThemeScope { Theme = new Theme("bright-light"), Content = new Grid { Width = 560, Height = 400, Children = { trigger } } };
+        var scope = new ThemeScope { Theme = new Theme("lime-light"), Content = new Grid { Width = 560, Height = 400, Children = { trigger } } };
         shell.ShowFixture(scope);
         await Settle(shell);
         await NativeKeyboard.ActivateAsync(shell);

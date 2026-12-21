@@ -87,6 +87,7 @@
 }
 
 :root,
+:where([data-theme-preview][data-theme]),
 [data-theme='graphite-light'] {
   --focus-ring: color-mix(in srgb, var(--color-primary-700) 55%, transparent);
   --color-field-label: var(--color-content-muted);
@@ -1388,7 +1389,7 @@
   --dz-danger-outlined-border-pressed: color-mix(in srgb, var(--color-danger-300) 90%, transparent);
 }
 
-[data-theme='bright-dark'] {
+[data-theme='lime-dark'] {
   --focus-ring: color-mix(in srgb, var(--color-primary-600) 55%, transparent);
   --color-field-label: var(--color-content-muted);
   --color-field-error: var(--color-danger-300);
@@ -1875,6 +1876,7 @@
   --control-border: var(--control-color-plain-border-disabled);
 }
 
-:root {
+:root,
+:where([data-theme-preview][data-theme]) {
   --dialog-scrim: color-mix(in srgb, var(--dialog-scrim-color) 25%, transparent);
 }

@@ -592,7 +592,7 @@ impl RenderOnce for DateRangePicker {
                     .map(|this| match &value {
                         Some(value) => this.child(summary(t, value, &self.strings)),
                         None => this
-                            .text_color(t.color_content_faint.hsla())
+                            .text_color(t.color_content_muted.hsla())
                             .text_ellipsis()
                             .child(crate::foundation::text_child(
                                 self.strings.placeholder.clone(),

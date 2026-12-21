@@ -170,7 +170,7 @@ export function expandThemes(source) {
     }
   }
 
-  // Grouped surfaces keep Bright's card colour. Derive the rest
+  // Grouped surfaces keep Lime's card colour. Derive the rest
   // from the final surfaces, including the Omarchy palettes.
   const colors = document.color
   if (colors?.['surface-muted']) {
@@ -186,7 +186,7 @@ export function expandThemes(source) {
     for (const [mode, paper] of Object.entries(surfaces)) {
       const dark = mode === 'dark' || mode.endsWith('-dark')
       const fill =
-        mode === 'bright-dark'
+        mode === 'lime-dark'
           ? muted.$extensions.mode[mode]
           : dark
             ? hex(mix(parse(paper), [1, 1, 1], 0.04))

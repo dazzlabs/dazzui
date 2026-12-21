@@ -30,7 +30,7 @@ export struct DazzSwitch {
       .switchPointColor(
         (this.checked ?? this.localChecked)
           ? this.tokens.paint('filled', 'content', 'normal', this.tint)
-          : this.tokens.color('content-faint')
+          : this.tokens.color('content-muted')
       )
       .switchStyle({
         pointRadius: this.tokens.metric('switch.' + this.controlSize + '.thumb') / 2,

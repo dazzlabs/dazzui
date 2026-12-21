@@ -128,7 +128,7 @@ public struct Combobox<Value: Hashable>: View {
       ZStack(alignment: .leading) {
         #if !os(Windows) && !os(Linux) && !os(WASI)
           if query.isEmpty {
-            Text(placeholder).foregroundStyle(glass ? vars.colorContentMuted : vars.colorContentFaint)
+            Text(placeholder).foregroundStyle(enabled ? vars.colorContentMuted : vars.colorContentFaint)
           }
         #endif
         SwiftUI.TextField(nativePlaceholder, text: $query)

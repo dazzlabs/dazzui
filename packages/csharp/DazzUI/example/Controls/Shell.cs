@@ -406,6 +406,7 @@ internal sealed class Toolbar : Surface
     protected override void RefreshAppearance()
     {
         Height = Theme.Number("frame.titlebar.size");
+        Background = Theme.Brush("color.surface-chrome");
         Padding = new Thickness(Theme.Number("spacing.4"), 0, Theme.Number("spacing.4"), 0);
         BorderBrush = Theme.Brush("color.border");
         BorderThickness = new Thickness(0, 0, 0, Theme.Number("stroke.hairline"));

@@ -16,8 +16,8 @@ pub static THEME_FAMILY_GROUPS: &[ThemeFamilyGroup] = &[
         title: "DazzUI",
         families: &[
             ThemeFamily {
-                value: "bright",
-                title: "Bright",
+                value: "lime",
+                title: "Lime",
             },
             ThemeFamily {
                 value: "cobalt",

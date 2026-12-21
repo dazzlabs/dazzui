@@ -101,7 +101,7 @@ fn Settings() -> impl IntoElement {
 component, not process globals. `theme_scope().name(...)` overrides a subtree.
 A change updates bound styles without reconstructing inputs, resetting state
 or losing focus. Unknown names passed to `Theme::set` return `false` and leave
-the active theme unchanged. A missing scope uses Bright Light.
+the active theme unchanged. A missing scope uses Lime Light.
 
 `size`, `tint` and `variant` read the same profiles and recipes as React.
 Controlled properties use `Some(value)` and report changes to the caller;
@@ -172,7 +172,7 @@ changes, nested scopes, disabled choices, keyboard navigation, popup dismissal
 and labels. It also checks form validation/reset, OTP paste, numeric bounds,
 range commit/cancel, overlay close buttons, menu switching, accordion/sidebar
 state retention, tree expansion, splitter bounds, shortcut recording and toast
-actions/timeouts. It renders every mapped scene in Bright Light and Cobalt Dark,
+actions/timeouts. It renders every mapped scene in Lime Light and Cobalt Dark,
 cycles through every scene to exercise disposal, and checks the four button
 heights and specimen addresses in all themes. The suite passes on macOS,
 Windows x64 and Linux x64.
@@ -190,10 +190,10 @@ switches theme and appearance, operates controls, and saves PNGs under
 # All scenes in the twelve drawn themes, with native screenshots and crops
 pnpm nsh:conformance
 # Focused reference/implementation run, published through shared storage
-pnpm conformance --platforms react,nsh --themes bright-light,cobalt-dark --scenes sidebar,button/preview
+pnpm conformance --platforms react,nsh --themes lime-light,cobalt-dark --scenes sidebar,button/preview
 pnpm conformance:check
 # Update only one scene; keep unrelated snapshots intact
-pnpm conformance --incremental --platforms react,nsh --themes bright-light --scenes sidebar/preview --no-images
+pnpm conformance --incremental --platforms react,nsh --themes lime-light --scenes sidebar/preview --no-images
 # Exercise collection, crops, incremental image removal and failed-run retention
 pnpm --filter @dazzlabs/dazzui-conformance test:nsh
 ```

@@ -57,7 +57,7 @@ test('gallery lazily applies the selected Omarchy palette and local CSS', async 
   await surface('#123456')
   await page.getByRole('button', { name: 'Remove CSS' }).click()
   await surface(palette.background)
-  await page.locator('.gk-themes__tile[aria-label="Bright"]').click()
+  await page.locator('.gk-themes__tile[aria-label="Lime"]').click()
   await page.waitForFunction(
     () =>
       !getComputedStyle(document.documentElement).getPropertyValue(

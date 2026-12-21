@@ -848,10 +848,10 @@ void main() {
       tester,
     ) async {
       for (final (ThemeData theme, ThemeVariables themeVars) in [
-        (ThemeData.brightLight(), themeVariables),
+        (ThemeData.limeLight(), themeVariables),
         (ThemeData.cobaltLight(), themeVariablesCobaltLight),
         (ThemeData.cobaltDark(), themeVariablesCobaltDark),
-        (ThemeData.brightDark(), themeVariablesBrightDark),
+        (ThemeData.limeDark(), themeVariablesLimeDark),
         (ThemeData.frostLight(), themeVariablesFrostLight),
         (ThemeData.frostDark(), themeVariablesFrostDark),
         (ThemeData.graphiteLight(), themeVariablesGraphiteLight),

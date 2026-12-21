@@ -39,7 +39,7 @@
 
 /* Unbound, or waiting with nothing held: the label is a prompt, not a value. */
 .dz-shortcut-recorder__button[data-glyphs='false'] {
-  color: var(--color-content-faint);
+  color: var(--color-content-muted);
   font-family: var(--font-ui);
   font-weight: var(--base-font-weight-medium);
 }

@@ -34,7 +34,7 @@ export function HeroDemo({ locale }: { locale: Locale }) {
     selectedFamily ??
     (drawnFamilyDetails.some(item => item.family === family)
       ? (family as DrawnThemeFamily)
-      : 'bright')
+      : 'lime')
   const previewTheme = `${activeFamily}-${appearance}` as const
   const isSynced = activeFamily === family
 
@@ -45,6 +45,7 @@ export function HeroDemo({ locale }: { locale: Locale }) {
 
   return (
     <div
+      data-theme-preview=""
       data-theme={previewTheme}
       className="flex h-full w-full flex-col justify-between rounded-md bg-canvas/70 p-2.5 text-fg sm:p-3.5"
     >
@@ -61,8 +62,6 @@ export function HeroDemo({ locale }: { locale: Locale }) {
             <div className="flex flex-wrap items-center gap-1.5">
               {drawnFamilyDetails.map(item => {
                 const active = item.family === activeFamily
-                const dotColor =
-                  appearance === 'dark' ? item.darkAccent : item.lightAccent
                 return (
                   <button
                     key={item.family}
@@ -78,8 +77,14 @@ export function HeroDemo({ locale }: { locale: Locale }) {
                   >
                     <span
                       className="size-2 rounded-full border border-black/15"
+                      data-theme-preview=""
+                      data-theme={
+                        active ? undefined : `${item.family}-${appearance}`
+                      }
                       style={{
-                        background: active ? 'var(--on-accent)' : dotColor,
+                        background: active
+                          ? 'var(--on-accent)'
+                          : 'var(--accent)',
                       }}
                       aria-hidden="true"
                     />

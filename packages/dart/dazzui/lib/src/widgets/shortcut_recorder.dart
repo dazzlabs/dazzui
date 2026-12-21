@@ -254,8 +254,10 @@ class _ShortcutRecorderState extends State<ShortcutRecorder> {
               .inFace(vars.fontDisplay)
               .copyWith(fontWeight: FontWeight.w700)
         : vars.labelMedium.copyWith(fontWeight: FontWeight.w500);
-    final Color ink = !widget.enabled || !glyphs
+    final Color ink = !widget.enabled
         ? vars.colorContentFaint
+        : !glyphs
+        ? vars.colorContentMuted
         : error
         ? vars.colorDanger[800]!
         : vars.colorContent;

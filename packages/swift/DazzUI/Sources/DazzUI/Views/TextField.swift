@@ -412,7 +412,7 @@ public struct TextField: View {
     let ramp = tintFor(state, tint)
 
     let glass = allowsGlass && enabled && state != .error && !borderless && !multiline
-    let hintInk = glass ? vars.colorContentMuted : vars.colorContentFaint
+    let hintInk = enabled ? vars.colorContentMuted : vars.colorContentFaint
 
     let editor = ZStack(alignment: multiline ? .topLeading : .leading) {
       #if !os(Windows) && !os(Linux) && !os(WASI)
@@ -648,7 +648,7 @@ public struct Select<Value: Hashable>: View {
   /// How wide the box is.
   public var width: SelectWidth
   /// What the field says while its selection matches no option — React's
-  /// `placeholder`, in the faint ink a placeholder is.
+  /// `placeholder`, in the muted placeholder ink.
   public var placeholder: String
 
   @Environment(\.theme) private var theme
@@ -751,7 +751,7 @@ public struct Select<Value: Hashable>: View {
           if let chosen {
             Text(chosen.label)
           } else {
-            Text(placeholder).foregroundStyle(glass ? vars.colorContentMuted : vars.colorContentFaint)
+            Text(placeholder).foregroundStyle(enabled ? vars.colorContentMuted : vars.colorContentFaint)
           }
         }
         .lineLimit(1)

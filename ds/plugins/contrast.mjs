@@ -24,7 +24,7 @@ import { paintBytes, tints } from '../scripts/tints.mjs'
  * steps the BeyondTranslate artboards (4a, 4c, 4b, 4e) draw between those
  * fills, rounded down a little, so that a theme can be re-pointed without
  * two rungs collapsing onto each other or trading places — which is what
- * had happened to Bright Light's hover before this table existed — while a
+ * had happened to Lime Light's hover before this table existed — while a
  * value the design itself sets a hair apart is never failed for being what
  * the design drew.
  */
@@ -252,13 +252,60 @@ export function controlFailures(name, snapshot) {
     if (!(ratio >= floor))
       failures.push(`${name} ${role}: ${ratio.toFixed(3)}, needs ${floor}`)
   }
+  const groundOf = role => snapshot['color.' + role].slice(1).map(v => v / 255)
+  const checkInk = (role, host, floor) => {
+    const bg = groundOf(host)
+    checkPair(`${role} on ${host}`, composite(snapshot[role], bg), bg, floor)
+  }
+
+  // HTML and filled Material fields rest on the raised surface.
+  checkInk(
+    name.endsWith('-dark') ? 'color.content-secondary' : 'color.content-muted',
+    'surface-raised',
+    4.5
+  )
+  checkInk('color.content-muted', 'surface-sunken', 3) // off switch thumb
+  checkInk('color.content-subtle', 'surface-chrome', 4.5)
+  checkInk('color.content-subtle', 'surface-grouped', 4.5)
+  checkInk('color.content-nav', 'surface-column', 4.5)
+  const sidebar = groundOf('surface-column')
+  const rail = groundOf('surface').map((v, i) => (v + sidebar[i]) / 2)
+  for (const role of ['color.content-nav', 'color.content-subtle'])
+    checkPair(
+      role + ' on secondary sidebar',
+      composite(snapshot[role], rail),
+      rail,
+      4.5
+    )
+
+  const column = lightness(sidebar)
+  const card = lightness(groundOf('surface-muted'))
+  const gap = Math.abs(column - card)
+  if (gap < 1)
+    failures.push(
+      `${name} surface-column vs surface-muted: ΔL* ${gap.toFixed(2)}, needs 1`
+    )
+
   for (const host of [
     'surface',
     'surface-muted',
     'surface-column',
     'surface-overlay',
   ]) {
-    const ground = snapshot['color.' + host].slice(1).map(v => v / 255)
+    const ground = groundOf(host)
+    // Captions, inactive tabs and enabled placeholders are still text.
+    checkInk('color.content-subtle', host, 4.5)
+    checkInk('color.content-muted', host, 4.5)
+    checkInk('color.status-success', host, 3)
+    checkInk('color.status-warning', host, 3)
+    const primary = paintBytes(snapshot, 'control.color.filled.surface.normal')
+    checkPair(
+      'primary status on ' + host,
+      composite(primary, ground),
+      ground,
+      3
+    )
+    checkInk('color.danger.500', host, 3)
     for (const role of [
       'color.field-label',
       'color.field-error',

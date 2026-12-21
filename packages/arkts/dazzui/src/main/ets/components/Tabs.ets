@@ -267,8 +267,12 @@ struct NavigationStatus {
     this.pulse.start(this.busy)
   }
   color(): string {
-    return this.status === 'neutral' ? this.tokens.color('border-strong')
-      : this.tokens.color(this.status + (this.status === 'warning' ? '.400' : '.500'))
+    if (this.status === 'primary') return this.tokens.paint('filled', 'surface', 'normal', 'primary')
+    if (this.status === 'neutral') return this.tokens.color('border-muted')
+    if (this.status === 'warning' || this.status === 'success') {
+      return this.tokens.color('status-' + this.status)
+    }
+    return this.tokens.color(this.status + '.500')
   }
   build() {
     Circle().width(this.tokens.metric('spacing.1.5')).height(this.tokens.metric('spacing.1.5')).fill(this.color())

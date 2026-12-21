@@ -45,7 +45,8 @@
 
 .dz-text-field::placeholder,
 .dz-text-field__input::placeholder {
-  color: var(--color-content-faint);
+  color: var(--color-content-muted);
+  opacity: 1;
 }
 
 /* The select is a button, so it lifts while its list is open as well as while
@@ -150,7 +151,7 @@
 
 /* Nothing chosen yet reads as a prompt rather than as a value. */
 .dz-select__value[data-placeholder] {
-  color: var(--color-content-faint);
+  color: var(--color-content-muted);
 }
 
 .dz-select__chevron {

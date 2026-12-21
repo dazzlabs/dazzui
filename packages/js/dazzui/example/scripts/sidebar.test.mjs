@@ -72,7 +72,7 @@ test('sidebar geometry, hints and keyboard activation follow React', async () =>
       document.getElementById('root').style.visibility = 'hidden'
     })
     await page.evaluate(() =>
-      window.conformance.show('sidebar/1', 'bright-light')
+      window.conformance.show('sidebar/1', 'lime-light')
     )
     // The conformance stage disables motion. Give this sweep a real timeline
     // and seek it deterministically, including the first and last frames.
@@ -129,7 +129,7 @@ test('sidebar geometry, hints and keyboard activation follow React', async () =>
         assert.deepEqual(frame.centers, readings[0].centers)
     }
     await motion.evaluate(style => style.remove())
-    for (const theme of ['bright-light', 'cobalt-dark']) {
+    for (const theme of ['lime-light', 'cobalt-dark']) {
       await page.evaluate(
         theme => window.conformance.show('sidebar/2', theme),
         theme

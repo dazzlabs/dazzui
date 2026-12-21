@@ -31,10 +31,10 @@ public struct StatusDot: View {
   }
   private func dot(_ status: TabStatus, _ vars: ThemeVariables) -> Color {
     switch status {
-    case .neutral: vars.colorBorderStrong
-    case .primary: vars.colorPrimary[500]
-    case .success: vars.colorSuccess[500]
-    case .warning: vars.colorWarning[400]
+    case .neutral: vars.colorBorderMuted
+    case .primary: vars.controlColor(.filled, .surface, tint: .primary, state: .normal)
+    case .success: vars.colorStatusSuccess
+    case .warning: vars.colorStatusWarning
     case .danger: vars.colorDanger[500]
     }
   }

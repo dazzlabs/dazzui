@@ -188,7 +188,7 @@ public struct TableCell<Content: View>: View {
       }
     }
       .modifier(
-        HeadFace(head: head, style: vars.labelTiny, color: vars.colorContentFaint)
+        HeadFace(head: head, style: vars.labelTiny, color: vars.colorContentSubtle)
       )
       .frame(maxWidth: .infinity, alignment: align == .end ? .trailing : .leading)
       .multilineTextAlignment(align == .end ? .trailing : .leading)

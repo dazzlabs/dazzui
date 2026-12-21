@@ -203,7 +203,7 @@ public extension Palette {
 public extension ThemeFamily {
   /// The six drawn DazzUI theme families.
   static let drawn: [ThemeFamily] = [
-    .bright,
+    .lime,
     .cobalt,
     .frost,
     .graphite,
@@ -214,7 +214,7 @@ public extension ThemeFamily {
   /// Whether this family is one of the six drawn DazzUI families.
   var isDrawn: Bool {
     switch self {
-    case .bright, .cobalt, .frost, .graphite, .ember, .nocturne:
+    case .lime, .cobalt, .frost, .graphite, .ember, .nocturne:
       return true
     default:
       return false

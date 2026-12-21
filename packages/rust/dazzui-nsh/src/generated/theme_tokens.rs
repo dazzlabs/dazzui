@@ -65,6 +65,8 @@ pub struct ThemeTokens {
     pub color_neutral: Ramp,
     pub color_on_accent: Color,
     pub color_primary: Ramp,
+    pub color_status_success: Color,
+    pub color_status_warning: Color,
     pub color_success: Ramp,
     pub color_surface: Color,
     pub color_surface_chrome: Color,
@@ -348,7 +350,7 @@ pub struct ThemeTokens {
     pub color_field_error: Color,
 }
 
-pub const BRIGHT_LIGHT: ThemeTokens = ThemeTokens {
+pub const LIME_LIGHT: ThemeTokens = ThemeTokens {
     avatar_radius: 7.0,
     badge_line_height: 1.4,
     body_large: TypeStyle {
@@ -398,16 +400,16 @@ pub const BRIGHT_LIGHT: ThemeTokens = ThemeTokens {
     checkbox_small_box: 14.0,
     checkbox_thickness: 1.5,
     code_block_copy_feedback_duration: 1600.0,
-    color_border: Color(0x111c2e14),
+    color_border: Color(0x111c2e19),
     color_border_muted: Color(0x111c2e80),
-    color_border_strong: Color(0x111c2e17),
+    color_border_strong: Color(0x111c2e20),
     color_canvas: Color(0xe6eadeff),
     color_content: Color(0x111c2eff),
     color_content_faint: Color(0x111c2e78),
     color_content_muted: Color(0x111c2ea8),
     color_content_nav: Color(0x111c2eb3),
     color_content_secondary: Color(0x111c2ec7),
-    color_content_subtle: Color(0x111c2e94),
+    color_content_subtle: Color(0x111c2e9e),
     color_danger: Ramp(
         [
             Color(0xfdf2f2ff),
@@ -473,6 +475,8 @@ pub const BRIGHT_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x1f9d5eff),
+    color_status_warning: Color(0xb96f12ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -588,9 +592,9 @@ pub const BRIGHT_LIGHT: ThemeTokens = ThemeTokens {
         0.9,
     ),
     control_color_normal_border_disabled: Paint::Color(Color(0x00000000), 1.0),
-    control_color_normal_border_hovered: Paint::Color(Color(0x111c2e17), 1.0),
-    control_color_normal_border_normal: Paint::Color(Color(0x111c2e17), 1.0),
-    control_color_normal_border_pressed: Paint::Color(Color(0x111c2e17), 0.9),
+    control_color_normal_border_hovered: Paint::Color(Color(0x111c2e20), 1.0),
+    control_color_normal_border_normal: Paint::Color(Color(0x111c2e20), 1.0),
+    control_color_normal_border_pressed: Paint::Color(Color(0x111c2e20), 0.9),
     control_color_normal_content_disabled: Paint::Color(Color(0x111c2e78), 1.0),
     control_color_normal_content_hovered: Paint::Color(Color(0x111c2eff), 1.0),
     control_color_normal_content_normal: Paint::Color(Color(0x111c2eff), 1.0),
@@ -1054,7 +1058,23 @@ pub const COBALT_LIGHT: ThemeTokens = ThemeTokens {
     color_content_muted: Color(0x496282ff),
     color_content_nav: Color(0x3c5576ff),
     color_content_secondary: Color(0x2d4462ff),
-    color_content_subtle: Color(0x7b92acff),
+    color_content_subtle: Color(0x607089ff),
+    color_info: Ramp(
+        [
+            Color(0xeefbfeff),
+            Color(0xd4f4fbff),
+            Color(0xa9e9f6ff),
+            Color(0x70d8ecff),
+            Color(0x27bedbff),
+            Color(0x06a9c9ff),
+            Color(0x00839eff),
+            Color(0x006981ff),
+            Color(0x00556aff),
+            Color(0x004355ff),
+            Color(0x072e3aff),
+        ],
+        crate::Tint::Info,
+    ),
     color_on_accent: Color(0xffffffff),
     color_primary: Ramp(
         [
@@ -1073,7 +1093,7 @@ pub const COBALT_LIGHT: ThemeTokens = ThemeTokens {
         crate::Tint::Primary,
     ),
     color_surface: Color(0xffffffff),
-    color_surface_chrome: Color(0xf2f7fdff),
+    color_surface_chrome: Color(0xf7faffff),
     color_surface_column: Color(0xf7faffff),
     color_surface_grouped: Color(0xfbfdffff),
     color_surface_inset: Color(0xeaf2fcff),
@@ -1120,7 +1140,7 @@ pub const COBALT_LIGHT: ThemeTokens = ThemeTokens {
         &[
             Color(0x1d4ed8ff),
             Color(0x404040ff),
-            Color(0x00598aff),
+            Color(0x00556aff),
             Color(0x105b37ff),
             Color(0xe8a651ff),
             Color(0x7e1f1cff),
@@ -1131,7 +1151,7 @@ pub const COBALT_LIGHT: ThemeTokens = ThemeTokens {
         &[
             Color(0x2563ebff),
             Color(0x525252ff),
-            Color(0x0069a8ff),
+            Color(0x006981ff),
             Color(0x177d4aff),
             Color(0xe0912aff),
             Color(0xc4342fff),
@@ -1142,7 +1162,7 @@ pub const COBALT_LIGHT: ThemeTokens = ThemeTokens {
         &[
             Color(0x1d4ed8ff),
             Color(0x404040ff),
-            Color(0x00598aff),
+            Color(0x00556aff),
             Color(0x105b37ff),
             Color(0xe8a651ff),
             Color(0x7e1f1cff),
@@ -1165,7 +1185,7 @@ pub const COBALT_LIGHT: ThemeTokens = ThemeTokens {
         &[
             Color(0x093d90ff),
             Color(0x262626ff),
-            Color(0x00598aff),
+            Color(0x00556aff),
             Color(0x105b37ff),
             Color(0x573409ff),
             Color(0x7e1f1cff),
@@ -1176,7 +1196,7 @@ pub const COBALT_LIGHT: ThemeTokens = ThemeTokens {
         &[
             Color(0x1d4ed8ff),
             Color(0x404040ff),
-            Color(0x0069a8ff),
+            Color(0x006981ff),
             Color(0x177d4aff),
             Color(0x8a5210ff),
             Color(0xc4342fff),
@@ -1187,7 +1207,7 @@ pub const COBALT_LIGHT: ThemeTokens = ThemeTokens {
         &[
             Color(0x093d90ff),
             Color(0x262626ff),
-            Color(0x00598aff),
+            Color(0x00556aff),
             Color(0x105b37ff),
             Color(0x573409ff),
             Color(0x7e1f1cff),
@@ -1200,7 +1220,7 @@ pub const COBALT_LIGHT: ThemeTokens = ThemeTokens {
         &[
             Color(0x093d90ff),
             Color(0x262626ff),
-            Color(0x00598aff),
+            Color(0x00556aff),
             Color(0x105b37ff),
             Color(0x573409ff),
             Color(0x7e1f1cff),
@@ -1211,7 +1231,7 @@ pub const COBALT_LIGHT: ThemeTokens = ThemeTokens {
         &[
             Color(0x1d4ed8ff),
             Color(0x404040ff),
-            Color(0x0069a8ff),
+            Color(0x006981ff),
             Color(0x177d4aff),
             Color(0x8a5210ff),
             Color(0xc4342fff),
@@ -1222,7 +1242,7 @@ pub const COBALT_LIGHT: ThemeTokens = ThemeTokens {
         &[
             Color(0x093d90ff),
             Color(0x262626ff),
-            Color(0x00598aff),
+            Color(0x00556aff),
             Color(0x105b37ff),
             Color(0x573409ff),
             Color(0x7e1f1cff),
@@ -1242,7 +1262,7 @@ pub const COBALT_LIGHT: ThemeTokens = ThemeTokens {
         &[
             Color(0x0c3270ff),
             Color(0x262626ff),
-            Color(0x024a70ff),
+            Color(0x004355ff),
             Color(0x093924ff),
             Color(0x573409ff),
             Color(0x4b1210ff),
@@ -1253,7 +1273,7 @@ pub const COBALT_LIGHT: ThemeTokens = ThemeTokens {
         &[
             Color(0x093d90ff),
             Color(0x404040ff),
-            Color(0x00598aff),
+            Color(0x00556aff),
             Color(0x105b37ff),
             Color(0x8a5210ff),
             Color(0x7e1f1cff),
@@ -1264,7 +1284,7 @@ pub const COBALT_LIGHT: ThemeTokens = ThemeTokens {
         &[
             Color(0x0c3270ff),
             Color(0x262626ff),
-            Color(0x024a70ff),
+            Color(0x004355ff),
             Color(0x093924ff),
             Color(0x573409ff),
             Color(0x4b1210ff),
@@ -1335,7 +1355,7 @@ pub const COBALT_LIGHT: ThemeTokens = ThemeTokens {
         spread: 0.0,
     }],
     color_field_label: Color(0x496282ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const COBALT_DARK: ThemeTokens = ThemeTokens {
@@ -1366,6 +1386,22 @@ pub const COBALT_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Danger,
     ),
+    color_info: Ramp(
+        [
+            Color(0xeefbfeff),
+            Color(0xd4f4fbff),
+            Color(0xa9e9f6ff),
+            Color(0x70d8ecff),
+            Color(0x27bedbff),
+            Color(0x06a9c9ff),
+            Color(0x00839eff),
+            Color(0x006981ff),
+            Color(0x00556aff),
+            Color(0x004355ff),
+            Color(0x072e3aff),
+        ],
+        crate::Tint::Info,
+    ),
     color_on_accent: Color(0x061d3bff),
     color_primary: Ramp(
         [
@@ -1383,6 +1419,8 @@ pub const COBALT_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -1400,7 +1438,7 @@ pub const COBALT_DARK: ThemeTokens = ThemeTokens {
         crate::Tint::Success,
     ),
     color_surface: Color(0x0a1525ff),
-    color_surface_chrome: Color(0x111f32ff),
+    color_surface_chrome: Color(0x08111eff),
     color_surface_column: Color(0x08111eff),
     color_surface_grouped: Color(0x141e2eff),
     color_surface_inset: Color(0x192b42ff),
@@ -1464,7 +1502,7 @@ pub const COBALT_DARK: ThemeTokens = ThemeTokens {
         &[
             Color(0x8ec5ffff),
             Color(0xd4d4d4ff),
-            Color(0x74d4ffff),
+            Color(0x70d8ecff),
             Color(0x7fd7a8ff),
             Color(0xffcf9cff),
             Color(0xff8f8fff),
@@ -1475,7 +1513,7 @@ pub const COBALT_DARK: ThemeTokens = ThemeTokens {
         &[
             Color(0x50a2ffff),
             Color(0xa1a1a1ff),
-            Color(0x00a6f4ff),
+            Color(0x06a9c9ff),
             Color(0x34d399ff),
             Color(0xffb86bff),
             Color(0xff6b6bff),
@@ -1486,7 +1524,7 @@ pub const COBALT_DARK: ThemeTokens = ThemeTokens {
         &[
             Color(0x8ec5ffff),
             Color(0xd4d4d4ff),
-            Color(0x74d4ffff),
+            Color(0x70d8ecff),
             Color(0x7fd7a8ff),
             Color(0xffcf9cff),
             Color(0xff8f8fff),
@@ -1593,7 +1631,7 @@ pub const COBALT_DARK: ThemeTokens = ThemeTokens {
     }],
     color_field_label: Color(0x9eb6d3ff),
     color_field_error: Color(0xff8f8fff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const FROST_LIGHT: ThemeTokens = ThemeTokens {
@@ -1607,21 +1645,21 @@ pub const FROST_LIGHT: ThemeTokens = ThemeTokens {
     color_content_muted: Color(0x456573ff),
     color_content_nav: Color(0x3a5b68ff),
     color_content_secondary: Color(0x2f4c58ff),
-    color_content_subtle: Color(0x7794a0ff),
+    color_content_subtle: Color(0x576f78ff),
     color_on_accent: Color(0xffffffff),
     color_primary: Ramp(
         [
-            Color(0xeef8faff),
-            Color(0xd7eff4ff),
-            Color(0xb2e0eaff),
-            Color(0x74c9dcff),
-            Color(0x35abc4ff),
-            Color(0x1690a9ff),
-            Color(0x0f7a92ff),
-            Color(0x0c6277ff),
-            Color(0x0b4f61ff),
-            Color(0x0d3c4aff),
-            Color(0x08262fff),
+            Color(0xedf9f8ff),
+            Color(0xd4f1eeff),
+            Color(0xace4dfff),
+            Color(0x6bcfc7ff),
+            Color(0x31b1aaff),
+            Color(0x159891ff),
+            Color(0x087976ff),
+            Color(0x08615fff),
+            Color(0x094e4eff),
+            Color(0x0a3c3dff),
+            Color(0x06282bff),
         ],
         crate::Tint::Primary,
     ),
@@ -1629,8 +1667,8 @@ pub const FROST_LIGHT: ThemeTokens = ThemeTokens {
     color_surface_chrome: Color(0xf2f6f8ff),
     color_surface_column: Color(0xf2f6f8ff),
     color_surface_grouped: Color(0xf9fbfcff),
-    color_surface_inset: Color(0xecf2f4ff),
-    color_surface_muted: Color(0xf2f6f8ff),
+    color_surface_inset: Color(0xe9f1f2ff),
+    color_surface_muted: Color(0xf7fafaff),
     color_surface_overlay: Color(0xffffffff),
     color_surface_subtle: Color(0x0e1f260f),
     color_surface_sunken: Color(0xdbe6eaff),
@@ -1671,7 +1709,7 @@ pub const FROST_LIGHT: ThemeTokens = ThemeTokens {
     control_color_filled_surface_disabled: Paint::Color(Color(0xdbe6eaff), 1.0),
     control_color_filled_surface_hovered: Paint::Tinted(
         &[
-            Color(0x0c6277ff),
+            Color(0x08615fff),
             Color(0x404040ff),
             Color(0x00598aff),
             Color(0x105b37ff),
@@ -1682,7 +1720,7 @@ pub const FROST_LIGHT: ThemeTokens = ThemeTokens {
     ),
     control_color_filled_surface_normal: Paint::Tinted(
         &[
-            Color(0x0f7a92ff),
+            Color(0x087976ff),
             Color(0x525252ff),
             Color(0x0069a8ff),
             Color(0x177d4aff),
@@ -1693,7 +1731,7 @@ pub const FROST_LIGHT: ThemeTokens = ThemeTokens {
     ),
     control_color_filled_surface_pressed: Paint::Tinted(
         &[
-            Color(0x0c6277ff),
+            Color(0x08615fff),
             Color(0x404040ff),
             Color(0x00598aff),
             Color(0x105b37ff),
@@ -1716,7 +1754,7 @@ pub const FROST_LIGHT: ThemeTokens = ThemeTokens {
     control_color_outlined_content_disabled: Paint::Color(Color(0x9ab1baff), 1.0),
     control_color_outlined_content_hovered: Paint::Tinted(
         &[
-            Color(0x0b4f61ff),
+            Color(0x094e4eff),
             Color(0x262626ff),
             Color(0x00598aff),
             Color(0x105b37ff),
@@ -1727,7 +1765,7 @@ pub const FROST_LIGHT: ThemeTokens = ThemeTokens {
     ),
     control_color_outlined_content_normal: Paint::Tinted(
         &[
-            Color(0x0c6277ff),
+            Color(0x08615fff),
             Color(0x404040ff),
             Color(0x0069a8ff),
             Color(0x177d4aff),
@@ -1738,7 +1776,7 @@ pub const FROST_LIGHT: ThemeTokens = ThemeTokens {
     ),
     control_color_outlined_content_pressed: Paint::Tinted(
         &[
-            Color(0x0b4f61ff),
+            Color(0x094e4eff),
             Color(0x262626ff),
             Color(0x00598aff),
             Color(0x105b37ff),
@@ -1751,7 +1789,7 @@ pub const FROST_LIGHT: ThemeTokens = ThemeTokens {
     control_color_plain_content_disabled: Paint::Color(Color(0x9ab1baff), 1.0),
     control_color_plain_content_hovered: Paint::Tinted(
         &[
-            Color(0x0b4f61ff),
+            Color(0x094e4eff),
             Color(0x262626ff),
             Color(0x00598aff),
             Color(0x105b37ff),
@@ -1762,7 +1800,7 @@ pub const FROST_LIGHT: ThemeTokens = ThemeTokens {
     ),
     control_color_plain_content_normal: Paint::Tinted(
         &[
-            Color(0x0c6277ff),
+            Color(0x08615fff),
             Color(0x404040ff),
             Color(0x0069a8ff),
             Color(0x177d4aff),
@@ -1773,7 +1811,7 @@ pub const FROST_LIGHT: ThemeTokens = ThemeTokens {
     ),
     control_color_plain_content_pressed: Paint::Tinted(
         &[
-            Color(0x0b4f61ff),
+            Color(0x094e4eff),
             Color(0x262626ff),
             Color(0x00598aff),
             Color(0x105b37ff),
@@ -1788,12 +1826,12 @@ pub const FROST_LIGHT: ThemeTokens = ThemeTokens {
     control_color_recessed_content_pressed: Paint::Color(Color(0x0e1f26ff), 0.9),
     control_color_recessed_surface_disabled: Paint::Color(Color(0xdbe6eaff), 1.0),
     control_color_recessed_surface_hovered: Paint::Color(Color(0xdbe6eaff), 1.0),
-    control_color_recessed_surface_normal: Paint::Color(Color(0xecf2f4ff), 1.0),
+    control_color_recessed_surface_normal: Paint::Color(Color(0xe9f1f2ff), 1.0),
     control_color_recessed_surface_pressed: Paint::Color(Color(0xdbe6eaff), 0.9),
     control_color_tinted_content_disabled: Paint::Color(Color(0x9ab1baff), 1.0),
     control_color_tinted_content_hovered: Paint::Tinted(
         &[
-            Color(0x0b4f61ff),
+            Color(0x094e4eff),
             Color(0x262626ff),
             Color(0x024a70ff),
             Color(0x093924ff),
@@ -1804,7 +1842,7 @@ pub const FROST_LIGHT: ThemeTokens = ThemeTokens {
     ),
     control_color_tinted_content_normal: Paint::Tinted(
         &[
-            Color(0x0c6277ff),
+            Color(0x08615fff),
             Color(0x404040ff),
             Color(0x00598aff),
             Color(0x105b37ff),
@@ -1815,7 +1853,7 @@ pub const FROST_LIGHT: ThemeTokens = ThemeTokens {
     ),
     control_color_tinted_content_pressed: Paint::Tinted(
         &[
-            Color(0x0b4f61ff),
+            Color(0x094e4eff),
             Color(0x262626ff),
             Color(0x024a70ff),
             Color(0x093924ff),
@@ -1833,8 +1871,8 @@ pub const FROST_LIGHT: ThemeTokens = ThemeTokens {
     focus_ring: Paint::Shade(700, 0.7),
     frame_popover_radius: 16.0,
     frame_window_radius: 18.0,
-    progress_gradient_from: Color(0x0f7a92ff),
-    progress_gradient_to: Color(0x74c9dcff),
+    progress_gradient_from: Color(0x087976ff),
+    progress_gradient_to: Color(0x6bcfc7ff),
     radius_big: 16.0,
     radius_medium: 10.0,
     radius_small: 8.0,
@@ -1888,7 +1926,7 @@ pub const FROST_LIGHT: ThemeTokens = ThemeTokens {
         spread: 0.0,
     }],
     color_field_label: Color(0x456573ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const FROST_DARK: ThemeTokens = ThemeTokens {
@@ -1922,20 +1960,22 @@ pub const FROST_DARK: ThemeTokens = ThemeTokens {
     color_on_accent: Color(0x04171dff),
     color_primary: Ramp(
         [
-            Color(0xeef8faff),
-            Color(0xd7eff4ff),
-            Color(0xb2e0eaff),
-            Color(0x74c9dcff),
-            Color(0x35abc4ff),
-            Color(0x1690a9ff),
-            Color(0x0f7a92ff),
-            Color(0x0c6277ff),
-            Color(0x0b4f61ff),
-            Color(0x0d3c4aff),
-            Color(0x08262fff),
+            Color(0xedf9f8ff),
+            Color(0xd4f1eeff),
+            Color(0xace4dfff),
+            Color(0x6bcfc7ff),
+            Color(0x31b1aaff),
+            Color(0x159891ff),
+            Color(0x087976ff),
+            Color(0x08615fff),
+            Color(0x094e4eff),
+            Color(0x0a3c3dff),
+            Color(0x06282bff),
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -1957,7 +1997,7 @@ pub const FROST_DARK: ThemeTokens = ThemeTokens {
     color_surface_column: Color(0x111a20ff),
     color_surface_grouped: Color(0x171e23ff),
     color_surface_inset: Color(0x18262eff),
-    color_surface_muted: Color(0x111a20ff),
+    color_surface_muted: Color(0x151e24ff),
     color_surface_overlay: Color(0x111a20ff),
     color_surface_raised: Color(0x374b57ff),
     color_surface_subtle: Color(0xffffff12),
@@ -2015,7 +2055,7 @@ pub const FROST_DARK: ThemeTokens = ThemeTokens {
     control_color_filled_surface_disabled: Paint::Color(Color(0x23333dff), 1.0),
     control_color_filled_surface_hovered: Paint::Tinted(
         &[
-            Color(0x35abc4ff),
+            Color(0x31b1aaff),
             Color(0xd4d4d4ff),
             Color(0x74d4ffff),
             Color(0x7fd7a8ff),
@@ -2026,7 +2066,7 @@ pub const FROST_DARK: ThemeTokens = ThemeTokens {
     ),
     control_color_filled_surface_normal: Paint::Tinted(
         &[
-            Color(0x1690a9ff),
+            Color(0x159891ff),
             Color(0xa1a1a1ff),
             Color(0x00a6f4ff),
             Color(0x34d399ff),
@@ -2037,7 +2077,7 @@ pub const FROST_DARK: ThemeTokens = ThemeTokens {
     ),
     control_color_filled_surface_pressed: Paint::Tinted(
         &[
-            Color(0x35abc4ff),
+            Color(0x31b1aaff),
             Color(0xd4d4d4ff),
             Color(0x74d4ffff),
             Color(0x7fd7a8ff),
@@ -2090,8 +2130,8 @@ pub const FROST_DARK: ThemeTokens = ThemeTokens {
     focus_ring: Paint::Shade(400, 0.6),
     frame_popover_radius: 16.0,
     frame_window_radius: 18.0,
-    progress_gradient_from: Color(0x1690a9ff),
-    progress_gradient_to: Color(0x74c9dcff),
+    progress_gradient_from: Color(0x159891ff),
+    progress_gradient_to: Color(0x6bcfc7ff),
     radius_big: 16.0,
     radius_medium: 10.0,
     radius_small: 8.0,
@@ -2146,7 +2186,7 @@ pub const FROST_DARK: ThemeTokens = ThemeTokens {
     }],
     color_field_label: Color(0x93aab5ff),
     color_field_error: Color(0xff8f8fff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const GRAPHITE_LIGHT: ThemeTokens = ThemeTokens {
@@ -2160,7 +2200,7 @@ pub const GRAPHITE_LIGHT: ThemeTokens = ThemeTokens {
     color_content_muted: Color(0x57575fff),
     color_content_nav: Color(0x4c4c56ff),
     color_content_secondary: Color(0x3d3d45ff),
-    color_content_subtle: Color(0x8a8a93ff),
+    color_content_subtle: Color(0x6b6b73ff),
     color_on_accent: Color(0xfafafaff),
     color_primary: Ramp(
         [
@@ -2183,7 +2223,7 @@ pub const GRAPHITE_LIGHT: ThemeTokens = ThemeTokens {
     color_surface_column: Color(0xf6f6f8ff),
     color_surface_grouped: Color(0xfbfbfcff),
     color_surface_inset: Color(0xefeff2ff),
-    color_surface_muted: Color(0xf6f6f8ff),
+    color_surface_muted: Color(0xfafafbff),
     color_surface_overlay: Color(0xffffffff),
     color_surface_subtle: Color(0x17171b0f),
     color_surface_sunken: Color(0xe2e2e7ff),
@@ -2440,7 +2480,7 @@ pub const GRAPHITE_LIGHT: ThemeTokens = ThemeTokens {
         spread: 0.0,
     }],
     color_field_label: Color(0x57575fff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const GRAPHITE_DARK: ThemeTokens = ThemeTokens {
@@ -2488,6 +2528,8 @@ pub const GRAPHITE_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -2509,7 +2551,7 @@ pub const GRAPHITE_DARK: ThemeTokens = ThemeTokens {
     color_surface_column: Color(0x141417ff),
     color_surface_grouped: Color(0x19191bff),
     color_surface_inset: Color(0x1c1c21ff),
-    color_surface_muted: Color(0x141417ff),
+    color_surface_muted: Color(0x18181bff),
     color_surface_overlay: Color(0x141417ff),
     color_surface_raised: Color(0x3b3b43ff),
     color_surface_subtle: Color(0xffffff12),
@@ -2698,7 +2740,7 @@ pub const GRAPHITE_DARK: ThemeTokens = ThemeTokens {
     }],
     color_field_label: Color(0x9d9da6ff),
     color_field_error: Color(0xff8f8fff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const EMBER_LIGHT: ThemeTokens = ThemeTokens {
@@ -2712,21 +2754,21 @@ pub const EMBER_LIGHT: ThemeTokens = ThemeTokens {
     color_content_muted: Color(0x6a5747ff),
     color_content_nav: Color(0x5b4839ff),
     color_content_secondary: Color(0x4b3a2bff),
-    color_content_subtle: Color(0x96867aff),
+    color_content_subtle: Color(0x78695fff),
     color_on_accent: Color(0xfffaf3ff),
     color_primary: Ramp(
         [
-            Color(0xfdf4ecff),
-            Color(0xfae4d0ff),
-            Color(0xf3c8a0ff),
-            Color(0xe9a969ff),
-            Color(0xd9863aff),
-            Color(0xc46a1eff),
-            Color(0xad5717ff),
-            Color(0x8c4415ff),
-            Color(0x6d3513ff),
-            Color(0x512810ff),
-            Color(0x33190bff),
+            Color(0xfff3ecff),
+            Color(0xfbe1d0ff),
+            Color(0xf6c3a4ff),
+            Color(0xefa074ff),
+            Color(0xdf7d49ff),
+            Color(0xc96030ff),
+            Color(0xb24d23ff),
+            Color(0x903b1cff),
+            Color(0x702e17ff),
+            Color(0x532315ff),
+            Color(0x35160dff),
         ],
         crate::Tint::Primary,
     ),
@@ -2735,7 +2777,7 @@ pub const EMBER_LIGHT: ThemeTokens = ThemeTokens {
     color_surface_column: Color(0xf6f1e8ff),
     color_surface_grouped: Color(0xfbf7f1ff),
     color_surface_inset: Color(0xf2ebdfff),
-    color_surface_muted: Color(0xf6f1e8ff),
+    color_surface_muted: Color(0xfbf7f0ff),
     color_surface_overlay: Color(0xfffdf9ff),
     color_surface_raised: Color(0xfffdf9ff),
     color_surface_subtle: Color(0x241a110f),
@@ -2777,7 +2819,7 @@ pub const EMBER_LIGHT: ThemeTokens = ThemeTokens {
     control_color_filled_surface_disabled: Paint::Color(Color(0xe6ddcdff), 1.0),
     control_color_filled_surface_hovered: Paint::Tinted(
         &[
-            Color(0x8c4415ff),
+            Color(0x903b1cff),
             Color(0x404040ff),
             Color(0x00598aff),
             Color(0x105b37ff),
@@ -2788,7 +2830,7 @@ pub const EMBER_LIGHT: ThemeTokens = ThemeTokens {
     ),
     control_color_filled_surface_normal: Paint::Tinted(
         &[
-            Color(0xad5717ff),
+            Color(0xb24d23ff),
             Color(0x525252ff),
             Color(0x0069a8ff),
             Color(0x177d4aff),
@@ -2799,7 +2841,7 @@ pub const EMBER_LIGHT: ThemeTokens = ThemeTokens {
     ),
     control_color_filled_surface_pressed: Paint::Tinted(
         &[
-            Color(0x8c4415ff),
+            Color(0x903b1cff),
             Color(0x404040ff),
             Color(0x00598aff),
             Color(0x105b37ff),
@@ -2822,7 +2864,7 @@ pub const EMBER_LIGHT: ThemeTokens = ThemeTokens {
     control_color_outlined_content_disabled: Paint::Color(Color(0xb0a294ff), 1.0),
     control_color_outlined_content_hovered: Paint::Tinted(
         &[
-            Color(0x6d3513ff),
+            Color(0x702e17ff),
             Color(0x262626ff),
             Color(0x00598aff),
             Color(0x105b37ff),
@@ -2833,7 +2875,7 @@ pub const EMBER_LIGHT: ThemeTokens = ThemeTokens {
     ),
     control_color_outlined_content_normal: Paint::Tinted(
         &[
-            Color(0x8c4415ff),
+            Color(0x903b1cff),
             Color(0x404040ff),
             Color(0x0069a8ff),
             Color(0x177d4aff),
@@ -2844,7 +2886,7 @@ pub const EMBER_LIGHT: ThemeTokens = ThemeTokens {
     ),
     control_color_outlined_content_pressed: Paint::Tinted(
         &[
-            Color(0x6d3513ff),
+            Color(0x702e17ff),
             Color(0x262626ff),
             Color(0x00598aff),
             Color(0x105b37ff),
@@ -2857,7 +2899,7 @@ pub const EMBER_LIGHT: ThemeTokens = ThemeTokens {
     control_color_plain_content_disabled: Paint::Color(Color(0xb0a294ff), 1.0),
     control_color_plain_content_hovered: Paint::Tinted(
         &[
-            Color(0x6d3513ff),
+            Color(0x702e17ff),
             Color(0x262626ff),
             Color(0x00598aff),
             Color(0x105b37ff),
@@ -2868,7 +2910,7 @@ pub const EMBER_LIGHT: ThemeTokens = ThemeTokens {
     ),
     control_color_plain_content_normal: Paint::Tinted(
         &[
-            Color(0x8c4415ff),
+            Color(0x903b1cff),
             Color(0x404040ff),
             Color(0x0069a8ff),
             Color(0x177d4aff),
@@ -2879,7 +2921,7 @@ pub const EMBER_LIGHT: ThemeTokens = ThemeTokens {
     ),
     control_color_plain_content_pressed: Paint::Tinted(
         &[
-            Color(0x6d3513ff),
+            Color(0x702e17ff),
             Color(0x262626ff),
             Color(0x00598aff),
             Color(0x105b37ff),
@@ -2899,7 +2941,7 @@ pub const EMBER_LIGHT: ThemeTokens = ThemeTokens {
     control_color_tinted_content_disabled: Paint::Color(Color(0xb0a294ff), 1.0),
     control_color_tinted_content_hovered: Paint::Tinted(
         &[
-            Color(0x6d3513ff),
+            Color(0x702e17ff),
             Color(0x262626ff),
             Color(0x024a70ff),
             Color(0x093924ff),
@@ -2910,7 +2952,7 @@ pub const EMBER_LIGHT: ThemeTokens = ThemeTokens {
     ),
     control_color_tinted_content_normal: Paint::Tinted(
         &[
-            Color(0x8c4415ff),
+            Color(0x903b1cff),
             Color(0x404040ff),
             Color(0x00598aff),
             Color(0x105b37ff),
@@ -2921,7 +2963,7 @@ pub const EMBER_LIGHT: ThemeTokens = ThemeTokens {
     ),
     control_color_tinted_content_pressed: Paint::Tinted(
         &[
-            Color(0x6d3513ff),
+            Color(0x702e17ff),
             Color(0x262626ff),
             Color(0x024a70ff),
             Color(0x093924ff),
@@ -2939,8 +2981,8 @@ pub const EMBER_LIGHT: ThemeTokens = ThemeTokens {
     focus_ring: Paint::Shade(700, 0.7),
     frame_popover_radius: 16.0,
     frame_window_radius: 18.0,
-    progress_gradient_from: Color(0xad5717ff),
-    progress_gradient_to: Color(0xe9a969ff),
+    progress_gradient_from: Color(0xb24d23ff),
+    progress_gradient_to: Color(0xefa074ff),
     radius_big: 16.0,
     radius_medium: 10.0,
     radius_small: 8.0,
@@ -2994,7 +3036,7 @@ pub const EMBER_LIGHT: ThemeTokens = ThemeTokens {
         spread: 0.0,
     }],
     color_field_label: Color(0x6a5747ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const EMBER_DARK: ThemeTokens = ThemeTokens {
@@ -3028,20 +3070,22 @@ pub const EMBER_DARK: ThemeTokens = ThemeTokens {
     color_on_accent: Color(0x241206ff),
     color_primary: Ramp(
         [
-            Color(0xfdf2e4ff),
-            Color(0xfae0c4ff),
-            Color(0xf6cf9fff),
-            Color(0xf0b877ff),
-            Color(0xe9a45cff),
-            Color(0xd9832eff),
-            Color(0xe0954aff),
-            Color(0xb96a20ff),
-            Color(0x7d4718ff),
-            Color(0x4a2b11ff),
-            Color(0x2c1a0cff),
+            Color(0xfff1e7ff),
+            Color(0xfcddc8ff),
+            Color(0xffcbb0ff),
+            Color(0xf8b18dff),
+            Color(0xf1986aff),
+            Color(0xe57d4bff),
+            Color(0xeb9062ff),
+            Color(0xbd5b2cff),
+            Color(0x823d20ff),
+            Color(0x512613ff),
+            Color(0x30170dff),
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -3063,7 +3107,7 @@ pub const EMBER_DARK: ThemeTokens = ThemeTokens {
     color_surface_column: Color(0x191410ff),
     color_surface_grouped: Color(0x1d1a15ff),
     color_surface_inset: Color(0x231d16ff),
-    color_surface_muted: Color(0x191410ff),
+    color_surface_muted: Color(0x1d1814ff),
     color_surface_overlay: Color(0x191410ff),
     color_surface_raised: Color(0x453a2dff),
     color_surface_subtle: Color(0xffffff12),
@@ -3121,7 +3165,7 @@ pub const EMBER_DARK: ThemeTokens = ThemeTokens {
     control_color_filled_surface_disabled: Paint::Color(Color(0x2f271eff), 1.0),
     control_color_filled_surface_hovered: Paint::Tinted(
         &[
-            Color(0xe0954aff),
+            Color(0xeb9062ff),
             Color(0xd4d4d4ff),
             Color(0x74d4ffff),
             Color(0x7fd7a8ff),
@@ -3132,7 +3176,7 @@ pub const EMBER_DARK: ThemeTokens = ThemeTokens {
     ),
     control_color_filled_surface_normal: Paint::Tinted(
         &[
-            Color(0xd9832eff),
+            Color(0xe57d4bff),
             Color(0xa1a1a1ff),
             Color(0x00a6f4ff),
             Color(0x34d399ff),
@@ -3143,7 +3187,7 @@ pub const EMBER_DARK: ThemeTokens = ThemeTokens {
     ),
     control_color_filled_surface_pressed: Paint::Tinted(
         &[
-            Color(0xe0954aff),
+            Color(0xeb9062ff),
             Color(0xd4d4d4ff),
             Color(0x74d4ffff),
             Color(0x7fd7a8ff),
@@ -3196,8 +3240,8 @@ pub const EMBER_DARK: ThemeTokens = ThemeTokens {
     focus_ring: Paint::Shade(400, 0.55),
     frame_popover_radius: 16.0,
     frame_window_radius: 18.0,
-    progress_gradient_from: Color(0xd9832eff),
-    progress_gradient_to: Color(0xf0b877ff),
+    progress_gradient_from: Color(0xe57d4bff),
+    progress_gradient_to: Color(0xf8b18dff),
     radius_big: 16.0,
     radius_medium: 10.0,
     radius_small: 8.0,
@@ -3252,7 +3296,7 @@ pub const EMBER_DARK: ThemeTokens = ThemeTokens {
     }],
     color_field_label: Color(0xab9886ff),
     color_field_error: Color(0xff8f8fff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const NOCTURNE_LIGHT: ThemeTokens = ThemeTokens {
@@ -3266,7 +3310,7 @@ pub const NOCTURNE_LIGHT: ThemeTokens = ThemeTokens {
     color_content_muted: Color(0x63667dff),
     color_content_nav: Color(0x4c4e61ff),
     color_content_secondary: Color(0x383a49ff),
-    color_content_subtle: Color(0x85889eff),
+    color_content_subtle: Color(0x6a6b80ff),
     color_on_accent: Color(0xffffffff),
     color_primary: Ramp(
         [
@@ -3288,8 +3332,8 @@ pub const NOCTURNE_LIGHT: ThemeTokens = ThemeTokens {
     color_surface_chrome: Color(0xf6f6faff),
     color_surface_column: Color(0xf6f6faff),
     color_surface_grouped: Color(0xfbfbfdff),
-    color_surface_inset: Color(0xeeeef5ff),
-    color_surface_muted: Color(0xf6f6faff),
+    color_surface_inset: Color(0xebebf4ff),
+    color_surface_muted: Color(0xfaf9ffff),
     color_surface_overlay: Color(0xffffffff),
     color_surface_subtle: Color(0x23242e0f),
     color_surface_sunken: Color(0xe2e2ecff),
@@ -3447,7 +3491,7 @@ pub const NOCTURNE_LIGHT: ThemeTokens = ThemeTokens {
     control_color_recessed_content_pressed: Paint::Color(Color(0x23242eff), 0.9),
     control_color_recessed_surface_disabled: Paint::Color(Color(0xe2e2ecff), 1.0),
     control_color_recessed_surface_hovered: Paint::Color(Color(0xe2e2ecff), 1.0),
-    control_color_recessed_surface_normal: Paint::Color(Color(0xeeeef5ff), 1.0),
+    control_color_recessed_surface_normal: Paint::Color(Color(0xebebf4ff), 1.0),
     control_color_recessed_surface_pressed: Paint::Color(Color(0xe2e2ecff), 0.9),
     control_color_tinted_content_disabled: Paint::Color(Color(0xadafc1ff), 1.0),
     control_color_tinted_content_hovered: Paint::Tinted(
@@ -3547,7 +3591,7 @@ pub const NOCTURNE_LIGHT: ThemeTokens = ThemeTokens {
         spread: 0.0,
     }],
     color_field_label: Color(0x63667dff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const NOCTURNE_DARK: ThemeTokens = ThemeTokens {
@@ -3561,7 +3605,7 @@ pub const NOCTURNE_DARK: ThemeTokens = ThemeTokens {
     color_content_muted: Color(0x9397abff),
     color_content_nav: Color(0xb2b6caff),
     color_content_secondary: Color(0xcfd3e5ff),
-    color_content_subtle: Color(0x75798cff),
+    color_content_subtle: Color(0x888ca1ff),
     color_danger: Ramp(
         [
             Color(0xfdf2f2ff),
@@ -3595,6 +3639,8 @@ pub const NOCTURNE_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -3616,7 +3662,7 @@ pub const NOCTURNE_DARK: ThemeTokens = ThemeTokens {
     color_surface_column: Color(0x232532ff),
     color_surface_grouped: Color(0x1f212fff),
     color_surface_inset: Color(0x292b31ff),
-    color_surface_muted: Color(0x232532ff),
+    color_surface_muted: Color(0x1d1f2cff),
     color_surface_overlay: Color(0x232532ff),
     color_surface_raised: Color(0x3f424dff),
     color_surface_subtle: Color(0xe9e9ed12),
@@ -3805,7 +3851,7 @@ pub const NOCTURNE_DARK: ThemeTokens = ThemeTokens {
     }],
     color_field_label: Color(0x9397abff),
     color_field_error: Color(0xff8f8fff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_TOKYO_NIGHT_LIGHT: ThemeTokens = ThemeTokens {
@@ -3874,6 +3920,8 @@ pub const OMARCHY_TOKYO_NIGHT_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xeceef6ff),
     color_surface_chrome: Color(0xe5e6efff),
     color_surface_column: Color(0xe8e9f2ff),
@@ -4044,7 +4092,7 @@ pub const OMARCHY_TOKYO_NIGHT_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x83848eff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_TOKYO_NIGHT_DARK: ThemeTokens = ThemeTokens {
@@ -4129,6 +4177,8 @@ pub const OMARCHY_TOKYO_NIGHT_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -4334,7 +4384,7 @@ pub const OMARCHY_TOKYO_NIGHT_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x62667eff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_ANDURIL_BLUECHIP_LIGHT: ThemeTokens = ThemeTokens {
@@ -4403,6 +4453,8 @@ pub const OMARCHY_ANDURIL_BLUECHIP_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xf6f6f4ff),
     color_surface_chrome: Color(0xeeefedff),
     color_surface_column: Color(0xf1f1f0ff),
@@ -4573,7 +4625,7 @@ pub const OMARCHY_ANDURIL_BLUECHIP_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x808180ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_ANDURIL_BLUECHIP_DARK: ThemeTokens = ThemeTokens {
@@ -4658,6 +4710,8 @@ pub const OMARCHY_ANDURIL_BLUECHIP_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -4863,7 +4917,7 @@ pub const OMARCHY_ANDURIL_BLUECHIP_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x70706dff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_CATPPUCCIN_LIGHT: ThemeTokens = ThemeTokens {
@@ -4932,6 +4986,8 @@ pub const OMARCHY_CATPPUCCIN_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xf4f6fdff),
     color_surface_chrome: Color(0xedeef6ff),
     color_surface_column: Color(0xf0f1f9ff),
@@ -5102,7 +5158,7 @@ pub const OMARCHY_CATPPUCCIN_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x898a96ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_CATPPUCCIN_DARK: ThemeTokens = ThemeTokens {
@@ -5187,6 +5243,8 @@ pub const OMARCHY_CATPPUCCIN_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -5392,7 +5450,7 @@ pub const OMARCHY_CATPPUCCIN_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x767a91ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_CATPPUCCIN_LATTE_LIGHT: ThemeTokens = ThemeTokens {
@@ -5461,6 +5519,8 @@ pub const OMARCHY_CATPPUCCIN_LATTE_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xeff1f5ff),
     color_surface_chrome: Color(0xe7e9efff),
     color_surface_column: Color(0xeaecf1ff),
@@ -5631,7 +5691,7 @@ pub const OMARCHY_CATPPUCCIN_LATTE_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x9ea0afff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_CATPPUCCIN_LATTE_DARK: ThemeTokens = ThemeTokens {
@@ -5716,6 +5776,8 @@ pub const OMARCHY_CATPPUCCIN_LATTE_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -5921,7 +5983,7 @@ pub const OMARCHY_CATPPUCCIN_LATTE_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x898b92ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_ETHEREAL_LIGHT: ThemeTokens = ThemeTokens {
@@ -5990,6 +6052,8 @@ pub const OMARCHY_ETHEREAL_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xfff4edff),
     color_surface_chrome: Color(0xf7ede6ff),
     color_surface_column: Color(0xfaefe9ff),
@@ -6160,7 +6224,7 @@ pub const OMARCHY_ETHEREAL_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x838086ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_ETHEREAL_DARK: ThemeTokens = ThemeTokens {
@@ -6245,6 +6309,8 @@ pub const OMARCHY_ETHEREAL_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -6450,7 +6516,7 @@ pub const OMARCHY_ETHEREAL_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x836d66ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_EVERFOREST_LIGHT: ThemeTokens = ThemeTokens {
@@ -6519,6 +6585,8 @@ pub const OMARCHY_EVERFOREST_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xf5f2ecff),
     color_surface_chrome: Color(0xedebe5ff),
     color_surface_column: Color(0xf0ede8ff),
@@ -6689,7 +6757,7 @@ pub const OMARCHY_EVERFOREST_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x919394ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_EVERFOREST_DARK: ThemeTokens = ThemeTokens {
@@ -6774,6 +6842,8 @@ pub const OMARCHY_EVERFOREST_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -6979,7 +7049,7 @@ pub const OMARCHY_EVERFOREST_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x807e72ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_FLEXOKI_LIGHT_LIGHT: ThemeTokens = ThemeTokens {
@@ -7048,6 +7118,8 @@ pub const OMARCHY_FLEXOKI_LIGHT_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xfffcf0ff),
     color_surface_chrome: Color(0xf7f5e9ff),
     color_surface_column: Color(0xfaf7ecff),
@@ -7218,7 +7290,7 @@ pub const OMARCHY_FLEXOKI_LIGHT_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x888680ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_FLEXOKI_LIGHT_DARK: ThemeTokens = ThemeTokens {
@@ -7303,6 +7375,8 @@ pub const OMARCHY_FLEXOKI_LIGHT_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -7508,7 +7582,7 @@ pub const OMARCHY_FLEXOKI_LIGHT_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x83827cff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_GRUVBOX_LIGHT: ThemeTokens = ThemeTokens {
@@ -7577,6 +7651,8 @@ pub const OMARCHY_GRUVBOX_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xf6f1e8ff),
     color_surface_chrome: Color(0xeeeae1ff),
     color_surface_column: Color(0xf1ece4ff),
@@ -7747,7 +7823,7 @@ pub const OMARCHY_GRUVBOX_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x8f8d88ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_GRUVBOX_DARK: ThemeTokens = ThemeTokens {
@@ -7832,6 +7908,8 @@ pub const OMARCHY_GRUVBOX_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -8037,7 +8115,7 @@ pub const OMARCHY_GRUVBOX_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x7e7360ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_HACKERMAN_LIGHT: ThemeTokens = ThemeTokens {
@@ -8106,6 +8184,8 @@ pub const OMARCHY_HACKERMAN_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xf8fdffff),
     color_surface_chrome: Color(0xf1f5f8ff),
     color_surface_column: Color(0xf4f8fbff),
@@ -8276,7 +8356,7 @@ pub const OMARCHY_HACKERMAN_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x82858bff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_HACKERMAN_DARK: ThemeTokens = ThemeTokens {
@@ -8361,6 +8441,8 @@ pub const OMARCHY_HACKERMAN_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -8566,7 +8648,7 @@ pub const OMARCHY_HACKERMAN_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x74828bff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_JADE_HORSE_LIGHT: ThemeTokens = ThemeTokens {
@@ -8635,6 +8717,8 @@ pub const OMARCHY_JADE_HORSE_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xf8fbf9ff),
     color_surface_chrome: Color(0xf0f4f2ff),
     color_surface_column: Color(0xf3f6f4ff),
@@ -8805,7 +8889,7 @@ pub const OMARCHY_JADE_HORSE_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x86918dff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_JADE_HORSE_DARK: ThemeTokens = ThemeTokens {
@@ -8890,6 +8974,8 @@ pub const OMARCHY_JADE_HORSE_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -9095,7 +9181,7 @@ pub const OMARCHY_JADE_HORSE_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x7a8a83ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_KANAGAWA_LIGHT: ThemeTokens = ThemeTokens {
@@ -9164,6 +9250,8 @@ pub const OMARCHY_KANAGAWA_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xf7f6f0ff),
     color_surface_chrome: Color(0xefefe9ff),
     color_surface_column: Color(0xf2f1ecff),
@@ -9334,7 +9422,7 @@ pub const OMARCHY_KANAGAWA_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x8b8b8cff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_KANAGAWA_DARK: ThemeTokens = ThemeTokens {
@@ -9419,6 +9507,8 @@ pub const OMARCHY_KANAGAWA_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -9624,7 +9714,7 @@ pub const OMARCHY_KANAGAWA_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x7e7b71ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_LAST_HORIZON_LIGHT: ThemeTokens = ThemeTokens {
@@ -9693,6 +9783,8 @@ pub const OMARCHY_LAST_HORIZON_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xfefefeff),
     color_surface_chrome: Color(0xf7f6f7ff),
     color_surface_column: Color(0xfaf9faff),
@@ -9863,7 +9955,7 @@ pub const OMARCHY_LAST_HORIZON_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x858485ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_LAST_HORIZON_DARK: ThemeTokens = ThemeTokens {
@@ -9948,6 +10040,8 @@ pub const OMARCHY_LAST_HORIZON_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -10153,7 +10247,7 @@ pub const OMARCHY_LAST_HORIZON_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x838484ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_LUMON_LIGHT: ThemeTokens = ThemeTokens {
@@ -10222,6 +10316,8 @@ pub const OMARCHY_LUMON_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xf6f9fbff),
     color_surface_chrome: Color(0xeef2f4ff),
     color_surface_column: Color(0xf1f4f7ff),
@@ -10392,7 +10488,7 @@ pub const OMARCHY_LUMON_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x868f94ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_LUMON_DARK: ThemeTokens = ThemeTokens {
@@ -10477,6 +10573,8 @@ pub const OMARCHY_LUMON_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -10682,7 +10780,7 @@ pub const OMARCHY_LUMON_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x76838eff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_LUPINE_LIGHT: ThemeTokens = ThemeTokens {
@@ -10751,6 +10849,8 @@ pub const OMARCHY_LUPINE_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xfafafaff),
     color_surface_chrome: Color(0xf2f2f2ff),
     color_surface_column: Color(0xf5f5f5ff),
@@ -10921,7 +11021,7 @@ pub const OMARCHY_LUPINE_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x8e8e8eff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_LUPINE_DARK: ThemeTokens = ThemeTokens {
@@ -11006,6 +11106,8 @@ pub const OMARCHY_LUPINE_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -11211,7 +11313,7 @@ pub const OMARCHY_LUPINE_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x848484ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_MATTE_BLACK_LIGHT: ThemeTokens = ThemeTokens {
@@ -11280,6 +11382,8 @@ pub const OMARCHY_MATTE_BLACK_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xf1f1f1ff),
     color_surface_chrome: Color(0xe9e9e9ff),
     color_surface_column: Color(0xecececff),
@@ -11450,7 +11554,7 @@ pub const OMARCHY_MATTE_BLACK_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x828282ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_MATTE_BLACK_DARK: ThemeTokens = ThemeTokens {
@@ -11535,6 +11639,8 @@ pub const OMARCHY_MATTE_BLACK_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -11740,7 +11846,7 @@ pub const OMARCHY_MATTE_BLACK_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x686868ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_MIASMA_LIGHT: ThemeTokens = ThemeTokens {
@@ -11809,6 +11915,8 @@ pub const OMARCHY_MIASMA_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xf2f2eeff),
     color_surface_chrome: Color(0xeaeae7ff),
     color_surface_column: Color(0xededeaff),
@@ -11979,7 +12087,7 @@ pub const OMARCHY_MIASMA_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x8a8a88ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_MIASMA_DARK: ThemeTokens = ThemeTokens {
@@ -12064,6 +12172,8 @@ pub const OMARCHY_MIASMA_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -12269,7 +12379,7 @@ pub const OMARCHY_MIASMA_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x727269ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_NORD_LIGHT: ThemeTokens = ThemeTokens {
@@ -12338,6 +12448,8 @@ pub const OMARCHY_NORD_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xf6f8faff),
     color_surface_chrome: Color(0xeef1f3ff),
     color_surface_column: Color(0xf1f3f6ff),
@@ -12508,7 +12620,7 @@ pub const OMARCHY_NORD_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x92969dff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_NORD_DARK: ThemeTokens = ThemeTokens {
@@ -12593,6 +12705,8 @@ pub const OMARCHY_NORD_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -12798,7 +12912,7 @@ pub const OMARCHY_NORD_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x838994ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_RETRO_82_LIGHT: ThemeTokens = ThemeTokens {
@@ -12867,6 +12981,8 @@ pub const OMARCHY_RETRO_82_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xfdf7edff),
     color_surface_chrome: Color(0xf5efe7ff),
     color_surface_column: Color(0xf8f2e9ff),
@@ -13037,7 +13153,7 @@ pub const OMARCHY_RETRO_82_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x81888eff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_RETRO_82_DARK: ThemeTokens = ThemeTokens {
@@ -13122,6 +13238,8 @@ pub const OMARCHY_RETRO_82_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -13327,7 +13445,7 @@ pub const OMARCHY_RETRO_82_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x7e7a6dff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_RISTRETTO_LIGHT: ThemeTokens = ThemeTokens {
@@ -13396,6 +13514,8 @@ pub const OMARCHY_RISTRETTO_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xfaf7f7ff),
     color_surface_chrome: Color(0xf3efefff),
     color_surface_column: Color(0xf6f2f2ff),
@@ -13566,7 +13686,7 @@ pub const OMARCHY_RISTRETTO_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x938e8eff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_RISTRETTO_DARK: ThemeTokens = ThemeTokens {
@@ -13651,6 +13771,8 @@ pub const OMARCHY_RISTRETTO_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -13856,7 +13978,7 @@ pub const OMARCHY_RISTRETTO_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x897f80ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_ROSE_PINE_LIGHT: ThemeTokens = ThemeTokens {
@@ -13925,6 +14047,8 @@ pub const OMARCHY_ROSE_PINE_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xfaf4edff),
     color_surface_chrome: Color(0xf2ece8ff),
     color_surface_column: Color(0xf5efeaff),
@@ -14095,7 +14219,7 @@ pub const OMARCHY_ROSE_PINE_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0xa9a3b3ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_ROSE_PINE_DARK: ThemeTokens = ThemeTokens {
@@ -14180,6 +14304,8 @@ pub const OMARCHY_ROSE_PINE_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -14385,7 +14511,7 @@ pub const OMARCHY_ROSE_PINE_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x918d92ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_SOLITUDE_LIGHT: ThemeTokens = ThemeTokens {
@@ -14454,6 +14580,8 @@ pub const OMARCHY_SOLITUDE_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xf3f4f4ff),
     color_surface_chrome: Color(0xebededff),
     color_surface_column: Color(0xeeeff0ff),
@@ -14624,7 +14752,7 @@ pub const OMARCHY_SOLITUDE_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x828485ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_SOLITUDE_DARK: ThemeTokens = ThemeTokens {
@@ -14709,6 +14837,8 @@ pub const OMARCHY_SOLITUDE_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -14914,7 +15044,7 @@ pub const OMARCHY_SOLITUDE_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x6d7071ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_STARSHIP_LIGHT: ThemeTokens = ThemeTokens {
@@ -14983,6 +15113,8 @@ pub const OMARCHY_STARSHIP_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xfdfdfdff),
     color_surface_chrome: Color(0xf5f5f6ff),
     color_surface_column: Color(0xf8f8f9ff),
@@ -15153,7 +15285,7 @@ pub const OMARCHY_STARSHIP_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x8d8d8eff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_STARSHIP_DARK: ThemeTokens = ThemeTokens {
@@ -15238,6 +15370,8 @@ pub const OMARCHY_STARSHIP_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -15443,7 +15577,7 @@ pub const OMARCHY_STARSHIP_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x89898bff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_VANTABLACK_LIGHT: ThemeTokens = ThemeTokens {
@@ -15512,6 +15646,8 @@ pub const OMARCHY_VANTABLACK_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xffffffff),
     color_surface_chrome: Color(0xf7f7f7ff),
     color_surface_column: Color(0xfafafaff),
@@ -15681,7 +15817,7 @@ pub const OMARCHY_VANTABLACK_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x808080ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_VANTABLACK_DARK: ThemeTokens = ThemeTokens {
@@ -15766,6 +15902,8 @@ pub const OMARCHY_VANTABLACK_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -15971,7 +16109,7 @@ pub const OMARCHY_VANTABLACK_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x808080ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_WHITE_LIGHT: ThemeTokens = ThemeTokens {
@@ -16040,6 +16178,8 @@ pub const OMARCHY_WHITE_LIGHT: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x44ad78ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_surface: Color(0xffffffff),
     color_surface_chrome: Color(0xf7f7f7ff),
     color_surface_column: Color(0xfafafaff),
@@ -16209,7 +16349,7 @@ pub const OMARCHY_WHITE_LIGHT: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x808080ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 pub const OMARCHY_WHITE_DARK: ThemeTokens = ThemeTokens {
@@ -16294,6 +16434,8 @@ pub const OMARCHY_WHITE_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -16499,10 +16641,10 @@ pub const OMARCHY_WHITE_DARK: ThemeTokens = ThemeTokens {
         weight: 600,
     },
     color_field_label: Color(0x808080ff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
-pub const BRIGHT_DARK: ThemeTokens = ThemeTokens {
+pub const LIME_DARK: ThemeTokens = ThemeTokens {
     color_border: Color(0xf2f4ef14),
     color_border_muted: Color(0xf2f4ef66),
     color_border_strong: Color(0xf2f4ef17),
@@ -16512,7 +16654,7 @@ pub const BRIGHT_DARK: ThemeTokens = ThemeTokens {
     color_content_muted: Color(0xf2f4efa8),
     color_content_nav: Color(0xf2f4efb3),
     color_content_secondary: Color(0xf2f4efc7),
-    color_content_subtle: Color(0xf2f4ef73),
+    color_content_subtle: Color(0xf2f4ef80),
     color_danger: Ramp(
         [
             Color(0xfdf2f2ff),
@@ -16546,6 +16688,8 @@ pub const BRIGHT_DARK: ThemeTokens = ThemeTokens {
         ],
         crate::Tint::Primary,
     ),
+    color_status_success: Color(0x34d399ff),
+    color_status_warning: Color(0xf0bc78ff),
     color_success: Ramp(
         [
             Color(0xe9f5efff),
@@ -16746,15 +16890,15 @@ pub const BRIGHT_DARK: ThemeTokens = ThemeTokens {
     }],
     color_field_label: Color(0xf2f4efa8),
     color_field_error: Color(0xff8f8fff),
-    ..BRIGHT_LIGHT
+    ..LIME_LIGHT
 };
 
 /// Every theme, by the name React selects it with (`data-theme`).
 pub static THEMES: &[ThemeEntry] = &[
     ThemeEntry {
-        name: "bright-light",
+        name: "lime-light",
         dark: false,
-        tokens: &BRIGHT_LIGHT,
+        tokens: &LIME_LIGHT,
     },
     ThemeEntry {
         name: "cobalt-light",
@@ -17047,8 +17191,8 @@ pub static THEMES: &[ThemeEntry] = &[
         tokens: &OMARCHY_WHITE_DARK,
     },
     ThemeEntry {
-        name: "bright-dark",
+        name: "lime-dark",
         dark: true,
-        tokens: &BRIGHT_DARK,
+        tokens: &LIME_DARK,
     },
 ];

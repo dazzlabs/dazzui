@@ -6,20 +6,20 @@
 # carrying only `$extensions` is dropped without an error. The twelve themes,
 # as six families:
 #
-#   (no mode)      Bright Light  — warm paper, ink navy, acid green marker;
+#   (no mode)      Lime Light  — warm paper, ink navy, acid green marker;
 #                                   the default, and what `:root` holds
-#   cobalt         Shared baseline inherited by every family except Bright
+#   cobalt         Shared baseline inherited by every family except Lime
 #   dark           Shared dark values
 #   cobalt-light   Cobalt Light    — clear blue on white and pale blue
 #   cobalt-dark    Cobalt Dark     — sky blue on navy
-#   bright-dark    Bright Dark   — the same pair with the roles swapped
-#   frost          Frost Light    — slate-grey paper, teal accent
+#   lime-dark      Lime Dark     — the same pair with the roles swapped
+#   frost          Frost Light    — white paper, teal accent
 #   frost-dark     Frost Dark     — that teal over a deep blue-slate canvas
 #   graphite       Graphite Light — monochrome: the accent is the ink itself
 #   graphite-dark  Graphite Dark  — the same, inverted to a near-white accent
 #   ember          Ember Light    — warm paper, copper accent
-#   ember-dark     Ember Dark     — charcoal, with that copper lifted to amber
-#   nocturne       Nocturne Light — cool white, blue-grey ink, a blurple accent
+#   ember-dark     Ember Dark     — charcoal with lifted red copper
+#   nocturne       Nocturne Light — white paper, blue-grey ink, violet accent
 #   nocturne-dark  Nocturne Dark  — the design's own ground: a blue-grey near-
 #                                   black, with the same blurple lifted a step
 #
@@ -29,7 +29,7 @@
 # corner alone — and Frost, whose teal reads correctly in both directions,
 # needs no such mode for its ramp at all.
 #
-# Bright Light takes the token defaults on `:root`. The `cobalt` mode
+# Lime Light takes the token defaults on `:root`. The `cobalt` mode
 # supplies the shared baseline for the remaining families. Its original
 # violet ramp and neutral surfaces stay available to every inheriting
 # theme. Cobalt's blue ramp and surfaces live in its two appearance modes.
@@ -47,7 +47,7 @@ color:
           cobalt: "{base.color.brand.50}"
           cobalt-light: "{base.color.cobalt.50}"
           cobalt-dark: "{base.color.cobalt.50}"
-          bright-dark: "{base.color.acid.50}"
+          lime-dark: "{base.color.acid.50}"
           frost: "{base.color.frost.50}"
           graphite: "{base.color.graphite.50}"
           graphite-dark: "{base.color.graphite-dark.50}"
@@ -61,7 +61,7 @@ color:
           cobalt: "{base.color.brand.100}"
           cobalt-light: "{base.color.cobalt.100}"
           cobalt-dark: "{base.color.cobalt.100}"
-          bright-dark: "{base.color.acid.100}"
+          lime-dark: "{base.color.acid.100}"
           frost: "{base.color.frost.100}"
           graphite: "{base.color.graphite.100}"
           graphite-dark: "{base.color.graphite-dark.100}"
@@ -75,7 +75,7 @@ color:
           cobalt: "{base.color.brand.200}"
           cobalt-light: "{base.color.cobalt.200}"
           cobalt-dark: "{base.color.cobalt.200}"
-          bright-dark: "{base.color.acid.200}"
+          lime-dark: "{base.color.acid.200}"
           frost: "{base.color.frost.200}"
           graphite: "{base.color.graphite.200}"
           graphite-dark: "{base.color.graphite-dark.200}"
@@ -89,7 +89,7 @@ color:
           cobalt: "{base.color.brand.300}"
           cobalt-light: "{base.color.cobalt.300}"
           cobalt-dark: "{base.color.cobalt.300}"
-          bright-dark: "{base.color.acid.300}"
+          lime-dark: "{base.color.acid.300}"
           frost: "{base.color.frost.300}"
           graphite: "{base.color.graphite.300}"
           graphite-dark: "{base.color.graphite-dark.300}"
@@ -103,7 +103,7 @@ color:
           cobalt: "{base.color.brand.400}"
           cobalt-light: "{base.color.cobalt.400}"
           cobalt-dark: "{base.color.cobalt.400}"
-          bright-dark: "{base.color.acid.400}"
+          lime-dark: "{base.color.acid.400}"
           frost: "{base.color.frost.400}"
           graphite: "{base.color.graphite.400}"
           graphite-dark: "{base.color.graphite-dark.400}"
@@ -117,7 +117,7 @@ color:
           cobalt: "{base.color.brand.500}"
           cobalt-light: "{base.color.cobalt.500}"
           cobalt-dark: "{base.color.cobalt.500}"
-          bright-dark: "{base.color.acid.500}"
+          lime-dark: "{base.color.acid.500}"
           frost: "{base.color.frost.500}"
           graphite: "{base.color.graphite.500}"
           graphite-dark: "{base.color.graphite-dark.500}"
@@ -131,7 +131,7 @@ color:
           cobalt: "{base.color.brand.600}"
           cobalt-light: "{base.color.cobalt.600}"
           cobalt-dark: "{base.color.cobalt.600}"
-          bright-dark: "{base.color.acid.600}"
+          lime-dark: "{base.color.acid.600}"
           frost: "{base.color.frost.600}"
           graphite: "{base.color.graphite.600}"
           graphite-dark: "{base.color.graphite-dark.600}"
@@ -145,7 +145,7 @@ color:
           cobalt: "{base.color.brand.700}"
           cobalt-light: "{base.color.cobalt.700}"
           cobalt-dark: "{base.color.cobalt.700}"
-          bright-dark: "{base.color.acid.700}"
+          lime-dark: "{base.color.acid.700}"
           frost: "{base.color.frost.700}"
           graphite: "{base.color.graphite.700}"
           graphite-dark: "{base.color.graphite-dark.700}"
@@ -159,7 +159,7 @@ color:
           cobalt: "{base.color.brand.800}"
           cobalt-light: "{base.color.cobalt.800}"
           cobalt-dark: "{base.color.cobalt.800}"
-          bright-dark: "{base.color.acid.800}"
+          lime-dark: "{base.color.acid.800}"
           frost: "{base.color.frost.800}"
           graphite: "{base.color.graphite.800}"
           graphite-dark: "{base.color.graphite-dark.800}"
@@ -173,7 +173,7 @@ color:
           cobalt: "{base.color.brand.900}"
           cobalt-light: "{base.color.cobalt.900}"
           cobalt-dark: "{base.color.cobalt.900}"
-          bright-dark: "{base.color.acid.900}"
+          lime-dark: "{base.color.acid.900}"
           frost: "{base.color.frost.900}"
           graphite: "{base.color.graphite.900}"
           graphite-dark: "{base.color.graphite-dark.900}"
@@ -187,7 +187,7 @@ color:
           cobalt: "{base.color.brand.950}"
           cobalt-light: "{base.color.cobalt.950}"
           cobalt-dark: "{base.color.cobalt.950}"
-          bright-dark: "{base.color.acid.950}"
+          lime-dark: "{base.color.acid.950}"
           frost: "{base.color.frost.950}"
           graphite: "{base.color.graphite.950}"
           graphite-dark: "{base.color.graphite-dark.950}"
@@ -220,26 +220,70 @@ color:
   info:
     "50":
       $value: "{base.color.sky.50}"
+      $extensions:
+        mode:
+          cobalt-light: "{base.color.cyan.50}"
+          cobalt-dark: "{base.color.cyan.50}"
     "100":
       $value: "{base.color.sky.100}"
+      $extensions:
+        mode:
+          cobalt-light: "{base.color.cyan.100}"
+          cobalt-dark: "{base.color.cyan.100}"
     "200":
       $value: "{base.color.sky.200}"
+      $extensions:
+        mode:
+          cobalt-light: "{base.color.cyan.200}"
+          cobalt-dark: "{base.color.cyan.200}"
     "300":
       $value: "{base.color.sky.300}"
+      $extensions:
+        mode:
+          cobalt-light: "{base.color.cyan.300}"
+          cobalt-dark: "{base.color.cyan.300}"
     "400":
       $value: "{base.color.sky.400}"
+      $extensions:
+        mode:
+          cobalt-light: "{base.color.cyan.400}"
+          cobalt-dark: "{base.color.cyan.400}"
     "500":
       $value: "{base.color.sky.500}"
+      $extensions:
+        mode:
+          cobalt-light: "{base.color.cyan.500}"
+          cobalt-dark: "{base.color.cyan.500}"
     "600":
       $value: "{base.color.sky.600}"
+      $extensions:
+        mode:
+          cobalt-light: "{base.color.cyan.600}"
+          cobalt-dark: "{base.color.cyan.600}"
     "700":
       $value: "{base.color.sky.700}"
+      $extensions:
+        mode:
+          cobalt-light: "{base.color.cyan.700}"
+          cobalt-dark: "{base.color.cyan.700}"
     "800":
       $value: "{base.color.sky.800}"
+      $extensions:
+        mode:
+          cobalt-light: "{base.color.cyan.800}"
+          cobalt-dark: "{base.color.cyan.800}"
     "900":
       $value: "{base.color.sky.900}"
+      $extensions:
+        mode:
+          cobalt-light: "{base.color.cyan.900}"
+          cobalt-dark: "{base.color.cyan.900}"
     "950":
       $value: "{base.color.sky.950}"
+      $extensions:
+        mode:
+          cobalt-light: "{base.color.cyan.950}"
+          cobalt-dark: "{base.color.cyan.950}"
   # The three status ramps move whole onto their dark companions — every
   # step, not just the two the dark canvas lifts — because a platform that
   # carries a ramp as one swatch (Swift, Rust) can only re-point a ramp it
@@ -413,10 +457,26 @@ color:
       $extensions:
         mode:
           dark: "{base.color.red-dark.950}"
+  # Small status marks need more contrast on paper than a tinted wash.
+  # The imported palettes retain their original grades.
+  status-success:
+    $type: color
+    $value: "{base.color.green.600}"
+    $extensions:
+      mode:
+        omarchy: "{base.color.green.500}"
+        dark: "{base.color.green-dark.500}"
+  status-warning:
+    $type: color
+    $value: "{base.color.amber.700}"
+    $extensions:
+      mode:
+        omarchy: "{base.color.amber.400}"
+        dark: "{base.color.amber-dark.400}"
   # The plate the whole app sits on, behind any window or panel. It is the
   # one surface the design cannot be read off — the mockups float on a
   # decorative gradient rather than on a desktop — so each theme carries the
-  # step below its own quietest chrome: Bright Dark continues its ladder's
+  # step below its own quietest chrome: Lime Dark continues its ladder's
   # own rail-to-paper interval one step under the rail, which lands it here.
   canvas:
     $type: color
@@ -427,7 +487,7 @@ color:
         cobalt: "#eeecf6"
         cobalt-light: "#e3edf9"
         cobalt-dark: "#050d18"
-        bright-dark: "#060b12"
+        lime-dark: "#060b12"
         frost: "#e5edf0"
         frost-dark: "#070d11"
         graphite: "#e8e8ec"
@@ -446,7 +506,7 @@ color:
         cobalt: "#ffffff"
         cobalt-light: "#ffffff"
         cobalt-dark: "#0a1525"
-        bright-dark: "#0c141e"
+        lime-dark: "#0c141e"
         frost: "#ffffff"
         frost-dark: "#0d151a"
         graphite: "#ffffff"
@@ -459,8 +519,8 @@ color:
   # inner row. Each value is the card the artboard draws: 4c's #f7f7fa with
   # a .08 edge and 4a's #12141a; 4b's cards are *white* on the warm paper and
   # 4e's are #141d29 on the columns and in the menubar popup. "Off" is away
-  # from the paper in every theme, and Bright's is up where Cobalt's is down —
-  # which is why this role and `surface-chrome` coincide in Bright Light: the
+  # from the paper in every theme, and Lime's is up where Cobalt's is down —
+  # which is why this role and `surface-chrome` coincide in Lime Light: the
   # design draws its cards and its bars in the same white. The columns a
   # window is built out of are `surface-column`, not this. `surface-sunken`
   # is unaffected and still rises on a dark canvas — a groove is cut by
@@ -475,15 +535,15 @@ color:
         cobalt: "#f7f7fa"
         cobalt-light: "#f2f7fd"
         cobalt-dark: "#111f32"
-        bright-dark: "#141d29"
-        frost: "#f2f6f8"
-        frost-dark: "#111a20"
-        graphite: "#f6f6f8"
-        graphite-dark: "#141417"
-        ember: "#f6f1e8"
-        ember-dark: "#191410"
-        nocturne: "#f6f6fa"
-        nocturne-dark: "#232532"
+        lime-dark: "#141d29"
+        frost: "#f7fafa"
+        frost-dark: "#151e24"
+        graphite: "#fafafb"
+        graphite-dark: "#18181b"
+        ember: "#fbf7f0"
+        ember-dark: "#1d1814"
+        nocturne: "#faf9ff"
+        nocturne-dark: "#1d1f2c"
   # One step into the paper: the groove a progress bar, a segmented control
   # or a switch is cut into. Distinct from `surface-muted` because a track
   # that matches the card it sits on stops reading as a track.
@@ -496,7 +556,7 @@ color:
         cobalt: "#e3e3ec"
         cobalt-light: "#dce7f4"
         cobalt-dark: "#21354e"
-        bright-dark: "#1c2734"
+        lime-dark: "#1c2734"
         frost: "#dbe6ea"
         frost-dark: "#23333d"
         graphite: "#e2e2e7"
@@ -524,7 +584,7 @@ color:
         cobalt: "#14162a0f"
         cobalt-light: "#0a25470f"
         cobalt-dark: "#ffffff12"
-        bright-dark: "#f2f4ef12"
+        lime-dark: "#f2f4ef12"
         frost: "#0e1f260f"
         frost-dark: "#ffffff12"
         graphite: "#17171b0f"
@@ -546,14 +606,14 @@ color:
         cobalt: "#f0f0f5"
         cobalt-light: "#eaf2fc"
         cobalt-dark: "#192b42"
-        bright-dark: "#16202c"
-        frost: "#ecf2f4"
+        lime-dark: "#16202c"
+        frost: "#e9f1f2"
         frost-dark: "#18262e"
         graphite: "#efeff2"
         graphite-dark: "#1c1c21"
         ember: "#f2ebdf"
         ember-dark: "#231d16"
-        nocturne: "#eeeef5"
+        nocturne: "#ebebf4"
         nocturne-dark: "#292b31"
   # The lifted thumb inside a groove — the selected segment, a switch knob.
   # Always lighter than the track it rides in, which on a dark canvas means
@@ -567,7 +627,7 @@ color:
         cobalt: "#ffffff"
         cobalt-light: "#ffffff"
         cobalt-dark: "#304865"
-        bright-dark: "#2a3644"
+        lime-dark: "#2a3644"
         frost: "#ffffff"
         frost-dark: "#374b57"
         graphite: "#ffffff"
@@ -595,7 +655,7 @@ color:
         cobalt: "#ffffff"
         cobalt-light: "#ffffff"
         cobalt-dark: "#15263b"
-        bright-dark: "#111a26"
+        lime-dark: "#111a26"
         frost: "#ffffff"
         frost-dark: "#111a20"
         graphite: "#ffffff"
@@ -604,12 +664,9 @@ color:
         ember-dark: "#191410"
         nocturne: "#ffffff"
         nocturne-dark: "#232532"
-  # The bars a window is built out of: a dialog's footer, a table's header,
-  # a titlebar. Cobalt takes the strip one step back from the paper, the
-  # same step a card takes, which is why it looks like `surface-muted` and
-  # is not: Bright inverts the pair, and its bars are pure white on the warm
-  # paper. A footer that borrowed the card fill would sit darker than the
-  # body it closes in exactly the theme where it should sit lighter.
+  # Titlebars, table headers and dialog footers share the chrome fill.
+  # Cobalt matches the sidebar in both appearances. Lime keeps the white
+  # strip over warm paper and the lifted navy strip in dark mode.
   surface-chrome:
     $type: color
     $value: "#ffffff"
@@ -617,9 +674,9 @@ color:
       mode:
         dark: "#12141a"
         cobalt: "#f7f7fa"
-        cobalt-light: "#f2f7fd"
-        cobalt-dark: "#111f32"
-        bright-dark: "#111a26"
+        cobalt-light: "#f7faff"
+        cobalt-dark: "#08111e"
+        lime-dark: "#111a26"
         frost: "#f2f6f8"
         frost-dark: "#111a20"
         graphite: "#f6f6f8"
@@ -633,10 +690,10 @@ color:
   # apart: on 4c the nav is #fafafc beside a #ffffff paper and the cards on
   # it are #f7f7fa, and on 4a the nav and aside recede to #0a0c11 *under* the
   # #0d0f14 paper while the cards on them lift to #12141a. One role for both
-  # left a card in a sidebar the colour of the sidebar. Bright's columns were
-  # already the design's own nav and aside (#f4f3ee, #0a111a) and keep them;
-  # the families with no artboard take their card fill, which is what they
-  # painted before this role existed.
+  # left a card in a sidebar the colour of the sidebar. Lime's columns were
+  # already the design's own nav and aside (#f4f3ee, #0a111a). Cobalt,
+  # Graphite, Frost and Ember share the column fill with the titlebar. Secondary
+  # navigation sits halfway between the column and the document.
   surface-column:
     $type: color
     $value: "#f4f3ee"
@@ -646,7 +703,7 @@ color:
         cobalt: "#fafafc"
         cobalt-light: "#f7faff"
         cobalt-dark: "#08111e"
-        bright-dark: "#0a111a"
+        lime-dark: "#0a111a"
         frost: "#f2f6f8"
         frost-dark: "#111a20"
         graphite: "#f6f6f8"
@@ -661,7 +718,7 @@ color:
   # eight near-identical greys only invites each component to pick a
   # different one.
   #
-  # Bright derives its two quieter steps as alphas of the ink rather than as
+  # Lime derives its two quieter steps as alphas of the ink rather than as
   # separate greys, which is what lets the same pair sit over warm paper and
   # over navy without a value per surface.
   content:
@@ -673,7 +730,7 @@ color:
         cobalt: "#12142a"
         cobalt-light: "#0d203b"
         cobalt-dark: "#f0f6ff"
-        bright-dark: "#f2f4ef"
+        lime-dark: "#f2f4ef"
         frost: "#0e1f26"
         frost-dark: "#eaf3f7"
         graphite: "#17171b"
@@ -694,7 +751,7 @@ color:
         cobalt: "#3c405c"
         cobalt-light: "#2d4462"
         cobalt-dark: "#c2d4eb"
-        bright-dark: "#f2f4efc7"
+        lime-dark: "#f2f4efc7"
         frost: "#2f4c58"
         frost-dark: "#bcd0d9"
         graphite: "#3d3d45"
@@ -722,7 +779,7 @@ color:
         cobalt: "#4a4f6b"
         cobalt-light: "#3c5576"
         cobalt-dark: "#9eb6d3"
-        bright-dark: "#f2f4efb3"
+        lime-dark: "#f2f4efb3"
         frost: "#3a5b68"
         frost-dark: "#93aab5"
         graphite: "#4c4c56"
@@ -740,7 +797,7 @@ color:
         cobalt: "#565b78"
         cobalt-light: "#496282"
         cobalt-dark: "#9eb6d3"
-        bright-dark: "#f2f4efa8"
+        lime-dark: "#f2f4efa8"
         frost: "#456573"
         frost-dark: "#93aab5"
         graphite: "#57575f"
@@ -754,22 +811,23 @@ color:
   # competes with the value it captions.
   content-subtle:
     $type: color
-    $value: "#111c2e94"
+    $value: "#111c2e9e"
     $extensions:
       mode:
         dark: "#8b93b0"
         cobalt: "#8c92aa"
-        cobalt-light: "#7b92ac"
+        cobalt-light: "#607089"
         cobalt-dark: "#849ebc"
-        bright-dark: "#f2f4ef73"
-        frost: "#7794a0"
+        lime-dark: "#f2f4ef80"
+        frost: "#576f78"
         frost-dark: "#7f99a4"
-        graphite: "#8a8a93"
+        graphite: "#6b6b73"
         graphite-dark: "#8a8a93"
-        ember: "#96867a"
+        ember: "#78695f"
         ember-dark: "#94806d"
-        nocturne: "#85889e"
-        nocturne-dark: "#75798c"
+        nocturne: "#6a6b80"
+        nocturne-dark: "#888ca1"
+  # Disabled controls and decorative detail, never an enabled placeholder.
   content-faint:
     $type: color
     $value: "#111c2e78"
@@ -779,7 +837,7 @@ color:
         cobalt: "#a2a7bd"
         cobalt-light: "#99adc3"
         cobalt-dark: "#647e9d"
-        bright-dark: "#f2f4ef61"
+        lime-dark: "#f2f4ef61"
         frost: "#9ab1ba"
         frost-dark: "#62808d"
         graphite: "#a3a3ab"
@@ -790,18 +848,18 @@ color:
         nocturne-dark: "#595d6c"
   # Separators are an alpha of the ink, not a grey, so one hairline reads the
   # same over a card, a sidebar and a popover without a value per surface.
-  # Cobalt uses 8% on paper and 7% on navy. Bright uses 8% in both
-  # appearances. The other drawn families use 13% and 16%.
+  # Cobalt uses 8% on paper and 7% on navy. Lime uses 10% on paper
+  # and 8% on navy. The other drawn families use 13% and 16%.
   border:
     $type: color
-    $value: "#111c2e14"
+    $value: "#111c2e19"
     $extensions:
       mode:
         dark: "#ffffff0f"
         cobalt: "#14162a12"
         cobalt-light: "#09274714"
         cobalt-dark: "#ffffff12"
-        bright-dark: "#f2f4ef14"
+        lime-dark: "#f2f4ef14"
         frost: "#0e1f2621"
         frost-dark: "#ffffff29"
         graphite: "#17171b21"
@@ -811,18 +869,18 @@ color:
         nocturne: "#23242e21"
         nocturne-dark: "#e9e9ed29"
   # Floating surfaces and cards use a stronger edge than inline rows.
-  # Cobalt takes 14% on paper and 13% on navy. Bright takes 9% in both
-  # appearances. The other drawn families take 17% and 20%.
+  # Cobalt takes 14% on paper and 13% on navy. Lime takes 12.5% on paper
+  # and 9% on navy. The other drawn families take 17% and 20%.
   border-strong:
     $type: color
-    $value: "#111c2e17"
+    $value: "#111c2e20"
     $extensions:
       mode:
         dark: "#ffffff17"
         cobalt: "#14162a17"
         cobalt-light: "#09274724"
         cobalt-dark: "#ffffff21"
-        bright-dark: "#f2f4ef17"
+        lime-dark: "#f2f4ef17"
         frost: "#0e1f262b"
         frost-dark: "#ffffff33"
         graphite: "#17171b2b"
@@ -842,7 +900,7 @@ color:
         cobalt: "#5f6478"
         cobalt-light: "#597390"
         cobalt-dark: "#f0f6ff66"
-        bright-dark: "#f2f4ef66"
+        lime-dark: "#f2f4ef66"
         frost: "#456573"
         frost-dark: "#eaf3f766"
         graphite: "#57575f"
@@ -852,10 +910,10 @@ color:
         nocturne: "#23242e8c"
         nocturne-dark: "#e9e9ed66"
   # What is printed on a filled accent control. White on Cobalt Light, navy on Cobalt Dark;
-  # in Bright the primary action is ink navy printed with acid green, and
-  # Bright Dark is that exact pair inverted. This is a role rather than a
+  # in Lime the primary action is ink navy printed with acid green, and
+  # Lime Dark is that exact pair inverted. This is a role rather than a
   # constant precisely because those two disagree — a filled button that
-  # hardcoded white would be illegible on Bright Dark's acid fill.
+  # hardcoded white would be illegible on Lime Dark's acid fill.
   on-accent:
     $type: color
     $value: "#d6ff3f"
@@ -864,7 +922,7 @@ color:
         cobalt: "#ffffff"
         cobalt-light: "#ffffff"
         cobalt-dark: "#061d3b"
-        bright-dark: "#111c2e"
+        lime-dark: "#111c2e"
         frost: "#ffffff"
         frost-dark: "#04171d"
         graphite: "#fafafa"

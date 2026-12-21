@@ -164,7 +164,7 @@ public struct GridList<Item: Identifiable, Content: View>: View {
           if let status {
             Text(status)
               .font(vars.bodyMedium.font)
-              .foregroundStyle(vars.colorContentFaint)
+              .foregroundStyle(vars.colorContentSubtle)
               .frame(height: itemHeight)
           }
           Color.clear.frame(height: 0).id(Target.tail)

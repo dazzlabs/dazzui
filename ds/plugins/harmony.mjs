@@ -114,10 +114,10 @@ export function snapshot(values) {
 }
 
 export function themeData(themes) {
-  // Keep tint exceptions with their owning theme. Inheriting Bright's
+  // Keep tint exceptions with their owning theme. Inheriting Lime's
   // exceptions would make every imported theme repeat the standard recipe.
   const base = snapshot({
-    ...themes['bright-light'],
+    ...themes['lime-light'],
     'control.color.tints': undefined,
   })
   const overrides = Object.fromEntries(
@@ -143,7 +143,7 @@ export function themeData(themes) {
 }
 
 const DRAWN_FAMILIES = [
-  'bright',
+  'lime',
   'cobalt',
   'frost',
   'graphite',

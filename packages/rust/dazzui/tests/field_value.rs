@@ -46,7 +46,7 @@ fn reported_values_keep_block_baselines_and_are_not_editors(cx: &mut TestAppCont
         next: cx.focus_handle().tab_stop(true),
         paints: Rc::new(RefCell::new(Vec::new())),
     });
-    for family in ["bright", "cobalt", "frost", "graphite", "ember", "nocturne"] {
+    for family in ["lime", "cobalt", "frost", "graphite", "ember", "nocturne"] {
         for mode in ["light", "dark"] {
             cx.update(|_, cx| {
                 Theme::set(&format!("{family}-{mode}"), cx);

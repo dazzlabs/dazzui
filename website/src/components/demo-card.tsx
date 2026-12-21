@@ -96,6 +96,7 @@ export function DemoCard({
     <div className="overflow-hidden rounded-card border bg-window">
       {/* Preview stage */}
       <div
+        data-theme-preview=""
         data-theme={localTheme}
         className="demo-stage flex min-h-[120px] w-full items-center justify-center overflow-x-auto px-5 py-8 text-fg"
       >

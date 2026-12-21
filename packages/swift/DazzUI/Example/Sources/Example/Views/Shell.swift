@@ -44,13 +44,21 @@ struct Shell: View {
         onCollapse: { withAnimation(vars.motion) { listOpen = false } }
       )
       VStack(spacing: 0) {
-        Toolbar(
-          story: story,
-          // The change that reflows the window is made in the kit's motion, so
-          // the pane beside the column travels with its edge.
-          toggleList: { withAnimation(vars.motion) { listOpen.toggle() } },
-          toggleThemes: { withAnimation(vars.motion) { themesOpen.toggle() } }
-        )
+        WindowTitlebar(
+          title: story?.name ?? "Overview",
+          subtitle: story.map { "\($0.examples.count) examples" } ?? "\(GalleryStories.all.count) components",
+          draggable: false,
+          leading: {
+            IconButton(label: "Toggle sidebar ⌘B", action: { withAnimation(vars.motion) { listOpen.toggle() } }) {
+              Icon(.panelLeft20Regular)
+            }
+          }
+        ) {
+          Spacer()
+          IconButton(label: "Toggle theme panel", action: { withAnimation(vars.motion) { themesOpen.toggle() } }) {
+            Icon(.panelRight20Regular)
+          }
+        }
         Group {
           if let story {
             Document(story: story).id(story.id)
@@ -156,44 +164,6 @@ private struct ComponentList: View {
           }
         }
       }
-    }
-  }
-}
-
-/* The toolbar ---------------------------------------------------------- */
-
-private struct Toolbar: View {
-  let story: GalleryStory?
-  let toggleList: () -> Void
-  let toggleThemes: () -> Void
-
-  @Environment(\.theme) private var theme
-
-  var body: some View {
-    let vars = theme.vars
-    HStack(spacing: vars.spacing2) {
-      // The label is the accessible name and the tooltip both, so the button
-      // surfaces it itself.
-      IconButton(label: "Toggle sidebar ⌘B", action: toggleList) {
-        Icon(.panelLeft20Regular)
-      }
-      HStack(alignment: .firstTextBaseline, spacing: vars.spacing2) {
-        Text(story?.name ?? "Overview").fontWeight(.bold)
-        Text(story.map { "\($0.examples.count) examples" } ?? "\(GalleryStories.all.count) components")
-          .font(.system(size: vars.captionLarge.size))
-          .foregroundStyle(vars.colorContentSecondary)
-      }
-      .padding(.leading, vars.spacing1)
-      Spacer()
-      IconButton(label: "Toggle theme panel", action: toggleThemes) {
-        Icon(.panelRight20Regular)
-      }
-    }
-    .padding(.horizontal, vars.spacing4)
-    .frame(height: vars.frameTitlebarSize)
-    .background(vars.colorSurfaceChrome)
-    .overlay(alignment: .bottom) {
-      Rectangle().fill(vars.colorBorder).frame(height: vars.strokeHairline)
     }
   }
 }

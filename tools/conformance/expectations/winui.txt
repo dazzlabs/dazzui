@@ -1,7 +1,7 @@
 # Checks WinUI fails today. A line may only be deleted — see specs/conformance.md.
-# Written from the run at 6486660 over cobalt-light, cobalt-dark, bright-light, bright-dark, frost-light, frost-dark, graphite-light, graphite-dark, ember-light, ember-dark, nocturne-light, nocturne-dark.
+# Written from the run at 6486660 over cobalt-light, cobalt-dark, lime-light, lime-dark, frost-light, frost-dark, graphite-light, graphite-dark, ember-light, ember-dark, nocturne-light, nocturne-dark.
 # `*` for the theme is every theme a run measures; for the property, a specimen missing as a whole.
-# Structural checks were pruned after the component alignment pass over cobalt-light and bright-dark; the width checks below remain from the run above.
+# Structural checks were pruned after the component alignment pass over cobalt-light and lime-dark; the width checks below remain from the run above.
 
 *               action-bar/0/1               width
 *               action-bar/0/2               width
@@ -152,14 +152,14 @@
 *               segmented-control/1/2        width
 *               segmented-control/3/0        width
 *               segmented-control/preview/0  width
-bright-light    select/1/1                   fill
+lime-light    select/1/1                   fill
 ember-dark      select/1/1                   fill
 ember-light     select/1/1                   fill
 frost-dark      select/1/1                   fill
 graphite-dark   select/1/1                   fill
 nocturne-dark   select/1/1                   fill
 cobalt-dark     select/1/1                   fill
-bright-light    select/1/1                   ink
+lime-light    select/1/1                   ink
 ember-dark      select/1/1                   ink
 ember-light     select/1/1                   ink
 frost-dark      select/1/1                   ink
@@ -190,7 +190,7 @@ nocturne-light  select/1/1                   strokeColor
 *               tag/preview/0                width
 *               tag/preview/1                width
 *               tag/preview/2                width
-bright-light    text-field/1/2               fill
+lime-light    text-field/1/2               fill
 ember-dark      text-field/1/2               fill
 ember-light     text-field/1/2               fill
 frost-dark      text-field/1/2               fill

@@ -43,7 +43,7 @@ final class OmarchyTests: XCTestCase {
 
   func testShellStyleDefaultMatchesGeneratedOmarchyTypography() {
     XCTAssertEqual(
-      typeMetrics(OmarchyShellStyle().apply(to: .brightLight)),
+      typeMetrics(OmarchyShellStyle().apply(to: .limeLight)),
       typeMetrics(.omarchyTokyoNightDark)
     )
   }
@@ -54,14 +54,14 @@ final class OmarchyTests: XCTestCase {
       [scale.caption, scale.bodySmall, scale.body, scale.subtitle],
       [12, 14, 15, 16]
     )
-    let vars = scale.apply(to: .brightLight)
+    let vars = scale.apply(to: .limeLight)
     XCTAssertEqual(vars.bodyMedium.size, 15)
     XCTAssertEqual(vars.bodyMedium.lineHeight, 20)
     XCTAssertEqual(vars.labelMedium.size, 15)
     XCTAssertEqual(vars.labelMedium.lineHeight, 15)
     XCTAssertEqual(vars.captionSmall.size, 12)
     // Headlines are not the shell's to move.
-    XCTAssertEqual(vars.headlineSmall, ThemeVariables.brightLight.headlineSmall)
+    XCTAssertEqual(vars.headlineSmall, ThemeVariables.limeLight.headlineSmall)
   }
 
   func testShellStyleTakesPinnedStepAndUsersFileOverThemes() {

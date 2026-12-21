@@ -16,7 +16,7 @@ use crate::theme::ActiveTheme;
 type OnCheckedChange = Rc<dyn Fn(bool, &mut Window, &mut App) + 'static>;
 
 /// A track that carries the state and a thumb that sits at the end saying
-/// which. Off is a faint thumb in the grey groove; on, the track takes the
+/// which. Off is a muted thumb in the grey groove; on, the track takes the
 /// filled recipe and the thumb its content colour.
 #[derive(IntoElement)]
 pub struct Switch {
@@ -125,7 +125,7 @@ impl RenderOnce for Switch {
                 .bg(if checked {
                     filled.content
                 } else {
-                    t.color_content_faint.hsla()
+                    t.color_content_muted.hsla()
                 }),
             thumb_id,
             t,

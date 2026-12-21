@@ -9,7 +9,7 @@
   --window: var(--color-surface);
   --chrome: var(--color-surface-chrome);
   --sidebar: var(--color-surface-column);
-  --rail: var(--color-surface-column);
+  --rail: color-mix(in srgb, var(--color-surface-column) 50%, var(--color-surface));
   --raised: var(--color-surface-raised);
   --card: var(--color-surface-muted);
   --subtle: var(--color-surface-subtle);
@@ -41,16 +41,10 @@
   --fg-control: var(--color-content-secondary);
   --on-accent: var(--color-on-accent);
 
-  --accent: light-dark(var(--color-primary-600), var(--color-primary-500));
-  --accent-hover: light-dark(
-    var(--color-primary-700),
-    var(--color-primary-400)
-  );
-  --accent-text: light-dark(var(--color-primary-700), var(--color-primary-300));
-  --accent-text-strong: light-dark(
-    var(--color-primary-800),
-    var(--color-primary-200)
-  );
+  --accent: var(--dz-primary-filled-surface-normal);
+  --accent-hover: var(--dz-primary-filled-surface-hovered);
+  --accent-text: var(--dz-primary-plain-content-normal);
+  --accent-text-strong: var(--dz-primary-plain-content-hovered);
   --highlight: var(--accent);
   --selection: var(--accent);
   --selection-fg: var(--on-accent);
@@ -98,19 +92,6 @@
   --elevation-ball: var(--shadow-sm);
 }
 
-/* Cobalt inherits its ring from the shared theme and uses the same blue
-   grades for site actions and component buttons. */
-:root:not(:where([data-theme^='cobalt-'])),
-[data-theme]:not(:where([data-theme^='cobalt-'])) {
-  --focus-ring: color-mix(in srgb, var(--accent) 45%, transparent);
-}
-
-[data-theme='cobalt-light'],
-[data-theme='cobalt-dark'] {
-  --accent: var(--dz-primary-filled-surface-normal);
-  --accent-hover: var(--dz-primary-filled-surface-hovered);
-}
-
 :root {
   color-scheme: light dark;
 }
@@ -125,43 +106,41 @@
   color-scheme: dark;
 }
 
-/* Bright Light — warm paper, ink navy, acid green marker, pill controls */
+/* Lime Light — warm paper, ink navy, acid green marker, pill controls */
 :root:not([data-theme]),
-[data-theme='bright-light'] {
+[data-theme='lime-light'] {
   color-scheme: light;
-  --accent: #111c2e;
-  --accent-hover: #1c2a41;
-  --on-accent: #d6ff3f;
-  --accent-text: #111c2e;
-  --accent-text-strong: #111c2e;
-  --highlight: #d6ff3f;
-  --accent-surface: #f6fae2;
-  --accent-surface-alt: #f1f7d2;
-  --accent-hairline: #d6ff3f;
+  --accent: var(--base-color-ink-600);
+  --accent-hover: var(--base-color-ink-700);
+  --on-accent: var(--base-color-acid-500);
+  --accent-text: var(--base-color-ink-600);
+  --accent-text-strong: var(--base-color-ink-600);
+  --highlight: var(--base-color-acid-500);
+  --accent-surface: var(--base-color-acid-50);
+  --accent-surface-alt: var(--base-color-acid-100);
+  --accent-hairline: var(--base-color-acid-500);
   --accent-ring: color-mix(in srgb, var(--highlight) 50%, transparent);
-  --focus-ring: color-mix(in srgb, var(--accent) 45%, transparent);
   --accent-mark: #e6f77a;
-  --accent-mark-fg: #111c2e;
+  --accent-mark-fg: var(--base-color-ink-600);
   --corner-box: 14px;
   --corner-card: 12px;
 }
 
-/* Bright Dark — deep ink navy, warm paper text, acid green accent */
-[data-theme='bright-dark'] {
+/* Lime Dark — deep ink navy, warm paper text, acid green accent */
+[data-theme='lime-dark'] {
   color-scheme: dark;
-  --accent: #d6ff3f;
-  --accent-hover: #c2ea2c;
-  --on-accent: #111c2e;
-  --accent-text: #d6ff3f;
-  --accent-text-strong: #e9ff8f;
-  --highlight: #d6ff3f;
+  --accent: var(--base-color-acid-500);
+  --accent-hover: var(--base-color-acid-600);
+  --on-accent: var(--base-color-ink-600);
+  --accent-text: var(--base-color-acid-500);
+  --accent-text-strong: var(--base-color-acid-200);
+  --highlight: var(--base-color-acid-500);
   --accent-surface: color-mix(in srgb, var(--accent) 8%, transparent);
   --accent-surface-alt: color-mix(in srgb, var(--accent) 12%, transparent);
-  --accent-hairline: #d6ff3f;
+  --accent-hairline: var(--base-color-acid-500);
   --accent-ring: color-mix(in srgb, var(--accent) 35%, transparent);
-  --focus-ring: color-mix(in srgb, var(--accent) 55%, transparent);
   --accent-mark: color-mix(in srgb, var(--accent) 22%, transparent);
-  --accent-mark-fg: #e9ff8f;
+  --accent-mark-fg: var(--base-color-acid-200);
   --corner-box: 14px;
   --corner-card: 12px;
 }

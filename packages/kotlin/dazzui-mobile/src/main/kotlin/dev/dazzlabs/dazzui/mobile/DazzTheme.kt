@@ -13,7 +13,7 @@ import dev.dazzlabs.dazzui.mobile.generated.dazzColorScheme
  */
 @Composable
 fun DazzTheme(
-    family: DazzThemeFamily = DazzThemeFamily.Bright,
+    family: DazzThemeFamily = DazzThemeFamily.Lime,
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {

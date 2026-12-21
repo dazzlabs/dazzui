@@ -274,7 +274,7 @@ void main() {
     (tester) async {
       Widget row() => PreferenceRow(title: 'Open', onOpen: () {});
       await tester.pumpWidget(host(row()));
-      await tester.pumpWidget(host(row(), theme: ThemeData.brightLight()));
+      await tester.pumpWidget(host(row(), theme: ThemeData.limeLight()));
       final decoration =
           tester
                   .widget<DecoratedBox>(
@@ -288,7 +288,7 @@ void main() {
       expect(
         decoration.borderRadius,
         BorderRadius.circular(
-          ThemeData.brightLight().vars.controlContainerRadius,
+          ThemeData.limeLight().vars.controlContainerRadius,
         ),
       );
       expect(

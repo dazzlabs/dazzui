@@ -44,7 +44,8 @@
 }
 
 .dz-search-field__input::placeholder {
-  color: var(--color-content-faint);
+  color: var(--color-content-muted);
+  opacity: 1;
 }
 
 /* The browser's own clear button would sit beside ours. */

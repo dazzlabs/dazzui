@@ -267,7 +267,7 @@ pub fn run(options: Options, cx: &mut App) {
             },
             |_, cx| {
                 cx.new(|_| Stage {
-                    theme: Theme::named("bright-light").unwrap(),
+                    theme: Theme::named("lime-light").unwrap(),
                     scene: None,
                 })
             },

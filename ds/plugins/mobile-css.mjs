@@ -40,9 +40,9 @@ export default function mobileCSSPlugin({ modeSelectors = [] } = {}) {
   }
 }
 
-/** Every theme by name, with the modes it applies, Bright Light first. */
+/** Every theme by name, with the modes it applies, Lime Light first. */
 export function collectThemes(modeSelectors) {
-  const themes = new Map([['bright-light', []]])
+  const themes = new Map([['lime-light', []]])
   for (const { mode, selectors = [] } of modeSelectors) {
     for (const selector of selectors) {
       const name = /\[data-theme='([^']+)'\]/.exec(selector)?.[1]

@@ -36,7 +36,7 @@ public sealed class SectionLabel : Surface
     protected override void RefreshAppearance()
     {
         Foreground = Accent is WidgetTint accent ? Theme.Recipe(ControlVariant.Plain, accent, "content")
-            : Theme.Brush(Faint ? "color.content-faint" : "color.content-subtle");
+            : Theme.Brush(Faint ? "color.content-subtle" : "color.content-muted");
         Theme.Typography(this, "labelTiny");
         Skin.TextLine(this, Theme.Text("", "labelTiny").LineHeight);
     }

@@ -29,7 +29,7 @@ function rng(seed) {
 const pick = (r, list) => list[Math.floor(r() * list.length)]
 
 const THEMES = {
-  'bright-light': {
+  'lime-light': {
     surface: '#fbfaf7',
     column: '#f4f3ee',
     ink: '#111c2e',
@@ -37,7 +37,7 @@ const THEMES = {
     accent: '#111c2e',
     onAccent: '#d6ff3f',
   },
-  'bright-dark': {
+  'lime-dark': {
     surface: '#0c141e',
     column: '#060b12',
     ink: '#f2f4ef',

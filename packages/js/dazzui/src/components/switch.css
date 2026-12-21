@@ -34,14 +34,11 @@
   outline-offset: var(--focus-offset);
 }
 
-/* The thumb changes colour with the state: faint ink while off — a grey
-   thumb in a grey groove, deliberately low-contrast, "off" — and only
-   brightens once the track fills. A white thumb in the off groove reads
-   nearly as loud as the on state. */
+/* The off thumb needs 3:1 against the groove, even on a dark canvas. */
 .dz-switch__thumb {
   display: block;
   border-radius: var(--radius-full);
-  background-color: var(--color-content-faint);
+  background-color: var(--color-content-muted);
   transition: background-color var(--motion-duration) var(--motion-easing);
 }
 

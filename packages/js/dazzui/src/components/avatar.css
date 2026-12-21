@@ -4,7 +4,7 @@
  * rather than joining the shared state machine, because nothing here responds
  * to a pointer.
  *
- * Square avatars keep a finite corner in Bright, even at the smallest size.
+ * Square avatars keep a finite corner in Lime, even at the smallest size.
  */
 .dz-avatar {
   display: inline-flex;

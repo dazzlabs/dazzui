@@ -82,3 +82,47 @@ test('Cobalt resolves both appearance IDs and pairs blue actions with their own 
     )
   }
 })
+
+test('Cobalt titlebar matches the sidebar in both appearances', () => {
+  for (const name of ['cobalt-light', 'cobalt-dark']) {
+    const theme = themes[name]
+    assert.deepEqual(
+      theme['color.surface-chrome'],
+      theme['color.surface-column'],
+      name
+    )
+  }
+})
+
+test('drawn themes guard quiet text, resting marks and sidebar cards', () => {
+  for (const [name, role, host, expected] of [
+    ['graphite-light', 'content-nav', 'secondary sidebar', '4.5'],
+    ['lime-dark', 'content-subtle', 'surface-chrome', '4.5'],
+    ['lime-light', 'content-subtle', 'surface-muted', '4.5'],
+    ['lime-light', 'content-muted', 'surface-raised', '4.5'],
+    ['cobalt-dark', 'content-secondary', 'surface-raised', '4.5'],
+    ['graphite-dark', 'content-muted', 'surface-sunken', '3'],
+    ['ember-light', 'status-warning', 'surface-column', '3'],
+    ['frost-light', 'status-success', 'surface-overlay', '3'],
+    ['nocturne-dark', 'danger.500', 'surface', '3'],
+  ]) {
+    const snapshot = structuredClone(themes[name])
+    // Retain the original RGB but make the ink almost transparent.
+    snapshot['color.' + role][0] = 1
+    const failures = controlFailures(name, snapshot)
+    assert.ok(
+      failures.some(
+        f =>
+          f.includes(`color.${role} on ${host}:`) &&
+          f.endsWith('needs ' + expected)
+      ),
+      `${name}: ${role} on ${host}`
+    )
+  }
+  const snapshot = structuredClone(themes['nocturne-light'])
+  snapshot['color.surface-column'] = snapshot['color.surface-muted']
+  snapshot['color.primary.700'] = snapshot['color.surface']
+  const failures = controlFailures('nocturne-light', snapshot)
+  assert.ok(failures.some(f => f.includes('surface-column vs surface-muted')))
+  assert.ok(failures.some(f => f.includes('primary status on surface:')))
+})

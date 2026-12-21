@@ -6,19 +6,19 @@
   width: var(--spacing-1-5);
   height: var(--spacing-1-5);
   border-radius: var(--radius-full);
-  background-color: var(--color-border-strong);
+  background-color: var(--color-border-muted);
 }
 
 .dz-status-dot[data-status='primary'] {
-  background-color: var(--color-primary-500);
+  background-color: var(--dz-primary-filled-surface-normal);
 }
 
 .dz-status-dot[data-status='success'] {
-  background-color: var(--color-success-500);
+  background-color: var(--color-status-success);
 }
 
 .dz-status-dot[data-status='warning'] {
-  background-color: var(--color-warning-400);
+  background-color: var(--color-status-warning);
 }
 
 .dz-status-dot[data-status='danger'] {

@@ -5,17 +5,17 @@
 
 use crate::theme::{Appearance, ThemeFamilyMeta, ThemeGroup, ThemeGroupInfo, ThemeMeta};
 
-pub const DEFAULT_THEME_FAMILY: &str = "bright";
-pub const DEFAULT_THEME: &str = "bright-light";
+pub const DEFAULT_THEME_FAMILY: &str = "lime";
+pub const DEFAULT_THEME: &str = "lime-light";
 
 pub const DRAWN_THEME_FAMILIES: &[&str] =
-    &["bright", "cobalt", "frost", "graphite", "ember", "nocturne"];
+    &["lime", "cobalt", "frost", "graphite", "ember", "nocturne"];
 
 pub const THEME_GROUPS: &[ThemeGroupInfo] = &[
     ThemeGroupInfo {
         id: ThemeGroup::Drawn,
         title: "DazzUI",
-        families: &["bright", "cobalt", "frost", "graphite", "ember", "nocturne"],
+        families: &["lime", "cobalt", "frost", "graphite", "ember", "nocturne"],
     },
     ThemeGroupInfo {
         id: ThemeGroup::Omarchy,
@@ -51,11 +51,11 @@ pub const THEME_GROUPS: &[ThemeGroupInfo] = &[
 
 pub const THEME_FAMILIES: &[ThemeFamilyMeta] = &[
     ThemeFamilyMeta {
-        family: "bright",
-        title: "Bright",
+        family: "lime",
+        title: "Lime",
         group: ThemeGroup::Drawn,
-        light: "bright-light",
-        dark: "bright-dark",
+        light: "lime-light",
+        dark: "lime-dark",
     },
     ThemeFamilyMeta {
         family: "cobalt",
@@ -264,21 +264,21 @@ pub const THEME_FAMILIES: &[ThemeFamilyMeta] = &[
 
 pub const THEME_META: &[ThemeMeta] = &[
     ThemeMeta {
-        name: "bright-light",
-        family: "bright",
+        name: "lime-light",
+        family: "lime",
         appearance: Appearance::Light,
         group: ThemeGroup::Drawn,
-        title: "Bright Light",
-        family_title: "Bright",
+        title: "Lime Light",
+        family_title: "Lime",
         is_default: true,
     },
     ThemeMeta {
-        name: "bright-dark",
-        family: "bright",
+        name: "lime-dark",
+        family: "lime",
         appearance: Appearance::Dark,
         group: ThemeGroup::Drawn,
-        title: "Bright Dark",
-        family_title: "Bright",
+        title: "Lime Dark",
+        family_title: "Lime",
         is_default: false,
     },
     ThemeMeta {

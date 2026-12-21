@@ -6,7 +6,7 @@
 # a window. They are neutral and tight — AppKit surfaces separate by shadow,
 # not by a coloured glow.
 #
-# Bright, the default on `:root`, tints these with its ink rather than with
+# Lime, the default on `:root`, tints these with its ink rather than with
 # black, so a shadow over warm paper reads as the paper's own depth. Cobalt's
 # black set is the baseline every other theme is written over; see
 # `cobalt`'s mode.

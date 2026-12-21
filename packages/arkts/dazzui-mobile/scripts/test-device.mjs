@@ -145,7 +145,7 @@ await byText('Notifications off')
 await click(await byId('terms-checkbox', true))
 assert.equal((await byId('terms-checkbox')).checked, 'true')
 await click(await byId('family-select'))
-await click(await byText('bright'))
+await click(await byText('lime'))
 await click(await byId('appearance-select'))
 await click(await byText('Dark'))
 await click(await byText('Explore'))
@@ -157,7 +157,7 @@ console.log(
 )
 
 // Leave the gallery open and preserve evidence under its ignored build tree.
-launch('--ps', 'family', 'bright', '--ps', 'appearance', 'dark')
+launch('--ps', 'family', 'lime', '--ps', 'appearance', 'dark')
 await byText('Continue')
 const output = fileURLToPath(
   new URL('../example/entry/build/mobile-dark.jpeg', import.meta.url)

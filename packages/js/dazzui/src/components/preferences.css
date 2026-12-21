@@ -202,7 +202,7 @@
 .dz-preference-row[data-interactive='true'] {
   cursor: pointer;
   /* The row's own corner is the shared one for a box that grows: the control
-     step everywhere, the container step in Bright, where the control step is a
+     step everywhere, the container step in Lime, where the control step is a
      pill that would stretch across the column. */
   border-radius: var(--control-container-radius);
   /* Pulled out and pushed back in, so the wash is wider than the text while

@@ -50,8 +50,8 @@ class SectionLabel extends StatelessWidget {
     final ThemeVariables vars = Theme.of(context).vars;
 
     Color color = switch (tone) {
-      SectionLabelTone.faint => vars.colorContentFaint,
-      SectionLabelTone.normal => vars.colorContentSubtle,
+      SectionLabelTone.faint => vars.colorContentSubtle,
+      SectionLabelTone.normal => vars.colorContentMuted,
     };
     if (tint != null) {
       final ColorSwatch<int> ramp = switch (tint!) {

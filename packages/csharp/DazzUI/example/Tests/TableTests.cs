@@ -99,9 +99,9 @@ internal static class TableTests
         var expected = table.Theme.Alpha("color.danger.600", table.Theme.Number("wash.surface"));
         Check(selected.Color == expected.Color, "An active table row did not inherit the table's tint.");
 
-        table.Theme = new UI.Theme("bright-dark");
+        table.Theme = new UI.Theme("lime-dark");
         await Settle(shell);
-        Check(row.Active && ReferenceEquals(status.Content, badge) && row.Theme.Name == "bright-dark",
+        Check(row.Active && ReferenceEquals(status.Content, badge) && row.Theme.Name == "lime-dark",
             "A table theme change replaced content or lost controlled state.");
         var extra = new UI.TableRow { Interactive = true };
         extra.Children.Add(new UI.TableCell { Content = "api" });

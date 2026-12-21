@@ -9,11 +9,11 @@ import { resolveThemes, themeModes } from './resolve.mjs'
  * block of overrides — but it has something Dart and Swift lack: struct
  * update syntax in a `const`. Every theme is therefore resolved whole here,
  * by the same walk WinUI's snapshot takes, and written as only the fields
- * that differ from Bright Light's — the default, and the whole base struct:
+ * that differ from Lime Light's — the default, and the whole base struct:
  *
  *     pub const COBALT_LIGHT: ThemeTokens = ThemeTokens {
  *         color_canvas: Color(0xeeecf6ff),
- *         ..BRIGHT_LIGHT
+ *         ..LIME_LIGHT
  *     };
  *
  * so the diff a token change makes is the diff it reads as, and nothing is
@@ -62,8 +62,8 @@ export function generateCatalog(modeSelectors = []) {
     '',
     'use crate::theme::{Appearance, ThemeFamilyMeta, ThemeGroup, ThemeGroupInfo, ThemeMeta};',
     '',
-    'pub const DEFAULT_THEME_FAMILY: &str = "bright";',
-    'pub const DEFAULT_THEME: &str = "bright-light";',
+    'pub const DEFAULT_THEME_FAMILY: &str = "lime";',
+    'pub const DEFAULT_THEME: &str = "lime-light";',
     '',
     `pub const DRAWN_THEME_FAMILIES: &[&str] = &[${drawn.map(f => JSON.stringify(f)).join(', ')}];`,
     '',
@@ -101,7 +101,7 @@ const RAMP_STEP = /^(color\.[a-z]+)\.(\d+)$/
 const PAINT_LEAF = /^(.+)\.(shade|alpha|color)$/
 
 /** The theme `:root` holds: the fields a const names only the changes from. */
-const BASE = 'bright-light'
+const BASE = 'lime-light'
 
 export function generate(tokens, modeSelectors, { generator = 'gpui' } = {}) {
   const themes = resolveThemes(tokens, modeSelectors)

@@ -166,13 +166,13 @@ function generateColorsFile(tokens) {
 /**
  * Every theme the graph carries, by the name \`data-theme\` gives it — the
  * drawn families first, each light then dark, then the imported ones in
- * their files' order. Bright Light is the default: its variables are the
+ * their files' order. Lime Light is the default: its variables are the
  * initialiser's own defaults.
  */
 function generateThemeNameFile(modeSelectors) {
   const seen = [
-    'bright-light',
-    'bright-dark',
+    'lime-light',
+    'lime-dark',
     ...collectThemes(modeSelectors).keys(),
   ]
   const families = [
@@ -326,7 +326,7 @@ function generateThemeVariablesFile(
   const { stored, computed } = buildMembers(categories, tokens)
 
   const lookup = tintLookup(
-    ['bright-light', ...collectThemes(modeSelectors).keys()],
+    ['lime-light', ...collectThemes(modeSelectors).keys()],
     true,
     !systemSizing
   )
@@ -335,7 +335,7 @@ function generateThemeVariablesFile(
   stored.push({
     name: 'tintProfile',
     type: 'Int',
-    value: String(lookup.id('bright-light')),
+    value: String(lookup.id('lime-light')),
     doc: '',
   })
   const params = stored.map(
@@ -767,7 +767,7 @@ function collectSemanticRamps(tokens) {
   return ramps
 }
 
-/** One `ThemeVariables` per theme, beside the Bright Light default. */
+/** One `ThemeVariables` per theme, beside the Lime Light default. */
 function generateThemeInstances(tokens, modeSelectors, stored, lookup) {
   const themes = collectThemes(modeSelectors)
   // Swift matches an initialiser's arguments in declaration order, so an
@@ -787,8 +787,8 @@ function generateThemeInstances(tokens, modeSelectors, stored, lookup) {
   const blocks = [
     `
 public extension ThemeVariables {
-  /// Bright Light — the default every other theme is written against.
-  static let brightLight = ThemeVariables()`,
+  /// Lime Light — the default every other theme is written against.
+  static let limeLight = ThemeVariables()`,
   ]
 
   for (const [theme, modes] of themes) {
@@ -913,7 +913,7 @@ public extension ThemeVariables {
     )
 
     blocks.push(`
-  /// The \`${theme}\` counterpart of \`\`brightLight\`\`.
+  /// The \`${theme}\` counterpart of \`\`limeLight\`\`.
   ///
   /// Every token that moves under this theme is named here; the rest fall
   /// through to the initialiser's defaults, and the computed properties
@@ -1350,7 +1350,7 @@ function tokenIdToVarName(id) {
   return /^\d/.test(name) ? `n${name}` : name
 }
 
-/** `bright-dark` -> `brightDark`, for a ramp or theme constant. */
+/** `lime-dark` -> `limeDark`, for a ramp or theme constant. */
 function swiftName(name) {
   const words = name.split(/[-_\s]+/).filter(Boolean)
   return words

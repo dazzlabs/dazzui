@@ -82,7 +82,7 @@ void main() {
           .checked,
       isTrue,
     );
-    await tester.pumpWidget(control(ThemeData.brightLight()));
+    await tester.pumpWidget(control(ThemeData.limeLight()));
     await tester.pump();
     expect(await pixel(4, 12), rgb(themeVariables.colorSurfaceColumn));
     expect(
@@ -143,7 +143,7 @@ void main() {
   testWidgets('adjacent theme rows balance their lines and clear both rings', (
     tester,
   ) async {
-    final vars = ThemeData.brightLight().vars;
+    final vars = ThemeData.limeLight().vars;
     final gap = vars.preferencesThemeSwatchesGap;
     final stride = vars.controlSmallSize * 1.5 + gap;
     const titleWidth = 50.0;

@@ -52,7 +52,7 @@ internal static class ToastTests
         UI.FeedbackMotion.SetEnabledForTest(false);
         try
         {
-            foreach (var name in new[] { "cobalt-light", "bright-dark", "graphite-light" })
+            foreach (var name in new[] { "cobalt-light", "lime-dark", "graphite-light" })
             {
                 var theme = scope.Theme = new UI.Theme(name);
                 var closed = 0; var invoked = 0;

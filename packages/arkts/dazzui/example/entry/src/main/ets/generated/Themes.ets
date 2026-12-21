@@ -6,8 +6,8 @@ export const THEME_GROUPS: ThemeGroup[] = [
     "title": "DazzUI",
     "families": [
       {
-        "value": "bright",
-        "title": "Bright"
+        "value": "lime",
+        "title": "Lime"
       },
       {
         "value": "cobalt",

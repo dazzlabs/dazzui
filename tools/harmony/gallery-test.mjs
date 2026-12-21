@@ -529,7 +529,7 @@ await check('button-paint', async () => {
     assert.ok(button?.id, 'Actual native button inside ' + address)
     return button
   }
-  for (const theme of ['cobalt-light', 'cobalt-dark', 'bright-light']) {
+  for (const theme of ['cobalt-light', 'cobalt-dark', 'lime-light']) {
     await launch('button', [
       '--ps',
       'sizing',
@@ -604,7 +604,7 @@ await check('shadows', async () => {
   )
   fs.mkdirSync(directory, { recursive: true })
   const reports = []
-  for (const theme of ['cobalt-light', 'cobalt-dark', 'bright-light']) {
+  for (const theme of ['cobalt-light', 'cobalt-dark', 'lime-light']) {
     for (const inactive of [false, true]) {
       const file = await captureWindowPaint(directory, theme, inactive)
       const report = checkShadowPaint(file, themes)
@@ -624,7 +624,7 @@ await check('shadows', async () => {
   reports.push(report)
   console.log(JSON.stringify(reports, null, 2))
   console.log(
-    'Native Gaussian window shadow pixels passed on four straight edges in Cobalt light/dark and Bright light; Omarchy stays shadowless'
+    'Native Gaussian window shadow pixels passed on four straight edges in Cobalt light/dark and Lime light; Omarchy stays shadowless'
   )
 })
 
@@ -732,7 +732,7 @@ await check('window-control-paint', async () => {
   fs.mkdirSync(directory, { recursive: true })
   const themes = option('--paint-theme')
     ? [option('--paint-theme')]
-    : ['cobalt-light', 'cobalt-dark', 'bright-light']
+    : ['cobalt-light', 'cobalt-dark', 'lime-light']
   const platforms = option('--paint-platform')
     ? [option('--paint-platform')]
     : ['macos', 'macos15']
@@ -957,7 +957,7 @@ await check('window-title', async () => {
   const story = stories.find(story => story.id === 'window-frame')
   for (const theme of option('--paint-theme')
     ? [option('--paint-theme')]
-    : ['cobalt-light', 'cobalt-dark', 'bright-light']) {
+    : ['cobalt-light', 'cobalt-dark', 'lime-light']) {
     await launch('window-frame', [
       '--ps',
       'sizing',
@@ -1129,8 +1129,8 @@ await check('window-title-live', async () => {
   for (const [theme, trigger] of [
     ['cobalt-light', null],
     ['cobalt-dark', 'appearance-toggle'],
-    ['bright-dark', 'theme-bright'],
-    ['bright-light', 'appearance-toggle'],
+    ['lime-dark', 'theme-lime'],
+    ['lime-light', 'appearance-toggle'],
     ['cobalt-light', 'theme-cobalt'],
   ]) {
     if (trigger)
@@ -2524,7 +2524,7 @@ await check('button-surfaces', async () => {
   ]
   const sizes = ['small', 'medium', 'large']
   const results = []
-  for (const theme of ['cobalt-light', 'cobalt-dark', 'bright-light']) {
+  for (const theme of ['cobalt-light', 'cobalt-dark', 'lime-light']) {
     await launch('', [
       '--pb',
       'paintTest',
@@ -2640,7 +2640,7 @@ await check('button-focus', async () => {
   )
   fs.mkdirSync(directory, { recursive: true })
   const results = []
-  for (const theme of ['cobalt-light', 'cobalt-dark', 'bright-light']) {
+  for (const theme of ['cobalt-light', 'cobalt-dark', 'lime-light']) {
     await launch('', [
       '--pb',
       'paintTest',
@@ -3613,7 +3613,7 @@ await check('toast-paint', async () => {
   )
   fs.mkdirSync(directory, { recursive: true })
   const reports = []
-  for (const theme of ['cobalt-light', 'cobalt-dark', 'bright-light']) {
+  for (const theme of ['cobalt-light', 'cobalt-dark', 'lime-light']) {
     for (const long of [false, true]) {
       await launch('', [
         '--pb',
@@ -4678,7 +4678,7 @@ await check('slider-paint', async () => {
     : [
         'cobalt-light',
         'cobalt-dark',
-        'bright-light',
+        'lime-light',
         'omarchy-tokyo-night-dark',
       ]) {
     await launch('', [
@@ -5381,7 +5381,7 @@ await check('dialog', async () => {
       .map(byte => byte.toString(16).padStart(2, '0'))
       .join('')
       .toUpperCase()
-  for (const theme of ['cobalt-light', 'cobalt-dark', 'bright-light']) {
+  for (const theme of ['cobalt-light', 'cobalt-dark', 'lime-light']) {
     await launch('dialog', ['--ps', 'themeName', theme])
     const rail = box(flatten(tree()).find(node => node.id === 'component-list'))
     const density = (rail[2] - rail[0]) / 272
@@ -5433,7 +5433,7 @@ await check('control-shadow-paint', async () => {
   const reports = []
   for (const theme of selectedTheme
     ? [selectedTheme]
-    : ['cobalt-light', 'cobalt-dark', 'bright-light']) {
+    : ['cobalt-light', 'cobalt-dark', 'lime-light']) {
     await launch('', [
       '--pb',
       'paintTest',
@@ -6201,7 +6201,7 @@ await check('menu-paint', async () => {
   const reports = []
   for (const theme of selectedTheme
     ? [selectedTheme]
-    : ['cobalt-light', 'cobalt-dark', 'bright-light']) {
+    : ['cobalt-light', 'cobalt-dark', 'lime-light']) {
     for (const kind of selectedKind
       ? [selectedKind]
       : ['menu', 'select', 'context']) {
@@ -6368,7 +6368,7 @@ await check('popup-paint', async () => {
   )
   for (const theme of selectedTheme
     ? [selectedTheme]
-    : ['cobalt-light', 'cobalt-dark', 'bright-light']) {
+    : ['cobalt-light', 'cobalt-dark', 'lime-light']) {
     for (const side of selectedSide
       ? [selectedSide]
       : ['top', 'bottom', 'left', 'right', 'preview']) {
@@ -6530,7 +6530,7 @@ await check('dialog-paint', async () => {
   )
   fs.mkdirSync(directory, { recursive: true })
   const reports = []
-  for (const theme of ['cobalt-light', 'cobalt-dark', 'bright-light']) {
+  for (const theme of ['cobalt-light', 'cobalt-dark', 'lime-light']) {
     await launch('', [
       '--pb',
       'paintTest',
@@ -6839,7 +6839,7 @@ await check('sidebar-paint', async () => {
   assert.ok(!selectedKind || ['floating', 'inset'].includes(selectedKind))
   for (const theme of selectedTheme
     ? [selectedTheme]
-    : ['cobalt-light', 'cobalt-dark', 'bright-light']) {
+    : ['cobalt-light', 'cobalt-dark', 'lime-light']) {
     const tokens = themes[theme]
     const metric = id => tokens[id].value * (tokens[id].unit === 'rem' ? 16 : 1)
     for (const kind of selectedKind ? [selectedKind] : ['floating', 'inset']) {
@@ -7359,7 +7359,7 @@ await check('tooltip-paint', async () => {
   const multiline = option('--paint-label') === 'multiline'
   for (const theme of option('--paint-theme')
     ? [option('--paint-theme')]
-    : ['cobalt-light', 'cobalt-dark', 'bright-light'])
+    : ['cobalt-light', 'cobalt-dark', 'lime-light'])
     for (const side of option('--paint-side')
       ? [option('--paint-side')]
       : ['top', 'bottom', 'left', 'right']) {
@@ -9608,7 +9608,7 @@ await check('menubar-layout', async () => {
       .map(byte => byte.toString(16).padStart(2, '0'))
       .join('')
       .toUpperCase()
-  for (const theme of ['cobalt-light', 'cobalt-dark', 'bright-light']) {
+  for (const theme of ['cobalt-light', 'cobalt-dark', 'lime-light']) {
     await launch('menu', [
       '--ps',
       'sizing',
@@ -9709,7 +9709,7 @@ await check('menu-layout', async () => {
   fs.mkdirSync(directory, { recursive: true })
   const length = value => value.value * (value.unit === 'rem' ? 16 : 1)
   const reports = []
-  for (const theme of ['cobalt-light', 'cobalt-dark', 'bright-light']) {
+  for (const theme of ['cobalt-light', 'cobalt-dark', 'lime-light']) {
     const tokens = themes[theme]
     await launch('menu', [
       '--ps',
@@ -9871,7 +9871,7 @@ await check('menu-layout', async () => {
   for (const [index, row] of radioRows.entries()) {
     const label = await inspectNative(row.id + '-label')
     const frame = (await inspectNative(row.id)).$geometry
-    const tokens = themes['bright-light']
+    const tokens = themes['lime-light']
     const expectedInset =
       length(tokens['spacing.2']) +
       (index < 2

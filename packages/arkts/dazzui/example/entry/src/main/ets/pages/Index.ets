@@ -31,7 +31,7 @@ struct GallerySearch {
 @Entry({ useSharedStorage: true })
 @Component
 struct Index {
-  @LocalStorageProp('themeName') theme: string = 'bright-light'
+  @LocalStorageProp('themeName') theme: string = 'lime-light'
   @LocalStorageProp('sizing') sizing: DazzSizing = 'design'
   @LocalStorageProp('page') selected: string = ''
   @LocalBuilder gallery() {
@@ -236,6 +236,7 @@ struct Gallery {
           onAction: () => { this.showThemes = !this.showThemes } }).id('toggle-theme-panel')
       }.padding({ left: this.tokens.metric('spacing.4'), right: this.tokens.metric('spacing.4') })
         .height(this.tokens.metric('frame.titlebar.size')).width('100%')
+        .backgroundColor(this.tokens.color('surface-chrome'))
       DazzDivider()
       Scroll(this.documentScroll) {
         Column() {

@@ -14,7 +14,7 @@ use gpui::{
 };
 
 use crate::generated::{
-    BRIGHT_LIGHT, DEFAULT_THEME, DEFAULT_THEME_FAMILY, THEME_FAMILIES, THEME_GROUPS, THEME_META,
+    LIME_LIGHT, DEFAULT_THEME, DEFAULT_THEME_FAMILY, THEME_FAMILIES, THEME_GROUPS, THEME_META,
     THEMES, ThemeTokens,
 };
 use crate::tokens::ThemeEntry;
@@ -156,7 +156,7 @@ pub fn resolve_theme_name(family: &str, appearance: Appearance) -> &'static str 
         .map(|meta| meta.theme_name(appearance))
         .unwrap_or(match appearance {
             Appearance::Light => DEFAULT_THEME,
-            Appearance::Dark => "bright-dark",
+            Appearance::Dark => "lime-dark",
         })
 }
 
@@ -194,7 +194,7 @@ impl Theme {
         THEME_META
     }
 
-    /// Looks up a family by its canonical ID (e.g. `"bright"`, `"cobalt"`).
+    /// Looks up a family by its canonical ID (e.g. `"lime"`, `"cobalt"`).
     pub fn family_meta(family: &str) -> Option<&'static ThemeFamilyMeta> {
         THEME_FAMILIES.iter().find(|entry| entry.family == family)
     }
@@ -204,7 +204,7 @@ impl Theme {
         THEME_META.iter().find(|entry| entry.name == name)
     }
 
-    /// A theme by its `data-theme` name. Bright Light is `bright-light`,
+    /// A theme by its `data-theme` name. Lime Light is `lime-light`,
     /// though React writes no attribute for it.
     pub fn named(name: &str) -> Option<&'static ThemeEntry> {
         THEMES.iter().find(|entry| entry.name == name)
@@ -232,12 +232,12 @@ impl Theme {
         Theme::set_entry(Theme::for_window(family, mode, window), cx);
     }
 
-    /// Default family name (`"bright"`).
+    /// Default family name (`"lime"`).
     pub fn default_family() -> &'static str {
         DEFAULT_THEME_FAMILY
     }
 
-    /// Sets the app's theme, by name. An unknown name is Bright Light, as a
+    /// Sets the app's theme, by name. An unknown name is Lime Light, as a
     /// `data-theme` no block matches is on the web.
     pub fn set(name: &str, cx: &mut App) {
         let entry = Theme::named(name).unwrap_or(&THEMES[0]);
@@ -277,7 +277,7 @@ impl ActiveTheme for App {
         if self.has_global::<Theme>() {
             Theme::entry(self).tokens
         } else {
-            &BRIGHT_LIGHT
+            &LIME_LIGHT
         }
     }
 

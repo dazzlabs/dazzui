@@ -1715,7 +1715,7 @@ class _TextFieldState extends State<TextField>
         );
 
     final TextStyle placeholderStyle = textStyle
-        .copyWith(color: theme.vars.colorContentFaint)
+        .copyWith(color: theme.vars.colorContentMuted)
         .merge(resolvedPlaceholderStyle);
 
     final Brightness keyboardAppearance =

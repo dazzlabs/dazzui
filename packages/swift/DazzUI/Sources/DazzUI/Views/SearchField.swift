@@ -65,7 +65,7 @@ public struct SearchField<Hint: View>: View {
   }
 
   private var hintInk: Color {
-    glass && isEnabled ? theme.vars.colorContentMuted : theme.vars.colorContentFaint
+    isEnabled ? theme.vars.colorContentMuted : theme.vars.colorContentFaint
   }
 
   public var body: some View {

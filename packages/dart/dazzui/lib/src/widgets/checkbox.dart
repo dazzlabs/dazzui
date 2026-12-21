@@ -134,7 +134,7 @@ class Checkbox extends StatelessWidget {
           vars,
         )[vars.controlColorFilledSurface.normalShade!]!;
     // The box corner is the component's own token: any shared step doubles as
-    // a pill under Bright, and a checkbox that goes round is a radio.
+    // a pill under Lime, and a checkbox that goes round is a radio.
     final BorderRadius radius = BorderRadius.circular(vars.checkboxRadius);
 
     return Pressable(

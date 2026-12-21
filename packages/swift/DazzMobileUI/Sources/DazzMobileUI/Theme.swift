@@ -19,7 +19,7 @@ public enum AppearanceMode: String, CaseIterable, Identifiable, Codable, Hashabl
 }
 
 private struct MobilePaletteKey: EnvironmentKey {
-  static let defaultValue = Palette.brightLight
+  static let defaultValue = Palette.limeLight
 }
 
 public extension EnvironmentValues {
@@ -65,7 +65,7 @@ public extension View {
   /// Apply ds colours to native controls. By default appearance follows the OS.
   /// Install at a scene's root so sheets and navigation inherit the theme.
   func mobileTheme(
-    _ family: ThemeFamily = .bright,
+    _ family: ThemeFamily = .lime,
     colorScheme: ColorScheme? = nil
   ) -> some View {
     modifier(MobileThemeModifier(family: family, colorScheme: colorScheme))
@@ -74,7 +74,7 @@ public extension View {
   /// Apply ds colours to native controls using an ``AppearanceMode``.
   /// Install at a scene's root so sheets and navigation inherit the theme.
   func mobileTheme(
-    _ family: ThemeFamily = .bright,
+    _ family: ThemeFamily = .lime,
     mode: AppearanceMode
   ) -> some View {
     mobileTheme(family, colorScheme: mode.colorScheme)

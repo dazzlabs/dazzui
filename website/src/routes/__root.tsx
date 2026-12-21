@@ -24,7 +24,7 @@ import {
 import { ToolkitProvider } from '@/lib/toolkit-context'
 
 const baseThemeBootScript = themeInitScript({
-  defaultFamily: 'bright',
+  defaultFamily: 'lime',
   defaultMode: 'system',
   familyStorageKey: THEME_FAMILY_STORAGE_KEY,
   modeStorageKey: THEME_MODE_STORAGE_KEY,
@@ -82,7 +82,7 @@ function RootComponent() {
   return (
     <RootDocument locale={locale}>
       <ThemeProvider
-        defaultFamily="bright"
+        defaultFamily="lime"
         defaultMode="system"
         familyStorageKey={THEME_FAMILY_STORAGE_KEY}
         modeStorageKey={THEME_MODE_STORAGE_KEY}

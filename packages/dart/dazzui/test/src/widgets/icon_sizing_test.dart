@@ -6,7 +6,7 @@ import '../../host.dart';
 
 void main() {
   final themes = <String, ThemeVariables>{
-    'bright': themeVariables,
+    'lime': themeVariables,
     'cobalt': themeVariablesCobaltLight,
     'graphite': themeVariablesGraphiteLight,
     'omarchy': themeVariablesOmarchyNordLight,
