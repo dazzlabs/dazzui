@@ -267,7 +267,7 @@ public struct ToastOptions {
   public var tint: Tint
   public var action: ToastAction?
   public var dismissable: Bool
-  public var timeout: TimeInterval?
+  public var timeout: Double?
   /// Optional leading Fluent icon.
   public var icon: FluentIcon?
   /// Shows a ``Spinner`` in the leading slot while work is in flight.
@@ -280,7 +280,7 @@ public struct ToastOptions {
     tint: Tint = .neutral,
     action: ToastAction? = nil,
     dismissable: Bool = true,
-    timeout: TimeInterval? = nil,
+    timeout: Double? = nil,
     icon: FluentIcon? = nil,
     loading: Bool = false,
     leading: (any View)? = nil
@@ -295,7 +295,7 @@ public struct ToastOptions {
     self.leading = leading.map { AnyView($0) }
   }
 
-  var resolvedTimeout: TimeInterval {
+  var resolvedTimeout: Double {
     timeout ?? (tint == .danger || loading ? 0 : action != nil ? 8 : 5)
   }
 }
@@ -312,8 +312,8 @@ public final class Toaster: ObservableObject {
   }
 
   private struct TimerState {
-    var remaining: TimeInterval
-    var startedAt: Date?
+    var remaining: Duration
+    var startedAt: ContinuousClock.Instant?
     var paused: Bool
     var task: Task<Void, Never>?
   }
@@ -332,7 +332,7 @@ public final class Toaster: ObservableObject {
     toasts.append(Raised(id: id, options: options))
     let timeout = options.resolvedTimeout
     if timeout.isFinite && timeout > 0 {
-      startTimer(id: id, remaining: timeout)
+      startTimer(id: id, remaining: .seconds(timeout))
     }
     return id
   }
@@ -344,8 +344,8 @@ public final class Toaster: ObservableObject {
     state.task?.cancel()
     state.task = nil
     if let startedAt = state.startedAt {
-      let elapsed = Date().timeIntervalSince(startedAt)
-      state.remaining = max(0, state.remaining - elapsed)
+      let elapsed = startedAt.duration(to: .now)
+      state.remaining = max(.zero, state.remaining - elapsed)
     }
     state.startedAt = nil
     state.paused = true
@@ -355,7 +355,7 @@ public final class Toaster: ObservableObject {
   /// Resumes a paused auto-dismiss timer with its remaining duration.
   public func resume(_ id: Int) {
     guard let state = timers[id], state.paused else { return }
-    guard state.remaining > 0 else {
+    guard state.remaining > .zero else {
       close(id)
       return
     }
@@ -382,15 +382,15 @@ public final class Toaster: ObservableObject {
     }
   }
 
-  private func startTimer(id: Int, remaining: TimeInterval) {
+  private func startTimer(id: Int, remaining: Duration) {
     let task = Task { @MainActor [weak self] in
-      try? await Task.sleep(for: .seconds(remaining))
+      try? await Task.sleep(for: remaining)
       guard !Task.isCancelled else { return }
       self?.close(id)
     }
     timers[id] = TimerState(
       remaining: remaining,
-      startedAt: Date(),
+      startedAt: .now,
       paused: false,
       task: task
     )

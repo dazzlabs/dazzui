@@ -70,10 +70,6 @@ public struct OtpField: View {
         .disabled(!enabled)
         .foregroundStyle(Color.clear)
         .tint(Color.clear)
-        #if os(Windows) || os(Linux) || os(WASI)
-          // Native EDIT keeps paste, IME and focus; the shared cells draw the value.
-          .opacity(0)
-        #endif
         .onChange(of: value) { next in
           let digits = String(next.filter(\.isNumber).prefix(length))
           if digits != next { value = digits }

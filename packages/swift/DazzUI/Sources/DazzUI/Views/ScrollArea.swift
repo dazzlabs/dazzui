@@ -20,26 +20,35 @@ public struct ScrollArea<Content: View>: View {
     self.content = content()
   }
 
-  #if os(macOS)
   @Environment(\.theme) private var theme
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Namespace private var space
   @State private var frame = CGRect.zero
-  @State private var proxy = ScrollProxy()
+  @Namespace private var target
   @State private var hovering = false
   @State private var scrolling = false
   @FocusState private var focused: Bool
 
   public var body: some View {
+    ScrollViewReader { reader in
+      scrollArea(reader)
+    }
+  }
+
+  private func scrollArea(_ reader: ScrollViewProxy) -> some View {
     let vars = theme.vars
-    GeometryReader { box in
+    return GeometryReader { box in
       let size = box.size
       let horizontal = axes.contains(.horizontal) && frame.width > size.width
       let vertical = axes.contains(.vertical) && frame.height > size.height
       let thickness = vars.spacing15 + 2 * vars.spacing05
+      let scroll = ScrollAreaPosition(frame: frame, viewport: size)
+      let move: (Axis, CGFloat) -> Void = { axis, offset in
+        reader.scrollTo(target, anchor: scroll.anchor(axis, to: offset))
+      }
       ScrollView(axes, showsIndicators: false) {
         content
-          .background(ScrollProbe(proxy: proxy))
+          .id(target)
           .onGeometryChange(for: CGRect.self) { geometry in
             geometry.frame(in: .named(space))
           } action: { frame = $0 }
@@ -63,11 +72,13 @@ public struct ScrollArea<Content: View>: View {
       .overlay(alignment: .bottomTrailing) {
         ZStack(alignment: .bottomTrailing) {
           if vertical {
-            track(.vertical, size.height, frame.height, -frame.minY, horizontal ? thickness : 0)
+            ScrollTrack(axis: .vertical, visible: size.height, length: frame.height,
+                        offset: -frame.minY, corner: horizontal ? thickness : 0) { move(.vertical, $0) }
               .padding(.bottom, horizontal ? thickness : 0)
           }
           if horizontal {
-            track(.horizontal, size.width, frame.width, -frame.minX, vertical ? thickness : 0)
+            ScrollTrack(axis: .horizontal, visible: size.width, length: frame.width,
+                        offset: -frame.minX, corner: vertical ? thickness : 0) { move(.horizontal, $0) }
               .padding(.trailing, vertical ? thickness : 0)
           }
         }
@@ -76,18 +87,20 @@ public struct ScrollArea<Content: View>: View {
         .accessibilityHidden(true)
       }
       .onHover { hovering = $0 }
-      .focusable(horizontal || vertical)
-      .focused($focused)
-      .onMoveCommand { direction in
-        switch direction {
-        case .up where vertical: proxy.move(.vertical, to: -frame.minY - vars.spacing10)
-        case .down where vertical: proxy.move(.vertical, to: -frame.minY + vars.spacing10)
-        case .left where horizontal: proxy.move(.horizontal, to: -frame.minX - vars.spacing10)
-        case .right where horizontal: proxy.move(.horizontal, to: -frame.minX + vars.spacing10)
-        default: break
+      #if os(macOS)
+        .focusable(horizontal || vertical)
+        .focused($focused)
+        .onMoveCommand { direction in
+          switch direction {
+          case .up where vertical: move(.vertical, -frame.minY - vars.spacing10)
+          case .down where vertical: move(.vertical, -frame.minY + vars.spacing10)
+          case .left where horizontal: move(.horizontal, -frame.minX - vars.spacing10)
+          case .right where horizontal: move(.horizontal, -frame.minX + vars.spacing10)
+          default: break
+          }
         }
-      }
-      .focusRing(visible: focused, color: vars.focusRing, width: vars.focusWidth)
+        .focusRing(visible: focused, color: vars.focusRing, width: vars.focusWidth)
+      #endif
     }
   }
 
@@ -100,45 +113,23 @@ public struct ScrollArea<Content: View>: View {
       .init(color: .clear, location: 1),
     ], startPoint: axis == .vertical ? .top : .leading, endPoint: axis == .vertical ? .bottom : .trailing)
   }
+}
 
-  private func track(
-    _ axis: Axis, _ visible: CGFloat, _ length: CGFloat, _ offset: CGFloat, _ corner: CGFloat
-  ) -> some View {
-    ScrollTrack(axis: axis, visible: visible, length: length, offset: offset, corner: corner) {
-      proxy.move(axis, to: $0)
+/// SwiftUI aligns the same fractional point in the content and the viewport.
+/// Their difference is the scrollable distance along that axis.
+struct ScrollAreaPosition {
+  let frame: CGRect
+  let viewport: CGSize
+
+  func anchor(_ axis: Axis, to offset: CGFloat) -> UnitPoint {
+    func fraction(_ value: CGFloat, _ range: CGFloat) -> CGFloat {
+      range > 0 ? min(1, max(0, value / range)) : 0
     }
+    return UnitPoint(
+      x: fraction(axis == .horizontal ? offset : -frame.minX, frame.width - viewport.width),
+      y: fraction(axis == .vertical ? offset : -frame.minY, frame.height - viewport.height)
+    )
   }
-  #else
-  public var body: some View {
-    ScrollView(axes, showsIndicators: true) { content }
-  }
-  #endif
-}
-
-#if os(macOS)
-// Only a drag or arrow command writes the clip origin. ScrollView remains
-// in charge of the content and its lifetime, even for nested scroll areas.
-private final class ScrollProxy {
-  weak var probe: NSView?
-
-  @MainActor func move(_ axis: Axis, to offset: CGFloat) {
-    guard let scroll = probe?.enclosingScrollView else { return }
-    let clip = scroll.contentView
-    var bounds = clip.bounds
-    if axis == .vertical { bounds.origin.y = offset } else { bounds.origin.x = offset }
-    clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
-    scroll.reflectScrolledClipView(clip)
-  }
-}
-
-private struct ScrollProbe: NSViewRepresentable {
-  let proxy: ScrollProxy
-  func makeNSView(context: Context) -> NSView {
-    let view = NSView()
-    proxy.probe = view
-    return view
-  }
-  func updateNSView(_ view: NSView, context: Context) {}
 }
 
 private struct ScrollTrack: View {
@@ -181,4 +172,3 @@ private struct ScrollTrack: View {
       })
   }
 }
-#endif

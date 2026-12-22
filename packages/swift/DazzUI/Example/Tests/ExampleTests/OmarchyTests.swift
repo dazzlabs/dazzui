@@ -138,6 +138,15 @@ final class OmarchyTests: XCTestCase {
     XCTAssertEqual(palette.title, "Last Horizon")
   }
 
+  func testColorsTomlAcceptsCRLFAndPreservesAlpha() throws {
+    let toml = "background = ' #0a0b0c '\r\nforeground = 'ABCdef80'\r\naccent = '#00000000'\r\n"
+    let palette = try XCTUnwrap(OmarchyPalette.parse(toml))
+    XCTAssertEqual(argbHex(palette.background), "0xFF0A0B0C")
+    XCTAssertEqual(argbHex(palette.foreground), "0x80ABCDEF")
+    XCTAssertEqual(argbHex(palette.accent), "0x00000000")
+    XCTAssertNil(OmarchyPalette.parse(toml + "accent = '#123'\r\n"))
+  }
+
   func testColorsTomlWithoutModeTakesGivenOrPaperLuminance() throws {
     let toml = "background = \"#eff1f5\"\nforeground = \"#4c4f69\"\naccent = \"#1e66f5\""
     XCTAssertEqual(try XCTUnwrap(OmarchyPalette.parse(toml)).colorScheme, .light)

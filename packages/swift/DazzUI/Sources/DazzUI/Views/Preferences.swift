@@ -1,4 +1,5 @@
 import FluentIcons
+import class NativeAPI.UrlOpener
 import SwiftUI
 
 // The settings column.
@@ -410,8 +411,8 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
   /// Makes the row open something. It grows the hover wash that says so; rows
   /// that only carry a control leave this off and stay inert.
   public var onOpen: (() -> Void)?
-  /// Optional URL opened via `\.openURL` when the row is pressed.
-  public var href: URL?
+  /// URL string opened by NativeAPI when the row has no custom action.
+  public var href: String?
   /// Vertical alignment between the label stack and trailing control.
   public var align: PreferenceRowAlign
   public var tint: Tint
@@ -421,7 +422,6 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
 
   @Environment(\.theme) private var theme
   @Environment(\.preferenceRowStyle) private var rowStyle
-  @Environment(\.openURL) private var openURL
   @FocusState private var focused: Bool
 
   private var usesGroupedMetrics: Bool { rowStyle.usesGroupedMetrics }
@@ -430,7 +430,7 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
     title: String,
     subtitle: String? = nil,
     onOpen: (() -> Void)? = nil,
-    href: URL? = nil,
+    href: String? = nil,
     align: PreferenceRowAlign = .center,
     tint: Tint = .neutral,
     @ViewBuilder icon: @escaping () -> Icon,
@@ -459,7 +459,7 @@ public struct PreferenceRow<Icon: View, Trailing: View>: View {
         if let onOpen {
           onOpen()
         } else if let href {
-          openURL(href)
+          _ = UrlOpener.shared.open(href)
         }
       }
       Pressable(action: trigger, cornerRadius: radius) { state in
@@ -560,7 +560,7 @@ public extension PreferenceRow where Icon == EmptyView {
     title: String,
     subtitle: String? = nil,
     onOpen: (() -> Void)? = nil,
-    href: URL? = nil,
+    href: String? = nil,
     align: PreferenceRowAlign = .center,
     tint: Tint = .neutral,
     @ViewBuilder trailing: @escaping () -> Trailing
@@ -584,7 +584,7 @@ public extension PreferenceRow where Trailing == EmptyView {
     title: String,
     subtitle: String? = nil,
     onOpen: (() -> Void)? = nil,
-    href: URL? = nil,
+    href: String? = nil,
     align: PreferenceRowAlign = .center,
     tint: Tint = .neutral,
     @ViewBuilder icon: @escaping () -> Icon
@@ -608,7 +608,7 @@ public extension PreferenceRow where Icon == EmptyView, Trailing == EmptyView {
     title: String,
     subtitle: String? = nil,
     onOpen: (() -> Void)? = nil,
-    href: URL? = nil,
+    href: String? = nil,
     align: PreferenceRowAlign = .center,
     tint: Tint = .neutral
   ) {

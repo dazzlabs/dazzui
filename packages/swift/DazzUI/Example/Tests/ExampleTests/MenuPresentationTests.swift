@@ -117,6 +117,22 @@ final class MenuPresentationTests: XCTestCase {
     }
   }
 
+  func testCustomMenuFitsShortContentAndCapsOverflow() {
+    for height: CGFloat in [28, 500] {
+      let view = host(MenuSheet(maxHeight: 160) {
+        Color.clear.frame(width: 210, height: height)
+      }.fixedSize())
+      settle { view.fittingSize.height <= 160 }
+      XCTAssertGreaterThanOrEqual(view.fittingSize.width, 210)
+      if height < 160 {
+        XCTAssertGreaterThanOrEqual(view.fittingSize.height, height)
+        XCTAssertLessThan(view.fittingSize.height, 160)
+      } else {
+        XCTAssertEqual(view.fittingSize.height, 160, accuracy: 1)
+      }
+    }
+  }
+
   func testModalPanelReleasesShieldAndContentOnDismissal() throws {
     let model = Model()
     let view = host(FloatingFixture(model: model, modal: true) { _, _ in })

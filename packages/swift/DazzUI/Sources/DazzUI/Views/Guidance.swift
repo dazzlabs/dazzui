@@ -200,7 +200,7 @@ public struct ShortcutsDialog: View {
     _query = State(initialValue: initialQuery)
   }
   private var results: [ShortcutGroup] {
-    let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
+    let needle = query.trimmedWhitespace
     return groups.compactMap { group in
       let items = group.items.filter { item in
         needle.isEmpty

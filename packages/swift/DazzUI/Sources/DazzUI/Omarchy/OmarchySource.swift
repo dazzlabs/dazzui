@@ -29,17 +29,13 @@ private struct OmarchySource: Sendable {
     for current in candidates {
       let theme = "\(current)/theme"
       guard let colors = text("\(theme)/colors.toml") else { continue }
-      let name = text("\(current)/theme.name").flatMap { value -> String? in
-        guard let start = value.firstIndex(where: { !$0.isWhitespace }),
-          let end = value.lastIndex(where: { !$0.isWhitespace })
-        else { return nil }
-        return String(value[start...end])
-      }
+      let name = text("\(current)/theme.name")?.trimmedWhitespace
       let sources = [
         text("\(theme)/shell.toml"), userConfig.flatMap { text("\($0)/shell.toml") },
       ].compactMap { $0 }
       if let palette = OmarchyPalette.parse(
-        colors, name: name, colorScheme: text("\(theme)/light.mode") == nil ? nil : .light,
+        colors, name: name == "" ? nil : name,
+        colorScheme: text("\(theme)/light.mode") == nil ? nil : .light,
         shellStyle: OmarchyShellStyle.fromShellToml(sources)
       ) {
         return palette

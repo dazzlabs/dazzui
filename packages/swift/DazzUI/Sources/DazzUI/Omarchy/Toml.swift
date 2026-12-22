@@ -1,5 +1,3 @@
-import Foundation
-
 /// The flat subset of TOML Omarchy's files are written in, as Omarchy's shell
 /// reads them (`shell/Commons/Color.qml`): `key = value` lines, a key under a
 /// `[section]` named `section.key`, a value's quotes and a trailing `#`
@@ -9,13 +7,13 @@ internal func readOmarchyToml(_ source: String) -> [String: String] {
   var values: [String: String] = [:]
   var section = ""
 
-  for raw in source.split(separator: "\n", omittingEmptySubsequences: false) {
-    let line = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+  for raw in source.split(whereSeparator: \.isNewline) {
+    let line = raw.trimmedWhitespace
     if line.isEmpty || line.hasPrefix("#") { continue }
 
     if line.hasPrefix("["), let close = line.dropFirst().firstIndex(of: "]") {
       let header = line[line.index(after: line.startIndex)..<close]
-        .trimmingCharacters(in: .whitespaces)
+        .trimmedHorizontalWhitespace
       if !header.isEmpty {
         section = header
         continue
@@ -57,7 +55,7 @@ private func parseTomlEntry(_ line: String) -> (key: String, value: String)? {
   }
 
   let unquoted = rest.prefix { $0 != "#" }
-  return (key, unquoted.trimmingCharacters(in: .whitespaces))
+  return (key, unquoted.trimmedHorizontalWhitespace)
 }
 
 private func isKeyScalar(_ ch: Character) -> Bool {

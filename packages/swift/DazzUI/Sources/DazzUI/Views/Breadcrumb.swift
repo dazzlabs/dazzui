@@ -47,7 +47,7 @@ public struct Breadcrumb: View {
     if editing {
       TextField(text: $draft, size: .small, onSubmit: {
         editing = false
-        if !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        if !draft.trimmedWhitespace.isEmpty {
           onPathSubmit?(draft)
         }
       })

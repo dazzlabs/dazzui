@@ -142,16 +142,8 @@ public final class ThemeAppearanceController: ObservableObject {
     guard let target = window ?? Application.shared.getPrimaryWindow(),
       !target.isStatusBarWindow
     else { return }
-    target.setBackgroundColor(nativeColor(surface))
-    _ = target.setTitleBarColors(nativeColor(chrome), foreground: nativeColor(content))
-  }
-
-  private static func nativeColor(_ color: SwiftUI.Color) -> NativeAPI.Color {
-    let c = color.srgbComponents
-    func byte(_ channel: Double) -> UInt8 {
-      UInt8(min(255, max(0, (channel * 255).rounded())))
-    }
-    return NativeAPI.Color(r: byte(c.r), g: byte(c.g), b: byte(c.b), a: byte(c.a))
+    target.setBackgroundColor(surface.srgbBytes)
+    _ = target.setTitleBarColors(chrome.srgbBytes, foreground: content.srgbBytes)
   }
 
   private func handleSystemBrightnessChange(_ brightness: Brightness) {

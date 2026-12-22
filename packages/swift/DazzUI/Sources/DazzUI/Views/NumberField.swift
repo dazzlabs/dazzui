@@ -109,7 +109,7 @@ public struct NumberField: View {
           // The single-argument `onChange` rather than the pair: the package
           // deploys to macOS 13, where the two-argument form does not exist.
           .onChange(of: text) { next in
-            value = Double(next.trimmingCharacters(in: .whitespaces)).map(clamp)
+            value = Double(next.trimmedHorizontalWhitespace).map(clamp)
           }
           .onChange(of: value) { next in
             // Only when the caller moved it: rewriting on every change would

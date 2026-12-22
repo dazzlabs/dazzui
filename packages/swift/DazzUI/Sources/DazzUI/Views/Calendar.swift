@@ -139,14 +139,8 @@ public struct DayMath: Sendable {
 
 @inline(__always)
 private func currentLocalTimeZone() -> TimeZone {
-  #if canImport(Darwin)
-    // On Darwin, `NSTimeZone.default` tracks both system timezone changes and
-    // explicit `NSTimeZone.default` overrides — matching `Foundation.Calendar`
-    // and `DateFormatter` identically.
-    NSTimeZone.default
-  #else
-    TimeZone.current
-  #endif
+  // Read the same default as the date arithmetic, including application overrides.
+  Foundation.Calendar(identifier: .gregorian).timeZone
 }
 
 private struct TimeZoneKey: Hashable, Sendable {

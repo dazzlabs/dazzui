@@ -24,9 +24,9 @@ public struct Toolbar<Content: View>: View {
   private let content: Content
   @Environment(\.theme) private var theme
   @Environment(\.layoutDirection) private var direction
-  @State private var controls: [UUID] = []
-  @State private var active: UUID?
-  @FocusState private var focus: UUID?
+  @State private var controls: [Namespace.ID] = []
+  @State private var active: Namespace.ID?
+  @FocusState private var focus: Namespace.ID?
 
   public init(
     _ axis: Axis = .horizontal,
@@ -125,13 +125,13 @@ public struct ToolbarSeparator: View {
 }
 
 private struct ToolbarIDs: PreferenceKey {
-  static let defaultValue: [UUID] = []
-  static func reduce(value: inout [UUID], nextValue: () -> [UUID]) { value += nextValue() }
+  static let defaultValue: [Namespace.ID] = []
+  static func reduce(value: inout [Namespace.ID], nextValue: () -> [Namespace.ID]) { value += nextValue() }
 }
 
 private struct ToolbarFocus {
-  let active: UUID?
-  let focus: FocusState<UUID?>.Binding
+  let active: Namespace.ID?
+  let focus: FocusState<Namespace.ID?>.Binding
 }
 
 private struct ToolbarFocusKey: EnvironmentKey {
@@ -156,7 +156,7 @@ private extension EnvironmentValues {
 
 private struct ToolbarControl: ViewModifier {
   let enabled: Bool
-  @State private var id = UUID()
+  @Namespace private var id
   @Environment(\.toolbarFocus) private var toolbar
 
   func body(content: Content) -> some View {

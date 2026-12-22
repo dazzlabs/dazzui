@@ -1,5 +1,4 @@
 import DazzUI
-import Foundation
 import SwiftUI
 
 /// A read-only subset of Markdown. Unsupported markup stays plain text.
@@ -17,8 +16,8 @@ public struct Markdown: View {
 
   public init(_ source: String) {
     var result: [Block] = []
-    var lines = source.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")[
-      ...]
+    var lines = source.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+      .map(String.init)[...]
     while let line = lines.popFirst() {
       if line.hasPrefix("```") {
         var code: [String] = []
@@ -37,8 +36,14 @@ public struct Markdown: View {
           lines.removeFirst()
         }
         let cells = rows.map { row in
-          row.trimmingCharacters(in: CharacterSet(charactersIn: "|")).components(separatedBy: "|")
-            .map { $0.trimmingCharacters(in: .whitespaces) }
+          let body = row.drop(while: { $0 == "|" })
+          let end = body.lastIndex(where: { $0 != "|" }).map { body.index(after: $0) } ?? body.startIndex
+          return body[..<end].split(separator: "|", omittingEmptySubsequences: false).map { cell in
+            guard let first = cell.firstIndex(where: { !$0.isWhitespace }),
+              let last = cell.lastIndex(where: { !$0.isWhitespace })
+            else { return "" }
+            return String(cell[first...last])
+          }
         }
         var table = cells
         if cells.count > 1

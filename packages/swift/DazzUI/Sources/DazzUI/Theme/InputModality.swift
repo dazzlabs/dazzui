@@ -1,4 +1,5 @@
 import Foundation
+import class NativeAPI.FileManager
 import SwiftUI
 
 /// Whether the active surface is driven primarily by a fine pointer (mouse /
@@ -22,7 +23,7 @@ public enum TouchDeviceDetection {
   /// is present.
   public static func hasLinuxDirectTouchDevice(in procInputDevices: String) -> Bool {
     for rawLine in procInputDevices.split(whereSeparator: \.isNewline) {
-      let line = rawLine.trimmingCharacters(in: .whitespaces)
+      let line = rawLine.trimmedHorizontalWhitespace
       guard line.hasPrefix("B: PROP=") else { continue }
       let hexText = line.dropFirst("B: PROP=".count)
       // Linux prints the property bitmask as space-separated hex words,
@@ -40,7 +41,7 @@ public enum TouchDeviceDetection {
 
   private static func detectModality() -> InputModality {
     if let raw = ProcessInfo.processInfo.environment["DAZZUI_TOUCH"]?
-      .trimmingCharacters(in: .whitespacesAndNewlines)
+      .trimmedWhitespace
       .lowercased(),
       !raw.isEmpty
     {
@@ -55,12 +56,9 @@ public enum TouchDeviceDetection {
     #if os(iOS)
       return .touch
     #elseif os(Linux)
-      if let contents = try? String(contentsOfFile: "/proc/bus/input/devices", encoding: .utf8),
-         hasLinuxDirectTouchDevice(in: contents)
-      {
-        return .touch
-      }
-      return .pointer
+      let devices = NativeAPI.FileManager.shared.readUtf8TextFile("/proc/bus/input/devices", maxBytes: 0)
+      guard devices.status == .ok, let contents = devices.content else { return .pointer }
+      return hasLinuxDirectTouchDevice(in: contents) ? .touch : .pointer
     #else
       return .pointer
     #endif

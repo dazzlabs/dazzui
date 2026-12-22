@@ -1,4 +1,3 @@
-import Foundation
 import SwiftUI
 
 /// An Omarchy theme, as the three colours DazzUI reads it off: the background,
@@ -155,22 +154,6 @@ public struct OmarchyPalette: Sendable, Hashable, CustomStringConvertible {
 }
 
 private func parseHexColor(_ value: String?) -> Color? {
-  guard var raw = value?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else {
-    return nil
-  }
-  if raw.hasPrefix("#") { raw.removeFirst() }
-  guard raw.count == 6 || raw.count == 8,
-    raw.allSatisfy({ $0.isASCII && $0.isHexDigit })
-  else {
-    return nil
-  }
-  guard let rgb = UInt32(raw.prefix(6), radix: 16) else { return nil }
-  let alpha: UInt32
-  if raw.count == 8 {
-    guard let parsedAlpha = UInt32(raw.suffix(2), radix: 16) else { return nil }
-    alpha = parsedAlpha
-  } else {
-    alpha = 0xFF
-  }
-  return Color(argb: (alpha << 24) | rgb)
+  guard let value, let bytes = parseRGBHex(value.trimmedWhitespace) else { return nil }
+  return Color(argb: bytes.toArgb())
 }

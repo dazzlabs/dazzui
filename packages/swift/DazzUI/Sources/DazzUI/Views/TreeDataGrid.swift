@@ -301,7 +301,7 @@ public struct TreeDataGrid: View {
           .focused($editing)
           .onAppear { editing = true }
           .onSubmit {
-            let trimmed = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+            let trimmed = draft.trimmedWhitespace
             if !trimmed.isEmpty && trimmed != node.label { interactions.rename?(node.id, trimmed) }
             editID = nil
           }

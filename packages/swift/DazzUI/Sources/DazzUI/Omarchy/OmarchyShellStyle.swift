@@ -1,4 +1,3 @@
-import Foundation
 import SwiftUI
 
 /// The sizes Omarchy's shell sets its text and lays out its controls at, as a
@@ -84,7 +83,7 @@ public struct OmarchyShellStyle: Sendable, Hashable, CustomStringConvertible {
           }
           continue
         }
-        guard let n = Double(value.trimmingCharacters(in: .whitespacesAndNewlines)),
+        guard let n = Double(value.trimmedWhitespace),
           n.isFinite
         else { continue }
         if token == "scale" {
@@ -249,7 +248,7 @@ private func parseLeadingInt(_ value: String) -> Int? {
 
 /// The shell's `boolToken`.
 private func parseBoolToken(_ value: String) -> Bool? {
-  switch value.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+  switch value.trimmedWhitespace.lowercased() {
   case "true", "1", "yes", "on":
     return true
   case "false", "0", "no", "off":

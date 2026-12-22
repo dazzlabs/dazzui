@@ -287,6 +287,7 @@ struct MenuSheet<Content: View>: View {
 
   @Environment(\.theme) private var theme
   @State private var scrollEdge = MenuScrollEdge()
+  @Namespace private var viewport
 
   init(
     minWidth: CGFloat? = nil,
@@ -302,69 +303,46 @@ struct MenuSheet<Content: View>: View {
     let vars = theme.vars
     let inset = vars.spacing1
 
-    #if os(Windows) || os(Linux) || os(WASI)
-      return ScrollView(.vertical, showsIndicators: false) {
-        VStack(spacing: 0) {
-          content()
-        }
-        .padding(inset)
-        .frame(minWidth: minWidth ?? vars.menuMinWidth, alignment: .leading)
-      }
-      .onScrollGeometryChange(for: MenuScrollEdge.self) { geo in
-        let contentH = geo.contentSize.height > 0 ? geo.contentSize.height : nil
-        let overflow = geo.contentSize.height > geo.containerSize.height + 1
-        return MenuScrollEdge(
-          contentHeight: contentH,
-          canScrollUp: overflow && geo.contentOffset.y > 1,
-          canScrollDown: overflow
-            && (geo.contentOffset.y + geo.containerSize.height) < (geo.contentSize.height - 1)
-        )
-      } action: { _, next in
-        scrollEdge = next
-      }
-      .frame(
-        minWidth: minWidth ?? vars.menuMinWidth,
-        idealHeight: scrollEdge.contentHeight.map { min($0, maxHeight) } ?? maxHeight,
-        maxHeight: scrollEdge.contentHeight.map { min($0, maxHeight) } ?? maxHeight,
-        alignment: .leading
-      )
-      .overlay(alignment: .top) {
-        if scrollEdge.canScrollUp {
-          MenuScrollIndicator(
-            edge: .top,
-            surface: vars.colorSurfaceOverlay,
-            tint: vars.colorContentSubtle
-          )
-        }
-      }
-      .overlay(alignment: .bottom) {
-        if scrollEdge.canScrollDown {
-          MenuScrollIndicator(
-            edge: .bottom,
-            surface: vars.colorSurfaceOverlay,
-            tint: vars.colorContentSubtle
-          )
-        }
-      }
-      .background(vars.colorSurfaceOverlay)
-      .clipShape(RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular))
-      .border(vars.colorBorderStrong, width: vars.strokeHairline, cornerRadius: vars.radiusLarge)
-      .tokenShadow(vars.shadowLg)
-      .fixedSize(horizontal: minWidth == nil, vertical: false)
-      .accessibilityElement(children: .contain)
-    #else
-      return VStack(spacing: 0) {
+    return ScrollView(.vertical, showsIndicators: false) {
+      VStack(spacing: 0) {
         content()
       }
       .padding(inset)
       .frame(minWidth: minWidth ?? vars.menuMinWidth, alignment: .leading)
-      .background(vars.colorSurfaceOverlay)
-      .clipShape(RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular))
-      .border(vars.colorBorderStrong, width: vars.strokeHairline, cornerRadius: vars.radiusLarge)
-      .tokenShadow(vars.shadowLg)
-      .fixedSize(horizontal: minWidth == nil, vertical: true)
-      .accessibilityElement(children: .contain)
-    #endif
+      .onGeometryChange(for: MenuScrollEdge.self) { geometry in
+        let frame = geometry.frame(in: .named(viewport))
+        return MenuScrollEdge(
+          contentHeight: frame.height,
+          canScrollUp: frame.minY < -1,
+          canScrollDown: frame.maxY > maxHeight + 1)
+      } action: { scrollEdge = $0 }
+    }
+    .coordinateSpace(name: viewport)
+    .frame(height: min(scrollEdge.contentHeight ?? maxHeight, maxHeight), alignment: .top)
+    .overlay(alignment: .top) {
+      if scrollEdge.canScrollUp {
+        MenuScrollIndicator(
+          edge: .top,
+          surface: vars.colorSurfaceOverlay,
+          tint: vars.colorContentSubtle
+        )
+      }
+    }
+    .overlay(alignment: .bottom) {
+      if scrollEdge.canScrollDown {
+        MenuScrollIndicator(
+          edge: .bottom,
+          surface: vars.colorSurfaceOverlay,
+          tint: vars.colorContentSubtle
+        )
+      }
+    }
+    .background(vars.colorSurfaceOverlay)
+    .clipShape(RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular))
+    .border(vars.colorBorderStrong, width: vars.strokeHairline, cornerRadius: vars.radiusLarge)
+    .tokenShadow(vars.shadowLg)
+    .fixedSize(horizontal: minWidth == nil, vertical: false)
+    .accessibilityElement(children: .contain)
   }
 }
 

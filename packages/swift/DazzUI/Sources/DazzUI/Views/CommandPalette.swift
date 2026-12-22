@@ -69,7 +69,7 @@ public struct CommandPalette: View {
 
   private var rows: [CommandItem] {
     guard !loading else { return [] }
-    let search = query.trimmingCharacters(in: .whitespacesAndNewlines)
+    let search = query.trimmedWhitespace
     let matches = level.1.filter { item in
       if search.isEmpty { return true }
       if let filter { return filter(item, search) }

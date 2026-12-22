@@ -226,6 +226,7 @@ public struct PreviewCard<Trigger: View, Content: View>: View {
   @Environment(\.theme) private var theme
   @Environment(\.isTouchDevice) private var isTouchDevice
   @State private var open = false
+  @State private var pendingClose: Task<Void, Never>?
 
   public init(
     side: PopoverSide = .bottom,
@@ -246,30 +247,27 @@ public struct PreviewCard<Trigger: View, Content: View>: View {
 
     trigger()
       .environment(\.inlineLink, true)
-      // The pointer opens it and the pointer closes it. The card hangs off the
-      // trigger's own box, so the hover that keeps it up is the same one that
-      // raised it — which is what lets a reader travel into the card without
-      // it going out from under them.
-      .onHover { open = $0 }
+      .onHover(perform: hover)
       .onTapGesture {
         if isTouchDevice { open.toggle() }
       }
-      #if os(Windows) || os(Linux) || os(WASI)
-        .floatingPanel(
-          isPresented: $open,
-          side: side,
-          align: align,
-          gap: vars.spacing1,
-          modal: false
-        ) {
-          PopoverPanel(maxWidth: width ?? vars.previewCardWidth, content: content)
-        }
-      #else
-        .anchored(side, align, gap: vars.spacing1) {
-          if open {
-            PopoverPanel(maxWidth: width ?? vars.previewCardWidth, content: content)
-          }
-        }
-      #endif
+      .floatingPanel(isPresented: $open, side: side, align: align, gap: vars.spacing1, modal: false) {
+        PopoverPanel(maxWidth: width ?? vars.previewCardWidth, content: content)
+          .onHover(perform: hover)
+      }
+      .onDisappear { pendingClose?.cancel() }
+  }
+
+  // Keep the card alive while the pointer crosses the gap between windows.
+  private func hover(_ inside: Bool) {
+    pendingClose?.cancel()
+    if inside {
+      open = true
+    } else {
+      pendingClose = Task { @MainActor in
+        do { try await Task.sleep(for: .milliseconds(180)) } catch { return }
+        open = false
+      }
+    }
   }
 }

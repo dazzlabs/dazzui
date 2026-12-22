@@ -1,10 +1,5 @@
 import Foundation
 import SwiftUI
-#if os(macOS)
-  import AppKit
-#elseif canImport(UIKit)
-  import UIKit
-#endif
 
 // The hand-written half of the token vocabulary: the types `Generated/` is
 // written against. Nothing here holds a design value — every value lives in
@@ -197,11 +192,7 @@ public struct TypeStyle: Sendable, Equatable {
     } else {
       base = Self.makeFont(family: family, size: size, weight: weight, overrideWeight: overrideWeight)
     }
-    #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS)
-      return monospacedDigit ? base.monospacedDigit() : base
-    #else
-      return base
-    #endif
+    return monospacedDigit ? base.monospacedDigit() : base
   }
 
   private static func makeFont(
@@ -426,35 +417,6 @@ public extension Color {
       blue: Double(argb & 0xff) / 255,
       opacity: Double((argb >> 24) & 0xff) / 255
     )
-  }
-}
-
-internal extension Color {
-  var srgbBytes: (a: UInt8, r: UInt8, g: UInt8, b: UInt8) {
-    func byte(_ v: Double) -> UInt8 {
-      let clamped = min(1, max(0, v))
-      return UInt8(clamping: Int(floor(clamped * 255 + 0.5)))
-    }
-    #if os(Windows) || os(Linux) || os(WASI)
-      return (byte(opacity), byte(red), byte(green), byte(blue))
-    #elseif os(macOS)
-      guard let c = NSColor(self).usingColorSpace(.sRGB) else { return (255, 0, 0, 0) }
-      return (
-        byte(Double(c.alphaComponent)),
-        byte(Double(c.redComponent)),
-        byte(Double(c.greenComponent)),
-        byte(Double(c.blueComponent))
-      )
-    #elseif canImport(UIKit)
-      var r: CGFloat = 0
-      var g: CGFloat = 0
-      var b: CGFloat = 0
-      var a: CGFloat = 0
-      UIColor(self).getRed(&r, green: &g, blue: &b, alpha: &a)
-      return (byte(Double(a)), byte(Double(r)), byte(Double(g)), byte(Double(b)))
-    #else
-      return (255, 0, 0, 0)
-    #endif
   }
 }
 

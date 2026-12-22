@@ -26,7 +26,7 @@ public struct PickerColor: Equatable, Sendable {
 
   public func hex(alpha: Bool = false) -> String {
     let bytes = rgb + (alpha ? [Int((a * 255).rounded())] : [])
-    return "#" + bytes.map { String(format: "%02X", $0) }.joined()
+    return "#" + bytes.map { ($0 < 16 ? "0" : "") + String($0, radix: 16, uppercase: true) }.joined()
   }
 
   fileprivate var hsl: [Int] {
@@ -221,11 +221,10 @@ public struct ColorPicker: View {
   @ViewBuilder private var fields: some View {
     if mode == .hex {
       Channel(label: "Hex", value: value.hex(alpha: alpha)) { text in
-        let raw = text.hasPrefix("#") ? String(text.dropFirst()) : text
-        guard raw.count == 6 || (alpha && raw.count == 8), let n = UInt32(raw, radix: 16) else { return }
-        let rgb = raw.count == 8 ? n >> 8 : n
-        value = value.replacingRGB([Int(rgb >> 16), Int((rgb >> 8) & 255), Int(rgb & 255)],
-                                   alpha: raw.count == 8 ? Double(n & 255) / 255 : nil)
+        guard let color = parseRGBHex(text, allowAlpha: alpha) else { return }
+        value = value.replacingRGB(
+          [Int(color.r), Int(color.g), Int(color.b)],
+          alpha: text.utf8.count >= 8 ? Double(color.a) / 255 : nil)
       }
     } else {
       HStack(spacing: theme.vars.spacing2) {

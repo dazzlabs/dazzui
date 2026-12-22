@@ -95,11 +95,9 @@ public struct Tabs<Value: Hashable, Trailing: View>: View {
   @Environment(\.locale) private var locale
   @Environment(\.displayScale) private var displayScale
   @Environment(\.layoutDirection) private var layoutDirection
-  #if !os(Windows) && !os(Linux) && !os(WASI) && canImport(Darwin)
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.legibilityWeight) private var legibilityWeight
-    @Environment(\.textCase) private var textCase
-  #endif
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibilityWeight
+  @Environment(\.textCase) private var textCase
   /// What the ruler and the row measured: each tab whole and as its icon,
   /// what trails, and the room the row was given.
   @State private var measured = TabsMeasure()
@@ -127,16 +125,12 @@ public struct Tabs<Value: Hashable, Trailing: View>: View {
     let items = self.items.filter(\.pinned) + self.items.filter { !$0.pinned }
     let active = items.firstIndex { $0.value == value }
     let ruler = TabsRulerPlan(items: items, active: active, canClose: onClose != nil)
-    var signature = TabsRulerSignature(
+    let signature = TabsRulerSignature(
       probes: ruler.probes, label: vars.labelMedium, caption: vars.captionSmall,
       selectedWeight: .bold, padding: vars.spacing25, gap: vars.spacing15,
       closePadding: vars.spacing1, controlWidth: vars.metrics(.small).size,
-      font: font, locale: locale, displayScale: displayScale, direction: layoutDirection)
-    #if !os(Windows) && !os(Linux) && !os(WASI) && canImport(Darwin)
-      signature.dynamicTypeSize = dynamicTypeSize
-      signature.legibilityWeight = legibilityWeight
-      signature.textCase = textCase
-    #endif
+      font: font, locale: locale, displayScale: displayScale, direction: layoutDirection,
+      dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight, textCase: textCase)
     let hasWidths = measured.signature == signature
     // Short tab bars can keep the ruler mounted. Long document lists show
     // the selection while the first measurement settles.
@@ -426,11 +420,9 @@ private struct TabsRulerSignature: Equatable {
   let locale: Locale
   let displayScale: CGFloat
   let direction: LayoutDirection
-  #if !os(Windows) && !os(Linux) && !os(WASI) && canImport(Darwin)
-    var dynamicTypeSize: DynamicTypeSize = .large
-    var legibilityWeight: LegibilityWeight?
-    var textCase: Text.Case?
-  #endif
+  let dynamicTypeSize: DynamicTypeSize
+  let legibilityWeight: LegibilityWeight?
+  let textCase: Text.Case?
 }
 
 private struct TabsMeasure: Equatable {

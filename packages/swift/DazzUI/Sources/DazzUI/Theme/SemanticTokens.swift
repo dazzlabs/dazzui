@@ -1,8 +1,9 @@
 import Foundation
+import class NativeAPI.Application
 import SwiftUI
 #if os(macOS)
   import AppKit
-#elseif canImport(UIKit)
+#elseif os(iOS)
   import UIKit
 #endif
 
@@ -11,12 +12,20 @@ import SwiftUI
 public extension Color {
   /// Extracts normalized sRGB RGBA components in `0...1`.
   internal var srgbComponents: (r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) {
-    #if os(Windows) || os(Linux) || os(WASI)
-      return (CGFloat(red), CGFloat(green), CGFloat(blue), CGFloat(opacity))
-    #elseif os(macOS)
+    if #available(macOS 14, iOS 17, *) {
+      var environment = EnvironmentValues()
+      environment.colorScheme = Application.shared.getSystemBrightness() == .dark ? .dark : .light
+      let resolved = resolve(in: environment)
+      return (
+        CGFloat(resolved.red), CGFloat(resolved.green),
+        CGFloat(resolved.blue), CGFloat(resolved.opacity)
+      )
+    }
+    // SwiftUI cannot resolve a color on macOS 13 and iOS 16.
+    #if os(macOS)
       guard let c = NSColor(self).usingColorSpace(.sRGB) else { return (0, 0, 0, 0) }
       return (c.redComponent, c.greenComponent, c.blueComponent, c.alphaComponent)
-    #elseif canImport(UIKit)
+    #elseif os(iOS)
       var r: CGFloat = 0
       var g: CGFloat = 0
       var b: CGFloat = 0
@@ -24,13 +33,7 @@ public extension Color {
       UIColor(self).getRed(&r, green: &g, blue: &b, alpha: &a)
       return (r, g, b, a)
     #else
-      let bytes = srgbBytes
-      return (
-        CGFloat(bytes.r) / 255,
-        CGFloat(bytes.g) / 255,
-        CGFloat(bytes.b) / 255,
-        CGFloat(bytes.a) / 255
-      )
+      return (0, 0, 0, 0)
     #endif
   }
 
@@ -40,36 +43,28 @@ public extension Color {
   /// compositing — useful for baking a translucent wash onto a theme surface
   /// so surfaces look identical over raised panels and windows alike.
   func blended(over background: Color, alpha: CGFloat? = nil) -> Color {
-    #if os(macOS) || canImport(UIKit)
-      let key = ColorMathCacheKey(
-        op: .blend,
-        a: self,
-        b: background,
-        param: alpha.map { UInt64($0.bitPattern) } ?? UInt64.max
-      )
-      return ColorMathCache.shared.resolve(key) {
-        self.computeBlended(over: background, alpha: alpha)
-      }
-    #else
-      return computeBlended(over: background, alpha: alpha)
-    #endif
+    let key = ColorMathCacheKey(
+      op: .blend,
+      a: self,
+      b: background,
+      param: alpha.map { UInt64($0.bitPattern) } ?? UInt64.max
+    )
+    return ColorMathCache.shared.resolve(key) {
+      self.computeBlended(over: background, alpha: alpha)
+    }
   }
 
   /// Channel-wise sRGB linear interpolation from `self` to `other`, alpha included.
   func lerp(to other: Color, t: CGFloat) -> Color {
-    #if os(macOS) || canImport(UIKit)
-      let key = ColorMathCacheKey(
-        op: .lerp,
-        a: self,
-        b: other,
-        param: UInt64(t.bitPattern)
-      )
-      return ColorMathCache.shared.resolve(key) {
-        self.computeLerp(to: other, t: t)
-      }
-    #else
-      return computeLerp(to: other, t: t)
-    #endif
+    let key = ColorMathCacheKey(
+      op: .lerp,
+      a: self,
+      b: other,
+      param: UInt64(t.bitPattern)
+    )
+    return ColorMathCache.shared.resolve(key) {
+      self.computeLerp(to: other, t: t)
+    }
   }
 
   private func computeBlended(over background: Color, alpha: CGFloat?) -> Color {
@@ -110,72 +105,66 @@ public extension Color {
   }
 
   private static func srgbColor(r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) -> Color {
-    #if os(Windows) || os(Linux) || os(WASI)
-      Color(red: Double(r), green: Double(g), blue: Double(b), opacity: Double(a))
-    #else
-      Color(.sRGB, red: Double(r), green: Double(g), blue: Double(b), opacity: Double(a))
-    #endif
+    Color(.sRGB, red: Double(r), green: Double(g), blue: Double(b), opacity: Double(a))
   }
 }
 
-#if os(macOS) || canImport(UIKit)
-  private struct ColorMathCacheKey: Hashable, Sendable {
-    enum Op: UInt8, Hashable, Sendable {
-      case blend
-      case lerp
-    }
-
-    let op: Op
-    let a: Color
-    let b: Color
-    let param: UInt64
+private struct ColorMathCacheKey: Hashable, Sendable {
+  enum Op: UInt8, Hashable, Sendable {
+    case blend
+    case lerp
   }
 
-  internal final class ColorMathCache: @unchecked Sendable {
-    static let shared = ColorMathCache()
-    private static let limit = 1024
+  let op: Op
+  let a: Color
+  let b: Color
+  let param: UInt64
+}
 
-    private let lock = NSLock()
-    private var entries: [ColorMathCacheKey: Color] = [:]
-    private var computeCount = 0
+internal final class ColorMathCache: @unchecked Sendable {
+  static let shared = ColorMathCache()
+  private static let limit = 1024
 
-    fileprivate func resolve(_ key: ColorMathCacheKey, compute: () -> Color) -> Color {
-      lock.lock()
-      if let hit = entries[key] {
-        lock.unlock()
-        return hit
-      }
+  private let lock = NSLock()
+  private var entries: [ColorMathCacheKey: Color] = [:]
+  private var computeCount = 0
+
+  fileprivate func resolve(_ key: ColorMathCacheKey, compute: () -> Color) -> Color {
+    lock.lock()
+    if let hit = entries[key] {
       lock.unlock()
-
-      let computed = compute()
-
-      lock.lock()
-      defer { lock.unlock() }
-      if let raced = entries[key] {
-        return raced
-      }
-      if entries.count >= Self.limit {
-        entries.removeAll(keepingCapacity: true)
-      }
-      entries[key] = computed
-      computeCount += 1
-      return computed
+      return hit
     }
+    lock.unlock()
 
-    internal var totalComputations: Int {
-      lock.lock()
-      defer { lock.unlock() }
-      return computeCount
-    }
+    let computed = compute()
 
-    internal func resetForTesting() {
-      lock.lock()
-      entries.removeAll()
-      computeCount = 0
-      lock.unlock()
+    lock.lock()
+    defer { lock.unlock() }
+    if let raced = entries[key] {
+      return raced
     }
+    if entries.count >= Self.limit {
+      entries.removeAll(keepingCapacity: true)
+    }
+    entries[key] = computed
+    computeCount += 1
+    return computed
   }
-#endif
+
+  internal var totalComputations: Int {
+    lock.lock()
+    defer { lock.unlock() }
+    return computeCount
+  }
+
+  internal func resetForTesting() {
+    lock.lock()
+    entries.removeAll()
+    computeCount = 0
+    lock.unlock()
+  }
+}
 
 // MARK: - Derived semantic colors
 

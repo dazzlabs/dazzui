@@ -101,7 +101,8 @@ public struct TimePicker: View {
       if !choices.isEmpty {
         Menu(items: choices.map { total in
           let h = total / 60, m = total % 60
-          let label = String(format: "%02d:%02d", display(h), m) + (hour12 ? " " + period(h) : "")
+          let time = twoDigits(display(h)) + ":" + twoDigits(m)
+          let label = time + (hour12 ? " " + period(h) : "")
           return MenuItem(label, checked: h == hour && m == minute, onSelect: { set(h, m, 0) })
         }) { trigger in
           IconButton(label: "Choose time", icon: .chevronDown12Regular, size: .small,
@@ -156,6 +157,10 @@ private struct SegmentBox<Content: View>: View {
       .fixedSize()
       .disabled(!enabled)
   }
+}
+
+private func twoDigits(_ value: Int) -> String {
+  (value < 10 ? "0" : "") + String(value)
 }
 
 /// A full segment starts a new value at the inserted digits, regardless of caret position.

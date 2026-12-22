@@ -40,7 +40,7 @@ public struct TokenField: View {
   private var tokens: [String] { Self.unique(value) }
 
   private var matches: [String] {
-    let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+    let text = query.trimmedWhitespace
     var rows = Self.unique(options).filter { text.isEmpty || $0.localizedCaseInsensitiveContains(text) }
     if creatable, !text.isEmpty, !rows.contains(text), !tokens.contains(text) {
       rows.insert(text, at: 0)
@@ -53,11 +53,11 @@ public struct TokenField: View {
     return items.filter { seen.insert($0).inserted }
   }
 
-  static let separators = CharacterSet(charactersIn: ",;，；\t\r\n")
+  static let separators = Set<Character>([",", ";", "，", "；", "\t", "\r", "\n", "\r\n"])
 
   static func appending(_ text: String, to values: [String], options: [String], creatable: Bool) -> [String] {
-    let additions = text.components(separatedBy: separators)
-      .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+    let additions = text.split(whereSeparator: separators.contains)
+      .map { $0.trimmedWhitespace }
       .filter { !$0.isEmpty && (creatable || options.contains($0)) }
     return unique(values + additions)
   }
@@ -100,7 +100,7 @@ public struct TokenField: View {
         .onChange(of: query) { next in
           selectedChip = nil
           highlighted = nil
-          if next.rangeOfCharacter(from: Self.separators) != nil {
+          if next.contains(where: Self.separators.contains) {
             value = Self.appending(next, to: tokens, options: options, creatable: creatable)
             query = ""
           }

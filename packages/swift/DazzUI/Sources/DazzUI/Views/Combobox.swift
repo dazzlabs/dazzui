@@ -197,7 +197,7 @@ public struct Combobox<Value: Hashable>: View {
   }
 
   private var matches: [ComboboxOption<Value>] {
-    let needle = query.trimmingCharacters(in: .whitespaces)
+    let needle = query.trimmedHorizontalWhitespace
     guard !needle.isEmpty else { return options }
     return options.filter { option in
       // The chosen option's own label is not a query: a list that emptied
@@ -282,7 +282,7 @@ public struct Autocomplete: View {
   }
 
   private var matches: [String] {
-    let needle = text.trimmingCharacters(in: .whitespaces)
+    let needle = text.trimmedHorizontalWhitespace
     guard !needle.isEmpty else { return items }
     return items.filter { $0.range(of: needle, options: .caseInsensitive) != nil }
   }

@@ -359,6 +359,24 @@ final class DesktopPrimitivesTests: XCTestCase {
 
   // MARK: - P1: Color math & derived semantic tokens
 
+  func testTokenFieldHandlesMixedSeparatorsAndWhitespace() {
+    let tokens = TokenField.appending(
+      " apple；\t banana\r\n橘子，apple;\rpear  ", to: ["香蕉"], options: [], creatable: true)
+    XCTAssertEqual(tokens, ["香蕉", "apple", "banana", "橘子", "pear"])
+  }
+
+  func testNativeColorParsingAndByteOrder() throws {
+    let color = try XCTUnwrap(parseRGBHex("#012abC80"))
+    XCTAssertEqual(color.toArgb(), 0x80012ABC)
+    XCTAssertEqual(Color(argb: color.toArgb()).srgbBytes.toArgb(), color.toArgb())
+    XCTAssertEqual(parseRGBHex("00000000")?.toArgb(), 0)
+    XCTAssertEqual(parseRGBHex("ABCDEF")?.toArgb(), 0xFFABCDEF)
+    XCTAssertNil(parseRGBHex("#FFF"))
+    XCTAssertNil(parseRGBHex("#ZZ0000"))
+    XCTAssertNil(parseRGBHex("#01020304", allowAlpha: false))
+    XCTAssertEqual(PickerColor(h: 120, s: 1, v: 1, a: 0.5).hex(alpha: true), "#00FF0080")
+  }
+
   func testColorBlendingAndInterpolation() {
     let white = Color(argb: 0xFFFF_FFFF)
     let black = Color(argb: 0xFF00_0000)
@@ -782,7 +800,7 @@ final class DesktopPrimitivesTests: XCTestCase {
           PreferenceRow(
             title: "Documentation",
             subtitle: "Opens in browser",
-            href: URL(string: "https://example.com"),
+            href: "https://example.com",
             align: .top,
             trailing: {
               PreferenceThemeSwatches(
