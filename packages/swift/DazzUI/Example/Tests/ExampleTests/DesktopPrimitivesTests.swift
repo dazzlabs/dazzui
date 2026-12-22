@@ -26,7 +26,7 @@ final class DesktopPrimitivesTests: XCTestCase {
     XCTAssertEqual(picker.acceptedPaths(paths), paths)
   }
 
-  func testFilePickerAllowsMultipleDroppedFoldersWithoutOpeningASingleFolderDialog() async {
+  func testFilePickerSupportsMultipleFoldersForDialogsAndDrops() {
     var picker = FilePicker(directory: true, extensions: ["png"])
     let folders = ["/tmp/first", "/tmp/second"]
     XCTAssertEqual(picker.mode, .selectFolder)
@@ -34,11 +34,32 @@ final class DesktopPrimitivesTests: XCTestCase {
     XCTAssertEqual(picker.acceptedPaths(folders), [folders[0]])
 
     picker.multiple = true
-    XCTAssertNil(picker.mode)
-    XCTAssertFalse(picker.isSupported)
-    let selection = await picker.pick()
-    XCTAssertTrue(selection.isEmpty)
+    XCTAssertEqual(picker.mode, .selectFolders)
+    XCTAssertTrue(picker.isSupported)
+    XCTAssertTrue(picker.fileTypes.isEmpty)
     XCTAssertEqual(picker.acceptedPaths(folders), folders)
+  }
+
+  func testModalFocusRestoresOnceInTheCapturedWindow() throws {
+    let host = NSWindow(
+      contentRect: NSRect(x: 0, y: 0, width: 200, height: 80),
+      styleMask: .titled, backing: .buffered, defer: false)
+    host.isReleasedWhenClosed = false
+    defer { host.close() }
+    let window = try XCTUnwrap(NativeAPI.Window.createWithNativeWindow(
+      Unmanaged.passUnretained(host).toOpaque()))
+    let field = NSTextField(frame: NSRect(x: 10, y: 10, width: 160, height: 24))
+    host.contentView?.addSubview(field)
+    XCTAssertTrue(host.makeFirstResponder(field))
+    let editor = try XCTUnwrap(host.firstResponder)
+    let restorer = ModalFocusRestorer()
+    restorer.captureAndClearFocus(in: window)
+    XCTAssertFalse(host.firstResponder === editor)
+    restorer.restoreFocus()
+    XCTAssertTrue(host.firstResponder === editor)
+    window.clearFocus()
+    restorer.restoreFocus()
+    XCTAssertFalse(host.firstResponder === editor)
   }
 
   func testWindowDragTargetsPressWindowWhenCursorCrossesIntoAnotherWindow() async throws {
@@ -222,6 +243,39 @@ final class DesktopPrimitivesTests: XCTestCase {
     XCTAssertEqual(window.appearance?.name, .darkAqua)
   }
 
+  func testWindowChromeResolvesHostAndReleasesItsOverride() throws {
+    let window = NSWindow(
+      contentRect: NSRect(x: 0, y: 0, width: 100, height: 40),
+      styleMask: .titled, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    defer { window.close() }
+    window.appearance = NSAppearance(named: .aqua)
+    let content = Color.clear.frame(width: 100, height: 40)
+      .syncNativeWindowChrome()
+      .environment(\.theme, Theme(.cobaltDark))
+    let host = NSHostingView(rootView: AnyView(content))
+    window.contentView = host
+    host.layoutSubtreeIfNeeded()
+    RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+    XCTAssertEqual(window.appearance?.name, .darkAqua)
+    host.rootView = AnyView(Color.clear)
+    host.layoutSubtreeIfNeeded()
+    RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+    XCTAssertEqual(window.appearance?.name, .aqua)
+  }
+
+  func testAccessibilitySnapshotAndImperativeReadsAgree() {
+    let prefs = AccessibilityDisplayPreferences.current
+    XCTAssertEqual(prefs.reduceMotion, NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+    XCTAssertEqual(prefs.increaseContrast, NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast)
+    XCTAssertEqual(prefs.reduceTransparency, NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency)
+    XCTAssertEqual(prefs.reduceMotion, AccessibilityDisplayPreferences.shouldReduceMotionNow)
+    XCTAssertEqual(prefs.increaseContrast, AccessibilityDisplayPreferences.shouldIncreaseContrastNow)
+    XCTAssertEqual(prefs.reduceTransparency, AccessibilityDisplayPreferences.shouldReduceTransparencyNow)
+    XCTAssertEqual(prefs.textScale, AccessibilityDisplayPreferences.currentTextScaleNow)
+    XCTAssertTrue((0.9...1.5).contains(prefs.textScale))
+  }
+
   func testScopedWindowChromeOnlyUpdatesTheSuppliedWindow() throws {
     let first = try XCTUnwrap(NativeAPI.Window.create())
     let second = try XCTUnwrap(NativeAPI.Window.create())
@@ -230,6 +284,7 @@ final class DesktopPrimitivesTests: XCTestCase {
       _ = second.close()
     }
     let previous = NSApp.appearance
+    let originalBrightness = first.brightness
     let original = first.backgroundColor
     let model = Theme(.cobaltDark)
     let content = Color.clear.frame(width: 100, height: 40)
@@ -247,6 +302,8 @@ final class DesktopPrimitivesTests: XCTestCase {
     XCTAssertEqual(Double(second.backgroundColor.r), surface.r * 255, accuracy: 1)
     XCTAssertEqual(Double(second.backgroundColor.g), surface.g * 255, accuracy: 1)
     XCTAssertEqual(Double(second.backgroundColor.b), surface.b * 255, accuracy: 1)
+    XCTAssertEqual(first.brightness, originalBrightness)
+    XCTAssertEqual(second.brightness, .dark)
     XCTAssertEqual(first.backgroundColor.r, original.r)
     XCTAssertEqual(NSApp.appearance, previous)
   }

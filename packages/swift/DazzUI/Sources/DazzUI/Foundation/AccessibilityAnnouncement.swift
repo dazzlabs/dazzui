@@ -1,8 +1,4 @@
-import Foundation
-
-#if os(macOS)
-  import AppKit
-#endif
+import NativeAPI
 
 /// Posts polite or high-priority announcements to the operating system's
 /// assistive technologies (e.g. VoiceOver on macOS).
@@ -17,34 +13,24 @@ public enum AccessibilityAnnouncement {
     case high
   }
 
-  private static var lastMessage: String = ""
-  private static var lastPostedAt: TimeInterval = 0
-  private static let duplicateWindow: TimeInterval = 0.35
+  private static var lastPost: (message: String, time: ContinuousClock.Instant)?
 
   public static func post(_ message: String, priority: Priority = .polite) {
-    let trimmed = message.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmed.isEmpty else { return }
-
-    let now = Date().timeIntervalSinceReferenceDate
-    if trimmed == lastMessage && (now - lastPostedAt) < duplicateWindow {
+    guard let start = message.firstIndex(where: { !$0.isWhitespace }),
+      let end = message.lastIndex(where: { !$0.isWhitespace })
+    else { return }
+    let trimmed = String(message[start...end])
+    let now = ContinuousClock.now
+    if let lastPost, trimmed == lastPost.message,
+      lastPost.time.duration(to: now) < .milliseconds(350)
+    {
       return
     }
-    lastMessage = trimmed
-    lastPostedAt = now
-
-    #if os(macOS)
-      guard NSApp != nil else { return }
-      let level: NSAccessibilityPriorityLevel = (priority == .high) ? .high : .medium
-      let userInfo: [NSAccessibility.NotificationUserInfoKey: Any] = [
-        .announcement: trimmed,
-        .priority: level.rawValue,
-      ]
-      let target: Any = NSApp.keyWindow ?? NSApp.mainWindow ?? (NSApp as Any)
-      NSAccessibility.post(
-        element: target,
-        notification: .announcementRequested,
-        userInfo: userInfo
-      )
-    #endif
+    let manager = AccessibilityManager.shared
+    if manager.isAnnouncementSupported(),
+      manager.announce(trimmed, priority: priority == .high ? .high : .normal)
+    {
+      lastPost = (trimmed, now)
+    }
   }
 }

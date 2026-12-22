@@ -1,5 +1,4 @@
 #if os(macOS)
-import AppKit
 import FluentIcons
 import SwiftUI
 
@@ -53,6 +52,7 @@ public struct TreeDataGridColumn: Identifiable {
 /// Pass a bounded frame. Expansion, sorting and keyboard traversal all use
 /// Tree's flat visible-row ordering. The lazy stack instantiates only nearby cells.
 public struct TreeDataGrid: View {
+  private var input = WindowInput()
   let items: [TreeNode]
   let columns: [TreeDataGridColumn]
   let interactions: TreeInteractions
@@ -123,8 +123,8 @@ public struct TreeDataGrid: View {
 
   private func choose(_ row: TreeRow, in rows: TreeRows, toggle: Bool = false) {
     guard row.node.enabled else { return }
-    let flags = NSApp.currentEvent?.modifierFlags ?? []
-    var ids = interactions.multiple && (toggle || flags.contains(.command)) ? selected : []
+    let flags = input.modifiers
+    var ids = interactions.multiple && (toggle || flags.contains(.meta)) ? selected : []
     if interactions.multiple, flags.contains(.shift),
        let start = rows.firstIndex(where: { $0.id == anchor }),
        let end = rows.firstIndex(where: { $0.id == row.id }) {

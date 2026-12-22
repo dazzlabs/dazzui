@@ -275,6 +275,7 @@ private final class SeamDragTracker {
 /// step React's seam uses — a percent, ten with shift — and both settle, since
 /// neither is the pointer's own travel.
 private struct Seam: View {
+  let input = WindowInput()
   let orientation: SplitterOrientation
   /// What the handle takes of the run.
   let extent: CGFloat
@@ -412,7 +413,7 @@ private struct Seam: View {
     view
       .focused($focused)
       .onMoveCommand { direction in
-        let step = NSEvent.modifierFlags.contains(.shift) ? Self.coarseStep : Self.step
+        let step = input.modifiers.contains(.shift) ? Self.coarseStep : Self.step
         let back: MoveCommandDirection = horizontal ? .left : .up
         let forward: MoveCommandDirection = horizontal ? .right : .down
         if direction == back {

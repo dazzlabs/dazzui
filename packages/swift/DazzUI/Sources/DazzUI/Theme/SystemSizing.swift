@@ -1,16 +1,12 @@
-import Foundation
+import class NativeAPI.AccessibilityManager
 import class NativeAPI.Application
+import enum NativeAPI.ControlSize
+import class NativeAPI.FontManager
 import class NativeAPI.RunLoopTimer
+import class NativeAPI.SystemTypography
 import SwiftUI
 
 /// Runtime sizing is independent from the selected color family.
-#if os(macOS)
-  import AppKit
-#endif
-#if canImport(Combine)
-  import Combine
-#endif
-
 public enum ThemeSizing: String, CaseIterable, Sendable {
   case design
   case system
@@ -31,7 +27,7 @@ internal struct SystemSizingMetrics: Sendable, Hashable {
     )
   }
 
-  func control(_ size: ControlSize) -> Control {
+  func control(_ size: DazzUI.ControlSize) -> Control {
     switch size {
     case .small: return controls[0]
     case .medium: return controls[1]
@@ -39,253 +35,188 @@ internal struct SystemSizingMetrics: Sendable, Hashable {
     }
   }
 
-  func content(_ size: ControlSize, design: TypeStyle) -> TypeStyle {
+  func content(_ size: DazzUI.ControlSize, design: TypeStyle) -> TypeStyle {
     design.scaled(by: control(size).fontSize / design.size)
   }
 
-  /// Measures the platform afresh: eight native buttons laid out on macOS.
-  /// Views go through ``current()`` instead.
   @MainActor static func read() -> SystemSizingMetrics {
-    #if os(macOS)
-      let body = NSFont.preferredFont(forTextStyle: .body, options: [:]).pointSize
-      let scale = body / NSFont.systemFontSize
-      let controls = [NSControl.ControlSize.small, .regular, .large].map { size in
-        let fontSize = NSFont.systemFontSize(for: size) * scale
-        let button = NSButton(title: "Ag 保存", target: nil, action: nil)
-        button.bezelStyle = .rounded
-        button.controlSize = size
-        button.font = .systemFont(ofSize: fontSize)
-        button.sizeToFit()
-        // Native bezels can retain their base height at larger text sizes.
-        // Scale their native floor together with the preferred reading font.
-        let base = NSButton(title: "Ag 保存", target: nil, action: nil)
-        base.bezelStyle = .rounded
-        base.controlSize = size
-        base.font = .systemFont(ofSize: NSFont.systemFontSize(for: size))
-        base.sizeToFit()
-        return Control(
-          fontSize: fontSize, height: max(button.frame.height, base.frame.height * scale))
-      }
-      return SystemSizingMetrics(bodyFontSize: body, controls: controls)
-    #else
+    let typography = SystemTypography.shared
+    let snapshot = typography.getSnapshot()
+    let tiers: [NativeAPI.ControlSize] = [.small, .regular, .large]
+    let controls = tiers.map { tier in
+      let native = typography.getControlSizing(tier)
+      return Control(fontSize: native.fontSize, height: max(native.standardHeight, native.minHeight))
+    }
+    guard snapshot.valid, snapshot.bodyFont.size > 0,
+      controls.allSatisfy({ $0.fontSize > 0 && $0.height > 0 })
+    else {
       let vars = Theme.default.vars
-      return SystemSizingMetrics(
+      return Self(
         bodyFontSize: vars.bodyMedium.size,
-        controls: ControlSize.allCases.map {
+        controls: DazzUI.ControlSize.allCases.map {
           Control(fontSize: vars.metrics($0).content.size, height: vars.metrics($0).size)
         })
-    #endif
+    }
+    return Self(bodyFontSize: snapshot.bodyFont.size, controls: controls)
   }
 
-  /// The process's last reading, measured again only when the preferred body
-  /// size has moved or a font, accessibility or activation notification has
-  /// cleared it. Checking the body size is one font lookup; the buttons are
-  /// laid out once per change rather than once per view, redraw or tick.
   @MainActor static func current() -> SystemSizingMetrics {
     let cache = SystemSizingCache.shared
-    cache.observe()
-    #if os(macOS)
-      let body = NSFont.preferredFont(forTextStyle: .body, options: [:]).pointSize
-      if let cached = cache.value, cached.bodyFontSize == body { return cached }
-    #else
-      if let cached = cache.value { return cached }
-    #endif
+    if let cached = cache.value { return cached }
     let fresh = read()
     cache.value = fresh
     return fresh
   }
 }
 
-private final class SystemSizingCache: @unchecked Sendable {
+/// A single set of process-lifetime listeners invalidates all system-sized themes.
+@MainActor
+private final class SystemSizingCache {
   static let shared = SystemSizingCache()
+  var value: SystemSizingMetrics?
 
-  private let lock = NSLock()
-  private var stored: SystemSizingMetrics?
-  /// Touched only on the main actor.
-  private var observing = false
-
-  var value: SystemSizingMetrics? {
-    get {
-      lock.lock()
-      defer { lock.unlock() }
-      return stored
-    }
-    set {
-      lock.lock()
-      stored = newValue
-      lock.unlock()
+  private init() {
+    SystemTypography.shared.addListener { _ in Self.invalidate() }
+    FontManager.shared.addListener { _ in Self.invalidate() }
+    AccessibilityManager.shared.addListener { _ in Self.invalidate() }
+    Application.shared.addListener { event in
+      guard case .activated = event else { return }
+      _ = SystemTypography.shared.refresh()
+      Self.invalidate()
     }
   }
 
-  /// Clears the reading the moment the platform says it may be stale. The
-  /// observers are synchronous, so they run before any modifier's own
-  /// subscription — delivered on the next run-loop pass — asks again.
-  @MainActor func observe() {
-    guard !observing else { return }
-    observing = true
-    #if os(macOS)
-      let clear: @Sendable (Notification) -> Void = { _ in SystemSizingCache.shared.value = nil }
-      let center = NotificationCenter.default
-      _ = center.addObserver(
-        forName: NSFont.fontSetChangedNotification, object: nil, queue: nil, using: clear)
-      // The shared cache observes activation for the lifetime of the process.
-      Application.shared.addListener { event in
-        guard case .activated = event else { return }
-        MainActor.assumeIsolated {
-          SystemSizingCache.shared.value = nil
-          SystemSizingTicker.shared.fire()
-        }
-      }
-      _ = NSWorkspace.shared.notificationCenter.addObserver(
-        forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil,
-        queue: nil, using: clear)
-    #endif
+  private nonisolated static func invalidate() {
+    Task { @MainActor in
+      shared.value = nil
+      SystemSizingTicker.shared.fire()
+    }
   }
 }
-#if os(Windows) || os(Linux) || os(WASI)
-  // AppKit system metrics are not available through CrossSwiftUI. The desktop port uses
-  // design metrics; native display scaling is applied by the backend.
-  internal struct SystemThemeModifier: ViewModifier {
-    let name: ThemeName
-    let sizing: ThemeSizing
-    let scaling: CGFloat
-    func body(content: Content) -> some View {
-      let resolved = Theme(name, scaling: scaling)
-      content.environment(\.theme, resolved)
-        .font(resolved.vars.bodyMedium.font)
-        .environment(\.colorScheme, name.colorScheme)
-    }
+
+/// One shared 1-second timer that runs only while at least one `.system`-sized
+/// modifier is actively mounted, stopping completely when every subtree uses
+/// `.design` sizing.
+@MainActor
+internal final class SystemSizingTicker {
+  static let shared = SystemSizingTicker()
+
+  private var timer: RunLoopTimer?
+  private struct Listener {
+    let active: Bool
+    let action: @MainActor () -> Void
   }
-#else
-  /// One shared 1-second timer that runs only while at least one `.system`-sized
-  /// modifier is actively mounted, stopping completely when every subtree uses
-  /// `.design` sizing.
-  @MainActor
-  internal final class SystemSizingTicker {
-    static let shared = SystemSizingTicker()
+  private var listeners: [AnyHashable: Listener] = [:]
 
-    private var timer: RunLoopTimer?
-    private var listeners: [UUID: @MainActor () -> Void] = [:]
+  var isRunning: Bool { timer != nil }
+  var listenerCount: Int { listeners.count }
 
-    var isRunning: Bool { timer != nil }
-    var listenerCount: Int { listeners.count }
+  func add(_ id: AnyHashable, active: Bool = true, action: @escaping @MainActor () -> Void) {
+    listeners[id] = Listener(active: active, action: action)
+    updateTimer()
+  }
 
-    func add(_ id: UUID, action: @escaping @MainActor () -> Void) {
-      listeners[id] = action
-      if timer == nil {
-        timer = RunLoopTimer(milliseconds: 1_000) { [weak self] in
-          self?.fire()
-        }
-      }
+  func remove(_ id: AnyHashable) {
+    listeners.removeValue(forKey: id)
+    updateTimer()
+  }
+
+  private func updateTimer() {
+    guard listeners.values.contains(where: \.active) else {
+      timer?.invalidate()
+      timer = nil
+      return
     }
-
-    func remove(_ id: UUID) {
-      listeners.removeValue(forKey: id)
-      if listeners.isEmpty {
-        timer?.invalidate()
-        timer = nil
-      }
-    }
-
-    fileprivate func fire() {
-      for action in listeners.values {
-        action()
+    if timer == nil {
+      timer = RunLoopTimer(milliseconds: 1_000) { [weak self] in
+        self?.fire(activeOnly: true)
       }
     }
   }
 
-  @MainActor
-  private struct SystemSizingObserver: View {
-    let onRefresh: @MainActor () -> Void
-
-    @Environment(\.scenePhase) private var scenePhase
-    @State private var id = UUID()
-
-    var body: some View {
-      Color.clear
-        .frame(width: 0, height: 0)
-        .allowsHitTesting(false)
-        .onAppear {
-          onRefresh()
-          syncTicker(active: scenePhase == .active)
-        }
-        .onDisappear {
-          SystemSizingTicker.shared.remove(id)
-        }
-        .onChange(of: scenePhase) { phase in
-          let active = phase == .active
-          syncTicker(active: active)
-          if active { onRefresh() }
-        }
-        #if os(macOS)
-          .onReceive(
-            NotificationCenter.default.publisher(for: NSFont.fontSetChangedNotification).receive(
-              on: RunLoop.main)
-          ) { _ in onRefresh() }
-          .onReceive(
-            NSWorkspace.shared.notificationCenter.publisher(
-              for: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification
-            ).receive(on: RunLoop.main)
-          ) { _ in onRefresh() }
-        #endif
+  /// Explicit changes reach every mounted host, even one without an active scene.
+  func fire(activeOnly: Bool = false) {
+    for listener in listeners.values where !activeOnly || listener.active {
+      listener.action()
     }
+  }
+}
 
-    private func syncTicker(active: Bool) {
-      if active {
-        SystemSizingTicker.shared.add(id, action: onRefresh)
-      } else {
+@MainActor
+private struct SystemSizingObserver: View {
+  let onRefresh: @MainActor () -> Void
+
+  @Environment(\.scenePhase) private var scenePhase
+  @Namespace private var id
+
+  var body: some View {
+    Color.clear
+      .frame(width: 0, height: 0)
+      .allowsHitTesting(false)
+      .onAppear {
+        onRefresh()
+        syncTicker(active: scenePhase == .active)
+      }
+      .onDisappear {
         SystemSizingTicker.shared.remove(id)
       }
-    }
-  }
-
-  @MainActor
-  internal struct SystemThemeModifier: ViewModifier {
-    let name: ThemeName
-    let sizing: ThemeSizing
-    let scaling: CGFloat
-    private let readMetrics: @MainActor () -> SystemSizingMetrics
-    @State private var metrics: SystemSizingMetrics?
-
-    init(
-      name: ThemeName, sizing: ThemeSizing, scaling: CGFloat = 1,
-      readMetrics: @escaping @MainActor () -> SystemSizingMetrics = {
-        SystemSizingMetrics.current()
+      .onChange(of: scenePhase) { phase in
+        let active = phase == .active
+        syncTicker(active: active)
+        if active { onRefresh() }
       }
-    ) {
-      self.name = name
-      self.sizing = sizing
-      self.scaling = scaling
-      self.readMetrics = readMetrics
-      // Never probe platform metrics inside `init`: SwiftUI re-runs `init` on
-      // every parent body evaluation and discards `State(initialValue:)` after
-      // mount. Metrics are read lazily in `body`/`onAppear` only in `.system`.
-      _metrics = State(initialValue: nil)
-    }
-
-    func body(content: Content) -> some View {
-      let base =
-        sizing == .system
-        ? Theme(name, sizing: .system, metrics: metrics ?? readMetrics())
-        : Theme(name)
-      let resolved = base.scaled(to: scaling)
-      content
-        .environment(\.theme, resolved)
-        .font(resolved.vars.bodyMedium.font)
-        .environment(\.colorScheme, name.colorScheme)
-        .background {
-          if sizing == .system {
-            SystemSizingObserver(onRefresh: refresh)
-          }
-        }
-        .onChange(of: sizing) { _ in refresh() }
-    }
-
-    private func refresh() {
-      guard sizing == .system else { return }
-      let updated = readMetrics()
-      if updated != metrics { metrics = updated }
-    }
   }
 
-#endif
+  private func syncTicker(active: Bool) {
+    SystemSizingTicker.shared.add(id, active: active, action: onRefresh)
+  }
+}
+
+@MainActor
+internal struct SystemThemeModifier: ViewModifier {
+  let name: ThemeName
+  let sizing: ThemeSizing
+  let scaling: CGFloat
+  private let readMetrics: @MainActor () -> SystemSizingMetrics
+  @State private var metrics: SystemSizingMetrics?
+
+  init(
+    name: ThemeName, sizing: ThemeSizing, scaling: CGFloat = 1,
+    readMetrics: @escaping @MainActor () -> SystemSizingMetrics = {
+      SystemSizingMetrics.current()
+    }
+  ) {
+    self.name = name
+    self.sizing = sizing
+    self.scaling = scaling
+    self.readMetrics = readMetrics
+    // Never probe platform metrics inside `init`: SwiftUI re-runs `init` on
+    // every parent body evaluation and discards `State(initialValue:)` after
+    // mount. Metrics are read lazily in `body`/`onAppear` only in `.system`.
+    _metrics = State(initialValue: nil)
+  }
+
+  func body(content: Content) -> some View {
+    let base =
+      sizing == .system
+      ? Theme(name, sizing: .system, metrics: metrics ?? readMetrics())
+      : Theme(name)
+    let resolved = base.scaled(to: scaling)
+    content
+      .environment(\.theme, resolved)
+      .font(resolved.vars.bodyMedium.font)
+      .environment(\.colorScheme, name.colorScheme)
+      .background {
+        if sizing == .system {
+          SystemSizingObserver(onRefresh: refresh)
+        }
+      }
+      .onChange(of: sizing) { _ in refresh() }
+  }
+
+  private func refresh() {
+    guard sizing == .system else { return }
+    let updated = readMetrics()
+    if updated != metrics { metrics = updated }
+  }
+}

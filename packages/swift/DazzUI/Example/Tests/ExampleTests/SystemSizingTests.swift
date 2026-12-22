@@ -28,6 +28,20 @@ final class SystemSizingTests: XCTestCase {
     XCTAssertFalse(ticker.isRunning)
   }
 
+  func testInactiveHostReceivesChangesWithoutPolling() {
+    let ticker = SystemSizingTicker()
+    var calls = 0
+    ticker.add(1, active: false) { calls += 1 }
+    XCTAssertFalse(ticker.isRunning)
+    ticker.fire(activeOnly: true)
+    XCTAssertEqual(calls, 0)
+    ticker.fire()
+    XCTAssertEqual(calls, 1)
+    ticker.remove(1)
+    ticker.fire()
+    XCTAssertEqual(calls, 1)
+  }
+
   func testReadsNativeFontsAndControlSizes() {
     let metrics = SystemSizingMetrics.read()
     let body = NSFont.preferredFont(forTextStyle: .body, options: [:]).pointSize
@@ -191,7 +205,8 @@ final class SystemSizingTests: XCTestCase {
     editor.selectedRange = NSRange(location: 5, length: 4)
     for scale in [CGFloat(1.5), 2.25, 1] {
       model.metrics = scaled(native, by: scale)
-      NotificationCenter.default.post(name: NSFont.fontSetChangedNotification, object: nil)
+      // Deliver the same refresh as a native typography change, using the injected metrics.
+      SystemSizingTicker.shared.fire()
       RunLoop.main.run(until: Date().addingTimeInterval(0.05))
       host.layoutSubtreeIfNeeded()
       let current = try XCTUnwrap(descendants(host).compactMap { $0 as? NSTextField }.first)

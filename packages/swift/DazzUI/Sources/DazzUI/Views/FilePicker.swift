@@ -25,13 +25,12 @@ public struct FilePicker {
     }
   }
 
-  var mode: FileDialogMode? {
-    if directory { return multiple ? nil : .selectFolder }
+  var mode: FileDialogMode {
+    if directory { return multiple ? .selectFolders : .selectFolder }
     return multiple ? .openFiles : .openFile
   }
 
-  /// NativeAPI currently supports selecting only one directory at a time.
-  public var isSupported: Bool { mode != nil && FileDialog.isSupported() }
+  public var isSupported: Bool { FileDialog.isModeSupported(mode) }
 
   var fileTypes: [String] {
     directory ? [] : extensions.map { "." + $0 }
@@ -49,7 +48,7 @@ public struct FilePicker {
 
   /// Returns an empty list on cancellation, failure or an unsupported mode.
   @MainActor public func pick() async -> [String] {
-    guard !Task.isCancelled, let mode, FileDialog.isSupported(),
+    guard !Task.isCancelled, isSupported,
       let dialog = FileDialog.create(mode)
     else { return [] }
     defer { dialog.dispose() }

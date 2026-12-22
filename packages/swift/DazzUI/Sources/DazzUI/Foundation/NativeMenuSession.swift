@@ -17,6 +17,7 @@ import NativeAPI
     private static var trackingCount = 0
     static var isTracking: Bool { trackingCount > 0 }
     private var listeners: [(NativeAPI.MenuItem, NativeAPI.ListenerId)] = []
+    private var icons: [NativeAPI.Image] = []
     private var menuListener: NativeAPI.ListenerId?
     private var keepAlive: NativeMenuSession?
     private(set) var opened = false
@@ -54,24 +55,22 @@ import NativeAPI
     private func configure(
       _ item: NativeAPI.MenuItem, choice: MenuItem, theme: Theme, scale: CGFloat
     ) {
-      #if os(macOS)
-        if let icon = choice.icon {
-          let renderer = ImageRenderer(
-            content:
-              icon.environment(\.dazzIconSize, NSFont.systemFontSize)
-              .foregroundStyle(Color(nsColor: .labelColor))
-              .environment(\.theme, theme).environment(\.colorScheme, theme.colorScheme)
-              .fixedSize())
-          renderer.scale = scale
-          if let cgImage = renderer.cgImage,
-            let data = NSBitmapImageRep(cgImage: cgImage).representation(
-              using: .png, properties: [:]),
-            let image = NativeAPI.Image.fromBase64(data.base64EncodedString())
-          {
-            item.setIcon(image)
-          }
+      if let icon = choice.icon {
+        let bodySize = SystemTypography.shared.getBodyFont().size
+        let size = bodySize > 0 ? bodySize : theme.vars.bodyMedium.size
+        let image = NativeAPI.Image.fromSwiftUIView(
+          size: NativeAPI.Size(width: size, height: size), scale: scale, colorScheme: theme.colorScheme
+        ) {
+          icon.environment(\.dazzIconSize, size)
+            .foregroundStyle(theme.vars.colorContent)
+            .environment(\.theme, theme)
+            .fixedSize()
         }
-      #endif
+        if let image {
+          icons.append(image)
+          item.setIcon(image)
+        }
+      }
       guard choice.items == nil, !choice.disabled, let action = choice.onSelect else { return }
       let listener = item.addListener { [weak self] event in
         guard case .itemClicked = event, let self,

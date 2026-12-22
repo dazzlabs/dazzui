@@ -1,16 +1,9 @@
-import Foundation
+import class NativeAPI.AccessibilityManager
+import typealias NativeAPI.ListenerId
+import class NativeAPI.SystemTypography
 import SwiftUI
 
-#if os(macOS)
-  import AppKit
-#endif
-
-/// Cross-platform snapshot of system accessibility display preferences.
-///
-/// macOS populates every field from SwiftUI environment values and AppKit
-/// display settings; non-macOS CrossSwift targets inherit `reduceMotion` from
-/// `EnvironmentValues` and use safe defaults for keys not yet exposed by the
-/// portable runtime.
+/// System accessibility settings combined with local SwiftUI preferences.
 public struct AccessibilityDisplayPreferences: Equatable, Sendable {
   public var reduceMotion: Bool = false
   public var increaseContrast: Bool = false
@@ -43,44 +36,34 @@ public struct AccessibilityDisplayPreferences: Equatable, Sendable {
     return (base * clamped).rounded()
   }
 
-  /// Imperative check usable from AppKit window controllers and coordinators.
   @MainActor
   public static var shouldReduceMotionNow: Bool {
-    #if os(macOS)
-      return NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-    #else
-      return false
-    #endif
+    AccessibilityManager.shared.getDisplayPreferences().reduceMotion == .enabled
   }
 
   @MainActor
   public static var shouldIncreaseContrastNow: Bool {
-    #if os(macOS)
-      return NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
-    #else
-      return false
-    #endif
+    AccessibilityManager.shared.getDisplayPreferences().increaseContrast == .enabled
   }
 
   @MainActor
   public static var shouldReduceTransparencyNow: Bool {
-    #if os(macOS)
-      return NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency
-    #else
-      return false
-    #endif
+    AccessibilityManager.shared.getDisplayPreferences().reduceTransparency == .enabled
   }
 
   @MainActor
-  public static var currentTextScaleNow: CGFloat {
-    #if os(macOS)
-      let preferred = NSFont.preferredFont(forTextStyle: .body, options: [:]).pointSize
-      let base = NSFont.systemFontSize
-      guard base > 0 else { return 1.0 }
-      return min(max(preferred / base, 0.9), 1.5)
-    #else
-      return 1.0
-    #endif
+  public static var currentTextScaleNow: CGFloat { current.textScale }
+
+  @MainActor
+  static var current: Self {
+    let prefs = AccessibilityManager.shared.getDisplayPreferences()
+    let scale = prefs.hasTextScale ? prefs.textScale : SystemTypography.shared.getSnapshot().textScaleFactor
+    return Self(
+      reduceMotion: prefs.reduceMotion == .enabled,
+      increaseContrast: prefs.increaseContrast == .enabled,
+      reduceTransparency: prefs.reduceTransparency == .enabled,
+      textScale: scale.isFinite && scale > 0 ? min(max(scale, 0.9), 1.5) : 1
+    )
   }
 }
 
@@ -99,37 +82,39 @@ extension EnvironmentValues {
 /// unified `AccessibilityDisplayPreferences` value down the SwiftUI hierarchy.
 private struct AccessibilityDisplayPreferencesModifier: ViewModifier {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  #if os(macOS)
-    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
-    @State private var textScale: CGFloat = AccessibilityDisplayPreferences.currentTextScaleNow
-  #endif
+  @Environment(\.colorSchemeContrast) private var colorSchemeContrast
+  @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+  @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+  @State private var system = AccessibilityDisplayPreferences.current
+  @State private var preferencesListener: ListenerId?
+  @State private var typographyListener: ListenerId?
 
   func body(content: Content) -> some View {
-    #if os(macOS)
-      let prefs = AccessibilityDisplayPreferences(
-        reduceMotion: reduceMotion || AccessibilityDisplayPreferences.shouldReduceMotionNow,
-        increaseContrast: colorSchemeContrast == .increased
-          || AccessibilityDisplayPreferences.shouldIncreaseContrastNow,
-        reduceTransparency: reduceTransparency
-          || AccessibilityDisplayPreferences.shouldReduceTransparencyNow,
-        differentiateWithoutColor: differentiateWithoutColor,
-        textScale: textScale
-      )
-      content
-        .environment(\.accessibilityDisplayPreferences, prefs)
-        .onReceive(
-          NSWorkspace.shared.notificationCenter.publisher(
-            for: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification
-          )
-        ) { _ in
-          textScale = AccessibilityDisplayPreferences.currentTextScaleNow
+    let prefs = AccessibilityDisplayPreferences(
+      reduceMotion: reduceMotion || system.reduceMotion,
+      increaseContrast: colorSchemeContrast == .increased || system.increaseContrast,
+      reduceTransparency: reduceTransparency || system.reduceTransparency,
+      differentiateWithoutColor: differentiateWithoutColor,
+      textScale: system.textScale
+    )
+    content
+      .environment(\.accessibilityDisplayPreferences, prefs)
+      .onAppear {
+        guard preferencesListener == nil else { return }
+        system = .current
+        preferencesListener = AccessibilityManager.shared.addListener { _ in
+          Task { @MainActor in system = .current }
         }
-    #else
-      let prefs = AccessibilityDisplayPreferences(reduceMotion: reduceMotion)
-      content.environment(\.accessibilityDisplayPreferences, prefs)
-    #endif
+        typographyListener = SystemTypography.shared.addListener { _ in
+          Task { @MainActor in system = .current }
+        }
+      }
+      .onDisappear {
+        if let preferencesListener { _ = AccessibilityManager.shared.removeListener(preferencesListener) }
+        if let typographyListener { _ = SystemTypography.shared.removeListener(typographyListener) }
+        preferencesListener = nil
+        typographyListener = nil
+      }
   }
 }
 

@@ -1,5 +1,4 @@
 #if os(macOS)
-import AppKit
 import SwiftUI
 
 /// A single column with the same selection and scrolling model as GridList.
@@ -30,6 +29,7 @@ private struct ListSection: Identifiable {
 /// Consecutive items with the same section title share a pinned heading.
 /// Supply a bounded height. Only the visible item views need to be built.
 public struct GridList<Item: Identifiable, Content: View>: View {
+  private var input = WindowInput()
   private let items: [Item]
   private let columns: Int
   private let itemHeight: CGFloat
@@ -80,9 +80,9 @@ public struct GridList<Item: Identifiable, Content: View>: View {
   private var current: Int { items.firstIndex { $0.id == active } ?? 0 }
 
   private func choose(_ index: Int, toggle: Bool = false) {
-    let flags = NSApp.currentEvent?.modifierFlags ?? []
+    let flags = input.modifiers
     let id = items[index].id
-    var next = multiple && (toggle || flags.contains(.command)) ? selected : []
+    var next = multiple && (toggle || flags.contains(.meta)) ? selected : []
     if multiple && flags.contains(.shift) {
       let start = items.firstIndex { $0.id == anchor } ?? current
       anchor = items[start].id
@@ -120,7 +120,7 @@ public struct GridList<Item: Identifiable, Content: View>: View {
       }
     default: return
     }
-    if multiple && NSApp.currentEvent?.modifierFlags.contains(.shift) == true { choose(next) }
+    if multiple && input.modifiers.contains(.shift) { choose(next) }
     active = items[next].id
     proxy.scrollTo(items[next].id)
   }

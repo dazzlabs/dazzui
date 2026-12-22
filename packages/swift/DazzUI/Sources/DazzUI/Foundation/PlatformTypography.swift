@@ -1,50 +1,32 @@
+import NativeAPI
 import SwiftUI
 
-#if os(macOS)
-  import AppKit
-#endif
-
-/// Cross-platform typography helpers for CJK font selection and natural line
-/// height measurement.
+/// Font selection and measurement through the host's font services.
 public enum PlatformTypography {
-  /// Default CJK UI font family for the current operating system.
   public static var cjkFamily: String {
-    #if os(macOS)
-      return "PingFang SC"
-    #elseif os(Windows)
-      return "Microsoft YaHei UI"
-    #else
-      return "Noto Sans CJK SC"
-    #endif
+    let candidates = ["PingFang SC", "Microsoft YaHei UI", "Noto Sans CJK SC"]
+    return candidates.first(where: FontManager.shared.hasFamily) ?? "Noto Sans CJK SC"
   }
 
-  /// Resolves a CJK font at the requested point size and weight.
   public static func cjkFont(size: CGFloat, weight: Font.Weight = .regular) -> Font {
-    #if os(macOS)
-      .custom(cjkFamily, fixedSize: size).weight(weight)
-    #else
-      .custom(cjkFamily, size: size).weight(weight)
-    #endif
+    .custom(cjkFamily, fixedSize: size).weight(weight)
   }
 
-  /// Natural line height of a named font at `size` (falls back to `size * 1.2`
-  /// on platforms without AppKit font metrics).
+  static func metrics(family: String?, size: CGFloat) -> NativeAPI.FontMetrics {
+    NativeAPI.View.measureFontMetrics(
+      .init(fontFamily: family, fontSize: size, fontWeight: 400, italic: false))
+  }
+
   public static func naturalLineHeight(fontName: String, size: CGFloat) -> CGFloat {
-    #if os(macOS)
-      let font = NSFont(name: fontName, size: size) ?? .systemFont(ofSize: size)
-      return NSLayoutManager().defaultLineHeight(for: font)
-    #else
-      return size * 1.2
-    #endif
+    lineHeight(family: fontName, size: size)
   }
 
-  /// Natural line height of the system font at `size`.
   public static func systemNaturalLineHeight(size: CGFloat) -> CGFloat {
-    #if os(macOS)
-      let font = NSFont.systemFont(ofSize: size)
-      return NSLayoutManager().defaultLineHeight(for: font)
-    #else
-      return size * 1.2
-    #endif
+    lineHeight(family: nil, size: size)
+  }
+
+  private static func lineHeight(family: String?, size: CGFloat) -> CGFloat {
+    let face = metrics(family: family, size: size)
+    return face.valid ? face.lineHeight.rounded(.up) : size * 1.2
   }
 }

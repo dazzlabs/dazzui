@@ -1,6 +1,5 @@
 #if os(macOS)
   import SwiftUI
-  import AppKit
   import FluentIcons
 
   public struct FindReplaceState: Equatable {
@@ -26,6 +25,7 @@
   /// Mount in an overlay aligned to the top trailing edge of the document.
   /// The host performs all matching and passes a one-based current match.
   public struct FindReplaceBar: View {
+    private var input = WindowInput()
     public enum Action { case previous, next, replace, replaceAll, close }
     @Binding private var state: FindReplaceState
     private let current: Int
@@ -56,7 +56,7 @@
           TextField(
             text: $state.query, placeholder: "Find", size: .small,
             onSubmit: {
-              if hasMatch { action(NSEvent.modifierFlags.contains(.shift) ? .previous : .next) }
+              if hasMatch { action(input.modifiers.contains(.shift) ? .previous : .next) }
             }
           )
           .accessibilityLabel("Find")

@@ -139,7 +139,9 @@ public final class ThemeAppearanceController: ObservableObject {
     chrome: SwiftUI.Color,
     content: SwiftUI.Color
   ) {
-    guard let target = window ?? Application.shared.getPrimaryWindow() else { return }
+    guard let target = window ?? Application.shared.getPrimaryWindow(),
+      !target.isStatusBarWindow
+    else { return }
     target.setBackgroundColor(nativeColor(surface))
     _ = target.setTitleBarColors(nativeColor(chrome), foreground: nativeColor(content))
   }
@@ -176,15 +178,11 @@ public final class ThemeAppearanceController: ObservableObject {
   }
 }
 
-private struct DazzWindowKey: EnvironmentKey {
-  static let defaultValue: NativeAPI.Window? = nil
-}
-
 public extension EnvironmentValues {
   /// Supply the host window at a scene root for window colors and menu placement.
   var dazzWindow: NativeAPI.Window? {
-    get { self[DazzWindowKey.self] }
-    set { self[DazzWindowKey.self] = newValue }
+    get { nativeWindow }
+    set { nativeWindow = newValue }
   }
 }
 
@@ -284,7 +282,7 @@ public extension SwiftUI.View {
     modifier(ThemeBackgroundModifier(color: color))
   }
 
-  /// Synchronizes the scoped window's colors, defaulting to the primary window.
+  /// Synchronizes the theme with the injected or mounted host window.
   func syncNativeWindowChrome() -> some SwiftUI.View {
     modifier(NativeWindowChromeSyncModifier())
   }
@@ -294,17 +292,39 @@ private struct NativeWindowChromeSyncModifier: ViewModifier {
   @Environment(\.dazzWindow) private var window
   @Environment(\.theme) private var theme
 
+  @State private var host: NativeAPI.Window?
+  @State private var brightness: (window: NativeAPI.Window, original: Brightness, applied: Brightness)?
+
   func body(content: Content) -> some SwiftUI.View {
     content
+      .environment(\.dazzWindow, window ?? host)
+      .onNativeWindowChange { host = $0 }
       .onAppear { sync() }
-      .onChange(of: window?.id) { _ in sync() }
+      .onChange(of: (window ?? host)?.id) { _ in sync() }
       .onChange(of: theme) { _ in sync() }
+      .onDisappear { releaseBrightness() }
   }
 
   private func sync() {
+    let target = window ?? host
+    if brightness?.window.id != target?.id { releaseBrightness() }
+    guard let window = target, !window.isStatusBarWindow else { return }
+    let desired: Brightness = theme.colorScheme == .dark ? .dark : .light
+    let original = brightness?.original ?? window.brightness
+    if window.brightness != desired, window.setBrightness(desired) {
+      brightness = (window, original, desired)
+    }
     ThemeAppearanceController.syncWindowChrome(
       window, surface: theme.vars.colorSurface, chrome: theme.vars.colorSurfaceChrome,
       content: theme.vars.colorContent)
+  }
+
+  private func releaseBrightness() {
+    guard let brightness else { return }
+    self.brightness = nil
+    if brightness.window.brightness == brightness.applied {
+      _ = brightness.window.setBrightness(brightness.original)
+    }
   }
 }
 

@@ -1,8 +1,9 @@
+import NativeAPI
 import SwiftUI
 import FluentIcons
 
 /// A single-line TextField whose secure editor is replaced only while revealed.
-public struct PasswordField: View {
+public struct PasswordField: SwiftUI.View {
   @Binding private var text: String
   private var placeholder: String
   private var size: TextFieldSize
@@ -20,9 +21,9 @@ public struct PasswordField: View {
   @FocusState private var focused: Bool
   @Environment(\.theme) private var theme
   @Environment(\.allowsFieldGlass) private var allowsGlass
-  #if os(macOS)
-  @State private var flagsMonitor: Any?
-  #endif
+  @Environment(\.dazzWindow) private var window
+  @State private var host: NativeAPI.Window?
+  @State private var monitor: (window: NativeAPI.Window, id: ListenerId)?
 
   public init(text: Binding<String>, placeholder: String = "", size: TextFieldSize = .medium,
               state: TextFieldState = .default, enabled: Bool = true,
@@ -43,7 +44,7 @@ public struct PasswordField: View {
     self.onSubmit = onSubmit
   }
 
-  public var body: some View {
+  public var body: some SwiftUI.View {
     let shown = visibility ?? $revealed
     // The enclosing TextField owns the material in both secure and plain modes.
     let highlight = allowsGlass && enabled && state != .error && shown.wrappedValue
@@ -68,33 +69,46 @@ public struct PasswordField: View {
     .focused($focused)
     .onChange(of: focusRequest) { _ in
       // Let the replacement editor join the focus chain first.
-      if enabled { DispatchQueue.main.async { focused = true } }
+      if enabled { Task { @MainActor in focused = true } }
     }
-    #if os(macOS)
-    .textContentType(purpose)
-    .onChange(of: focused) { editing in
-      stopMonitoring()
-      guard editing, capsLockLabel != nil else { return }
-      capsLock = NSEvent.modifierFlags.contains(.capsLock)
-      flagsMonitor = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { event in
-        capsLock = event.modifierFlags.contains(.capsLock)
-        return event
-      }
-    }
+    .modifier(PasswordContentType(newPassword: newPassword))
+    .onNativeWindowChange { host = $0 }
+    .onChange(of: (window ?? host)?.id) { _ in updateMonitor() }
+    .onChange(of: focused && enabled && capsLockLabel != nil) { _ in updateMonitor() }
+    .onAppear { updateMonitor() }
     .onDisappear { stopMonitoring() }
-    #endif
   }
 
-  #if os(macOS)
-  private var purpose: NSTextContentType {
-    if #available(macOS 14, *), newPassword { return .newPassword }
-    return .password
+  private func updateMonitor() {
+    stopMonitoring()
+    guard focused, enabled, capsLockLabel != nil,
+      let target = window ?? host ?? WindowInput.focusedWindow
+    else { return }
+    capsLock = target.isCapsLockOn
+    let id = target.addListener { event in
+      guard case .modifiersChanged = event else { return }
+      MainActor.assumeIsolated {
+        capsLock = target.isCapsLockOn
+      }
+    }
+    monitor = (target, id)
   }
 
   private func stopMonitoring() {
-    if let flagsMonitor { NSEvent.removeMonitor(flagsMonitor) }
-    flagsMonitor = nil
+    if let monitor { _ = monitor.window.removeListener(monitor.id) }
+    monitor = nil
     capsLock = false
   }
-  #endif
+}
+
+private struct PasswordContentType: ViewModifier {
+  let newPassword: Bool
+
+  func body(content: Content) -> some SwiftUI.View {
+    if #available(macOS 14, *), newPassword {
+      content.textContentType(.newPassword)
+    } else {
+      content.textContentType(.password)
+    }
+  }
 }

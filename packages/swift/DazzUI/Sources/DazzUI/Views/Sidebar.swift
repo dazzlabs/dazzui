@@ -987,6 +987,7 @@ private final class SidebarDragState {
 /// Isolated resizer handle so hover, focus, and drag state updates never
 /// re-evaluate the sidebar's content subtree.
 private struct SidebarResizer: View {
+  let input = WindowInput()
   let vars: ThemeVariables
   let side: SidebarSide
   let tint: Tint
@@ -1119,7 +1120,7 @@ private struct SidebarResizer: View {
       view
         .focused($focused)
         .onMoveCommand { direction in
-          let step = NSEvent.modifierFlags.contains(.shift) ? coarseKeyStep : keyStep
+          let step = input.modifiers.contains(.shift) ? coarseKeyStep : keyStep
           let delta: CGFloat? =
             switch (side, direction) {
             case (.left, .left), (.right, .right): -step

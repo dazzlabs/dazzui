@@ -1,10 +1,6 @@
 import FluentIcons
 import SwiftUI
 
-#if os(macOS)
-  import AppKit
-#endif
-
 /// A number, with the two things a plain text control never gets right: a
 /// stepper you can hold down, and a value that stays a number.
 ///
@@ -12,6 +8,7 @@ import SwiftUI
 /// mixing the two does not step. What is this view's own is the stepper at the
 /// trailing edge, and the clamp that keeps the value inside its bounds.
 public struct NumberField: View {
+  private var input = WindowInput()
   /// The value, or `nil` while the field is empty.
   @Binding public var value: Double?
   public var minimum: Double?
@@ -22,7 +19,7 @@ public struct NumberField: View {
   /// A trailing unit inside the box — `px`, `%`, `ms`. It is a hint rather
   /// than part of the value, so it never enters what the field holds.
   public var unit: String?
-  /// Enable horizontal dragging on the prefix on macOS.
+  /// Enable horizontal dragging on the prefix.
   public var scrubbable: Bool
   public var scrubLabel: String
   public var size: TextFieldSize
@@ -75,46 +72,37 @@ public struct NumberField: View {
     let glassField = glass && enabled && isEnabled && state != .error
     let hintInk = enabled && isEnabled ? vars.colorContentMuted : vars.colorContentFaint
 
-    #if os(Windows) || os(Linux) || os(WASI)
-      let nativePlaceholder = placeholder
-    #else
-      let nativePlaceholder = ""
-    #endif
     return HStack(spacing: vars.spacing1) {
-      #if os(macOS)
-        if scrubbable {
-          Text(scrubLabel)
-            .font(vars.labelSmall.font)
-            .foregroundStyle(vars.colorContentMuted)
-            .contentShape(Rectangle())
-            .help("Drag to adjust. Hold Shift for large steps or Option for fine steps.")
-            .gesture(
-              DragGesture(minimumDistance: 1, coordinateSpace: .global)
-                .onChanged { drag in
-                  guard enabled else { return }
-                  let offset = drag.translation.width.rounded()
-                  let delta = offset - lastOffset
-                  lastOffset = offset
-                  guard delta != 0 else { return }
-                  let flags = NSEvent.modifierFlags
-                  let amount = flags.contains(.option) ? 0.1 : flags.contains(.shift) ? 10 : step
-                  let next = clamp((value ?? minimum ?? 0) + Double(delta) * amount)
-                  // Remove binary noise when taking repeated tenths.
-                  let adjusted = flags.contains(.option) ? (next * 1e10).rounded() / 1e10 : next
-                  value = clamp(adjusted)
-                  text = Self.format(value)
-                }
-                .onEnded { _ in lastOffset = 0 }
-            )
-        }
-      #endif
+      if scrubbable {
+        Text(scrubLabel)
+          .font(vars.labelSmall.font)
+          .foregroundStyle(vars.colorContentMuted)
+          .contentShape(Rectangle())
+          .help("Drag to adjust. Hold Shift for large steps or Option for fine steps.")
+          .gesture(
+            DragGesture(minimumDistance: 1, coordinateSpace: .global)
+              .onChanged { drag in
+                guard enabled else { return }
+                let offset = drag.translation.width.rounded()
+                let delta = offset - lastOffset
+                lastOffset = offset
+                guard delta != 0 else { return }
+                let flags = input.modifiers
+                let amount = flags.contains(.alt) ? 0.1 : flags.contains(.shift) ? 10 : step
+                let next = clamp((value ?? minimum ?? 0) + Double(delta) * amount)
+                // Remove binary noise when taking repeated tenths.
+                let adjusted = flags.contains(.alt) ? (next * 1e10).rounded() / 1e10 : next
+                value = clamp(adjusted)
+                text = Self.format(value)
+              }
+              .onEnded { _ in lastOffset = 0 }
+          )
+      }
       ZStack(alignment: .leading) {
-        #if !os(Windows) && !os(Linux) && !os(WASI)
-          if text.isEmpty {
-            Text(placeholder).foregroundStyle(hintInk)
-          }
-        #endif
-        SwiftUI.TextField(nativePlaceholder, text: $text)
+        if text.isEmpty {
+          Text(placeholder).foregroundStyle(hintInk)
+        }
+        SwiftUI.TextField("", text: $text)
           .textFieldStyle(.plain)
           .focused($focused)
           .disabled(!enabled)

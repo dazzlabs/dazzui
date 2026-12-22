@@ -230,7 +230,7 @@ public struct TypeStyle: Sendable, Equatable {
   /// descender and its own leading — what a `Text` is before any spacing.
   ///
   /// Cached by `(family, size)` behind a lock so SwiftUI redraws do not query
-  /// CoreText/AppKit font metrics on every `Text` evaluation.
+  /// native font metrics on every `Text` evaluation.
   public var naturalLineHeight: CGFloat {
     cachedMetrics.naturalLineHeight
   }
@@ -247,37 +247,15 @@ public struct TypeStyle: Sendable, Equatable {
     let sizeKey = Int((size * 100).rounded())
     let key = TypeMetricsCacheKey(family: familyKey, size: sizeKey)
     return TypeMetricsCache.shared.metrics(for: key) {
-      #if os(macOS)
-        let face: NSFont
-        if familyKey.hasPrefix("-apple-system") {
-          face = NSFont.systemFont(ofSize: size)
-        } else if familyKey == "ui-monospace" || familyKey == "monospace" {
-          face = NSFont.monospacedSystemFont(ofSize: size, weight: .regular)
-        } else {
-          face = NSFont(name: familyKey, size: size) ?? NSFont.systemFont(ofSize: size)
-        }
-        // A `Text` sets its line on whole points above and below the baseline:
-        // a 13pt system face is 12.6 up and 2.7 down, and a line of it is 16.
-        let ascent = face.ascender
-        let descent = -face.descender
-        let natural = ascent.rounded(.up) + descent.rounded(.up) + face.leading
-        return CachedTypeMetrics(naturalLineHeight: natural, ascent: ascent, descent: descent)
-      #elseif canImport(UIKit)
-        let face: UIFont
-        if familyKey.hasPrefix("-apple-system") {
-          face = UIFont.systemFont(ofSize: size)
-        } else if familyKey == "ui-monospace" || familyKey == "monospace" {
-          face = UIFont.monospacedSystemFont(ofSize: size, weight: .regular)
-        } else {
-          face = UIFont(name: familyKey, size: size) ?? UIFont.systemFont(ofSize: size)
-        }
-        let ascent = face.ascender
-        let descent = -face.descender
-        let natural = ascent.rounded(.up) + descent.rounded(.up) + face.leading
-        return CachedTypeMetrics(naturalLineHeight: natural, ascent: ascent, descent: descent)
-      #else
+      let family = familyKey.hasPrefix("-apple-system") ? nil : familyKey
+      let face = PlatformTypography.metrics(family: family, size: size)
+      guard face.valid else {
         return CachedTypeMetrics(naturalLineHeight: size, ascent: size * 0.8, descent: size * 0.2)
-      #endif
+      }
+      // SwiftUI rounds the space above and below the baseline separately.
+      let natural = face.ascent.rounded(.up) + face.descent.rounded(.up) + face.leading
+      return CachedTypeMetrics(
+        naturalLineHeight: natural, ascent: face.ascent, descent: face.descent)
     }
   }
 

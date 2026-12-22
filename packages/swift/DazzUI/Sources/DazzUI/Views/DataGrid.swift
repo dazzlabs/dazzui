@@ -1,5 +1,4 @@
 #if os(macOS)
-import AppKit
 import SwiftUI
 
 public struct DataGridColumn<Row>: Identifiable {
@@ -40,6 +39,7 @@ public struct DataGridSort: Equatable {
 /// Supply a bounded frame. The lazy stack shares one horizontal scroll
 /// position with the header and instantiates cells only near the viewport.
 public struct DataGrid<Row: Identifiable>: View {
+  private var input = WindowInput()
   private enum Target { case header }
   private let rows: [Row]
   private let columns: [DataGridColumn<Row>]
@@ -101,8 +101,8 @@ public struct DataGrid<Row: Identifiable>: View {
   }
 
   private func pick(_ id: Row.ID, in items: [Row], toggle: Bool = false) {
-    let flags = NSApp.currentEvent?.modifierFlags ?? []
-    var next = toggle || flags.contains(.command) ? selected : []
+    let flags = input.modifiers
+    var next = toggle || flags.contains(.meta) ? selected : []
     if flags.contains(.shift),
       let first = items.firstIndex(where: { $0.id == (anchor ?? active ?? items.first?.id) }),
       let last = items.firstIndex(where: { $0.id == id })
@@ -147,7 +147,7 @@ public struct DataGrid<Row: Identifiable>: View {
           let from = items.firstIndex { $0.id == current } ?? 0
           let index = min(items.count - 1, max(0, from + (direction == .up ? -1 : 1)))
           let id = items[index].id
-          if NSApp.currentEvent?.modifierFlags.contains(.shift) == true { pick(id, in: items) }
+          if input.modifiers.contains(.shift) { pick(id, in: items) }
           active = id
           proxy.scrollTo(id)
         }
