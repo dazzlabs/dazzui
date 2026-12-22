@@ -26,6 +26,55 @@ final class DesktopPrimitivesTests: XCTestCase {
     XCTAssertEqual(picker.acceptedPaths(paths), paths)
   }
 
+  func testFilePickerHandlesSelectionsWithoutPaths() {
+    var picker = FilePicker(extensions: ["png"])
+    var reads: [UInt] = []
+    func pick() -> [FilePicker.Selection] {
+      picker.embeddedFiles(
+        count: 3, name: { ["skip.txt", "first.PNG", "second.png"][Int($0)] },
+        mimeType: { _ in "image/png" },
+        data: { reads.append($0); return $0 == 1 ? "AA==" : "" })
+    }
+    let first = FilePicker.Selection.file(name: "first.PNG", mimeType: "image/png", dataBase64: "AA==")
+    XCTAssertNil(first.path)
+    XCTAssertEqual(pick(), [first])
+    XCTAssertEqual(reads, [1])
+    picker.multiple = true
+    XCTAssertEqual(pick(), [first, .file(name: "second.png", mimeType: "image/png", dataBase64: "")])
+    XCTAssertEqual(reads, [1, 1, 2])
+    picker.directory = true
+    XCTAssertTrue(pick().isEmpty)
+  }
+
+  func testDateSegmentStartsNewDraftAtCaret() {
+    XCTAssertEqual(dateSegmentDraft("312", replacing: "12", digits: 2), "3")
+    XCTAssertEqual(dateSegmentDraft("132", replacing: "12", digits: 2), "3")
+    XCTAssertEqual(dateSegmentDraft("123", replacing: "12", digits: 2), "3")
+    XCTAssertEqual(dateSegmentDraft("092025", replacing: "2025", digits: 4), "09")
+    XCTAssertEqual(dateSegmentDraft("0", replacing: "01", digits: 2), "0")
+    XCTAssertNil(dateSegmentDraft("x", replacing: "12", digits: 2))
+  }
+
+  func testEditorCommandsPassThroughCompositionAndModifiedReturn() {
+    XCTAssertEqual(EditorCommand(.recorded(.init(modifiers: [], key: "return")), composing: false), .submit)
+    XCTAssertNil(EditorCommand(.recorded(.init(modifiers: [.shift], key: "return")), composing: false))
+    XCTAssertNil(EditorCommand(.recorded(.init(modifiers: [.meta], key: "return")), composing: false))
+    XCTAssertEqual(EditorCommand(.recorded(.init(modifiers: [.fn], key: "up")), composing: false), .up)
+    XCTAssertNil(EditorCommand(.recorded(.init(modifiers: [], key: "return")), composing: true))
+    XCTAssertNil(EditorCommand(.recorded(.init(modifiers: [], key: "down")), composing: true))
+    XCTAssertNil(EditorCommand(.cancel, composing: true))
+    XCTAssertNil(EditorCommand(.clear, composing: true))
+  }
+
+  func testNativeShortcutNamesPreserveDazzUIGlyphs() {
+    XCTAssertEqual(formatShortcut(.init(key: "t", modifiers: [.alt, .meta])), "⌥⌘T")
+    XCTAssertEqual(formatShortcut(.init(key: "left", modifiers: [.ctrl])), "⌃←")
+    XCTAssertEqual(formatShortcut(.init(key: "space", modifiers: [.alt])), "⌥ Space")
+    XCTAssertEqual(formatShortcut(.init(key: "return", modifiers: [.meta])), "⌘↩")
+    XCTAssertEqual(formatShortcut(.init(key: "f12", modifiers: [])), "F12")
+    XCTAssertNil(formatShortcut(.init(key: "a", modifiers: [.shift])))
+  }
+
   func testFilePickerSupportsMultipleFoldersForDialogsAndDrops() {
     var picker = FilePicker(directory: true, extensions: ["png"])
     let folders = ["/tmp/first", "/tmp/second"]

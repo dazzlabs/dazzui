@@ -1,5 +1,7 @@
 import AppKit
 import class NativeAPI.Menu
+import class NativeAPI.Window
+import class NativeAPI.DisplayManager
 import SwiftUI
 import XCTest
 
@@ -8,6 +10,7 @@ import XCTest
 @MainActor
 final class MenuPresentationTests: XCTestCase {
   private var windows: [NSWindow] = []
+  private var menuAnchors: [NativeMenuController] = []
 
   override func tearDown() {
     for window in windows {
@@ -18,8 +21,11 @@ final class MenuPresentationTests: XCTestCase {
     super.tearDown()
   }
 
-  private func host<V: View>(_ content: V) -> NSHostingView<V> {
-    let host = NSHostingView(rootView: content)
+  private func host<V: View>(_ content: V) -> NSHostingView<some View> {
+    menuAnchors = []
+    let host = NSHostingView(rootView: content.onPreferenceChange(NativeMenuAnchors.self) {
+      [weak self] in self?.menuAnchors = $0
+    })
     let window = NSWindow(
       contentRect: NSRect(x: 200, y: 200, width: 500, height: 300),
       styleMask: [.titled, .closable], backing: .buffered, defer: false)
@@ -99,15 +105,33 @@ final class MenuPresentationTests: XCTestCase {
 
   private struct FloatingFixture: View {
     @ObservedObject var model: Model
+    var modal = false
     let read: (MenuPresentation, Theme) -> Void
     var body: some View {
       Text("Anchor")
-        .floatingPanel(isPresented: $model.shown, gap: 4, modal: false) {
+        .floatingPanel(isPresented: $model.shown, gap: 4, modal: modal) {
           Probe(read: read).frame(width: 100, height: 60)
         }
         .environment(\.theme, model.theme)
         .menuPresentation(model.presentation)
     }
+  }
+
+  func testModalPanelReleasesShieldAndContentOnDismissal() throws {
+    let model = Model()
+    let view = host(FloatingFixture(model: model, modal: true) { _, _ in })
+    let window = try XCTUnwrap(view.window)
+    let shield = try XCTUnwrap(window.childWindows?.first)
+    let panel = try XCTUnwrap(shield.childWindows?.first)
+    settle { panel.frame.width >= 100 && panel.alphaValue > 0 }
+    XCTAssertGreaterThanOrEqual(panel.frame.width, 100)
+    XCTAssertFalse(shield.ignoresMouseEvents)
+    XCTAssertEqual(shield.frame.width, view.bounds.width, accuracy: 1)
+    model.shown = false
+    pump()
+    XCTAssertTrue(window.childWindows?.isEmpty ?? true)
+    XCTAssertFalse(panel.isVisible)
+    XCTAssertFalse(shield.isVisible)
   }
 
   func testFloatingHostingInheritsAndUpdatesResolvedScope() {
@@ -201,11 +225,11 @@ final class MenuPresentationTests: XCTestCase {
     model.shown = false
     var builds = 0
     var calls = 0
-    let view = host(PlatformMenuFixture(model: model) {
+    _ = host(PlatformMenuFixture(model: model) {
       builds += 1
       return [.item("Choose") { calls += 1 }]
     })
-    let anchor = try XCTUnwrap(descendants(view).compactMap { $0 as? NativeMenuAnchorView }.first)
+    let anchor = try XCTUnwrap(menuAnchors.first)
     XCTAssertEqual(builds, 0)
     let timer = trackingTimer {
       guard let session = anchor.session, session.opened else { return }
@@ -228,8 +252,8 @@ final class MenuPresentationTests: XCTestCase {
   func testEmptyPlatformMenuDismissesWithoutTracking() throws {
     let model = Model()
     model.shown = false
-    let view = host(PlatformMenuFixture(model: model) { [] })
-    let anchor = try XCTUnwrap(descendants(view).compactMap { $0 as? NativeMenuAnchorView }.first)
+    _ = host(PlatformMenuFixture(model: model) { [] })
+    let anchor = try XCTUnwrap(menuAnchors.first)
     model.shown = true
     settle { !model.shown }
     XCTAssertFalse(model.shown)
@@ -345,12 +369,13 @@ final class MenuPresentationTests: XCTestCase {
 
   private struct NestedMenuFixture: View {
     @ObservedObject var model: Model
+    let mounted: ([NativeMenuController]) -> Void
     let chosen: () -> Void
     var body: some View {
       Text("Popover anchor").floatingPanel(isPresented: $model.shown, gap: 4, modal: false) {
         DazzUI.Menu(items: [MenuItem("Choose", onSelect: chosen)]) { state in
           DazzUI.Button("Open inside", action: state.toggle)
-        }.padding(20)
+        }.padding(20).onPreferenceChange(NativeMenuAnchors.self, perform: mounted)
       }.menuPresentation(model.presentation)
     }
   }
@@ -358,10 +383,10 @@ final class MenuPresentationTests: XCTestCase {
   func testNativeKeyboardSelectionInsideFloatingPanelPreservesParent() throws {
     let model = Model()
     var calls = 0
-    let view = host(NestedMenuFixture(model: model) { calls += 1 })
+    var nested: [NativeMenuController] = []
+    let view = host(NestedMenuFixture(model: model, mounted: { nested = $0 }) { calls += 1 })
     let panel = try XCTUnwrap(view.window?.childWindows?.first)
-    let root = try XCTUnwrap(panel.contentView)
-    let anchor = try XCTUnwrap(descendants(root).compactMap { $0 as? NativeMenuAnchorView }.first)
+    let anchor = try XCTUnwrap(nested.first)
     var sent = false
     let timer = trackingTimer {
       guard anchor.session?.opened == true, !sent else { return }
@@ -376,7 +401,7 @@ final class MenuPresentationTests: XCTestCase {
       }
     }
     let timeout = trackingTimer(after: 2, repeats: false) { anchor.cancel() }
-    click(anchor.convert(NSPoint(x: anchor.bounds.midX, y: anchor.bounds.midY), to: nil), in: panel)
+    click(anchor.center(in: panel), in: panel)
     pump()
     timer.invalidate()
     timeout.invalidate()
@@ -434,7 +459,7 @@ final class MenuPresentationTests: XCTestCase {
       model.shown = false
       var calls = 0
       let view = host(AnchorFixture(model: model) { calls += 1 })
-      let anchor = try XCTUnwrap(descendants(view).compactMap { $0 as? NativeMenuAnchorView }.first)
+      let anchor = try XCTUnwrap(menuAnchors.first)
       var entered = false
       let timer = trackingTimer {
         guard !entered, let session = anchor.session, session.opened else { return }
@@ -512,7 +537,7 @@ final class MenuPresentationTests: XCTestCase {
         content = AnyView(DazzUI.Menubar(menus: [MenubarMenu("File", items: items)]))
       }
       let view = host(ModeFixture(model: model, content: content))
-      let anchor = try XCTUnwrap(descendants(view).compactMap { $0 as? NativeMenuAnchorView }.first)
+      let anchor = try XCTUnwrap(menuAnchors.first)
       let geometry = anchor.frame
       var entered = false
       let timer = trackingTimer {
@@ -523,7 +548,7 @@ final class MenuPresentationTests: XCTestCase {
       }
       let timeout = trackingTimer(after: 2, repeats: false) { anchor.cancel() }
       let window = try XCTUnwrap(view.window)
-      let center = anchor.convert(NSPoint(x: anchor.bounds.midX, y: anchor.bounds.midY), to: nil)
+      let center = anchor.center(in: window)
       click(center, in: window, secondary: kind == 2)
       // The popup is scheduled asynchronously. Keep the tracking timers
       // alive until the menu has actually entered its event loop.
@@ -561,21 +586,20 @@ final class MenuPresentationTests: XCTestCase {
         MenubarMenu("File", items: items),
         MenubarMenu("Edit", items: items),
       ]).menuPresentation(.native))
-    let anchors = descendants(view).compactMap { $0 as? NativeMenuAnchorView }
-      .sorted { $0.convert(.zero, to: nil).x < $1.convert(.zero, to: nil).x }
+    let anchors = menuAnchors
+      .sorted { $0.screenFrame.minX < $1.screenFrame.minX }
     XCTAssertEqual(anchors.count, 2)
     let first = anchors[0]
     let second = anchors[1]
     let bar = NativeMenuBar()
-    bar.add(first)
-    bar.add(second)
+    bar.register(anchors)
     let window = try XCTUnwrap(view.window)
     var switched = false
     var secondTracked = false
     let timer = trackingTimer {
       if first.session?.opened == true && !switched {
         switched = true
-        let target = window.convertToScreen(second.convert(second.bounds, to: nil))
+        let target = second.screenFrame
         bar.switchAtPointer(from: first, point: NSPoint(x: target.midX, y: target.midY))
       }
       if let session = second.session, session.opened {
@@ -587,7 +611,7 @@ final class MenuPresentationTests: XCTestCase {
       first.cancel()
       second.cancel()
     }
-    click(first.convert(NSPoint(x: first.bounds.midX, y: first.bounds.midY), to: nil), in: window)
+    click(first.center(in: window), in: window)
     let deadline = Date().addingTimeInterval(2)
     repeat { pump() } while !secondTracked && Date() < deadline
     timer.invalidate()
@@ -624,7 +648,7 @@ final class MenuPresentationTests: XCTestCase {
     pump()
     XCTAssertEqual(field.stringValue, "Ad")
     XCTAssertEqual(view.window?.childWindows?.count, 1)
-    XCTAssertTrue(descendants(view).compactMap { $0 as? NativeMenuAnchorView }.isEmpty)
+    XCTAssertTrue(menuAnchors.isEmpty)
     model.query = "Nobody"
     pump()
     XCTAssertEqual(field.stringValue, "Nobody")
@@ -648,7 +672,7 @@ final class MenuPresentationTests: XCTestCase {
     pump()
     XCTAssertEqual(field.stringValue, "Ad")
     XCTAssertEqual(view.window?.childWindows?.count, 1)
-    XCTAssertTrue(descendants(view).compactMap { $0 as? NativeMenuAnchorView }.isEmpty)
+    XCTAssertTrue(menuAnchors.isEmpty)
   }
 
   func testNativeAPIQueuedOpenIsCancelledBeforeTracking() {
@@ -667,16 +691,15 @@ final class MenuPresentationTests: XCTestCase {
     XCTAssertEqual(closed, 1)
   }
 
-  func testPendingOpenCannotReappearAfterCancellation() {
-    let anchor = NativeMenuAnchorView()
+  func testPendingOpenCannotReappearAfterCancellation() throws {
+    let anchor = NativeMenuController()
     _ = host(Text("Host"))
-    let container = NSView(frame: windows[0].contentView!.frame)
-    windows[0].contentView = container
-    container.addSubview(anchor)
+    let window = try XCTUnwrap(NativeAPI.Window.createWithNativeWindow(
+      Unmanaged.passUnretained(windows[0]).toOpaque()))
     anchor.frame = NSRect(x: 0, y: 0, width: 80, height: 30)
     var dismissed = 0
     anchor.update(
-      shown: true, presentation: .native, entries: [.item(MenuItem("A"))],
+      window: window, shown: true, presentation: .native, entries: [.item(MenuItem("A"))],
       theme: .default, align: .start, point: nil, bar: nil, dismiss: { dismissed += 1 })
     let session = anchor.session
     anchor.cancel()
@@ -689,7 +712,20 @@ final class MenuPresentationTests: XCTestCase {
 }
 
 // AppKit is used only to drive/inspect the OS objects created by NativeAPI.
+private extension NativeMenuController {
+  func center(in window: NSWindow) -> NSPoint {
+    let height = DisplayManager.shared.getPrimary()?.size.height ?? 0
+    return window.convertPoint(fromScreen: NSPoint(x: screenFrame.midX, y: height - screenFrame.midY))
+  }
+}
+
 private extension NativeMenuSession {
+  func present(at point: NSPoint, in view: NSView) {
+    let screen = view.window!.convertPoint(toScreen: view.convert(point, to: nil))
+    let height = DisplayManager.shared.getPrimary()!.size.height
+    present(strategy: .absolute(.init(x: screen.x, y: height - screen.y)), placement: .bottomStart)
+  }
+
   var appKitMenu: NSMenu {
     Unmanaged<NSMenu>.fromOpaque(menu!.nativeObject!).takeUnretainedValue()
   }

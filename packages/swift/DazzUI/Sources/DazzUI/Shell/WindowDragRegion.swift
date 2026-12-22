@@ -20,6 +20,8 @@ public struct WindowDragRegion: SwiftUI.View {
   }
 
   // Reset even when the system takes over the drag and consumes the release.
+  @Environment(\.dazzWindow) private var window
+  @StateObject private var anchor = HostWindowAnchor()
   @GestureState private var drag = DragState.idle
 
   public init() {}
@@ -34,23 +36,27 @@ public struct WindowDragRegion: SwiftUI.View {
 
   private var region: some SwiftUI.View {
     SwiftUI.Color.clear
+      .nativeWindowAnchor(anchor)
       .contentShape(SwiftUI.Rectangle())
       .onTapGesture(count: 2) {
-        let cursor = DisplayManager.shared.getCursorPosition()
-        _ = Self.targetWindow(cursor: cursor)?.performTitleBarDoubleClick()
+        let target = window ?? anchor.window ?? Self.targetWindow(
+          cursor: DisplayManager.shared.getCursorPosition())
+        _ = target?.performTitleBarDoubleClick()
       }
       .gesture(
         DragGesture(minimumDistance: 2, coordinateSpace: .global)
           .updating($drag) { value, state, _ in
             guard case .idle = state else { return }
-            state = Self.startDrag(dx: value.translation.width, dy: value.translation.height)
+            state = startDrag(translation: value.translation)
           }
       )
   }
 
-  private static func startDrag(dx: Double, dy: Double) -> DragState {
+  private func startDrag(translation: CGSize) -> DragState {
     let cursor = DisplayManager.shared.getCursorPosition()
-    guard let window = targetWindow(cursor: cursor, dx: dx, dy: dy), !window.isFullScreen else {
+    guard let window = window ?? anchor.window ?? Self.targetWindow(
+      cursor: cursor, dx: translation.width, dy: translation.height
+    ), !window.isFullScreen else {
       return .handled
     }
 

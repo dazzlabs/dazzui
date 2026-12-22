@@ -37,6 +37,7 @@ public struct CommandPalette: View {
   public var onQueryChange: ((String) -> Void)?
   @Environment(\.closeOverlay) private var close
   @Environment(\.theme) private var theme
+  @FocusState private var searchFocused: Bool
   @State private var query = ""
   @State private var path: [String] = []
   @State private var highlight: String?
@@ -85,22 +86,27 @@ public struct CommandPalette: View {
     let results = rows
     let active = results.first { $0.id == highlight } ?? results.first
     Dialog(onDismiss: { close?() }) {
-      #if os(macOS)
-      CommandSearch(query: $query, placeholder: level.0, size: vars.bodyMedium.size,
-                    color: vars.colorContent, muted: vars.colorContentMuted) { command in
+      SwiftUI.TextField(
+        level.0, text: $query, prompt: Text(level.0).foregroundColor(vars.colorContentMuted)
+      )
+      .textFieldStyle(.plain)
+      .font(.system(size: vars.bodyMedium.size))
+      .foregroundStyle(vars.colorContent)
+      .focused($searchFocused)
+      .onAppear { searchFocused = true }
+      .onSubmit { if let active { choose(active) } }
+      .editorCommands(active: searchFocused) { command in
         switch command {
-        case #selector(NSResponder.moveUp(_:)), #selector(NSResponder.moveDown(_:)):
+        case .up, .down:
           guard let index = results.firstIndex(where: { $0.id == active?.id }) else { return true }
-          let offset = command == #selector(NSResponder.moveUp(_:)) ? -1 : 1
+          let offset = command == .up ? -1 : 1
           highlight = results[(index + results.count + offset) % results.count].id
-        case #selector(NSResponder.deleteBackward(_:)):
+        case .erase:
           guard query.isEmpty, !path.isEmpty else { return false }
           highlight = path.removeLast()
-        case #selector(NSResponder.insertNewline(_:)):
+        case .submit:
           if let active { choose(active) }
-        case #selector(NSResponder.cancelOperation(_:)):
-          close?()
-        default: return false
+        case .cancel: close?()
         }
         return true
       }
@@ -108,11 +114,6 @@ public struct CommandPalette: View {
       .padding(.horizontal, vars.spacing4)
       .padding(.vertical, vars.spacing3)
       .rule(vars.colorBorder, edge: .bottom, width: vars.strokeHairline)
-      #else
-      SwiftUI.TextField(placeholder, text: $query)
-        .onSubmit { if let active { choose(active) } }
-        .padding(vars.spacing3)
-      #endif
       if results.isEmpty {
         Group {
           if loading { Spinner(size: .small) }
@@ -203,53 +204,3 @@ public extension View {
     }
   }
 }
-
-#if os(macOS)
-/// Route editing commands after the input method has handled marked text.
-private struct CommandSearch: NSViewRepresentable {
-  @Binding var query: String
-  let placeholder: String
-  let size: CGFloat
-  let color: Color
-  let muted: Color
-  let command: (Selector) -> Bool
-
-  func makeCoordinator() -> Coordinator { Coordinator(self) }
-
-  func makeNSView(context: Context) -> NSTextField {
-    let field = NSTextField()
-    field.isBordered = false
-    field.drawsBackground = false
-    field.focusRingType = .none
-    field.usesSingleLineMode = true
-    field.delegate = context.coordinator
-    DispatchQueue.main.async { [weak field] in
-      guard let field else { return }
-      field.window?.makeFirstResponder(field)
-    }
-    return field
-  }
-
-  func updateNSView(_ field: NSTextField, context: Context) {
-    context.coordinator.owner = self
-    if field.stringValue != query { field.stringValue = query }
-    field.font = .systemFont(ofSize: size)
-    field.textColor = NSColor(color)
-    field.setAccessibilityLabel(placeholder)
-    field.placeholderAttributedString = NSAttributedString(string: placeholder,
-      attributes: [.foregroundColor: NSColor(muted)])
-  }
-
-  final class Coordinator: NSObject, NSTextFieldDelegate {
-    var owner: CommandSearch
-    init(_ owner: CommandSearch) { self.owner = owner }
-    func controlTextDidChange(_ notification: Notification) {
-      guard let field = notification.object as? NSTextField else { return }
-      owner.query = field.stringValue
-    }
-    func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
-      !textView.hasMarkedText() && owner.command(commandSelector)
-    }
-  }
-}
-#endif

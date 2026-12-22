@@ -1,10 +1,6 @@
 import FluentIcons
 import SwiftUI
 
-#if os(macOS)
-  import AppKit
-#endif
-
 /// Whether the control is reporting a problem.
 
 /// An erroring control is re-tinted rather than given a second palette, so its
@@ -415,18 +411,16 @@ public struct TextField: View {
     let hintInk = enabled ? vars.colorContentMuted : vars.colorContentFaint
 
     let editor = ZStack(alignment: multiline ? .topLeading : .leading) {
-      #if !os(Windows) && !os(Linux) && !os(WASI)
-        if text.isEmpty {
-          Text(placeholder).foregroundStyle(hintInk)
-        }
-      #endif
+      if text.isEmpty {
+        Text(placeholder).foregroundStyle(hintInk)
+      }
       Group {
         if secure && !multiline {
-          SwiftUI.SecureField(nativePlaceholder, text: $text)
+          SwiftUI.SecureField("", text: $text)
             .onSubmit { onSubmit?() }
         } else {
           SwiftUI.TextField(
-            nativePlaceholder,
+            "",
             text: $text,
             axis: multiline ? .vertical : .horizontal
           )
@@ -523,12 +517,10 @@ public struct TextField: View {
         .contentShape(Rectangle())
         .onTapGesture { if enabled { focused = true } }
     }
-    .background {
-      #if os(macOS)
-        if multiline && submitOnReturn && focused && enabled, let onSubmit {
-          IMESafeReturnKeyMonitor(active: true, onSubmit: onSubmit)
-        }
-      #endif
+    .editorCommands(active: multiline && submitOnReturn && focused && enabled && onSubmit != nil) {
+      guard $0 == .submit else { return false }
+      onSubmit?()
+      return true
     }
 
     return Group {
@@ -551,14 +543,6 @@ public struct TextField: View {
       }
     }
     .preference(key: GroupFocus.self, value: grouped && focused)
-  }
-
-  private var nativePlaceholder: String {
-    #if os(Windows) || os(Linux) || os(WASI)
-      placeholder
-    #else
-      ""
-    #endif
   }
 
   /// `line-height: 1.6` — prose leading, stated as a multiple in the
@@ -926,83 +910,3 @@ extension FieldValue where Content == Text {
     self.init(size: size, mono: mono, content: { Text(value) })
   }
 }
-
-#if os(macOS)
-  /// Intercepts plain Return (without Shift) inside a focused multiline
-  /// `TextField` only when the active `NSTextInputClient` has no IME marked text.
-  private struct IMESafeReturnKeyMonitor: NSViewRepresentable {
-    let active: Bool
-    let onSubmit: () -> Void
-
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    func makeNSView(context: Context) -> NSView {
-      let view = NSView()
-      context.coordinator.update(active: active, onSubmit: onSubmit, view: view)
-      return view
-    }
-
-    func updateNSView(_ nsView: NSView, context: Context) {
-      context.coordinator.update(active: active, onSubmit: onSubmit, view: nsView)
-    }
-
-    static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {
-      coordinator.stop()
-    }
-
-    @MainActor
-    final class Coordinator {
-      private var monitor: Any?
-      private var active = false
-      private var onSubmit: () -> Void = {}
-      private weak var anchorView: NSView?
-
-      func update(active: Bool, onSubmit: @escaping () -> Void, view: NSView) {
-        self.active = active
-        self.onSubmit = onSubmit
-        self.anchorView = view
-        if active && monitor == nil {
-          start()
-        } else if !active && monitor != nil {
-          stop()
-        }
-      }
-
-      private func start() {
-        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-          guard let self, self.active else { return event }
-          guard event.keyCode == 36 || event.keyCode == 76 else { return event }
-          let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
-          guard !modifiers.contains(.shift),
-            !modifiers.contains(.command),
-            !modifiers.contains(.control),
-            !modifiers.contains(.option)
-          else { return event }
-          if let window = self.anchorView?.window, event.window !== window {
-            return event
-          }
-          if let client = event.window?.firstResponder as? NSTextInputClient,
-            client.hasMarkedText()
-          {
-            return event
-          }
-          self.onSubmit()
-          return nil
-        }
-      }
-
-      func stop() {
-        if let monitor {
-          NSEvent.removeMonitor(monitor)
-        }
-        monitor = nil
-      }
-
-      deinit {
-        if let monitor {
-          NSEvent.removeMonitor(monitor)
-        }
-      }
-    }
-  }
-#endif

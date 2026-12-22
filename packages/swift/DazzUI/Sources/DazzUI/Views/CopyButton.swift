@@ -44,8 +44,12 @@ public struct CopyButton: View {
   }
 
   private func copy() {
-    guard Clipboard.shared.writeText(value) else { return }
-    copyCount &+= 1
-    onCopy?()
+    Clipboard.shared.writeTextAsync(value) { success in
+      guard success else { return }
+      Task { @MainActor in
+        copyCount &+= 1
+        onCopy?()
+      }
+    }
   }
 }

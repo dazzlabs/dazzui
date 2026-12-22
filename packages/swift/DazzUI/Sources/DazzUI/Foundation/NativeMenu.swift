@@ -1,9 +1,5 @@
-import class NativeAPI.DisplayManager
+import NativeAPI
 import SwiftUI
-
-#if os(macOS)
-  import AppKit
-#endif
 
 /// Headings and choices retain their original order, including mixed Select groups.
 internal enum NativeMenuEntry {
@@ -65,17 +61,10 @@ private struct NativeMenuModifier: ViewModifier {
     content
       .background {
         if presentation.usesNativeMenus {
-          #if os(macOS)
-            NativeMenuAnchor(
-              isPresented: $isPresented, presentation: presentation,
-              hasEntries: hasEntries, entries: entries, theme: theme, side: side, align: align,
-              point: point, bar: bar, menuID: menuID, switchMenu: switchMenu)
-          #elseif os(Windows) || os(Linux)
-            PortNativeMenuAnchor(
-              isPresented: $isPresented, presentation: presentation,
-              hasEntries: hasEntries, entries: entries, theme: theme, side: side, align: align,
-              point: point, bar: bar, menuID: menuID, switchMenu: switchMenu)
-          #endif
+          NativeMenuAnchor(
+            isPresented: $isPresented, presentation: presentation,
+            hasEntries: hasEntries, entries: entries, theme: theme, side: side, align: align,
+            point: point, bar: bar, menuID: menuID, switchMenu: switchMenu)
         }
       }
       .onChange(of: presentation) { _ in isPresented = false }
@@ -83,201 +72,213 @@ private struct NativeMenuModifier: ViewModifier {
   }
 }
 
-/// One coordinator per in-window menubar, never the application's main menu.
-internal final class NativeMenuBar: ObservableObject {
-  #if os(macOS)
-    private let anchors = NSHashTable<NativeMenuAnchorView>.weakObjects()
-    func add(_ anchor: NativeMenuAnchorView) { anchors.add(anchor) }
-    @MainActor func switchAtPointer(from current: NativeMenuAnchorView, point: NSPoint? = nil) {
-      let location = point ?? current.session?.primaryHeight.map { height in
-        let cursor = DisplayManager.shared.getCursorPosition()
-        return .init(x: cursor.x, y: height - cursor.y)
-      }
-      guard let location,
-        let next = anchors.allObjects.first(where: { anchor in
-          guard anchor !== current, anchor.canSwitch, let window = anchor.window else {
-            return false
-          }
-          return window.convertToScreen(anchor.convert(anchor.bounds, to: nil)).contains(location)
-        })
-      else { return }
-      current.cancel()
-      next.switchMenu()
-    }
-  #elseif os(Windows) || os(Linux)
-    private struct WeakAnchor { weak var value: PortNativeMenuController? }
-    private var anchors: [WeakAnchor] = []
-    @MainActor func add(_ anchor: PortNativeMenuController) {
-      anchors.removeAll { $0.value == nil }
-      if !anchors.contains(where: { $0.value === anchor }) {
-        anchors.append(WeakAnchor(value: anchor))
-      }
-    }
-    @MainActor func switchAtPointer(from current: PortNativeMenuController) {
-      guard let window = current.window else { return }
-      let cursor = DisplayManager.shared.getCursorPosition()
-      let bounds = window.contentBounds
-      let point = CGPoint(x: cursor.x - bounds.x, y: cursor.y - bounds.y)
-      guard let next = anchors.compactMap(\.value).first(where: {
-        $0 !== current && $0.canSwitch && $0.window?.id == window.id && $0.frame.contains(point)
-      }) else { return }
-      current.cancel()
-      next.switchMenu()
-    }
-  #endif
+/// A menubar uses the mounted triggers to switch while the OS owns menu tracking.
+struct NativeMenuAnchors: PreferenceKey {
+  static let defaultValue: [NativeMenuController] = []
+  static func reduce(value: inout [NativeMenuController], nextValue: () -> [NativeMenuController]) {
+    value.append(contentsOf: nextValue())
+  }
 }
 
-#if os(macOS)
-  private struct NativeMenuAnchor: NSViewRepresentable {
-    @Binding var isPresented: Bool
-    let presentation: MenuPresentation
-    let hasEntries: Bool
-    let entries: () -> [NativeMenuEntry]
-    let theme: Theme
-    let side: PopoverSide
-    let align: MenuAlign
-    let point: CGPoint?
-    let bar: NativeMenuBar?
-    let menuID: String?
-    let switchMenu: () -> Void
+@MainActor
+final class NativeMenuBar: ObservableObject {
+  private struct WeakAnchor { weak var value: NativeMenuController? }
+  private var anchors: [WeakAnchor] = []
 
-    func makeNSView(context: Context) -> NativeMenuAnchorView { NativeMenuAnchorView() }
-    func updateNSView(_ view: NativeMenuAnchorView, context: Context) {
-      view.canSwitch = hasEntries && menuID != nil
-      view.switchMenu = switchMenu
-      bar?.add(view)
-      view.update(
-        shown: isPresented, presentation: presentation, entries: entries,
-        theme: theme, side: side, align: align, point: point, bar: bar,
-        dismiss: { isPresented = false })
-    }
-    static func dismantleNSView(_ view: NativeMenuAnchorView, coordinator: ()) { view.cancel() }
+  func register(_ mounted: [NativeMenuController]) {
+    anchors = mounted.map { WeakAnchor(value: $0) }
   }
 
-  @MainActor
-  internal final class NativeMenuAnchorView: NSView {
-    var canSwitch = false
-    var switchMenu: () -> Void = {}
-    private(set) var session: NativeMenuSession?
-    private var generation = 0
-    private var presentation: MenuPresentation?
-    private var closeObserver: NSObjectProtocol?
+  func switchAtPointer(from current: NativeMenuController, point: CGPoint? = nil) {
+    guard let window = current.window else { return }
+    let cursor = DisplayManager.shared.getCursorPosition()
+    let location = point ?? CGPoint(x: cursor.x, y: cursor.y)
+    guard let next = anchors.compactMap(\.value).first(where: {
+      $0 !== current && $0.canSwitch && $0.window?.id == window.id && $0.screenFrame.contains(location)
+    }) else { return }
+    current.cancel()
+    next.switchMenu()
+  }
+}
 
-    override func hitTest(_ point: NSPoint) -> NSView? { nil }
-    override func viewDidMoveToWindow() {
-      super.viewDidMoveToWindow()
-      if window == nil { cancel() }
+private struct MenuGeometry: Equatable {
+  let frame: CGRect
+  let shown: Bool
+  let presentation: MenuPresentation
+  let canSwitch: Bool
+  let windowID: WindowId?
+}
+
+private struct NativeMenuAnchor: SwiftUI.View {
+  @Binding var isPresented: Bool
+  let presentation: MenuPresentation
+  let hasEntries: Bool
+  let entries: () -> [NativeMenuEntry]
+  let theme: Theme
+  let side: PopoverSide
+  let align: MenuAlign
+  let point: CGPoint?
+  let bar: NativeMenuBar?
+  let menuID: String?
+  let switchMenu: () -> Void
+  @Environment(\.dazzWindow) private var window
+  @Environment(\.displayScale) private var scale
+  @StateObject private var host = HostWindowAnchor()
+  @State private var anchor = NativeMenuController()
+
+  var body: some SwiftUI.View {
+    // Register the binding read during evaluation, before the layout closure.
+    let shown = isPresented
+    return GeometryReader { geometry in
+      let snapshot = MenuGeometry(
+        frame: geometry.frame(in: .global), shown: shown, presentation: presentation,
+        canSwitch: menuID != nil && hasEntries, windowID: (window ?? host.window)?.id)
+      SwiftUI.Color.clear
+        .preference(key: NativeMenuAnchors.self, value: [anchor])
+        .nativeWindowAnchor(host)
+        .onAppear { update(snapshot) }
+        .onChange(of: snapshot) { update($0) }
+        .onDisappear { anchor.detach() }
     }
+  }
 
-    func update(
-      shown: Bool, presentation: MenuPresentation, entries: [NativeMenuEntry],
-      theme: Theme, side: PopoverSide = .bottom, align: MenuAlign, point: CGPoint?,
-      bar: NativeMenuBar?, dismiss: @escaping () -> Void
-    ) {
-      update(
-        shown: shown, presentation: presentation, entries: { entries },
-        theme: theme, side: side, align: align, point: point, bar: bar, dismiss: dismiss)
+  private func update(_ geometry: MenuGeometry) {
+    anchor.host = host
+    anchor.scale = scale
+    anchor.frame = geometry.frame
+    anchor.switchMenu = switchMenu
+    anchor.canSwitch = geometry.canSwitch
+    let target = host.window ?? window ?? (geometry.shown ? WindowInput.focusedWindow : nil)
+    if target == nil && anchor.window == nil && !geometry.shown { return }
+    let binding = $isPresented
+    anchor.update(
+      window: target, shown: geometry.shown, presentation: presentation,
+      entries: entries, theme: theme, side: side, align: align, point: point, bar: bar,
+      dismiss: { binding.wrappedValue = false })
+  }
+}
+
+@MainActor
+final class NativeMenuController: Equatable {
+  nonisolated static func == (lhs: NativeMenuController, rhs: NativeMenuController) -> Bool {
+    lhs === rhs
+  }
+
+  weak var host: HostWindowAnchor?
+  var scale: CGFloat = 2
+  var screenFrame: CGRect {
+    if let rect = host?.screenRect() {
+      return CGRect(x: rect.x, y: rect.y, width: rect.width, height: rect.height)
     }
+    guard let window else { return .zero }
+    let origin = window.clientToScreen(NativeAPI.Point(x: frame.minX, y: frame.minY))
+    return CGRect(x: origin.x, y: origin.y, width: frame.width, height: frame.height)
+  }
 
-    func update(
-      shown: Bool, presentation: MenuPresentation, entries: () -> [NativeMenuEntry],
-      theme: Theme, side: PopoverSide = .bottom, align: MenuAlign, point: CGPoint?,
-      bar: NativeMenuBar?, dismiss: @escaping () -> Void
-    ) {
-      let changed = self.presentation != nil && self.presentation != presentation
-      self.presentation = presentation
-      guard !changed, shown, presentation.usesNativeMenus else {
-        cancel()
-        if changed && shown { Task { @MainActor in dismiss() } }
-        return
-      }
-      guard session == nil else { return }
-      generation += 1
-      let token = generation
-      let session = NativeMenuSession(
-        entries: entries(), theme: theme, scale: window?.backingScaleFactor ?? 2)
-      self.session = session
-      session.didClose = { [weak self] in
-        guard let self, self.generation == token else { return }
-        self.cleanUp()
-        dismiss()
-      }
-      session.whileTracking = { [weak self, weak bar] in
-        guard let self else { return }
-        bar?.switchAtPointer(from: self)
-      }
-      let gap = theme.vars.spacing1
-      Task { @MainActor [weak self] in
-        guard let self, self.generation == token else { return }
-        guard let window = self.window else {
-          self.cancel()
+  var frame = CGRect.zero
+  var canSwitch = false
+  var switchMenu: () -> Void = {}
+  private(set) var window: NativeAPI.Window?
+  private(set) var session: NativeMenuSession?
+  private var listener: NativeAPI.ListenerId?
+  private var generation = 0
+  private var presentation: MenuPresentation?
+
+  func update(
+    window: NativeAPI.Window?, shown: Bool, presentation: MenuPresentation,
+    entries: [NativeMenuEntry], theme: Theme, side: PopoverSide = .bottom, align: MenuAlign,
+    point: CGPoint?, bar: NativeMenuBar?, dismiss: @escaping () -> Void
+  ) {
+    update(
+      window: window, shown: shown, presentation: presentation,
+      entries: { entries }, theme: theme, side: side, align: align, point: point, bar: bar,
+      dismiss: dismiss)
+  }
+
+  func update(
+    window: NativeAPI.Window?, shown: Bool, presentation: MenuPresentation,
+    entries: () -> [NativeMenuEntry], theme: Theme, side: PopoverSide = .bottom, align: MenuAlign,
+    point: CGPoint?, bar: NativeMenuBar?, dismiss: @escaping () -> Void
+  ) {
+    let changed = self.presentation != nil && self.presentation != presentation
+    self.presentation = presentation
+    if self.window?.id != window?.id {
+      detach()
+      self.window = window
+      listener = window?.addListener { [weak self] event in
+        switch event {
+        case .closed:
+          guard self?.session != nil else { return }
+          self?.cancel()
           dismiss()
-          return
+        case .resized:
+          // A host can finish its initial layout before the pending popup opens.
+          guard self?.session?.opened == true else { return }
+          self?.cancel()
+          dismiss()
+        default: break
         }
-        self.closeObserver = NotificationCenter.default.addObserver(
-          forName: NSWindow.willCloseNotification, object: window, queue: .main
-        ) { [weak self] _ in
-          MainActor.assumeIsolated {
-            self?.cancel()
-            dismiss()
-          }
-        }
-        var location = NSPoint(x: 0, y: 0)
-        if let point {
-          location = NSPoint(x: point.x, y: self.bounds.height - point.y)
-        } else {
-          switch side {
-          case .bottom:
-            location.y = 0
-            switch align {
-            case .start: location.x = 0
-            case .center: location.x = self.bounds.midX
-            case .end: location.x = self.bounds.width
-            }
-          case .top:
-            location.y = self.bounds.height + gap
-            switch align {
-            case .start: location.x = 0
-            case .center: location.x = self.bounds.midX
-            case .end: location.x = self.bounds.width
-            }
-          case .leading:
-            location.x = -gap
-            switch align {
-            case .start: location.y = self.bounds.height
-            case .center: location.y = self.bounds.midY
-            case .end: location.y = 0
-            }
-          case .trailing:
-            location.x = self.bounds.width + gap
-            switch align {
-            case .start: location.y = self.bounds.height
-            case .center: location.y = self.bounds.midY
-            case .end: location.y = 0
-            }
-          }
-        }
-        session.present(
-          at: location, in: self,
-          side: point == nil ? side : .bottom,
-          align: point == nil ? align : .start)
       }
     }
-
-    private func cleanUp() {
-      if let closeObserver { NotificationCenter.default.removeObserver(closeObserver) }
-      closeObserver = nil
-      session = nil
+    guard shown, presentation.usesNativeMenus, !changed else {
+      cancel()
+      if changed && shown { dismiss() }
+      return
     }
-
-    func cancel() {
-      generation += 1
-      session?.cancel()
-      cleanUp()
+    guard session == nil else { return }
+    guard window != nil else {
+      dismiss()
+      return
     }
-
-    deinit {
-      if let closeObserver { NotificationCenter.default.removeObserver(closeObserver) }
+    generation += 1
+    let token = generation
+    let session = NativeMenuSession(entries: entries(), theme: theme, scale: scale)
+    self.session = session
+    session.didClose = { [weak self] in
+      guard let self, self.generation == token else { return }
+      self.session = nil
+      dismiss()
     }
+    if let bar {
+      session.whileTracking = { [weak self, weak bar] in
+        if let self { bar?.switchAtPointer(from: self) }
+      }
+    }
+    let gap = theme.vars.spacing1
+    let frame = screenFrame
+    let location: NativeAPI.Point
+    let placement: NativeAPI.Placement
+    if let point {
+      location = .init(x: frame.minX + point.x, y: frame.minY + point.y)
+      placement = .bottomStart
+    } else {
+      let x = align == .start ? frame.minX : align == .end ? frame.maxX : frame.midX
+      let y = align == .start ? frame.minY : align == .end ? frame.maxY : frame.midY
+      switch side {
+      case .bottom: location = .init(x: x, y: frame.maxY)
+      case .top: location = .init(x: x, y: frame.minY - gap)
+      case .leading: location = .init(x: frame.minX - gap, y: y)
+      case .trailing: location = .init(x: frame.maxX + gap, y: y)
+      }
+      placement = NativeMenuSession.placement(side: side, align: align)
+    }
+    session.present(strategy: .absolute(location), placement: placement)
   }
-#endif
+
+  func detach() {
+    cancel()
+    if let listener { _ = window?.removeListener(listener) }
+    listener = nil
+    window = nil
+  }
+
+  func cancel() {
+    generation += 1
+    session?.cancel()
+    session = nil
+  }
+
+  deinit {
+    if let listener { _ = window?.removeListener(listener) }
+  }
+}

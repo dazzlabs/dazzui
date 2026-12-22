@@ -1,10 +1,6 @@
 import FluentIcons
 import SwiftUI
 
-#if os(macOS)
-  import AppKit
-#endif
-
 /// How far the divider may travel. Below the floor the labels stop fitting
 /// their rows; above the ceiling the sidebar starts competing with the pane it
 /// is meant to serve.
@@ -577,23 +573,10 @@ public struct SidebarRail: View {
       .onTapGesture {
         sidebar.toggleSidebar()
       }
-      .onHover { inside in
-        if hovering != inside { hovering = inside }
-        #if os(macOS)
-          if inside {
-            NSCursor.resizeLeftRight.push()
-          } else {
-            NSCursor.pop()
-          }
-        #endif
-      }
+      .onHover { hovering = $0 }
+      .resizeCursor(horizontal: true, active: hovering)
       .onDisappear {
-        #if os(macOS)
-          if hovering {
-            NSCursor.pop()
-            hovering = false
-          }
-        #endif
+        hovering = false
       }
       .accessibilityLabel(label)
       .accessibilityAddTraits(.isButton)
@@ -987,7 +970,7 @@ private final class SidebarDragState {
 /// Isolated resizer handle so hover, focus, and drag state updates never
 /// re-evaluate the sidebar's content subtree.
 private struct SidebarResizer: View {
-  let input = WindowInput()
+  var input = WindowInput()
   let vars: ThemeVariables
   let side: SidebarSide
   let tint: Tint
@@ -1038,24 +1021,10 @@ private struct SidebarResizer: View {
           settle { commit(clamp(naturalWidth)) }
         }
         .gesture(drag)
-        .onHover { inside in
-          guard hovering != inside else { return }
-          hovering = inside
-          #if os(macOS)
-            if inside {
-              NSCursor.resizeLeftRight.push()
-            } else {
-              NSCursor.pop()
-            }
-          #endif
-        }
+        .onHover { hovering = $0 }
+        .resizeCursor(horizontal: true, active: hovering)
         .onDisappear {
-          #if os(macOS)
-            if hovering {
-              NSCursor.pop()
-              hovering = false
-            }
-          #endif
+          hovering = false
           dragState.origin = nil
           dragState.collapsedByThisDrag = false
           dragging = false

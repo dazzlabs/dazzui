@@ -119,19 +119,12 @@ public struct Combobox<Value: Hashable>: View {
   private func field(metrics: ControlMetrics) -> some View {
     let vars = theme.vars
     let glass = allowsGlass && enabled && state != .error
-    #if os(Windows) || os(Linux) || os(WASI)
-      let nativePlaceholder = placeholder
-    #else
-      let nativePlaceholder = ""
-    #endif
     return HStack(spacing: vars.spacing1) {
       ZStack(alignment: .leading) {
-        #if !os(Windows) && !os(Linux) && !os(WASI)
-          if query.isEmpty {
-            Text(placeholder).foregroundStyle(enabled ? vars.colorContentMuted : vars.colorContentFaint)
-          }
-        #endif
-        SwiftUI.TextField(nativePlaceholder, text: $query)
+        if query.isEmpty {
+          Text(placeholder).foregroundStyle(enabled ? vars.colorContentMuted : vars.colorContentFaint)
+        }
+        SwiftUI.TextField("", text: $query)
           .textFieldStyle(.plain)
           .focused($focused)
           .disabled(!enabled)

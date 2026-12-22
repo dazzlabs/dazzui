@@ -12,11 +12,12 @@
 /// door.
 import SwiftUI
 
-#if os(macOS)
-  import AppKit
-#endif
+import class NativeAPI.HostWindowAnchor
+import typealias NativeAPI.ListenerId
+import class NativeAPI.View
+import class NativeAPI.Window
 
-public struct ContextMenu<Content: View>: View {
+public struct ContextMenu<Content: SwiftUI.View>: SwiftUI.View {
   public var items: [MenuItem]
   /// Which colour ramp the row wash resolves against.
   public var tint: Tint
@@ -24,7 +25,6 @@ public struct ContextMenu<Content: View>: View {
   /// behind it — so a row, a card or a canvas keeps its own layout.
   @ViewBuilder public var content: () -> Content
 
-  @Environment(\.theme) private var theme
   @Environment(\.menuPresentation) private var presentation
   @State private var open = false
   @State private var at: CGPoint = .zero
@@ -39,109 +39,68 @@ public struct ContextMenu<Content: View>: View {
     self.content = content
   }
 
-  public var body: some View {
-    #if os(WASI) || CROSS_SWIFTUI_HARMONY
-      content().contextMenu {
-        MenuSheet {
-          MenuRows(items: items, tint: tint) { open = false }
-        }
-        .environment(\.theme, theme)
-        .fixedSize()
-        .presentationBackground(.clear)
-      }
-    #elseif os(Windows) || os(Linux)
-      if presentation.usesNativeMenus {
-        content()
-          .onSecondaryClick { point in at = point; open = true }
-          .nativeMenu(
-            isPresented: $open,
-            hasEntries: !items.isEmpty,
-            entries: { items.map(NativeMenuEntry.item) },
-            point: at
-          )
-      } else {
-        content().contextMenu {
-          MenuSheet { MenuRows(items: items, tint: tint) { open = false } }
-            .environment(\.theme, theme)
-            .fixedSize()
-            .presentationBackground(.clear)
+  public var body: some SwiftUI.View {
+    content()
+      .background {
+        SecondaryClickCatcher { point in
+          at = point
+          open = true
         }
       }
-    #else
-      content()
-        .background(
-          SecondaryClickCatcher { point in
-            at = point
-            open = true
-          }
-        )
-        .overlay(alignment: .topLeading) {
-          if open && !presentation.usesNativeMenus {
-            MenuSheet {
-              MenuRows(items: items, tint: tint) { open = false }
+      .overlay(alignment: .topLeading) {
+        if open && !presentation.usesNativeMenus {
+          Color.clear.frame(width: 1, height: 1)
+            .floatingPanel(isPresented: $open, gap: 0, modal: true) {
+              MenuSheet { MenuRows(items: items, tint: tint) { open = false } }
             }
-            // At the pointer, not against an edge: the offset is the press's own
-            // position inside this region.
             .offset(x: at.x, y: at.y)
-          }
         }
-        .nativeMenu(
-          isPresented: $open,
-          hasEntries: !items.isEmpty,
-          entries: { items.map(NativeMenuEntry.item) },
-          point: at
-        )
-        .background {
-          if open && !presentation.usesNativeMenus {
-            SwiftUI.Button("") { open = false }
-              .keyboardShortcut(.cancelAction)
-              .opacity(0)
-              .frame(width: 0, height: 0)
-          }
-        }
-    #endif
+      }
+      .nativeMenu(
+        isPresented: $open,
+        hasEntries: !items.isEmpty,
+        entries: { items.map(NativeMenuEntry.item) },
+        point: at
+      )
   }
 }
-#if os(macOS)
-  /// Catches the secondary click SwiftUI has no gesture for.
-  ///
-  /// It draws nothing and sits behind the region, so what it changes is only
-  /// which events reach the view: a right-click reports its position in the
-  /// region's own coordinates, and everything else passes through.
-  private struct SecondaryClickCatcher: NSViewRepresentable {
-    let onSecondaryClick: (CGPoint) -> Void
 
-    func makeNSView(context: Context) -> CatcherView {
-      let view = CatcherView()
-      view.onSecondaryClick = onSecondaryClick
-      return view
-    }
+private struct SecondaryClickCatcher: SwiftUI.View {
+  let onSecondaryClick: (CGPoint) -> Void
+  @Environment(\.dazzWindow) private var window
+  @StateObject private var anchor = HostWindowAnchor()
+  @State private var listener: (view: NativeAPI.View, id: ListenerId)?
 
-    func updateNSView(_ view: CatcherView, context: Context) {
-      view.onSecondaryClick = onSecondaryClick
-    }
-
-    final class CatcherView: NSView {
-      var onSecondaryClick: ((CGPoint) -> Void)?
-
-      override func rightMouseDown(with event: NSEvent) {
-        let point = convert(event.locationInWindow, from: nil)
-        // AppKit's origin is the bottom-left; SwiftUI's is the top-left.
-        onSecondaryClick?(CGPoint(x: point.x, y: bounds.height - point.y))
-      }
-
-      override func hitTest(_ point: NSPoint) -> NSView? {
-        // Only the secondary button is ours; a primary press belongs to
-        // whatever the region actually holds.
-        NSApp.currentEvent?.type == .rightMouseDown ? self : nil
-      }
+  var body: some SwiftUI.View {
+    GeometryReader { proxy in
+      let frame = proxy.frame(in: .global)
+      let target = anchor.window ?? window
+      Color.clear
+        .nativeWindowAnchor(anchor)
+        .onAppear { listen(in: target, frame: frame) }
+        .onChange(of: target?.id) { _ in listen(in: target, frame: frame) }
+        .onChange(of: frame) { listen(in: target, frame: $0) }
+        .onDisappear { stop() }
     }
   }
-#else
-  /// Nothing to catch off AppKit: the menu is opened by the host instead.
-  private struct SecondaryClickCatcher: View {
-    let onSecondaryClick: (CGPoint) -> Void
 
-    var body: some View { Color.clear }
+  private func listen(in target: NativeAPI.Window?, frame: CGRect) {
+    stop()
+    guard let view = target?.contentView else { return }
+    let id = view.addListener { event in
+      guard case .pointer(_, .secondaryDown, let x, let y, _, _) = event else { return }
+      let rect = anchor.clientRect()
+      let bounds = rect.map { CGRect(x: $0.x, y: $0.y, width: $0.width, height: $0.height) } ?? frame
+      guard bounds.contains(CGPoint(x: x, y: y)) else { return }
+      onSecondaryClick(CGPoint(x: x - bounds.minX, y: y - bounds.minY))
+    }
+    listener = (view, id)
   }
-#endif
+
+  private func stop() {
+    guard let listener else { return }
+    _ = listener.view.removeListener(listener.id)
+    listener.view.dispose()
+    self.listener = nil
+  }
+}

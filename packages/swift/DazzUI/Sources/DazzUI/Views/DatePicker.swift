@@ -120,7 +120,7 @@ public struct TimePicker: View {
   }
 }
 
-// AppKit segment editors and the popup own focus independently of the row.
+// Segment editors and the popup own focus independently of the row.
 private struct PickerActivity: PreferenceKey {
   static let defaultValue = false
   static func reduce(value: inout Bool, nextValue: () -> Bool) {
@@ -158,6 +158,17 @@ private struct SegmentBox<Content: View>: View {
   }
 }
 
+/// A full segment starts a new value at the inserted digits, regardless of caret position.
+func dateSegmentDraft(_ input: String, replacing display: String, digits: Int) -> String? {
+  guard input.allSatisfy(\.isNumber), input.count <= digits * 2 else { return nil }
+  if input.count <= digits { return input }
+  let inserted = input.difference(from: display).insertions.compactMap { change -> Character? in
+    if case .insert(_, let digit, _) = change { return digit }
+    return nil
+  }
+  return inserted.count <= digits ? String(inserted) : nil
+}
+
 private struct DateSegment: View {
   let label: String
   let number: Int
@@ -176,18 +187,10 @@ private struct DateSegment: View {
 
   var body: some View {
     let digits = String(range.upperBound).count
+    let display = draft ?? String(repeating: "0", count: max(0, digits - String(number).count)) + String(number)
     Text(String(repeating: "0", count: digits)).padding(.horizontal, theme.vars.spacing1).hidden().overlay {
-      #if os(macOS)
-      SegmentEditor(label: label, number: number, range: range, change: change, step: step,
-                    size: theme.vars.metrics(.medium).content.size, focused: $focused)
-        .overlay {
-          if focused { RoundedRectangle(cornerRadius: theme.vars.radiusTiny).stroke(theme.vars.focusRing) }
-        }
-      #else
-      SwiftUI.TextField("", text: Binding(get: {
-        draft ?? String(format: "%0*d", digits, number)
-      }, set: { text in
-        guard text.count <= digits && text.allSatisfy(\.isNumber) else { return }
+      SwiftUI.TextField("", text: Binding(get: { display }, set: { input in
+        guard let text = dateSegmentDraft(input, replacing: display, digits: digits) else { return }
         draft = text
         if text.count == digits { commit() }
       }))
@@ -197,7 +200,21 @@ private struct DateSegment: View {
       .accessibilityLabel(label)
       .onSubmit { commit() }
       .onChange(of: focused) { if !$0 { commit() } }
-      #endif
+      .editorCommands(active: focused) { command in
+        switch command {
+        case .up: step(1)
+        case .down: step(-1)
+        case .cancel: draft = nil
+        default: return false
+        }
+        return true
+      }
+      .overlay {
+        if focused {
+          RoundedRectangle(cornerRadius: theme.vars.radiusTiny)
+            .stroke(theme.vars.focusRing).allowsHitTesting(false)
+        }
+      }
     }
     .preference(key: PickerActivity.self, value: focused)
     .accessibilityAdjustableAction { step($0 == .increment ? 1 : -1) }
@@ -214,84 +231,3 @@ private struct DateSegment: View {
     draft = nil
   }
 }
-
-#if os(macOS)
-/// The native text editor consumes the arrow keys before onMoveCommand.
-/// Handle editing commands in the field delegate, after input composition.
-private struct SegmentEditor: NSViewRepresentable {
-  let label: String
-  let number: Int
-  let range: ClosedRange<Int>
-  let change: (Int) -> Void
-  let step: (Int) -> Void
-  let size: CGFloat
-  let focused: FocusState<Bool>.Binding
-  @Environment(\.isEnabled) private var enabled
-  @Environment(\.theme) private var theme
-
-  var display: String { String(format: "%0*d", String(range.upperBound).count, number) }
-  func makeCoordinator() -> Coordinator { Coordinator(self) }
-
-  func makeNSView(context: Context) -> NSTextField {
-    let field = NSTextField()
-    field.isBordered = false
-    field.drawsBackground = false
-    field.focusRingType = .none
-    field.alignment = .center
-    field.usesSingleLineMode = true
-    field.cell?.wraps = false
-    field.cell?.isScrollable = true
-    field.delegate = context.coordinator
-    field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-    return field
-  }
-
-  func updateNSView(_ field: NSTextField, context: Context) {
-    let changed = context.coordinator.owner.number != number
-    context.coordinator.owner = self
-    field.font = .monospacedDigitSystemFont(ofSize: size, weight: .regular)
-    field.textColor = NSColor(enabled ? theme.vars.colorContent : theme.vars.colorContentFaint)
-    field.isEnabled = enabled
-    field.setAccessibilityLabel(label)
-    if changed || field.currentEditor() == nil { field.stringValue = display }
-  }
-
-  final class Coordinator: NSObject, NSTextFieldDelegate {
-    var owner: SegmentEditor
-    init(_ owner: SegmentEditor) { self.owner = owner }
-
-    func controlTextDidBeginEditing(_ notification: Notification) {
-      owner.focused.wrappedValue = true
-    }
-    func controlTextDidChange(_ notification: Notification) {
-      guard let field = notification.object as? NSTextField,
-            field.stringValue.count >= String(owner.range.upperBound).count else { return }
-      commit(field)
-      field.selectText(nil)
-    }
-    func controlTextDidEndEditing(_ notification: Notification) {
-      owner.focused.wrappedValue = false
-      if let field = notification.object as? NSTextField { commit(field) }
-    }
-    func commit(_ field: NSTextField) {
-      if let number = Int(field.stringValue), owner.range.contains(number) {
-        owner.change(number)
-        field.stringValue = String(format: "%0*d", String(owner.range.upperBound).count, number)
-      } else {
-        field.stringValue = owner.display
-      }
-    }
-    func control(_ control: NSControl, textView: NSTextView, doCommandBy command: Selector) -> Bool {
-      guard !textView.hasMarkedText() else { return false }
-      switch command {
-      case #selector(NSResponder.moveUp(_:)): owner.step(1)
-      case #selector(NSResponder.moveDown(_:)): owner.step(-1)
-      case #selector(NSResponder.cancelOperation(_:)): control.stringValue = owner.display
-      default: return false
-      }
-      textView.selectAll(nil)
-      return true
-    }
-  }
-}
-#endif

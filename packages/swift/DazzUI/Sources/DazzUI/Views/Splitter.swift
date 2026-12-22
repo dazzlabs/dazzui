@@ -275,7 +275,7 @@ private final class SeamDragTracker {
 /// step React's seam uses — a percent, ten with shift — and both settle, since
 /// neither is the pointer's own travel.
 private struct Seam: View {
-  let input = WindowInput()
+  var input = WindowInput()
   let orientation: SplitterOrientation
   /// What the handle takes of the run.
   let extent: CGFloat
@@ -334,26 +334,10 @@ private struct Seam: View {
             .frame(maxWidth: horizontal ? nil : .infinity,
                    maxHeight: horizontal ? .infinity : nil)
             .contentShape(Rectangle())
-            .onHover { inside in
-              guard hovered != inside else { return }
-              hovered = inside
-              #if os(macOS)
-                // Pushed and popped in the same handler, so the stack stays
-                // balanced even when the pointer leaves during a drag.
-                if inside {
-                  (horizontal ? NSCursor.resizeLeftRight : NSCursor.resizeUpDown).push()
-                } else {
-                  NSCursor.pop()
-                }
-              #endif
-            }
+            .onHover { hovered = $0 }
+            .resizeCursor(horizontal: horizontal, active: hovered)
             .onDisappear {
-              #if os(macOS)
-                if hovered {
-                  NSCursor.pop()
-                  hovered = false
-                }
-              #endif
+              hovered = false
               dragging = false
               dragTracker.last = 0
             }

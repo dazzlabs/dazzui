@@ -193,7 +193,7 @@ final class NativeMenuTests: XCTestCase {
         throw XCTSkip("Native popup requires an interactive foreground window")
       }
     #endif
-    let controller = PortNativeMenuController()
+    let controller = NativeMenuController()
     controller.frame = CGRect(x: 80, y: 40, width: 100, height: 25)
     var dismissed = 0
     controller.update(

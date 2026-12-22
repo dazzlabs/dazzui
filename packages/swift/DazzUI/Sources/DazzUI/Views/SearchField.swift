@@ -102,30 +102,21 @@ public struct SearchField<Hint: View>: View {
   private var field: some View {
     let text = Binding(get: { value }, set: onValueChange)
 
-    #if os(Windows) || os(Linux) || os(WASI)
-      let nativePlaceholder = placeholder
-    #else
-      let nativePlaceholder = ""
-    #endif
     return ZStack(alignment: .leading) {
-      #if !os(Windows) && !os(Linux) && !os(WASI)
-        if value.isEmpty {
-          Text(placeholder).foregroundStyle(hintInk)
-        }
-      #endif
-      SwiftUI.TextField(nativePlaceholder, text: text)
+      if value.isEmpty {
+        Text(placeholder).foregroundStyle(hintInk)
+      }
+      SwiftUI.TextField("", text: text)
         .textFieldStyle(.plain)
         .lineLimit(1)
         .focused($focused)
         .onSubmit { onSubmit?() }
         .accessibilityLabel(accessibilityLabel ?? placeholder)
-        #if os(macOS) || os(Windows) || os(Linux) || os(WASI)
-          // Escape clears first and dismisses only once there is nothing
-          // left, so a stray press never closes a field mid-search.
-          .onExitCommand {
-            if value.isEmpty { onDismiss?() } else { onValueChange("") }
-          }
-        #endif
+        .editorCommands(active: focused) { command in
+          guard command == .cancel else { return false }
+          if value.isEmpty { onDismiss?() } else { onValueChange("") }
+          return true
+        }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
   }

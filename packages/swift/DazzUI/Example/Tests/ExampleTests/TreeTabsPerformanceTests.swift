@@ -159,7 +159,9 @@ final class TreeTabsPerformanceTests: XCTestCase {
     window.isReleasedWhenClosed = false
     window.hidesOnDeactivate = false
     window.ignoresMouseEvents = true
-    let host = NSHostingView(rootView: OverflowTabs(selection: selection))
+    var anchors: [NativeMenuController] = []
+    let host = NSHostingView(rootView: OverflowTabs(selection: selection)
+      .onPreferenceChange(NativeMenuAnchors.self) { anchors = $0 })
     host.sizingOptions = []
     host.frame = NSRect(origin: .zero, size: rect.size)
     window.contentView = host
@@ -172,9 +174,9 @@ final class TreeTabsPerformanceTests: XCTestCase {
       host.layoutSubtreeIfNeeded()
       RunLoop.main.run(until: Date().addingTimeInterval(0.12))
     }
-    func anchor(_ view: NSView) -> NativeMenuAnchorView? {
-      if let view = view as? NativeMenuAnchorView { return view }
-      return view.subviews.lazy.compactMap(anchor).first
+    func triggerFrame() throws -> CGRect {
+      let rect = try XCTUnwrap(anchors.first?.host?.clientRect())
+      return host.convert(CGRect(x: rect.x, y: rect.y, width: rect.width, height: rect.height), to: nil)
     }
     func click(_ point: NSPoint, in target: NSWindow) throws {
       for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
@@ -189,12 +191,13 @@ final class TreeTabsPerformanceTests: XCTestCase {
     settle()
     // Both presentations share the same trigger. Its native anchor gives
     // the exact hit point without involving the mouse or the active app.
-    let more = try XCTUnwrap(anchor(host))
-    let center = more.convert(NSPoint(x: more.bounds.midX, y: more.bounds.midY), to: nil)
+    let more = try triggerFrame()
+    let center = NSPoint(x: more.midX, y: more.midY)
     selection.presentation = .custom
     settle()
     try click(center, in: window)
-    let menu = try XCTUnwrap(window.childWindows?.first)
+    let shield = try XCTUnwrap(window.childWindows?.first)
+    let menu = try XCTUnwrap(shield.childWindows?.first)
     defer { menu.orderOut(nil) }
     menu.ignoresMouseEvents = true
     let content = try XCTUnwrap(menu.contentView)
@@ -202,12 +205,12 @@ final class TreeTabsPerformanceTests: XCTestCase {
     let chosen = try XCTUnwrap(selection.presses.first)
     XCTAssertNotEqual(chosen, 35)
     XCTAssertEqual(selection.presses.count, 1)
-    XCTAssertFalse(window.childWindows?.contains(menu) == true)
+    XCTAssertFalse(window.childWindows?.contains(shield) == true)
+    XCTAssertFalse(menu.isVisible)
     // The selection takes the complete final tab location just before More.
     selection.presentation = .native
     settle()
-    let newAnchor = try XCTUnwrap(anchor(host))
-    let edge = newAnchor.convert(newAnchor.bounds, to: nil)
+    let edge = try triggerFrame()
     try click(NSPoint(x: edge.minX - 30, y: edge.midY), in: window)
     XCTAssertEqual(selection.presses, [chosen, chosen])
   }

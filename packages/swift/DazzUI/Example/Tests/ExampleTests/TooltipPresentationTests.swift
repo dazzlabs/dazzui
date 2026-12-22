@@ -67,16 +67,15 @@ final class TooltipPresentationTests: XCTestCase {
 
   /// The label's window: it hangs off the window the control lives in, so it
   /// is above that window's content and outside anything that clips it.
-  private func labelPanels(of window: NSWindow) -> [NSPanel] {
+  private func labelPanels(of window: NSWindow) -> [NSWindow] {
     (window.childWindows ?? [])
-      .compactMap { $0 as? NSPanel }
-      .filter { $0.contentView is NSHostingView<AnyView> && $0.isVisible }
+      .filter { $0.contentView is NSHostingView<AnyView> && $0.isVisible && $0.alphaValue > 0 }
   }
 
   /// Runs the run loop until the label is on screen, or gives up.
   private func settle(
     _ window: NSWindow, for seconds: TimeInterval = 1.5
-  ) -> [NSPanel] {
+  ) -> [NSWindow] {
     let deadline = Date().addingTimeInterval(seconds)
     while Date() < deadline {
       let panels = labelPanels(of: window)
@@ -96,6 +95,7 @@ final class TooltipPresentationTests: XCTestCase {
     XCTAssertTrue(
       window.childWindows?.contains(panel) == true,
       "the label rides with the window it belongs to")
+    XCTAssertTrue(panel.ignoresMouseEvents)
     // The box is 120 points wide and clips; the label is wider than that and
     // is not cut by it.
     let inset = Theme(.cobaltLight).vars.spacing3

@@ -5,13 +5,28 @@ import SwiftUI
 /// caption buttons keep their native window chrome.
 @MainActor
 public enum DesktopWindowChrome {
-  static let controller: DesktopChromeController? = {
+  private static let style: DesktopChromeController.Style? = {
     switch DeviceInfo.shared.platformDisplayName {
-    case "Windows": return DesktopChromeController(style: .windows)
-    case "Linux": return DesktopChromeController(style: .linux(.detect()))
+    case "Windows": return .windows
+    case "Linux": return .linux(.detect())
     default: return nil
     }
   }()
+  private static var controllers: [WindowId: DesktopChromeController] = [:]
+
+  static var controller: DesktopChromeController? {
+    controller(for: Application.shared.getPrimaryWindow())
+  }
+
+  static func controller(for window: NativeAPI.Window?) -> DesktopChromeController? {
+    guard let style, let window, !window.isStatusBarWindow else { return nil }
+    let id = window.id
+    if let existing = controllers[id] { return existing }
+    let chrome = DesktopChromeController(style: style)
+    chrome.onClose = { controllers[id] = nil }
+    controllers[id] = chrome
+    return chrome
+  }
 
   /// Attach the supplied window, or the application's primary window. A host
   /// that knows its Linux desktop can supply a more specific control style.
@@ -21,13 +36,16 @@ public enum DesktopWindowChrome {
     titlebarHeight: Double,
     linuxStyle: LinuxDesktopStyle? = nil
   ) {
-    guard let controller, let target = window ?? Application.shared.getPrimaryWindow() else { return }
+    guard let target = window ?? Application.shared.getPrimaryWindow(),
+      let controller = controller(for: target)
+    else { return }
     controller.attach(
       to: target, minimumSize: minimumSize, titlebarHeight: titlebarHeight, linuxStyle: linuxStyle)
   }
 
-  public static func updateTitlebarHeight(_ height: Double) {
-    controller?.updateTitlebarHeight(height)
+  public static func updateTitlebarHeight(_ height: Double, in window: NativeAPI.Window? = nil) {
+    guard let target = window ?? Application.shared.getPrimaryWindow() else { return }
+    controllers[target.id]?.updateTitlebarHeight(height)
   }
 }
 
@@ -45,6 +63,8 @@ final class DesktopChromeController {
     var isFullScreen = false
   }
 
+  var onClose: (() -> Void)?
+  var isAttached: Bool { window != nil }
   private let defaultStyle: Style
   private(set) var state: State {
     didSet {
@@ -114,19 +134,15 @@ final class DesktopChromeController {
     updateMaximizeBounds()
   }
 
-  private var target: NativeAPI.Window? {
-    window ?? Application.shared.getPrimaryWindow()
-  }
-
-  func minimize() { target?.minimize() }
-  func close() { _ = target?.close() }
+  func minimize() { window?.minimize() }
+  func close() { _ = window?.close() }
 
   func toggleMaximize() {
-    guard let target else { return }
-    if target.isMaximized {
-      target.unmaximize()
+    guard let window else { return }
+    if window.isMaximized {
+      window.unmaximize()
     } else {
-      target.maximize()
+      window.maximize()
     }
   }
 
@@ -139,6 +155,7 @@ final class DesktopChromeController {
     case .closed:
       detach()
       state = State(style: defaultStyle)
+      onClose?()
     default: break
     }
   }
@@ -172,6 +189,8 @@ final class DesktopChromeController {
 /// Custom caption buttons for Windows and Linux desktop windows.
 public struct PlatformWindowCaptionButtons: SwiftUI.View {
   public var height: Double
+  @Environment(\.dazzWindow) private var window
+  @State private var host: NativeAPI.Window?
   @State private var state: DesktopChromeController.State?
   @State private var stopObserving: (() -> Void)?
 
@@ -180,17 +199,26 @@ public struct PlatformWindowCaptionButtons: SwiftUI.View {
   }
 
   public var body: some SwiftUI.View {
-    if let chrome = DesktopWindowChrome.controller {
-      controls(chrome, state: state ?? chrome.state)
-        .onAppear {
-          stopObserving?()
-          stopObserving = chrome.observe { state = $0 }
-        }
-        .onDisappear {
-          stopObserving?()
-          stopObserving = nil
-        }
+    let target = window ?? host ?? Application.shared.getPrimaryWindow()
+    Group {
+      if let target, let chrome = DesktopWindowChrome.controller(for: target) {
+        controls(chrome, state: state ?? chrome.state)
+          .id(target.id)
+          .onAppear {
+            if !chrome.isAttached {
+              chrome.attach(to: target, minimumSize: nil, titlebarHeight: height)
+            }
+            stopObserving?()
+            stopObserving = chrome.observe { state = $0 }
+          }
+          .onChange(of: height) { chrome.updateTitlebarHeight($0) }
+          .onDisappear {
+            stopObserving?()
+            stopObserving = nil
+          }
+      }
     }
+    .onNativeWindowChange { host = $0 }
   }
 
   @ViewBuilder

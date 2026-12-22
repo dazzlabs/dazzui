@@ -59,34 +59,23 @@ public struct Menubar: View {
           entries: { menu.disabled ? [] : menu.items.map(NativeMenuEntry.item) },
           bar: nativeBar, menuID: menu.id, switchMenu: { open = menu.id }
         )
-        #if os(Windows) || os(Linux) || os(WASI)
-          .floatingPanel(
-            isPresented: Binding(
-              get: { open == menu.id && !presentation.usesNativeMenus },
-              set: { if !$0 && open == menu.id { open = nil } }
-            ),
-            side: .bottom,
-            align: .start,
-            gap: vars.spacing1,
-            modal: false
-          ) {
-            MenuSheet {
-              MenuRows(items: menu.items, tint: tint) { open = nil }
-            }
+        .floatingPanel(
+          isPresented: Binding(
+            get: { open == menu.id && !presentation.usesNativeMenus },
+            set: { if !$0 && open == menu.id { open = nil } }
+          ),
+          side: .bottom,
+          align: .start,
+          gap: vars.spacing1,
+          modal: false
+        ) {
+          MenuSheet {
+            MenuRows(items: menu.items, tint: tint) { open = nil }
           }
-        #else
-          .overlay(alignment: .bottomLeading) {
-            if open == menu.id && !presentation.usesNativeMenus {
-              MenuSheet {
-                MenuRows(items: menu.items, tint: tint) { open = nil }
-              }
-              .alignmentGuide(.bottom) { _ in 0 }
-              .offset(y: vars.spacing1)
-            }
-          }
-        #endif
+        }
       }
     }
+    .onPreferenceChange(NativeMenuAnchors.self) { nativeBar.register($0) }
     .background {
       if open != nil && !presentation.usesNativeMenus {
         SwiftUI.Button("") { open = nil }

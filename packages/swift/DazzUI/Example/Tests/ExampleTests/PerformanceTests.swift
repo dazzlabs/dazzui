@@ -149,7 +149,8 @@ final class PerformanceTests: XCTestCase {
   }
 
   func testCustomModeMenusSkipNativeAnchorsAndClosedNativeMenusSkipEntryEvaluation() {
-    let (_, customHost) = host(
+    var mounted: [NativeMenuController] = []
+    _ = host(
       VStack {
         DazzUI.Menu(items: [MenuItem("Open")]) { state in
           DazzUI.Button("Menu", action: state.toggle)
@@ -161,11 +162,12 @@ final class PerformanceTests: XCTestCase {
       }
       .theme(.cobaltLight)
       .menuPresentation(.custom)
+      .onPreferenceChange(NativeMenuAnchors.self) { mounted = $0 }
     )
 
     XCTAssertTrue(
-      descendants(customHost).compactMap { $0 as? NativeMenuAnchorView }.isEmpty,
-      "Custom menu mode must not mount NativeMenuAnchorView"
+      mounted.isEmpty,
+      "Custom menu mode must not mount a native menu anchor"
     )
 
     let entryBuilds = Counter()
