@@ -1,7 +1,4 @@
-import class NativeAPI.FileDialog
-import enum NativeAPI.FileDialogMode
-import class NativeAPI.HostWindowAnchor
-import class NativeAPI.Window
+import NativeAPI
 import SwiftUI
 
 /// Selects files or folders through the host file dialog.
@@ -91,8 +88,10 @@ public struct FilePicker {
           return
         }
         let files = embeddedFiles(
-          count: dialog.selectedFileCount, name: dialog.getSelectedFileName,
-          mimeType: dialog.getSelectedFileMimeType, data: dialog.getSelectedFileDataBase64)
+          count: UInt(dialog.selectedFileCount),
+          name: { dialog.getSelectedFileName(numericCast($0)) },
+          mimeType: { dialog.getSelectedFileMimeType(numericCast($0)) },
+          data: { dialog.getSelectedFileDataBase64(numericCast($0)) })
         completion(files)
       }
     }
@@ -114,7 +113,7 @@ public struct FilePicker {
   }
 }
 
-public struct FileTrigger: View {
+public struct FileTrigger: SwiftUI.View {
   private let label: String
   private let picker: FilePicker
   private let enabled: Bool
@@ -143,7 +142,7 @@ public struct FileTrigger: View {
     self.onSelect = onSelect
   }
 
-  public var body: some View {
+  public var body: some SwiftUI.View {
     Button(
       enabled: enabled && picker.isSupported,
       action: {
