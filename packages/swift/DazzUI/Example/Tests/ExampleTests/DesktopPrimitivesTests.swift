@@ -365,6 +365,34 @@ final class DesktopPrimitivesTests: XCTestCase {
     XCTAssertEqual(tokens, ["香蕉", "apple", "banana", "橘子", "pear"])
   }
 
+  func testFixedColorsKeepNativeChannelsRegardlessOfAppearance() throws {
+    for argb: UInt32 in [0x00ABCDEF, 0x014080FE, 0x80A32F70, 0xFFFFFFFE] {
+      let color = Color(argb: argb)
+      let native = try XCTUnwrap(ColorMathCache.shared.nativeColor(for: color))
+      XCTAssertEqual(native.toArgb(), argb)
+      XCTAssertEqual(color.srgbBytes(in: .dark).toArgb(), argb)
+      XCTAssertEqual(color.srgbBytes(in: .light).toArgb(), argb)
+      XCTAssertEqual(color.srgbComponents.b, CGFloat(native.b) / 255, accuracy: 1e-12)
+    }
+  }
+
+  @available(macOS 14, *)
+  func testNativeChromeUsesWindowAppearanceForDynamicColors() throws {
+    let light = try XCTUnwrap(NativeAPI.Window.create())
+    defer { _ = light.close() }
+    let dark = try XCTUnwrap(NativeAPI.Window.create())
+    defer { _ = dark.close() }
+    XCTAssertTrue(light.setBrightness(.light))
+    XCTAssertTrue(dark.setBrightness(.dark))
+    for window in [light, dark] {
+      ThemeAppearanceController.syncWindowChrome(
+        window, surface: .primary, chrome: .primary, content: .secondary)
+    }
+    XCTAssertLessThan(light.backgroundColor.r, dark.backgroundColor.r)
+    XCTAssertEqual(light.backgroundColor.toArgb(), Color.primary.srgbBytes(in: .light).toArgb())
+    XCTAssertEqual(dark.backgroundColor.toArgb(), Color.primary.srgbBytes(in: .dark).toArgb())
+  }
+
   func testNativeColorParsingAndByteOrder() throws {
     let color = try XCTUnwrap(parseRGBHex("#012abC80"))
     XCTAssertEqual(color.toArgb(), 0x80012ABC)

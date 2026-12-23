@@ -155,5 +155,5 @@ public struct OmarchyPalette: Sendable, Hashable, CustomStringConvertible {
 
 private func parseHexColor(_ value: String?) -> Color? {
   guard let value, let bytes = parseRGBHex(value.trimmedWhitespace) else { return nil }
-  return Color(argb: bytes.toArgb())
+  return Color(native: bytes)
 }

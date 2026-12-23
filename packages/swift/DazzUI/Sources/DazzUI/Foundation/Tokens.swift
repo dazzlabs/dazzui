@@ -407,19 +407,6 @@ public struct BezierCurve: Sendable, Equatable {
   }
 }
 
-public extension Color {
-  /// `0xAARRGGBB`, which is how the generator writes a colour.
-  init(argb: UInt32) {
-    self.init(
-      .sRGB,
-      red: Double((argb >> 16) & 0xff) / 255,
-      green: Double((argb >> 8) & 0xff) / 255,
-      blue: Double(argb & 0xff) / 255,
-      opacity: Double((argb >> 24) & 0xff) / 255
-    )
-  }
-}
-
 public extension View {
   /// Draws a token shadow.
   ///

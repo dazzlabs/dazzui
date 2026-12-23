@@ -142,8 +142,14 @@ public final class ThemeAppearanceController: ObservableObject {
     guard let target = window ?? Application.shared.getPrimaryWindow(),
       !target.isStatusBarWindow
     else { return }
-    target.setBackgroundColor(surface.srgbBytes)
-    _ = target.setTitleBarColors(chrome.srgbBytes, foreground: content.srgbBytes)
+    let scheme: ColorScheme?
+    switch target.brightness {
+    case .dark: scheme = .dark
+    case .light: scheme = .light
+    case .system: scheme = nil
+    }
+    target.setBackgroundColor(surface.srgbBytes(in: scheme))
+    _ = target.setTitleBarColors(chrome.srgbBytes(in: scheme), foreground: content.srgbBytes(in: scheme))
   }
 
   private func handleSystemBrightnessChange(_ brightness: Brightness) {

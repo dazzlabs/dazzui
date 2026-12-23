@@ -133,7 +133,7 @@ public struct Checkbox<Label: View>: View {
     let surface = glassBox ? Color.clear : filled
     let markInk: Color = {
       guard let accentColor else { return recipe(.content) }
-      let c = accentColor.srgbComponents
+      let c = accentColor.srgbComponents(in: theme.colorScheme)
       let luminance = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
       return luminance > 0.6 ? Color(argb: 0xFF11_1C2E) : .white
     }()

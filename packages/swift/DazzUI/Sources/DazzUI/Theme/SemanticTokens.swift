@@ -12,9 +12,20 @@ import SwiftUI
 public extension Color {
   /// Extracts normalized sRGB RGBA components in `0...1`.
   internal var srgbComponents: (r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) {
+    srgbComponents(in: nil)
+  }
+
+  internal func srgbComponents(in scheme: ColorScheme?) -> (r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) {
+    if let c = ColorMathCache.shared.nativeColor(for: self) {
+      return (CGFloat(c.r) / 255, CGFloat(c.g) / 255, CGFloat(c.b) / 255, CGFloat(c.a) / 255)
+    }
+    return resolvedComponents(in: scheme)
+  }
+
+  internal func resolvedComponents(in scheme: ColorScheme?) -> (r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) {
     if #available(macOS 14, iOS 17, *) {
       var environment = EnvironmentValues()
-      environment.colorScheme = Application.shared.getSystemBrightness() == .dark ? .dark : .light
+      environment.colorScheme = scheme ?? (Application.shared.getSystemBrightness() == .dark ? .dark : .light)
       let resolved = resolve(in: environment)
       return (
         CGFloat(resolved.red), CGFloat(resolved.green),
@@ -126,43 +137,57 @@ internal final class ColorMathCache: @unchecked Sendable {
   private static let limit = 1024
 
   private let lock = NSLock()
+  // Leave room for all generated tokens plus runtime palettes. After the
+  // limit, new values can still be resolved normally through SwiftUI.
+  private static let fixedLimit = 4096
+  private var fixed: [Color: NativeColor] = [:]
   private var entries: [ColorMathCacheKey: Color] = [:]
   private var computeCount = 0
 
-  fileprivate func resolve(_ key: ColorMathCacheKey, compute: () -> Color) -> Color {
-    lock.lock()
-    if let hit = entries[key] {
-      lock.unlock()
-      return hit
-    }
-    lock.unlock()
-
-    let computed = compute()
-
+  private func withLock<Result>(_ body: () -> Result) -> Result {
     lock.lock()
     defer { lock.unlock() }
-    if let raced = entries[key] {
-      return raced
+    return body()
+  }
+
+  func store(_ native: NativeColor, for color: Color) {
+    withLock {
+      if fixed.count < Self.fixedLimit { fixed[color] = native }
     }
-    if entries.count >= Self.limit {
-      entries.removeAll(keepingCapacity: true)
+  }
+
+  func nativeColor(for color: Color) -> NativeColor? {
+    withLock { fixed[color] }
+  }
+
+  fileprivate func resolve(_ key: ColorMathCacheKey, compute: () -> Color) -> Color {
+    if let hit = withLock({ entries[key] }) { return hit }
+    // Dynamic SwiftUI colors may change with the appearance even when
+    // their identity is unchanged. Only memoize known constant pairs.
+    let cacheable = withLock { fixed[key.a] != nil && fixed[key.b] != nil }
+    let computed = compute()
+    guard cacheable else { return computed }
+
+    return withLock {
+      if let raced = entries[key] { return raced }
+      if entries.count >= Self.limit {
+        entries.removeAll(keepingCapacity: true)
+      }
+      entries[key] = computed
+      computeCount += 1
+      return computed
     }
-    entries[key] = computed
-    computeCount += 1
-    return computed
   }
 
   internal var totalComputations: Int {
-    lock.lock()
-    defer { lock.unlock() }
-    return computeCount
+    withLock { computeCount }
   }
 
   internal func resetForTesting() {
-    lock.lock()
-    entries.removeAll()
-    computeCount = 0
-    lock.unlock()
+    withLock {
+      entries.removeAll()
+      computeCount = 0
+    }
   }
 }
 

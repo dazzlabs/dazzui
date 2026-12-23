@@ -105,18 +105,16 @@ public func oppositeOmarchyColors(
   accent: Color,
   dark: Bool
 ) -> (background: Color, foreground: Color, accent: Color) {
-  let white = Color(argb: 0xFFFF_FFFF)
-  let black = Color(argb: 0xFF00_0000)
   return dark
     ? (
-      background: mixHex(foreground, white, 0.78),
+      background: mixHex(foreground, .white, 0.78),
       foreground: background,
-      accent: mixHex(accent, black, 0.38)
+      accent: mixHex(accent, .black, 0.38)
     )
     : (
-      background: mixHex(foreground, black, 0.55),
+      background: mixHex(foreground, .black, 0.55),
       foreground: background,
-      accent: mixHex(accent, white, 0.38)
+      accent: mixHex(accent, .white, 0.38)
     )
 }
 
@@ -160,19 +158,14 @@ private let ladderDark = Ladder(
 )
 
 /// `a` mixed `t` of the way towards `b`, in sRGB bytes.
-private func mixHex(_ a: Color, _ b: Color, _ t: Double) -> Color {
-  let ab = a.srgbBytes
-  let bb = b.srgbBytes
-  func channel(_ from: UInt8, _ to: UInt8) -> UInt32 {
+private func mixHex(_ a: Color, _ b: NativeColor, _ t: Double) -> Color {
+  let bytes = a.srgbBytes
+  func channel(_ from: UInt8, _ to: UInt8) -> UInt8 {
     let f = Double(from)
-    return UInt32(clamping: omarchyRound(f + (Double(to) - f) * t))
+    return UInt8(clamping: omarchyRound(f + (Double(to) - f) * t))
   }
-  return Color(
-    argb: 0xFF00_0000
-      | (channel(ab.r, bb.r) << 16)
-      | (channel(ab.g, bb.g) << 8)
-      | channel(ab.b, bb.b)
-  )
+  return Color(native: NativeColor(
+    r: channel(bytes.r, b.r), g: channel(bytes.g, b.g), b: channel(bytes.b, b.b), a: 255))
 }
 
 /* The ramp ----------------------------------------------------------------- */
@@ -306,11 +299,10 @@ private func parse(_ c: Color, over ground: RGB) -> RGB {
 /// Hex precision is what ships, so every value is rounded to it here, as the
 /// script's `hex` does.
 private func color(_ rgb: RGB, alpha: Double = 1) -> Color {
-  func byte(_ v: Double) -> UInt32 {
-    UInt32(clamping: omarchyRound(clamp01(v) * 255))
+  func byte(_ v: Double) -> UInt8 {
+    UInt8(clamping: omarchyRound(clamp01(v) * 255))
   }
-  let a = alpha < 1 ? byte(alpha) : 255
-  return Color(argb: (a << 24) | (byte(rgb.r) << 16) | (byte(rgb.g) << 8) | byte(rgb.b))
+  return Color(native: NativeColor(r: byte(rgb.r), g: byte(rgb.g), b: byte(rgb.b), a: byte(alpha)))
 }
 
 private func mix(_ a: RGB, _ b: RGB, _ t: Double) -> RGB {
