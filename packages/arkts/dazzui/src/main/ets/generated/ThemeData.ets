@@ -420,7 +420,7 @@ export const BASE: ThemeData = {
     "color.border": "#19111C2E",
     "color.border-muted": "#80111C2E",
     "color.border-strong": "#20111C2E",
-    "color.canvas": "#FFE6EADE",
+    "color.canvas": "#FFE9ECE5",
     "color.content": "#FF111C2E",
     "color.content-faint": "#78111C2E",
     "color.content-muted": "#A8111C2E",
@@ -485,16 +485,16 @@ export const BASE: ThemeData = {
     "color.success.800": "#FF105B37",
     "color.success.900": "#FF093924",
     "color.success.950": "#FF06281A",
-    "color.surface": "#FFFBFAF7",
+    "color.surface": "#FFFBFAF8",
     "color.surface-chrome": "#FFFFFFFF",
-    "color.surface-column": "#FFF4F3EE",
+    "color.surface-column": "#FFF6F6F3",
     "color.surface-grouped": "#FFFFFFFF",
-    "color.surface-inset": "#FFF0EFE9",
+    "color.surface-inset": "#FFF0F0EC",
     "color.surface-muted": "#FFFFFFFF",
-    "color.surface-overlay": "#FFFBFAF7",
+    "color.surface-overlay": "#FFFBFAF8",
     "color.surface-raised": "#FFFFFFFF",
     "color.surface-subtle": "#0F111C2E",
-    "color.surface-sunken": "#FFE5E3DB",
+    "color.surface-sunken": "#FFE6E5E0",
     "color.warning.100": "#FFFEF1DE",
     "color.warning.200": "#FFFFE6C7",
     "color.warning.300": "#FFF7D1A0",
@@ -830,7 +830,7 @@ export const BASE: ThemeData = {
     "filled.surface.disabled": {
       "tints": {},
       "shade": 0,
-      "color": "#FFE5E3DB",
+      "color": "#FFE6E5E0",
       "alpha": 1
     },
     "filled.content.normal": {
@@ -902,7 +902,7 @@ export const BASE: ThemeData = {
     "tinted.surface.disabled": {
       "tints": {},
       "shade": 0,
-      "color": "#FFE5E3DB",
+      "color": "#FFE6E5E0",
       "alpha": 1
     },
     "tinted.content.normal": {
@@ -974,7 +974,7 @@ export const BASE: ThemeData = {
     "outlined.surface.disabled": {
       "tints": {},
       "shade": 0,
-      "color": "#FFE5E3DB",
+      "color": "#FFE6E5E0",
       "alpha": 1
     },
     "outlined.content.normal": {
@@ -1028,7 +1028,7 @@ export const BASE: ThemeData = {
     "normal.surface.normal": {
       "tints": {},
       "shade": 0,
-      "color": "#FFFBFAF7",
+      "color": "#FFFBFAF8",
       "alpha": 1
     },
     "normal.surface.hovered": {
@@ -1046,7 +1046,7 @@ export const BASE: ThemeData = {
     "normal.surface.disabled": {
       "tints": {},
       "shade": 0,
-      "color": "#FFE5E3DB",
+      "color": "#FFE6E5E0",
       "alpha": 1
     },
     "normal.content.normal": {
@@ -1100,25 +1100,25 @@ export const BASE: ThemeData = {
     "recessed.surface.normal": {
       "tints": {},
       "shade": 0,
-      "color": "#FFF0EFE9",
+      "color": "#FFF0F0EC",
       "alpha": 1
     },
     "recessed.surface.hovered": {
       "tints": {},
       "shade": 0,
-      "color": "#FFE5E3DB",
+      "color": "#FFE6E5E0",
       "alpha": 1
     },
     "recessed.surface.pressed": {
       "tints": {},
       "shade": 0,
-      "color": "#FFE5E3DB",
+      "color": "#FFE6E5E0",
       "alpha": 0.9
     },
     "recessed.surface.disabled": {
       "tints": {},
       "shade": 0,
-      "color": "#FFE5E3DB",
+      "color": "#FFE6E5E0",
       "alpha": 1
     },
     "recessed.content.normal": {
@@ -1468,7 +1468,7 @@ export const THEMES: Record<string, ThemeData> = {
       "color.border": "#14092747",
       "color.border-muted": "#FF597390",
       "color.border-strong": "#24092747",
-      "color.canvas": "#FFE3EDF9",
+      "color.canvas": "#FFEAF0F7",
       "color.content": "#FF0D203B",
       "color.content-faint": "#FF99ADC3",
       "color.content-muted": "#FF496282",
@@ -1499,14 +1499,14 @@ export const THEMES: Record<string, ThemeData> = {
       "color.primary.900": "#FF0C3270",
       "color.primary.950": "#FF081F46",
       "color.surface": "#FFFFFFFF",
-      "color.surface-chrome": "#FFF7FAFF",
-      "color.surface-column": "#FFF7FAFF",
-      "color.surface-grouped": "#FFFBFDFF",
-      "color.surface-inset": "#FFEAF2FC",
-      "color.surface-muted": "#FFF2F7FD",
+      "color.surface-chrome": "#FFF8FAFD",
+      "color.surface-column": "#FFF8FAFD",
+      "color.surface-grouped": "#FFFCFDFE",
+      "color.surface-inset": "#FFEDF2F8",
+      "color.surface-muted": "#FFF3F7FC",
       "color.surface-overlay": "#FFFFFFFF",
       "color.surface-subtle": "#0F0A2547",
-      "color.surface-sunken": "#FFDCE7F4",
+      "color.surface-sunken": "#FFE2E8F0",
       "progress.gradient.from": "#FF2563EB",
       "progress.gradient.to": "#FF50A2FF",
       "color.field-label": "#FF496282",
@@ -1569,7 +1569,7 @@ export const THEMES: Record<string, ThemeData> = {
       "filled.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFDCE7F4",
+        "color": "#FFE2E8F0",
         "alpha": 1
       },
       "filled.content.normal": {
@@ -1617,7 +1617,7 @@ export const THEMES: Record<string, ThemeData> = {
       "tinted.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFDCE7F4",
+        "color": "#FFE2E8F0",
         "alpha": 1
       },
       "tinted.content.normal": {
@@ -1665,7 +1665,7 @@ export const THEMES: Record<string, ThemeData> = {
       "outlined.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFDCE7F4",
+        "color": "#FFE2E8F0",
         "alpha": 1
       },
       "outlined.content.normal": {
@@ -1719,7 +1719,7 @@ export const THEMES: Record<string, ThemeData> = {
       "normal.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFDCE7F4",
+        "color": "#FFE2E8F0",
         "alpha": 1
       },
       "normal.content.normal": {
@@ -1767,25 +1767,25 @@ export const THEMES: Record<string, ThemeData> = {
       "recessed.surface.normal": {
         "tints": {},
         "shade": 0,
-        "color": "#FFEAF2FC",
+        "color": "#FFEDF2F8",
         "alpha": 1
       },
       "recessed.surface.hovered": {
         "tints": {},
         "shade": 0,
-        "color": "#FFDCE7F4",
+        "color": "#FFE2E8F0",
         "alpha": 1
       },
       "recessed.surface.pressed": {
         "tints": {},
         "shade": 0,
-        "color": "#FFDCE7F4",
+        "color": "#FFE2E8F0",
         "alpha": 0.9
       },
       "recessed.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFDCE7F4",
+        "color": "#FFE2E8F0",
         "alpha": 1
       },
       "recessed.content.normal": {
@@ -1907,7 +1907,7 @@ export const THEMES: Record<string, ThemeData> = {
       "color.border": "#12FFFFFF",
       "color.border-muted": "#66F0F6FF",
       "color.border-strong": "#21FFFFFF",
-      "color.canvas": "#FF050D18",
+      "color.canvas": "#FF080D13",
       "color.content": "#FFF0F6FF",
       "color.content-faint": "#FF647E9D",
       "color.content-muted": "#FF9EB6D3",
@@ -1943,16 +1943,16 @@ export const THEMES: Record<string, ThemeData> = {
       "color.status-warning": "#FFF0BC78",
       "color.success.300": "#FF7FD7A8",
       "color.success.500": "#FF34D399",
-      "color.surface": "#FF0A1525",
-      "color.surface-chrome": "#FF08111E",
-      "color.surface-column": "#FF08111E",
-      "color.surface-grouped": "#FF141E2E",
-      "color.surface-inset": "#FF192B42",
-      "color.surface-muted": "#FF111F32",
-      "color.surface-overlay": "#FF15263B",
-      "color.surface-raised": "#FF304865",
+      "color.surface": "#FF0F151E",
+      "color.surface-chrome": "#FF0C1119",
+      "color.surface-column": "#FF0C1119",
+      "color.surface-grouped": "#FF191E27",
+      "color.surface-inset": "#FF212B38",
+      "color.surface-muted": "#FF171F2A",
+      "color.surface-overlay": "#FF1C2632",
+      "color.surface-raised": "#FF3A4858",
       "color.surface-subtle": "#12FFFFFF",
-      "color.surface-sunken": "#FF21354E",
+      "color.surface-sunken": "#FF293543",
       "color.warning.300": "#FFFFCF9C",
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FF50A2FF",
@@ -2018,16 +2018,16 @@ export const THEMES: Record<string, ThemeData> = {
       "filled.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF21354E",
+        "color": "#FF293543",
         "alpha": 1
       },
       "filled.content.normal": {
         "tints": {
-          "neutral": "#FF0A1525",
-          "info": "#FF0A1525",
-          "success": "#FF0A1525",
-          "warning": "#FF0A1525",
-          "danger": "#FF0A1525"
+          "neutral": "#FF0F151E",
+          "info": "#FF0F151E",
+          "success": "#FF0F151E",
+          "warning": "#FF0F151E",
+          "danger": "#FF0F151E"
         },
         "shade": 0,
         "color": "#FF061D3B",
@@ -2035,11 +2035,11 @@ export const THEMES: Record<string, ThemeData> = {
       },
       "filled.content.hovered": {
         "tints": {
-          "neutral": "#FF0A1525",
-          "info": "#FF0A1525",
-          "success": "#FF0A1525",
-          "warning": "#FF0A1525",
-          "danger": "#FF0A1525"
+          "neutral": "#FF0F151E",
+          "info": "#FF0F151E",
+          "success": "#FF0F151E",
+          "warning": "#FF0F151E",
+          "danger": "#FF0F151E"
         },
         "shade": 0,
         "color": "#FF061D3B",
@@ -2047,11 +2047,11 @@ export const THEMES: Record<string, ThemeData> = {
       },
       "filled.content.pressed": {
         "tints": {
-          "neutral": "#FF0A1525",
-          "info": "#FF0A1525",
-          "success": "#FF0A1525",
-          "warning": "#FF0A1525",
-          "danger": "#FF0A1525"
+          "neutral": "#FF0F151E",
+          "info": "#FF0F151E",
+          "success": "#FF0F151E",
+          "warning": "#FF0F151E",
+          "danger": "#FF0F151E"
         },
         "shade": 0,
         "color": "#FF061D3B",
@@ -2066,7 +2066,7 @@ export const THEMES: Record<string, ThemeData> = {
       "tinted.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF21354E",
+        "color": "#FF293543",
         "alpha": 1
       },
       "tinted.content.normal": {
@@ -2096,7 +2096,7 @@ export const THEMES: Record<string, ThemeData> = {
       "outlined.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF21354E",
+        "color": "#FF293543",
         "alpha": 1
       },
       "outlined.content.normal": {
@@ -2144,7 +2144,7 @@ export const THEMES: Record<string, ThemeData> = {
       "normal.surface.normal": {
         "tints": {},
         "shade": 0,
-        "color": "#FF0A1525",
+        "color": "#FF0F151E",
         "alpha": 1
       },
       "normal.surface.hovered": {
@@ -2162,7 +2162,7 @@ export const THEMES: Record<string, ThemeData> = {
       "normal.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF21354E",
+        "color": "#FF293543",
         "alpha": 1
       },
       "normal.content.normal": {
@@ -2210,25 +2210,25 @@ export const THEMES: Record<string, ThemeData> = {
       "recessed.surface.normal": {
         "tints": {},
         "shade": 0,
-        "color": "#FF192B42",
+        "color": "#FF212B38",
         "alpha": 1
       },
       "recessed.surface.hovered": {
         "tints": {},
         "shade": 0,
-        "color": "#FF21354E",
+        "color": "#FF293543",
         "alpha": 1
       },
       "recessed.surface.pressed": {
         "tints": {},
         "shade": 0,
-        "color": "#FF21354E",
+        "color": "#FF293543",
         "alpha": 0.9
       },
       "recessed.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF21354E",
+        "color": "#FF293543",
         "alpha": 1
       },
       "recessed.content.normal": {
@@ -2344,7 +2344,7 @@ export const THEMES: Record<string, ThemeData> = {
       "color.border": "#210E1F26",
       "color.border-muted": "#FF456573",
       "color.border-strong": "#2B0E1F26",
-      "color.canvas": "#FFE5EDF0",
+      "color.canvas": "#FFECF0F2",
       "color.content": "#FF0E1F26",
       "color.content-faint": "#FF9AB1BA",
       "color.content-muted": "#FF456573",
@@ -2364,14 +2364,14 @@ export const THEMES: Record<string, ThemeData> = {
       "color.primary.900": "#FF0A3C3D",
       "color.primary.950": "#FF06282B",
       "color.surface": "#FFFFFFFF",
-      "color.surface-chrome": "#FFF2F6F8",
-      "color.surface-column": "#FFF2F6F8",
-      "color.surface-grouped": "#FFF9FBFC",
-      "color.surface-inset": "#FFE9F1F2",
-      "color.surface-muted": "#FFF7FAFA",
+      "color.surface-chrome": "#FFF5F8F9",
+      "color.surface-column": "#FFF5F8F9",
+      "color.surface-grouped": "#FFFAFCFC",
+      "color.surface-inset": "#FFEEF2F3",
+      "color.surface-muted": "#FFF9FBFB",
       "color.surface-overlay": "#FFFFFFFF",
       "color.surface-subtle": "#0F0E1F26",
-      "color.surface-sunken": "#FFDBE6EA",
+      "color.surface-sunken": "#FFE2E9EB",
       "progress.gradient.from": "#FF087976",
       "progress.gradient.to": "#FF6BCFC7",
       "color.field-label": "#FF456573",
@@ -2433,7 +2433,7 @@ export const THEMES: Record<string, ThemeData> = {
       "filled.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFDBE6EA",
+        "color": "#FFE2E9EB",
         "alpha": 1
       },
       "filled.content.normal": {
@@ -2481,7 +2481,7 @@ export const THEMES: Record<string, ThemeData> = {
       "tinted.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFDBE6EA",
+        "color": "#FFE2E9EB",
         "alpha": 1
       },
       "tinted.content.normal": {
@@ -2526,7 +2526,7 @@ export const THEMES: Record<string, ThemeData> = {
       "outlined.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFDBE6EA",
+        "color": "#FFE2E9EB",
         "alpha": 1
       },
       "outlined.content.normal": {
@@ -2580,7 +2580,7 @@ export const THEMES: Record<string, ThemeData> = {
       "normal.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFDBE6EA",
+        "color": "#FFE2E9EB",
         "alpha": 1
       },
       "normal.content.normal": {
@@ -2628,25 +2628,25 @@ export const THEMES: Record<string, ThemeData> = {
       "recessed.surface.normal": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE9F1F2",
+        "color": "#FFEEF2F3",
         "alpha": 1
       },
       "recessed.surface.hovered": {
         "tints": {},
         "shade": 0,
-        "color": "#FFDBE6EA",
+        "color": "#FFE2E9EB",
         "alpha": 1
       },
       "recessed.surface.pressed": {
         "tints": {},
         "shade": 0,
-        "color": "#FFDBE6EA",
+        "color": "#FFE2E9EB",
         "alpha": 0.9
       },
       "recessed.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFDBE6EA",
+        "color": "#FFE2E9EB",
         "alpha": 1
       },
       "recessed.content.normal": {
@@ -2768,7 +2768,7 @@ export const THEMES: Record<string, ThemeData> = {
       "color.border": "#29FFFFFF",
       "color.border-muted": "#66EAF3F7",
       "color.border-strong": "#33FFFFFF",
-      "color.canvas": "#FF070D11",
+      "color.canvas": "#FF090D0F",
       "color.content": "#FFEAF3F7",
       "color.content-faint": "#FF62808D",
       "color.content-muted": "#FF93AAB5",
@@ -2793,16 +2793,16 @@ export const THEMES: Record<string, ThemeData> = {
       "color.status-warning": "#FFF0BC78",
       "color.success.300": "#FF7FD7A8",
       "color.success.500": "#FF34D399",
-      "color.surface": "#FF0D151A",
-      "color.surface-chrome": "#FF111A20",
-      "color.surface-column": "#FF111A20",
-      "color.surface-grouped": "#FF171E23",
-      "color.surface-inset": "#FF18262E",
-      "color.surface-muted": "#FF151E24",
-      "color.surface-overlay": "#FF111A20",
-      "color.surface-raised": "#FF374B57",
+      "color.surface": "#FF101518",
+      "color.surface-chrome": "#FF141A1D",
+      "color.surface-column": "#FF141A1D",
+      "color.surface-grouped": "#FF1A1E21",
+      "color.surface-inset": "#FF1D252A",
+      "color.surface-muted": "#FF181E21",
+      "color.surface-overlay": "#FF141A1D",
+      "color.surface-raised": "#FF3E4A51",
       "color.surface-subtle": "#12FFFFFF",
-      "color.surface-sunken": "#FF23333D",
+      "color.surface-sunken": "#FF293238",
       "color.warning.300": "#FFFFCF9C",
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FF159891",
@@ -2867,16 +2867,16 @@ export const THEMES: Record<string, ThemeData> = {
       "filled.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF23333D",
+        "color": "#FF293238",
         "alpha": 1
       },
       "filled.content.normal": {
         "tints": {
-          "neutral": "#FF0D151A",
-          "info": "#FF0D151A",
-          "success": "#FF0D151A",
-          "warning": "#FF0D151A",
-          "danger": "#FF0D151A"
+          "neutral": "#FF101518",
+          "info": "#FF101518",
+          "success": "#FF101518",
+          "warning": "#FF101518",
+          "danger": "#FF101518"
         },
         "shade": 0,
         "color": "#FF04171D",
@@ -2884,11 +2884,11 @@ export const THEMES: Record<string, ThemeData> = {
       },
       "filled.content.hovered": {
         "tints": {
-          "neutral": "#FF0D151A",
-          "info": "#FF0D151A",
-          "success": "#FF0D151A",
-          "warning": "#FF0D151A",
-          "danger": "#FF0D151A"
+          "neutral": "#FF101518",
+          "info": "#FF101518",
+          "success": "#FF101518",
+          "warning": "#FF101518",
+          "danger": "#FF101518"
         },
         "shade": 0,
         "color": "#FF04171D",
@@ -2896,11 +2896,11 @@ export const THEMES: Record<string, ThemeData> = {
       },
       "filled.content.pressed": {
         "tints": {
-          "neutral": "#FF0D151A",
-          "info": "#FF0D151A",
-          "success": "#FF0D151A",
-          "warning": "#FF0D151A",
-          "danger": "#FF0D151A"
+          "neutral": "#FF101518",
+          "info": "#FF101518",
+          "success": "#FF101518",
+          "warning": "#FF101518",
+          "danger": "#FF101518"
         },
         "shade": 0,
         "color": "#FF04171D",
@@ -2915,7 +2915,7 @@ export const THEMES: Record<string, ThemeData> = {
       "tinted.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF23333D",
+        "color": "#FF293238",
         "alpha": 1
       },
       "tinted.content.normal": {
@@ -2945,7 +2945,7 @@ export const THEMES: Record<string, ThemeData> = {
       "outlined.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF23333D",
+        "color": "#FF293238",
         "alpha": 1
       },
       "outlined.content.normal": {
@@ -2993,7 +2993,7 @@ export const THEMES: Record<string, ThemeData> = {
       "normal.surface.normal": {
         "tints": {},
         "shade": 0,
-        "color": "#FF0D151A",
+        "color": "#FF101518",
         "alpha": 1
       },
       "normal.surface.hovered": {
@@ -3011,7 +3011,7 @@ export const THEMES: Record<string, ThemeData> = {
       "normal.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF23333D",
+        "color": "#FF293238",
         "alpha": 1
       },
       "normal.content.normal": {
@@ -3059,25 +3059,25 @@ export const THEMES: Record<string, ThemeData> = {
       "recessed.surface.normal": {
         "tints": {},
         "shade": 0,
-        "color": "#FF18262E",
+        "color": "#FF1D252A",
         "alpha": 1
       },
       "recessed.surface.hovered": {
         "tints": {},
         "shade": 0,
-        "color": "#FF23333D",
+        "color": "#FF293238",
         "alpha": 1
       },
       "recessed.surface.pressed": {
         "tints": {},
         "shade": 0,
-        "color": "#FF23333D",
+        "color": "#FF293238",
         "alpha": 0.9
       },
       "recessed.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF23333D",
+        "color": "#FF293238",
         "alpha": 1
       },
       "recessed.content.normal": {
@@ -3193,7 +3193,7 @@ export const THEMES: Record<string, ThemeData> = {
       "color.border": "#2117171B",
       "color.border-muted": "#FF57575F",
       "color.border-strong": "#2B17171B",
-      "color.canvas": "#FFE8E8EC",
+      "color.canvas": "#FFEFEFF2",
       "color.content": "#FF17171B",
       "color.content-faint": "#FFA3A3AB",
       "color.content-muted": "#FF57575F",
@@ -3213,14 +3213,14 @@ export const THEMES: Record<string, ThemeData> = {
       "color.primary.900": "#FF131317",
       "color.primary.950": "#FF0B0B0E",
       "color.surface": "#FFFFFFFF",
-      "color.surface-chrome": "#FFF6F6F8",
-      "color.surface-column": "#FFF6F6F8",
+      "color.surface-chrome": "#FFF7F7F8",
+      "color.surface-column": "#FFF7F7F8",
       "color.surface-grouped": "#FFFBFBFC",
-      "color.surface-inset": "#FFEFEFF2",
+      "color.surface-inset": "#FFF1F1F3",
       "color.surface-muted": "#FFFAFAFB",
       "color.surface-overlay": "#FFFFFFFF",
       "color.surface-subtle": "#0F17171B",
-      "color.surface-sunken": "#FFE2E2E7",
+      "color.surface-sunken": "#FFE7E7EA",
       "progress.gradient.from": "#FF3F3F46",
       "progress.gradient.to": "#FF8F8F99",
       "color.field-label": "#FF57575F",
@@ -3282,7 +3282,7 @@ export const THEMES: Record<string, ThemeData> = {
       "filled.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE2E2E7",
+        "color": "#FFE7E7EA",
         "alpha": 1
       },
       "filled.content.normal": {
@@ -3330,7 +3330,7 @@ export const THEMES: Record<string, ThemeData> = {
       "tinted.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE2E2E7",
+        "color": "#FFE7E7EA",
         "alpha": 1
       },
       "tinted.content.normal": {
@@ -3375,7 +3375,7 @@ export const THEMES: Record<string, ThemeData> = {
       "outlined.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE2E2E7",
+        "color": "#FFE7E7EA",
         "alpha": 1
       },
       "outlined.content.normal": {
@@ -3429,7 +3429,7 @@ export const THEMES: Record<string, ThemeData> = {
       "normal.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE2E2E7",
+        "color": "#FFE7E7EA",
         "alpha": 1
       },
       "normal.content.normal": {
@@ -3477,25 +3477,25 @@ export const THEMES: Record<string, ThemeData> = {
       "recessed.surface.normal": {
         "tints": {},
         "shade": 0,
-        "color": "#FFEFEFF2",
+        "color": "#FFF1F1F3",
         "alpha": 1
       },
       "recessed.surface.hovered": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE2E2E7",
+        "color": "#FFE7E7EA",
         "alpha": 1
       },
       "recessed.surface.pressed": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE2E2E7",
+        "color": "#FFE7E7EA",
         "alpha": 0.9
       },
       "recessed.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE2E2E7",
+        "color": "#FFE7E7EA",
         "alpha": 1
       },
       "recessed.content.normal": {
@@ -3617,7 +3617,7 @@ export const THEMES: Record<string, ThemeData> = {
       "color.border": "#29FFFFFF",
       "color.border-muted": "#66F4F4F6",
       "color.border-strong": "#33FFFFFF",
-      "color.canvas": "#FF08080A",
+      "color.canvas": "#FF080809",
       "color.content": "#FFF4F4F6",
       "color.content-faint": "#FF6A6A73",
       "color.content-muted": "#FF9D9DA6",
@@ -3642,16 +3642,16 @@ export const THEMES: Record<string, ThemeData> = {
       "color.status-warning": "#FFF0BC78",
       "color.success.300": "#FF7FD7A8",
       "color.success.500": "#FF34D399",
-      "color.surface": "#FF0F0F12",
-      "color.surface-chrome": "#FF141417",
-      "color.surface-column": "#FF141417",
+      "color.surface": "#FF0F0F11",
+      "color.surface-chrome": "#FF141416",
+      "color.surface-column": "#FF141416",
       "color.surface-grouped": "#FF19191B",
-      "color.surface-inset": "#FF1C1C21",
-      "color.surface-muted": "#FF18181B",
-      "color.surface-overlay": "#FF141417",
-      "color.surface-raised": "#FF3B3B43",
+      "color.surface-inset": "#FF1C1C1F",
+      "color.surface-muted": "#FF18181A",
+      "color.surface-overlay": "#FF141416",
+      "color.surface-raised": "#FF3B3B40",
       "color.surface-subtle": "#12FFFFFF",
-      "color.surface-sunken": "#FF27272C",
+      "color.surface-sunken": "#FF27272A",
       "color.warning.300": "#FFFFCF9C",
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FFEDEDF0",
@@ -3716,16 +3716,16 @@ export const THEMES: Record<string, ThemeData> = {
       "filled.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF27272C",
+        "color": "#FF27272A",
         "alpha": 1
       },
       "filled.content.normal": {
         "tints": {
-          "neutral": "#FF0F0F12",
-          "info": "#FF0F0F12",
-          "success": "#FF0F0F12",
-          "warning": "#FF0F0F12",
-          "danger": "#FF0F0F12"
+          "neutral": "#FF0F0F11",
+          "info": "#FF0F0F11",
+          "success": "#FF0F0F11",
+          "warning": "#FF0F0F11",
+          "danger": "#FF0F0F11"
         },
         "shade": 0,
         "color": "#FF131316",
@@ -3733,11 +3733,11 @@ export const THEMES: Record<string, ThemeData> = {
       },
       "filled.content.hovered": {
         "tints": {
-          "neutral": "#FF0F0F12",
-          "info": "#FF0F0F12",
-          "success": "#FF0F0F12",
-          "warning": "#FF0F0F12",
-          "danger": "#FF0F0F12"
+          "neutral": "#FF0F0F11",
+          "info": "#FF0F0F11",
+          "success": "#FF0F0F11",
+          "warning": "#FF0F0F11",
+          "danger": "#FF0F0F11"
         },
         "shade": 0,
         "color": "#FF131316",
@@ -3745,11 +3745,11 @@ export const THEMES: Record<string, ThemeData> = {
       },
       "filled.content.pressed": {
         "tints": {
-          "neutral": "#FF0F0F12",
-          "info": "#FF0F0F12",
-          "success": "#FF0F0F12",
-          "warning": "#FF0F0F12",
-          "danger": "#FF0F0F12"
+          "neutral": "#FF0F0F11",
+          "info": "#FF0F0F11",
+          "success": "#FF0F0F11",
+          "warning": "#FF0F0F11",
+          "danger": "#FF0F0F11"
         },
         "shade": 0,
         "color": "#FF131316",
@@ -3764,7 +3764,7 @@ export const THEMES: Record<string, ThemeData> = {
       "tinted.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF27272C",
+        "color": "#FF27272A",
         "alpha": 1
       },
       "tinted.content.normal": {
@@ -3794,7 +3794,7 @@ export const THEMES: Record<string, ThemeData> = {
       "outlined.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF27272C",
+        "color": "#FF27272A",
         "alpha": 1
       },
       "outlined.content.normal": {
@@ -3842,7 +3842,7 @@ export const THEMES: Record<string, ThemeData> = {
       "normal.surface.normal": {
         "tints": {},
         "shade": 0,
-        "color": "#FF0F0F12",
+        "color": "#FF0F0F11",
         "alpha": 1
       },
       "normal.surface.hovered": {
@@ -3860,7 +3860,7 @@ export const THEMES: Record<string, ThemeData> = {
       "normal.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF27272C",
+        "color": "#FF27272A",
         "alpha": 1
       },
       "normal.content.normal": {
@@ -3908,25 +3908,25 @@ export const THEMES: Record<string, ThemeData> = {
       "recessed.surface.normal": {
         "tints": {},
         "shade": 0,
-        "color": "#FF1C1C21",
+        "color": "#FF1C1C1F",
         "alpha": 1
       },
       "recessed.surface.hovered": {
         "tints": {},
         "shade": 0,
-        "color": "#FF27272C",
+        "color": "#FF27272A",
         "alpha": 1
       },
       "recessed.surface.pressed": {
         "tints": {},
         "shade": 0,
-        "color": "#FF27272C",
+        "color": "#FF27272A",
         "alpha": 0.9
       },
       "recessed.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF27272C",
+        "color": "#FF27272A",
         "alpha": 1
       },
       "recessed.content.normal": {
@@ -4042,7 +4042,7 @@ export const THEMES: Record<string, ThemeData> = {
       "color.border": "#21241A11",
       "color.border-muted": "#FF6A5747",
       "color.border-strong": "#2B241A11",
-      "color.canvas": "#FFEAE2D4",
+      "color.canvas": "#FFF2EDE5",
       "color.content": "#FF241A11",
       "color.content-faint": "#FFB0A294",
       "color.content-muted": "#FF6A5747",
@@ -4061,16 +4061,16 @@ export const THEMES: Record<string, ThemeData> = {
       "color.primary.800": "#FF702E17",
       "color.primary.900": "#FF532315",
       "color.primary.950": "#FF35160D",
-      "color.surface": "#FFFFFDF9",
-      "color.surface-chrome": "#FFF6F1E8",
-      "color.surface-column": "#FFF6F1E8",
-      "color.surface-grouped": "#FFFBF7F1",
-      "color.surface-inset": "#FFF2EBDF",
-      "color.surface-muted": "#FFFBF7F0",
-      "color.surface-overlay": "#FFFFFDF9",
-      "color.surface-raised": "#FFFFFDF9",
+      "color.surface": "#FFFFFEFB",
+      "color.surface-chrome": "#FFF9F5EF",
+      "color.surface-column": "#FFF9F5EF",
+      "color.surface-grouped": "#FFFCFAF5",
+      "color.surface-inset": "#FFF4F0E9",
+      "color.surface-muted": "#FFFCF9F5",
+      "color.surface-overlay": "#FFFFFEFB",
+      "color.surface-raised": "#FFFFFEFB",
       "color.surface-subtle": "#0F241A11",
-      "color.surface-sunken": "#FFE6DDCD",
+      "color.surface-sunken": "#FFEBE6DD",
       "progress.gradient.from": "#FFB24D23",
       "progress.gradient.to": "#FFEFA074",
       "color.field-label": "#FF6A5747",
@@ -4132,7 +4132,7 @@ export const THEMES: Record<string, ThemeData> = {
       "filled.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE6DDCD",
+        "color": "#FFEBE6DD",
         "alpha": 1
       },
       "filled.content.normal": {
@@ -4180,7 +4180,7 @@ export const THEMES: Record<string, ThemeData> = {
       "tinted.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE6DDCD",
+        "color": "#FFEBE6DD",
         "alpha": 1
       },
       "tinted.content.normal": {
@@ -4225,7 +4225,7 @@ export const THEMES: Record<string, ThemeData> = {
       "outlined.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE6DDCD",
+        "color": "#FFEBE6DD",
         "alpha": 1
       },
       "outlined.content.normal": {
@@ -4261,7 +4261,7 @@ export const THEMES: Record<string, ThemeData> = {
       "normal.surface.normal": {
         "tints": {},
         "shade": 0,
-        "color": "#FFFFFDF9",
+        "color": "#FFFFFEFB",
         "alpha": 1
       },
       "normal.surface.hovered": {
@@ -4279,7 +4279,7 @@ export const THEMES: Record<string, ThemeData> = {
       "normal.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE6DDCD",
+        "color": "#FFEBE6DD",
         "alpha": 1
       },
       "normal.content.normal": {
@@ -4327,25 +4327,25 @@ export const THEMES: Record<string, ThemeData> = {
       "recessed.surface.normal": {
         "tints": {},
         "shade": 0,
-        "color": "#FFF2EBDF",
+        "color": "#FFF4F0E9",
         "alpha": 1
       },
       "recessed.surface.hovered": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE6DDCD",
+        "color": "#FFEBE6DD",
         "alpha": 1
       },
       "recessed.surface.pressed": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE6DDCD",
+        "color": "#FFEBE6DD",
         "alpha": 0.9
       },
       "recessed.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE6DDCD",
+        "color": "#FFEBE6DD",
         "alpha": 1
       },
       "recessed.content.normal": {
@@ -4467,7 +4467,7 @@ export const THEMES: Record<string, ThemeData> = {
       "color.border": "#29FFFFFF",
       "color.border-muted": "#66F6EFE4",
       "color.border-strong": "#33FFFFFF",
-      "color.canvas": "#FF0C0906",
+      "color.canvas": "#FF0B0907",
       "color.content": "#FFF6EFE4",
       "color.content-faint": "#FF71604F",
       "color.content-muted": "#FFAB9886",
@@ -4492,16 +4492,16 @@ export const THEMES: Record<string, ThemeData> = {
       "color.status-warning": "#FFF0BC78",
       "color.success.300": "#FF7FD7A8",
       "color.success.500": "#FF34D399",
-      "color.surface": "#FF14100B",
-      "color.surface-chrome": "#FF191410",
-      "color.surface-column": "#FF191410",
-      "color.surface-grouped": "#FF1D1A15",
-      "color.surface-inset": "#FF231D16",
-      "color.surface-muted": "#FF1D1814",
-      "color.surface-overlay": "#FF191410",
-      "color.surface-raised": "#FF453A2D",
+      "color.surface": "#FF13100D",
+      "color.surface-chrome": "#FF171412",
+      "color.surface-column": "#FF171412",
+      "color.surface-grouped": "#FF1C1A17",
+      "color.surface-inset": "#FF211D19",
+      "color.surface-muted": "#FF1B1816",
+      "color.surface-overlay": "#FF171412",
+      "color.surface-raised": "#FF413B33",
       "color.surface-subtle": "#12FFFFFF",
-      "color.surface-sunken": "#FF2F271E",
+      "color.surface-sunken": "#FF2C2822",
       "color.warning.300": "#FFFFCF9C",
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FFE57D4B",
@@ -4566,16 +4566,16 @@ export const THEMES: Record<string, ThemeData> = {
       "filled.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF2F271E",
+        "color": "#FF2C2822",
         "alpha": 1
       },
       "filled.content.normal": {
         "tints": {
-          "neutral": "#FF14100B",
-          "info": "#FF14100B",
-          "success": "#FF14100B",
-          "warning": "#FF14100B",
-          "danger": "#FF14100B"
+          "neutral": "#FF13100D",
+          "info": "#FF13100D",
+          "success": "#FF13100D",
+          "warning": "#FF13100D",
+          "danger": "#FF13100D"
         },
         "shade": 0,
         "color": "#FF241206",
@@ -4583,11 +4583,11 @@ export const THEMES: Record<string, ThemeData> = {
       },
       "filled.content.hovered": {
         "tints": {
-          "neutral": "#FF14100B",
-          "info": "#FF14100B",
-          "success": "#FF14100B",
-          "warning": "#FF14100B",
-          "danger": "#FF14100B"
+          "neutral": "#FF13100D",
+          "info": "#FF13100D",
+          "success": "#FF13100D",
+          "warning": "#FF13100D",
+          "danger": "#FF13100D"
         },
         "shade": 0,
         "color": "#FF241206",
@@ -4595,11 +4595,11 @@ export const THEMES: Record<string, ThemeData> = {
       },
       "filled.content.pressed": {
         "tints": {
-          "neutral": "#FF14100B",
-          "info": "#FF14100B",
-          "success": "#FF14100B",
-          "warning": "#FF14100B",
-          "danger": "#FF14100B"
+          "neutral": "#FF13100D",
+          "info": "#FF13100D",
+          "success": "#FF13100D",
+          "warning": "#FF13100D",
+          "danger": "#FF13100D"
         },
         "shade": 0,
         "color": "#FF241206",
@@ -4614,7 +4614,7 @@ export const THEMES: Record<string, ThemeData> = {
       "tinted.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF2F271E",
+        "color": "#FF2C2822",
         "alpha": 1
       },
       "tinted.content.normal": {
@@ -4644,7 +4644,7 @@ export const THEMES: Record<string, ThemeData> = {
       "outlined.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF2F271E",
+        "color": "#FF2C2822",
         "alpha": 1
       },
       "outlined.content.normal": {
@@ -4692,7 +4692,7 @@ export const THEMES: Record<string, ThemeData> = {
       "normal.surface.normal": {
         "tints": {},
         "shade": 0,
-        "color": "#FF14100B",
+        "color": "#FF13100D",
         "alpha": 1
       },
       "normal.surface.hovered": {
@@ -4710,7 +4710,7 @@ export const THEMES: Record<string, ThemeData> = {
       "normal.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF2F271E",
+        "color": "#FF2C2822",
         "alpha": 1
       },
       "normal.content.normal": {
@@ -4758,25 +4758,25 @@ export const THEMES: Record<string, ThemeData> = {
       "recessed.surface.normal": {
         "tints": {},
         "shade": 0,
-        "color": "#FF231D16",
+        "color": "#FF211D19",
         "alpha": 1
       },
       "recessed.surface.hovered": {
         "tints": {},
         "shade": 0,
-        "color": "#FF2F271E",
+        "color": "#FF2C2822",
         "alpha": 1
       },
       "recessed.surface.pressed": {
         "tints": {},
         "shade": 0,
-        "color": "#FF2F271E",
+        "color": "#FF2C2822",
         "alpha": 0.9
       },
       "recessed.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF2F271E",
+        "color": "#FF2C2822",
         "alpha": 1
       },
       "recessed.content.normal": {
@@ -4892,7 +4892,7 @@ export const THEMES: Record<string, ThemeData> = {
       "color.border": "#2123242E",
       "color.border-muted": "#8C23242E",
       "color.border-strong": "#2B23242E",
-      "color.canvas": "#FFE7E7EF",
+      "color.canvas": "#FFEFEFF4",
       "color.content": "#FF23242E",
       "color.content-faint": "#FFADAFC1",
       "color.content-muted": "#FF63667D",
@@ -4912,14 +4912,14 @@ export const THEMES: Record<string, ThemeData> = {
       "color.primary.900": "#FF453897",
       "color.primary.950": "#FF2D2465",
       "color.surface": "#FFFFFFFF",
-      "color.surface-chrome": "#FFF6F6FA",
-      "color.surface-column": "#FFF6F6FA",
+      "color.surface-chrome": "#FFF7F7FB",
+      "color.surface-column": "#FFF7F7FB",
       "color.surface-grouped": "#FFFBFBFD",
-      "color.surface-inset": "#FFEBEBF4",
-      "color.surface-muted": "#FFFAF9FF",
+      "color.surface-inset": "#FFF1F1F6",
+      "color.surface-muted": "#FFFBFAFE",
       "color.surface-overlay": "#FFFFFFFF",
       "color.surface-subtle": "#0F23242E",
-      "color.surface-sunken": "#FFE2E2EC",
+      "color.surface-sunken": "#FFE7E7ED",
       "progress.gradient.from": "#FF8375D1",
       "progress.gradient.to": "#FFB5ABFC",
       "color.field-label": "#FF63667D",
@@ -4981,7 +4981,7 @@ export const THEMES: Record<string, ThemeData> = {
       "filled.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE2E2EC",
+        "color": "#FFE7E7ED",
         "alpha": 1
       },
       "filled.content.normal": {
@@ -5029,7 +5029,7 @@ export const THEMES: Record<string, ThemeData> = {
       "tinted.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE2E2EC",
+        "color": "#FFE7E7ED",
         "alpha": 1
       },
       "tinted.content.normal": {
@@ -5077,7 +5077,7 @@ export const THEMES: Record<string, ThemeData> = {
       "outlined.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE2E2EC",
+        "color": "#FFE7E7ED",
         "alpha": 1
       },
       "outlined.content.normal": {
@@ -5134,7 +5134,7 @@ export const THEMES: Record<string, ThemeData> = {
       "normal.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE2E2EC",
+        "color": "#FFE7E7ED",
         "alpha": 1
       },
       "normal.content.normal": {
@@ -5182,25 +5182,25 @@ export const THEMES: Record<string, ThemeData> = {
       "recessed.surface.normal": {
         "tints": {},
         "shade": 0,
-        "color": "#FFEBEBF4",
+        "color": "#FFF1F1F6",
         "alpha": 1
       },
       "recessed.surface.hovered": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE2E2EC",
+        "color": "#FFE7E7ED",
         "alpha": 1
       },
       "recessed.surface.pressed": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE2E2EC",
+        "color": "#FFE7E7ED",
         "alpha": 0.9
       },
       "recessed.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FFE2E2EC",
+        "color": "#FFE7E7ED",
         "alpha": 1
       },
       "recessed.content.normal": {
@@ -5325,7 +5325,7 @@ export const THEMES: Record<string, ThemeData> = {
       "color.border": "#29E9E9ED",
       "color.border-muted": "#66E9E9ED",
       "color.border-strong": "#33E9E9ED",
-      "color.canvas": "#FF101120",
+      "color.canvas": "#FF11121A",
       "color.content": "#FFE9E9ED",
       "color.content-faint": "#FF595D6C",
       "color.content-muted": "#FF9397AB",
@@ -5350,16 +5350,16 @@ export const THEMES: Record<string, ThemeData> = {
       "color.status-warning": "#FFF0BC78",
       "color.success.300": "#FF7FD7A8",
       "color.success.500": "#FF34D399",
-      "color.surface": "#FF161826",
-      "color.surface-chrome": "#FF1C1E2C",
-      "color.surface-column": "#FF232532",
-      "color.surface-grouped": "#FF1F212F",
-      "color.surface-inset": "#FF292B31",
-      "color.surface-muted": "#FF1D1F2C",
-      "color.surface-overlay": "#FF232532",
-      "color.surface-raised": "#FF3F424D",
+      "color.surface": "#FF171821",
+      "color.surface-chrome": "#FF1D1E27",
+      "color.surface-column": "#FF21222A",
+      "color.surface-grouped": "#FF20212A",
+      "color.surface-inset": "#FF2A2B2F",
+      "color.surface-muted": "#FF1E1F27",
+      "color.surface-overlay": "#FF21222A",
+      "color.surface-raised": "#FF404249",
       "color.surface-subtle": "#12E9E9ED",
-      "color.surface-sunken": "#FF2F313C",
+      "color.surface-sunken": "#FF303138",
       "color.warning.300": "#FFFFCF9C",
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FF9184D9",
@@ -5424,16 +5424,16 @@ export const THEMES: Record<string, ThemeData> = {
       "filled.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF2F313C",
+        "color": "#FF303138",
         "alpha": 1
       },
       "filled.content.normal": {
         "tints": {
-          "neutral": "#FF161826",
-          "info": "#FF161826",
-          "success": "#FF161826",
-          "warning": "#FF161826",
-          "danger": "#FF161826"
+          "neutral": "#FF171821",
+          "info": "#FF171821",
+          "success": "#FF171821",
+          "warning": "#FF171821",
+          "danger": "#FF171821"
         },
         "shade": 0,
         "color": "#FF161826",
@@ -5441,11 +5441,11 @@ export const THEMES: Record<string, ThemeData> = {
       },
       "filled.content.hovered": {
         "tints": {
-          "neutral": "#FF161826",
-          "info": "#FF161826",
-          "success": "#FF161826",
-          "warning": "#FF161826",
-          "danger": "#FF161826"
+          "neutral": "#FF171821",
+          "info": "#FF171821",
+          "success": "#FF171821",
+          "warning": "#FF171821",
+          "danger": "#FF171821"
         },
         "shade": 0,
         "color": "#FF161826",
@@ -5453,11 +5453,11 @@ export const THEMES: Record<string, ThemeData> = {
       },
       "filled.content.pressed": {
         "tints": {
-          "neutral": "#FF161826",
-          "info": "#FF161826",
-          "success": "#FF161826",
-          "warning": "#FF161826",
-          "danger": "#FF161826"
+          "neutral": "#FF171821",
+          "info": "#FF171821",
+          "success": "#FF171821",
+          "warning": "#FF171821",
+          "danger": "#FF171821"
         },
         "shade": 0,
         "color": "#FF161826",
@@ -5472,7 +5472,7 @@ export const THEMES: Record<string, ThemeData> = {
       "tinted.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF2F313C",
+        "color": "#FF303138",
         "alpha": 1
       },
       "tinted.content.normal": {
@@ -5502,7 +5502,7 @@ export const THEMES: Record<string, ThemeData> = {
       "outlined.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF2F313C",
+        "color": "#FF303138",
         "alpha": 1
       },
       "outlined.content.normal": {
@@ -5550,7 +5550,7 @@ export const THEMES: Record<string, ThemeData> = {
       "normal.surface.normal": {
         "tints": {},
         "shade": 0,
-        "color": "#FF161826",
+        "color": "#FF171821",
         "alpha": 1
       },
       "normal.surface.hovered": {
@@ -5568,7 +5568,7 @@ export const THEMES: Record<string, ThemeData> = {
       "normal.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF2F313C",
+        "color": "#FF303138",
         "alpha": 1
       },
       "normal.content.normal": {
@@ -5616,25 +5616,25 @@ export const THEMES: Record<string, ThemeData> = {
       "recessed.surface.normal": {
         "tints": {},
         "shade": 0,
-        "color": "#FF292B31",
+        "color": "#FF2A2B2F",
         "alpha": 1
       },
       "recessed.surface.hovered": {
         "tints": {},
         "shade": 0,
-        "color": "#FF2F313C",
+        "color": "#FF303138",
         "alpha": 1
       },
       "recessed.surface.pressed": {
         "tints": {},
         "shade": 0,
-        "color": "#FF2F313C",
+        "color": "#FF303138",
         "alpha": 0.9
       },
       "recessed.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF2F313C",
+        "color": "#FF303138",
         "alpha": 1
       },
       "recessed.content.normal": {
@@ -25908,7 +25908,7 @@ export const THEMES: Record<string, ThemeData> = {
       "color.border": "#14F2F4EF",
       "color.border-muted": "#66F2F4EF",
       "color.border-strong": "#17F2F4EF",
-      "color.canvas": "#FF060B12",
+      "color.canvas": "#FF080B0F",
       "color.content": "#FFF2F4EF",
       "color.content-faint": "#61F2F4EF",
       "color.content-muted": "#A8F2F4EF",
@@ -25930,16 +25930,16 @@ export const THEMES: Record<string, ThemeData> = {
       "color.status-warning": "#FFF0BC78",
       "color.success.300": "#FF7FD7A8",
       "color.success.500": "#FF34D399",
-      "color.surface": "#FF0C141E",
-      "color.surface-chrome": "#FF111A26",
-      "color.surface-column": "#FF0A111A",
-      "color.surface-grouped": "#FF141D29",
-      "color.surface-inset": "#FF16202C",
-      "color.surface-muted": "#FF141D29",
-      "color.surface-overlay": "#FF111A26",
-      "color.surface-raised": "#FF2A3644",
+      "color.surface": "#FF0F141A",
+      "color.surface-chrome": "#FF151A21",
+      "color.surface-column": "#FF0D1116",
+      "color.surface-grouped": "#FF171D24",
+      "color.surface-inset": "#FF1A2027",
+      "color.surface-muted": "#FF171D24",
+      "color.surface-overlay": "#FF151A21",
+      "color.surface-raised": "#FF2F363E",
       "color.surface-subtle": "#12F2F4EF",
-      "color.surface-sunken": "#FF1C2734",
+      "color.surface-sunken": "#FF20272F",
       "color.warning.300": "#FFFFCF9C",
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FFD6FF3F",
@@ -25992,16 +25992,16 @@ export const THEMES: Record<string, ThemeData> = {
       "filled.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF1C2734",
+        "color": "#FF20272F",
         "alpha": 1
       },
       "filled.content.normal": {
         "tints": {
-          "neutral": "#FF0C141E",
-          "info": "#FF0C141E",
-          "success": "#FF0C141E",
-          "warning": "#FF0C141E",
-          "danger": "#FF0C141E"
+          "neutral": "#FF0F141A",
+          "info": "#FF0F141A",
+          "success": "#FF0F141A",
+          "warning": "#FF0F141A",
+          "danger": "#FF0F141A"
         },
         "shade": 0,
         "color": "#FF111C2E",
@@ -26009,11 +26009,11 @@ export const THEMES: Record<string, ThemeData> = {
       },
       "filled.content.hovered": {
         "tints": {
-          "neutral": "#FF0C141E",
-          "info": "#FF0C141E",
-          "success": "#FF0C141E",
-          "warning": "#FF0C141E",
-          "danger": "#FF0C141E"
+          "neutral": "#FF0F141A",
+          "info": "#FF0F141A",
+          "success": "#FF0F141A",
+          "warning": "#FF0F141A",
+          "danger": "#FF0F141A"
         },
         "shade": 0,
         "color": "#FF111C2E",
@@ -26021,11 +26021,11 @@ export const THEMES: Record<string, ThemeData> = {
       },
       "filled.content.pressed": {
         "tints": {
-          "neutral": "#FF0C141E",
-          "info": "#FF0C141E",
-          "success": "#FF0C141E",
-          "warning": "#FF0C141E",
-          "danger": "#FF0C141E"
+          "neutral": "#FF0F141A",
+          "info": "#FF0F141A",
+          "success": "#FF0F141A",
+          "warning": "#FF0F141A",
+          "danger": "#FF0F141A"
         },
         "shade": 0,
         "color": "#FF111C2E",
@@ -26040,7 +26040,7 @@ export const THEMES: Record<string, ThemeData> = {
       "tinted.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF1C2734",
+        "color": "#FF20272F",
         "alpha": 1
       },
       "tinted.content.normal": {
@@ -26070,7 +26070,7 @@ export const THEMES: Record<string, ThemeData> = {
       "outlined.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF1C2734",
+        "color": "#FF20272F",
         "alpha": 1
       },
       "outlined.content.normal": {
@@ -26118,7 +26118,7 @@ export const THEMES: Record<string, ThemeData> = {
       "normal.surface.normal": {
         "tints": {},
         "shade": 0,
-        "color": "#FF0C141E",
+        "color": "#FF0F141A",
         "alpha": 1
       },
       "normal.surface.hovered": {
@@ -26136,7 +26136,7 @@ export const THEMES: Record<string, ThemeData> = {
       "normal.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF1C2734",
+        "color": "#FF20272F",
         "alpha": 1
       },
       "normal.content.normal": {
@@ -26184,25 +26184,25 @@ export const THEMES: Record<string, ThemeData> = {
       "recessed.surface.normal": {
         "tints": {},
         "shade": 0,
-        "color": "#FF16202C",
+        "color": "#FF1A2027",
         "alpha": 1
       },
       "recessed.surface.hovered": {
         "tints": {},
         "shade": 0,
-        "color": "#FF1C2734",
+        "color": "#FF20272F",
         "alpha": 1
       },
       "recessed.surface.pressed": {
         "tints": {},
         "shade": 0,
-        "color": "#FF1C2734",
+        "color": "#FF20272F",
         "alpha": 0.9
       },
       "recessed.surface.disabled": {
         "tints": {},
         "shade": 0,
-        "color": "#FF1C2734",
+        "color": "#FF20272F",
         "alpha": 1
       },
       "recessed.content.normal": {
