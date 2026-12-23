@@ -1,19 +1,22 @@
 /// The page and theme the app was launched on, the way the React example
 /// reads them from its address: `-page button -theme ember-dark` on the
 /// command line, or nothing for the defaults.
+import DazzUI
 import Foundation
 #if os(WASI)
   import JavaScriptKit
 #endif
 
 #if os(WASI)
-func readLocation() -> (page: String?, theme: ThemeChoice?) {
+func readLocation() -> (page: String?, theme: ThemeChoice?, variant: ThemeVariant) {
   let search = JSObject.global.location.search.string ?? ""
   let query = JSObject.global.URLSearchParams.object!.new(search)
   return resolveLocation { query.get!($0).string }
 }
 #else
-func readLocation(_ defaults: UserDefaults = .standard) -> (page: String?, theme: ThemeChoice?) {
+func readLocation(
+  _ defaults: UserDefaults = .standard
+) -> (page: String?, theme: ThemeChoice?, variant: ThemeVariant) {
   func argument(_ name: String) -> String? {
     #if os(Windows) || os(Linux)
       let args = ProcessInfo.processInfo.arguments
@@ -29,13 +32,14 @@ func readLocation(_ defaults: UserDefaults = .standard) -> (page: String?, theme
 
 private func resolveLocation(
   _ argument: (String) -> String?
-) -> (page: String?, theme: ThemeChoice?) {
+) -> (page: String?, theme: ThemeChoice?, variant: ThemeVariant) {
   let page = argument("page").flatMap { $0.isEmpty ? nil : $0 }
+  let variant = argument("variant").flatMap(ThemeVariant.init(rawValue:)) ?? .tinted
   let id = argument("theme") ?? ""
-  guard let cut = id.lastIndex(of: "-") else { return (page, nil) }
+  guard let cut = id.lastIndex(of: "-") else { return (page, nil, variant) }
   let family = String(id[..<cut])
   let mode = String(id[id.index(after: cut)...])
   let known = themeFamilyGroups.contains { $0.families.contains { $0.value == family } }
-  guard known, mode == "light" || mode == "dark" else { return (page, nil) }
-  return (page, ThemeChoice(family: family, dark: mode == "dark"))
+  guard known, mode == "light" || mode == "dark" else { return (page, nil, variant) }
+  return (page, ThemeChoice(family: family, dark: mode == "dark"), variant)
 }

@@ -1,4 +1,11 @@
-import { BASE, THEMES, THEME_NAMES } from '../generated/ThemeData'
+import {
+  BASE,
+  DEFAULT_THEME_VARIANT,
+  DazzThemeVariant,
+  MINIMAL_VARIANTS,
+  THEMES,
+  THEME_NAMES,
+} from '../generated/ThemeData'
 import {
   DazzTint,
   DazzVariant,
@@ -34,6 +41,7 @@ export function withAlpha(color: string, alpha: number): string {
 
 export class DazzTokens {
   readonly name: string
+  readonly variant: DazzThemeVariant
   private colors: Record<string, string>
   private metrics: Record<string, number>
   private typography: Record<string, DazzTypography>
@@ -45,16 +53,42 @@ export class DazzTokens {
     return this.system?.copy()
   }
 
-  constructor(name: string = 'lime-light', systemStyle?: DazzSystemStyle) {
+  constructor(
+    name: string = 'lime-light',
+    systemStyle?: DazzSystemStyle,
+    variant: DazzThemeVariant = DEFAULT_THEME_VARIANT
+  ) {
     if (THEME_NAMES.indexOf(name) < 0)
       throw new Error('Unknown DazzUI theme: ' + name)
     this.name = name
+    this.variant = variant
     const data = THEMES[name]
     this.colors = merge(BASE.colors, data.colors)
     this.metrics = merge(BASE.metrics, data.metrics)
     this.typography = merge(BASE.typography, data.typography)
     this.recipes = merge(BASE.recipes, data.recipes)
     this.shadows = merge(BASE.shadows, data.shadows)
+    if (variant === 'minimal') {
+      const half = name.endsWith('-dark') ? 'dark' : 'light'
+      const patch = MINIMAL_VARIANTS[half]
+      if (patch) {
+        this.colors = merge(this.colors, patch.colors)
+        for (const key of Object.keys(patch.recipes)) {
+          const override = patch.recipes[key]
+          const existing = this.recipes[key]
+          if (existing && Object.keys(override.tints).length > 0 && Object.keys(existing.tints).length > 0) {
+            this.recipes[key] = {
+              tints: merge(existing.tints, override.tints),
+              shade: existing.shade,
+              color: existing.color,
+              alpha: existing.alpha,
+            }
+          } else if (override.color !== '' || override.shade !== 0) {
+            this.recipes[key] = override
+          }
+        }
+      }
+    }
     this.system = systemStyle?.copy()
     const style = this.system
     if (style) {

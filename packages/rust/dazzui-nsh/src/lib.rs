@@ -10,9 +10,11 @@ pub mod tokens;
 pub use axes::{Part, Size, State, Tint, Variant};
 pub use components::*;
 pub use generated::ThemeTokens;
-pub use theme::{Theme, theme_scope};
+pub use theme::{Theme, ThemeVariant, theme_scope};
 
 pub mod prelude {
-    pub use crate::{Part, Size, State, Theme, Tint, Variant, components::*, theme_scope};
+    pub use crate::{
+        Part, Size, State, Theme, ThemeVariant, Tint, Variant, components::*, theme_scope,
+    };
     pub use nsh_core::prelude::*;
 }

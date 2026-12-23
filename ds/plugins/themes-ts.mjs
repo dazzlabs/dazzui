@@ -1,4 +1,5 @@
 import { buildCatalog } from './catalog.mjs'
+import { DEFAULT_THEME_VARIANT, THEME_VARIANTS } from './variants.mjs'
 
 /**
  * Terrazzo plugin generating the typed web theme catalog (`themes.ts`).
@@ -96,6 +97,12 @@ export type ThemeName = (typeof THEMES)[number]
 export const DEFAULT_THEME_FAMILY: ThemeFamily = 'lime'
 export const DEFAULT_THEME: ThemeName = 'lime-light'
 
+export const THEME_VARIANTS = [${THEME_VARIANTS.map(quote).join(', ')}] as const
+
+export type ThemeVariant = (typeof THEME_VARIANTS)[number]
+
+export const DEFAULT_THEME_VARIANT: ThemeVariant = ${quote(DEFAULT_THEME_VARIANT)}
+
 export interface ThemeFamilyMeta {
   readonly family: ThemeFamily
   readonly title: string
@@ -139,6 +146,10 @@ export function isThemeName(value: string): value is ThemeName {
 
 export function isThemeFamily(value: string): value is ThemeFamily {
   return Object.prototype.hasOwnProperty.call(THEME_FAMILY_META, value)
+}
+
+export function isThemeVariant(value: string): value is ThemeVariant {
+  return (THEME_VARIANTS as readonly string[]).includes(value)
 }
 
 export function resolveThemeName(

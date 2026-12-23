@@ -1,8 +1,9 @@
 //! Theme families and the shell's menu presentation preference.
 
 use dazzui::{
-    ActiveTheme, Icon, OptionCard, Sidebar, SidebarCollapsible, SidebarContent, SidebarGroup,
-    SidebarGroupContent, SidebarGroupLabel, SidebarSide, Size, Switch, Theme, Toggle, themed,
+    ActiveTheme, Icon, OptionCard, SegmentedControl, SegmentedItem, Sidebar, SidebarCollapsible,
+    SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarSide, Size,
+    Switch, Theme, ThemeVariant, Toggle, themed_variant,
 };
 use gpui::{
     AnyElement, App, ClickEvent, ElementId, FontWeight, IntoElement, ParentElement, Styled, Window,
@@ -31,14 +32,18 @@ impl ThemeChoice {
 }
 
 type SetTheme = Rc<dyn Fn(ThemeChoice, &mut Window, &mut App)>;
+type SetVariant = Rc<dyn Fn(ThemeVariant, &mut Window, &mut App)>;
 type SetNativeMenus = Rc<dyn Fn(bool, &mut Window, &mut App)>;
 
 /// The panel, its width set by the shell that keeps it.
+#[allow(clippy::too_many_arguments)]
 pub fn theme_panel(
     theme: &ThemeChoice,
+    variant: ThemeVariant,
     native_menus: bool,
     width: f32,
     set_theme: SetTheme,
+    set_variant: SetVariant,
     set_native_menus: SetNativeMenus,
     scroll: gpui::ScrollHandle,
     resizer: AnyElement,
@@ -85,7 +90,7 @@ pub fn theme_panel(
                 .child(SidebarGroupContent::new().child(
                     div().flex().flex_wrap().gap(px(t.spacing_2)).children(
                         group.families.iter().map(|family| {
-                            tile_for(family, theme, tile, set_theme.clone(), window, cx)
+                            tile_for(family, theme, variant, tile, set_theme.clone(), window, cx)
                         }),
                     ),
                 ))
@@ -130,6 +135,30 @@ pub fn theme_panel(
                             .flex_none()
                             .child(
                                 SidebarGroup::new()
+                                    .child(SidebarGroupLabel::new().child("Variant"))
+                                    .child(
+                                        SidebarGroupContent::new().child(
+                                            SegmentedControl::new(
+                                                "theme-variant",
+                                                vec![
+                                                    SegmentedItem::new("tinted", "Tinted"),
+                                                    SegmentedItem::new("minimal", "Minimal"),
+                                                ],
+                                                variant.name(),
+                                            )
+                                            .size(Size::Small)
+                                            .stretch(true)
+                                            .aria_label("Theme variant")
+                                            .on_value_change(move |value, window, cx| {
+                                                if let Some(next) = ThemeVariant::parse(&value) {
+                                                    set_variant(next, window, cx);
+                                                }
+                                            }),
+                                        ),
+                                    ),
+                            )
+                            .child(
+                                SidebarGroup::new()
                                     .child(SidebarGroupLabel::new().child("Behavior"))
                                     .child(
                                         SidebarGroupContent::new().child(
@@ -164,6 +193,7 @@ pub fn theme_panel(
 fn tile_for(
     family: &ThemeFamily,
     theme: &ThemeChoice,
+    variant: ThemeVariant,
     width: f32,
     set_theme: SetTheme,
     _: &mut Window,
@@ -179,7 +209,7 @@ fn tile_for(
         .flex()
         .flex_col()
         .min_w_0()
-        .child(preview(&row.id(), t.spacing_10))
+        .child(preview(&row.id(), variant, t.spacing_10))
         .child(
             div()
                 .h(px(t.spacing_6))
@@ -208,11 +238,11 @@ fn tile_for(
 
 /// A theme in miniature: a window of its own — the column, the paper, two
 /// lines of its ink and a button in its accent — drawn in that theme.
-fn preview(id: &str, height: f32) -> AnyElement {
+fn preview(id: &str, variant: ThemeVariant, height: f32) -> AnyElement {
     let Some(entry) = Theme::named(id) else {
         return div().into_any_element();
     };
-    themed(entry, Preview { height }).into_any_element()
+    themed_variant(entry, variant, Preview { height }).into_any_element()
 }
 
 #[derive(IntoElement)]

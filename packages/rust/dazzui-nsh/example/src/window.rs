@@ -253,11 +253,17 @@ fn theme_panel(theme: Theme, dark: Signal<bool>) -> AnyElement {
             .child(switch().size(dazzui_nsh::Size::Small).accessibility_label("Dark appearance").checked(move || Some(dark.get())).on_change(move|value:&bool|{
                 dark.set(*value);let name=theme.name();let family=name.strip_suffix("-light").or_else(||name.strip_suffix("-dark")).unwrap_or(name);theme.set(&format!("{family}-{}",if *value{"dark"}else{"light"}));
             })))
-        .child(divider()).child(scroll().flex_1().min_h(px(0.0)).child(view().p(move||px(theme.tokens().spacing_3)).gap(move||px(theme.tokens().spacing_4)).child(groups.into_iter().map(|group|{
+        .child(divider()).child(scroll().flex_1().min_h(px(0.0)).child(view().p(move||px(theme.tokens().spacing_3)).gap(move||px(theme.tokens().spacing_4))
+            .child(view().gap(move||px(theme.tokens().spacing_2)).child(text("Variant").text_color(move||theme.tokens().color_content_secondary.hsla()))
+                .child(segmented_control().size(dazzui_nsh::Size::Small).stretch(true).accessibility_label("Theme variant")
+                    .items(vec![SelectItem::new("tinted","Tinted"),SelectItem::new("minimal","Minimal")])
+                    .value(move||Some(SharedString::from(match theme.variant(){ThemeVariant::Tinted=>"tinted",ThemeVariant::Minimal=>"minimal"})))
+                    .on_change(move|value:&SharedString|{theme.set_variant(if value.as_str()=="minimal"{ThemeVariant::Minimal}else{ThemeVariant::Tinted});})))
+            .child(groups.into_iter().map(|group|{
             view().gap(move||px(theme.tokens().spacing_2)).child(text(group.title).text_color(move||theme.tokens().color_content_secondary.hsla()))
                 .child(view().grid().grid_cols(3).gap(move||px(theme.tokens().spacing_2)).child(group.families.into_iter().map(|family|{
                     let name=family.value.clone();let target=family.value.clone();let current=family.value.clone();
-                    let palette=computed(move||Theme::all().iter().find(|entry|entry.name==format!("{name}-{}",if dark.get(){"dark"}else{"light"})).expect("generated theme").tokens);
+                    let palette=computed(move||{let entry=Theme::all().iter().find(|entry|entry.name==format!("{name}-{}",if dark.get(){"dark"}else{"light"})).expect("generated theme");match theme.variant(){ThemeVariant::Tinted=>entry.tokens,ThemeVariant::Minimal=>entry.minimal}});
                     let test=format!("{} theme",family.title);
                     nsh_base::button().accessibility_label(family.title.clone()).accessibility_label(test).gap(move||px(theme.tokens().spacing_1)).p(move||px(theme.tokens().spacing_1))
                         .rounded(move||px(theme.tokens().radius_large)).border(move||px(theme.tokens().stroke_control))

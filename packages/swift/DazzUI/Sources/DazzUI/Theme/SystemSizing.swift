@@ -176,18 +176,20 @@ private struct SystemSizingObserver: View {
 internal struct SystemThemeModifier: ViewModifier {
   let name: ThemeName
   let sizing: ThemeSizing
+  let variant: ThemeVariant
   let scaling: CGFloat
   private let readMetrics: @MainActor () -> SystemSizingMetrics
   @State private var metrics: SystemSizingMetrics?
 
   init(
-    name: ThemeName, sizing: ThemeSizing, scaling: CGFloat = 1,
+    name: ThemeName, sizing: ThemeSizing, variant: ThemeVariant = .tinted, scaling: CGFloat = 1,
     readMetrics: @escaping @MainActor () -> SystemSizingMetrics = {
       SystemSizingMetrics.current()
     }
   ) {
     self.name = name
     self.sizing = sizing
+    self.variant = variant
     self.scaling = scaling
     self.readMetrics = readMetrics
     // Never probe platform metrics inside `init`: SwiftUI re-runs `init` on
@@ -199,8 +201,8 @@ internal struct SystemThemeModifier: ViewModifier {
   func body(content: Content) -> some View {
     let base =
       sizing == .system
-      ? Theme(name, sizing: .system, metrics: metrics ?? readMetrics())
-      : Theme(name)
+      ? Theme(name, sizing: .system, variant: variant, metrics: metrics ?? readMetrics())
+      : Theme(name, variant: variant)
     let resolved = base.scaled(to: scaling)
     content
       .environment(\.theme, resolved)

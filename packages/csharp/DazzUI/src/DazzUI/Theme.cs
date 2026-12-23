@@ -12,14 +12,18 @@ public enum WidgetTint { Neutral, Primary, Success, Warning, Danger, Info }
 public enum ControlVariant { Normal, Recessed, Filled, Tinted, Outlined, Plain }
 public enum ControlSize { Small, Medium, Large }
 public enum ThemeSizing { Design, System }
+public enum ThemeVariant { Tinted, Minimal }
 
 /// <summary>A shared ds token snapshot with an optional live Windows sizing policy.</summary>
 public sealed class Theme
 {
-    private static readonly JsonElement Themes = Load();
+    private static readonly JsonElement Themes = Load("DazzUI.Generated.tokens.json");
+    private static readonly JsonElement? Variants = TryLoad("DazzUI.Generated.variants.json");
     private readonly JsonElement values;
+    private readonly JsonElement? variantValues;
     public string Name { get; }
     public ThemeSizing Sizing { get; }
+    public ThemeVariant Variant { get; }
     /// <summary>Runtime font/layout scale in logical pixels. Display DPI remains XAML's responsibility.</summary>
     public double LayoutScale => Sizing == ThemeSizing.System
         ? SystemStyle.FontSize / Number(values.GetProperty("bodyMedium").GetProperty("fontSize")) * SystemStyle.TextScale
@@ -29,18 +33,31 @@ public sealed class Theme
     public static IReadOnlyList<string> Names { get; } = Themes.EnumerateObject().Select(p => p.Name).ToArray();
     public static Theme Default { get; } = new("lime-light");
 
-    public Theme(string name, ThemeSizing sizing = ThemeSizing.Design)
+    public Theme(string name, ThemeSizing sizing = ThemeSizing.Design, ThemeVariant variant = ThemeVariant.Tinted)
     {
         if (!Themes.TryGetProperty(name, out values))
             throw new ArgumentException($"Unknown DazzUI theme: {name}", nameof(name));
         Name = name;
         Sizing = sizing;
+        Variant = variant;
+        if (variant == ThemeVariant.Minimal
+            && Variants is { } root
+            && root.TryGetProperty("minimal", out var minimal)
+            && minimal.TryGetProperty(IsDark ? "dark" : "light", out var patch))
+        {
+            variantValues = patch;
+        }
     }
 
-    private static JsonElement Load()
+    public Theme WithVariant(ThemeVariant variant) => variant == Variant ? this : new(Name, Sizing, variant);
+
+    private static JsonElement Load(string resource) => TryLoad(resource)
+        ?? throw new InvalidOperationException($"The generated design token resource {resource} is missing.");
+
+    private static JsonElement? TryLoad(string resource)
     {
-        using var stream = typeof(Theme).Assembly.GetManifestResourceStream("DazzUI.Generated.tokens.json")
-            ?? throw new InvalidOperationException("The generated design tokens are missing.");
+        using var stream = typeof(Theme).Assembly.GetManifestResourceStream(resource);
+        if (stream is null) return null;
         using var document = JsonDocument.Parse(stream);
         return document.RootElement.Clone();
     }
@@ -76,10 +93,17 @@ public sealed class Theme
         return unit switch { "px" => number, "rem" => number * 16, _ => throw new NotSupportedException($"Unsupported dimension: {unit}") };
     }
 
-    public Color Color(string token) => ReadColor(values.GetProperty(token));
+    private bool TryGetToken(string token, out JsonElement value)
+    {
+        if (variantValues is { } patch && patch.TryGetProperty(token, out value))
+            return true;
+        return values.TryGetProperty(token, out value);
+    }
+
+    public Color Color(string token) => ReadColor(Token(token));
     private static Color ReadColor(JsonElement value) => Windows.UI.Color.FromArgb(
         value[0].GetByte(), value[1].GetByte(), value[2].GetByte(), value[3].GetByte());
-    internal SolidColorBrush FieldBrush(bool error) => values.TryGetProperty(error ? "color.field-error" : "color.field-label", out var value)
+    internal SolidColorBrush FieldBrush(bool error) => TryGetToken(error ? "color.field-error" : "color.field-label", out var value)
         ? new SolidColorBrush(ReadColor(value))
         : Brush(error ? "color.danger.700" : "color.content-subtle");
     public SolidColorBrush Brush(string token) => new(Color(token));
@@ -90,15 +114,21 @@ public sealed class Theme
         return new SolidColorBrush(color);
     }
     public IEnumerable<string> TokenNames => values.EnumerateObject().Select(p => p.Name);
-    public JsonElement Token(string name) => values.GetProperty(name);
+    public JsonElement Token(string name) => TryGetToken(name, out var value) ? value : values.GetProperty(name);
 
     public SolidColorBrush Recipe(ControlVariant variant, WidgetTint tint, string part, string state = "normal")
     {
         var prefix = $"control.color.{Key(variant)}.{part}.{state}";
-        var color = values.TryGetProperty("control.color.tints", out var paints)
-            && paints.TryGetProperty($"{Key(variant)}.{part}.{state}.{Key(tint)}", out var paint)
+        var tintKey = $"{Key(variant)}.{part}.{state}.{Key(tint)}";
+        var hasDrawnTints = values.TryGetProperty("control.color.tints", out var paints);
+        var color = hasDrawnTints
+            && variantValues is { } patch
+            && patch.TryGetProperty("control.color.tints", out var variantPaints)
+            && variantPaints.TryGetProperty(tintKey, out var variantPaint)
+            ? ReadColor(variantPaint)
+            : hasDrawnTints && paints.TryGetProperty(tintKey, out var paint)
             ? ReadColor(paint)
-            : values.TryGetProperty(prefix + ".color", out var literal)
+            : TryGetToken(prefix + ".color", out var literal)
             ? ReadColor(literal)
             : Color($"color.{Key(tint)}.{Number(prefix + ".shade")}");
         if (values.TryGetProperty(prefix + ".alpha", out var alpha))

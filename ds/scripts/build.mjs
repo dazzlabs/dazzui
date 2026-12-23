@@ -72,7 +72,7 @@ const TARGETS = [
       'DazzUI',
       'Generated'
     ),
-    files: ['winui3/tokens.json'],
+    files: ['winui3/tokens.json', 'winui3/variants.json'],
   },
   {
     package: 'dazzui-mobile',

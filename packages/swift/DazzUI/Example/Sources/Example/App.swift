@@ -6,6 +6,7 @@ import SwiftUI
 struct AppView: View {
   @State private var page: String?
   @State private var theme: ThemeChoice
+  @State private var variant: ThemeVariant
   @State private var sizing: ThemeSizing
   @State private var scaling: CGFloat = 1
   @State private var menuPresentation: MenuPresentation = .custom
@@ -22,6 +23,7 @@ struct AppView: View {
   init(
     page: String? = nil,
     theme: ThemeChoice? = nil,
+    variant: ThemeVariant = .tinted,
     sizing: ThemeSizing = .design,
     surfaceMaterial: SurfaceMaterial = .standard,
     omarchyDirectory: String? = nil,
@@ -29,6 +31,7 @@ struct AppView: View {
   ) {
     _page = State(initialValue: page)
     _theme = State(initialValue: theme ?? defaultTheme)
+    _variant = State(initialValue: variant)
     _sizing = State(initialValue: sizing)
     _surfaceMaterial = State(initialValue: surfaceMaterial)
     _followingOmarchy = State(initialValue: theme == nil)
@@ -39,7 +42,7 @@ struct AppView: View {
   private var activeOmarchy: Theme? {
     guard let omarchy, followingOmarchy else { return nil }
     let shipsDark = omarchy.colorScheme == .dark
-    return (shipsDark == theme.dark ? omarchy : omarchy.opposite).theme
+    return (shipsDark == theme.dark ? omarchy : omarchy.opposite).theme.withVariant(variant)
   }
 
   private func applyOmarchy(_ palette: OmarchyPalette?) {
@@ -54,6 +57,7 @@ struct AppView: View {
     Shell(
       page: $page,
       theme: $theme,
+      variant: $variant,
       sizing: $sizing,
       scaling: $scaling,
       menuPresentation: $menuPresentation,
@@ -70,7 +74,7 @@ struct AppView: View {
     .menuPresentation(menuPresentation)
     .surfaceMaterial(surfaceMaterial)
     .modifier(OmarchyOverrideModifier(override: activeOmarchy))
-    .theme(theme.name, sizing: sizing, scaling: scaling)
+    .theme(theme.name, sizing: sizing, variant: variant, scaling: scaling)
     .overlayHost()
     .onAppear {
       applyOmarchy(readOmarchyPalette(directory: omarchyDirectory, config: omarchyConfig))

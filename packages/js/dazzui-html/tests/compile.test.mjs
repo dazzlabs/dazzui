@@ -50,6 +50,20 @@ test('includes only the 6 drawn theme families (12 light/dark themes)', () => {
   for (const [, theme] of css.matchAll(/\[data-theme=['"]([^'"]+)['"]\]/g)) {
     assert.ok(DRAWN_THEMES.includes(theme), 'unexpected theme ' + theme)
   }
+  assert.deepEqual(manifest.context['data-theme-variant'], [
+    'tinted',
+    'minimal',
+  ])
+  assert.ok(
+    css.includes("[data-dazzui][data-theme-variant='minimal']"),
+    'expected scoped minimal light variant selector'
+  )
+  assert.ok(
+    css.includes(
+      "[data-dazzui][data-theme$='-dark'][data-theme-variant='minimal']"
+    ),
+    'expected scoped minimal dark variant selector'
+  )
 })
 
 test('compiles shared React CSS without leaking .dz-* selectors', () => {

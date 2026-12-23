@@ -4,6 +4,16 @@ import '../foundation/color_descriptor.dart';
 import '../foundation/font_face.dart';
 import 'colors.dart';
 
+/// Orthogonal theme variant carried alongside every theme family and
+/// appearance (`data-theme-variant`).
+enum ThemeVariant {
+  /// Each family's authored surfaces, ink and borders.
+  tinted,
+
+  /// Neutral paper and crisp borders while preserving accents and geometry.
+  minimal,
+}
+
 /// Design tokens generated from Terrazzo
 /// DO NOT EDIT - This file is auto-generated
 class ThemeVariables {
@@ -2036,6 +2046,57 @@ class ThemeVariables {
       fontDisplay: fontDisplay ?? this.fontDisplay,
       fontUi: fontUi ?? this.fontUi,
     );
+  }
+
+  /// Returns a copy with the requested [ThemeVariant] applied, keeping the
+  /// family's accent ramp, status ramps, corners and metrics intact.
+  ThemeVariables withVariant(ThemeVariant variant, {required bool isDark}) {
+    if (variant == ThemeVariant.tinted) return this;
+    return isDark
+        ? copyWith(
+            colorBorder: const Color(0x17FFFFFF),
+            colorBorderMuted: const Color(0x66FAFAFA),
+            colorBorderStrong: const Color(0x24FFFFFF),
+            colorCanvas: const Color(0xFF050507),
+            colorContent: const Color(0xFFFAFAFA),
+            colorContentFaint: const Color(0xFF63636E),
+            colorContentMuted: const Color(0xFFA1A1AA),
+            colorContentNav: const Color(0xFFA1A1AA),
+            colorContentSecondary: const Color(0xFFD4D4D8),
+            colorContentSubtle: const Color(0xFF8B8B96),
+            colorSurface: const Color(0xFF09090B),
+            colorSurfaceChrome: const Color(0xFF09090B),
+            colorSurfaceColumn: const Color(0xFF0C0C0F),
+            colorSurfaceGrouped: const Color(0xFF111114),
+            colorSurfaceInset: const Color(0xFF18181B),
+            colorSurfaceMuted: const Color(0xFF0E0E11),
+            colorSurfaceOverlay: const Color(0xFF121215),
+            colorSurfaceRaised: const Color(0xFF3F3F46),
+            colorSurfaceSubtle: const Color(0x12FFFFFF),
+            colorSurfaceSunken: const Color(0xFF27272A),
+          )
+        : copyWith(
+            colorBorder: const Color(0x1409090B),
+            colorBorderMuted: const Color(0xFF71717A),
+            colorBorderStrong: const Color(0x1F09090B),
+            colorCanvas: const Color(0xFFF4F4F5),
+            colorContent: const Color(0xFF09090B),
+            colorContentFaint: const Color(0xFFA1A1AA),
+            colorContentMuted: const Color(0xFF5C5C66),
+            colorContentNav: const Color(0xFF52525B),
+            colorContentSecondary: const Color(0xFF3F3F46),
+            colorContentSubtle: const Color(0xFF6B6B76),
+            colorSurface: const Color(0xFFFFFFFF),
+            colorSurfaceChrome: const Color(0xFFFFFFFF),
+            colorSurfaceColumn: const Color(0xFFFAFAFA),
+            colorSurfaceGrouped: const Color(0xFFFAFAFA),
+            colorSurfaceInset: const Color(0xFFF4F4F5),
+            colorSurfaceMuted: const Color(0xFFFFFFFF),
+            colorSurfaceOverlay: const Color(0xFFFFFFFF),
+            colorSurfaceRaised: const Color(0xFFFFFFFF),
+            colorSurfaceSubtle: const Color(0x0F09090B),
+            colorSurfaceSunken: const Color(0xFFE4E4E7),
+          );
   }
 }
 

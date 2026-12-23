@@ -26,6 +26,7 @@ struct ExampleApp: App {
       AppView(
         page: location.page,
         theme: location.theme,
+        variant: location.variant,
         sizing: sizing,
         surfaceMaterial: surfaceMaterial
       )

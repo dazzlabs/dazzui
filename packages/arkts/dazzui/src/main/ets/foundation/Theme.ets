@@ -1,4 +1,5 @@
 import { DazzTokens } from './Tokens'
+import { DazzThemeVariant, DEFAULT_THEME_VARIANT } from './ThemeAppearance'
 import { common } from '@kit.AbilityKit'
 import { readSystemStyle } from './SystemStyle'
 import { DazzSizing, DazzSystemStyle } from './SystemStyleData'
@@ -12,6 +13,7 @@ import { hasWindowSidebars, toggleWindowSidebars, observeSidebarShortcuts, unobs
 export struct DazzTheme {
   @Prop @Watch('themeChanged') name: string = 'lime-light'
   @Prop @Watch('themeChanged') sizing: DazzSizing = 'design'
+  @Prop @Watch('themeChanged') variant: DazzThemeVariant = DEFAULT_THEME_VARIANT
   @Provide({ allowOverride: 'dazzui.theme' }) tokens: DazzTokens = new DazzTokens()
   @Provide({ allowOverride: 'dazzui.pointer' }) pointer: DazzPointerContext = new DazzPointerContext()
   @Provide({ allowOverride: 'dazzui.editing' }) editing: DazzEditingContext = new DazzEditingContext()
@@ -50,7 +52,7 @@ export struct DazzTheme {
   }
   themeChanged(): void {
     this.systemStyle = this.sizing === 'system' ? readSystemStyle(this.getUIContext()) : undefined
-    this.tokens = new DazzTokens(this.name, this.systemStyle)
+    this.tokens = new DazzTokens(this.name, this.systemStyle, this.variant)
   }
 
   build() {

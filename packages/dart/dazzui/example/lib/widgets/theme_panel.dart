@@ -10,6 +10,8 @@ class ThemePanel extends StatelessWidget {
     super.key,
     required this.theme,
     required this.onChanged,
+    this.variant = ThemeVariant.tinted,
+    this.onVariantChanged,
     required this.scaling,
     required this.onScalingChanged,
     required this.width,
@@ -23,6 +25,8 @@ class ThemePanel extends StatelessWidget {
 
   final ThemeChoice theme;
   final ValueChanged<ThemeChoice> onChanged;
+  final ThemeVariant variant;
+  final ValueChanged<ThemeVariant>? onVariantChanged;
   final double scaling;
   final ValueChanged<double> onScalingChanged;
 
@@ -98,6 +102,20 @@ class ThemePanel extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: vars.spacing2,
               children: [
+                const SectionLabel('Variant'),
+                SegmentedControl<ThemeVariant>(
+                  items: const [
+                    SegmentedItem(value: ThemeVariant.tinted, label: 'Tinted'),
+                    SegmentedItem(
+                      value: ThemeVariant.minimal,
+                      label: 'Minimal',
+                    ),
+                  ],
+                  value: variant,
+                  onChanged: (value) => onVariantChanged?.call(value),
+                  size: WidgetSize.small,
+                  stretch: true,
+                ),
                 const SectionLabel('Scaling'),
                 SegmentedControl<double>(
                   items: const [
@@ -142,7 +160,8 @@ class ThemePanel extends StatelessWidget {
                       title: 'This machine',
                       children: [
                         _Tile(
-                          vars: _half(omarchy, theme.dark).themeVariables,
+                          vars: _half(omarchy, theme.dark).themeVariables
+                              .withVariant(variant, isDark: theme.dark),
                           title: omarchy.title ?? 'Omarchy',
                           selected: followingOmarchy,
                           onPressed: () => onFollowOmarchy?.call(true),
@@ -157,7 +176,7 @@ class ThemePanel extends StatelessWidget {
                           _Tile(
                             vars: themeVariablesOf(
                               theme.copyWith(family: family.value).id,
-                            ),
+                            ).withVariant(variant, isDark: theme.dark),
                             title: family.title,
                             selected:
                                 !followingOmarchy &&

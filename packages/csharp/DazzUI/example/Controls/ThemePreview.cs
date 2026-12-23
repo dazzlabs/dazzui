@@ -16,6 +16,7 @@ public sealed class ThemePreview : Grid
     private readonly Border accent = new() { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom };
     private readonly Grid lines = new() { RowDefinitions = { new RowDefinition { Height = GridLength.Auto }, new RowDefinition { Height = GridLength.Auto } } };
     private ThemeChoice theme = ThemeChoice.Default;
+    private ThemeVariant variant = ThemeVariant.Tinted;
     private double corner;
 
     public ThemePreview(ThemeChoice theme)
@@ -44,13 +45,15 @@ public sealed class ThemePreview : Grid
 
     public ThemeChoice Theme { get => theme; set { theme = value; if (IsLoaded) Paint(); } }
 
+    public ThemeVariant Variant { get => variant; set { variant = value; if (IsLoaded) Paint(); } }
+
     /// <summary>The corner of the card it runs to the edge of, which its top corners follow.</summary>
     public double Corner { get => corner; set { corner = value; if (IsLoaded) Paint(); } }
 
     private void Paint()
     {
         var outer = Appearance.GetTheme(this);
-        var vars = Theme.Theme;
+        var vars = new Theme(Theme.Id, ThemeSizing.Design, Variant);
         var hairline = outer.Number("stroke.hairline");
         Background = vars.Brush("color.surface");
         sidebar.Background = vars.Brush("color.surface-column");

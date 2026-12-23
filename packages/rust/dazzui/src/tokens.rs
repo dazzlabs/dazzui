@@ -224,4 +224,5 @@ pub struct ThemeEntry {
     pub name: &'static str,
     pub dark: bool,
     pub tokens: &'static ThemeTokens,
+    pub minimal: &'static ThemeTokens,
 }

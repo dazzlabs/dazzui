@@ -7,6 +7,8 @@ use crate::theme::{Appearance, ThemeFamilyMeta, ThemeGroup, ThemeGroupInfo, Them
 
 pub const DEFAULT_THEME_FAMILY: &str = "lime";
 pub const DEFAULT_THEME: &str = "lime-light";
+pub const DEFAULT_THEME_VARIANT: &str = "tinted";
+pub const THEME_VARIANTS: &[&str] = &["tinted", "minimal"];
 
 pub const DRAWN_THEME_FAMILIES: &[&str] =
     &["lime", "cobalt", "frost", "graphite", "ember", "nocturne"];

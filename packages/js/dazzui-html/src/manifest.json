@@ -15,7 +15,8 @@
       "ember-dark",
       "nocturne-light",
       "nocturne-dark"
-    ]
+    ],
+    "data-theme-variant": ["tinted", "minimal"]
   },
   "slots": {
     "prose": {

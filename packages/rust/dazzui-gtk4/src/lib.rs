@@ -20,7 +20,7 @@ pub mod prelude {
 mod components;
 mod theme;
 pub use components::*;
-pub use theme::{COMPONENTS_CSS, THEMES, TOKENS_CSS, Theme, ThemeError, init};
+pub use theme::{COMPONENTS_CSS, THEMES, TOKENS_CSS, Theme, ThemeError, ThemeVariant, init};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Size {

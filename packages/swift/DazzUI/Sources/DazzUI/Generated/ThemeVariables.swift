@@ -7,6 +7,12 @@ import SwiftUI
 /// The complete token set for one theme.
 ///
 /// DO NOT EDIT - This file is auto-generated
+/// Orthogonal theme variant carried alongside every theme family and appearance.
+public enum ThemeVariant: String, CaseIterable, Sendable {
+  case tinted
+  case minimal
+}
+
 public struct ThemeVariables: Sendable {
   /// Reference-counted backing storage so passing and reading `ThemeVariables`
   /// through SwiftUI view bodies copies one 8-byte pointer instead of the
@@ -3409,6 +3415,56 @@ public struct ThemeVariables: Sendable {
     )
     result.systemSizing = metrics
     return result
+  }
+
+  /// Applies an orthogonal theme variant without altering accents, corners or sizing.
+  public func withVariant(_ variant: ThemeVariant, colorScheme: ColorScheme) -> ThemeVariables {
+    guard variant == .minimal else { return self }
+    var copy = self
+    if colorScheme == .dark {
+      copy.colorBorder = Color(argb: 0x17FF_FFFF)
+      copy.colorBorderMuted = Color(argb: 0x66FA_FAFA)
+      copy.colorBorderStrong = Color(argb: 0x24FF_FFFF)
+      copy.colorCanvas = Color(argb: 0xFF05_0507)
+      copy.colorContent = Color(argb: 0xFFFA_FAFA)
+      copy.colorContentFaint = Color(argb: 0xFF63_636E)
+      copy.colorContentMuted = Color(argb: 0xFFA1_A1AA)
+      copy.colorContentNav = Color(argb: 0xFFA1_A1AA)
+      copy.colorContentSecondary = Color(argb: 0xFFD4_D4D8)
+      copy.colorContentSubtle = Color(argb: 0xFF8B_8B96)
+      copy.colorSurface = Color(argb: 0xFF09_090B)
+      copy.colorSurfaceChrome = Color(argb: 0xFF09_090B)
+      copy.colorSurfaceColumn = Color(argb: 0xFF0C_0C0F)
+      copy.colorSurfaceGrouped = Color(argb: 0xFF11_1114)
+      copy.colorSurfaceInset = Color(argb: 0xFF18_181B)
+      copy.colorSurfaceMuted = Color(argb: 0xFF0E_0E11)
+      copy.colorSurfaceOverlay = Color(argb: 0xFF12_1215)
+      copy.colorSurfaceRaised = Color(argb: 0xFF3F_3F46)
+      copy.colorSurfaceSubtle = Color(argb: 0x12FF_FFFF)
+      copy.colorSurfaceSunken = Color(argb: 0xFF27_272A)
+    } else {
+      copy.colorBorder = Color(argb: 0x1409_090B)
+      copy.colorBorderMuted = Color(argb: 0xFF71_717A)
+      copy.colorBorderStrong = Color(argb: 0x1F09_090B)
+      copy.colorCanvas = Color(argb: 0xFFF4_F4F5)
+      copy.colorContent = Color(argb: 0xFF09_090B)
+      copy.colorContentFaint = Color(argb: 0xFFA1_A1AA)
+      copy.colorContentMuted = Color(argb: 0xFF5C_5C66)
+      copy.colorContentNav = Color(argb: 0xFF52_525B)
+      copy.colorContentSecondary = Color(argb: 0xFF3F_3F46)
+      copy.colorContentSubtle = Color(argb: 0xFF6B_6B76)
+      copy.colorSurface = Color(argb: 0xFFFF_FFFF)
+      copy.colorSurfaceChrome = Color(argb: 0xFFFF_FFFF)
+      copy.colorSurfaceColumn = Color(argb: 0xFFFA_FAFA)
+      copy.colorSurfaceGrouped = Color(argb: 0xFFFA_FAFA)
+      copy.colorSurfaceInset = Color(argb: 0xFFF4_F4F5)
+      copy.colorSurfaceMuted = Color(argb: 0xFFFF_FFFF)
+      copy.colorSurfaceOverlay = Color(argb: 0xFFFF_FFFF)
+      copy.colorSurfaceRaised = Color(argb: 0xFFFF_FFFF)
+      copy.colorSurfaceSubtle = Color(argb: 0x0F09_090B)
+      copy.colorSurfaceSunken = Color(argb: 0xFFE4_E4E7)
+    }
+    return copy
   }
 }
 

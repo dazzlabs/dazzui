@@ -22,8 +22,11 @@ struct ThemePreviewPalette: Equatable {
     uniqueKeysWithValues: ThemeName.allCases.map { ($0, ThemePreviewPalette(vars: $0.variables)) }
   )
 
-  static func forTheme(_ name: ThemeName) -> ThemePreviewPalette {
-    byName[name] ?? ThemePreviewPalette(vars: name.variables)
+  static func forTheme(_ name: ThemeName, variant: ThemeVariant = .tinted) -> ThemePreviewPalette {
+    if variant == .tinted {
+      return byName[name] ?? ThemePreviewPalette(vars: name.variables)
+    }
+    return ThemePreviewPalette(vars: Theme(name, variant: variant).vars)
   }
 }
 

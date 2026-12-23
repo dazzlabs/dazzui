@@ -11,6 +11,14 @@ const snapshots = JSON.parse(
     )
   )
 )
+const variants = JSON.parse(
+  fs.readFileSync(
+    new URL(
+      '../../packages/csharp/DazzUI/src/DazzUI/Generated/variants.json',
+      import.meta.url
+    )
+  )
+)
 const generated = fs.readFileSync(
   new URL(
     '../../packages/arkts/dazzui/src/main/ets/generated/ThemeData.ets',
@@ -20,7 +28,7 @@ const generated = fs.readFileSync(
 )
 
 test('HarmonyOS output is reproducible from the shared resolved graph', () => {
-  assert.equal(generated, generate(snapshots))
+  assert.equal(generated, generate(snapshots, variants.minimal))
 })
 
 test('every theme override reconstructs its complete native snapshot', () => {

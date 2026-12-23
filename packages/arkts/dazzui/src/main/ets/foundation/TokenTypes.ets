@@ -41,6 +41,10 @@ export interface ThemeData {
   recipes: Record<string, DazzPaint>
   shadows: Record<string, DazzShadow[]>
 }
+export interface ThemeVariantOverride {
+  colors: Record<string, string>
+  recipes: Record<string, DazzPaint>
+}
 export interface DazzItem {
   value: string
   label: string

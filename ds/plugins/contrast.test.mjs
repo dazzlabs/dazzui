@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { controlFailures } from './contrast.mjs'
+import { controlFailures, minimalVariantFailures } from './contrast.mjs'
+import { applyMinimalSnapshot } from './variants.mjs'
 import { paintBytes } from '../scripts/tints.mjs'
 import { buildCatalog } from './catalog.mjs'
 import { modeSelectors } from '../terrazzo.config.mjs'
@@ -10,6 +11,14 @@ const themes = JSON.parse(
   readFileSync(
     new URL(
       '../../packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
+      import.meta.url
+    )
+  )
+)
+const variants = JSON.parse(
+  readFileSync(
+    new URL(
+      '../../packages/csharp/DazzUI/src/DazzUI/Generated/variants.json',
       import.meta.url
     )
   )
@@ -125,4 +134,33 @@ test('drawn themes guard quiet text, resting marks and sidebar cards', () => {
   const failures = controlFailures('nocturne-light', snapshot)
   assert.ok(failures.some(f => f.includes('surface-column vs surface-muted')))
   assert.ok(failures.some(f => f.includes('primary status on surface:')))
+})
+
+test('minimal variant preserves every drawn theme contrast floor in light and dark', () => {
+  const { families } = buildCatalog(modeSelectors)
+  for (const { family, group } of families) {
+    if (group !== 'drawn') continue
+    for (const half of ['light', 'dark']) {
+      const name = `${family}-${half}`
+      const dark = half === 'dark'
+      const minimal = applyMinimalSnapshot(themes[name], dark, variants.minimal)
+      assert.deepEqual(
+        minimalVariantFailures(`${name} [minimal]`, minimal, dark),
+        [],
+        name
+      )
+      assert.deepEqual(
+        minimal['color.surface'],
+        dark ? [255, 9, 9, 11] : [255, 255, 255, 255]
+      )
+      assert.deepEqual(
+        minimal['color.surface-chrome'],
+        minimal['color.surface']
+      )
+      assert.deepEqual(
+        minimal['color.primary.600'],
+        themes[name]['color.primary.600']
+      )
+    }
+  }
 })

@@ -2,6 +2,7 @@ import { tintLookup } from './tint-lookup.mjs'
 import YAML from 'yaml'
 import { scalingRole } from './scaling.mjs'
 import { buildCatalog } from './catalog.mjs'
+import { resolveMinimalColors } from './variants.mjs'
 
 /**
  * Terrazzo plugin to generate the SwiftUI token sources.
@@ -517,7 +518,7 @@ function generateThemeVariablesFile(
 /// The complete token set for one theme.
 ///
 /// ${HEADER.split('\n')[1].replace('// ', '')}
-public struct ThemeVariables: ${structConformances} {
+${systemSizing ? `/// Orthogonal theme variant carried alongside every theme family and appearance.\npublic enum ThemeVariant: String, CaseIterable, Sendable {\n  case tinted\n  case minimal\n}\n\n` : ''}public struct ThemeVariables: ${structConformances} {
   /// Reference-counted backing storage so passing and reading \`ThemeVariables\`
   /// through SwiftUI view bodies copies one 8-byte pointer instead of the
   /// entire token table, while preserving value semantics via copy-on-write.
@@ -566,8 +567,46 @@ ${computed
   )
   .join('\n')}
 ${lookup.method}
-${systemSizing ? generateSystemSizing(stored) : ''}}
+${systemSizing ? generateSystemSizing(stored) : ''}${systemSizing ? generateSwiftWithVariant(tokens) : ''}}
 ${generateThemeInstances(tokens, modeSelectors, stored, lookup)}`
+}
+
+function generateSwiftWithVariant(tokens) {
+  const minimal = resolveMinimalColors(tokens)
+  if (
+    Object.keys(minimal.light).length === 0 ||
+    Object.keys(minimal.dark).length === 0
+  ) {
+    return ''
+  }
+  const formatArgb = ([a, r, g, b]) => {
+    const hex = [a, r, g, b]
+      .map(v => v.toString(16).padStart(2, '0').toUpperCase())
+      .join('')
+    return `Color(argb: 0x${hex.slice(0, 4)}_${hex.slice(4)})`
+  }
+  const renderAssignments = map =>
+    Object.entries(map)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(
+        ([id, bytes]) =>
+          `      copy.${tokenIdToVarName(id)} = ${formatArgb(bytes)}`
+      )
+      .join('\n')
+
+  return `
+  /// Applies an orthogonal theme variant without altering accents, corners or sizing.
+  public func withVariant(_ variant: ThemeVariant, colorScheme: ColorScheme) -> ThemeVariables {
+    guard variant == .minimal else { return self }
+    var copy = self
+    if colorScheme == .dark {
+${renderAssignments(minimal.dark)}
+    } else {
+${renderAssignments(minimal.light)}
+    }
+    return copy
+  }
+`
 }
 
 // Only dimensions scale: ratios, alpha, tracking, weights and timing stay put.

@@ -255,6 +255,19 @@ The website's nested previews pair `data-theme-preview` with an explicit
 apply the root defaults at this boundary before the selected theme's
 overrides, so the surrounding page cannot tint a preview.
 
+**Theme variant (`data-theme-variant`) is an orthogonal axis** shared across
+Web and every desktop toolkit. The two variants are `tinted` (default,
+represented by omitting `data-theme-variant`) and `minimal`. `tinted` keeps
+each family's authored surfaces, ink and borders; `minimal` overrides only
+neutral surfaces, inks and borders (light `#ffffff` paper/cards/chrome over
+`#fafafa` sidebars and `#f4f4f5` tracks; dark `#09090b` paper/chrome over
+`#0c0c0f` sidebars, `#0e0e11` cards and `#18181b` tracks) while preserving
+each family's primary accent, status ramps, corners and metrics. The values
+live inline under the `minimal-light` and `minimal-dark` modes in
+`ds/tokens/global/color.yaml` and are checked by `plugins/contrast.mjs` across
+every drawn theme. Every desktop toolkit exposes `ThemeVariant` (`tinted` /
+`minimal`) alongside its theme scope without duplicating the theme catalog.
+
 Flutter has no cascade, so `plugins/flutter.mjs` collapses each theme's mode
 chain into a whole `ThemeVariables` instance — `themeVariablesCobaltLight`,
 `themeVariablesCobaltDark`, `themeVariablesLimeDark` — beside the default

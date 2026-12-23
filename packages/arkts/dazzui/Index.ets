@@ -8,6 +8,7 @@ export {
   DazzPaint,
   DazzShadow,
   ThemeData,
+  ThemeVariantOverride,
   DazzItem,
 } from './src/main/ets/foundation/TokenTypes'
 export {
@@ -21,16 +22,21 @@ export {
   DazzThemeName,
   DazzThemeFamily,
   DazzThemeGroup,
+  DazzThemeVariant,
+  DEFAULT_THEME_VARIANT,
   THEME_FAMILIES,
   DRAWN_THEME_FAMILIES,
+  THEME_VARIANTS,
   resolveThemeName,
   resolveAppearanceDark,
   resolveThemeForMode,
   parseThemeFamily,
   parseAppearanceMode,
+  parseThemeVariant,
   isThemeName,
   isThemeFamily,
   isAppearanceMode,
+  isThemeVariant,
   isDarkTheme,
 } from './src/main/ets/foundation/ThemeAppearance'
 export { DazzTheme } from './src/main/ets/foundation/Theme'

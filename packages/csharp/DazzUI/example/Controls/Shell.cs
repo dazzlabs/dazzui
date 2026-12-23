@@ -39,11 +39,12 @@ public sealed class Shell : UserControl
     private readonly Resizer themesResizer;
     private string query = "";
 
-    public Shell(string? pageId, ThemeChoice theme, ThemeSizing sizing = ThemeSizing.Design)
+    public Shell(string? pageId, ThemeChoice theme, ThemeSizing sizing = ThemeSizing.Design, ThemeVariant variant = ThemeVariant.Tinted)
     {
         Page = Stories.Find(pageId)?.Id;
         Theme = theme;
         Sizing = sizing;
+        Variant = variant;
         list = new ComponentList(this);
         toolbar = new Toolbar(this);
         themes = new ThemePanel(this);
@@ -113,10 +114,18 @@ public sealed class Shell : UserControl
 
     public ThemeChoice Theme { get; private set; }
     public ThemeSizing Sizing { get; private set; }
+    public ThemeVariant Variant { get; private set; }
 
     public void ChooseSizing(ThemeSizing sizing)
     {
         Sizing = sizing;
+        ApplyTheme();
+    }
+
+    public void ChooseVariant(ThemeVariant variant)
+    {
+        if (variant == Variant) return;
+        Variant = variant;
         ApplyTheme();
     }
 
@@ -245,7 +254,7 @@ public sealed class Shell : UserControl
 
     private void ApplyTheme()
     {
-        var theme = new Theme(Theme.Id, Sizing);
+        var theme = new Theme(Theme.Id, Sizing, Variant);
         RequestedTheme = theme.IsDark ? ElementTheme.Dark : ElementTheme.Light;
         Appearance.SetTheme(this, theme);
         // A UserControl paints no background of its own; its root does.

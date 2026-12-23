@@ -4,6 +4,7 @@ import SwiftUI
 /// Appearance, UI scale, platform options and theme families for this window.
 struct ThemePanel: View, Equatable {
   @Binding var theme: ThemeChoice
+  @Binding var variant: ThemeVariant
   @Binding var sizing: ThemeSizing
   @Binding var scaling: CGFloat
   @Binding var menuPresentation: MenuPresentation
@@ -13,6 +14,7 @@ struct ThemePanel: View, Equatable {
   var onFollowOmarchy: ((Bool) -> Void)?
 
   private let themeValue: ThemeChoice
+  private let variantValue: ThemeVariant
   private let sizingValue: ThemeSizing
   private let scalingValue: CGFloat
   private let menuPresentationValue: MenuPresentation
@@ -23,6 +25,7 @@ struct ThemePanel: View, Equatable {
 
   init(
     theme: Binding<ThemeChoice>,
+    variant: Binding<ThemeVariant> = .constant(.tinted),
     sizing: Binding<ThemeSizing>,
     scaling: Binding<CGFloat>,
     menuPresentation: Binding<MenuPresentation>,
@@ -32,6 +35,7 @@ struct ThemePanel: View, Equatable {
     onFollowOmarchy: ((Bool) -> Void)? = nil
   ) {
     self._theme = theme
+    self._variant = variant
     self._sizing = sizing
     self._scaling = scaling
     self._menuPresentation = menuPresentation
@@ -40,6 +44,7 @@ struct ThemePanel: View, Equatable {
     self.followingOmarchy = followingOmarchy
     self.onFollowOmarchy = onFollowOmarchy
     self.themeValue = theme.wrappedValue
+    self.variantValue = variant.wrappedValue
     self.sizingValue = sizing.wrappedValue
     self.scalingValue = scaling.wrappedValue
     self.menuPresentationValue = menuPresentation.wrappedValue
@@ -48,6 +53,7 @@ struct ThemePanel: View, Equatable {
 
   static func == (lhs: ThemePanel, rhs: ThemePanel) -> Bool {
     lhs.themeValue == rhs.themeValue
+      && lhs.variantValue == rhs.variantValue
       && lhs.sizingValue == rhs.sizingValue
       && lhs.scalingValue == rhs.scalingValue
       && lhs.menuPresentationValue == rhs.menuPresentationValue
@@ -88,6 +94,16 @@ struct ThemePanel: View, Equatable {
         )
         LazyVStack(alignment: .leading, spacing: 0) {
           VStack(alignment: .leading, spacing: vars.spacing2) {
+            SectionLabel { Text("Variant") }
+              .font(vars.labelTiny.font)
+            SegmentedControl(
+              items: [
+                SegmentedItem(value: ThemeVariant.tinted, label: "Tinted"),
+                SegmentedItem(value: ThemeVariant.minimal, label: "Minimal"),
+              ],
+              value: variant, onValueChange: { variant = $0 },
+              size: .small, stretch: true
+            )
             SectionLabel { Text("Scaling") }
               .font(vars.labelTiny.font)
             SegmentedControl(
@@ -156,8 +172,11 @@ struct ThemePanel: View, Equatable {
                 .font(vars.labelTiny.font)
                 .frame(height: vars.spacing5)
               LazyVGrid(columns: columns, spacing: vars.spacing2) {
+                let omarchyHalf = half(omarchy, dark: theme.dark)
                 tile(
-                  palette: ThemePreviewPalette(vars: half(omarchy, dark: theme.dark).themeVariables),
+                  palette: ThemePreviewPalette(
+                    vars: omarchyHalf.themeVariables.withVariant(
+                      variant, colorScheme: omarchyHalf.colorScheme)),
                   title: omarchy.title ?? "Omarchy",
                   selected: followingOmarchy,
                   action: { onFollowOmarchy?(true) }
@@ -197,7 +216,7 @@ struct ThemePanel: View, Equatable {
     var choice = theme
     choice.family = family.value
     return tile(
-      palette: ThemePreviewPalette.forTheme(choice.name),
+      palette: ThemePreviewPalette.forTheme(choice.name, variant: variant),
       title: family.title,
       selected: !followingOmarchy && family.value == theme.family,
       action: {

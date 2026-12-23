@@ -19,12 +19,15 @@ const DRAWN = [
 const rootTheme = (() => {
   const root = document.documentElement
   const applied = root.getAttribute('data-theme')
+  const variant = root.getAttribute('data-theme-variant')
   root.removeAttribute('data-theme')
+  root.removeAttribute('data-theme-variant')
   const computed = getComputedStyle(root)
   const values = Object.fromEntries(
     DRAWN.map(name => [name, computed.getPropertyValue(name)])
   )
   if (applied) root.setAttribute('data-theme', applied)
+  if (variant) root.setAttribute('data-theme-variant', variant)
   return values as CSSProperties
 })()
 

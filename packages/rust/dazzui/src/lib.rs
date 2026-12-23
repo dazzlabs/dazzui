@@ -24,12 +24,12 @@ pub use foundation::{
     Length, Profile, Size, State, StyledExt, Tint, Variant, baseline, content_area,
 };
 pub use generated::{
-    DEFAULT_THEME, DEFAULT_THEME_FAMILY, DRAWN_THEME_FAMILIES, THEME_FAMILIES, THEME_GROUPS,
-    THEME_META, THEMES, ThemeTokens,
+    DEFAULT_THEME, DEFAULT_THEME_FAMILY, DEFAULT_THEME_VARIANT, DRAWN_THEME_FAMILIES,
+    THEME_FAMILIES, THEME_GROUPS, THEME_META, THEME_VARIANTS, THEMES, ThemeTokens,
 };
 pub use theme::{
     ActiveTheme, Appearance, AppearanceMode, Theme, ThemeFamilyMeta, ThemeGroup, ThemeGroupInfo,
-    ThemeMeta, resolve_appearance, resolve_theme_name, themed,
+    ThemeMeta, ThemeVariant, resolve_appearance, resolve_theme_name, themed, themed_variant,
 };
 
 /// Installs what the kit needs app-wide: the theme, Lime Light until one

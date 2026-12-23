@@ -3,9 +3,12 @@ import {
   WeatherSunny20Regular as Sun,
 } from '@fluentui/react-icons'
 import {
+  applyThemeVariant,
   Button,
+  DEFAULT_THEME_VARIANT,
   FileTrigger,
   Icon,
+  isThemeVariant,
   OptionCard,
   SegmentedControl,
   Sidebar,
@@ -37,6 +40,37 @@ const scales = ['85', '100', '110', '115'].map(value => ({
   value,
   label: `${value}%`,
 }))
+
+const variants = [
+  { value: 'tinted', label: 'Tinted' },
+  { value: 'minimal', label: 'Minimal' },
+]
+
+function Variant() {
+  const [requested, setVariant] = useQuery('variant')
+  const variant =
+    requested && isThemeVariant(requested) ? requested : DEFAULT_THEME_VARIANT
+  useLayoutEffect(() => {
+    applyThemeVariant(variant)
+    return () => {
+      applyThemeVariant(DEFAULT_THEME_VARIANT)
+    }
+  }, [variant])
+
+  return (
+    <SidebarGroup>
+      <SidebarGroupLabel>Variant</SidebarGroupLabel>
+      <SegmentedControl
+        aria-label="Theme variant"
+        items={variants}
+        value={variant}
+        onValueChange={setVariant}
+        size="small"
+        stretch
+      />
+    </SidebarGroup>
+  )
+}
 
 /** The root also covers menus and dialogs rendered through a portal. */
 function Scaling() {
@@ -144,6 +178,7 @@ export function ThemePanel({
           <Icon icon={dark ? Moon : Sun} />
         </Toggle>
       </SidebarHeader>
+      <Variant />
       <Scaling />
       <SidebarContent>
         {FAMILY_GROUPS.map(({ title, families }) => (

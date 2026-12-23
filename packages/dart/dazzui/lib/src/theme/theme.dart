@@ -20,110 +20,125 @@ import '../widgets/key_cap_theme.dart';
 class ThemeData extends ThemeExtension<ThemeData> with DiagnosticableTreeMixin {
   /// Lime Light — warm paper, ink navy, acid green marker. The default,
   /// and the instance every other theme is written against.
-  static ThemeData limeLight() {
+  static ThemeData limeLight({ThemeVariant variant = ThemeVariant.tinted}) {
     return ThemeData(
-      vars: themeVariables,
+      vars: themeVariables.withVariant(variant, isDark: false),
       brightness: Brightness.light,
+      variant: variant,
     );
   }
 
   /// Cobalt Light — clear blue on a pale blue canvas.
-  static ThemeData cobaltLight() {
+  static ThemeData cobaltLight({ThemeVariant variant = ThemeVariant.tinted}) {
     return ThemeData(
-      vars: themeVariablesCobaltLight,
+      vars: themeVariablesCobaltLight.withVariant(variant, isDark: false),
       brightness: Brightness.light,
+      variant: variant,
     );
   }
 
   /// Cobalt Dark — sky blue on a deep navy canvas.
-  static ThemeData cobaltDark() {
+  static ThemeData cobaltDark({ThemeVariant variant = ThemeVariant.tinted}) {
     return ThemeData(
-      vars: themeVariablesCobaltDark,
+      vars: themeVariablesCobaltDark.withVariant(variant, isDark: true),
       brightness: Brightness.dark,
+      variant: variant,
     );
   }
 
   /// Lime Dark — the same pair with the roles swapped.
-  static ThemeData limeDark() {
+  static ThemeData limeDark({ThemeVariant variant = ThemeVariant.tinted}) {
     return ThemeData(
-      vars: themeVariablesLimeDark,
+      vars: themeVariablesLimeDark.withVariant(variant, isDark: true),
       brightness: Brightness.dark,
+      variant: variant,
     );
   }
 
   /// Frost Light — slate-grey paper with a teal accent.
-  static ThemeData frostLight() {
+  static ThemeData frostLight({ThemeVariant variant = ThemeVariant.tinted}) {
     return ThemeData(
-      vars: themeVariablesFrostLight,
+      vars: themeVariablesFrostLight.withVariant(variant, isDark: false),
       brightness: Brightness.light,
+      variant: variant,
     );
   }
 
   /// Frost Dark — the same teal over a deep blue-slate canvas.
-  static ThemeData frostDark() {
+  static ThemeData frostDark({ThemeVariant variant = ThemeVariant.tinted}) {
     return ThemeData(
-      vars: themeVariablesFrostDark,
+      vars: themeVariablesFrostDark.withVariant(variant, isDark: true),
       brightness: Brightness.dark,
+      variant: variant,
     );
   }
 
   /// Graphite Light — monochrome, and the one family with tighter corners.
-  static ThemeData graphiteLight() {
+  static ThemeData graphiteLight({ThemeVariant variant = ThemeVariant.tinted}) {
     return ThemeData(
-      vars: themeVariablesGraphiteLight,
+      vars: themeVariablesGraphiteLight.withVariant(variant, isDark: false),
       brightness: Brightness.light,
+      variant: variant,
     );
   }
 
   /// Graphite Dark — the same, inverted: a near-white accent on near-black.
-  static ThemeData graphiteDark() {
+  static ThemeData graphiteDark({ThemeVariant variant = ThemeVariant.tinted}) {
     return ThemeData(
-      vars: themeVariablesGraphiteDark,
+      vars: themeVariablesGraphiteDark.withVariant(variant, isDark: true),
       brightness: Brightness.dark,
+      variant: variant,
     );
   }
 
   /// Ember Light — warm paper with a copper accent.
-  static ThemeData emberLight() {
+  static ThemeData emberLight({ThemeVariant variant = ThemeVariant.tinted}) {
     return ThemeData(
-      vars: themeVariablesEmberLight,
+      vars: themeVariablesEmberLight.withVariant(variant, isDark: false),
       brightness: Brightness.light,
+      variant: variant,
     );
   }
 
   /// Ember Dark — a charcoal canvas with that copper lifted to an amber.
-  static ThemeData emberDark() {
+  static ThemeData emberDark({ThemeVariant variant = ThemeVariant.tinted}) {
     return ThemeData(
-      vars: themeVariablesEmberDark,
+      vars: themeVariablesEmberDark.withVariant(variant, isDark: true),
       brightness: Brightness.dark,
+      variant: variant,
     );
   }
 
   /// Nocturne Light — cool white paper, blue-grey ink, a blurple accent.
-  static ThemeData nocturneLight() {
+  static ThemeData nocturneLight({ThemeVariant variant = ThemeVariant.tinted}) {
     return ThemeData(
-      vars: themeVariablesNocturneLight,
+      vars: themeVariablesNocturneLight.withVariant(variant, isDark: false),
       brightness: Brightness.light,
+      variant: variant,
     );
   }
 
   /// Nocturne Dark — a blue-grey near-black, with the same blurple lifted.
-  static ThemeData nocturneDark() {
+  static ThemeData nocturneDark({ThemeVariant variant = ThemeVariant.tinted}) {
     return ThemeData(
-      vars: themeVariablesNocturneDark,
+      vars: themeVariablesNocturneDark.withVariant(variant, isDark: true),
       brightness: Brightness.dark,
+      variant: variant,
     );
   }
 
   /// Creates a dark theme — Lime Dark under its older name.
-  static ThemeData dark() => limeDark();
+  static ThemeData dark({ThemeVariant variant = ThemeVariant.tinted}) =>
+      limeDark(variant: variant);
 
   /// Creates a light theme — Lime Light under its older name.
-  static ThemeData light() => limeLight();
+  static ThemeData light({ThemeVariant variant = ThemeVariant.tinted}) =>
+      limeLight(variant: variant);
 
   const ThemeData({
     this.vars = themeVariables,
     required this.brightness,
+    this.variant = ThemeVariant.tinted,
     this.badgeTheme = const BadgeThemeData(),
     this.buttonTheme = const ButtonThemeData(),
     this.calloutTheme = const CalloutThemeData(),
@@ -137,6 +152,19 @@ class ThemeData extends ThemeExtension<ThemeData> with DiagnosticableTreeMixin {
 
   /// The brightness of the design theme.
   final Brightness brightness;
+
+  /// The orthogonal theme variant (`tinted` or `minimal`).
+  final ThemeVariant variant;
+
+  /// Returns a copy wearing [variant], updating surface, ink and border tokens
+  /// while keeping this theme's accent ramp, corners and metrics.
+  ThemeData withVariant(ThemeVariant variant) {
+    if (variant == this.variant) return this;
+    return copyWith(
+      vars: vars.withVariant(variant, isDark: brightness == Brightness.dark),
+      variant: variant,
+    );
+  }
 
   /// The badge theme of the design theme.
   final BadgeThemeData badgeTheme;
@@ -162,6 +190,7 @@ class ThemeData extends ThemeExtension<ThemeData> with DiagnosticableTreeMixin {
   ThemeData copyWith({
     ThemeVariables? vars,
     Brightness? brightness,
+    ThemeVariant? variant,
     BadgeThemeData? badgeTheme,
     ButtonThemeData? buttonTheme,
     CalloutThemeData? calloutTheme,
@@ -172,6 +201,7 @@ class ThemeData extends ThemeExtension<ThemeData> with DiagnosticableTreeMixin {
     return ThemeData(
       vars: vars ?? this.vars,
       brightness: brightness ?? this.brightness,
+      variant: variant ?? this.variant,
       badgeTheme: badgeTheme ?? this.badgeTheme,
       buttonTheme: buttonTheme ?? this.buttonTheme,
       calloutTheme: calloutTheme ?? this.calloutTheme,
@@ -191,6 +221,7 @@ class ThemeData extends ThemeExtension<ThemeData> with DiagnosticableTreeMixin {
     return ThemeData(
       vars: t < 0.5 ? vars : other.vars,
       brightness: t < 0.5 ? brightness : other.brightness,
+      variant: t < 0.5 ? variant : other.variant,
       badgeTheme: t < 0.5 ? badgeTheme : other.badgeTheme,
       buttonTheme: t < 0.5 ? buttonTheme : other.buttonTheme,
       calloutTheme: t < 0.5 ? calloutTheme : other.calloutTheme,
@@ -204,6 +235,7 @@ class ThemeData extends ThemeExtension<ThemeData> with DiagnosticableTreeMixin {
   int get hashCode => Object.hash(
     vars,
     brightness,
+    variant,
     badgeTheme,
     buttonTheme,
     calloutTheme,
@@ -222,6 +254,7 @@ class ThemeData extends ThemeExtension<ThemeData> with DiagnosticableTreeMixin {
     return other is ThemeData &&
         other.vars == vars &&
         other.brightness == brightness &&
+        other.variant == variant &&
         other.badgeTheme == badgeTheme &&
         other.buttonTheme == buttonTheme &&
         other.calloutTheme == calloutTheme &&
@@ -235,6 +268,7 @@ class ThemeData extends ThemeExtension<ThemeData> with DiagnosticableTreeMixin {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty('brightness', brightness))
+      ..add(DiagnosticsProperty('variant', variant))
       ..add(DiagnosticsProperty('badgeTheme', badgeTheme))
       ..add(DiagnosticsProperty('buttonTheme', buttonTheme))
       ..add(DiagnosticsProperty('calloutTheme', calloutTheme))

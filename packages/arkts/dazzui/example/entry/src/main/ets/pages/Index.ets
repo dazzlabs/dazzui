@@ -1,8 +1,8 @@
 import { FrameCallback, LengthMetrics } from '@kit.ArkUI'
 import {
   DazzTheme, DazzTokens, DazzButton, DazzIconButton, DazzIcon, DazzBadge,
-  DazzSearchField, DazzSelect, DazzDivider, DazzSizing, DazzSectionLabel,
-  DazzSidebarProvider,
+  DazzSearchField, DazzSelect, DazzSegmentedControl, DazzDivider, DazzSizing,
+  DazzThemeVariant, DazzSectionLabel, DazzSidebarProvider,
 } from '@dazzlabs/dazzui'
 import { STORIES } from '../generated/Stories'
 import { THEME_GROUPS } from '../generated/Themes'
@@ -32,14 +32,15 @@ struct GallerySearch {
 @Component
 struct Index {
   @LocalStorageProp('themeName') theme: string = 'lime-light'
+  @LocalStorageProp('variant') variant: DazzThemeVariant = 'tinted'
   @LocalStorageProp('sizing') sizing: DazzSizing = 'design'
   @LocalStorageProp('page') selected: string = ''
   @LocalBuilder gallery() {
-    Gallery({ theme: this.$theme, sizing: this.$sizing, selected: this.$selected })
+    Gallery({ theme: this.$theme, variant: this.$variant, sizing: this.$sizing, selected: this.$selected })
   }
   build() {
     Column() {
-      DazzTheme({ name: this.theme, sizing: this.sizing, content: this.gallery })
+      DazzTheme({ name: this.theme, variant: this.variant, sizing: this.sizing, content: this.gallery })
     }.width('100%').height('100%')
   }
 }
@@ -48,6 +49,7 @@ struct Index {
 struct Gallery {
   @Consume('dazzui.theme') tokens: DazzTokens
   @Link theme: string
+  @Link variant: DazzThemeVariant
   @Link sizing: DazzSizing
   @Link selected: string
   @Provide('dazzui.navigation') pageNavigation: SceneNavigation = new SceneNavigation()
@@ -195,6 +197,14 @@ struct Gallery {
       DazzDivider()
       Scroll() {
         Column({ space: this.tokens.metric('spacing.2') }) {
+          Column({ space: this.tokens.metric('spacing.2') }) {
+            DazzSectionLabel({ label: 'Variant' })
+            DazzSegmentedControl({
+              items: [{ value: 'tinted', label: 'Tinted' }, { value: 'minimal', label: 'Minimal' }],
+              value: this.variant, controlSize: 'small', accessibilityLabel: 'Theme variant',
+              onValueChange: (value: string) => { this.variant = value === 'minimal' ? 'minimal' : 'tinted' },
+            }).id('variant-select')
+          }.alignItems(HorizontalAlign.Start).width('100%')
           Column({ space: this.tokens.metric('spacing.2') }) {
             DazzSectionLabel({ label: 'Sizing' })
             DazzSelect({ options: [{ value: 'design', label: 'Design sizes' }, { value: 'system', label: 'System controls' }],

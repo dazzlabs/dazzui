@@ -3814,3 +3814,57 @@
   color-scheme: dark;
 }
 
+[data-theme-variant='minimal'],
+[data-theme][data-theme-variant='minimal'],
+[data-theme-variant='minimal'] [data-theme$='-light']:not([data-theme-variant='tinted']) {
+  --color-border: #09090b14;
+  --color-border-muted: #71717a;
+  --color-border-strong: #09090b1f;
+  --color-canvas: #f4f4f5;
+  --color-content: #09090b;
+  --color-content-faint: #a1a1aa;
+  --color-content-muted: #5c5c66;
+  --color-content-nav: #52525b;
+  --color-content-secondary: #3f3f46;
+  --color-content-subtle: #6b6b76;
+  --color-surface: #ffffff;
+  --color-surface-chrome: #ffffff;
+  --color-surface-column: #fafafa;
+  --color-surface-grouped: #fafafa;
+  --color-surface-inset: #f4f4f5;
+  --color-surface-muted: #ffffff;
+  --color-surface-overlay: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-subtle: #09090b0f;
+  --color-surface-sunken: #e4e4e7;
+  --dialog-scrim-color: var(--color-content);
+  color-scheme: light;
+}
+
+[data-theme$='-dark'][data-theme-variant='minimal'],
+[data-theme$='-dark'] [data-theme-variant='minimal']:not([data-theme$='-light']),
+[data-theme-variant='minimal'] [data-theme$='-dark']:not([data-theme-variant='tinted']) {
+  --color-border: #ffffff17;
+  --color-border-muted: #fafafa66;
+  --color-border-strong: #ffffff24;
+  --color-canvas: #050507;
+  --color-content: #fafafa;
+  --color-content-faint: #63636e;
+  --color-content-muted: #a1a1aa;
+  --color-content-nav: #a1a1aa;
+  --color-content-secondary: #d4d4d8;
+  --color-content-subtle: #8b8b96;
+  --color-surface: #09090b;
+  --color-surface-chrome: #09090b;
+  --color-surface-column: #0c0c0f;
+  --color-surface-grouped: #111114;
+  --color-surface-inset: #18181b;
+  --color-surface-muted: #0e0e11;
+  --color-surface-overlay: #121215;
+  --color-surface-raised: #3f3f46;
+  --color-surface-subtle: #ffffff12;
+  --color-surface-sunken: #27272a;
+  --dialog-scrim-color: var(--color-content);
+  color-scheme: dark;
+}
+

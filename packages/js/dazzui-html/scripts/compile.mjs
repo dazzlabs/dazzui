@@ -141,7 +141,7 @@ function scopeTokenSheet(cssText, from, controlCssText = '') {
     const selectors = rule.selectors.map(sel => {
       const trimmed = sel.trim()
       if (trimmed === ':root') return ROOT
-      if (trimmed.startsWith('[data-theme=')) return `${ROOT}${trimmed}`
+      if (trimmed.startsWith('[data-theme')) return `${ROOT}${trimmed}`
       return trimmed.replace(/:root\b/g, ROOT)
     })
     rule.selectors = selectors

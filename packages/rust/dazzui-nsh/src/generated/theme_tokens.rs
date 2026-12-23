@@ -16893,306 +16893,823 @@ pub const LIME_DARK: ThemeTokens = ThemeTokens {
     ..LIME_LIGHT
 };
 
+/// Returns a copy of `tokens` with minimal neutral surfaces, inks and borders.
+pub const fn with_minimal(mut tokens: ThemeTokens, dark: bool) -> ThemeTokens {
+    if dark {
+        tokens.color_border = Color(0xffffff17);
+        tokens.color_border_muted = Color(0xfafafa66);
+        tokens.color_border_strong = Color(0xffffff24);
+        tokens.color_canvas = Color(0x050507ff);
+        tokens.color_content = Color(0xfafafaff);
+        tokens.color_content_faint = Color(0x63636eff);
+        tokens.color_content_muted = Color(0xa1a1aaff);
+        tokens.color_content_nav = Color(0xa1a1aaff);
+        tokens.color_content_secondary = Color(0xd4d4d8ff);
+        tokens.color_content_subtle = Color(0x8b8b96ff);
+        tokens.color_surface = Color(0x09090bff);
+        tokens.color_surface_chrome = Color(0x09090bff);
+        tokens.color_surface_column = Color(0x0c0c0fff);
+        tokens.color_surface_grouped = Color(0x111114ff);
+        tokens.color_surface_inset = Color(0x18181bff);
+        tokens.color_surface_muted = Color(0x0e0e11ff);
+        tokens.color_surface_overlay = Color(0x121215ff);
+        tokens.color_surface_raised = Color(0x3f3f46ff);
+        tokens.color_surface_subtle = Color(0xffffff12);
+        tokens.color_surface_sunken = Color(0x27272aff);
+        tokens.control_color_filled_content_disabled = Paint::Color(Color(0x63636eff), 1.0);
+        tokens.control_color_filled_surface_disabled = Paint::Color(Color(0x27272aff), 1.0);
+        tokens.control_color_normal_border_hovered = Paint::Color(Color(0xffffff24), 1.0);
+        tokens.control_color_normal_border_normal = Paint::Color(Color(0xffffff24), 1.0);
+        tokens.control_color_normal_border_pressed = Paint::Color(Color(0xffffff24), 0.9);
+        tokens.control_color_normal_content_disabled = Paint::Color(Color(0x63636eff), 1.0);
+        tokens.control_color_normal_content_hovered = Paint::Color(Color(0xfafafaff), 1.0);
+        tokens.control_color_normal_content_normal = Paint::Color(Color(0xfafafaff), 1.0);
+        tokens.control_color_normal_content_pressed = Paint::Color(Color(0xfafafaff), 0.9);
+        tokens.control_color_normal_surface_disabled = Paint::Color(Color(0x27272aff), 1.0);
+        tokens.control_color_normal_surface_hovered = Paint::Color(Color(0xffffff12), 1.0);
+        tokens.control_color_normal_surface_normal = Paint::Color(Color(0x09090bff), 1.0);
+        tokens.control_color_normal_surface_pressed = Paint::Color(Color(0xffffff12), 0.9);
+        tokens.control_color_outlined_content_disabled = Paint::Color(Color(0x63636eff), 1.0);
+        tokens.control_color_outlined_surface_disabled = Paint::Color(Color(0x27272aff), 1.0);
+        tokens.control_color_plain_content_disabled = Paint::Color(Color(0x63636eff), 1.0);
+        tokens.control_color_recessed_content_disabled = Paint::Color(Color(0x63636eff), 1.0);
+        tokens.control_color_recessed_content_hovered = Paint::Color(Color(0xfafafaff), 1.0);
+        tokens.control_color_recessed_content_normal = Paint::Color(Color(0xfafafaff), 1.0);
+        tokens.control_color_recessed_content_pressed = Paint::Color(Color(0xfafafaff), 0.9);
+        tokens.control_color_recessed_surface_disabled = Paint::Color(Color(0x27272aff), 1.0);
+        tokens.control_color_recessed_surface_hovered = Paint::Color(Color(0x27272aff), 1.0);
+        tokens.control_color_recessed_surface_normal = Paint::Color(Color(0x18181bff), 1.0);
+        tokens.control_color_recessed_surface_pressed = Paint::Color(Color(0x27272aff), 0.9);
+        tokens.control_color_tinted_content_disabled = Paint::Color(Color(0x63636eff), 1.0);
+        tokens.control_color_tinted_surface_disabled = Paint::Color(Color(0x27272aff), 1.0);
+        tokens.dialog_scrim = Paint::Color(Color(0xfafafaff), 0.25);
+        tokens.color_field_label = Color(0xa1a1aaff);
+    } else {
+        tokens.color_border = Color(0x09090b14);
+        tokens.color_border_muted = Color(0x71717aff);
+        tokens.color_border_strong = Color(0x09090b1f);
+        tokens.color_canvas = Color(0xf4f4f5ff);
+        tokens.color_content = Color(0x09090bff);
+        tokens.color_content_faint = Color(0xa1a1aaff);
+        tokens.color_content_muted = Color(0x5c5c66ff);
+        tokens.color_content_nav = Color(0x52525bff);
+        tokens.color_content_secondary = Color(0x3f3f46ff);
+        tokens.color_content_subtle = Color(0x6b6b76ff);
+        tokens.color_surface = Color(0xffffffff);
+        tokens.color_surface_chrome = Color(0xffffffff);
+        tokens.color_surface_column = Color(0xfafafaff);
+        tokens.color_surface_grouped = Color(0xfafafaff);
+        tokens.color_surface_inset = Color(0xf4f4f5ff);
+        tokens.color_surface_muted = Color(0xffffffff);
+        tokens.color_surface_overlay = Color(0xffffffff);
+        tokens.color_surface_raised = Color(0xffffffff);
+        tokens.color_surface_subtle = Color(0x09090b0f);
+        tokens.color_surface_sunken = Color(0xe4e4e7ff);
+        tokens.control_color_filled_content_disabled = Paint::Color(Color(0xa1a1aaff), 1.0);
+        tokens.control_color_filled_surface_disabled = Paint::Color(Color(0xe4e4e7ff), 1.0);
+        tokens.control_color_normal_border_hovered = Paint::Color(Color(0x09090b1f), 1.0);
+        tokens.control_color_normal_border_normal = Paint::Color(Color(0x09090b1f), 1.0);
+        tokens.control_color_normal_border_pressed = Paint::Color(Color(0x09090b1f), 0.9);
+        tokens.control_color_normal_content_disabled = Paint::Color(Color(0xa1a1aaff), 1.0);
+        tokens.control_color_normal_content_hovered = Paint::Color(Color(0x09090bff), 1.0);
+        tokens.control_color_normal_content_normal = Paint::Color(Color(0x09090bff), 1.0);
+        tokens.control_color_normal_content_pressed = Paint::Color(Color(0x09090bff), 0.9);
+        tokens.control_color_normal_surface_disabled = Paint::Color(Color(0xe4e4e7ff), 1.0);
+        tokens.control_color_normal_surface_hovered = Paint::Color(Color(0x09090b0f), 1.0);
+        tokens.control_color_normal_surface_normal = Paint::Color(Color(0xffffffff), 1.0);
+        tokens.control_color_normal_surface_pressed = Paint::Color(Color(0x09090b0f), 0.9);
+        tokens.control_color_outlined_content_disabled = Paint::Color(Color(0xa1a1aaff), 1.0);
+        tokens.control_color_outlined_surface_disabled = Paint::Color(Color(0xe4e4e7ff), 1.0);
+        tokens.control_color_plain_content_disabled = Paint::Color(Color(0xa1a1aaff), 1.0);
+        tokens.control_color_recessed_content_disabled = Paint::Color(Color(0xa1a1aaff), 1.0);
+        tokens.control_color_recessed_content_hovered = Paint::Color(Color(0x09090bff), 1.0);
+        tokens.control_color_recessed_content_normal = Paint::Color(Color(0x09090bff), 1.0);
+        tokens.control_color_recessed_content_pressed = Paint::Color(Color(0x09090bff), 0.9);
+        tokens.control_color_recessed_surface_disabled = Paint::Color(Color(0xe4e4e7ff), 1.0);
+        tokens.control_color_recessed_surface_hovered = Paint::Color(Color(0xe4e4e7ff), 1.0);
+        tokens.control_color_recessed_surface_normal = Paint::Color(Color(0xf4f4f5ff), 1.0);
+        tokens.control_color_recessed_surface_pressed = Paint::Color(Color(0xe4e4e7ff), 0.9);
+        tokens.control_color_tinted_content_disabled = Paint::Color(Color(0xa1a1aaff), 1.0);
+        tokens.control_color_tinted_surface_disabled = Paint::Color(Color(0xe4e4e7ff), 1.0);
+        tokens.dialog_scrim = Paint::Color(Color(0x09090bff), 0.25);
+        tokens.color_field_label = Color(0x5c5c66ff);
+    }
+    tokens
+}
+
+pub const LIME_LIGHT_MINIMAL: ThemeTokens = with_minimal(LIME_LIGHT, false);
+
+pub const COBALT_LIGHT_MINIMAL: ThemeTokens = with_minimal(COBALT_LIGHT, false);
+
+pub const COBALT_DARK_MINIMAL: ThemeTokens = ThemeTokens {
+    control_color_filled_content_hovered: Paint::Tinted(
+        &[
+            Color(0x061d3bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+        ],
+        1.0,
+    ),
+    control_color_filled_content_normal: Paint::Tinted(
+        &[
+            Color(0x061d3bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+        ],
+        1.0,
+    ),
+    control_color_filled_content_pressed: Paint::Tinted(
+        &[
+            Color(0x061d3bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+        ],
+        0.9,
+    ),
+    ..with_minimal(COBALT_DARK, true)
+};
+
+pub const FROST_LIGHT_MINIMAL: ThemeTokens = with_minimal(FROST_LIGHT, false);
+
+pub const FROST_DARK_MINIMAL: ThemeTokens = ThemeTokens {
+    control_color_filled_content_hovered: Paint::Tinted(
+        &[
+            Color(0x04171dff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+        ],
+        1.0,
+    ),
+    control_color_filled_content_normal: Paint::Tinted(
+        &[
+            Color(0x04171dff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+        ],
+        1.0,
+    ),
+    control_color_filled_content_pressed: Paint::Tinted(
+        &[
+            Color(0x04171dff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+        ],
+        0.9,
+    ),
+    ..with_minimal(FROST_DARK, true)
+};
+
+pub const GRAPHITE_LIGHT_MINIMAL: ThemeTokens = with_minimal(GRAPHITE_LIGHT, false);
+
+pub const GRAPHITE_DARK_MINIMAL: ThemeTokens = ThemeTokens {
+    control_color_filled_content_hovered: Paint::Tinted(
+        &[
+            Color(0x131316ff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+        ],
+        1.0,
+    ),
+    control_color_filled_content_normal: Paint::Tinted(
+        &[
+            Color(0x131316ff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+        ],
+        1.0,
+    ),
+    control_color_filled_content_pressed: Paint::Tinted(
+        &[
+            Color(0x131316ff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+        ],
+        0.9,
+    ),
+    ..with_minimal(GRAPHITE_DARK, true)
+};
+
+pub const EMBER_LIGHT_MINIMAL: ThemeTokens = with_minimal(EMBER_LIGHT, false);
+
+pub const EMBER_DARK_MINIMAL: ThemeTokens = ThemeTokens {
+    control_color_filled_content_hovered: Paint::Tinted(
+        &[
+            Color(0x241206ff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+        ],
+        1.0,
+    ),
+    control_color_filled_content_normal: Paint::Tinted(
+        &[
+            Color(0x241206ff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+        ],
+        1.0,
+    ),
+    control_color_filled_content_pressed: Paint::Tinted(
+        &[
+            Color(0x241206ff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+        ],
+        0.9,
+    ),
+    ..with_minimal(EMBER_DARK, true)
+};
+
+pub const NOCTURNE_LIGHT_MINIMAL: ThemeTokens = with_minimal(NOCTURNE_LIGHT, false);
+
+pub const NOCTURNE_DARK_MINIMAL: ThemeTokens = ThemeTokens {
+    control_color_filled_content_hovered: Paint::Tinted(
+        &[
+            Color(0x161826ff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+        ],
+        1.0,
+    ),
+    control_color_filled_content_normal: Paint::Tinted(
+        &[
+            Color(0x161826ff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+        ],
+        1.0,
+    ),
+    control_color_filled_content_pressed: Paint::Tinted(
+        &[
+            Color(0x161826ff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+        ],
+        0.9,
+    ),
+    ..with_minimal(NOCTURNE_DARK, true)
+};
+
+pub const OMARCHY_TOKYO_NIGHT_LIGHT_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_TOKYO_NIGHT_LIGHT, false);
+
+pub const OMARCHY_TOKYO_NIGHT_DARK_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_TOKYO_NIGHT_DARK, true);
+
+pub const OMARCHY_ANDURIL_BLUECHIP_LIGHT_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_ANDURIL_BLUECHIP_LIGHT, false);
+
+pub const OMARCHY_ANDURIL_BLUECHIP_DARK_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_ANDURIL_BLUECHIP_DARK, true);
+
+pub const OMARCHY_CATPPUCCIN_LIGHT_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_CATPPUCCIN_LIGHT, false);
+
+pub const OMARCHY_CATPPUCCIN_DARK_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_CATPPUCCIN_DARK, true);
+
+pub const OMARCHY_CATPPUCCIN_LATTE_LIGHT_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_CATPPUCCIN_LATTE_LIGHT, false);
+
+pub const OMARCHY_CATPPUCCIN_LATTE_DARK_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_CATPPUCCIN_LATTE_DARK, true);
+
+pub const OMARCHY_ETHEREAL_LIGHT_MINIMAL: ThemeTokens = with_minimal(OMARCHY_ETHEREAL_LIGHT, false);
+
+pub const OMARCHY_ETHEREAL_DARK_MINIMAL: ThemeTokens = with_minimal(OMARCHY_ETHEREAL_DARK, true);
+
+pub const OMARCHY_EVERFOREST_LIGHT_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_EVERFOREST_LIGHT, false);
+
+pub const OMARCHY_EVERFOREST_DARK_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_EVERFOREST_DARK, true);
+
+pub const OMARCHY_FLEXOKI_LIGHT_LIGHT_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_FLEXOKI_LIGHT_LIGHT, false);
+
+pub const OMARCHY_FLEXOKI_LIGHT_DARK_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_FLEXOKI_LIGHT_DARK, true);
+
+pub const OMARCHY_GRUVBOX_LIGHT_MINIMAL: ThemeTokens = with_minimal(OMARCHY_GRUVBOX_LIGHT, false);
+
+pub const OMARCHY_GRUVBOX_DARK_MINIMAL: ThemeTokens = with_minimal(OMARCHY_GRUVBOX_DARK, true);
+
+pub const OMARCHY_HACKERMAN_LIGHT_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_HACKERMAN_LIGHT, false);
+
+pub const OMARCHY_HACKERMAN_DARK_MINIMAL: ThemeTokens = with_minimal(OMARCHY_HACKERMAN_DARK, true);
+
+pub const OMARCHY_JADE_HORSE_LIGHT_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_JADE_HORSE_LIGHT, false);
+
+pub const OMARCHY_JADE_HORSE_DARK_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_JADE_HORSE_DARK, true);
+
+pub const OMARCHY_KANAGAWA_LIGHT_MINIMAL: ThemeTokens = with_minimal(OMARCHY_KANAGAWA_LIGHT, false);
+
+pub const OMARCHY_KANAGAWA_DARK_MINIMAL: ThemeTokens = with_minimal(OMARCHY_KANAGAWA_DARK, true);
+
+pub const OMARCHY_LAST_HORIZON_LIGHT_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_LAST_HORIZON_LIGHT, false);
+
+pub const OMARCHY_LAST_HORIZON_DARK_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_LAST_HORIZON_DARK, true);
+
+pub const OMARCHY_LUMON_LIGHT_MINIMAL: ThemeTokens = with_minimal(OMARCHY_LUMON_LIGHT, false);
+
+pub const OMARCHY_LUMON_DARK_MINIMAL: ThemeTokens = with_minimal(OMARCHY_LUMON_DARK, true);
+
+pub const OMARCHY_LUPINE_LIGHT_MINIMAL: ThemeTokens = with_minimal(OMARCHY_LUPINE_LIGHT, false);
+
+pub const OMARCHY_LUPINE_DARK_MINIMAL: ThemeTokens = with_minimal(OMARCHY_LUPINE_DARK, true);
+
+pub const OMARCHY_MATTE_BLACK_LIGHT_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_MATTE_BLACK_LIGHT, false);
+
+pub const OMARCHY_MATTE_BLACK_DARK_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_MATTE_BLACK_DARK, true);
+
+pub const OMARCHY_MIASMA_LIGHT_MINIMAL: ThemeTokens = with_minimal(OMARCHY_MIASMA_LIGHT, false);
+
+pub const OMARCHY_MIASMA_DARK_MINIMAL: ThemeTokens = with_minimal(OMARCHY_MIASMA_DARK, true);
+
+pub const OMARCHY_NORD_LIGHT_MINIMAL: ThemeTokens = with_minimal(OMARCHY_NORD_LIGHT, false);
+
+pub const OMARCHY_NORD_DARK_MINIMAL: ThemeTokens = with_minimal(OMARCHY_NORD_DARK, true);
+
+pub const OMARCHY_RETRO_82_LIGHT_MINIMAL: ThemeTokens = with_minimal(OMARCHY_RETRO_82_LIGHT, false);
+
+pub const OMARCHY_RETRO_82_DARK_MINIMAL: ThemeTokens = with_minimal(OMARCHY_RETRO_82_DARK, true);
+
+pub const OMARCHY_RISTRETTO_LIGHT_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_RISTRETTO_LIGHT, false);
+
+pub const OMARCHY_RISTRETTO_DARK_MINIMAL: ThemeTokens = with_minimal(OMARCHY_RISTRETTO_DARK, true);
+
+pub const OMARCHY_ROSE_PINE_LIGHT_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_ROSE_PINE_LIGHT, false);
+
+pub const OMARCHY_ROSE_PINE_DARK_MINIMAL: ThemeTokens = with_minimal(OMARCHY_ROSE_PINE_DARK, true);
+
+pub const OMARCHY_SOLITUDE_LIGHT_MINIMAL: ThemeTokens = with_minimal(OMARCHY_SOLITUDE_LIGHT, false);
+
+pub const OMARCHY_SOLITUDE_DARK_MINIMAL: ThemeTokens = with_minimal(OMARCHY_SOLITUDE_DARK, true);
+
+pub const OMARCHY_STARSHIP_LIGHT_MINIMAL: ThemeTokens = with_minimal(OMARCHY_STARSHIP_LIGHT, false);
+
+pub const OMARCHY_STARSHIP_DARK_MINIMAL: ThemeTokens = with_minimal(OMARCHY_STARSHIP_DARK, true);
+
+pub const OMARCHY_VANTABLACK_LIGHT_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_VANTABLACK_LIGHT, false);
+
+pub const OMARCHY_VANTABLACK_DARK_MINIMAL: ThemeTokens =
+    with_minimal(OMARCHY_VANTABLACK_DARK, true);
+
+pub const OMARCHY_WHITE_LIGHT_MINIMAL: ThemeTokens = with_minimal(OMARCHY_WHITE_LIGHT, false);
+
+pub const OMARCHY_WHITE_DARK_MINIMAL: ThemeTokens = with_minimal(OMARCHY_WHITE_DARK, true);
+
+pub const LIME_DARK_MINIMAL: ThemeTokens = ThemeTokens {
+    control_color_filled_content_hovered: Paint::Tinted(
+        &[
+            Color(0x111c2eff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+        ],
+        1.0,
+    ),
+    control_color_filled_content_normal: Paint::Tinted(
+        &[
+            Color(0x111c2eff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+        ],
+        1.0,
+    ),
+    control_color_filled_content_pressed: Paint::Tinted(
+        &[
+            Color(0x111c2eff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+            Color(0x09090bff),
+        ],
+        0.9,
+    ),
+    ..with_minimal(LIME_DARK, true)
+};
+
 /// Every theme, by the name React selects it with (`data-theme`).
 pub static THEMES: &[ThemeEntry] = &[
     ThemeEntry {
         name: "lime-light",
         dark: false,
         tokens: &LIME_LIGHT,
+        minimal: &LIME_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "cobalt-light",
         dark: false,
         tokens: &COBALT_LIGHT,
+        minimal: &COBALT_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "cobalt-dark",
         dark: true,
         tokens: &COBALT_DARK,
+        minimal: &COBALT_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "frost-light",
         dark: false,
         tokens: &FROST_LIGHT,
+        minimal: &FROST_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "frost-dark",
         dark: true,
         tokens: &FROST_DARK,
+        minimal: &FROST_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "graphite-light",
         dark: false,
         tokens: &GRAPHITE_LIGHT,
+        minimal: &GRAPHITE_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "graphite-dark",
         dark: true,
         tokens: &GRAPHITE_DARK,
+        minimal: &GRAPHITE_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "ember-light",
         dark: false,
         tokens: &EMBER_LIGHT,
+        minimal: &EMBER_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "ember-dark",
         dark: true,
         tokens: &EMBER_DARK,
+        minimal: &EMBER_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "nocturne-light",
         dark: false,
         tokens: &NOCTURNE_LIGHT,
+        minimal: &NOCTURNE_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "nocturne-dark",
         dark: true,
         tokens: &NOCTURNE_DARK,
+        minimal: &NOCTURNE_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-tokyo-night-light",
         dark: false,
         tokens: &OMARCHY_TOKYO_NIGHT_LIGHT,
+        minimal: &OMARCHY_TOKYO_NIGHT_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-tokyo-night-dark",
         dark: true,
         tokens: &OMARCHY_TOKYO_NIGHT_DARK,
+        minimal: &OMARCHY_TOKYO_NIGHT_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-anduril-bluechip-light",
         dark: false,
         tokens: &OMARCHY_ANDURIL_BLUECHIP_LIGHT,
+        minimal: &OMARCHY_ANDURIL_BLUECHIP_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-anduril-bluechip-dark",
         dark: true,
         tokens: &OMARCHY_ANDURIL_BLUECHIP_DARK,
+        minimal: &OMARCHY_ANDURIL_BLUECHIP_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-catppuccin-light",
         dark: false,
         tokens: &OMARCHY_CATPPUCCIN_LIGHT,
+        minimal: &OMARCHY_CATPPUCCIN_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-catppuccin-dark",
         dark: true,
         tokens: &OMARCHY_CATPPUCCIN_DARK,
+        minimal: &OMARCHY_CATPPUCCIN_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-catppuccin-latte-light",
         dark: false,
         tokens: &OMARCHY_CATPPUCCIN_LATTE_LIGHT,
+        minimal: &OMARCHY_CATPPUCCIN_LATTE_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-catppuccin-latte-dark",
         dark: true,
         tokens: &OMARCHY_CATPPUCCIN_LATTE_DARK,
+        minimal: &OMARCHY_CATPPUCCIN_LATTE_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-ethereal-light",
         dark: false,
         tokens: &OMARCHY_ETHEREAL_LIGHT,
+        minimal: &OMARCHY_ETHEREAL_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-ethereal-dark",
         dark: true,
         tokens: &OMARCHY_ETHEREAL_DARK,
+        minimal: &OMARCHY_ETHEREAL_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-everforest-light",
         dark: false,
         tokens: &OMARCHY_EVERFOREST_LIGHT,
+        minimal: &OMARCHY_EVERFOREST_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-everforest-dark",
         dark: true,
         tokens: &OMARCHY_EVERFOREST_DARK,
+        minimal: &OMARCHY_EVERFOREST_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-flexoki-light-light",
         dark: false,
         tokens: &OMARCHY_FLEXOKI_LIGHT_LIGHT,
+        minimal: &OMARCHY_FLEXOKI_LIGHT_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-flexoki-light-dark",
         dark: true,
         tokens: &OMARCHY_FLEXOKI_LIGHT_DARK,
+        minimal: &OMARCHY_FLEXOKI_LIGHT_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-gruvbox-light",
         dark: false,
         tokens: &OMARCHY_GRUVBOX_LIGHT,
+        minimal: &OMARCHY_GRUVBOX_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-gruvbox-dark",
         dark: true,
         tokens: &OMARCHY_GRUVBOX_DARK,
+        minimal: &OMARCHY_GRUVBOX_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-hackerman-light",
         dark: false,
         tokens: &OMARCHY_HACKERMAN_LIGHT,
+        minimal: &OMARCHY_HACKERMAN_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-hackerman-dark",
         dark: true,
         tokens: &OMARCHY_HACKERMAN_DARK,
+        minimal: &OMARCHY_HACKERMAN_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-jade-horse-light",
         dark: false,
         tokens: &OMARCHY_JADE_HORSE_LIGHT,
+        minimal: &OMARCHY_JADE_HORSE_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-jade-horse-dark",
         dark: true,
         tokens: &OMARCHY_JADE_HORSE_DARK,
+        minimal: &OMARCHY_JADE_HORSE_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-kanagawa-light",
         dark: false,
         tokens: &OMARCHY_KANAGAWA_LIGHT,
+        minimal: &OMARCHY_KANAGAWA_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-kanagawa-dark",
         dark: true,
         tokens: &OMARCHY_KANAGAWA_DARK,
+        minimal: &OMARCHY_KANAGAWA_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-last-horizon-light",
         dark: false,
         tokens: &OMARCHY_LAST_HORIZON_LIGHT,
+        minimal: &OMARCHY_LAST_HORIZON_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-last-horizon-dark",
         dark: true,
         tokens: &OMARCHY_LAST_HORIZON_DARK,
+        minimal: &OMARCHY_LAST_HORIZON_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-lumon-light",
         dark: false,
         tokens: &OMARCHY_LUMON_LIGHT,
+        minimal: &OMARCHY_LUMON_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-lumon-dark",
         dark: true,
         tokens: &OMARCHY_LUMON_DARK,
+        minimal: &OMARCHY_LUMON_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-lupine-light",
         dark: false,
         tokens: &OMARCHY_LUPINE_LIGHT,
+        minimal: &OMARCHY_LUPINE_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-lupine-dark",
         dark: true,
         tokens: &OMARCHY_LUPINE_DARK,
+        minimal: &OMARCHY_LUPINE_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-matte-black-light",
         dark: false,
         tokens: &OMARCHY_MATTE_BLACK_LIGHT,
+        minimal: &OMARCHY_MATTE_BLACK_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-matte-black-dark",
         dark: true,
         tokens: &OMARCHY_MATTE_BLACK_DARK,
+        minimal: &OMARCHY_MATTE_BLACK_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-miasma-light",
         dark: false,
         tokens: &OMARCHY_MIASMA_LIGHT,
+        minimal: &OMARCHY_MIASMA_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-miasma-dark",
         dark: true,
         tokens: &OMARCHY_MIASMA_DARK,
+        minimal: &OMARCHY_MIASMA_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-nord-light",
         dark: false,
         tokens: &OMARCHY_NORD_LIGHT,
+        minimal: &OMARCHY_NORD_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-nord-dark",
         dark: true,
         tokens: &OMARCHY_NORD_DARK,
+        minimal: &OMARCHY_NORD_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-retro-82-light",
         dark: false,
         tokens: &OMARCHY_RETRO_82_LIGHT,
+        minimal: &OMARCHY_RETRO_82_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-retro-82-dark",
         dark: true,
         tokens: &OMARCHY_RETRO_82_DARK,
+        minimal: &OMARCHY_RETRO_82_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-ristretto-light",
         dark: false,
         tokens: &OMARCHY_RISTRETTO_LIGHT,
+        minimal: &OMARCHY_RISTRETTO_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-ristretto-dark",
         dark: true,
         tokens: &OMARCHY_RISTRETTO_DARK,
+        minimal: &OMARCHY_RISTRETTO_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-rose-pine-light",
         dark: false,
         tokens: &OMARCHY_ROSE_PINE_LIGHT,
+        minimal: &OMARCHY_ROSE_PINE_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-rose-pine-dark",
         dark: true,
         tokens: &OMARCHY_ROSE_PINE_DARK,
+        minimal: &OMARCHY_ROSE_PINE_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-solitude-light",
         dark: false,
         tokens: &OMARCHY_SOLITUDE_LIGHT,
+        minimal: &OMARCHY_SOLITUDE_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-solitude-dark",
         dark: true,
         tokens: &OMARCHY_SOLITUDE_DARK,
+        minimal: &OMARCHY_SOLITUDE_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-starship-light",
         dark: false,
         tokens: &OMARCHY_STARSHIP_LIGHT,
+        minimal: &OMARCHY_STARSHIP_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-starship-dark",
         dark: true,
         tokens: &OMARCHY_STARSHIP_DARK,
+        minimal: &OMARCHY_STARSHIP_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-vantablack-light",
         dark: false,
         tokens: &OMARCHY_VANTABLACK_LIGHT,
+        minimal: &OMARCHY_VANTABLACK_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-vantablack-dark",
         dark: true,
         tokens: &OMARCHY_VANTABLACK_DARK,
+        minimal: &OMARCHY_VANTABLACK_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-white-light",
         dark: false,
         tokens: &OMARCHY_WHITE_LIGHT,
+        minimal: &OMARCHY_WHITE_LIGHT_MINIMAL,
     },
     ThemeEntry {
         name: "omarchy-white-dark",
         dark: true,
         tokens: &OMARCHY_WHITE_DARK,
+        minimal: &OMARCHY_WHITE_DARK_MINIMAL,
     },
     ThemeEntry {
         name: "lime-dark",
         dark: true,
         tokens: &LIME_DARK,
+        minimal: &LIME_DARK_MINIMAL,
     },
 ];

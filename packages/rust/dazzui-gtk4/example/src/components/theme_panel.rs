@@ -16,6 +16,8 @@ struct Controller {
     current: RefCell<Theme>,
     updating: Cell<bool>,
     mode: gtk::ToggleButton,
+    variant_tinted: gtk::ToggleButton,
+    variant_minimal: gtk::ToggleButton,
     choices: Vec<Choice>,
 }
 impl Controller {
@@ -36,6 +38,10 @@ impl Controller {
         } else {
             "Switch to dark"
         });
+        self.variant_tinted
+            .set_active(theme.variant() == ThemeVariant::Tinted);
+        self.variant_minimal
+            .set_active(theme.variant() == ThemeVariant::Minimal);
         for choice in &self.choices {
             let id = format!(
                 "{}-{}",
@@ -44,6 +50,7 @@ impl Controller {
             );
             Theme::new(&id)
                 .expect("Generated theme family")
+                .with_variant(theme.variant())
                 .apply(&choice.preview);
             choice
                 .button
@@ -74,6 +81,25 @@ impl ThemePanel {
         head.append(&mode);
         panel.append(&head);
         let groups = box_(gtk::Orientation::Vertical, "2");
+        let variant_section = box_(gtk::Orientation::Vertical, "2");
+        variant_section.add_css_class("gk-theme-group");
+        variant_section.append(&section_label("Variant"));
+        let variant_control = segmented_control(
+            &["Tinted", "Minimal"],
+            usize::from(theme.variant() == ThemeVariant::Minimal),
+        );
+        variant_control.set_dazz_size(Size::Small);
+        variant_control.set_stretch(true);
+        variant_control.set_dazz_label("Theme variant");
+        let variant_buttons: Vec<gtk::ToggleButton> = variant_control
+            .buttons()
+            .into_iter()
+            .map(|button| button.downcast::<gtk::ToggleButton>().unwrap())
+            .collect();
+        let variant_tinted = variant_buttons[0].clone();
+        let variant_minimal = variant_buttons[1].clone();
+        variant_section.append(&variant_control);
+        groups.append(&variant_section);
         let mut choices = vec![];
         let mut first: Option<gtk::ToggleButton> = None;
         for group in FAMILY_GROUPS {
@@ -141,6 +167,8 @@ impl ThemePanel {
             current: RefCell::new(theme),
             updating: Cell::new(false),
             mode: mode.clone(),
+            variant_tinted: variant_tinted.clone(),
+            variant_minimal: variant_minimal.clone(),
             choices,
         });
         for choice in &controller.choices {
@@ -151,12 +179,13 @@ impl ThemePanel {
                     && !controller.updating.get()
                     && button.is_active()
                 {
-                    let mode = if controller.current.borrow().is_dark() {
-                        "dark"
-                    } else {
-                        "light"
-                    };
-                    controller.select(Theme::new(&format!("{family}-{mode}")).unwrap());
+                    let current = *controller.current.borrow();
+                    let mode = if current.is_dark() { "dark" } else { "light" };
+                    controller.select(
+                        Theme::new(&format!("{family}-{mode}"))
+                            .unwrap()
+                            .with_variant(current.variant()),
+                    );
                 }
             });
         }
@@ -165,22 +194,33 @@ impl ThemePanel {
             if let Some(controller) = weak.upgrade()
                 && !controller.updating.get()
             {
-                let family = controller
-                    .current
-                    .borrow()
-                    .name()
-                    .rsplit_once('-')
-                    .unwrap()
-                    .0;
+                let current = *controller.current.borrow();
+                let family = current.name().rsplit_once('-').unwrap().0;
                 controller.select(
                     Theme::new(&format!(
                         "{family}-{}",
                         if mode.is_active() { "dark" } else { "light" }
                     ))
-                    .unwrap(),
+                    .unwrap()
+                    .with_variant(current.variant()),
                 );
             }
         });
+        for (button, target) in [
+            (&variant_tinted, ThemeVariant::Tinted),
+            (&variant_minimal, ThemeVariant::Minimal),
+        ] {
+            let weak = Rc::downgrade(&controller);
+            button.connect_toggled(move |button| {
+                if let Some(controller) = weak.upgrade()
+                    && !controller.updating.get()
+                    && button.is_active()
+                {
+                    let current = *controller.current.borrow();
+                    controller.select(current.with_variant(target));
+                }
+            });
+        }
         controller.select(theme);
         Self {
             widget: panel,

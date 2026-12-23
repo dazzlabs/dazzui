@@ -41,7 +41,7 @@ export struct GalleryThemeTile {
   @Prop title: string = ''
   @Prop selected: boolean = false
   onChoose: () => void = () => {}
-  preview(): DazzTokens { return new DazzTokens(this.themeName) }
+  preview(): DazzTokens { return new DazzTokens(this.themeName, undefined, this.tokens.variant) }
   build() {
     Button({ type: ButtonType.Normal }) {
       Column() {

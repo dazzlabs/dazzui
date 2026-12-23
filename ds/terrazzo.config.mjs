@@ -13,6 +13,7 @@ import mobileCSSPlugin from './plugins/mobile-css.mjs'
 import runtimePlugin from './plugins/runtime.mjs'
 import swiftUIPlugin from './plugins/swiftui.mjs'
 import themesTSPlugin from './plugins/themes-ts.mjs'
+import { minimalModeSelectors } from './plugins/variants.mjs'
 import winUI3Plugin from './plugins/winui3.mjs'
 import { importedSelectors } from './scripts/themes.mjs'
 
@@ -212,7 +213,7 @@ export default defineConfig({
     css({
       filename: 'style.css',
       baseSelector,
-      modeSelectors,
+      modeSelectors: [...modeSelectors, ...minimalModeSelectors],
       /**
        * Everything under `control.color` belongs to the control plugin: the
        * shade and alpha leaves are build-time inputs it resolves, and even
@@ -260,7 +261,7 @@ export default defineConfig({
     mobileCSSPlugin({ modeSelectors }),
     css({
       filename: 'html/tokens.css',
-      modeSelectors: drawnModeSelectors,
+      modeSelectors: [...drawnModeSelectors, ...minimalModeSelectors],
       exclude: [
         'base.color.omarchy-*.**',
         'control.color.**',

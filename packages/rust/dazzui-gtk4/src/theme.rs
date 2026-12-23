@@ -34,8 +34,30 @@ pub fn init(display: &gdk::Display) {
         displays.push(display.downgrade());
     });
 }
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum ThemeVariant {
+    #[default]
+    Tinted,
+    Minimal,
+}
+impl ThemeVariant {
+    pub fn parse(name: &str) -> Option<Self> {
+        match name {
+            "tinted" => Some(Self::Tinted),
+            "minimal" => Some(Self::Minimal),
+            _ => None,
+        }
+    }
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Tinted => "tinted",
+            Self::Minimal => "minimal",
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Theme(&'static str);
+pub struct Theme(&'static str, ThemeVariant);
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ThemeError(pub String);
 impl fmt::Display for ThemeError {
@@ -46,7 +68,7 @@ impl fmt::Display for ThemeError {
 impl std::error::Error for ThemeError {}
 impl Default for Theme {
     fn default() -> Self {
-        Self("lime-light")
+        Self("lime-light", ThemeVariant::Tinted)
     }
 }
 impl Theme {
@@ -54,11 +76,17 @@ impl Theme {
         THEMES
             .iter()
             .find(|&&n| n == name)
-            .map(|&n| Self(n))
+            .map(|&n| Self(n, ThemeVariant::Tinted))
             .ok_or_else(|| ThemeError(name.into()))
+    }
+    pub fn with_variant(self, variant: ThemeVariant) -> Self {
+        Self(self.0, variant)
     }
     pub fn name(self) -> &'static str {
         self.0
+    }
+    pub fn variant(self) -> ThemeVariant {
+        self.1
     }
     pub fn is_dark(self) -> bool {
         self.0.ends_with("-dark")
@@ -104,9 +132,22 @@ impl Theme {
     }
     /// A resolved ds colour for native text attributes that cannot read CSS.
     pub fn color(self, name: &str) -> Option<gdk::RGBA> {
+        let key = format!("--{name}: ");
+        if self.1 == ThemeVariant::Minimal {
+            let half = if self.is_dark() { "dark" } else { "light" };
+            let variant_selector = format!(".dz-scope.dz-theme-variant-minimal-{half} {{\n");
+            if let Some(rest) = TOKENS_CSS.split_once(&variant_selector) {
+                if let Some(block) = rest.1.split_once("\n}") {
+                    if let Some(found) = block.0.lines().find_map(|line| {
+                        gdk::RGBA::parse(line.trim().strip_prefix(&key)?.strip_suffix(';')?).ok()
+                    }) {
+                        return Some(found);
+                    }
+                }
+            }
+        }
         let selector = format!(".dz-theme-{} {{\n", self.0);
         let block = TOKENS_CSS.split_once(&selector)?.1.split_once("\n}")?.0;
-        let key = format!("--{name}: ");
         block.lines().find_map(|line| {
             gdk::RGBA::parse(line.trim().strip_prefix(&key)?.strip_suffix(';')?).ok()
         })
@@ -131,8 +172,17 @@ impl Theme {
         for name in THEMES {
             scope.remove_css_class(&format!("dz-theme-{name}"));
         }
+        scope.remove_css_class("dz-theme-variant-minimal-light");
+        scope.remove_css_class("dz-theme-variant-minimal-dark");
         scope.add_css_class("dz-scope");
         scope.add_css_class(&format!("dz-theme-{}", self.0));
+        if self.1 == ThemeVariant::Minimal {
+            scope.add_css_class(if self.is_dark() {
+                "dz-theme-variant-minimal-dark"
+            } else {
+                "dz-theme-variant-minimal-light"
+            });
+        }
     }
     pub fn of(widget: &impl IsA<gtk::Widget>) -> Option<Self> {
         let mut current = Some(widget.as_ref().clone());
@@ -141,7 +191,14 @@ impl Theme {
                 .iter()
                 .find(|n| w.has_css_class(&format!("dz-theme-{n}")))
             {
-                return Some(Self(name));
+                let variant = if w.has_css_class("dz-theme-variant-minimal-light")
+                    || w.has_css_class("dz-theme-variant-minimal-dark")
+                {
+                    ThemeVariant::Minimal
+                } else {
+                    ThemeVariant::Tinted
+                };
+                return Some(Self(name, variant));
             }
             current = w.parent();
         }

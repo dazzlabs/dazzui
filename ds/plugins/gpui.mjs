@@ -1,6 +1,12 @@
 import { paintBytes, tints } from '../scripts/tints.mjs'
 import { buildCatalog } from './catalog.mjs'
 import { resolveThemes, themeModes } from './resolve.mjs'
+import {
+  applyMinimalSnapshot,
+  DEFAULT_THEME_VARIANT,
+  resolveMinimalOverrides,
+  THEME_VARIANTS,
+} from './variants.mjs'
 
 /**
  * Terrazzo plugin to generate the GPUI crate's token source.
@@ -64,6 +70,8 @@ export function generateCatalog(modeSelectors = []) {
     '',
     'pub const DEFAULT_THEME_FAMILY: &str = "lime";',
     'pub const DEFAULT_THEME: &str = "lime-light";',
+    `pub const DEFAULT_THEME_VARIANT: &str = ${JSON.stringify(DEFAULT_THEME_VARIANT)};`,
+    `pub const THEME_VARIANTS: &[&str] = &[${THEME_VARIANTS.map(v => JSON.stringify(v)).join(', ')}];`,
     '',
     `pub const DRAWN_THEME_FAMILIES: &[&str] = &[${drawn.map(f => JSON.stringify(f)).join(', ')}];`,
     '',
@@ -106,6 +114,10 @@ const BASE = 'lime-light'
 export function generate(tokens, modeSelectors, { generator = 'gpui' } = {}) {
   const themes = resolveThemes(tokens, modeSelectors)
   const modes = themeModes(modeSelectors)
+  const minimalOverrides = resolveMinimalOverrides(tokens)
+  const hasMinimal =
+    Object.keys(minimalOverrides.light).length > 0 &&
+    Object.keys(minimalOverrides.dark).length > 0
   for (const snapshot of Object.values(themes)) {
     snapshot['color.field-label'] ??= snapshot['color.content-subtle']
     snapshot['color.field-error'] ??= snapshot['color.danger.700']
@@ -118,6 +130,22 @@ export function generate(tokens, modeSelectors, { generator = 'gpui' } = {}) {
         fields.map(field => [field.name, field.emit(snapshot)])
       ),
     ])
+  )
+  const minimalValues = Object.fromEntries(
+    Object.entries(themes).map(([name, snapshot]) => {
+      const dark = modes.get(name).includes('dark')
+      const resolved = hasMinimal
+        ? applyMinimalSnapshot(snapshot, dark, minimalOverrides)
+        : snapshot
+      resolved['color.field-label'] ??= resolved['color.content-subtle']
+      resolved['color.field-error'] ??= resolved['color.danger.700']
+      return [
+        name,
+        Object.fromEntries(
+          fields.map(field => [field.name, field.emit(resolved)])
+        ),
+      ]
+    })
   )
 
   const lines = [
@@ -157,6 +185,69 @@ export function generate(tokens, modeSelectors, { generator = 'gpui' } = {}) {
     lines.push('};', '')
   }
 
+  // Emit shared `with_minimal` helper setting every token overridden by the
+  // minimal variant unconditionally so any theme family gets identical neutral
+  // surfaces, inks, borders and literal control recipes.
+  const lightSampleName = Object.keys(themes).find(
+    name => !modes.get(name).includes('dark')
+  )
+  const darkSampleName = Object.keys(themes).find(name =>
+    modes.get(name).includes('dark')
+  )
+  const sharedMinimalFields = (sampleName, half) => {
+    if (!sampleName || !hasMinimal) return []
+    const patch = minimalOverrides[half]
+    const min = minimalValues[sampleName]
+    return fields
+      .filter(field => {
+        if (min[field.name].startsWith('Paint::Tinted(')) return false
+        return field.id in patch || `${field.id}.color` in patch
+      })
+      .map(field => [field.name, min[field.name]])
+  }
+  const sharedLight = sharedMinimalFields(lightSampleName, 'light')
+  const sharedDark = sharedMinimalFields(darkSampleName, 'dark')
+  const sharedLightMap = Object.fromEntries(sharedLight)
+  const sharedDarkMap = Object.fromEntries(sharedDark)
+
+  lines.push(
+    '/// Returns a copy of `tokens` with minimal neutral surfaces, inks and borders.',
+    'pub const fn with_minimal(mut tokens: ThemeTokens, dark: bool) -> ThemeTokens {',
+    '    if dark {',
+    ...sharedDark.map(([field, expr]) => `        tokens.${field} = ${expr};`),
+    '    } else {',
+    ...sharedLight.map(([field, expr]) => `        tokens.${field} = ${expr};`),
+    '    }',
+    '    tokens',
+    '}',
+    ''
+  )
+
+  for (const [name, fieldValues] of Object.entries(minimalValues)) {
+    const dark = modes.get(name).includes('dark')
+    const shared = dark ? sharedDarkMap : sharedLightMap
+    const extras = fields.filter(field => {
+      const expected = shared[field.name] ?? values[name][field.name]
+      return fieldValues[field.name] !== expected
+    })
+    if (extras.length === 0) {
+      lines.push(
+        `pub const ${constName(name)}_MINIMAL: ThemeTokens = with_minimal(${constName(name)}, ${dark});`,
+        ''
+      )
+    } else {
+      lines.push(
+        `pub const ${constName(name)}_MINIMAL: ThemeTokens = ThemeTokens {`,
+        ...extras.map(
+          field => `    ${field.name}: ${fieldValues[field.name]},`
+        ),
+        `    ..with_minimal(${constName(name)}, ${dark})`,
+        '};',
+        ''
+      )
+    }
+  }
+
   lines.push(
     '/// Every theme, by the name React selects it with (`data-theme`).',
     'pub static THEMES: &[ThemeEntry] = &['
@@ -164,7 +255,7 @@ export function generate(tokens, modeSelectors, { generator = 'gpui' } = {}) {
   for (const name of Object.keys(values)) {
     const dark = modes.get(name).includes('dark')
     lines.push(
-      `    ThemeEntry { name: ${JSON.stringify(name)}, dark: ${dark}, tokens: &${constName(name)} },`
+      `    ThemeEntry { name: ${JSON.stringify(name)}, dark: ${dark}, tokens: &${constName(name)}, minimal: &${constName(name)}_MINIMAL },`
     )
   }
   lines.push('];', '')
@@ -195,6 +286,7 @@ function describe(snapshot) {
       if (!tints.includes(tint)) throw new Error(`Unknown tint: ${group}`)
       const role = tint[0].toUpperCase() + tint.slice(1)
       fields.push({
+        id: group,
         name: fieldName(group),
         type: 'Ramp',
         emit: s =>
@@ -212,6 +304,7 @@ function describe(snapshot) {
       if (taken.has(group)) continue
       taken.add(group)
       fields.push({
+        id: group,
         name: fieldName(group),
         type: 'Paint',
         emit: s => {
@@ -232,7 +325,7 @@ function describe(snapshot) {
       continue
     }
 
-    fields.push(scalar(id, snapshot[id]))
+    fields.push({ id, ...scalar(id, snapshot[id]) })
   }
   return fields
 }

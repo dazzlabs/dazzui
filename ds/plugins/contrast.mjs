@@ -1,4 +1,5 @@
 import { resolveThemes } from './resolve.mjs'
+import { applyMinimalSnapshot, resolveMinimalOverrides } from './variants.mjs'
 import { paintBytes, tints } from '../scripts/tints.mjs'
 /**
  * Terrazzo plugin that holds the ink ladder to WCAG 2 contrast, and the
@@ -78,6 +79,39 @@ const LADDER = [
   { a: 'color.surface', b: 'color.surface-overlay', light: 0, dark: 1.5 },
 ]
 
+/**
+ * Minimal variant relies on crisp hairlines to separate paper, cards and
+ * chrome, while keeping tracks, grooves, thumbs and hover washes distinct.
+ */
+const MINIMAL_LADDER = [
+  { a: 'color.surface', b: 'color.surface-column', light: 1, dark: 0.8 },
+  { a: 'color.surface', b: 'color.surface-subtle', light: 4, dark: 5 },
+  {
+    a: 'color.surface-muted',
+    b: 'color.surface-subtle',
+    light: 4,
+    dark: 4.5,
+  },
+  {
+    a: 'color.surface-column',
+    b: 'color.surface-subtle',
+    light: 3.5,
+    dark: 4.5,
+  },
+  {
+    a: 'color.surface-overlay',
+    b: 'color.surface-subtle',
+    light: 4,
+    dark: 4.5,
+  },
+  { a: 'color.surface', b: 'color.surface-inset', light: 2.5, dark: 4 },
+  { a: 'color.surface', b: 'color.surface-sunken', light: 7, dark: 8 },
+  { a: 'color.surface-inset', b: 'color.surface-raised', light: 2.5, dark: 8 },
+  { a: 'color.surface-sunken', b: 'color.surface-raised', light: 7, dark: 6 },
+  { a: 'color.canvas', b: 'color.surface', light: 2.5, dark: 1 },
+  { a: 'color.surface', b: 'color.surface-overlay', light: 0, dark: 1.5 },
+]
+
 class ContrastPlugin {
   constructor(options = {}) {
     this.modeSelectors = options.modeSelectors ?? []
@@ -121,11 +155,24 @@ class ContrastPlugin {
       }
     }
 
+    const minimalOverrides = resolveMinimalOverrides(tokens)
+    const hasMinimal =
+      Object.keys(minimalOverrides.light).length > 0 &&
+      Object.keys(minimalOverrides.dark).length > 0
+
     for (const [name, snapshot] of Object.entries(
       resolveThemes(tokens, this.modeSelectors)
     )) {
-      if (snapshot['control.color.tints'])
+      if (snapshot['control.color.tints']) {
         failures.push(...controlFailures(name, snapshot))
+        if (hasMinimal) {
+          const dark = name.endsWith('-dark')
+          const minimal = applyMinimalSnapshot(snapshot, dark, minimalOverrides)
+          failures.push(
+            ...minimalVariantFailures(`${name} [minimal]`, minimal, dark)
+          )
+        }
+      }
     }
 
     if (failures.length > 0) {
@@ -238,7 +285,11 @@ function luminance(rgb) {
 
 // Match the paint order in a control: first the surface over its host,
 // then the text over that composite, each with the recipe's own opacity.
-export function controlFailures(name, snapshot) {
+export function controlFailures(
+  name,
+  snapshot,
+  { requireColumnCardGap = true, dark = name.endsWith('-dark') } = {}
+) {
   const failures = []
   const composite = ([a, ...rgb], ground, opacity = 1) => {
     const alpha = (a / 255) * opacity
@@ -260,7 +311,7 @@ export function controlFailures(name, snapshot) {
 
   // HTML and filled Material fields rest on the raised surface.
   checkInk(
-    name.endsWith('-dark') ? 'color.content-secondary' : 'color.content-muted',
+    dark ? 'color.content-secondary' : 'color.content-muted',
     'surface-raised',
     4.5
   )
@@ -278,13 +329,15 @@ export function controlFailures(name, snapshot) {
       4.5
     )
 
-  const column = lightness(sidebar)
-  const card = lightness(groundOf('surface-muted'))
-  const gap = Math.abs(column - card)
-  if (gap < 1)
-    failures.push(
-      `${name} surface-column vs surface-muted: ΔL* ${gap.toFixed(2)}, needs 1`
-    )
+  if (requireColumnCardGap) {
+    const column = lightness(sidebar)
+    const card = lightness(groundOf('surface-muted'))
+    const gap = Math.abs(column - card)
+    if (gap < 1)
+      failures.push(
+        `${name} surface-column vs surface-muted: ΔL* ${gap.toFixed(2)}, needs 1`
+      )
+  }
 
   for (const host of [
     'surface',
@@ -356,5 +409,40 @@ export function controlFailures(name, snapshot) {
       }
     }
   }
+  return failures
+}
+
+export function minimalVariantFailures(name, snapshot, dark) {
+  const failures = []
+  const toRgb = bytes => ({
+    c: bytes.slice(1).map(v => v / 255),
+    a: bytes[0] / 255,
+  })
+  for (const { fg, bg, min } of PAIRS) {
+    const ratio = contrast(toRgb(snapshot[fg]), toRgb(snapshot[bg]))
+    if (ratio < min) {
+      failures.push(
+        `${fg} on ${bg} under "${name}": ${ratio.toFixed(2)}, needs ${min}`
+      )
+    }
+  }
+  const scheme = dark ? 'dark' : 'light'
+  for (const pair of MINIMAL_LADDER) {
+    const min = pair[scheme]
+    if (min === 0) continue
+    let a = toRgb(snapshot[pair.a])
+    let b = toRgb(snapshot[pair.b])
+    if (a.a < 1) [a, b] = [b, a]
+    const over = b.c.map((v, i) => v * b.a + a.c[i] * (1 - b.a))
+    const delta = Math.abs(lightness(over) - lightness(a.c))
+    if (delta < min) {
+      failures.push(
+        `${pair.a} vs ${pair.b} under "${name}": ΔL* ${delta.toFixed(1)}, needs ${min}`
+      )
+    }
+  }
+  failures.push(
+    ...controlFailures(name, snapshot, { requireColumnCardGap: false, dark })
+  )
   return failures
 }

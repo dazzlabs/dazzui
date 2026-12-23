@@ -12,6 +12,7 @@ public sealed class ThemePanel : Surface
     private readonly Shell shell;
     private readonly Toggle mode = new() { Variant = ControlVariant.Plain, Size = ControlSize.Small };
     private readonly Grid head = new();
+    private readonly SegmentedControl variant = new() { Size = ControlSize.Small, Stretch = true };
     private readonly Toggle systemSizing = new() { Content = "Follow system sizing", Size = ControlSize.Small };
     private readonly List<(Grid Grid, int Count)> grids = [];
     private readonly List<ThemeTile> tiles = [];
@@ -27,6 +28,14 @@ public sealed class ThemePanel : Surface
         head.Children.Add(mode);
 
         var list = new Stack(Orientation.Vertical, "spacing.0", theme => new Thickness(0, theme.Number("spacing.2"), 0, theme.Number("spacing.2")));
+        var variantSection = new Stack(Orientation.Vertical, "spacing.2", theme => new Thickness(theme.Number("spacing.4"), theme.Number("spacing.2"), theme.Number("spacing.4"), theme.Number("spacing.2")));
+        variantSection.Add(new SectionLabel("Variant") { FontSize = 11 });
+        variant.Items.Add("Tinted");
+        variant.Items.Add("Minimal");
+        variant.SelectedIndex = shell.Variant == ThemeVariant.Minimal ? 1 : 0;
+        variant.SelectionChanged += (_, _) => shell.ChooseVariant(variant.SelectedIndex == 1 ? ThemeVariant.Minimal : ThemeVariant.Tinted);
+        variantSection.Add(variant);
+        list.Add(variantSection);
         systemSizing.Click += (_, _) => shell.ChooseSizing(systemSizing.IsChecked == true ? ThemeSizing.System : ThemeSizing.Design);
         list.Add(systemSizing);
         foreach (var group in Themes.Groups)
@@ -62,6 +71,7 @@ public sealed class ThemePanel : Surface
     /// <summary>Marks the theme the window is in.</summary>
     public void Refresh()
     {
+        variant.SelectedIndex = shell.Variant == ThemeVariant.Minimal ? 1 : 0;
         systemSizing.IsChecked = shell.Sizing == ThemeSizing.System;
         var dark = shell.Theme.Dark;
         mode.IsChecked = dark;
@@ -70,7 +80,7 @@ public sealed class ThemePanel : Surface
         AutomationProperties.SetName(mode, tip);
         if (mode.IsLoaded) Tooltip.Set(mode, tip);
         else mode.Loaded += (_, _) => Tooltip.Set(mode, tip);
-        foreach (var tile in tiles) tile.Show(shell.Theme);
+        foreach (var tile in tiles) tile.Show(shell.Theme, shell.Variant);
     }
 
     protected override void RefreshAppearance()
@@ -124,9 +134,10 @@ internal sealed class ThemeTile : Surface
         PointerExited += (_, _) => { hovered = false; Paint(); };
     }
 
-    public void Show(ThemeChoice current)
+    public void Show(ThemeChoice current, ThemeVariant variant)
     {
         selected = current.Family == family.Value;
+        preview.Variant = variant;
         preview.Theme = current with { Family = family.Value };
         if (IsLoaded) Paint();
     }

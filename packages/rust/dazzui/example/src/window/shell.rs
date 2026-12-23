@@ -9,8 +9,8 @@ use dazzui::{
     ActiveTheme, Button, Card, CardVariant, Icon, IconButton, MenuPresentation, SearchField,
     SectionLabel, Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
     SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuBadge, SidebarMenuButton,
-    SidebarMenuButtonSize, SidebarMenuItem, SidebarProvider, SidebarTrigger, Size, Theme, Tooltip,
-    Variant, popup::Side as PopupSide, provide_menu_presentation,
+    SidebarMenuButtonSize, SidebarMenuItem, SidebarProvider, SidebarTrigger, Size, Theme,
+    ThemeVariant, Tooltip, Variant, popup::Side as PopupSide, provide_menu_presentation,
 };
 use gpui::{
     AnyElement, App, Context, ElementId, Entity, InteractiveElement, IntoElement, MouseButton,
@@ -35,6 +35,7 @@ pub struct Shell {
     list_width: f32,
     themes_width: f32,
     theme: ThemeChoice,
+    variant: ThemeVariant,
     native_menus: bool,
     list_scroll: ScrollHandle,
     document_scroll: ScrollHandle,
@@ -62,6 +63,7 @@ impl Shell {
             list_width: LIST.initial,
             themes_width: THEMES.initial,
             theme: choice,
+            variant: ThemeVariant::Tinted,
             native_menus: false,
             list_scroll: ScrollHandle::new(),
             document_scroll: ScrollHandle::new(),
@@ -85,8 +87,14 @@ impl Shell {
     }
 
     fn set_theme(&mut self, theme: ThemeChoice, cx: &mut Context<Self>) {
-        Theme::set(&theme.id(), cx);
+        Theme::set_with_variant(&theme.id(), self.variant, cx);
         self.theme = theme;
+        cx.notify();
+    }
+
+    fn set_variant(&mut self, variant: ThemeVariant, cx: &mut Context<Self>) {
+        Theme::set_variant(variant, cx);
+        self.variant = variant;
         cx.notify();
     }
 
@@ -269,6 +277,12 @@ impl Render for Shell {
                     entity.update(cx, |shell, cx| shell.set_theme(theme, cx))
                 })
             };
+            let set_variant = {
+                let entity = entity.clone();
+                Rc::new(move |variant: ThemeVariant, _: &mut Window, cx: &mut App| {
+                    entity.update(cx, |shell, cx| shell.set_variant(variant, cx))
+                })
+            };
             let set_native_menus = {
                 let entity = entity.clone();
                 Rc::new(move |native: bool, _: &mut Window, cx: &mut App| {
@@ -292,9 +306,11 @@ impl Render for Shell {
             };
             theme_panel(
                 &self.theme,
+                self.variant,
                 self.native_menus,
                 self.themes_width,
                 set_theme,
+                set_variant,
                 set_native_menus,
                 self.themes_scroll.clone(),
                 resizer,

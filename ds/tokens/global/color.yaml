@@ -496,6 +496,8 @@ color:
         ember-dark: "#0c0906"
         nocturne: "#e7e7ef"
         nocturne-dark: "#101120"
+        minimal-light: "#f4f4f5"
+        minimal-dark: "#050507"
   # The paper: windows, popovers, the raised panel inside a tray.
   surface:
     $type: color
@@ -515,6 +517,8 @@ color:
         ember-dark: "#14100b"
         nocturne: "#ffffff"
         nocturne-dark: "#161826"
+        minimal-light: "#ffffff"
+        minimal-dark: "#09090b"
   # One step off the paper: the card, the panel, the toolbar, the popup's
   # inner row. Each value is the card the artboard draws: 4c's #f7f7fa with
   # a .08 edge and 4a's #12141a; 4b's cards are *white* on the warm paper and
@@ -544,6 +548,8 @@ color:
         ember-dark: "#1d1814"
         nocturne: "#faf9ff"
         nocturne-dark: "#1d1f2c"
+        minimal-light: "#ffffff"
+        minimal-dark: "#0e0e11"
   # One step into the paper: the groove a progress bar, a segmented control
   # or a switch is cut into. Distinct from `surface-muted` because a track
   # that matches the card it sits on stops reading as a track.
@@ -565,6 +571,8 @@ color:
         ember-dark: "#2f271e"
         nocturne: "#e2e2ec"
         nocturne-dark: "#2f313c"
+        minimal-light: "#e4e4e7"
+        minimal-dark: "#27272a"
   # The quietest wash there is: what a menu item, a toolbar glyph, a table row
   # or a neutral control takes under the pointer. It is an alpha of the ink
   # rather than a rung of its own — ink at 6% over paper, white at 7% over a
@@ -593,6 +601,8 @@ color:
         ember-dark: "#ffffff12"
         nocturne: "#23242e0f"
         nocturne-dark: "#e9e9ed12"
+        minimal-light: "#09090b0f"
+        minimal-dark: "#ffffff12"
   # One step further in than `surface-muted` but shallower than the groove:
   # the well a segmented control's track or a resting pill-tab is cut into.
   # Without it those fills borrow a neighbour — the groove reads a full step
@@ -615,6 +625,8 @@ color:
         ember-dark: "#231d16"
         nocturne: "#ebebf4"
         nocturne-dark: "#292b31"
+        minimal-light: "#f4f4f5"
+        minimal-dark: "#18181b"
   # The lifted thumb inside a groove — the selected segment, a switch knob.
   # Always lighter than the track it rides in, which on a dark canvas means
   # stepping up rather than down.
@@ -636,6 +648,8 @@ color:
         ember-dark: "#453a2d"
         nocturne: "#ffffff"
         nocturne-dark: "#3f424d"
+        minimal-light: "#ffffff"
+        minimal-dark: "#3f3f46"
   # The floating sheet: a menu, a select list, a dialog, a toast. On paper it
   # is the paper — 4c and 4b float their menubar popup and their dialog in
   # the window's own white, and the edge and the shadow do the separating.
@@ -664,6 +678,8 @@ color:
         ember-dark: "#191410"
         nocturne: "#ffffff"
         nocturne-dark: "#232532"
+        minimal-light: "#ffffff"
+        minimal-dark: "#121215"
   # Titlebars, table headers and dialog footers share the chrome fill.
   # Cobalt matches the sidebar in both appearances. Lime keeps the white
   # strip over warm paper and the lifted navy strip in dark mode.
@@ -685,6 +701,8 @@ color:
         ember-dark: "#191410"
         nocturne: "#f6f6fa"
         nocturne-dark: "#1c1e2c"
+        minimal-light: "#ffffff"
+        minimal-dark: "#09090b"
   # The columns either side of the paper: the navigation sidebar, the aside
   # or inspector, a dock. A column is not a card, and the design draws them
   # apart: on 4c the nav is #fafafc beside a #ffffff paper and the cards on
@@ -712,6 +730,8 @@ color:
         ember-dark: "#191410"
         nocturne: "#f6f6fa"
         nocturne-dark: "#232532"
+        minimal-light: "#fafafa"
+        minimal-dark: "#0c0c0f"
 
   # The ink ramp, cut to three steps. The design carries eight; the extra
   # five are all one-off scene labels, and a shared vocabulary that offers
@@ -739,6 +759,8 @@ color:
         ember-dark: "#f6efe4"
         nocturne: "#23242e"
         nocturne-dark: "#e9e9ed"
+        minimal-light: "#09090b"
+        minimal-dark: "#fafafa"
   # Between full ink and the muted step: idle navigation rows and the
   # unselected half of a segmented control — text that must stay clearly
   # legible while conceding the room to whatever is selected.
@@ -760,6 +782,8 @@ color:
         ember-dark: "#d5c6b4"
         nocturne: "#383a49"
         nocturne-dark: "#cfd3e5"
+        minimal-light: "#3f3f46"
+        minimal-dark: "#d4d4d8"
   # Named for where it is used rather than for a rung on the ladder, because
   # that is what it is: the ink a navigation row is set in while it is not the
   # current one. It sits between `content-secondary` and `content-muted` and
@@ -788,6 +812,8 @@ color:
         ember-dark: "#ab9886"
         nocturne: "#4c4e61"
         nocturne-dark: "#b2b6ca"
+        minimal-light: "#52525b"
+        minimal-dark: "#a1a1aa"
   content-muted:
     $type: color
     $value: "#111c2ea8"
@@ -806,6 +832,8 @@ color:
         ember-dark: "#ab9886"
         nocturne: "#63667d"
         nocturne-dark: "#9397ab"
+        minimal-light: "#5c5c66"
+        minimal-dark: "#a1a1aa"
   # The labelling step: section labels, field captions, hints, empty-state
   # lines. Quieter than `content-muted` — a caption printed in the muted step
   # competes with the value it captions.
@@ -827,6 +855,8 @@ color:
         ember-dark: "#94806d"
         nocturne: "#6a6b80"
         nocturne-dark: "#888ca1"
+        minimal-light: "#6b6b76"
+        minimal-dark: "#8b8b96"
   # Disabled controls and decorative detail, never an enabled placeholder.
   content-faint:
     $type: color
@@ -846,6 +876,8 @@ color:
         ember-dark: "#71604f"
         nocturne: "#adafc1"
         nocturne-dark: "#595d6c"
+        minimal-light: "#a1a1aa"
+        minimal-dark: "#63636e"
   # Separators are an alpha of the ink, not a grey, so one hairline reads the
   # same over a card, a sidebar and a popover without a value per surface.
   # Cobalt uses 8% on paper and 7% on navy. Lime uses 10% on paper
@@ -868,6 +900,8 @@ color:
         ember-dark: "#ffffff29"
         nocturne: "#23242e21"
         nocturne-dark: "#e9e9ed29"
+        minimal-light: "#09090b14"
+        minimal-dark: "#ffffff17"
   # Floating surfaces and cards use a stronger edge than inline rows.
   # Cobalt takes 14% on paper and 13% on navy. Lime takes 12.5% on paper
   # and 9% on navy. The other drawn families take 17% and 20%.
@@ -889,6 +923,8 @@ color:
         ember-dark: "#ffffff33"
         nocturne: "#23242e2b"
         nocturne-dark: "#e9e9ed33"
+        minimal-light: "#09090b1f"
+        minimal-dark: "#ffffff24"
   # Empty checkboxes and radios need a visible outline. Hairlines keep
   # the quieter border and border-strong roles.
   border-muted:
@@ -909,6 +945,8 @@ color:
         ember-dark: "#f6efe466"
         nocturne: "#23242e8c"
         nocturne-dark: "#e9e9ed66"
+        minimal-light: "#71717a"
+        minimal-dark: "#fafafa66"
   # What is printed on a filled accent control. White on Cobalt Light, navy on Cobalt Dark;
   # in Lime the primary action is ink navy printed with acid green, and
   # Lime Dark is that exact pair inverted. This is a role rather than a

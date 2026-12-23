@@ -23,6 +23,7 @@ class App extends StatefulWidget {
 class _AppState extends State<App> {
   late String? _page = widget.page;
   late ThemeChoice _theme = widget.theme;
+  ThemeVariant _variant = ThemeVariant.tinted;
   double _scaling = 1;
 
   /// On an Omarchy machine the window wears the machine's theme, and follows
@@ -59,7 +60,7 @@ class _AppState extends State<App> {
 
   @override
   Widget build(BuildContext context) {
-    final base = _data;
+    final base = _data.withVariant(_variant);
     return Host(
       title: 'DazzUI — Flutter example',
       home: Theme(
@@ -68,6 +69,8 @@ class _AppState extends State<App> {
           page: _page,
           open: (page) => setState(() => _page = page),
           theme: _theme,
+          variant: _variant,
+          setVariant: (value) => setState(() => _variant = value),
           scaling: _scaling,
           setScaling: (value) => setState(() => _scaling = value),
           setTheme: (theme) => setState(() => _theme = theme),

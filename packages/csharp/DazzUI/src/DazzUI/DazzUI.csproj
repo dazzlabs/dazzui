@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Generated/tokens.json" />
+    <EmbeddedResource Include="Generated/variants.json" />
   </ItemGroup>
   <ItemGroup>
     <!-- The Fluent System Icons React draws, by name. -->

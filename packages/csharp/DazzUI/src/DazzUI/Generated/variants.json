@@ -1,0 +1,676 @@
+{
+  "minimal": {
+    "light": {
+      "color.canvas": [
+        255,
+        244,
+        244,
+        245
+      ],
+      "color.surface": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "color.surface-muted": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "color.surface-sunken": [
+        255,
+        228,
+        228,
+        231
+      ],
+      "color.surface-subtle": [
+        15,
+        9,
+        9,
+        11
+      ],
+      "color.surface-inset": [
+        255,
+        244,
+        244,
+        245
+      ],
+      "color.surface-raised": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "color.surface-overlay": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "color.surface-chrome": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "color.surface-column": [
+        255,
+        250,
+        250,
+        250
+      ],
+      "color.content": [
+        255,
+        9,
+        9,
+        11
+      ],
+      "color.content-secondary": [
+        255,
+        63,
+        63,
+        70
+      ],
+      "color.content-nav": [
+        255,
+        82,
+        82,
+        91
+      ],
+      "color.content-muted": [
+        255,
+        92,
+        92,
+        102
+      ],
+      "color.content-subtle": [
+        255,
+        107,
+        107,
+        118
+      ],
+      "color.content-faint": [
+        255,
+        161,
+        161,
+        170
+      ],
+      "color.border": [
+        20,
+        9,
+        9,
+        11
+      ],
+      "color.border-strong": [
+        31,
+        9,
+        9,
+        11
+      ],
+      "color.border-muted": [
+        255,
+        113,
+        113,
+        122
+      ],
+      "color.surface-grouped": [
+        255,
+        250,
+        250,
+        250
+      ],
+      "control.color.normal.surface.normal.color": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "control.color.normal.surface.hovered.color": [
+        15,
+        9,
+        9,
+        11
+      ],
+      "control.color.normal.surface.pressed.color": [
+        15,
+        9,
+        9,
+        11
+      ],
+      "control.color.normal.surface.disabled.color": [
+        255,
+        228,
+        228,
+        231
+      ],
+      "control.color.normal.content.normal.color": [
+        255,
+        9,
+        9,
+        11
+      ],
+      "control.color.normal.content.hovered.color": [
+        255,
+        9,
+        9,
+        11
+      ],
+      "control.color.normal.content.pressed.color": [
+        255,
+        9,
+        9,
+        11
+      ],
+      "control.color.normal.content.disabled.color": [
+        255,
+        161,
+        161,
+        170
+      ],
+      "control.color.normal.border.normal.color": [
+        31,
+        9,
+        9,
+        11
+      ],
+      "control.color.normal.border.hovered.color": [
+        31,
+        9,
+        9,
+        11
+      ],
+      "control.color.normal.border.pressed.color": [
+        31,
+        9,
+        9,
+        11
+      ],
+      "control.color.recessed.surface.normal.color": [
+        255,
+        244,
+        244,
+        245
+      ],
+      "control.color.recessed.surface.hovered.color": [
+        255,
+        228,
+        228,
+        231
+      ],
+      "control.color.recessed.surface.pressed.color": [
+        255,
+        228,
+        228,
+        231
+      ],
+      "control.color.recessed.surface.disabled.color": [
+        255,
+        228,
+        228,
+        231
+      ],
+      "control.color.recessed.content.normal.color": [
+        255,
+        9,
+        9,
+        11
+      ],
+      "control.color.recessed.content.hovered.color": [
+        255,
+        9,
+        9,
+        11
+      ],
+      "control.color.recessed.content.pressed.color": [
+        255,
+        9,
+        9,
+        11
+      ],
+      "control.color.recessed.content.disabled.color": [
+        255,
+        161,
+        161,
+        170
+      ],
+      "control.color.filled.surface.disabled.color": [
+        255,
+        228,
+        228,
+        231
+      ],
+      "control.color.filled.content.disabled.color": [
+        255,
+        161,
+        161,
+        170
+      ],
+      "control.color.tinted.surface.disabled.color": [
+        255,
+        228,
+        228,
+        231
+      ],
+      "control.color.tinted.content.disabled.color": [
+        255,
+        161,
+        161,
+        170
+      ],
+      "control.color.outlined.surface.disabled.color": [
+        255,
+        228,
+        228,
+        231
+      ],
+      "control.color.outlined.content.disabled.color": [
+        255,
+        161,
+        161,
+        170
+      ],
+      "control.color.plain.content.disabled.color": [
+        255,
+        161,
+        161,
+        170
+      ],
+      "dialog.scrim.color": [
+        255,
+        9,
+        9,
+        11
+      ],
+      "color.field-label": [
+        255,
+        92,
+        92,
+        102
+      ]
+    },
+    "dark": {
+      "color.canvas": [
+        255,
+        5,
+        5,
+        7
+      ],
+      "color.surface": [
+        255,
+        9,
+        9,
+        11
+      ],
+      "color.surface-muted": [
+        255,
+        14,
+        14,
+        17
+      ],
+      "color.surface-sunken": [
+        255,
+        39,
+        39,
+        42
+      ],
+      "color.surface-subtle": [
+        18,
+        255,
+        255,
+        255
+      ],
+      "color.surface-inset": [
+        255,
+        24,
+        24,
+        27
+      ],
+      "color.surface-raised": [
+        255,
+        63,
+        63,
+        70
+      ],
+      "color.surface-overlay": [
+        255,
+        18,
+        18,
+        21
+      ],
+      "color.surface-chrome": [
+        255,
+        9,
+        9,
+        11
+      ],
+      "color.surface-column": [
+        255,
+        12,
+        12,
+        15
+      ],
+      "color.content": [
+        255,
+        250,
+        250,
+        250
+      ],
+      "color.content-secondary": [
+        255,
+        212,
+        212,
+        216
+      ],
+      "color.content-nav": [
+        255,
+        161,
+        161,
+        170
+      ],
+      "color.content-muted": [
+        255,
+        161,
+        161,
+        170
+      ],
+      "color.content-subtle": [
+        255,
+        139,
+        139,
+        150
+      ],
+      "color.content-faint": [
+        255,
+        99,
+        99,
+        110
+      ],
+      "color.border": [
+        23,
+        255,
+        255,
+        255
+      ],
+      "color.border-strong": [
+        36,
+        255,
+        255,
+        255
+      ],
+      "color.border-muted": [
+        102,
+        250,
+        250,
+        250
+      ],
+      "color.surface-grouped": [
+        255,
+        17,
+        17,
+        20
+      ],
+      "control.color.normal.surface.normal.color": [
+        255,
+        9,
+        9,
+        11
+      ],
+      "control.color.normal.surface.hovered.color": [
+        18,
+        255,
+        255,
+        255
+      ],
+      "control.color.normal.surface.pressed.color": [
+        18,
+        255,
+        255,
+        255
+      ],
+      "control.color.normal.surface.disabled.color": [
+        255,
+        39,
+        39,
+        42
+      ],
+      "control.color.normal.content.normal.color": [
+        255,
+        250,
+        250,
+        250
+      ],
+      "control.color.normal.content.hovered.color": [
+        255,
+        250,
+        250,
+        250
+      ],
+      "control.color.normal.content.pressed.color": [
+        255,
+        250,
+        250,
+        250
+      ],
+      "control.color.normal.content.disabled.color": [
+        255,
+        99,
+        99,
+        110
+      ],
+      "control.color.normal.border.normal.color": [
+        36,
+        255,
+        255,
+        255
+      ],
+      "control.color.normal.border.hovered.color": [
+        36,
+        255,
+        255,
+        255
+      ],
+      "control.color.normal.border.pressed.color": [
+        36,
+        255,
+        255,
+        255
+      ],
+      "control.color.recessed.surface.normal.color": [
+        255,
+        24,
+        24,
+        27
+      ],
+      "control.color.recessed.surface.hovered.color": [
+        255,
+        39,
+        39,
+        42
+      ],
+      "control.color.recessed.surface.pressed.color": [
+        255,
+        39,
+        39,
+        42
+      ],
+      "control.color.recessed.surface.disabled.color": [
+        255,
+        39,
+        39,
+        42
+      ],
+      "control.color.recessed.content.normal.color": [
+        255,
+        250,
+        250,
+        250
+      ],
+      "control.color.recessed.content.hovered.color": [
+        255,
+        250,
+        250,
+        250
+      ],
+      "control.color.recessed.content.pressed.color": [
+        255,
+        250,
+        250,
+        250
+      ],
+      "control.color.recessed.content.disabled.color": [
+        255,
+        99,
+        99,
+        110
+      ],
+      "control.color.filled.surface.disabled.color": [
+        255,
+        39,
+        39,
+        42
+      ],
+      "control.color.filled.content.disabled.color": [
+        255,
+        99,
+        99,
+        110
+      ],
+      "control.color.tinted.surface.disabled.color": [
+        255,
+        39,
+        39,
+        42
+      ],
+      "control.color.tinted.content.disabled.color": [
+        255,
+        99,
+        99,
+        110
+      ],
+      "control.color.outlined.surface.disabled.color": [
+        255,
+        39,
+        39,
+        42
+      ],
+      "control.color.outlined.content.disabled.color": [
+        255,
+        99,
+        99,
+        110
+      ],
+      "control.color.plain.content.disabled.color": [
+        255,
+        99,
+        99,
+        110
+      ],
+      "dialog.scrim.color": [
+        255,
+        250,
+        250,
+        250
+      ],
+      "color.field-label": [
+        255,
+        161,
+        161,
+        170
+      ],
+      "control.color.tints": {
+        "filled.content.normal.neutral": [
+          255,
+          9,
+          9,
+          11
+        ],
+        "filled.content.hovered.neutral": [
+          255,
+          9,
+          9,
+          11
+        ],
+        "filled.content.pressed.neutral": [
+          255,
+          9,
+          9,
+          11
+        ],
+        "filled.content.normal.info": [
+          255,
+          9,
+          9,
+          11
+        ],
+        "filled.content.hovered.info": [
+          255,
+          9,
+          9,
+          11
+        ],
+        "filled.content.pressed.info": [
+          255,
+          9,
+          9,
+          11
+        ],
+        "filled.content.normal.success": [
+          255,
+          9,
+          9,
+          11
+        ],
+        "filled.content.hovered.success": [
+          255,
+          9,
+          9,
+          11
+        ],
+        "filled.content.pressed.success": [
+          255,
+          9,
+          9,
+          11
+        ],
+        "filled.content.normal.warning": [
+          255,
+          9,
+          9,
+          11
+        ],
+        "filled.content.hovered.warning": [
+          255,
+          9,
+          9,
+          11
+        ],
+        "filled.content.pressed.warning": [
+          255,
+          9,
+          9,
+          11
+        ],
+        "filled.content.normal.danger": [
+          255,
+          9,
+          9,
+          11
+        ],
+        "filled.content.hovered.danger": [
+          255,
+          9,
+          9,
+          11
+        ],
+        "filled.content.pressed.danger": [
+          255,
+          9,
+          9,
+          11
+        ]
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { tintLookup } from './tint-lookup.mjs'
 import YAML from 'yaml'
 import { scalingRole } from './scaling.mjs'
+import { resolveMinimalColors } from './variants.mjs'
 
 /**
  * Terrazzo plugin to generate Flutter design tokens
@@ -215,6 +216,16 @@ import 'colors.dart';`
 
   return `${imports}
 
+/// Orthogonal theme variant carried alongside every theme family and
+/// appearance (\`data-theme-variant\`).
+enum ThemeVariant {
+  /// Each family's authored surfaces, ink and borders.
+  tinted,
+
+  /// Neutral paper and crisp borders while preserving accents and geometry.
+  minimal,
+}
+
 /// Design tokens generated from Terrazzo
 /// DO NOT EDIT - This file is auto-generated
 class ${className} {
@@ -223,11 +234,47 @@ ${initializers}
   });
 
 ${fields}
-${generateCopyWith(fields, tokens)}}
+${generateCopyWith(fields, tokens)}
+${generateWithVariant(tokens)}}
 
 /// Global instance of ${className}
 const ${className.charAt(0).toLowerCase() + className.slice(1)} = ${className}();
 ${generateThemeInstances(tokens, modeSelectors, lookup)}`
+}
+
+function generateWithVariant(tokens) {
+  const minimal = resolveMinimalColors(tokens)
+  const formatHex = ([a, r, g, b]) =>
+    `const Color(0x${[a, r, g, b].map(v => v.toString(16).padStart(2, '0').toUpperCase()).join('')})`
+  const renderArgs = map =>
+    Object.entries(map)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(
+        ([id, bytes]) => `        ${tokenIdToVarName(id)}: ${formatHex(bytes)},`
+      )
+      .join('\n')
+
+  if (
+    Object.keys(minimal.light).length === 0 ||
+    Object.keys(minimal.dark).length === 0
+  ) {
+    return ''
+  }
+
+  return `
+  /// Returns a copy with the requested [ThemeVariant] applied, keeping the
+  /// family's accent ramp, status ramps, corners and metrics intact.
+  ThemeVariables withVariant(ThemeVariant variant, {required bool isDark}) {
+    if (variant == ThemeVariant.tinted) return this;
+    return isDark
+        ? copyWith(
+${renderArgs(minimal.dark)}
+          )
+        : copyWith(
+${renderArgs(minimal.light)}
+          );
+  }
+`
 }
 
 /**

@@ -2,9 +2,12 @@ import {
   DazzThemeFamily,
   DazzThemeGroup,
   DazzThemeName,
+  DazzThemeVariant,
+  DEFAULT_THEME_VARIANT,
   DRAWN_THEME_FAMILIES,
   THEME_FAMILIES,
   THEME_NAMES,
+  THEME_VARIANTS,
   resolveThemeName,
 } from '../generated/ThemeData'
 
@@ -12,8 +15,11 @@ export {
   DazzThemeFamily,
   DazzThemeGroup,
   DazzThemeName,
+  DazzThemeVariant,
+  DEFAULT_THEME_VARIANT,
   DRAWN_THEME_FAMILIES,
   THEME_FAMILIES,
+  THEME_VARIANTS,
   resolveThemeName,
 }
 
@@ -30,6 +36,17 @@ export function isThemeFamily(value: string): boolean {
 
 export function isAppearanceMode(value: string): boolean {
   return value === 'light' || value === 'dark' || value === 'system'
+}
+
+export function isThemeVariant(value: string): boolean {
+  return THEME_VARIANTS.indexOf(value as DazzThemeVariant) >= 0
+}
+
+export function parseThemeVariant(
+  value: string,
+  fallback: DazzThemeVariant = DEFAULT_THEME_VARIANT
+): DazzThemeVariant {
+  return isThemeVariant(value) ? (value as DazzThemeVariant) : fallback
 }
 
 export function isDarkTheme(theme: string): boolean {

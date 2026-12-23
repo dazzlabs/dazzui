@@ -186,11 +186,15 @@ export function expandThemes(source) {
     for (const [mode, paper] of Object.entries(surfaces)) {
       const dark = mode === 'dark' || mode.endsWith('-dark')
       const fill =
-        mode === 'lime-dark'
-          ? muted.$extensions.mode[mode]
-          : dark
-            ? hex(mix(parse(paper), [1, 1, 1], 0.04))
-            : hex(midpoint(paper, columns[mode]))
+        mode === 'minimal-light'
+          ? columns[mode]
+          : mode === 'minimal-dark'
+            ? '#111114'
+            : mode === 'lime-dark'
+              ? muted.$extensions.mode[mode]
+              : dark
+                ? hex(mix(parse(paper), [1, 1, 1], 0.04))
+                : hex(midpoint(paper, columns[mode]))
       put('color.surface-grouped', mode, fill)
     }
   }

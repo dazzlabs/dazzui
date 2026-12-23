@@ -33,6 +33,8 @@ class Shell extends StatefulWidget {
     required this.open,
     required this.theme,
     required this.setTheme,
+    this.variant = ThemeVariant.tinted,
+    this.setVariant,
     required this.scaling,
     required this.setScaling,
     this.omarchy,
@@ -45,6 +47,8 @@ class Shell extends StatefulWidget {
   final ValueChanged<String?> open;
   final ThemeChoice theme;
   final ValueChanged<ThemeChoice> setTheme;
+  final ThemeVariant variant;
+  final ValueChanged<ThemeVariant>? setVariant;
   final double scaling;
   final ValueChanged<double> setScaling;
 
@@ -165,6 +169,8 @@ class _ShellState extends State<Shell> {
                             // still while its edge slides over it.
                             ThemePanel(
                               theme: widget.theme,
+                              variant: widget.variant,
+                              onVariantChanged: widget.setVariant,
                               scaling: widget.scaling,
                               onScalingChanged: widget.setScaling,
                               width: _themesWidth,

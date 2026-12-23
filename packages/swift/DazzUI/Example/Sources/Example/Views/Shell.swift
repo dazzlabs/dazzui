@@ -13,6 +13,7 @@ private let themesWidth = ColumnWidth(initial: 336, min: 280, max: 560)
 struct Shell: View {
   @Binding var page: String?
   @Binding var theme: ThemeChoice
+  @Binding var variant: ThemeVariant
   @Binding var sizing: ThemeSizing
   @Binding var scaling: CGFloat
   @Binding var menuPresentation: MenuPresentation
@@ -74,6 +75,7 @@ struct Shell: View {
       Aside(width: themes, collapsed: !themesOpen) {
         ThemePanel(
           theme: $theme,
+          variant: $variant,
           sizing: $sizing,
           scaling: $scaling,
           menuPresentation: $menuPresentation,
