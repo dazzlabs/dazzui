@@ -82,10 +82,12 @@ enum EditorCommand: Equatable {
 extension SwiftUI.View {
   func editorCommands(
     active: Bool, handle: @escaping (EditorCommand) -> Bool
-  ) -> some SwiftUI.View {
-    background {
-      if active { EditorCommandListener(handle: handle) }
-    }
+  ) -> AnyView {
+    AnyView(
+      background {
+        if active { EditorCommandListener(handle: handle) }
+      }
+    )
   }
 }
 

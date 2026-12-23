@@ -10,12 +10,8 @@
 /// mode. Every affordance in a context menu must also be reachable
 /// somewhere a pointer can see: a right-click is a shortcut, never the only
 /// door.
+import NativeAPI
 import SwiftUI
-
-import class NativeAPI.HostWindowAnchor
-import typealias NativeAPI.ListenerId
-import class NativeAPI.View
-import class NativeAPI.Window
 
 public struct ContextMenu<Content: SwiftUI.View>: SwiftUI.View {
   public var items: [MenuItem]
@@ -49,7 +45,7 @@ public struct ContextMenu<Content: SwiftUI.View>: SwiftUI.View {
       }
       .overlay(alignment: .topLeading) {
         if open && !presentation.usesNativeMenus {
-          Color.clear.frame(width: 1, height: 1)
+          SwiftUI.Color.clear.frame(width: 1, height: 1)
             .floatingPanel(isPresented: $open, gap: 0, modal: true) {
               MenuSheet { MenuRows(items: items, tint: tint) { open = false } }
             }
@@ -75,7 +71,7 @@ private struct SecondaryClickCatcher: SwiftUI.View {
     GeometryReader { proxy in
       let frame = proxy.frame(in: .global)
       let target = anchor.window ?? window
-      Color.clear
+      SwiftUI.Color.clear
         .nativeWindowAnchor(anchor)
         .onAppear { listen(in: target, frame: frame) }
         .onChange(of: target?.id) { _ in listen(in: target, frame: frame) }

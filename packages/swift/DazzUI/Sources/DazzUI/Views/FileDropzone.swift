@@ -1,8 +1,8 @@
 import FluentIcons
-import class NativeAPI.HostWindowAnchor
+import NativeAPI
 import SwiftUI
 
-public struct FileDropzone: View {
+public struct FileDropzone: SwiftUI.View {
   @Environment(\.theme) private var theme
   @Environment(\.dazzWindow) private var window
   @StateObject private var host = HostWindowAnchor()
@@ -37,7 +37,7 @@ public struct FileDropzone: View {
     self.onSelect = onSelect
   }
 
-  public var body: some View {
+  public var body: some SwiftUI.View {
     let kind = picker.directory ? "folders" : "files"
     #if os(macOS)
       // Window-level DropTarget cannot distinguish files from folders yet.
@@ -63,7 +63,7 @@ public struct FileDropzone: View {
     #endif
   }
 
-  private func trigger(_ prompt: String) -> some View {
+  private func trigger(_ prompt: String) -> some SwiftUI.View {
     let v = theme.vars
     let active = targeted && enabled
     let shape = RoundedRectangle(cornerRadius: v.radiusLarge, style: .circular)
@@ -100,7 +100,7 @@ public struct FileDropzone: View {
   }
 }
 
-public struct FileItem: View {
+public struct FileItem: SwiftUI.View {
   @Environment(\.theme) private var theme
   private let name: String
   private let size: String
@@ -114,7 +114,7 @@ public struct FileItem: View {
     self.progress = progress
     self.onRemove = onRemove
   }
-  public var body: some View {
+  public var body: some SwiftUI.View {
     let v = theme.vars
     HStack(spacing: v.spacing2) {
       Icon(.document20Regular, size: v.iconMedium)

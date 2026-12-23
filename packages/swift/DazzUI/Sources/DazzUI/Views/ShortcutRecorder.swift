@@ -1,10 +1,5 @@
 import FluentIcons
-import typealias NativeAPI.ListenerId
-import struct NativeAPI.ModifierKey
-import enum NativeAPI.RecordedShortcutAction
-import enum NativeAPI.ShortcutKeyDisposition
-import class NativeAPI.Window
-import class NativeAPI.WindowShortcutRecorder
+import NativeAPI
 import SwiftUI
 
 private let keyGlyphs: [String: String] = [
@@ -174,7 +169,7 @@ public enum ShortcutRecorderState: String, CaseIterable, Sendable {
   case `default`
   case error
 }
-public struct ShortcutRecorder: View {
+public struct ShortcutRecorder: SwiftUI.View {
   /// The bound keys as printed — `⌥⇧2`, `⌥ Space`. Empty means unbound.
   public var value: String
   public var onValueChange: (String) -> Void
@@ -233,7 +228,7 @@ public struct ShortcutRecorder: View {
 
   private var glass: Bool { allowsGlass && !disabled && state != .error }
 
-  public var body: some View {
+  public var body: some SwiftUI.View {
     let vars = theme.vars
 
     Pressable(
@@ -250,7 +245,7 @@ public struct ShortcutRecorder: View {
         .padding(.horizontal, clearable ? vars.spacing8 : vars.spacing3)
         .frame(minWidth: vars.shortcutRecorderWidth)
         .frame(height: vars.controlMediumSize)
-        .background(glass ? Color.clear : surface)
+        .background(glass ? SwiftUI.Color.clear : surface)
         .clipShape(RoundedRectangle(cornerRadius: vars.radiusMedium, style: .circular))
         #if os(macOS)
           .background {
@@ -339,7 +334,7 @@ public struct ShortcutRecorder: View {
     showsGlyphs ? .bold : .medium
   }
 
-  private var content: Color {
+  private var content: SwiftUI.Color {
     let vars = theme.vars
     if disabled { return vars.colorContentFaint }
     if state == .error { return vars.colorDanger[800] }
@@ -347,7 +342,7 @@ public struct ShortcutRecorder: View {
     return vars.colorContent
   }
 
-  private var surface: Color {
+  private var surface: SwiftUI.Color {
     let vars = theme.vars
     if state == .error { return vars.colorDanger[50] }
     return recording ? vars.colorSurface : vars.colorSurfaceMuted
@@ -356,13 +351,13 @@ public struct ShortcutRecorder: View {
   /// A press the recorder could not take flashes a danger ring rather than
   /// beeping — the resting fill stays, because the flash is about the press,
   /// not the stored value. A *stored* conflict repaints the whole chip.
-  private var border: Color {
+  private var border: SwiftUI.Color {
     let vars = theme.vars
     if state == .error || rejected { return vars.colorDanger[600] }
     return recording ? vars.ramp(tint)[600] : vars.colorBorderStrong
   }
 
-  private var glow: Color? {
+  private var glow: SwiftUI.Color? {
     let vars = theme.vars
     if rejected { return vars.colorDanger[50] }
     if recording { return vars.ramp(tint)[600].opacity(vars.focusGlowAlpha) }
@@ -448,14 +443,14 @@ private final class RejectFlashTimer {
   }
 }
 
-private struct ClearButton: View {
+private struct ClearButton: SwiftUI.View {
   let label: String
   let action: () -> Void
 
   @Environment(\.theme) private var theme
   @FocusState private var focused: Bool
 
-  var body: some View {
+  var body: some SwiftUI.View {
     let vars = theme.vars
 
     Pressable(action: action, cornerRadius: vars.radiusNone, help: label) { state in
