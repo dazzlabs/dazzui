@@ -113,7 +113,6 @@ class ThemePanel extends StatelessWidget {
                   ],
                   value: variant,
                   onChanged: (value) => onVariantChanged?.call(value),
-                  size: WidgetSize.small,
                   stretch: true,
                 ),
                 const SectionLabel('Scaling'),

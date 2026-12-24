@@ -65,7 +65,6 @@ function Variant() {
         items={variants}
         value={variant}
         onValueChange={setVariant}
-        size="small"
         stretch
       />
     </SidebarGroup>
@@ -92,7 +91,6 @@ function Scaling() {
         items={scales}
         value={scale}
         onValueChange={setScale}
-        size="small"
         stretch
       />
     </SidebarGroup>

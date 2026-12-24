@@ -147,7 +147,6 @@ pub fn theme_panel(
                                                 ],
                                                 variant.name(),
                                             )
-                                            .size(Size::Small)
                                             .stretch(true)
                                             .aria_label("Theme variant")
                                             .on_value_change(move |value, window, cx| {

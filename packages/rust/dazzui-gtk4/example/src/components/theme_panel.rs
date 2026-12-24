@@ -88,7 +88,6 @@ impl ThemePanel {
             &["Tinted", "Minimal"],
             usize::from(theme.variant() == ThemeVariant::Minimal),
         );
-        variant_control.set_dazz_size(Size::Small);
         variant_control.set_stretch(true);
         variant_control.set_dazz_label("Theme variant");
         let variant_buttons: Vec<gtk::ToggleButton> = variant_control

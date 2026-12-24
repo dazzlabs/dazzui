@@ -201,7 +201,7 @@ struct Gallery {
             DazzSectionLabel({ label: 'Variant' })
             DazzSegmentedControl({
               items: [{ value: 'tinted', label: 'Tinted' }, { value: 'minimal', label: 'Minimal' }],
-              value: this.variant, controlSize: 'small', accessibilityLabel: 'Theme variant',
+              value: this.variant, accessibilityLabel: 'Theme variant',
               onValueChange: (value: string) => { this.variant = value === 'minimal' ? 'minimal' : 'tinted' },
             }).id('variant-select')
           }.alignItems(HorizontalAlign.Start).width('100%')

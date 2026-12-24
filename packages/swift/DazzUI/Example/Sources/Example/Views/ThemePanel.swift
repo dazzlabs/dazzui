@@ -102,7 +102,7 @@ struct ThemePanel: View, Equatable {
                 SegmentedItem(value: ThemeVariant.minimal, label: "Minimal"),
               ],
               value: variant, onValueChange: { variant = $0 },
-              size: .small, stretch: true
+              stretch: true
             )
             if SurfaceMaterial.isGlassSupported {
               SectionLabel { Text("Material") }
@@ -131,7 +131,7 @@ struct ThemePanel: View, Equatable {
                 SegmentedItem(value: 1.15, label: "115%"),
               ],
               value: scaling, onValueChange: { scaling = $0 },
-              size: .small, stretch: true
+              stretch: true
             )
           }
           .padding(.horizontal, vars.spacing4)

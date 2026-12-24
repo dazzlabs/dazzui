@@ -77,7 +77,6 @@ export function ThemePanel({
           <SidebarGroupLabel>Devices</SidebarGroupLabel>
           <SidebarGroupContent>
             <SegmentedControl
-              size="small"
               stretch
               aria-label="Devices"
               items={PLATFORMS}

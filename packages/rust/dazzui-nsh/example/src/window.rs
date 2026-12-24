@@ -256,7 +256,7 @@ fn theme_panel(theme: Theme, dark: Signal<bool>) -> AnyElement {
             })))
         .child(divider()).child(scroll().flex_1().min_h(px(0.0)).child(view().p(move||px(theme.tokens().spacing_3)).gap(move||px(theme.tokens().spacing_4))
             .child(view().gap(move||px(theme.tokens().spacing_2)).child(text("Variant").text_color(move||theme.tokens().color_content_secondary.hsla()))
-                .child(segmented_control().size(dazzui_nsh::Size::Small).stretch(true).accessibility_label("Theme variant")
+                .child(segmented_control().stretch(true).accessibility_label("Theme variant")
                     .items(vec![SelectItem::new("tinted","Tinted"),SelectItem::new("minimal","Minimal")])
                     .value(move||Some(SharedString::from(match theme.variant(){ThemeVariant::Tinted=>"tinted",ThemeVariant::Minimal=>"minimal"})))
                     .on_change(move|value:&SharedString|{theme.set_variant(if value.as_str()=="minimal"{ThemeVariant::Minimal}else{ThemeVariant::Tinted});})))
