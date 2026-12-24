@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readPNG, gaussianRoundRectCoverage } from './paint.mjs'
+import {
+  expandThemes,
+  gaussianRoundRectCoverage,
+  loadThemes,
+  readPNG,
+} from './paint.mjs'
 
 test('rounded shadow integration agrees with the independent closed-form Gaussian mass of a disk', () => {
   for (const radius of [10, 25, 50]) {
@@ -76,4 +81,34 @@ test('unsupported or truncated captures fail instead of yielding guessed pixels'
   interlace[28] = 1
   assert.throws(() => readPNG(interlace), /Non-interlaced/)
   assert.throws(() => readPNG(valid).pixel(2, 0), /outside/)
+})
+
+test('expandThemes merges diff-over-lime-light themes with tombstones and preserves full themes', () => {
+  const expanded = expandThemes({
+    'lime-light': {
+      'color.surface': [255, 250, 250, 250],
+      'control.color.tints': ['primary'],
+      'radius.md': { value: 6, unit: 'px' },
+    },
+    'cobalt-dark': {
+      'color.surface': [255, 16, 18, 24],
+    },
+    'omarchy-nord-dark': {
+      'color.surface': [255, 46, 52, 64],
+      'control.color.tints': null,
+    },
+  })
+  assert.deepEqual(expanded['cobalt-dark'], {
+    'color.surface': [255, 16, 18, 24],
+    'control.color.tints': ['primary'],
+    'radius.md': { value: 6, unit: 'px' },
+  })
+  assert.deepEqual(expanded['omarchy-nord-dark'], {
+    'color.surface': [255, 46, 52, 64],
+    'radius.md': { value: 6, unit: 'px' },
+  })
+  assert.equal('control.color.tints' in expanded['omarchy-nord-dark'], false)
+  const themes = loadThemes()
+  assert.ok(themes['lime-light']['color.surface'])
+  assert.ok(themes['cobalt-dark']['color.surface'])
 })

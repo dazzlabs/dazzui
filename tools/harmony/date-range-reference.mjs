@@ -1,33 +1,15 @@
 import assert from 'node:assert/strict'
-import fs from 'node:fs'
 import path from 'node:path'
-import { createRequire } from 'node:module'
-import { fileURLToPath, pathToFileURL } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
+import { withReferenceBrowser } from './reference.mjs'
 
-const repo = fileURLToPath(new URL('../../', import.meta.url))
-const example = path.join(repo, 'packages/js/dazzui/example')
-const require = createRequire(path.join(example, 'package.json'))
-const { createServer } = await import(
-  pathToFileURL(require.resolve('vite')).href
-)
-const { chromium } = require('playwright')
-const directory = path.resolve(
-  process.argv[2] ??
-    'packages/arkts/dazzui/example/entry/build/verification/date-range-live'
-)
-const native = JSON.parse(
-  fs.readFileSync(path.join(directory, 'native-date-range-live.json'), 'utf8')
-)
-const fixture = path.join(example, '.build/harmony-date-range')
-fs.mkdirSync(fixture, { recursive: true })
-fs.writeFileSync(
-  path.join(fixture, 'index.html'),
-  '<!doctype html><html><body><div id="root"></div><script type="module" src="./reference.mjs"></script></body></html>'
-)
-fs.writeFileSync(
-  path.join(fixture, 'reference.mjs'),
-  `
+const reports = []
+await withReferenceBrowser(
+  {
+    name: 'date-range',
+    defaultDir:
+      'packages/arkts/dazzui/example/entry/build/verification/date-range-live',
+    fixtureScript: `
 import {createElement as h,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {DateRangePicker} from '../../../src/components/date-range-picker'
@@ -62,189 +44,168 @@ window.measurePicker=()=>{
    selectedDays:panel?[...panel.querySelectorAll('[role="gridcell"][aria-selected="true"] button[data-day]')].map(node=>Number(node.dataset.day)):[],
    trigger:clone.textContent+(trigger.getAttribute('aria-expanded')==='true'?', expanded':', collapsed')}
 }
-`
-)
-const server = await createServer({
-  root: example,
-  logLevel: 'warn',
-  server: { host: '127.0.0.1', port: 0 },
-})
-await server.listen()
-let browser
-const reports = []
-try {
-  browser = await chromium.launch({
-    executablePath: process.env.DAZZUI_CHROMIUM_EXECUTABLE || undefined,
-  })
-  const page = await browser.newPage({
-    viewport: { width: 1200, height: 800 },
-    timezoneId: 'Asia/Shanghai',
-    hasTouch: true,
-  })
-  await page.goto(
-    new URL(
-      '.build/harmony-date-range/index.html',
-      server.resolvedUrls.local[0]
-    ).href
-  )
-  await page.waitForSelector('#picker-live-trigger')
-  const tap = id => page.locator('#' + id).tap()
-  const keys = key => page.keyboard.press(key)
-  const isOpen = () =>
-    page
-      .locator('#picker-live-trigger')
-      .getAttribute('aria-expanded')
-      .then(v => v === 'true')
-  const open = async (keyboard, mouse = false) => {
-    if (keyboard) {
-      await tap('picker-live-before')
-      await keys('Tab')
-      await keys('Enter')
-    } else if (mouse) await page.locator('#picker-live-trigger').click()
-    else await tap('picker-live-trigger')
-    await page.locator('.dz-date-range-picker').waitFor()
-    await page.waitForTimeout(200)
-  }
-  const closed = async () => {
-    await page.locator('.dz-date-range-picker').waitFor({ state: 'detached' })
-    await page.waitForTimeout(100)
-  }
-  const press = label =>
-    page
-      .locator('.dz-date-range-picker')
-      .getByRole('button', { name: label, exact: true })
-      .tap()
-  const capture = async name => {
-    await page.waitForTimeout(100)
-    const expected = await page.evaluate(() => window.measurePicker()),
-      actual = native.find(s => s.name === name)
-    assert.ok(actual, 'Native picker capture: ' + name)
-    const fields = {
-      state: isDeepStrictEqual(actual.state, expected.state),
-      open: actual.open === expected.open,
-      focused: isDeepStrictEqual(
-        actual.focused.map(n => n.label),
-        expected.focused
-      ),
-      focusOwner: actual.focusOwner === expected.focusOwner,
-      tooltips: isDeepStrictEqual(actual.tooltips, expected.tooltips),
-      startTime: actual.startTime === expected.startTime,
-      endTime: actual.endTime === expected.endTime,
-      selectedDays: isDeepStrictEqual(
-        actual.selectedDays,
-        expected.selectedDays
-      ),
-      trigger: actual.trigger === expected.trigger,
+`,
+  },
+  async ({ directory, openPage, readJSON, writeJSON }) => {
+    const native = readJSON('native-date-range-live.json')
+    const { page } = await openPage({
+      viewport: { width: 1200, height: 800 },
+      timezoneId: 'Asia/Shanghai',
+      hasTouch: true,
+    })
+    await page.waitForSelector('#picker-live-trigger')
+    const tap = id => page.locator('#' + id).tap()
+    const keys = key => page.keyboard.press(key)
+    const isOpen = () =>
+      page
+        .locator('#picker-live-trigger')
+        .getAttribute('aria-expanded')
+        .then(v => v === 'true')
+    const open = async (keyboard, mouse = false) => {
+      if (keyboard) {
+        await tap('picker-live-before')
+        await keys('Tab')
+        await keys('Enter')
+      } else if (mouse) await page.locator('#picker-live-trigger').click()
+      else await tap('picker-live-trigger')
+      await page.locator('.dz-date-range-picker').waitFor()
+      await page.waitForTimeout(200)
     }
-    reports.push({
-      name,
-      actual,
-      expected,
-      fields,
-      passed: Object.values(fields).every(Boolean),
-    })
-    fs.writeFileSync(
-      path.join(directory, 'reference-results.json'),
-      JSON.stringify(reports, null, 2)
+    const closed = async () => {
+      await page.locator('.dz-date-range-picker').waitFor({ state: 'detached' })
+      await page.waitForTimeout(100)
+    }
+    const press = label =>
+      page
+        .locator('.dz-date-range-picker')
+        .getByRole('button', { name: label, exact: true })
+        .tap()
+    const capture = async name => {
+      await page.waitForTimeout(100)
+      const expected = await page.evaluate(() => window.measurePicker()),
+        actual = native.find(s => s.name === name)
+      assert.ok(actual, 'Native picker capture: ' + name)
+      const fields = {
+        state: isDeepStrictEqual(actual.state, expected.state),
+        open: actual.open === expected.open,
+        focused: isDeepStrictEqual(
+          actual.focused.map(n => n.label),
+          expected.focused
+        ),
+        focusOwner: actual.focusOwner === expected.focusOwner,
+        tooltips: isDeepStrictEqual(actual.tooltips, expected.tooltips),
+        startTime: actual.startTime === expected.startTime,
+        endTime: actual.endTime === expected.endTime,
+        selectedDays: isDeepStrictEqual(
+          actual.selectedDays,
+          expected.selectedDays
+        ),
+        trigger: actual.trigger === expected.trigger,
+      }
+      reports.push({
+        name,
+        actual,
+        expected,
+        fields,
+        passed: Object.values(fields).every(Boolean),
+      })
+      writeJSON('reference-results.json', reports)
+      await page.screenshot({
+        path: path.join(directory, 'react-picker-' + name + '.png'),
+      })
+    }
+    await capture('initial')
+    await open(true)
+    await capture('opened')
+    await press('2 hours')
+    await capture('draft')
+    await press('Cancel')
+    await closed()
+    await capture('cancelled')
+    await open(false)
+    await press('2 hours')
+    await press('Done')
+    await closed()
+    await capture('accepted')
+    await tap('picker-live-refuse')
+    await open(false)
+    await press('30 min')
+    await press('Done')
+    await closed()
+    await capture('refused')
+    await open(false)
+    await capture('reopened-refused')
+    await keys('Escape')
+    await closed()
+    await capture('escape')
+    await open(false)
+    await keys('Tab')
+    await capture('touch-tab-entry')
+    await keys('Escape')
+    assert.equal(
+      await isOpen(),
+      true,
+      'Escape dismisses the icon hint before its parent picker'
     )
-    await page.screenshot({
-      path: path.join(directory, 'react-picker-' + name + '.png'),
-    })
-  }
-  await capture('initial')
-  await open(true)
-  await capture('opened')
-  await press('2 hours')
-  await capture('draft')
-  await press('Cancel')
-  await closed()
-  await capture('cancelled')
-  await open(false)
-  await press('2 hours')
-  await press('Done')
-  await closed()
-  await capture('accepted')
-  await tap('picker-live-refuse')
-  await open(false)
-  await press('30 min')
-  await press('Done')
-  await closed()
-  await capture('refused')
-  await open(false)
-  await capture('reopened-refused')
-  await keys('Escape')
-  await closed()
-  await capture('escape')
-  await open(false)
-  await keys('Tab')
-  await capture('touch-tab-entry')
-  await keys('Escape')
-  assert.equal(
-    await isOpen(),
-    true,
-    'Escape dismisses the icon hint before its parent picker'
-  )
-  await capture('hint-escape')
-  await keys('Escape')
-  await closed()
-  await open(false)
-  await press('All day')
-  await tap('picker-live-outside')
-  await closed()
-  await capture('outside')
-  await open(false, true)
-  await capture('mouse-opened')
-  await keys('Escape')
-  await closed()
-  await page.mouse.move(20, 120)
-  await open(false)
-  await page.locator('.dz-date-range-picker [aria-label="Start time"]').tap()
-  await page.getByRole('listbox').waitFor()
-  await keys('Escape')
-  await page.getByRole('listbox').waitFor({ state: 'detached' })
-  assert.equal(await isOpen(), true, 'A nested Escape retains the picker')
-  await capture('nested-escape')
-  await keys('Escape')
-  await closed()
-  await capture('nested-popup-escape')
-  await open(true)
-  for (let i = 0; i < 12; i++) await keys('Tab')
-  await page.waitForTimeout(300)
-  await capture('tab-out')
-  if (await isOpen()) {
+    await capture('hint-escape')
     await keys('Escape')
     await closed()
-  }
-  await open(true)
-  await keys('Shift+Tab')
-  await page.waitForTimeout(300)
-  await capture('reverse-tab-out')
-  await keys('Escape')
-  await closed()
-  await capture('trigger-escape')
-  await open(true)
-  await keys('Shift+Tab')
-  await keys('Tab')
-  await page.waitForTimeout(300)
-  await capture('reverse-reentry')
-  await keys('Shift+Tab')
-  await keys('Shift+Tab')
-  await page.waitForTimeout(300)
-  await capture('reverse-tab-before')
-  if (await isOpen()) {
+    await open(false)
+    await press('All day')
+    await tap('picker-live-outside')
+    await closed()
+    await capture('outside')
+    await open(false, true)
+    await capture('mouse-opened')
     await keys('Escape')
     await closed()
+    await page.mouse.move(20, 120)
+    await open(false)
+    await page.locator('.dz-date-range-picker [aria-label="Start time"]').tap()
+    await page.getByRole('listbox').waitFor()
+    await keys('Escape')
+    await page.getByRole('listbox').waitFor({ state: 'detached' })
+    assert.equal(await isOpen(), true, 'A nested Escape retains the picker')
+    await capture('nested-escape')
+    await keys('Escape')
+    await closed()
+    await capture('nested-popup-escape')
+    await open(true)
+    for (let i = 0; i < 12; i++) await keys('Tab')
+    await page.waitForTimeout(300)
+    await capture('tab-out')
+    if (await isOpen()) {
+      await keys('Escape')
+      await closed()
+    }
+    await open(true)
+    await keys('Shift+Tab')
+    await page.waitForTimeout(300)
+    await capture('reverse-tab-out')
+    await keys('Escape')
+    await closed()
+    await capture('trigger-escape')
+    await open(true)
+    await keys('Shift+Tab')
+    await keys('Tab')
+    await page.waitForTimeout(300)
+    await capture('reverse-reentry')
+    await keys('Shift+Tab')
+    await keys('Shift+Tab')
+    await page.waitForTimeout(300)
+    await capture('reverse-tab-before')
+    if (await isOpen()) {
+      await keys('Escape')
+      await closed()
+    }
+    assert.equal(
+      reports.length,
+      native.length,
+      'Every native state has a React reference'
+    )
+    await page.close()
   }
-  assert.equal(
-    reports.length,
-    native.length,
-    'Every native state has a React reference'
-  )
-  await page.close()
-} finally {
-  await browser?.close()
-  await server.close()
-}
+)
 for (const { name, fields, passed } of reports)
   console.log(JSON.stringify({ name, fields, passed }))
 if (reports.some(report => !report.passed)) process.exitCode = 1

@@ -1,5 +1,0 @@
-error: a page takes its model: `page Name(model: Model)`; it reads the model's value as `model.field`
-  --> tests/ui/fail_syntax.rs:41:12
-   |
-41 |     page P(state: S) {
-   |            ^^^^^

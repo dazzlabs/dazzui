@@ -1,495 +1,190 @@
-import { gaps, CHILDREN as C } from './support.mjs'
+import {
+  BASE_SUPPORT,
+  checkEnums,
+  CHILDREN as C,
+  extendSupport,
+  gaps,
+  isCssLength,
+  isIntInRange,
+  isPosNumber,
+  rustRawString,
+  SIDES,
+  validateToastStructure,
+  validToastOptions,
+  walkScene,
+} from './support.mjs'
 
 // The GTK interpreter must implement every listed prop. Unsupported scenes
 // remain visible as explicit gaps rather than rendering a misleading subset.
-export const SUPPORT = {
-  Row: [C, 'gap', 'align', 'justify', 'width'],
-  Col: [C, 'gap', 'align', 'width'],
-  Frame: [C, 'width', 'height'],
-  Splitter: [C, 'orientation', 'onSizesChange'],
-  SplitterPanel: [C, 'defaultSize', 'minSize', 'maxSize'],
-  Text: [C, 'strong', 'tone', 'tint'],
-  Button: [
-    C,
-    'variant',
-    'tint',
-    'size',
-    'disabled',
-    'fullWidth',
-    'shortcut',
-    'onClick',
-    'type',
-  ],
-  Icon: ['icon', 'size'],
-  IconButton: [C, 'label', 'size', 'variant', 'tint', 'disabled'],
-  OtpField: [
-    'length',
-    'groupAfter',
-    'size',
-    'state',
-    'tint',
-    'value',
-    'defaultValue',
-    'onValueChange',
-    'onValueInvalid',
-    'onValueComplete',
-    'validationType',
-    'mask',
-    'readOnly',
-    'disabled',
-    'required',
-    'aria-label',
-  ],
-  ShortcutRecorder: [
-    'value',
-    'onValueChange',
-    'onClear',
-    'placeholder',
-    'recordingLabel',
-    'clearLabel',
-    'state',
-    'disabled',
-    'tint',
-    'aria-label',
-  ],
-  KeyCap: [C, 'variant', 'size'],
-  Avatar: ['name', 'size', 'shape', 'tint', 'fallback'],
-  AvatarGroup: [C, 'max', 'size'],
-  Tooltip: [C, 'label', 'side', 'align', 'delay', 'closeDelay', 'disabled'],
-  PreviewCard: [C, 'trigger', 'side', 'align', 'width', 'delay', 'closeDelay'],
-  Popover: [C, 'trigger', 'title', 'description', 'side', 'align', 'width'],
-  PopoverClose: ['render'],
-  Menu: ['trigger', 'items', 'align', 'side', 'tint'],
-  ContextMenu: [C, 'items', 'tint'],
-  Menubar: ['menus', 'tint', 'disabled'],
-  Tree: [
-    'items',
-    'expanded',
-    'defaultExpanded',
-    'onExpandedChange',
-    'selected',
-    'onSelectedChange',
-    'size',
-    'tint',
-    'aria-label',
-  ],
-  Table: [C, 'tint', 'aria-label'],
-  TableHead: [C],
-  TableRow: [C, 'active', 'interactive', 'onClick'],
-  TableCell: [C, 'head', 'align'],
-  Dialog: [C, 'trigger', 'width', 'tone'],
-  DialogHeader: ['title', 'subtitle'],
-  DialogBody: [C],
-  DialogFooter: [C],
-  DialogClose: ['render'],
-  Drawer: [C, 'trigger', 'side', 'size', 'title', 'description', 'footer'],
-  DrawerClose: ['render'],
-  ToastProvider: [C, 'limit'],
-  ToastViewport: ['placement'],
-  Accordion: [
-    C,
-    'defaultValue',
-    'value',
-    'onValueChange',
-    'multiple',
-    'divided',
-    'disabled',
-  ],
-  AccordionItem: [C, 'value', 'title', 'icon', 'meta', 'disabled'],
-  ToggleGroup: [
-    'items',
-    'value',
-    'onValueChange',
-    'multiple',
-    'size',
-    'variant',
-    'tint',
-    'aria-label',
-  ],
-  StepList: [C],
-  Step: ['status', 'label', 'meta', 'tint'],
-  Combobox: [
-    'options',
-    'value',
-    'defaultValue',
-    'onValueChange',
-    'placeholder',
-    'empty',
-    'clearable',
-    'size',
-    'state',
-    'tint',
-    'disabled',
-    'required',
-    'readOnly',
-  ],
-  Autocomplete: [
-    'items',
-    'value',
-    'defaultValue',
-    'onValueChange',
-    'placeholder',
-    'empty',
-    'size',
-    'state',
-    'tint',
-    'mono',
-    'disabled',
-    'required',
-    'readOnly',
-  ],
-  SearchField: [
-    'value',
-    'onValueChange',
-    'placeholder',
-    'aria-label',
-    'size',
-    'disabled',
-  ],
-  SegmentedControl: [
-    'items',
-    'value',
-    'onValueChange',
-    'size',
-    'tint',
-    'activeStyle',
-    'stretch',
-    'iconOnly',
-    'aria-label',
-  ],
-  Tag: [
-    C,
-    'selected',
-    'onSelectedChange',
-    'onRemove',
-    'removeLabel',
-    'variant',
-    'tint',
-    'size',
-    'disabled',
-  ],
-  PillTabs: [
-    'items',
-    'value',
-    'defaultValue',
-    'onValueChange',
-    'tint',
-    'aria-label',
-  ],
-  Meter: [
-    'value',
-    'min',
-    'max',
-    'label',
-    'showValue',
-    'size',
-    'tint',
-    'aria-label',
-  ],
-  Badge: [C, 'variant', 'tint', 'size'],
-  Card: [C, 'variant', 'size'],
-  OptionCard: [
-    'title',
-    'description',
-    'selected',
-    'onClick',
-    'tint',
-    'disabled',
-  ],
-  Callout: [C, 'title', 'tint', 'size', 'icon', 'action'],
-  ActionBar: [C, 'align'],
-  Fieldset: [C, 'legend', 'disabled'],
-  Checkbox: [
-    C,
-    'defaultChecked',
-    'checked',
-    'onCheckedChange',
-    'indeterminate',
-    'disabled',
-    'tint',
-    'note',
-    'size',
-  ],
-  Switch: [
-    'defaultChecked',
-    'checked',
-    'onCheckedChange',
-    'disabled',
-    'size',
-    'tint',
-    'aria-label',
-  ],
-  TextField: [
-    'defaultValue',
-    'placeholder',
-    'aria-label',
-    'type',
-    'required',
-    'multiline',
-    'rows',
-    'state',
-    'readOnly',
-    'mono',
-    'size',
-    'disabled',
-  ],
-  Select: [
-    'options',
-    'defaultValue',
-    'value',
-    'onValueChange',
-    'placeholder',
-    'state',
-    'mono',
-    'readOnly',
-    'required',
-    'tint',
-    'size',
-    'aria-label',
-    'disabled',
-  ],
-  Slider: [
-    'value',
-    'defaultValue',
-    'aria-label',
-    'size',
-    'tint',
-    'showValue',
-    'disabled',
-    'min',
-    'max',
-    'step',
-    'largeStep',
-    'minStepsBetweenValues',
-    'thumbCollisionBehavior',
-    'thumbAlignment',
-    'onValueChange',
-    'onValueCommitted',
-  ],
-  Progress: ['value', 'aria-label', 'size', 'tint', 'gradient'],
-  Spinner: ['size', 'tint', 'onAccent', 'label'],
-  Skeleton: ['shape', 'width', 'height'],
-  SkeletonText: ['lines'],
-  NumberField: [
-    'defaultValue',
-    'value',
-    'onValueChange',
-    'min',
-    'max',
-    'step',
-    'unit',
-    'size',
-    'tint',
-    'state',
-    'aria-label',
-    'disabled',
-  ],
-  Divider: ['orientation', 'tone'],
-  Code: [C],
-  CodeBlock: [
-    'code',
-    'title',
-    'language',
-    'lineNumbers',
-    'copyable',
-    'wrap',
-    'actions',
-  ],
-  SectionLabel: [C, 'faint', 'tint'],
-  Link: [C, 'href', 'external', 'tint', 'underline'],
-  Collapsible: [
-    C,
-    'title',
-    'icon',
-    'meta',
-    'defaultOpen',
-    'open',
-    'onOpenChange',
-  ],
-  EmptyState: [C, 'title', 'action'],
-  Form: [C, 'onSubmit', 'onFormSubmit', 'errors', 'validationMode'],
-  FormField: [
-    C,
-    'label',
-    'hint',
-    'state',
-    'tint',
-    'name',
-    'disabled',
-    'validationMode',
-  ],
-  SidebarProvider: [C, 'defaultOpen', 'open', 'onOpenChange'],
-  Sidebar: [C, 'side', 'variant', 'collapsible', 'collapsed', 'width'],
-  SidebarInset: [C],
-  SidebarHeader: [C],
-  SidebarFooter: [C],
-  SidebarContent: [C],
-  SidebarGroup: [C],
-  SidebarGroupLabel: [C],
-  SidebarGroupContent: [C],
-  SidebarMenu: [C],
-  SidebarMenuItem: [C],
-  SidebarMenuButton: [
-    C,
-    'active',
-    'icon',
-    'tooltip',
-    'onClick',
-    'variant',
-    'tint',
-    'size',
-    'disabled',
-    'aria-label',
-  ],
-  SidebarMenuBadge: [C, 'tint'],
-  SidebarTrigger: [C, 'label', 'disabled'],
-  Calendar: [
-    'mode',
-    'value',
-    'defaultValue',
-    'onValueChange',
-    'size',
-    'months',
-    'month',
-    'defaultMonth',
-    'onMonthChange',
-    'min',
-    'max',
-    'weekStartsOn',
-    'locale',
-    'today',
-    'navigation',
-    'tint',
-    'aria-label',
-  ],
-  DateRangePicker: [
-    'value',
-    'defaultValue',
-    'onValueChange',
-    'presets',
-    'durations',
-    'timeStep',
-    'months',
-    'weekStartsOn',
-    'locale',
-    'labels',
-    'today',
-    'size',
-    'state',
-    'tint',
-    'disabled',
-    'aria-label',
-  ],
-  Preferences: [C],
-  PreferenceGroup: [C, 'title', 'description'],
-  PreferenceSection: [C, 'label', 'footer'],
-  PreferenceRow: [C, 'title', 'subtitle', 'onOpen', 'tint'],
-  RadioGroup: ['options', 'defaultValue', 'aria-label', 'size'],
-  Toggle: [
-    C,
-    'label',
-    'size',
-    'defaultPressed',
-    'pressed',
-    'onPressedChange',
-    'variant',
-    'tint',
-    'disabled',
-  ],
-}
+export const SUPPORT = extendSupport(BASE_SUPPORT, {
+  omit: {
+    PreferenceThemeSwatches: true,
+    PreferenceGroup: ['action'],
+    PreferenceSection: ['action'],
+    PreferenceRow: ['icon'],
+  },
+  add: {
+    SidebarFooter: [C],
+    Splitter: ['onSizesChange'],
+    IconButton: ['disabled'],
+    OtpField: [
+      'tint',
+      'value',
+      'defaultValue',
+      'onValueChange',
+      'onValueInvalid',
+      'onValueComplete',
+      'validationType',
+      'mask',
+      'readOnly',
+      'disabled',
+      'required',
+    ],
+    ShortcutRecorder: ['placeholder', 'recordingLabel', 'clearLabel', 'tint'],
+    Avatar: ['tint', 'fallback'],
+    Tooltip: ['align', 'delay', 'closeDelay', 'disabled'],
+    PreviewCard: ['side', 'align', 'delay', 'closeDelay'],
+    Popover: ['align'],
+    Menu: ['align', 'side', 'tint'],
+    ContextMenu: ['tint'],
+    Menubar: ['tint', 'disabled'],
+    Table: ['tint', 'aria-label'],
+    TableRow: ['active', 'interactive', 'onClick'],
+    Drawer: ['size'],
+    ToastProvider: ['limit'],
+    Accordion: ['value', 'onValueChange', 'disabled'],
+    AccordionItem: ['icon', 'meta', 'disabled'],
+    ToggleGroup: ['variant', 'tint'],
+    Step: ['tint'],
+    Combobox: [
+      'value',
+      'onValueChange',
+      'size',
+      'state',
+      'tint',
+      'disabled',
+      'required',
+      'readOnly',
+    ],
+    Autocomplete: [
+      'value',
+      'defaultValue',
+      'onValueChange',
+      'empty',
+      'state',
+      'tint',
+      'mono',
+      'disabled',
+      'required',
+      'readOnly',
+    ],
+    SearchField: ['size', 'disabled'],
+    SegmentedControl: ['tint', 'stretch'],
+    Tag: ['removeLabel', 'variant', 'size', 'disabled'],
+    PillTabs: ['value', 'onValueChange', 'tint'],
+    Meter: ['min', 'max'],
+    OptionCard: ['tint'],
+    Callout: ['icon'],
+    Fieldset: ['disabled'],
+    Checkbox: ['checked', 'onCheckedChange'],
+    Switch: ['checked', 'onCheckedChange'],
+    Select: ['mono', 'readOnly', 'required'],
+    Slider: [
+      'value',
+      'tint',
+      'disabled',
+      'min',
+      'max',
+      'step',
+      'largeStep',
+      'minStepsBetweenValues',
+      'thumbCollisionBehavior',
+      'thumbAlignment',
+      'onValueChange',
+      'onValueCommitted',
+    ],
+    Spinner: ['tint', 'label'],
+    NumberField: [
+      'value',
+      'onValueChange',
+      'size',
+      'tint',
+      'state',
+      'disabled',
+    ],
+    CodeBlock: ['wrap', 'actions'],
+    Collapsible: ['icon', 'open', 'onOpenChange'],
+    EmptyState: [C],
+    Form: ['onFormSubmit', 'errors', 'validationMode'],
+    FormField: ['tint', 'name', 'disabled', 'validationMode'],
+    SidebarProvider: ['defaultOpen', 'open', 'onOpenChange'],
+    Sidebar: ['side', 'collapsed', 'width'],
+    SidebarMenuButton: ['variant', 'tint', 'size', 'disabled', 'aria-label'],
+    SidebarMenuBadge: ['tint'],
+    SidebarTrigger: [C, 'label', 'disabled'],
+    Calendar: ['month', 'defaultMonth', 'onMonthChange', 'locale'],
+    DateRangePicker: ['locale', 'labels'],
+    Toggle: ['pressed', 'onPressedChange', 'tint', 'disabled'],
+  },
+})
+
+const UNMAPPED_FORM_CONTROLS = [
+  'Select',
+  'Combobox',
+  'Autocomplete',
+  'OtpField',
+  'NumberField',
+  'DateRangePicker',
+  'Checkbox',
+  'Switch',
+  'RadioGroup',
+  'Slider',
+  'Dialog',
+  'Popover',
+  'PreviewCard',
+]
+const TREE_ITEM_KEYS = [
+  'id',
+  'label',
+  'icon',
+  'meta',
+  'disabled',
+  'children',
+  'text',
+]
+const MENU_ITEM_KEYS = [
+  'label',
+  'icon',
+  'shortcut',
+  'checked',
+  'disabled',
+  'onSelect',
+]
+
+const hasDynamicNode = value =>
+  Array.isArray(value)
+    ? value.some(hasDynamicNode)
+    : Boolean(
+        value &&
+        typeof value === 'object' &&
+        Object.entries(value).some(
+          ([key, child]) => key.startsWith('$') || hasDynamicNode(child)
+        )
+      )
 
 export function sceneGaps(id, scene) {
   const problems = gaps([{ id, preview: scene, examples: [] }], SUPPORT, 'GTK4')
-  const visit = (value, toastScope = false) => {
-    if (!value || typeof value !== 'object') return
-    const inToast = toastScope || value.$el === 'ToastProvider'
-    if (value.$el === 'ToastProvider') {
-      const p = value.props ?? {}
-      if (p.limit !== undefined && (!Number.isInteger(p.limit) || p.limit < 0))
-        problems.push(`${id}: invalid or dynamic toast limit`)
-      if (
-        !Array.isArray(value.children) ||
-        value.children.filter(n => n.$el === 'ToastViewport').length !== 1
-      )
-        problems.push(`${id}: a toast provider needs one direct viewport`)
-      if (
-        Array.isArray(value.children) &&
-        value.children.filter(n => n.$el !== 'ToastViewport').length !== 1
-      )
-        problems.push(
-          `${id}: toast provider siblings need an authored Row or Col`
-        )
-    }
-    if (value.$el === 'ToastViewport') {
-      if (!inToast)
-        problems.push(`${id}: ToastViewport requires a ToastProvider`)
-      if (
-        value.props?.placement !== undefined &&
-        !['top', 'bottom'].includes(value.props.placement)
-      )
-        problems.push(`${id}: invalid or dynamic toast placement`)
-    }
+  walkScene(scene.content, (value, inToast) => {
+    const props = value.props ?? {}
+    validateToastStructure(value, inToast, id, problems, {
+      strictChildren: true,
+    })
     for (const step of Array.isArray(value.$do) ? value.$do : []) {
-      if (step.toast !== undefined) {
-        const p = step.toast
-        if (!inToast)
-          problems.push(`${id}: toast action requires a ToastProvider`)
-        const text = v =>
-          typeof v === 'string' ||
-          typeof v === 'number' ||
-          typeof v?.$state === 'string' ||
-          Array.isArray(v?.$concat)
-        if (
-          !p ||
-          typeof p !== 'object' ||
-          !text(p.title) ||
-          Object.keys(p).some(
-            k =>
-              ![
-                'id',
-                'title',
-                'tint',
-                'icon',
-                'action',
-                'dismissable',
-                'dismissLabel',
-                'timeout',
-                'priority',
-                'onClose',
-              ].includes(k)
-          ) ||
-          (p.id !== undefined && !text(p.id)) ||
-          (p.tint !== undefined &&
-            ![
-              'primary',
-              'neutral',
-              'info',
-              'success',
-              'warning',
-              'danger',
-            ].includes(p.tint)) ||
-          (p.icon !== undefined && typeof p.icon?.$icon !== 'string') ||
-          (p.timeout !== undefined &&
-            !(
-              typeof p.timeout === 'number' &&
-              Number.isFinite(p.timeout) &&
-              p.timeout >= 0
-            )) ||
-          (p.dismissable !== undefined && typeof p.dismissable !== 'boolean') ||
-          (p.dismissLabel !== undefined && !text(p.dismissLabel)) ||
-          (p.priority !== undefined && !['low', 'high'].includes(p.priority)) ||
-          (p.onClose !== undefined && !Array.isArray(p.onClose?.$do)) ||
-          (p.action !== undefined &&
-            (!text(p.action?.label) ||
-              !Array.isArray(p.action?.onClick?.$do) ||
-              Object.keys(p.action).some(
-                k => !['label', 'onClick'].includes(k)
-              )))
-        )
-          problems.push(
-            `${id}: rich or invalid toast options are not yet mapped`
-          )
-      }
+      if (step.toast === undefined) continue
+      if (!inToast)
+        problems.push(`${id}: toast action requires a ToastProvider`)
+      if (!validToastOptions(step.toast, { allowConcat: true }))
+        problems.push(`${id}: rich or invalid toast options are not yet mapped`)
     }
     if (
       ['Table', 'TableHead', 'TableRow', 'Splitter'].includes(value.$el) &&
@@ -513,19 +208,18 @@ export function sceneGaps(id, scene) {
       problems.push(`${id}: table rows need TableCell children`)
     if (
       value.$el === 'TableCell' &&
-      ['head', 'align'].some(key => typeof value.props?.[key] === 'object')
+      ['head', 'align'].some(key => typeof props[key] === 'object')
     )
       problems.push(
         `${id}: dynamic table cell drawing props are not yet mapped`
       )
     if (['Combobox', 'Autocomplete'].includes(value.$el)) {
-      const props = value.props ?? {}
       if (props.empty !== undefined && typeof props.empty !== 'string')
         problems.push(`${id}: rich combobox empty content is not yet mapped`)
       if (value.$el === 'Combobox' && Array.isArray(props.options)) {
         for (const option of props.options.flatMap(
           item => item.options ?? [item]
-        )) {
+        ))
           if (
             typeof option.value !== 'string' ||
             typeof option.label !== 'string'
@@ -533,7 +227,6 @@ export function sceneGaps(id, scene) {
             problems.push(
               `${id}: combobox options need string values and labels`
             )
-        }
       }
       if (
         value.$el === 'Autocomplete' &&
@@ -544,22 +237,20 @@ export function sceneGaps(id, scene) {
     }
     if (
       value.$el === 'Button' &&
-      value.props?.type !== undefined &&
-      !['button', 'submit', 'reset'].includes(value.props.type)
+      props.type !== undefined &&
+      !['button', 'submit', 'reset'].includes(props.type)
     )
       problems.push(`${id}: dynamic button form actions are not yet mapped`)
     if (['Form', 'FormField'].includes(value.$el)) {
       if (
-        value.props?.validationMode !== undefined &&
-        !['onSubmit', 'onBlur', 'onChange'].includes(value.props.validationMode)
+        props.validationMode !== undefined &&
+        !['onSubmit', 'onBlur', 'onChange'].includes(props.validationMode)
       )
         problems.push(`${id}: dynamic form validation modes are not yet mapped`)
       if (
         value.$el === 'FormField' &&
         ['label', 'hint'].some(
-          key =>
-            value.props?.[key] !== undefined &&
-            typeof value.props[key] !== 'string'
+          key => props[key] !== undefined && typeof props[key] !== 'string'
         )
       )
         problems.push(`${id}: rich form labels and hints are not yet mapped`)
@@ -568,24 +259,7 @@ export function sceneGaps(id, scene) {
           if (!node || typeof node !== 'object') return
           if (node !== value && node.$el === 'Form')
             problems.push(`${id}: nested forms are not supported`)
-          if (
-            node !== value &&
-            [
-              'Select',
-              'Combobox',
-              'Autocomplete',
-              'OtpField',
-              'NumberField',
-              'DateRangePicker',
-              'Checkbox',
-              'Switch',
-              'RadioGroup',
-              'Slider',
-              'Dialog',
-              'Popover',
-              'PreviewCard',
-            ].includes(node.$el)
-          )
+          if (node !== value && UNMAPPED_FORM_CONTROLS.includes(node.$el))
             problems.push(
               `${id}: form validation for ${node.$el} is not yet mapped`
             )
@@ -598,53 +272,39 @@ export function sceneGaps(id, scene) {
       }
     }
     if (value.$el === 'Drawer') {
-      const p = value.props ?? {}
-      if (
-        p.side !== undefined &&
-        !['left', 'right', 'top', 'bottom'].includes(p.side)
-      )
+      if (props.side !== undefined && !SIDES.includes(props.side))
         problems.push(`${id}: dynamic drawer side is not yet mapped`)
       if (
-        p.size !== undefined &&
-        !(
-          typeof p.size === 'number' &&
-          Number.isFinite(p.size) &&
-          p.size > 0
-        ) &&
-        !(
-          typeof p.size === 'string' &&
-          /^\d+(?:\.\d+)?(?:px|rem)$/.test(p.size) &&
-          parseFloat(p.size) > 0
-        )
+        props.size !== undefined &&
+        !isPosNumber(props.size) &&
+        !isCssLength(props.size, { positive: true })
       )
         problems.push(`${id}: drawer size needs a positive fixed length`)
       for (const key of ['title', 'description'])
-        if (p[key] !== undefined && typeof p[key] !== 'string')
+        if (props[key] !== undefined && typeof props[key] !== 'string')
           problems.push(
             `${id}: rich or dynamic drawer ${key} is not yet mapped`
           )
-      if (!p.trigger?.$el)
+      if (!props.trigger?.$el)
         problems.push(`${id}: a drawer needs an authored trigger`)
       if (value.children !== undefined && !Array.isArray(value.children))
         problems.push(`${id}: dynamic drawer children are not yet mapped`)
     }
     if (value.$el?.startsWith('Sidebar')) {
-      const p = value.props ?? {}
       if (value.children !== undefined && !Array.isArray(value.children))
         problems.push(`${id}: dynamic sidebar children are not yet mapped`)
       if (value.$el === 'Sidebar') {
-        for (const [key, options] of Object.entries({
-          side: ['left', 'right'],
-          variant: ['sidebar', 'floating', 'inset'],
-          collapsible: ['offcanvas', 'icon', 'none'],
-        }))
-          if (p[key] !== undefined && !options.includes(p[key]))
+        checkEnums(
+          props,
+          {
+            side: ['left', 'right'],
+            variant: ['sidebar', 'floating', 'inset'],
+            collapsible: ['offcanvas', 'icon', 'none'],
+          },
+          key =>
             problems.push(`${id}: dynamic sidebar ${key} is not yet mapped`)
-        if (
-          p.width !== undefined &&
-          (typeof p.width !== 'string' ||
-            !/^(?:\d+(?:\.\d*)?|\.\d+)(?:rem|px)$/.test(p.width))
         )
+        if (props.width !== undefined && !isCssLength(props.width))
           problems.push(`${id}: sidebar width needs a fixed length`)
       }
       if (
@@ -658,14 +318,14 @@ export function sceneGaps(id, scene) {
         problems.push(`${id}: rich sidebar captions are not yet mapped`)
       if (
         value.$el === 'SidebarMenuButton' &&
-        p.tooltip !== undefined &&
-        typeof p.tooltip !== 'string'
+        props.tooltip !== undefined &&
+        typeof props.tooltip !== 'string'
       )
         problems.push(`${id}: rich sidebar tooltips are not yet mapped`)
       if (
         value.$el === 'SidebarTrigger' &&
-        p.label !== undefined &&
-        typeof p.label !== 'string'
+        props.label !== undefined &&
+        typeof props.label !== 'string'
       )
         problems.push(
           `${id}: dynamic sidebar trigger labels are not yet mapped`
@@ -674,15 +334,6 @@ export function sceneGaps(id, scene) {
         problems.push(`${id}: custom sidebar trigger glyphs are not yet mapped`)
     }
     if (value.$el === 'DateRangePicker') {
-      const p = value.props ?? {}
-      const dynamic = v =>
-        Array.isArray(v)
-          ? v.some(dynamic)
-          : v &&
-            typeof v === 'object' &&
-            Object.entries(v).some(
-              ([k, value]) => k.startsWith('$') || dynamic(value)
-            )
       for (const key of [
         'months',
         'weekStartsOn',
@@ -693,26 +344,24 @@ export function sceneGaps(id, scene) {
         'durations',
         'today',
       ])
-        if (dynamic(p[key]))
+        if (hasDynamicNode(props[key]))
           problems.push(`${id}: dynamic date-range ${key} is not yet mapped`)
-      if (p.months !== undefined && ![1, 2].includes(p.months))
+      if (props.months !== undefined && ![1, 2].includes(props.months))
         problems.push(`${id}: date-range picker shows one or two months`)
       if (
-        p.weekStartsOn !== undefined &&
-        (!Number.isInteger(p.weekStartsOn) ||
-          p.weekStartsOn < 0 ||
-          p.weekStartsOn > 6)
+        props.weekStartsOn !== undefined &&
+        !isIntInRange(props.weekStartsOn, 0, 6)
       )
         problems.push(`${id}: invalid date-range week start`)
       if (
-        p.timeStep !== undefined &&
-        (!Number.isInteger(p.timeStep) || p.timeStep <= 0 || p.timeStep > 1440)
+        props.timeStep !== undefined &&
+        !isIntInRange(props.timeStep, 1, 1440)
       )
         problems.push(`${id}: date-range time step needs whole minutes`)
       if (
-        p.presets !== undefined &&
-        (!Array.isArray(p.presets) ||
-          p.presets.some(
+        props.presets !== undefined &&
+        (!Array.isArray(props.presets) ||
+          props.presets.some(
             p =>
               !Array.isArray(p.days) ||
               p.days.length !== 2 ||
@@ -721,44 +370,43 @@ export function sceneGaps(id, scene) {
       )
         problems.push(`${id}: date-range presets need day offsets`)
       if (
-        p.durations !== undefined &&
-        (!Array.isArray(p.durations) ||
-          p.durations.some(d => !Number.isInteger(d.minutes)))
+        props.durations !== undefined &&
+        (!Array.isArray(props.durations) ||
+          props.durations.some(d => !Number.isInteger(d.minutes)))
       )
         problems.push(`${id}: date-range durations need whole minutes`)
     }
     if (value.$el === 'Calendar') {
-      const p = value.props ?? {}
-      for (const [key, choices] of Object.entries({
-        mode: ['single', 'range'],
-        months: [1, 2],
-        weekStartsOn: [0, 1, 2, 3, 4, 5, 6],
-        navigation: [true, false],
-      }))
-        if (p[key] !== undefined && !choices.includes(p[key]))
+      checkEnums(
+        props,
+        {
+          mode: ['single', 'range'],
+          months: [1, 2],
+          weekStartsOn: [0, 1, 2, 3, 4, 5, 6],
+          navigation: [true, false],
+        },
+        key =>
           problems.push(
             `${id}: dynamic or invalid calendar ${key} is not yet mapped`
           )
-      if (p.locale !== undefined && typeof p.locale !== 'string')
+      )
+      if (props.locale !== undefined && typeof props.locale !== 'string')
         problems.push(`${id}: dynamic calendar locales are not yet mapped`)
     }
     if (value.$el === 'Frame') {
-      const fixed = v =>
-        typeof v === 'string' && /^(?:\d+(?:\.\d*)?|\.\d+)(?:rem|px)$/.test(v)
-      const props = value.props ?? {}
       if (
         props.width !== undefined &&
         props.width !== '100%' &&
-        !fixed(props.width)
+        !isCssLength(props.width)
       )
         problems.push(`${id}: frame widths need a fixed length or 100%`)
-      if (props.height !== undefined && !fixed(props.height))
+      if (props.height !== undefined && !isCssLength(props.height))
         problems.push(`${id}: frame heights need a fixed length`)
     }
     if (value.$el === 'Splitter') {
       if (
-        value.props?.orientation &&
-        !['horizontal', 'vertical'].includes(value.props.orientation)
+        props.orientation &&
+        !['horizontal', 'vertical'].includes(props.orientation)
       )
         problems.push(`${id}: dynamic splitter orientation is not yet mapped`)
       if (
@@ -769,16 +417,12 @@ export function sceneGaps(id, scene) {
     }
     if (value.$el === 'SplitterPanel') {
       for (const key of ['minSize', 'maxSize'])
-        if (
-          value.props?.[key] !== undefined &&
-          typeof value.props[key] !== 'number'
-        )
+        if (props[key] !== undefined && typeof props[key] !== 'number')
           problems.push(
             `${id}: dynamic splitter constraints are not yet mapped`
           )
     }
     if (value.$el === 'OtpField') {
-      const props = value.props ?? {}
       if (!Number.isInteger(props.length) || props.length <= 0)
         problems.push(`${id}: OTP length must be a positive committed integer`)
       if (
@@ -818,28 +462,17 @@ export function sceneGaps(id, scene) {
             problems.push(`${id}: tree ids must be unique strings`)
           else ids.add(node.id)
           for (const key of Object.keys(node ?? {}))
-            if (
-              ![
-                'id',
-                'label',
-                'icon',
-                'meta',
-                'disabled',
-                'children',
-                'text',
-              ].includes(key)
-            )
+            if (!TREE_ITEM_KEYS.includes(key))
               problems.push(`${id}: tree item ${key} is not yet mapped`)
           if (node?.children !== undefined) walk(node.children)
         }
       }
-      walk(value.props?.items)
+      walk(props.items)
       for (const key of ['size', 'tint'])
-        if (typeof value.props?.[key] === 'object')
+        if (typeof props[key] === 'object')
           problems.push(`${id}: dynamic tree drawing props are not yet mapped`)
     }
     if (['Menu', 'ContextMenu', 'Menubar'].includes(value.$el)) {
-      const props = value.props ?? {}
       const sets =
         value.$el === 'Menubar' ? props.menus : [{ items: props.items }]
       if (!Array.isArray(sets))
@@ -858,21 +491,11 @@ export function sceneGaps(id, scene) {
           else
             for (const item of menu.items)
               for (const key of Object.keys(item))
-                if (
-                  ![
-                    'label',
-                    'icon',
-                    'shortcut',
-                    'checked',
-                    'disabled',
-                    'onSelect',
-                  ].includes(key)
-                )
+                if (!MENU_ITEM_KEYS.includes(key))
                   problems.push(`${id}: menu item ${key} is not yet mapped`)
         }
     }
     if (value.$el === 'Slider') {
-      const props = value.props ?? {}
       for (const key of [
         'min',
         'max',
@@ -899,7 +522,7 @@ export function sceneGaps(id, scene) {
           problems.push(`${id}: empty slider arrays are not yet mapped`)
     }
     if (value.$el === 'Select') {
-      const options = value.props?.options
+      const options = props.options
       if (!Array.isArray(options))
         problems.push(`${id}: dynamic select options are not yet mapped`)
       else if (
@@ -910,19 +533,10 @@ export function sceneGaps(id, scene) {
         )
       )
         problems.push(`${id}: rich select option labels are not yet mapped`)
-      if (
-        value.props?.placeholder &&
-        typeof value.props.placeholder !== 'string'
-      )
+      if (props.placeholder && typeof props.placeholder !== 'string')
         problems.push(`${id}: rich select placeholders are not yet mapped`)
     }
-    Object.values(value).forEach(v =>
-      Array.isArray(v)
-        ? v.forEach(item => visit(item, inToast))
-        : visit(v, inToast)
-    )
-  }
-  visit(scene.content)
+  })
   return [...new Set(problems)]
 }
 
@@ -953,14 +567,9 @@ export function storyJSON(story) {
 const header =
   '// Generated by tools/codegen from the React example. Do not edit.\n'
 const moduleName = id => id.replaceAll('-', '_')
-function raw(text) {
-  let hashes = '#'
-  while (text.includes(`"${hashes}`)) hashes += '#'
-  return `r${hashes}"${text}"${hashes}`
-}
 export const storyFile = id => `${moduleName(id)}.rs`
 export function storyRust(story) {
-  return `${header}pub const STORY: &str = ${raw(storyJSON(story))};\n`
+  return `${header}pub const STORY: &str = ${rustRawString(storyJSON(story))};\n`
 }
 export function storiesIndexRust(stories) {
   return `${header}

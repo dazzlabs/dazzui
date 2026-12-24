@@ -848,7 +848,12 @@ export function evaluateModule(file, source) {
   return name => compiler.read(name, scope, compiler.source)
 }
 
-export async function readStories(root, { platform } = {}) {
+/**
+ * Parse and evaluate the shared portable stories and discover opted-in
+ * platform extension files once, so `generate.mjs` can overlay each platform
+ * without re-parsing all 53 TSX story files 5 times.
+ */
+export async function readBaseStories(root) {
   const example = path.join(root, 'packages/js/dazzui/example/src')
   const tints = await fs.readFile(
     path.join(root, 'packages/js/dazzui/src/lib/tint.ts'),
@@ -863,62 +868,85 @@ export async function readStories(root, { platform } = {}) {
   const files = (await fs.readdir(dir))
     .filter(file => file.endsWith('.tsx'))
     .sort()
+  const sources = await Promise.all(
+    files.map(file => fs.readFile(path.join(dir, file), 'utf8'))
+  )
   const stories = []
-  for (const file of files) {
-    const source = await fs.readFile(path.join(dir, file), 'utf8')
-    const compiler = new StoryCompiler(`stories/${file}`, source, context)
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i]
+    const compiler = new StoryCompiler(`stories/${file}`, sources[i], context)
     if (!compiler.portable) continue
     const story = compiler.story()
     if (`${story.id}.tsx` !== file)
       throw new StoryError(`stories/${file}: the id must be the file's name`)
     stories.push(story)
   }
-  if (platform) {
-    const extensions = path.join(dir, 'react')
-    for (const file of (await fs.readdir(extensions))
-      .filter(file => file.endsWith('.tsx'))
-      .sort()) {
-      const source = await fs.readFile(path.join(extensions, file), 'utf8')
-      const syntax = ts.createSourceFile(
-        file,
-        source,
-        ts.ScriptTarget.Latest,
-        true,
-        ts.ScriptKind.TSX
-      )
-      const optedIn = syntax.statements.some(
-        statement =>
-          ts.isVariableStatement(statement) &&
-          statement.declarationList.declarations.some(
-            declaration =>
-              declaration.initializer &&
-              ts.isObjectLiteralExpression(declaration.initializer) &&
-              declaration.initializer.properties.some(
-                property =>
-                  ts.isPropertyAssignment(property) &&
-                  property.name.getText(syntax) === 'platforms'
-              )
-          )
-      )
-      if (!optedIn) continue
-      // Extension files live one directory below portable stories.
-      const compiler = new StoryCompiler(
-        `stories/react/${file}`,
-        source,
-        context
-      )
-      compiler.stageSource = () => '../../components/stage'
-      const extension = compiler.story({ extension: true, platform })
-      if (!extension) continue
-      const story = stories.find(story => story.id === extension.id)
-      if (!story)
-        throw new StoryError(
-          `stories/react/${file}: no portable story named ${extension.id}`
+  stories.sort((a, b) => a.name.localeCompare(b.name))
+
+  const extensionsDir = path.join(dir, 'react')
+  const extFiles = (await fs.readdir(extensionsDir))
+    .filter(file => file.endsWith('.tsx'))
+    .sort()
+  const extSources = await Promise.all(
+    extFiles.map(file => fs.readFile(path.join(extensionsDir, file), 'utf8'))
+  )
+  const extensionFiles = []
+  for (let i = 0; i < extFiles.length; i++) {
+    const file = extFiles[i]
+    const source = extSources[i]
+    const syntax = ts.createSourceFile(
+      file,
+      source,
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TSX
+    )
+    const optedIn = syntax.statements.some(
+      statement =>
+        ts.isVariableStatement(statement) &&
+        statement.declarationList.declarations.some(
+          declaration =>
+            declaration.initializer &&
+            ts.isObjectLiteralExpression(declaration.initializer) &&
+            declaration.initializer.properties.some(
+              property =>
+                ts.isPropertyAssignment(property) &&
+                property.name.getText(syntax) === 'platforms'
+            )
         )
-      story.examples.push(...extension.examples)
-    }
+    )
+    if (optedIn) extensionFiles.push({ file, source })
+  }
+  return { context, stories, extensionFiles }
+}
+
+/** Return an independent copy of `base.stories` overlaid with `platform`'s opted-in extensions. */
+export function overlayPlatformStories(base, platform) {
+  const stories = structuredClone(base.stories)
+  if (!platform) return stories
+  for (const { file, source } of base.extensionFiles) {
+    // Extension files live one directory below portable stories.
+    const compiler = new StoryCompiler(
+      `stories/react/${file}`,
+      source,
+      base.context
+    )
+    compiler.stageSource = () => '../../components/stage'
+    const extension = compiler.story({ extension: true, platform })
+    if (!extension) continue
+    const story = stories.find(story => story.id === extension.id)
+    if (!story)
+      throw new StoryError(
+        `stories/react/${file}: no portable story named ${extension.id}`
+      )
+    story.examples.push(...extension.examples)
   }
   return stories.sort((a, b) => a.name.localeCompare(b.name))
+}
+
+export async function readStories(root, { platform } = {}) {
+  const base = await readBaseStories(root)
+  return platform ? overlayPlatformStories(base, platform) : base.stories
 }
 
 export async function readThemes() {

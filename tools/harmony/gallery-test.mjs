@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { execFile, execFileSync } from 'node:child_process'
-import { checkShadowPaint, readPNG } from './paint.mjs'
+import { checkShadowPaint, loadThemes, readPNG } from './paint.mjs'
 
 const home =
   process.env.DEVECO_HOME ?? '/Applications/DevEco-Studio.app/Contents'
@@ -41,6 +41,65 @@ const command = (...args) => output(['-t', device, ...args])
 const shell = (...args) => command('shell', ...args)
 const bundle = 'dev.dazzlabs.dazzui.playground'
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+const THEMES = ['cobalt-light', 'cobalt-dark', 'lime-light']
+const pressKey = (...codes) =>
+  shell('uitest', 'uiInput', 'keyEvent', ...codes.map(String))
+const uiTap = (x, y) =>
+  shell(
+    'uitest',
+    'uiInput',
+    'click',
+    String(Math.round(x)),
+    String(Math.round(y))
+  )
+const pointerMove = (x, y) =>
+  shell('uinput', '-M', '-m', String(Math.round(x)), String(Math.round(y)))
+const capturePNG = (remote, local) => {
+  shell('uitest', 'screenCap', '-p', remote)
+  command('file', 'recv', remote, local)
+}
+const ensureOutDir = fallback => {
+  const dir = path.resolve(option('--paint-output') ?? fallback)
+  fs.mkdirSync(dir, { recursive: true })
+  return dir
+}
+const launchDesign = (page, theme, extra = []) =>
+  launch(page, [
+    '--ps',
+    'sizing',
+    'design',
+    '--ps',
+    'themeName',
+    theme,
+    ...extra,
+  ])
+const hasText = (text, root = tree()) =>
+  flatten(root).some(node => node.text === text)
+const waitForText = (text, label, present = true) =>
+  until(
+    root => flatten(root).some(node => node.text === text) === present,
+    label
+  )
+const waitForId = (id, label, present = true) =>
+  until(root => flatten(root).some(node => node.id === id) === present, label)
+const waitIdText = (id, text, label) =>
+  until(
+    root => flatten(root).some(node => node.id === id && node.text === text),
+    label
+  )
+const waitIdFocused = (id, label) =>
+  until(
+    root =>
+      flatten(root).some(node => node.id === id && node.focused === 'true'),
+    label
+  )
+const clickId = (id, label, scroll = false) =>
+  click(node => node.id === id, label, scroll)
+const clickText = (text, label, scroll = false) =>
+  click(node => node.text === text, label, scroll)
+const nodeById = (id, root = tree()) => findNode(root, node => node.id === id)
+const attrById = (id, root = tree()) =>
+  flatten(root).find(node => node.id === id)
 const file = '/data/local/tmp/dazzui-gallery-test.json'
 const flatten = node => [
   node.attributes,
@@ -508,11 +567,9 @@ async function captureWindowPaint(directory, theme, inactive, omarchy = false) {
 
 await check('shadow-paint', async () => {
   const theme = option('--paint-theme') ?? 'cobalt-light'
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification'
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification'
   )
-  fs.mkdirSync(directory, { recursive: true })
   for (const inactive of [false, true])
     await captureWindowPaint(directory, theme, inactive)
   console.log(
@@ -524,20 +581,13 @@ await check('shadow-paint', async () => {
 await check('button-paint', async () => {
   const nativeButton = async address => {
     await reveal(node => node.id === address, address)
-    const root = findNode(tree(), node => node.id === address)
+    const root = nodeById(address)
     const button = flatten(root).find(node => node.type === 'Button')
     assert.ok(button?.id, 'Actual native button inside ' + address)
     return button
   }
-  for (const theme of ['cobalt-light', 'cobalt-dark', 'lime-light']) {
-    await launch('button', [
-      '--ps',
-      'sizing',
-      'design',
-      '--ps',
-      'themeName',
-      theme,
-    ])
+  for (const theme of THEMES) {
+    await launchDesign('button', theme)
     for (const address of ['button/0/0', 'button/0/3', 'button/7/4']) {
       const button = await nativeButton(address)
       const actual = (await inspectNative(button.id)).$attrs.shadow
@@ -548,14 +598,7 @@ await check('button-paint', async () => {
       )
       assert.equal(Number(actual.radius), 0)
     }
-    await launch('icon-button', [
-      '--ps',
-      'sizing',
-      'design',
-      '--ps',
-      'themeName',
-      theme,
-    ])
+    await launchDesign('icon-button', theme)
     const button = await nativeButton('icon-button/0/0')
     assert.equal(
       (await inspectNative(button.id)).$attrs.shadow.color,
@@ -567,7 +610,7 @@ await check('button-paint', async () => {
   const toggle = await nativeButton('toggle/0/4')
   const labelID = toggle.id + '-label'
   const before = (await inspectNative(labelID)).$attrs.fontWeight
-  await click(node => node.id === toggle.id, 'latch the text toggle')
+  await clickId(toggle.id, 'latch the text toggle')
   const after = (await inspectNative(labelID)).$attrs.fontWeight
   assert.notEqual(
     after,
@@ -579,7 +622,7 @@ await check('button-paint', async () => {
     '#00000000',
     'Latched Toggle stays flat'
   )
-  await click(node => node.id === toggle.id, 'release the text toggle')
+  await clickId(toggle.id, 'release the text toggle')
   assert.equal(
     (await inspectNative(labelID)).$attrs.fontWeight,
     before,
@@ -591,12 +634,7 @@ await check('button-paint', async () => {
 })
 
 await check('shadows', async () => {
-  const themes = JSON.parse(
-    fs.readFileSync(
-      path.resolve('packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json'),
-      'utf8'
-    )
-  )
+  const themes = loadThemes()
   const directory = path.resolve(
     option('--paint-output') ??
       'packages/arkts/dazzui/example/entry/build/verification/paint-' +
@@ -604,7 +642,7 @@ await check('shadows', async () => {
   )
   fs.mkdirSync(directory, { recursive: true })
   const reports = []
-  for (const theme of ['cobalt-light', 'cobalt-dark', 'lime-light']) {
+  for (const theme of THEMES) {
     for (const inactive of [false, true]) {
       const file = await captureWindowPaint(directory, theme, inactive)
       const report = checkShadowPaint(file, themes)
@@ -631,19 +669,14 @@ await check('shadows', async () => {
 await check('shadow-lifecycle', async () => {
   await launch('window-frame')
   const processID = shell('pidof', bundle)
-  const source = JSON.parse(
-    fs.readFileSync(
-      path.resolve('packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json'),
-      'utf8'
-    )
-  )
+  const source = loadThemes()
   const background = source['cobalt-light']['color.surface'].slice(1)
   const open = async (query, page) => {
-    const search = findNode(tree(), node => node.id === 'component-search')
+    const search = nodeById('component-search')
     const input = flatten(search).find(node => node.type === 'TextInput')
     assert.ok(input?.id)
-    await click(node => node.id === input.id, 'gallery search before ' + page)
-    shell('uitest', 'uiInput', 'keyEvent', '2070')
+    await clickId(input.id, 'gallery search before ' + page)
+    pressKey('2070')
     const [left, top, right, bottom] = box(input)
     shell(
       'uitest',
@@ -654,7 +687,7 @@ await check('shadow-lifecycle', async () => {
       query
     )
     // Commit Latin text when the user's active IME keeps it in pre-edit.
-    shell('uitest', 'uiInput', 'keyEvent', '2054')
+    pressKey('2054')
     // The active IME may alter Latin casing; gallery search ignores case.
     await until(
       root =>
@@ -671,11 +704,9 @@ await check('shadow-lifecycle', async () => {
     )
     return input.id
   }
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification'
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification'
   )
-  fs.mkdirSync(directory, { recursive: true })
   for (let cycle = 0; cycle < 2; cycle++) {
     await open('Button', 'button')
     await until(
@@ -690,8 +721,8 @@ await check('shadow-lifecycle', async () => {
       root => flatten(root).find(node => node.id === 'window-frame/0/0'),
       'window remounts'
     )
-    await click(node => node.id === inputID, 'clear the gallery filter')
-    shell('uitest', 'uiInput', 'keyEvent', '2070')
+    await clickId(inputID, 'clear the gallery filter')
+    pressKey('2070')
     await until(
       root =>
         flatten(root).some(node => node.id === inputID && node.text === ''),
@@ -725,11 +756,9 @@ await check('shadow-lifecycle', async () => {
 })
 
 await check('window-control-paint', async () => {
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/window-controls'
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/window-controls'
   )
-  fs.mkdirSync(directory, { recursive: true })
   const themes = option('--paint-theme')
     ? [option('--paint-theme')]
     : ['cobalt-light', 'cobalt-dark', 'lime-light']
@@ -764,20 +793,10 @@ await check('window-control-paint', async () => {
           'themeName',
           theme,
         ])
-        const document = flatten(tree()).find(
-          node => node.id === 'document-column'
-        )
-        const stage = box(
-          flatten(tree()).find(node => node.id === 'window-control-stage')
-        )
+        const document = attrById('document-column')
+        const stage = box(attrById('window-control-stage'))
         const density = (stage[2] - stage[0]) / 640
-        shell(
-          'uinput',
-          '-M',
-          '-m',
-          String(Math.round(stage[0] + 10 * density)),
-          String(Math.round(stage[1] + 10 * density))
-        )
+        pointerMove(stage[0] + 10 * density, stage[1] + 10 * density)
         const nodes = flatten(tree())
         const controls = nodes.filter(node =>
           /^dazz-window-control-(close|minimize|maximize)$/.test(node.id)
@@ -920,10 +939,7 @@ await check('window-control-paint', async () => {
           capture(true)
         }
         for (const control of controls)
-          await click(
-            node => node.id === control.id,
-            'presentation ' + control.id
-          )
+          await clickId(control.id, 'presentation ' + control.id)
         await until(
           root =>
             flatten(root).some(
@@ -949,23 +965,14 @@ await check('window-control-paint', async () => {
 })
 
 await check('window-title', async () => {
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/window-titles'
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/window-titles'
   )
-  fs.mkdirSync(directory, { recursive: true })
   const story = stories.find(story => story.id === 'window-frame')
   for (const theme of option('--paint-theme')
     ? [option('--paint-theme')]
     : ['cobalt-light', 'cobalt-dark', 'lime-light']) {
-    await launch('window-frame', [
-      '--ps',
-      'sizing',
-      'design',
-      '--ps',
-      'themeName',
-      theme,
-    ])
+    await launchDesign('window-frame', theme)
     const frames = []
     for (const section of [0, 1, 4])
       for (const [index, frame] of story.examples[
@@ -1079,14 +1086,7 @@ await check('window-title', async () => {
 })
 
 await check('window-title-live', async () => {
-  await launch('window-frame', [
-    '--ps',
-    'sizing',
-    'design',
-    '--ps',
-    'themeName',
-    'cobalt-light',
-  ])
+  await launchDesign('window-frame', 'cobalt-light')
   const processID = shell('pidof', bundle)
   const frame = stories.find(story => story.id === 'window-frame').examples[4]
     .content.items[1]
@@ -1115,16 +1115,8 @@ await check('window-title-live', async () => {
     'The actual rich title is on screen'
   )
   const pinID = `window-frame/4/${frame.fields.titlebar.fields.toolbar.items[0].address}`
-  await click(
-    node => node.id === pinID,
-    'Pin before changing the live title palette'
-  )
-  const themes = JSON.parse(
-    fs.readFileSync(
-      'packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
-      'utf8'
-    )
-  )
+  await clickId(pinID, 'Pin before changing the live title palette')
+  const themes = loadThemes()
   const reports = []
   for (const [theme, trigger] of [
     ['cobalt-light', null],
@@ -1133,8 +1125,7 @@ await check('window-title-live', async () => {
     ['lime-light', 'appearance-toggle'],
     ['cobalt-light', 'theme-cobalt'],
   ]) {
-    if (trigger)
-      await click(node => node.id === trigger, 'Live title palette ' + theme)
+    if (trigger) await clickId(trigger, 'Live title palette ' + theme)
     const root = tree()
     const current = findNode(root, node => node.id === id)
     assert.ok(current)
@@ -1181,11 +1172,9 @@ await check('window-title-live', async () => {
     assert.equal(shell('pidof', bundle), processID)
     reports.push({ theme, titleInk, imageInk, pinned: true })
   }
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/window-titles-final'
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/window-titles-final'
   )
-  fs.mkdirSync(directory, { recursive: true })
   fs.writeFileSync(
     path.join(directory, 'live-palette.json'),
     JSON.stringify(reports, null, 2)
@@ -1201,9 +1190,7 @@ await check('window-frame', async () => {
   const sceneID = (index, node) => `window-frame/${index}/${node.address}`
   const descendants = node => [node, ...(node.items ?? []).flatMap(descendants)]
   const density = (() => {
-    const r = box(
-      findNode(tree(), node => node.id === 'component-list').attributes
-    )
+    const r = box(nodeById('component-list').attributes)
     return (r[2] - r[0]) / 272
   })()
   const near = (actual, expected, label) =>
@@ -1308,9 +1295,7 @@ await check('window-frame', async () => {
   const frameID = sceneID(6, workspace)
   const sidebarID = sceneID(6, sidebar)
   await reveal(sidebarID)
-  const expanded = box(
-    findNode(tree(), node => node.id === sidebarID).attributes
-  )
+  const expanded = box(nodeById(sidebarID).attributes)
   near(expanded[2] - expanded[0], 172, 'Workspace expanded sidebar')
   await click(
     node => node.id === sceneID(6, glossaries),
@@ -1356,7 +1341,7 @@ await check('window-frame', async () => {
     current => inputNode(current)?.attributes.text === '31415',
     'Workspace search controlled value'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
+  pressKey('2070')
   await until(
     current => inputNode(current)?.attributes.text === '',
     'Search Escape clears its value'
@@ -1365,19 +1350,14 @@ await check('window-frame', async () => {
     scoped(sceneID(6, titlebar)).some(node => node.text === 'Glossaries'),
     'Search retains the live pane title'
   )
-  const fixed = box(findNode(tree(), node => node.id === frameID).attributes)
+  const fixed = box(nodeById(frameID).attributes)
   near(fixed[3] - fixed[1], 384, 'Workspace fixed outer height')
   if (!process.argv.includes('--workspace-only')) {
     const sizing = descendants(story.examples[8].content).filter(
       node => node.name === 'WindowFrame'
     )
     assert.equal(sizing.length, 3)
-    const tokens = JSON.parse(
-      fs.readFileSync(
-        'packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
-        'utf8'
-      )
-    )['cobalt-light']
+    const tokens = loadThemes()['cobalt-light']
     const width = tokens['frame.window.width']
     const expected = [
       width.value * (width.unit === 'rem' ? 16 : 1),
@@ -1477,9 +1457,7 @@ await check('date-range-picker', async () => {
     }, 'picker time ' + expected)
   const initial = caption()
   assert.ok(initial)
-  const rail = box(
-    findNode(tree(), node => node.id === 'component-list').attributes
-  )
+  const rail = box(nodeById('component-list').attributes)
   const density = (rail[2] - rail[0]) / 272
   const near = (value, expected, label) =>
     assert.ok(
@@ -1572,7 +1550,7 @@ await check('date-range-picker', async () => {
   await time(true, '14:30')
   await time(false, '15:30')
   await press('Quick pick')
-  await click(node => node.text === 'Tomorrow', 'choose Tomorrow')
+  await clickText('Tomorrow', 'choose Tomorrow')
   assert.equal(caption(), allDay)
   keys(2070)
   await closed()
@@ -1615,10 +1593,7 @@ await check('date-range-picker', async () => {
   )
   for (const label of ['Today', 'This sprint', 'Next sprint'])
     assert.ok(flatten(menu).some(node => node.text === label))
-  await click(
-    node => node.text === 'Next sprint',
-    'run the source sprint formula'
-  )
+  await clickText('Next sprint', 'run the source sprint formula')
   keys(2070)
   await closed()
   console.log(
@@ -1634,11 +1609,9 @@ await check('date-range-live', async () => {
     'paintPopup',
     'date-range-live',
   ])
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/date-range-live'
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/date-range-live'
   )
-  fs.mkdirSync(directory, { recursive: true })
   const keys = (...codes) =>
     shell('uitest', 'uiInput', 'keyEvent', ...codes.map(String))
   const sheet = (root = tree()) =>
@@ -1647,16 +1620,14 @@ await check('date-range-live', async () => {
     JSON.parse(flatten(root).find(node => node.id === 'picker-live-state').text)
   const open = async (keyboard, mouse = false) => {
     if (keyboard) {
-      await click(
-        node => node.id === 'picker-live-before',
+      await clickId(
+        'picker-live-before',
         'Activate keyboard focus before picker'
       )
       keys(2049)
       keys(2054)
     } else if (mouse) {
-      const b = box(
-        findNode(tree(), node => node.id === 'picker-live-trigger').attributes
-      )
+      const b = box(nodeById('picker-live-trigger').attributes)
       shell(
         'uinput',
         '-M',
@@ -1666,11 +1637,7 @@ await check('date-range-live', async () => {
         '-c',
         '0'
       )
-    } else
-      await click(
-        node => node.id === 'picker-live-trigger',
-        'Open the controlled picker'
-      )
+    } else await clickId('picker-live-trigger', 'Open the controlled picker')
     await until(root => sheet(root), 'Controlled picker is visible')
     await until(
       root =>
@@ -1697,10 +1664,7 @@ await check('date-range-live', async () => {
   const press = async label => {
     const target = findLabeledButton(sheet(), label)
     assert.ok(target, 'Sheet action: ' + label)
-    await click(
-      node => node.id === target.attributes.id,
-      'Picker action: ' + label
-    )
+    await clickId(target.attributes.id, 'Picker action: ' + label)
   }
   const snapshots = []
   const capture = async name => {
@@ -1798,10 +1762,7 @@ await check('date-range-live', async () => {
   await closed()
   assert.equal(state().commits, 1)
   await capture('accepted')
-  await click(
-    node => node.id === 'picker-live-refuse',
-    'Refuse controlled value changes'
-  )
+  await clickId('picker-live-refuse', 'Refuse controlled value changes')
   const fixed = state()
   await open(false)
   await press('30 min')
@@ -1835,10 +1796,7 @@ await check('date-range-live', async () => {
   await closed()
   await open(false)
   await press('All day')
-  await click(
-    node => node.id === 'picker-live-outside',
-    'Outside action cancels the draft'
-  )
+  await clickId('picker-live-outside', 'Outside action cancels the draft')
   await closed()
   assert.equal(state().commits, 2)
   assert.equal(state().allDay, fixed.allDay)
@@ -1852,10 +1810,7 @@ await check('date-range-live', async () => {
   const timeControl = flatten(sheet()).find(node =>
     node.id.endsWith('-start-time')
   )
-  await click(
-    node => node.id === timeControl.id,
-    'Open a nested native time list'
-  )
+  await clickId(timeControl.id, 'Open a nested native time list')
   await until(
     root => findNode(root, node => node.type === 'Menu'),
     'Nested time list is visible'
@@ -1921,19 +1876,14 @@ await check('date-range-tab-trace', async () => {
     'paintPopup',
     'date-range-live',
   ])
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/date-range-final'
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/date-range-final'
   )
-  fs.mkdirSync(directory, { recursive: true })
   const keys = (...codes) =>
     shell('uitest', 'uiInput', 'keyEvent', ...codes.map(String))
   const panel = root =>
     findNode(root, node => /^dazz-date-range-\d+-sheet$/.test(node.id))
-  await click(
-    node => node.id === 'picker-live-before',
-    'Focus before tab trace'
-  )
+  await clickId('picker-live-before', 'Focus before tab trace')
   keys(2049)
   keys(2054)
   await until(root => panel(root), 'Open picker for native tab trace')
@@ -2001,9 +1951,7 @@ await check('calendar', async () => {
     cells(index, current, calendarIndex).filter(
       node => node.selected === 'true'
     )
-  const rail = box(
-    findNode(tree(), node => node.id === 'component-list').attributes
-  )
+  const rail = box(nodeById('component-list').attributes)
   const density = (rail[2] - rail[0]) / 272
   const near = (value, expected, label) =>
     assert.ok(
@@ -2020,11 +1968,7 @@ await check('calendar', async () => {
   near(rootBounds[3] - rootBounds[1], 230, 'Cobalt six-week height')
   near(cellBounds[2] - cellBounds[0], 28, 'Cobalt medium day width')
   near(cellBounds[3] - cellBounds[1], 28, 'Cobalt medium day height')
-  await click(
-    node => node.id === originalID,
-    'focus selected Calendar day',
-    true
-  )
+  await clickId(originalID, 'focus selected Calendar day', true)
   keys(2015)
   const moved = await until(
     current =>
@@ -2061,7 +2005,7 @@ await check('calendar', async () => {
     'Calendar PageDown mounts and focuses the next month'
   )
 
-  await click(node => node.text === 'A span', 'scroll to range Calendar', true)
+  await clickText('A span', 'scroll to range Calendar', true)
   current = tree()
   const rangeCells = cells(1, current)
   const startIndex = rangeCells.findIndex(node => node.selected === 'true')
@@ -2083,11 +2027,7 @@ await check('calendar', async () => {
     'Calendar range completes in reverse order'
   )
 
-  await click(
-    node => node.text === 'Two months, small',
-    'scroll to two-month Calendar',
-    true
-  )
+  await clickText('Two months, small', 'scroll to two-month Calendar', true)
   await reveal(
     node =>
       node.id ===
@@ -2108,11 +2048,7 @@ await check('calendar', async () => {
     2
   )
 
-  await click(
-    node => node.text === 'Bounds and week start',
-    'scroll to bounded Calendar',
-    true
-  )
+  await clickText('Bounds and week start', 'scroll to bounded Calendar', true)
   await reveal(
     node =>
       node.id ===
@@ -2125,7 +2061,7 @@ await check('calendar', async () => {
   assert.ok(selectedIndex >= 7)
   const fixed = boundedCells[selectedIndex].id
   const unavailable = boundedCells[selectedIndex - 7].id
-  await click(node => node.id === unavailable, 'focus a day before min', true)
+  await clickId(unavailable, 'focus a day before min', true)
   keys(2054)
   assert.equal(
     selected(3)[0].id,
@@ -2153,11 +2089,9 @@ await check('calendar-live', async () => {
     'paintPopup',
     'calendar-live',
   ])
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/calendar-live'
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/calendar-live'
   )
-  fs.mkdirSync(directory, { recursive: true })
   const keys = (...codes) =>
     shell('uitest', 'uiInput', 'keyEvent', ...codes.map(String))
   const scope = (root = tree()) =>
@@ -2173,10 +2107,7 @@ await check('calendar-live', async () => {
         dateLabel(node) === label &&
         node.id.match(/-(\d)-\d+$/)?.[1] === String(index)
     )
-  const state = () =>
-    JSON.parse(
-      flatten(tree()).find(node => node.id === 'calendar-live-state').text
-    )
+  const state = () => JSON.parse(attrById('calendar-live-state').text)
   const focusedDay = (root = tree()) =>
     days(root).find(node => node.focused === 'true')
   const dateLabel = node =>
@@ -2231,14 +2162,11 @@ await check('calendar-live', async () => {
     )
   }
   await capture('initial')
-  await click(
-    node => node.id === 'calendar-june',
+  await clickId(
+    'calendar-june',
     'Show a month without today or the selected day'
   )
-  await click(
-    node => node.id === 'calendar-before',
-    'Focus before the calendar'
-  )
+  await clickId('calendar-before', 'Focus before the calendar')
   keys(2049)
   keys(2049)
   keys(2049)
@@ -2247,20 +2175,11 @@ await check('calendar-live', async () => {
   const first = focusedDay()
   assert.equal((await inspectNative(first.id)).$attrs.tabIndex, 0)
   keys(2049)
-  await until(
-    root =>
-      flatten(root).some(
-        node => node.id === 'calendar-after' && node.focused === 'true'
-      ),
-    'One Tab leaves the grid'
-  )
+  await waitIdFocused('calendar-after', 'One Tab leaves the grid')
   keys(2047, 2049)
   await focused('Tuesday, June 1, 2027')
-  await click(node => node.id === 'calendar-two', 'Add the second month')
-  await click(
-    node => node.id === 'calendar-before',
-    'Re-enter the two-month calendar'
-  )
+  await clickId('calendar-two', 'Add the second month')
+  await clickId('calendar-before', 'Re-enter the two-month calendar')
   keys(2049)
   keys(2049)
   await focused('Tuesday, June 1, 2027')
@@ -2274,17 +2193,14 @@ await check('calendar-live', async () => {
     'Two-month Tab reaches the second header navigation after the grid'
   )
   keys(2049)
-  await until(
-    root =>
-      flatten(root).some(
-        node => node.id === 'calendar-after' && node.focused === 'true'
-      ),
+  await waitIdFocused(
+    'calendar-after',
     'Two months still have one date Tab stop'
   )
   await capture('two-month-fallback')
-  await click(node => node.id === 'calendar-two', 'Return to one month')
-  await click(node => node.id === 'calendar-october', 'Return to October')
-  await click(node => node.id === 'calendar-refuse', 'Refuse month proposals')
+  await clickId('calendar-two', 'Return to one month')
+  await clickId('calendar-october', 'Return to October')
+  await clickId('calendar-refuse', 'Refuse month proposals')
   const fixedMonth = state().month
   const requests = state().requests
   await click(node => node.id.endsWith('-next'), 'Propose a refused month')
@@ -2293,7 +2209,7 @@ await check('calendar-live', async () => {
   assert.ok(state().proposal > fixedMonth)
   await capture('refused-navigation')
   const last = day('Saturday, October 31, 2026')
-  await click(node => node.id === last.id, 'Focus a bounded but navigable date')
+  await clickId(last.id, 'Focus a bounded but navigable date')
   const selected = state().selected
   keys(2069)
   await wait(300)
@@ -2309,20 +2225,14 @@ await check('calendar-live', async () => {
     'A refused month does not focus a nonexistent cell'
   )
   await capture('refused-keyboard')
-  await click(node => node.id === 'calendar-refuse', 'Accept month proposals')
-  await click(node => node.id === last.id, 'Refocus month-end')
+  await clickId('calendar-refuse', 'Accept month proposals')
+  await clickId(last.id, 'Refocus month-end')
   keys(2069)
   await focused('Monday, November 30, 2026')
   assert.equal(state().selected, selected)
   await capture('accepted-keyboard')
-  await click(
-    node => node.id === 'calendar-october',
-    'Return to the pending range'
-  )
-  await click(
-    node => node.id === 'calendar-range',
-    'Preview a controlled pending range'
-  )
+  await clickId('calendar-october', 'Return to the pending range')
+  await clickId('calendar-range', 'Preview a controlled pending range')
   const preview = day('Thursday, October 22, 2026')
   const b = box(preview)
   shell(
@@ -2339,11 +2249,8 @@ await check('calendar-live', async () => {
   await capture('range-hover')
   shell('uinput', '-M', '-m', '20', '120')
   const startID = day('Tuesday, October 20, 2026').id
-  await click(node => node.id === startID, 'Complete the pending range')
-  await click(
-    node => node.id === startID,
-    'Restart the range at the focused day'
-  )
+  await clickId(startID, 'Complete the pending range')
+  await clickId(startID, 'Restart the range at the focused day')
   keys(2014)
   await focused('Monday, October 19, 2026')
   await until(
@@ -2374,11 +2281,9 @@ await check('font-metrics', async () => {
     )?.text
     return text && JSON.parse(text)
   }, 'Public font configuration and native text widths')
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/font-metrics'
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/font-metrics'
   )
-  fs.mkdirSync(directory, { recursive: true })
   fs.writeFileSync(
     path.join(directory, 'native-font-metrics.json'),
     JSON.stringify(report, null, 2)
@@ -2396,9 +2301,7 @@ await check('tabs', async () => {
     flatten(section(index, current))
       .filter(node => node.type === 'Text')
       .map(node => node.text)
-  const rail = box(
-    findNode(tree(), node => node.id === 'component-list').attributes
-  )
+  const rail = box(nodeById('component-list').attributes)
   const density = (rail[2] - rail[0]) / 272
   for (const [index, example] of story.examples.entries()) {
     const header = await reveal(
@@ -2424,7 +2327,7 @@ await check('tabs', async () => {
   assert.ok(more, 'Native overflow menu trigger')
   const moreLabel = await inspectNative(more.id)
   assert.equal(moreLabel.$attrs.accessibilityText, '4 more')
-  await click(node => node.id === more.id, 'overflow tabs menu')
+  await clickId(more.id, 'overflow tabs menu')
   const menu = findNode(tree(), node => node.type === 'Menu')
   assert.ok(menu, 'Native overflow menu')
   const history = flatten(menu).find(node => node.text === 'History')
@@ -2469,7 +2372,7 @@ await check('tabs', async () => {
     String(Math.round((l + r) / 2)),
     String(Math.round((t + b) / 2))
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2081')
+  pressKey('2081')
   await until(
     current => labels(2, current).includes('Pull Requests'),
     'Home selects the first visible tab'
@@ -2480,7 +2383,7 @@ await check('tabs', async () => {
   )
   const closeLabel = await inspectNative(close.id)
   assert.equal(closeLabel.$attrs.accessibilityText, 'Close Query 1')
-  await click(node => node.id === close.id, 'selected document close', true)
+  await clickId(close.id, 'selected document close', true)
   await until(
     current => !labels(3, current).includes('Query 1'),
     'document is removed from source state'
@@ -2509,11 +2412,9 @@ await check('tabs', async () => {
 })
 
 await check('button-surfaces', async () => {
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/button-surfaces'
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/button-surfaces'
   )
-  fs.mkdirSync(directory, { recursive: true })
   const variants = [
     'normal',
     'recessed',
@@ -2524,7 +2425,7 @@ await check('button-surfaces', async () => {
   ]
   const sizes = ['small', 'medium', 'large']
   const results = []
-  for (const theme of ['cobalt-light', 'cobalt-dark', 'lime-light']) {
+  for (const theme of THEMES) {
     await launch('', [
       '--pb',
       'paintTest',
@@ -2577,7 +2478,7 @@ await check('button-surfaces', async () => {
     )
     for (const variant of variants) {
       const id = 'surface-small-' + variant,
-        node = flatten(tree()).find(node => node.id === id),
+        node = attrById(id),
         b = box(node)
       const x = Math.round((b[0] + b[2]) / 2),
         y = Math.round((b[1] + b[3]) / 2)
@@ -2618,10 +2519,7 @@ await check('button-surfaces', async () => {
         assert.ifError(result.error)
       }
     }
-    await click(
-      node => node.id === 'surface-disable',
-      'Disable all native button profiles'
-    )
+    await clickId('surface-disable', 'Disable all native button profiles')
     shell('uinput', '-M', '-m', '20', '120')
     await capture(
       'disabled',
@@ -2634,13 +2532,11 @@ await check('button-surfaces', async () => {
 })
 
 await check('button-focus', async () => {
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/button-focus'
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/button-focus'
   )
-  fs.mkdirSync(directory, { recursive: true })
   const results = []
-  for (const theme of ['cobalt-light', 'cobalt-dark', 'lime-light']) {
+  for (const theme of THEMES) {
     await launch('', [
       '--pb',
       'paintTest',
@@ -2652,12 +2548,9 @@ await check('button-focus', async () => {
       'themeName',
       theme,
     ])
-    await click(
-      node => node.id === 'keyboard-before',
-      'Focus before the button'
-    )
+    await clickId('keyboard-before', 'Focus before the button')
     shell('uinput', '-M', '-m', '20', '120')
-    shell('uitest', 'uiInput', 'keyEvent', '2049')
+    pressKey('2049')
     const node = await until(
       root =>
         flatten(root).find(
@@ -2674,14 +2567,8 @@ await check('button-focus', async () => {
       remote,
       path.join(directory, 'native-focus-' + theme + '.png')
     )
-    shell('uitest', 'uiInput', 'keyEvent', '2047', '2049')
-    await until(
-      root =>
-        flatten(root).some(
-          node => node.id === 'keyboard-before' && node.focused === 'true'
-        ),
-      'Blur the measured button'
-    )
+    pressKey('2047', '2049')
+    await waitIdFocused('keyboard-before', 'Blur the measured button')
     shell('uitest', 'screenCap', '-p', remote)
     command(
       'file',
@@ -2707,11 +2594,9 @@ await check('button-pointer', async () => {
     'paintPopup',
     'keyboard-actions',
   ])
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/pointer-actions'
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/pointer-actions'
   )
-  fs.mkdirSync(directory, { recursive: true })
   const target = (kind, root = tree()) =>
     flatten(root).find(
       node =>
@@ -2749,8 +2634,7 @@ await check('button-pointer', async () => {
     }
     const remote = '/data/local/tmp/dazzui-pointer-surface.png'
     const imageFile = path.join(directory, 'native-pointer-' + name + '.png')
-    shell('uitest', 'screenCap', '-p', remote)
-    command('file', 'recv', remote, imageFile)
+    capturePNG(remote, imageFile)
     const bounds = box(node),
       density = measured.$geometry.density
     row.surfacePixel = readPNG(fs.readFileSync(imageFile)).pixel(
@@ -2837,11 +2721,9 @@ await check('keyboard-actions', async () => {
     'paintPopup',
     'keyboard-actions',
   ])
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/keyboard-actions'
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/keyboard-actions'
   )
-  fs.mkdirSync(directory, { recursive: true })
   const keys = (...codes) =>
     shell('uitest', 'uiInput', 'keyEvent', ...codes.map(String))
   // Keep down/up in one uinput process. A fresh process has no pressed-key
@@ -2950,7 +2832,7 @@ await check('keyboard-actions', async () => {
       keys(2049)
       if (kind === 'more') keys(2049)
     } else {
-      await click(node => node.id === 'keyboard-before', 'Focus before action')
+      await clickId('keyboard-before', 'Focus before action')
       keys(2049)
       if (kind === 'icon') keys(2049)
     }
@@ -3013,11 +2895,9 @@ await check('tabs-actions', async () => {
     'paintPopup',
     'tabs-actions',
   ])
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/tabs-actions'
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/tabs-actions'
   )
-  fs.mkdirSync(directory, { recursive: true })
   const keys = (...codes) =>
     shell('uitest', 'uiInput', 'keyEvent', ...codes.map(String))
   const control = (root = tree()) =>
@@ -3121,7 +3001,7 @@ await check('tabs-actions', async () => {
   const first = flatten(control()).find(
     node => node.type === 'Button' && node.id.endsWith('-a')
   )
-  await click(node => node.id === first.id, 'Focus the active document')
+  await clickId(first.id, 'Focus the active document')
   keys(2049)
   await until(
     root =>
@@ -3143,15 +3023,9 @@ await check('tabs-actions', async () => {
     'Removing the button also removes its hint'
   )
   await capture('closed')
-  await click(
-    node => node.id === 'tabs-actions-reset',
-    'Reset the same mounted tabs'
-  )
+  await clickId('tabs-actions-reset', 'Reset the same mounted tabs')
   await capture('reset')
-  await click(
-    node => node.id === 'tabs-actions-narrow',
-    'Narrow the document strip'
-  )
+  await clickId('tabs-actions-narrow', 'Narrow the document strip')
   await until(root => action('more', root), 'Overflow remains available')
   await capture('narrow', 'more')
   const moreLabel = (await inspectNative(action('more').id)).$attrs
@@ -3167,10 +3041,7 @@ await check('tabs-actions', async () => {
   assert.ok(!findNode(tree(), node => node.type === 'Menu'))
   await capture('escape-more', 'more')
   park()
-  await click(
-    node => node.id === first.id,
-    'Start traversal at the selected tab'
-  )
+  await clickId(first.id, 'Start traversal at the selected tab')
   keys(2049)
   keys(2049)
   await until(
@@ -3212,21 +3083,12 @@ await check('tabs-actions', async () => {
     'Hidden document is promoted'
   )
   await capture('selected-hidden', 'more')
-  await click(
-    node => node.id === 'tabs-actions-new',
-    'The trailing action remains usable'
-  )
+  await clickId('tabs-actions-new', 'The trailing action remains usable')
   assert.equal(state().created, 1)
   await capture('trailing', 'more')
-  await click(
-    node => node.id === 'tabs-actions-reset',
-    'Reset before controlled refusal'
-  )
-  await click(
-    node => node.id === 'tabs-actions-refuse',
-    'Refuse a proposed close'
-  )
-  await click(node => node.id === first.id, 'Focus the retained tab')
+  await clickId('tabs-actions-reset', 'Reset before controlled refusal')
+  await clickId('tabs-actions-refuse', 'Refuse a proposed close')
+  await clickId(first.id, 'Focus the retained tab')
   keys(2049)
   keys(2054)
   await until(
@@ -3240,15 +3102,12 @@ await check('tabs-actions', async () => {
     'Refusal retains the actual close button focus'
   )
   await capture('refused-close', 'close')
-  await click(node => node.id === 'tabs-actions-refuse', 'Allow changes again')
-  await click(
-    node => node.id === 'tabs-actions-toggle-close',
+  await clickId('tabs-actions-refuse', 'Allow changes again')
+  await clickId(
+    'tabs-actions-toggle-close',
     'Remove close controls from the same strip'
   )
-  await click(
-    node => node.id === first.id,
-    'Focus a tab without close controls'
-  )
+  await clickId(first.id, 'Focus a tab without close controls')
   keys(2049)
   await until(
     root => action('more', root)?.focused === 'true',
@@ -3273,14 +3132,8 @@ await check('tabs-actions', async () => {
   keys(2049)
   await capture('no-close-tail', 'more')
   assert.deepEqual(snapshots.at(-1).focused, ['New'])
-  await click(
-    node => node.id === 'tabs-actions-reset',
-    'Reset before a fresh touch opening'
-  )
-  await click(
-    node => node.id === 'tabs-actions-narrow',
-    'Show overflow for pointer-only input'
-  )
+  await clickId('tabs-actions-reset', 'Reset before a fresh touch opening')
+  await clickId('tabs-actions-narrow', 'Show overflow for pointer-only input')
   await click(
     node => node.id === action('more').id,
     'Touch a previously unfocused overflow trigger'
@@ -3322,11 +3175,9 @@ await check('tabs-live', async () => {
     'paintPopup',
     'tabs-live',
   ])
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/tabs'
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/tabs'
   )
-  fs.mkdirSync(directory, { recursive: true })
   const snapshots = []
   const inputs = {
     width: 560,
@@ -3398,15 +3249,9 @@ await check('tabs-live', async () => {
     String(Math.round((b[0] + b[2]) / 2)),
     String(Math.round((b[1] + b[3]) / 2))
   )
-  await until(
-    root => flatten(root).some(node => node.text === 'Alpha details'),
-    'Explicit title uses a native system hint'
-  )
+  await waitForText('Alpha details', 'Explicit title uses a native system hint')
   shell('uinput', '-M', '-m', '20', '120')
-  await click(
-    node => node.id === 'tabs-width-200',
-    'Shrink the same mounted tabs'
-  )
+  await clickId('tabs-width-200', 'Shrink the same mounted tabs')
   inputs.width = 200
   await until(
     root => flatten(root).some(node => node.id.endsWith('-more')),
@@ -3434,7 +3279,7 @@ await check('tabs-live', async () => {
   )
   shell('uinput', '-M', '-m', '20', '120')
   await click(node => node.id.endsWith('-more'), 'Open live overflow')
-  await click(node => node.text === 'Gamma', 'Promote a hidden tab')
+  await clickText('Gamma', 'Promote a hidden tab')
   await until(
     root =>
       flatten(root).some(
@@ -3446,18 +3291,15 @@ await check('tabs-live', async () => {
   )
   inputs.value = 'gamma'
   await capture('promoted')
-  await click(
-    node => node.id === 'tabs-width-560',
-    'Grow without restarting the gallery'
-  )
+  await clickId('tabs-width-560', 'Grow without restarting the gallery')
   inputs.width = 560
   await until(
     root => !flatten(root).some(node => node.id.endsWith('-more')),
     'All tabs return after live growth'
   )
   const grown = await capture('grown')
-  await click(node => node.id === 'tabs-rename', 'Live label width change')
-  await click(node => node.id === 'tabs-count', 'Live count width change')
+  await clickId('tabs-rename', 'Live label width change')
+  await clickId('tabs-count', 'Live count width change')
   inputs.renamed = true
   inputs.wideCount = true
   const updated = await capture('updated')
@@ -3487,19 +3329,19 @@ await check('tabs-live', async () => {
   )
   shell('uinput', '-M', '-m', '20', '120')
   hover(updated.tabs.find(tab => tab.id.endsWith('-epsilon')))
-  await until(
-    root => flatten(root).some(node => node.text === 'Unavailable tab'),
+  await waitForText(
+    'Unavailable tab',
     'Disabled tabs retain their informational title'
   )
   shell('uinput', '-M', '-m', '20', '120')
-  await click(node => node.id === 'tabs-tail', 'Live trailing width change')
+  await clickId('tabs-tail', 'Live trailing width change')
   inputs.wideTail = true
   await capture('wide-trailing')
-  await click(node => node.id === 'tabs-gamma', 'Remove the selected busy tab')
+  await clickId('tabs-gamma', 'Remove the selected busy tab')
   inputs.showGamma = false
   await capture('removed')
   await wait(1600)
-  await click(node => node.id === 'tabs-gamma', 'Restore the busy tab')
+  await clickId('tabs-gamma', 'Restore the busy tab')
   inputs.showGamma = true
   await capture('restored')
   console.log(
@@ -3516,11 +3358,9 @@ await check('tabs-pulse', async () => {
     'paintPopup',
     'tabs-live',
   ])
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/tabs'
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/tabs'
   )
-  fs.mkdirSync(directory, { recursive: true })
   const dotID = () =>
     flatten(tree()).find(node =>
       /^dazz-navigation-tabs-\d+-gamma$/.test(node.id)
@@ -3576,23 +3416,23 @@ await check('tabs-pulse', async () => {
     assert.ok(Math.max(...values) > 0.8, 'The rendered dot visibly brightens')
   }
   varying(await capture('running', 12))
-  await click(node => node.id === 'tabs-busy', 'Stop the running dot')
+  await clickId('tabs-busy', 'Stop the running dot')
   await wait(1600)
   const stopped = await capture('stopped', 3)
   assert.ok(
     stopped.every(sample => Math.abs(sample.opacity - 1) < 0.02),
     'Stopping restores opaque paint and remains stopped beyond one cycle'
   )
-  await click(node => node.id === 'tabs-busy', 'Restart the same mounted dot')
+  await clickId('tabs-busy', 'Restart the same mounted dot')
   varying(await capture('restarted', 12))
   const removedID = dotID().replace(/-status$/, '')
-  await click(node => node.id === 'tabs-gamma', 'Dispose a running dot')
+  await clickId('tabs-gamma', 'Dispose a running dot')
   await wait(1600)
   assert.ok(
     !flatten(tree()).some(node => node.id === removedID),
     'The busy tab is removed'
   )
-  await click(node => node.id === 'tabs-gamma', 'Mount the busy tab again')
+  await clickId('tabs-gamma', 'Mount the busy tab again')
   dot = await readDot()
   varying(await capture('remounted', 12))
   console.log(
@@ -3601,19 +3441,12 @@ await check('tabs-pulse', async () => {
 })
 
 await check('toast-paint', async () => {
-  const themes = JSON.parse(
-    fs.readFileSync(
-      path.resolve('packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json'),
-      'utf8'
-    )
+  const themes = loadThemes()
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/toast-paint'
   )
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/toast-paint'
-  )
-  fs.mkdirSync(directory, { recursive: true })
   const reports = []
-  for (const theme of ['cobalt-light', 'cobalt-dark', 'lime-light']) {
+  for (const theme of THEMES) {
     for (const long of [false, true]) {
       await launch('', [
         '--pb',
@@ -3629,24 +3462,17 @@ await check('toast-paint', async () => {
         'themeName',
         theme,
       ])
-      const stage = box(
-        flatten(tree()).find(node => node.id === 'toast-paint-stage')
-      )
+      const stage = box(attrById('toast-paint-stage'))
       const density = (stage[2] - stage[0]) / 640
-      const viewport = box(
-        flatten(tree()).find(node => node.id === 'document-column')
-      )
-      await click(
-        node => node.id === 'paint-toast-trigger',
-        'raise real paint receipt'
-      )
+      const viewport = box(attrById('document-column'))
+      await clickId('paint-toast-trigger', 'raise real paint receipt')
       const surfaceID = 'dazzui-toast-surface/paint-toast-viewport/paint-toast'
       await until(
         root => flatten(root).find(node => node.id === surfaceID),
         'isolated native toast surface'
       )
       await wait(themes[theme]['toast.transition.duration'].value + 100)
-      const surface = findNode(tree(), node => node.id === surfaceID)
+      const surface = nodeById(surfaceID)
       const bounds = box(surface.attributes)
       const maximum = themes[theme]['toast.max-width']
       const maximumWidth = maximum.value * (maximum.unit === 'rem' ? 16 : 1)
@@ -3723,16 +3549,10 @@ await check('toast-paint', async () => {
         'Actual rounded native toast shadow pixels: ' + JSON.stringify(report)
       )
       if (long) {
-        await click(
-          node => node.text === 'Undo',
-          'live action in the width-capped receipt'
-        )
-        await until(
-          root =>
-            flatten(root).some(
-              node =>
-                node.id === 'paint-toast-actions' && node.text === 'Actions: 1'
-            ),
+        await clickText('Undo', 'live action in the width-capped receipt')
+        await waitIdText(
+          'paint-toast-actions',
+          'Actions: 1',
           'toast action executes exactly once'
         )
       } else {
@@ -3743,10 +3563,7 @@ await check('toast-paint', async () => {
           'dismiss the short receipt'
         )
       }
-      await until(
-        root => !flatten(root).some(node => node.id === surfaceID),
-        'paint receipt unmounts'
-      )
+      await waitForId(surfaceID, 'paint receipt unmounts', false)
     }
   }
   console.log(JSON.stringify(reports, null, 2))
@@ -3766,11 +3583,11 @@ await check('toast', async () => {
       : []
   }
   const density = (() => {
-    const rail = flatten(tree()).find(node => node.id === 'component-list')
+    const rail = attrById('component-list')
     const bounds = box(rail)
     return (bounds[2] - bounds[0]) / 272
   })()
-  await click(node => node.id === 'toast/0/6', 'danger toast button', true)
+  await clickId('toast/0/6', 'danger toast button', true)
   await until(
     current => receipts('toast/0/7', current).length === 1,
     'native persistent toast'
@@ -3793,7 +3610,7 @@ await check('toast', async () => {
     Math.abs(bottom[0] - left) <= 3 && Math.abs(bottom[2] - right) <= 3,
     'Toast viewport spans the window rather than the scene'
   )
-  await click(node => node.id === 'toast/1/1', 'archive action button', true)
+  await clickId('toast/1/1', 'archive action button', true)
   await until(
     current => receipts('toast/1/2', current).length === 1,
     'native action toast'
@@ -3803,7 +3620,7 @@ await check('toast', async () => {
     Math.abs((actionBox[3] - actionBox[1]) / density - 40) <= 1,
     'React action height'
   )
-  await click(node => node.text === 'Undo', 'toast Undo action')
+  await clickText('Undo', 'toast Undo action')
   await until(
     current => !viewport('toast/1/2', current),
     'action removes its own receipt'
@@ -3819,7 +3636,7 @@ await check('toast', async () => {
     1,
     'Danger notices do not time out'
   )
-  await click(node => node.id === 'toast/2/1', 'top toast button', true)
+  await clickId('toast/2/1', 'top toast button', true)
   await until(
     current => receipts('toast/2/2', current).length === 1,
     'native top toast'
@@ -3858,34 +3675,30 @@ await check('toast-keyboard', async () => {
   await launch('toast')
   const focused = (root, id) =>
     flatten(root).some(node => node.id === id && node.focused === 'true')
-  await click(
-    node => node.id === 'toast/0/6',
-    'persistent keyboard toast',
-    true
-  )
-  const source = findNode(tree(), node => node.id === 'toast/0/6')
+  await clickId('toast/0/6', 'persistent keyboard toast', true)
+  const source = nodeById('toast/0/6')
   const sourceID = flatten(source).find(node => node.type === 'Button').id
   assert.ok(sourceID)
   assert.ok(
     focused(tree(), sourceID),
     'Showing a toast must retain the trigger focus'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2095')
+  pressKey('2095')
   await until(
     root => focused(root, 'toast/0/7-focus'),
     'F6 enters the notification region'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2047', '2049')
+  pressKey('2047', '2049')
   await until(
     root => focused(root, sourceID),
     'Shift+Tab returns to the original native button'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2095')
+  pressKey('2095')
   await until(
     root => focused(root, 'toast/0/7-focus'),
     'F6 re-enters notifications'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2049')
+  pressKey('2049')
   const receipt = await until(
     root =>
       flatten(root).find(
@@ -3898,7 +3711,7 @@ await check('toast-keyboard', async () => {
   const receiptID = receipt.id.replace('dazzui-toast-root-focus/', '')
   assert.deepEqual(
     box(receipt),
-    box(flatten(tree()).find(node => node.id === receiptID)),
+    box(attrById(receiptID)),
     'The root focus target covers the complete receipt'
   )
   if (option('--toast-focus-image'))
@@ -3907,24 +3720,24 @@ await check('toast-keyboard', async () => {
     'dazzui-toast-root-focus/',
     'dazzui-toast-dismiss/'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2049')
+  pressKey('2049')
   await until(
     root => focused(root, dismissID),
     'Tab reaches its dismiss button'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2049')
+  pressKey('2049')
   await until(
     root => focused(root, sourceID),
     'Tab past the last toast restores the original control'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2095')
+  pressKey('2095')
   await until(
     root => focused(root, 'toast/0/7-focus'),
     'Region before keyboard dismissal'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2049')
+  pressKey('2049')
   await until(root => focused(root, receipt.id), 'Toast root before Escape')
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
+  pressKey('2070')
   await until(
     root =>
       focused(root, sourceID) &&
@@ -3932,15 +3745,15 @@ await check('toast-keyboard', async () => {
     'Escape dismisses the last toast and returns focus'
   )
 
-  await click(node => node.id === 'toast/1/1', 'keyboard action toast', true)
-  const archive = findNode(tree(), node => node.id === 'toast/1/1')
+  await clickId('toast/1/1', 'keyboard action toast', true)
+  const archive = nodeById('toast/1/1')
   const archiveID = flatten(archive).find(node => node.type === 'Button').id
-  shell('uitest', 'uiInput', 'keyEvent', '2095')
+  pressKey('2095')
   await until(
     root => focused(root, 'toast/1/2-focus'),
     'F6 enters the action viewport'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2049')
+  pressKey('2049')
   const actionRoot = await until(
     root =>
       flatten(root).find(
@@ -3954,16 +3767,16 @@ await check('toast-keyboard', async () => {
     'dazzui-toast-root-focus/',
     'dazzui-toast-action/'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2049')
+  pressKey('2049')
   await until(root => focused(root, actionID), 'Tab reaches Undo')
-  shell('uitest', 'uiInput', 'keyEvent', '2047', '2049')
+  pressKey('2047', '2049')
   await until(
     root => focused(root, actionRoot.id),
     'Shift+Tab returns from Undo to its receipt'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2049')
+  pressKey('2049')
   await until(root => focused(root, actionID), 'Undo can be reached again')
-  shell('uitest', 'uiInput', 'keyEvent', '2054')
+  pressKey('2054')
   await until(
     root =>
       focused(root, archiveID) &&
@@ -3971,27 +3784,27 @@ await check('toast-keyboard', async () => {
     'Enter activates Undo, removes its receipt and restores the trigger'
   )
 
-  await click(node => node.id === 'toast/0/6', 'toast before editing', true)
-  const search = findNode(tree(), node => node.id === 'component-search')
+  await clickId('toast/0/6', 'toast before editing', true)
+  const search = nodeById('component-search')
   const searchID = flatten(search).find(node => node.type === 'TextInput').id
-  await click(node => node.id === searchID, 'gallery search focus')
+  await clickId(searchID, 'gallery search focus')
   await until(root => focused(root, searchID), 'Native editor takes focus')
-  shell('uitest', 'uiInput', 'keyEvent', '2095')
+  pressKey('2095')
   await until(
     root => focused(root, 'toast/0/7-focus'),
     'F6 works while an editor is focused'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2047', '2049')
+  pressKey('2047', '2049')
   await until(
     root => focused(root, searchID),
     'Shift+Tab restores the exact editor'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2095')
+  pressKey('2095')
   await until(
     root => focused(root, 'toast/0/7-focus'),
     'Re-enter after returning to the editor'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2049')
+  pressKey('2049')
   await until(
     root =>
       flatten(root).some(
@@ -4001,7 +3814,7 @@ await check('toast-keyboard', async () => {
       ),
     'Receipt before editor-return dismissal'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
+  pressKey('2070')
   await until(
     root =>
       focused(root, searchID) &&
@@ -4009,8 +3822,8 @@ await check('toast-keyboard', async () => {
     'Last-toast dismissal returns to the editor'
   )
 
-  await click(node => node.id === 'toast/2/1', 'ordinary top toast', true)
-  shell('uitest', 'uiInput', 'keyEvent', '2095')
+  await clickId('toast/2/1', 'ordinary top toast', true)
+  pressKey('2095')
   await until(
     root => focused(root, 'toast/2/2-focus'),
     'F6 enters the top viewport'
@@ -4020,7 +3833,7 @@ await check('toast-keyboard', async () => {
     flatten(tree()).some(node => node.id === 'toast/2/2'),
     'Keyboard focus pauses the notice timeout'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2047', '2049')
+  pressKey('2047', '2049')
   await until(
     root => !flatten(root).some(node => node.id === 'toast/2/2'),
     'Leaving notifications resumes the timer',
@@ -4037,11 +3850,7 @@ await check('toast-keyboard-stack', async () => {
   const receiptPrefix = viewport + '/'
   const ids = []
   for (let index = 0; index < 4; index++) {
-    await click(
-      node => node.id === 'toast/0/6',
-      'persistent stack item ' + index,
-      true
-    )
+    await clickId('toast/0/6', 'persistent stack item ' + index, true)
     const added = await until(
       root =>
         flatten(root).find(
@@ -4054,46 +3863,46 @@ await check('toast-keyboard-stack', async () => {
   const rootID = id => 'dazzui-toast-root-focus/' + id
   const focused = (root, id) =>
     flatten(root).some(node => node.id === id && node.focused === 'true')
-  const sourceID = flatten(
-    findNode(tree(), node => node.id === 'toast/0/6')
-  ).find(node => node.type === 'Button').id
-  shell('uitest', 'uiInput', 'keyEvent', '2095')
+  const sourceID = flatten(nodeById('toast/0/6')).find(
+    node => node.type === 'Button'
+  ).id
+  pressKey('2095')
   await until(
     root => focused(root, viewport + '-focus'),
     'F6 enters the nonempty stack'
   )
   for (const id of ids.slice(1).reverse()) {
-    shell('uitest', 'uiInput', 'keyEvent', '2049')
+    pressKey('2049')
     await until(
       root => focused(root, rootID(id)),
       'Tab follows source order: ' + id
     )
-    shell('uitest', 'uiInput', 'keyEvent', '2049')
+    pressKey('2049')
     await until(
       root => focused(root, 'dazzui-toast-dismiss/' + id),
       'Dismiss stop: ' + id
     )
   }
-  shell('uitest', 'uiInput', 'keyEvent', '2049')
+  pressKey('2049')
   await until(
     root => focused(root, sourceID),
     'The limited fourth receipt is skipped'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2095')
+  pressKey('2095')
   await until(root => focused(root, viewport + '-focus'), 'Re-enter the stack')
-  shell('uitest', 'uiInput', 'keyEvent', '2049')
+  pressKey('2049')
   await until(
     root => focused(root, rootID(ids[3])),
     'Newest receipt before closing'
   )
   for (const next of [ids[2], ids[1], ids[0]]) {
-    shell('uitest', 'uiInput', 'keyEvent', '2070')
+    pressKey('2070')
     await until(
       root => focused(root, rootID(next)),
       'Closing moves focus to the next eligible receipt'
     )
   }
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
+  pressKey('2070')
   await until(
     root =>
       focused(root, sourceID) &&
@@ -4107,41 +3916,41 @@ await check('toast-keyboard-stack', async () => {
 
 await check('toast-keyboard-providers', async () => {
   await launch('toast')
-  await click(node => node.id === 'toast/0/6', 'first provider notice', true)
-  await click(node => node.id === 'toast/1/1', 'second provider notice', true)
-  const archiveID = flatten(
-    findNode(tree(), node => node.id === 'toast/1/1')
-  ).find(node => node.type === 'Button').id
+  await clickId('toast/0/6', 'first provider notice', true)
+  await clickId('toast/1/1', 'second provider notice', true)
+  const archiveID = flatten(nodeById('toast/1/1')).find(
+    node => node.type === 'Button'
+  ).id
   const focused = (root, id) =>
     flatten(root).some(node => node.id === id && node.focused === 'true')
-  shell('uitest', 'uiInput', 'keyEvent', '2095')
+  pressKey('2095')
   await until(
     root => focused(root, 'toast/1/2-focus'),
     'The last nonempty provider receives F6 last'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2095')
+  pressKey('2095')
   await until(
     root => focused(root, 'toast/0/7-focus'),
     'F6 skips the original region event target'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2095')
+  pressKey('2095')
   await until(
     root => focused(root, 'toast/1/2-focus'),
     'F6 returns to the other live region'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2047', '2049')
+  pressKey('2047', '2049')
   await until(
     root => focused(root, 'toast/0/7-focus'),
     'Return follows the captured previous region'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2047', '2049')
+  pressKey('2047', '2049')
   // The first viewport's previous element was the other region on the second
   // F6. This deliberately follows Base UI's live listener semantics.
   await until(
     root => focused(root, 'toast/1/2-focus'),
     "Repeated F6 preserves each region's previous element"
   )
-  await click(node => node.id === archiveID, 'leave both notification regions')
+  await clickId(archiveID, 'leave both notification regions')
   await until(
     root => focused(root, archiveID),
     'Page controls remain clickable beneath multiple providers'
@@ -4157,17 +3966,11 @@ await check('toast-swipe', async () => {
   const receipt = (root = tree()) =>
     flatten(root).find(node => node.id?.startsWith(viewport + '/dazzui-toast-'))
   const density = (() => {
-    const bounds = box(
-      flatten(tree()).find(node => node.id === 'component-list')
-    )
+    const bounds = box(attrById('component-list'))
     return (bounds[2] - bounds[0]) / 272
   })()
   const present = async () => {
-    await click(
-      node => node.id === 'toast/0/6',
-      'persistent swipe notice',
-      true
-    )
+    await clickId('toast/0/6', 'persistent swipe notice', true)
     return await until(root => receipt(root), 'swipe receipt')
   }
   const point = node => {
@@ -4299,11 +4102,7 @@ await check('toast-swipe', async () => {
     'Dismiss remains clickable after a cancelled drag'
   )
 
-  await click(
-    node => node.id === 'toast/1/1',
-    'action before pointer drag',
-    true
-  )
+  await clickId('toast/1/1', 'action before pointer drag', true)
   const actionReceipt = root =>
     flatten(root).find(node => node.id?.startsWith('toast/1/2/dazzui-toast-'))
   const action = await until(
@@ -4330,14 +4129,14 @@ await check('toast-swipe', async () => {
     actionReceipt(tree()),
     'Dragging from an action button does not swipe or activate the toast'
   )
-  await click(node => node.id === action.id, 'Undo after button drag')
+  await clickId(action.id, 'Undo after button drag')
   await until(
     root => !actionReceipt(root),
     'The action still activates on a normal click'
   )
   current = await present()
   const dismissID = 'dazzui-toast-dismiss/' + current.id
-  const dismiss = flatten(tree()).find(node => node.id === dismissID)
+  const dismiss = attrById(dismissID)
   const [dl, dt, dr, db] = box(dismiss)
   const dismissX = Math.round((dl + dr) / 2),
     dismissY = Math.round((dt + db) / 2)
@@ -4355,10 +4154,7 @@ await check('toast-swipe', async () => {
     receipt(),
     'Dragging from the native dismiss button does not dismiss or swipe the receipt'
   )
-  await click(
-    node => node.id === dismissID,
-    'normal dismiss after its ignored drag'
-  )
+  await clickId(dismissID, 'normal dismiss after its ignored drag')
   await until(
     root => !receipt(root),
     'Dismiss still works after a drag from its button'
@@ -4372,11 +4168,7 @@ await check('toast-touch-timers', async () => {
   await launch('toast')
   const receipt = root =>
     flatten(root).find(node => node.id?.startsWith('toast/2/2/dazzui-toast-'))
-  await click(
-    node => node.id === 'toast/2/1',
-    'ordinary notice before touch hold',
-    true
-  )
+  await clickId('toast/2/1', 'ordinary notice before touch hold', true)
   const node = await until(receipt, 'ordinary receipt before touch hold')
   const [left, top, right, bottom] = box(node)
   const x = Math.round(left + (right - left) * 0.35),
@@ -4419,11 +4211,7 @@ await check('toast-touch-timers', async () => {
     'Releasing the touch resumes the remaining timeout',
     40
   )
-  await click(
-    node => node.id === 'toast/0/6',
-    'persistent notice in the other provider',
-    true
-  )
+  await clickId('toast/0/6', 'persistent notice in the other provider', true)
   const other = await until(
     root =>
       flatten(root).find(node =>
@@ -4431,11 +4219,7 @@ await check('toast-touch-timers', async () => {
       ),
     'other provider notice'
   )
-  await click(
-    node => node.id === 'toast/2/1',
-    'ordinary notice before a mixed-input pause',
-    true
-  )
+  await clickId('toast/2/1', 'ordinary notice before a mixed-input pause', true)
   shell('uinput', '-M', '-m', String(x), String(y))
   await wait(5500)
   assert.ok(receipt(tree()), 'A parked mouse pauses the ordinary notification')
@@ -4473,27 +4257,16 @@ await check('toast-underlay', async () => {
         .find(node => node.id === 'toast-underlay-count')
         .text.match(/\d+$/)[0]
     )
-  await click(
-    node => node.id === 'toast-underlay-show',
-    'notification above a real control'
-  )
+  await clickId('toast-underlay-show', 'notification above a real control')
   const first = await until(root => receipts(root)[0], 'underlay notification')
-  const underlay = flatten(tree()).find(
-    node => node.id === 'toast-underlay-action'
-  )
+  const underlay = attrById('toast-underlay-action')
   const [ul, ut, ur, ub] = box(underlay)
   const tap = (x, y) => {
     assert.ok(
       x > ul && x < ur && y > ut && y < ub,
       'The test point lies on the real background button'
     )
-    shell(
-      'uitest',
-      'uiInput',
-      'click',
-      String(Math.round(x)),
-      String(Math.round(y))
-    )
+    uiTap(x, y)
   }
   const [left, top, right, bottom] = box(first)
   tap(left + (right - left) * 0.35, (top + bottom) / 2)
@@ -4502,9 +4275,7 @@ await check('toast-underlay', async () => {
     0,
     'Pressing the receipt does not activate the covered button'
   )
-  const viewport = box(
-    flatten(tree()).find(node => node.id === 'toast-underlay-viewport')
-  )
+  const viewport = box(attrById('toast-underlay-viewport'))
   tap(viewport[0] + 4, (top + bottom) / 2)
   await until(
     root => count(root) === 1,
@@ -4517,10 +4288,7 @@ await check('toast-underlay', async () => {
     root => count(root) === 3,
     'The visible right shadow passes input'
   )
-  await click(
-    node => node.id === 'toast-underlay-show',
-    'second notice over the button'
-  )
+  await clickId('toast-underlay-show', 'second notice over the button')
   const pair = await until(
     root => (receipts(root).length === 2 ? receipts(root) : undefined),
     'two underlay notices'
@@ -4532,9 +4300,7 @@ await check('toast-underlay', async () => {
     root => count(root) === 4,
     'The gap between receipts passes input to the actual button'
   )
-  const upper = box(
-    flatten(tree()).find(node => node.id === 'toast-underlay-viewport')
-  )
+  const upper = box(attrById('toast-underlay-viewport'))
   tap((left + right) / 2, upper[1] + 4)
   await until(
     root => count(root) === 5,
@@ -4543,10 +4309,7 @@ await check('toast-underlay', async () => {
   const dismiss = flatten(tree()).find(node =>
     node.id?.startsWith('dazzui-toast-dismiss/toast-underlay-viewport/')
   )
-  await click(
-    node => node.id === dismiss.id,
-    'dismiss above the covered control'
-  )
+  await clickId(dismiss.id, 'dismiss above the covered control')
   await until(
     root => receipts(root).length === 1,
     'Only the chosen notice closes'
@@ -4563,28 +4326,18 @@ await check('toast-underlay', async () => {
 
 await check('toast-modal', async () => {
   await launch('', ['--pb', 'modalTest', 'true'])
-  await click(
-    node => node.text === 'Edit notifications',
-    'notification modal trigger'
-  )
-  await until(
-    root =>
-      flatten(root).some(node => node.text === 'Notification verification'),
-    'notification modal'
-  )
-  await click(
-    node => node.id === 'toast-probe-add',
-    'persistent notice in a dialog'
-  )
+  await clickText('Edit notifications', 'notification modal trigger')
+  await waitForText('Notification verification', 'notification modal')
+  await clickId('toast-probe-add', 'persistent notice in a dialog')
   const rootPrefix = 'dazzui-toast-root-focus/toast-probe-viewport/'
   const focused = (root, id) =>
     flatten(root).some(node => node.id === id && node.focused === 'true')
-  shell('uitest', 'uiInput', 'keyEvent', '2095')
+  pressKey('2095')
   await until(
     root => focused(root, 'toast-probe-viewport-focus'),
     'F6 from a modal enters its notifications'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2049')
+  pressKey('2049')
   await until(
     root =>
       flatten(root).some(
@@ -4603,61 +4356,55 @@ await check('toast-modal', async () => {
   )
   if (option('--toast-modal-image'))
     shell('snapshot_display', '-f', option('--toast-modal-image'))
-  shell('uitest', 'uiInput', 'keyEvent', '2047', '2049')
-  const add = findNode(tree(), node => node.id === 'toast-probe-add')
+  pressKey('2047', '2049')
+  const add = nodeById('toast-probe-add')
   const addID = flatten(add).find(node => node.type === 'Button').id
   await until(
     root => focused(root, addID),
     'Modal notification returns to its trigger'
   )
   for (const wrapper of ['toast-probe-editor', 'toast-probe-search']) {
-    const nativeID = flatten(
-      findNode(tree(), node => node.id === wrapper)
-    ).find(node => node.type === 'TextInput').id
-    await click(node => node.id === nativeID, wrapper)
+    const nativeID = flatten(nodeById(wrapper)).find(
+      node => node.type === 'TextInput'
+    ).id
+    await clickId(nativeID, wrapper)
     await until(
       root => focused(root, nativeID),
       'The modal editor receives its pointer input: ' + wrapper
     )
-    shell('uitest', 'uiInput', 'keyEvent', '2095')
+    pressKey('2095')
     await until(
       root => focused(root, 'toast-probe-viewport-focus'),
       'F6 from ' + wrapper
     )
-    shell('uitest', 'uiInput', 'keyEvent', '2047', '2049')
+    pressKey('2047', '2049')
     await until(root => focused(root, nativeID), 'Return to ' + wrapper)
   }
   for (const nativeID of ['toast-probe-native', 'toast-probe-native-editor']) {
-    await click(node => node.id === nativeID, nativeID)
+    await clickId(nativeID, nativeID)
     await until(
       root => focused(root, nativeID),
       'The host control receives its pointer input: ' + nativeID
     )
-    shell('uitest', 'uiInput', 'keyEvent', '2095')
+    pressKey('2095')
     await until(
       root => focused(root, 'toast-probe-viewport-focus'),
       'F6 from ' + nativeID
     )
-    shell('uitest', 'uiInput', 'keyEvent', '2047', '2049')
+    pressKey('2047', '2049')
     await until(
       root => focused(root, nativeID),
       'Native scope restores ' + nativeID
     )
   }
-  await click(
-    node => node.text === 'Count action',
-    'toast action above the modal mask'
-  )
-  await until(
-    root =>
-      flatten(root).some(
-        node =>
-          node.id === 'toast-probe-actions' && node.text === 'Toast actions: 1'
-      ),
+  await clickText('Count action', 'toast action above the modal mask')
+  await waitIdText(
+    'toast-probe-actions',
+    'Toast actions: 1',
     'The receipt action receives pointer input above the modal mask'
   )
   assert.ok(
-    flatten(tree()).some(node => node.text === 'Notification verification'),
+    hasText('Notification verification'),
     'Toast actions keep their owning dialog open'
   )
   console.log(
@@ -4666,11 +4413,9 @@ await check('toast-modal', async () => {
 })
 
 await check('slider-paint', async () => {
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/slider'
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/slider'
   )
-  fs.mkdirSync(directory, { recursive: true })
   const state = option('--paint-state') ?? 'rest'
   assert.ok(['rest', 'hover', 'focus'].includes(state))
   for (const theme of option('--paint-theme')
@@ -4693,9 +4438,9 @@ await check('slider-paint', async () => {
       theme,
     ])
     shell('uinput', '-M', '-m', '20', '120')
-    if (state === 'focus') shell('uitest', 'uiInput', 'keyEvent', '2049')
+    if (state === 'focus') pressKey('2049')
     if (state === 'hover') {
-      const small = findNode(tree(), node => node.id === 'slider-paint-small')
+      const small = nodeById('slider-paint-small')
       const target = box(flatten(small).find(node => node.type === 'Slider'))
       shell(
         'uinput',
@@ -4754,8 +4499,8 @@ await check('slider-paint', async () => {
 
 await check('slider', async () => {
   await launch('slider')
-  await click(node => node.text === '20 – 80', 'React range output', true)
-  const section = findNode(tree(), node => node.id === 'example-slider/1')
+  await clickText('20 – 80', 'React range output', true)
+  const section = nodeById('example-slider/1')
   assert.ok(section)
   assert.equal(
     flatten(section).filter(node => node.type === 'Slider').length,
@@ -4775,7 +4520,7 @@ await check('slider-pointer', async () => {
     'paintPopup',
     'slider',
   ])
-  const medium = findNode(tree(), node => node.id === 'slider-paint-medium')
+  const medium = nodeById('slider-paint-medium')
   const input = flatten(medium).find(node => node.type === 'Slider')
   const [left, top, right, bottom] = box(input)
   const y = Math.round((top + bottom) / 2)
@@ -4842,7 +4587,7 @@ await check('slider-pointer', async () => {
 
 await check('slider-modal', async () => {
   await launch('', ['--pb', 'modalTest', 'true'])
-  await click(node => node.text === 'Edit range', 'range modal trigger')
+  await clickText('Edit range', 'range modal trigger')
   const range = (id, current = tree()) =>
     findNode(current, node => node.id === id)
   const values = current =>
@@ -4880,7 +4625,7 @@ await check('slider-modal', async () => {
     current => values(current) === 'Range: 1,80',
     'lower thumb one step'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2047', '2015')
+  pressKey('2047', '2015')
   await until(
     current => values(current) === 'Range: 11,80',
     'Shift arrow large step'
@@ -4914,13 +4659,13 @@ await check('slider-modal', async () => {
     current => values(current) === 'Range: 80,80',
     'upper thumb Home stops at its neighbour'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2047', '2049')
+  pressKey('2047', '2049')
   key(2081)
   await until(
     current => values(current) === 'Range: 0,80',
     'Shift Tab returns to the lower thumb'
   )
-  await click(node => node.text === 'Reset range', 'reset range')
+  await clickText('Reset range', 'reset range')
   tapRange('slider-accepted', 0.2)
   const native = flatten(range('slider-accepted')).find(
     node => node.type === 'Slider'
@@ -4942,13 +4687,9 @@ await check('slider-modal', async () => {
   }, 'dragging lower thumb pushes its neighbour')
   tapRange('slider-refused', 0.2)
   key(2015)
-  await until(
-    current =>
-      flatten(current).some(
-        node =>
-          node.id === 'slider-refused-proposal' &&
-          node.text === 'Refused proposal: 21,80'
-      ),
+  await waitIdText(
+    'slider-refused-proposal',
+    'Refused proposal: 21,80',
     'refused range uses the controlled value on the next key'
   )
   assert.ok(
@@ -4970,11 +4711,7 @@ await check('slider-modal', async () => {
     'Disabled range cannot emit'
   )
   key(2070)
-  await until(
-    current =>
-      !flatten(current).some(node => node.text === 'Range verification'),
-    'range modal Escape'
-  )
+  await waitForText('Range verification', 'range modal Escape', false)
   console.log(
     'Native range keyboard, push, controlled proposals and disabled checks passed'
   )
@@ -5027,25 +4764,25 @@ await check('code', async () => {
 
 await check('link', async () => {
   await launch('link')
-  await click(node => node.id === 'toggle-sidebar', 'Link keyboard entry')
+  await clickId('toggle-sidebar', 'Link keyboard entry')
   let focused = false
   for (let attempt = 0; attempt < 8; attempt++) {
-    shell('uitest', 'uiInput', 'keyEvent', '2049')
-    const first = findNode(tree(), node => node.id === 'link/0/0')
+    pressKey('2049')
+    const first = nodeById('link/0/0')
     if (first && flatten(first).some(node => node.focused === 'true')) {
       focused = true
       break
     }
   }
   assert.ok(focused, 'The first native Link is reachable by Tab')
-  shell('uitest', 'uiInput', 'keyEvent', '2049')
-  const next = findNode(tree(), node => node.id === 'link/0/1')
+  pressKey('2049')
+  const next = nodeById('link/0/1')
   assert.ok(
     next && flatten(next).some(node => node.focused === 'true'),
     'Tab advances to the next native Link'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2047', '2049')
-  const first = findNode(tree(), node => node.id === 'link/0/0')
+  pressKey('2047', '2049')
+  const first = nodeById('link/0/0')
   assert.ok(
     first && flatten(first).some(node => node.focused === 'true'),
     'Shift+Tab returns to the preceding Link'
@@ -5067,8 +4804,7 @@ await check('preview-card', async () => {
       Math.abs(actual - expected * density) <= 3,
       `${label}: ${actual / density}`
     )
-  const move = (x, y) =>
-    shell('uinput', '-M', '-m', String(Math.round(x)), String(Math.round(y)))
+  const move = (x, y) => pointerMove(x, y)
   const hover = id => {
     const b = nativeBox(current(id))
     move((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
@@ -5140,14 +4876,14 @@ await check('preview-card', async () => {
     21.4,
     'Small badge line height'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
+  pressKey('2070')
   await until(root => !surfaces(root).length, 'Escape closes the preview')
   // Native focus must reach the inline link, rather than a replacement row of text.
-  await click(node => node.id === 'toggle-sidebar', 'Keyboard entry point')
+  await clickId('toggle-sidebar', 'Keyboard entry point')
   let focused = false
   for (let attempt = 0; attempt < 12; attempt++) {
-    shell('uitest', 'uiInput', 'keyEvent', '2049')
-    const scope = findNode(tree(), node => node.id === 'preview-card/0/0')
+    pressKey('2049')
+    const scope = nodeById('preview-card/0/0')
     if (scope && flatten(scope).some(node => node.focused === 'true')) {
       focused = true
       break
@@ -5158,7 +4894,7 @@ await check('preview-card', async () => {
     root => nodes(root).some(node => node.text === 'Ada Lovelace'),
     'Keyboard focus previews the person'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
+  pressKey('2070')
   await until(
     root => !surfaces(root).length,
     'Escape dismisses the focused preview'
@@ -5170,19 +4906,17 @@ await check('preview-card', async () => {
 
 await check('preview-card-modal', async () => {
   await launch('', ['--pb', 'modalTest', 'true'])
-  await click(node => node.text === 'Edit preview', 'Preview probe trigger')
-  await until(
-    root => flatten(root).some(node => node.id === 'preview-default-body'),
-    'defaultOpen preview'
+  await clickText('Edit preview', 'Preview probe trigger')
+  await waitForId('preview-default-body', 'defaultOpen preview')
+  pressKey('2070')
+  await waitForId(
+    'preview-default-body',
+    'Escape closes only the default preview',
+    false
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
-  await until(
-    root => !flatten(root).some(node => node.id === 'preview-default-body'),
-    'Escape closes only the default preview'
-  )
-  assert.ok(flatten(tree()).some(node => node.text === 'Preview verification'))
+  assert.ok(hasText('Preview verification'))
   const hover = id => {
-    const node = flatten(tree()).find(node => node.id === id)
+    const node = attrById(id)
     const [left, top, right, bottom] = box(node)
     shell(
       'uinput',
@@ -5193,10 +4927,7 @@ await check('preview-card-modal', async () => {
     )
   }
   hover('preview-accepted-trigger')
-  await until(
-    root => flatten(root).some(node => node.id === 'preview-count'),
-    'Controlled open is accepted'
-  )
+  await waitForId('preview-count', 'Controlled open is accepted')
   assert.ok(
     flatten(tree()).some(
       node =>
@@ -5216,55 +4947,37 @@ await check('preview-card-modal', async () => {
       '0'
     )
   }
-  await click(
-    node => node.text === 'Increment preview',
+  await clickText(
+    'Increment preview',
     'Touch action in preview while the mouse remains over its trigger'
   )
-  await until(
-    root => flatten(root).some(node => node.text === 'Preview count: 1'),
-    'Preview children remain interactive'
-  )
+  await waitForText('Preview count: 1', 'Preview children remain interactive')
   mouseClick(flatten(tree()).find(node => node.text === 'Increment preview'))
-  await until(
-    root => flatten(root).some(node => node.text === 'Preview count: 2'),
+  await waitForText(
+    'Preview count: 2',
     'Mouse actions also remain interactive inside the preview'
   )
   mouseClick(flatten(tree()).find(node => node.text === 'Preview destination'))
-  await until(
-    root => flatten(root).some(node => node.text === 'Preview visits: 1'),
-    'Native link pointer activation'
-  )
-  shell('uitest', 'uiInput', 'keyEvent', '2050')
-  assert.ok(
-    flatten(tree()).some(node => node.text === 'Preview visits: 1'),
-    'Space does not activate a link'
-  )
-  shell('uitest', 'uiInput', 'keyEvent', '2054')
-  await until(
-    root => flatten(root).some(node => node.text === 'Preview visits: 2'),
-    'Enter activates the link once'
-  )
+  await waitForText('Preview visits: 1', 'Native link pointer activation')
+  pressKey('2050')
+  assert.ok(hasText('Preview visits: 1'), 'Space does not activate a link')
+  pressKey('2054')
+  await waitForText('Preview visits: 2', 'Enter activates the link once')
   const editor = flatten(tree()).find(node => node.type === 'TextInput')
   assert.ok(editor)
   mouseClick(editor)
   shell('uinput', '-K', '-t', '31415')
-  await until(
-    root => flatten(root).some(node => node.text === 'Preview value: 31415'),
-    'Native editor in preview content'
-  )
-  shell('uitest', 'uiInput', 'keyEvent', '2072', '2017')
+  await waitForText('Preview value: 31415', 'Native editor in preview content')
+  pressKey('2072', '2017')
   // Physical N/I keys can reach the active IME's pre-edit path; text injection
   // may insert committed text directly and cannot verify composition handling.
-  shell('uitest', 'uiInput', 'keyEvent', '2030')
-  shell('uitest', 'uiInput', 'keyEvent', '2025')
-  const composing = flatten(tree()).some(
-    node => node.text === 'Preview composing: true'
-  )
+  pressKey('2030')
+  pressKey('2025')
+  const composing = hasText('Preview composing: true')
   if (composing) {
-    shell('uitest', 'uiInput', 'keyEvent', '2070')
-    await until(
-      root =>
-        flatten(root).some(node => node.text === 'Preview composing: false'),
+    pressKey('2070')
+    await waitForText(
+      'Preview composing: false',
       'Escape cancels native IME pre-edit'
     )
     assert.ok(
@@ -5279,10 +4992,11 @@ await check('preview-card-modal', async () => {
       'The active input method did not compose the Latin probe; IME Escape is unverified'
     )
   }
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
-  await until(
-    root => !flatten(root).some(node => node.id === 'preview-count'),
-    'Escape closes the controlled preview'
+  pressKey('2070')
+  await waitForId(
+    'preview-count',
+    'Escape closes the controlled preview',
+    false
   )
   assert.ok(
     flatten(tree()).some(
@@ -5291,18 +5005,15 @@ await check('preview-card-modal', async () => {
     )
   )
   hover('preview-refused-trigger')
-  await until(
-    root =>
-      flatten(root).some(
-        node =>
-          node.id === 'preview-refused' && node.text === 'Preview refused: 1'
-      ),
+  await waitIdText(
+    'preview-refused',
+    'Preview refused: 1',
     'Host receives the refused proposal'
   )
   assert.ok(!flatten(tree()).some(node => node.id === 'preview-refused-body'))
   hover('preview-accepted-trigger')
-  await until(
-    root => flatten(root).some(node => node.id === 'preview-count'),
+  await waitForId(
+    'preview-count',
     'Preview reopens after leaving and returning'
   )
   const beforeOutside = flatten(tree())
@@ -5327,13 +5038,14 @@ await check('preview-card-modal', async () => {
     ox < pl || ox > pr || oy < pt || oy > pb,
     'The outside-action test point must lie outside the actual popup'
   )
-  await click(
-    node => node.text === 'Outside preview action',
+  await clickText(
+    'Outside preview action',
     'Outside action after refused preview'
   )
-  await until(
-    root => !flatten(root).some(node => node.id === 'preview-count'),
-    'A touch outside dismisses even while the mouse remains over the trigger'
+  await waitForId(
+    'preview-count',
+    'A touch outside dismisses even while the mouse remains over the trigger',
+    false
   )
   assert.ok(
     flatten(tree()).some(
@@ -5341,10 +5053,11 @@ await check('preview-card-modal', async () => {
         node.id === 'preview-accepted' && node.text === 'Preview changes: 4'
     )
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
-  await until(
-    root => !flatten(root).some(node => node.text === 'Preview verification'),
-    'Parent modal still owns its dismissal'
+  pressKey('2070')
+  await waitForText(
+    'Preview verification',
+    'Parent modal still owns its dismissal',
+    false
   )
   console.log(
     'Native PreviewCard default state, controlled acceptance/refusal and editable popup content passed'
@@ -5353,39 +5066,26 @@ await check('preview-card-modal', async () => {
 
 await check('popover', async () => {
   await launch('popover')
-  await click(node => node.text === 'Share', 'share popover trigger')
-  await until(
-    current =>
-      flatten(current).some(node => node.text === 'Share this project'),
-    'popover opens'
-  )
-  await click(node => node.text === 'Done', 'popover close button')
-  await until(
-    current =>
-      !flatten(current).some(node => node.text === 'Share this project'),
-    'popover closes'
-  )
+  await clickText('Share', 'share popover trigger')
+  await waitForText('Share this project', 'popover opens')
+  await clickText('Done', 'popover close button')
+  await waitForText('Share this project', 'popover closes', false)
   console.log('Native popover close interaction passed')
 })
 
 await check('dialog', async () => {
-  const themes = JSON.parse(
-    fs.readFileSync(
-      path.resolve('packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json'),
-      'utf8'
-    )
-  )
+  const themes = loadThemes()
   const argb = value =>
     '#' +
     value
       .map(byte => byte.toString(16).padStart(2, '0'))
       .join('')
       .toUpperCase()
-  for (const theme of ['cobalt-light', 'cobalt-dark', 'lime-light']) {
+  for (const theme of THEMES) {
     await launch('dialog', ['--ps', 'themeName', theme])
-    const rail = box(flatten(tree()).find(node => node.id === 'component-list'))
+    const rail = box(attrById('component-list'))
     const density = (rail[2] - rail[0]) / 272
-    await click(node => node.text === 'Rename…', 'dialog trigger')
+    await clickText('Rename…', 'dialog trigger')
     const surface = await until(
       root =>
         flatten(root).find(node => node.id?.startsWith('dazzui-focus-dialog-')),
@@ -5406,11 +5106,8 @@ await check('dialog', async () => {
       'true',
       'Dialog content clips to its rounded surface'
     )
-    await click(node => node.text === 'Cancel', 'dialog cancel button')
-    await until(
-      root => !flatten(root).some(node => node.text === 'Rename project'),
-      'dialog closes'
-    )
+    await clickText('Cancel', 'dialog cancel button')
+    await waitForText('Rename project', 'dialog closes', false)
   }
   console.log(
     'Native dialog overlay palette, rounded clipping, activation and dismissal passed in three themes'
@@ -5418,17 +5115,10 @@ await check('dialog', async () => {
 })
 
 await check('control-shadow-paint', async () => {
-  const themes = JSON.parse(
-    fs.readFileSync(
-      path.resolve('packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json'),
-      'utf8'
-    )
+  const themes = loadThemes()
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/control-shadow'
   )
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/control-shadow'
-  )
-  fs.mkdirSync(directory, { recursive: true })
   const selectedTheme = option('--paint-theme')
   const reports = []
   for (const theme of selectedTheme
@@ -5508,26 +5198,15 @@ await check('control-shadow-paint', async () => {
       String(Math.round((bounds[0] + bounds[2]) / 2)),
       String(Math.ceil(bounds[3]) + 1)
     )
-    await until(
-      root =>
-        flatten(root).some(
-          node =>
-            node.id === 'paint-control-count' &&
-            node.text === 'Button actions: 0; underlay: 1'
-        ),
+    await waitIdText(
+      'paint-control-count',
+      'Button actions: 0; underlay: 1',
       'button shadow passes input to the actual underlay'
     )
-    await click(
-      node => node.id === button.id,
-      'activate the native button foreground'
-    )
-    await until(
-      root =>
-        flatten(root).some(
-          node =>
-            node.id === 'paint-control-count' &&
-            node.text === 'Button actions: 1; underlay: 1'
-        ),
+    await clickId(button.id, 'activate the native button foreground')
+    await waitIdText(
+      'paint-control-count',
+      'Button actions: 1; underlay: 1',
       'button foreground blocks the underlay'
     )
   }
@@ -5550,7 +5229,7 @@ await check('select-opening', async () => {
   const isSurface = node =>
     node.type === 'Menu' && /^dazz-select-\d+-menu$/.test(node.id)
   const close = async () => {
-    shell('uitest', 'uiInput', 'keyEvent', '2070')
+    pressKey('2070')
     await until(
       root =>
         !flatten(root).some(isSurface) &&
@@ -5563,10 +5242,7 @@ await check('select-opening', async () => {
       'Escape closes Select and returns focus to its trigger'
     )
   }
-  await click(
-    node => node.id === 'paint-menu-trigger',
-    'establish trigger focus'
-  )
+  await clickId('paint-menu-trigger', 'establish trigger focus')
   await until(root => flatten(root).some(isSurface), 'The pointer opens Select')
   await close()
   for (const [choice, actions] of [
@@ -5605,13 +5281,13 @@ await check('select-opening', async () => {
       await close()
     }
     if (!actions) {
-      shell('uitest', 'uiInput', 'keyEvent', '2054')
+      pressKey('2054')
       await until(
         root => flatten(root).some(isSurface),
         'Open before committing the last choice'
       )
-      shell('uitest', 'uiInput', 'keyEvent', '2082')
-      shell('uitest', 'uiInput', 'keyEvent', '2054')
+      pressKey('2082')
+      pressKey('2054')
       await until(
         root =>
           !flatten(root).some(isSurface) &&
@@ -5629,17 +5305,10 @@ await check('select-opening', async () => {
 })
 
 await check('menu-viewport', async () => {
-  const themes = JSON.parse(
-    fs.readFileSync(
-      'packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
-      'utf8'
-    )
+  const themes = loadThemes()
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/menu-viewport'
   )
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/menu-viewport'
-  )
-  fs.mkdirSync(directory, { recursive: true })
   const reports = []
   const selectedKind = option('--paint-menu')
   assert.ok(!selectedKind || ['menu', 'select'].includes(selectedKind))
@@ -5652,7 +5321,7 @@ await check('menu-viewport', async () => {
       'paintPopup',
       kind + '-long',
     ])
-    const document = flatten(tree()).find(node => node.id === 'document-column')
+    const document = attrById('document-column')
     await click(
       node =>
         node.id === 'EnhanceMaximizeBtn' &&
@@ -5701,17 +5370,14 @@ await check('menu-viewport', async () => {
       ) + (kind === 'select' ? 0 : 1)
     const firstVisible = () => Math.min(...geometry().rows.map(choiceIndex))
     const open = async () => {
-      await click(
-        node => node.id === 'paint-menu-trigger',
-        'open the long ' + kind
-      )
+      await clickId('paint-menu-trigger', 'open the long ' + kind)
       await until(
         root => flatten(root).some(isSurface),
         'the native sheet opens'
       )
     }
     const close = async () => {
-      shell('uitest', 'uiInput', 'keyEvent', '2070')
+      pressKey('2070')
       await until(
         root => !flatten(root).some(isSurface),
         'Escape closes the native sheet'
@@ -5741,9 +5407,7 @@ await check('menu-viewport', async () => {
         ),
         'Native rows remain clipped to the resized menu viewport'
       )
-      const stage = box(
-        flatten(tree()).find(node => node.id === 'menu-paint-stage')
-      )
+      const stage = box(attrById('menu-paint-stage'))
       const stem = 'native-shadow-menu-viewport-' + kind + '-' + name
       const remote = '/data/local/tmp/dazzui-' + stem + '.png'
       shell('uitest', 'screenCap', '-p', remote)
@@ -5804,12 +5468,9 @@ await check('menu-viewport', async () => {
       () => firstVisible() > afterWheel + 1,
       'Touch dragging scrolls the menu without activating a row'
     )
-    await until(
-      root =>
-        flatten(root).some(
-          node =>
-            node.id === 'paint-menu-count' && node.text === 'Menu actions: 0'
-        ),
+    await waitIdText(
+      'paint-menu-count',
+      'Menu actions: 0',
       'Scrolling keeps all row actions idle'
     )
     console.log('Native ' + kind + ' wheel and touch scrolling passed')
@@ -5842,7 +5503,7 @@ await check('menu-viewport', async () => {
         )
         scrolledFirst = firstVisible()
       } else {
-        shell('uitest', 'uiInput', 'keyEvent', '2082')
+        pressKey('2082')
         await until(
           root =>
             flatten(root).some(
@@ -5887,7 +5548,7 @@ await check('menu-viewport', async () => {
           JSON.stringify(resized.bounds)
       )
       heights.push(resized.bounds[3] - resized.bounds[1])
-      shell('uitest', 'uiInput', 'keyEvent', '2082')
+      pressKey('2082')
       await until(
         root =>
           flatten(root).some(
@@ -5899,7 +5560,7 @@ await check('menu-viewport', async () => {
           ),
         'The final row remains reachable after live resize'
       )
-      shell('uitest', 'uiInput', 'keyEvent', '2081')
+      pressKey('2081')
       await until(
         root =>
           flatten(root).some(
@@ -5921,8 +5582,8 @@ await check('menu-viewport', async () => {
       // The reference's trigger-aligned mouse/keyboard list closes on resize;
       // its touch popup uses anchored positioning and remains open instead.
       await open()
-      shell('uitest', 'uiInput', 'keyEvent', '2082')
-      shell('uitest', 'uiInput', 'keyEvent', '2054')
+      pressKey('2082')
+      pressKey('2054')
       await until(
         root =>
           !flatten(root).some(isSurface) &&
@@ -5932,13 +5593,8 @@ await check('menu-viewport', async () => {
           ),
         'Commit the final option before testing mouse-opened resize dismissal'
       )
-      await click(
-        node => node.id === 'menu-resize-small',
-        'arm resize for a mouse-opened Select'
-      )
-      const anchor = box(
-        flatten(tree()).find(node => node.id === 'paint-menu-trigger')
-      )
+      await clickId('menu-resize-small', 'arm resize for a mouse-opened Select')
+      const anchor = box(attrById('paint-menu-trigger'))
       shell(
         'uinput',
         '-M',
@@ -5970,8 +5626,8 @@ await check('menu-viewport', async () => {
       console.log(
         'Native mouse-opened Select resize dismissal retains its value'
       )
-      await click(
-        node => node.id === 'menu-resize-large',
+      await clickId(
+        'menu-resize-large',
         'arm resize for a keyboard-opened Select'
       )
       let focusedTrigger
@@ -5983,10 +5639,10 @@ await check('menu-viewport', async () => {
             node.focused === 'true'
         )
         if (focusedTrigger) break
-        shell('uitest', 'uiInput', 'keyEvent', '2049')
+        pressKey('2049')
       }
       assert.ok(focusedTrigger, 'Native Tab reaches the Select trigger')
-      shell('uitest', 'uiInput', 'keyEvent', '2054')
+      pressKey('2054')
       await until(
         root => flatten(root).some(isSurface),
         'Enter opens the native Select'
@@ -6017,17 +5673,10 @@ await check('menu-viewport', async () => {
 })
 
 await check('menu-scroll', async () => {
-  const themes = JSON.parse(
-    fs.readFileSync(
-      'packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
-      'utf8'
-    )
+  const themes = loadThemes()
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/menu-scroll'
   )
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/menu-scroll'
-  )
-  fs.mkdirSync(directory, { recursive: true })
   for (const kind of ['menu', 'select']) {
     await launch('', [
       '--pb',
@@ -6037,10 +5686,7 @@ await check('menu-scroll', async () => {
       'paintPopup',
       kind + '-long',
     ])
-    await click(
-      node => node.id === 'paint-menu-trigger',
-      'open sixty native ' + kind + ' items'
-    )
+    await clickId('paint-menu-trigger', 'open sixty native ' + kind + ' items')
     const surface = await until(
       root =>
         flatten(root).find(
@@ -6066,13 +5712,11 @@ await check('menu-scroll', async () => {
       viewport,
       'Native Menu retains its positioning and scroll viewport'
     )
-    const stage = box(
-      flatten(tree()).find(node => node.id === 'menu-paint-stage')
-    )
+    const stage = box(attrById('menu-paint-stage'))
     const density = (stage[2] - stage[0]) / 640
-    const rows = flatten(
-      findNode(tree(), node => node.id === surface.id)
-    ).filter(node => node.type === 'MenuItem')
+    const rows = flatten(nodeById(surface.id)).filter(
+      node => node.type === 'MenuItem'
+    )
     assert.ok(
       rows.length > 0 && rows.length <= 60,
       'The accessibility tree exposes the currently visible native rows'
@@ -6100,9 +5744,7 @@ await check('menu-scroll', async () => {
           radiusRole: 'radius.large',
           density,
           bounds: viewport.bounds,
-          viewport: box(
-            flatten(tree()).find(node => node.id === 'document-column')
-          ),
+          viewport: box(attrById('document-column')),
           geometry,
           escaped,
           profileClipping: 'viewport',
@@ -6138,22 +5780,22 @@ await check('menu-scroll', async () => {
           ),
         label
       )
-    shell('uitest', 'uiInput', 'keyEvent', '2013')
+    pressKey('2013')
     await focusedChoice(1, 'Down enters the initially unselected native list')
-    shell('uitest', 'uiInput', 'keyEvent', '2082')
+    pressKey('2082')
     await focusedChoice(
       60,
       'End brings the last native option into the viewport'
     )
-    shell('uitest', 'uiInput', 'keyEvent', '2012')
+    pressKey('2012')
     await focusedChoice(59, 'Native Up still traverses the scrolled rows')
-    shell('uitest', 'uiInput', 'keyEvent', '2081')
+    pressKey('2081')
     await focusedChoice(1, 'Home restores the first row and viewport')
-    shell('uitest', 'uiInput', 'keyEvent', '2013')
+    pressKey('2013')
     await focusedChoice(2, 'Native Down still traverses after Home')
-    shell('uitest', 'uiInput', 'keyEvent', '2082')
+    pressKey('2082')
     await focusedChoice(60, 'Repeated End reveals the final row')
-    shell('uitest', 'uiInput', 'keyEvent', '2054')
+    pressKey('2054')
     await until(
       root =>
         !flatten(root).some(node => node.id === surface.id) &&
@@ -6164,15 +5806,13 @@ await check('menu-scroll', async () => {
       'The final option stays reachable and activates once'
     )
     if (kind === 'select') {
-      await click(
-        node => node.id === 'paint-menu-trigger',
-        'reopen the long selected list'
-      )
+      await clickId('paint-menu-trigger', 'reopen the long selected list')
       await focusedChoice(60, 'Reopening reveals the selected final option')
-      shell('uitest', 'uiInput', 'keyEvent', '2070')
-      await until(
-        root => !flatten(root).some(node => node.id === surface.id),
-        'Escape dismisses the reopened long list'
+      pressKey('2070')
+      await waitForId(
+        surface.id,
+        'Escape dismisses the reopened long list',
+        false
       )
     }
   }
@@ -6182,17 +5822,10 @@ await check('menu-scroll', async () => {
 })
 
 await check('menu-paint', async () => {
-  const themes = JSON.parse(
-    fs.readFileSync(
-      'packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
-      'utf8'
-    )
+  const themes = loadThemes()
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/menu-paint'
   )
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/menu-paint'
-  )
-  fs.mkdirSync(directory, { recursive: true })
   const selectedTheme = option('--paint-theme')
   const selectedKind = option('--paint-menu')
   assert.ok(
@@ -6216,15 +5849,11 @@ await check('menu-paint', async () => {
         'themeName',
         theme,
       ])
-      const stage = box(
-        flatten(tree()).find(node => node.id === 'menu-paint-stage')
-      )
+      const stage = box(attrById('menu-paint-stage'))
       const density = (stage[2] - stage[0]) / 640
       const openSheet = async () => {
         if (kind === 'context') {
-          const anchor = box(
-            flatten(tree()).find(node => node.id === 'paint-menu-trigger')
-          )
+          const anchor = box(attrById('paint-menu-trigger'))
           shell(
             'uinput',
             '-M',
@@ -6235,11 +5864,7 @@ await check('menu-paint', async () => {
             '1'
           )
           await wait(300)
-        } else
-          await click(
-            node => node.id === 'paint-menu-trigger',
-            'open the isolated ' + kind
-          )
+        } else await clickId('paint-menu-trigger', 'open the isolated ' + kind)
         return until(
           root =>
             flatten(root).find(
@@ -6347,17 +5972,10 @@ await check('menu-paint', async () => {
 })
 
 await check('popup-paint', async () => {
-  const themes = JSON.parse(
-    fs.readFileSync(
-      path.resolve('packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json'),
-      'utf8'
-    )
+  const themes = loadThemes()
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/popup-paint'
   )
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/popup-paint'
-  )
-  fs.mkdirSync(directory, { recursive: true })
   const reports = []
   const selectedTheme = option('--paint-theme')
   const selectedSide = option('--paint-side')
@@ -6392,13 +6010,10 @@ await check('popup-paint', async () => {
         flatten(root).find(node => node.id === 'paint-popup-trigger')
       )
       if (side !== 'preview')
-        await click(
-          node => node.id === 'paint-popup-trigger',
-          'open native ' + side + ' popup'
-        )
+        await clickId('paint-popup-trigger', 'open native ' + side + ' popup')
       else
-        await click(
-          node => node.id === 'paint-preview-open',
+        await clickId(
+          'paint-preview-open',
           'open controlled preview after window layout'
         )
       const surface = await until(
@@ -6451,29 +6066,16 @@ await check('popup-paint', async () => {
         report.passed,
         'Real popup shadow pixels: ' + JSON.stringify(report)
       )
-      await click(
-        node => node.id === 'paint-popup-action',
-        'foreground popup action'
-      )
-      await until(
-        root =>
-          flatten(root).some(
-            node =>
-              node.id === 'paint-popup-count' &&
-              node.text === 'Popup actions: 1'
-          ),
+      await clickId('paint-popup-action', 'foreground popup action')
+      await waitIdText(
+        'paint-popup-count',
+        'Popup actions: 1',
         'popup keeps its foreground action'
       )
-      shell('uitest', 'uiInput', 'keyEvent', '2070')
-      await until(
-        root => !flatten(root).some(node => node.id === surface.id),
-        'native popup Escape dismissal'
-      )
+      pressKey('2070')
+      await waitForId(surface.id, 'native popup Escape dismissal', false)
       if (side !== 'preview') {
-        await click(
-          node => node.id === 'paint-popup-trigger',
-          'reopen native popup'
-        )
+        await clickId('paint-popup-trigger', 'reopen native popup')
         const reopened = await until(
           root =>
             flatten(root).find(node =>
@@ -6496,16 +6098,11 @@ await check('popup-paint', async () => {
                     rectangle[2] + 4 * density,
                     (rectangle[1] + rectangle[3]) / 2,
                   ]
-        shell(
-          'uitest',
-          'uiInput',
-          'click',
-          String(Math.round(outerPoint[0])),
-          String(Math.round(outerPoint[1]))
-        )
-        await until(
-          root => !flatten(root).some(node => node.id === reopened.id),
-          'a press in the visible shadow remains outside the popup'
+        uiTap(outerPoint[0], outerPoint[1])
+        await waitForId(
+          reopened.id,
+          'a press in the visible shadow remains outside the popup',
+          false
         )
       }
     }
@@ -6518,19 +6115,12 @@ await check('popup-paint', async () => {
 })
 
 await check('dialog-paint', async () => {
-  const themes = JSON.parse(
-    fs.readFileSync(
-      path.resolve('packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json'),
-      'utf8'
-    )
+  const themes = loadThemes()
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/dialog-paint'
   )
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/dialog-paint'
-  )
-  fs.mkdirSync(directory, { recursive: true })
   const reports = []
-  for (const theme of ['cobalt-light', 'cobalt-dark', 'lime-light']) {
+  for (const theme of THEMES) {
     await launch('', [
       '--pb',
       'paintTest',
@@ -6542,13 +6132,8 @@ await check('dialog-paint', async () => {
       'themeName',
       theme,
     ])
-    const stage = box(
-      flatten(tree()).find(node => node.id === 'dialog-paint-stage')
-    )
-    await click(
-      node => node.id === 'paint-dialog-trigger',
-      'open isolated real dialog'
-    )
+    const stage = box(attrById('dialog-paint-stage'))
+    await clickId('paint-dialog-trigger', 'open isolated real dialog')
     const surface = await until(
       root =>
         flatten(root).find(node => node.id?.startsWith('dazzui-focus-dialog-')),
@@ -6583,11 +6168,8 @@ await check('dialog-paint', async () => {
       report.passed,
       'Actual dialog shadow pixels: ' + JSON.stringify(report)
     )
-    shell('uitest', 'uiInput', 'keyEvent', '2070')
-    await until(
-      root => !flatten(root).some(node => node.id === surface.id),
-      'paint dialog Escape dismissal'
-    )
+    pressKey('2070')
+    await waitForId(surface.id, 'paint dialog Escape dismissal', false)
   }
   console.log(JSON.stringify(reports, null, 2))
   console.log(
@@ -6607,10 +6189,7 @@ await check('dialog-overflow', async () => {
     'dialogOverflow',
     'true',
   ])
-  await click(
-    node => node.id === 'paint-dialog-trigger',
-    'open overflowing dialog'
-  )
+  await clickId('paint-dialog-trigger', 'open overflowing dialog')
   const current = await until(
     root =>
       flatten(root).some(node => node.id === 'dialog-scroll-body') && root,
@@ -6630,12 +6209,7 @@ await check('dialog-overflow', async () => {
   const footerBounds = box(footer)
   const stage = box(nodes.find(node => node.id === 'dialog-paint-stage'))
   const density = (stage[2] - stage[0]) / 640
-  const tokens = JSON.parse(
-    fs.readFileSync(
-      path.resolve('packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json'),
-      'utf8'
-    )
-  )['cobalt-light']
+  const tokens = loadThemes()['cobalt-light']
   const metric = id => tokens[id].value * (tokens[id].unit === 'rem' ? 16 : 1)
   const footerHeight =
     metric('control.small.size') +
@@ -6698,14 +6272,8 @@ await check('dialog-overflow', async () => {
     footerBounds,
     'Footer stays pinned'
   )
-  await click(
-    node => node.text === 'Close overflow dialog',
-    'pinned footer remains actionable'
-  )
-  await until(
-    root => !flatten(root).some(node => node.id === 'dialog-scroll-body'),
-    'overflow dialog closes'
-  )
+  await clickText('Close overflow dialog', 'pinned footer remains actionable')
+  await waitForId('dialog-scroll-body', 'overflow dialog closes', false)
   console.log(
     'Native overflowing dialog scrolls only its body, keeps header/footer pinned and preserves short-dialog sizing'
   )
@@ -6713,14 +6281,9 @@ await check('dialog-overflow', async () => {
 
 await check('dialog-scenes', async () => {
   await launch('dialog')
-  const rail = box(flatten(tree()).find(node => node.id === 'component-list'))
+  const rail = box(attrById('component-list'))
   const density = (rail[2] - rail[0]) / 272
-  const tokens = JSON.parse(
-    fs.readFileSync(
-      path.resolve('packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json'),
-      'utf8'
-    )
-  )['cobalt-light']
+  const tokens = loadThemes()['cobalt-light']
   const metric = id => tokens[id].value * (tokens[id].unit === 'rem' ? 16 : 1)
   const descend = node => [node, ...(node.items ?? []).flatMap(descend)]
   for (const example of stories.find(story => story.id === 'dialog').examples) {
@@ -6731,7 +6294,7 @@ await check('dialog-scenes', async () => {
     const address = node => example.id + '/' + node.address
     const trigger = address(example.content)
     await reveal(node => node.id === trigger, example.title)
-    await click(node => node.id === trigger, 'open ' + example.title)
+    await clickId(trigger, 'open ' + example.title)
     const current = await until(
       root => flatten(root).some(node => node.id === address(footer)) && root,
       'real scene footer ' + example.id
@@ -6784,9 +6347,7 @@ await check('dialog-scenes', async () => {
 
 await check('switch', async () => {
   await launch('switch')
-  const rail = box(
-    findNode(tree(), node => node.id === 'component-list').attributes
-  )
+  const rail = box(nodeById('component-list').attributes)
   const density = (rail[2] - rail[0]) / 272
   const sizes = [
     [28, 16],
@@ -6822,17 +6383,10 @@ await check('switch', async () => {
 })
 
 await check('sidebar-paint', async () => {
-  const themes = JSON.parse(
-    fs.readFileSync(
-      path.resolve('packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json'),
-      'utf8'
-    )
+  const themes = loadThemes()
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/sidebar-paint'
   )
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/sidebar-paint'
-  )
-  fs.mkdirSync(directory, { recursive: true })
   const reports = []
   const selectedTheme = option('--paint-theme')
   const selectedKind = option('--paint-sidebar')
@@ -6854,9 +6408,7 @@ await check('sidebar-paint', async () => {
         'themeName',
         theme,
       ])
-      const stage = box(
-        flatten(tree()).find(node => node.id === 'sidebar-paint-stage')
-      )
+      const stage = box(attrById('sidebar-paint-stage'))
       const density = (stage[2] - stage[0]) / 640
       const prefix =
         kind === 'floating'
@@ -6924,13 +6476,9 @@ await check('sidebar-paint', async () => {
           : 300 - 2 * metric('spacing.2')
       const expanded = await capture(kind + '-expanded', expected)
       const counter = async (actions, underlay) =>
-        until(
-          root =>
-            flatten(root).some(
-              node =>
-                node.id === 'sidebar-paint-counts' &&
-                node.text === `Actions: ${actions}; underlay: ${underlay}`
-            ),
+        waitIdText(
+          'sidebar-paint-counts',
+          `Actions: ${actions}; underlay: ${underlay}`,
           'sidebar foreground/background actions'
         )
       await click(
@@ -6942,9 +6490,7 @@ await check('sidebar-paint', async () => {
         'live sidebar foreground'
       )
       await counter(1, 0)
-      const provider = box(
-        flatten(tree()).find(node => node.id === 'sidebar-paint-provider')
-      )
+      const provider = box(attrById('sidebar-paint-provider'))
       shell(
         'uitest',
         'uiInput',
@@ -6954,16 +6500,13 @@ await check('sidebar-paint', async () => {
       )
       await counter(1, 1)
       if (kind === 'floating') {
-        await click(
-          node => node.id === 'sidebar-paint-toggle',
-          'collapse floating paint sidebar'
-        )
+        await clickId('sidebar-paint-toggle', 'collapse floating paint sidebar')
         const collapsed = await capture(
           'floating-icon',
           metric('frame.sidebar.icon-width') + 2 * metric('stroke.hairline')
         )
-        await click(
-          node => node.id === 'sidebar-paint-action',
+        await clickId(
+          'sidebar-paint-action',
           'collapsed glyph remains actionable'
         )
         await counter(2, 1)
@@ -6975,10 +6518,7 @@ await check('sidebar-paint', async () => {
           String(Math.round((collapsed[1] + collapsed[3]) / 2))
         )
         await counter(2, 2)
-        await click(
-          node => node.id === 'sidebar-paint-toggle',
-          'restore floating paint sidebar'
-        )
+        await clickId('sidebar-paint-toggle', 'restore floating paint sidebar')
         await capture('floating-restored', expected)
       }
     }
@@ -7050,10 +6590,7 @@ await check('sidebar-labels', async () => {
       })
     }
     const long = measure(true)
-    await click(
-      node => node.id === 'sidebar-label-length',
-      'shorten sidebar labels'
-    )
+    await clickId('sidebar-label-length', 'shorten sidebar labels')
     await until(
       root =>
         ['small', 'medium', 'large'].every(size => {
@@ -7088,10 +6625,7 @@ await check('sidebar-labels', async () => {
         'Label changes preserve badge placement'
       )
     }
-    await click(
-      node => node.id === 'sidebar-label-toggle',
-      'collapse label sidebar'
-    )
+    await clickId('sidebar-label-toggle', 'collapse label sidebar')
     await until(
       root =>
         ['small', 'medium', 'large'].every(size => {
@@ -7109,26 +6643,18 @@ await check('sidebar-labels', async () => {
         }),
       'all labels and counts disappear in icon mode'
     )
-    await click(
-      node => node.id === 'sidebar-label-button-medium',
+    await clickId(
+      'sidebar-label-button-medium',
       'activate collapsed navigation'
     )
-    await until(
-      root =>
-        flatten(root).some(
-          node =>
-            node.id === 'sidebar-label-actions' &&
-            node.text === 'Label actions: 1'
-        ),
+    await waitIdText(
+      'sidebar-label-actions',
+      'Label actions: 1',
       'collapsed menu retains its action'
     )
-    await click(
-      node => node.id === 'sidebar-label-toggle',
-      'restore label sidebar'
-    )
-    await until(
-      root =>
-        flatten(root).some(node => node.id === 'sidebar-label-badge-medium'),
+    await clickId('sidebar-label-toggle', 'restore label sidebar')
+    await waitForId(
+      'sidebar-label-badge-medium',
       'restore badge after icon mode'
     )
     measure(false)
@@ -7247,9 +6773,7 @@ await check('sidebar', async () => {
     'Sidebar navigation changes pane'
   )
   assert.ok(
-    flatten(findNode(tree(), node => node.id === 'sidebar/0/18')).some(
-      node => node.text === 'Settings'
-    )
+    flatten(nodeById('sidebar/0/18')).some(node => node.text === 'Settings')
   )
   tap(current('sidebar/0/20'))
   await until(
@@ -7273,9 +6797,7 @@ await check('sidebar', async () => {
   )
   near(width('sidebar/1/9'), 28, 'Collapsed menu square')
   assert.ok(
-    !flatten(findNode(tree(), node => node.id === 'sidebar/1/9')).some(
-      node => node.type === 'Text'
-    )
+    !flatten(nodeById('sidebar/1/9')).some(node => node.type === 'Text')
   )
   assert.ok(width('sidebar/1/11') <= 2, 'Count is hidden in icon mode')
   tap(current('sidebar/1/13'))
@@ -7291,7 +6813,7 @@ await check('sidebar', async () => {
   assert.equal(button('sidebar/1/13').selected, 'true')
   const keys = (...codes) =>
     shell('uitest', 'uiInput', 'keyEvent', ...codes.map(String))
-  const search = findNode(tree(), node => node.id === 'component-search')
+  const search = nodeById('component-search')
   tap(flatten(search).find(node => node.type === 'TextInput'))
   keys(2072, 2018)
   await until(
@@ -7318,10 +6840,7 @@ await check('sidebar', async () => {
     width('sidebar/2/1') <= 2 && width('sidebar/2/22') <= 2,
     'The same window key closes floating and inset columns'
   )
-  await click(
-    node => node.id === 'appearance-toggle',
-    'focus outside sidebar examples'
-  )
+  await clickId('appearance-toggle', 'focus outside sidebar examples')
   keys(2072, 2018)
   await until(
     root =>
@@ -7344,17 +6863,10 @@ await check('sidebar', async () => {
   )
 })
 await check('tooltip-paint', async () => {
-  const themes = JSON.parse(
-    fs.readFileSync(
-      'packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
-      'utf8'
-    )
+  const themes = loadThemes()
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/tooltip'
   )
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/tooltip'
-  )
-  fs.mkdirSync(directory, { recursive: true })
   const reports = []
   const multiline = option('--paint-label') === 'multiline'
   for (const theme of option('--paint-theme')
@@ -7374,13 +6886,9 @@ await check('tooltip-paint', async () => {
         'themeName',
         theme,
       ])
-      const stage = box(
-        flatten(tree()).find(node => node.id === 'tooltip-paint-stage')
-      )
+      const stage = box(attrById('tooltip-paint-stage'))
       const density = (stage[2] - stage[0]) / 640
-      const target = box(
-        flatten(tree()).find(node => node.id === 'tooltip-native-target')
-      )
+      const target = box(attrById('tooltip-native-target'))
       shell(
         'uinput',
         '-M',
@@ -7429,9 +6937,7 @@ await check('tooltip-paint', async () => {
             density,
             stage,
             bounds,
-            viewport: box(
-              flatten(tree()).find(node => node.id === 'document-column')
-            ),
+            viewport: box(attrById('document-column')),
             native: await inspectNative(surface.id),
           },
           null,
@@ -7448,17 +6954,8 @@ await check('tooltip-paint', async () => {
         report.passed,
         'Native tooltip Gaussian shadow: ' + JSON.stringify(report)
       )
-      shell(
-        'uinput',
-        '-M',
-        '-m',
-        String(Math.round(stage[0] + 8 * density)),
-        String(Math.round(stage[1] + 8 * density))
-      )
-      await until(
-        root => !flatten(root).some(node => node.id === surface.id),
-        'Tooltip closes on pointer exit'
-      )
+      pointerMove(stage[0] + 8 * density, stage[1] + 8 * density)
+      await waitForId(surface.id, 'Tooltip closes on pointer exit', false)
       console.log('Tooltip paint and placement passed: ' + theme + ' ' + side)
     }
 })
@@ -7482,10 +6979,7 @@ await check('tooltip', async () => {
         ),
       text
     )
-  await click(
-    node => node.id === 'tooltip-focus',
-    'Keyboard-style focus on tooltip trigger'
-  )
+  await clickId('tooltip-focus', 'Keyboard-style focus on tooltip trigger')
   await until(root => tips(root)[0], 'Focus opens the tooltip without hover')
   assert.ok(
     flatten(tree()).some(
@@ -7493,7 +6987,7 @@ await check('tooltip', async () => {
     ),
     'The popup does not take focus'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
+  pressKey('2070')
   await until(
     root => tips(root).length === 0,
     'Escape dismisses only the tooltip'
@@ -7503,10 +6997,7 @@ await check('tooltip', async () => {
       node => node.id === 'tooltip-native-target' && node.focused === 'true'
     )
   )
-  await click(
-    node => node.id === 'tooltip-focus',
-    'Focus after blur resets Escape suppression'
-  )
+  await clickId('tooltip-focus', 'Focus after blur resets Escape suppression')
   const reopened = await until(
     root => tips(root)[0],
     'Refocusing reopens the tooltip'
@@ -7524,17 +7015,12 @@ await check('tooltip', async () => {
     root => tips(root).length === 0,
     'Press through the hint dismisses it'
   )
-  await click(
-    node => node.id === 'tooltip-native-target',
-    'Touch activates the original target'
-  )
+  await clickId('tooltip-native-target', 'Touch activates the original target')
   await count('Trigger: 1; Under: 1')
   await wait(750)
   assert.equal(tips(tree()).length, 0, 'Touch does not start a hover tooltip')
-  await click(node => node.id === 'tooltip-disable', 'Disable the hint only')
-  const target = box(
-    flatten(tree()).find(node => node.id === 'tooltip-native-target')
-  )
+  await clickId('tooltip-disable', 'Disable the hint only')
+  const target = box(attrById('tooltip-native-target'))
   shell(
     'uinput',
     '-M',
@@ -7544,8 +7030,8 @@ await check('tooltip', async () => {
   )
   await wait(750)
   assert.equal(tips(tree()).length, 0, 'Disabled hints stay closed')
-  await click(
-    node => node.id === 'tooltip-native-target',
+  await clickId(
+    'tooltip-native-target',
     'Disabled hint keeps its control enabled'
   )
   await count('Trigger: 2; Under: 1')
@@ -7565,7 +7051,7 @@ await check('tooltip-nesting', async () => {
   ])
   const tips = root =>
     flatten(root).filter(node => node.id.startsWith('dazzui-tooltip-surface-'))
-  const target = flatten(tree()).find(node => node.id === 'tooltip-nested-icon')
+  const target = attrById('tooltip-nested-icon')
   assert.ok(target)
   const b = box(target)
   shell(
@@ -7584,7 +7070,7 @@ await check('tooltip-nesting', async () => {
     box(tips(tree())[0])[3] < b[1],
     'The inner top placement wins over the outer bottom placement'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
+  pressKey('2070')
   await until(
     root => tips(root).length === 0,
     'One Escape dismisses the nested hint'
@@ -7596,34 +7082,22 @@ await check('tooltip-nesting', async () => {
     'The outer wrapper does not reopen after Escape'
   )
   shell('uinput', '-M', '-m', '20', '120')
-  await click(
-    node => node.id === 'tooltip-nested-focus',
-    'Keyboard focus on the nested icon'
-  )
+  await clickId('tooltip-nested-focus', 'Keyboard focus on the nested icon')
   await until(
     root => tips(root).length === 1 && tips(root)[0].text === 'Settings',
     'Keyboard opens one inner hint'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2054')
-  await until(
-    root =>
-      flatten(root).some(
-        node =>
-          node.id === 'tooltip-nested-actions' && node.text === 'Actions: 1'
-      ),
+  pressKey('2054')
+  await waitIdText(
+    'tooltip-nested-actions',
+    'Actions: 1',
     'Enter still activates the icon exactly once'
   )
   assert.equal(tips(tree()).length, 0)
-  await click(
-    node => node.id === 'tooltip-nested-icon',
-    'Touch the nested icon'
-  )
-  await until(
-    root =>
-      flatten(root).some(
-        node =>
-          node.id === 'tooltip-nested-actions' && node.text === 'Actions: 2'
-      ),
+  await clickId('tooltip-nested-icon', 'Touch the nested icon')
+  await waitIdText(
+    'tooltip-nested-actions',
+    'Actions: 2',
     'Touch still activates the icon'
   )
   assert.equal(tips(tree()).length, 0)
@@ -7634,7 +7108,7 @@ await check('tooltip-nesting', async () => {
 
 await check('tooltip-gallery', async () => {
   await launch('tooltip')
-  const rail = box(flatten(tree()).find(node => node.id === 'component-list'))
+  const rail = box(attrById('component-list'))
   const density = (rail[2] - rail[0]) / 272
   const cases = [
     ['tooltip/0/1', 'Settings', 'top'],
@@ -7674,7 +7148,7 @@ await check('tooltip-gallery', async () => {
       Math.abs(gap / density - 4) <= 1,
       'Generated ' + side + ' placement'
     )
-    shell('uitest', 'uiInput', 'keyEvent', '2070')
+    pressKey('2070')
     await until(
       root =>
         !flatten(root).some(node =>
@@ -7704,7 +7178,7 @@ await check('tooltip-gallery', async () => {
 
 await check('sidebar-tooltip', async () => {
   await launch('sidebar')
-  await click(node => node.id === 'sidebar/1/20', 'Collapse sidebar to icons')
+  await clickId('sidebar/1/20', 'Collapse sidebar to icons')
   const collapsed = await until(root => {
     const side = flatten(root).find(node => node.id === 'sidebar/1/1')
     const rail = flatten(root).find(node => node.id === 'component-list')
@@ -7747,10 +7221,7 @@ await check('sidebar-tooltip', async () => {
     Math.abs(tip[0] - target[2] - 4 * density) <= 3,
     'Tooltip uses the shared popup gap'
   )
-  await click(
-    node => node.id === 'sidebar/1/20',
-    'Expand while tooltip is open'
-  )
+  await clickId('sidebar/1/20', 'Expand while tooltip is open')
   await until(root => {
     const side = flatten(root).find(node => node.id === 'sidebar/1/1')
     const b = side && box(side)
@@ -7762,7 +7233,7 @@ await check('sidebar-tooltip', async () => {
 })
 await check('sidebar-preview', async () => {
   await launch('')
-  const search = findNode(tree(), node => node.id === 'component-search')
+  const search = nodeById('component-search')
   tap(flatten(search).find(node => node.type === 'TextInput'))
   shell('uinput', '-K', '-t', 'Sidebar')
   const tile = await until(root => {
@@ -7773,17 +7244,15 @@ await check('sidebar-preview', async () => {
   assert.ok(!nodes.some(node => node.text === 'Mapping gaps'))
   const side = nodes.find(node => node.id === 'sidebar/preview/1')
   assert.ok(side)
-  const rail = box(
-    findNode(tree(), node => node.id === 'component-list').attributes
-  )
+  const rail = box(nodeById('component-list').attributes)
   const density = (rail[2] - rail[0]) / 272
   const bounds = (side.origBounds || side.bounds).match(/-?\d+/g).map(Number)
   assert.ok(Math.abs(bounds[2] - bounds[0] - 150 * density) <= 3)
   assert.ok(Math.abs(bounds[3] - bounds[1] - 176 * density) <= 3)
   assert.ok(!nodes.some(node => node.description === 'Toggle sidebar'))
-  await click(node => node.id === 'sidebar/preview/16', 'Preview settings row')
+  await clickId('sidebar/preview/16', 'Preview settings row')
   assert.equal(
-    flatten(findNode(tree(), node => node.id === 'component-search')).find(
+    flatten(nodeById('component-search')).find(
       node => node.type === 'TextInput'
     ).text,
     'Sidebar',
@@ -7799,7 +7268,7 @@ await check('sidebar-preview', async () => {
 })
 await check('sidebar-modal', async () => {
   await launch('', ['--pb', 'modalTest', 'true'])
-  await click(node => node.text === 'Edit sidebar', 'sidebar probe trigger')
+  await clickText('Edit sidebar', 'sidebar probe trigger')
   const current = (id, root = tree()) =>
     flatten(root).find(node => node.id === id)
   const width = (id, root = tree()) => {
@@ -7816,10 +7285,8 @@ await check('sidebar-modal', async () => {
   const keys = (...codes) =>
     shell('uitest', 'uiInput', 'keyEvent', ...codes.map(String))
   const trigger = id =>
-    flatten(findNode(tree(), node => node.id === id)).find(
-      node => node.type === 'Button'
-    )
-  await click(node => node.text === 'Measure sidebars', 'native layout report')
+    flatten(nodeById(id)).find(node => node.type === 'Button')
+  await clickText('Measure sidebars', 'native layout report')
   const report = await until(root => {
     const value = current('sidebar-probe-report', root)?.text
     return value?.startsWith('Scale: ') ? value : undefined
@@ -7912,10 +7379,7 @@ await check('sidebar-modal', async () => {
   await status('sidebar-probe-accepted', 'Accepted: 2')
   await status('sidebar-probe-attempts', 'Refused: 2')
   keys(2070)
-  await until(
-    root => !flatten(root).some(node => node.text === 'Sidebar verification'),
-    'Sidebar probe closes'
-  )
+  await waitForText('Sidebar verification', 'Sidebar probe closes', false)
   console.log(
     'Native controlled/default/refused Sidebar, right column and shortcut cancellation passed; ' +
       report
@@ -7942,9 +7406,7 @@ await check('tree', async () => {
     )
   assert.equal(rows().length, 8)
   await selected('tree.tsx')
-  const rail = box(
-    findNode(tree(), node => node.id === 'component-list').attributes
-  )
+  const rail = box(nodeById('component-list').attributes)
   const density = (rail[2] - rail[0]) / 272
   const src = box(row('src'))
   assert.ok(
@@ -8050,11 +7512,9 @@ await check('tree', async () => {
   )
   keys(2054)
   assert.equal(row('c', tree(), 1).selected, 'false')
-  const surface = flatten(tree()).find(
-    node => node.id === 'document-column'
-  ).backgroundColor
+  const surface = attrById('document-column').backgroundColor
   const beforeTheme = box(row('README.md'))
-  await click(node => node.id === 'appearance-toggle', 'Tree dark mode')
+  await clickId('appearance-toggle', 'Tree dark mode')
   await until(
     current =>
       flatten(current).find(node => node.id === 'document-column')
@@ -8073,7 +7533,7 @@ await check('tree', async () => {
 })
 await check('tree-modal', async () => {
   await launch('', ['--pb', 'modalTest', 'true'])
-  await click(node => node.text === 'Edit tree', 'tree probe trigger')
+  await clickText('Edit tree', 'tree probe trigger')
   const nodes = (current = tree()) => flatten(current)
   const row = (id, current = tree()) =>
     nodes(current).find(
@@ -8109,7 +7569,7 @@ await check('tree-modal', async () => {
   )
   keys(2054)
   await status('tree-selected', 'Selected: leaf')
-  await click(node => node.text === 'Rename tree', 'rename visible nodes')
+  await clickText('Rename tree', 'rename visible nodes')
   await until(
     current =>
       ['Renamed folder', 'Renamed file'].every(label =>
@@ -8163,7 +7623,7 @@ await check('tree-modal', async () => {
 })
 await check('tree-preview', async () => {
   await launch('')
-  const search = findNode(tree(), node => node.id === 'component-search')
+  const search = nodeById('component-search')
   tap(flatten(search).find(node => node.type === 'TextInput'))
   shell('uinput', '-K', '-t', 'Tree')
   const tile = await until(current => {
@@ -8175,9 +7635,7 @@ await check('tree-preview', async () => {
   )
   assert.equal(rows.length, 8)
   assert.ok(!flatten(tile).some(node => node.text === 'Mapping gaps'))
-  const rail = box(
-    findNode(tree(), node => node.id === 'component-list').attributes
-  )
+  const rail = box(nodeById('component-list').attributes)
   const density = (rail[2] - rail[0]) / 272
   const bounds = box(rows[0])
   assert.ok(
@@ -8359,7 +7817,7 @@ await check('otp-theme', async () => {
     tree(),
     node => node.id === start.id + '-box'
   ).attributes
-  await click(node => node.id === 'appearance-toggle', 'dark appearance')
+  await clickId('appearance-toggle', 'dark appearance')
   await until(current => {
     const changed = findNode(
       current,
@@ -8382,7 +7840,7 @@ await check('otp-theme', async () => {
     box(before),
     'Palette switching preserves cell dimensions and position'
   )
-  await click(node => node.id === 'appearance-toggle', 'light appearance')
+  await clickId('appearance-toggle', 'light appearance')
   await until(
     current =>
       findNode(current, node => node.id === start.id + '-box')?.attributes
@@ -8396,11 +7854,8 @@ await check('otp-theme', async () => {
 
 await check('otp-modal', async () => {
   await launch('', ['--pb', 'modalTest', 'true'])
-  await click(node => node.text === 'Edit code', 'OTP probe trigger')
-  await until(
-    current => flatten(current).some(node => node.text === 'Code verification'),
-    'OTP probe opens'
-  )
+  await clickText('Edit code', 'OTP probe trigger')
+  await waitForText('Code verification', 'OTP probe opens')
   const fields = (current = tree()) =>
     flatten(current).filter(
       node => node.type === 'TextInput' && /^dazzui-otp-\d+-\d+$/.test(node.id)
@@ -8414,7 +7869,7 @@ await check('otp-modal', async () => {
         flatten(current).some(node => node.id === id && node.text === value),
       value
     )
-  await click(node => node.text === 'Submit code', 'required code submit')
+  await clickText('Submit code', 'required code submit')
   await status('otp-submitted', 'Submitted: 0')
   assert.equal(fields()[0].focused, 'true')
   await click(node => node.description === 'Copy code', 'copy synthetic OTP')
@@ -8440,7 +7895,7 @@ await check('otp-modal', async () => {
   await status('otp-stored', 'Code: 123456')
   await status('otp-completed', 'Completed: 2')
   await status('otp-submitted', 'Submitted: 2')
-  await click(node => node.text === 'Reset code', 'reset controlled code')
+  await clickText('Reset code', 'reset controlled code')
   await status('otp-stored', 'Code: ')
   assert.ok(
     fields()
@@ -8514,9 +7969,7 @@ await check('shortcut-recorder', async () => {
     tap(current(id))
     await value(id, 'Press keys…')
   }
-  const rail = box(
-    findNode(tree(), node => node.id === 'component-list').attributes
-  )
+  const rail = box(nodeById('component-list').attributes)
   const density = (rail[2] - rail[0]) / 272
   const bounds = box(current(first))
   assert.ok(
@@ -8764,7 +8217,7 @@ await check('shortcut-background', async () => {
 
 await check('shortcut-modal', async () => {
   await launch('', ['--pb', 'modalTest', 'true'])
-  await click(node => node.text === 'Edit shortcut', 'modal shortcut trigger')
+  await clickText('Edit shortcut', 'modal shortcut trigger')
   const title = current =>
     flatten(current).some(node => node.text === 'Shortcut modal')
   await until(title, 'shortcut dialog opens')
@@ -8809,18 +8262,14 @@ await check('shortcut-modal', async () => {
     () => recorder()?.description === 'Listening…',
     'Recorder listens before blur'
   )
-  await click(node => node.text === 'Other modal control', 'blur target')
+  await clickText('Other modal control', 'blur target')
   await until(
     () => recorder()?.description === '⌃K' && recorder()?.selected === 'false',
     'Blur cancels recording'
   )
-  await until(
-    current =>
-      flatten(current).some(
-        node =>
-          node.id === 'modal-shortcut-clicks' &&
-          node.text === 'Outside actions: 1'
-      ),
+  await waitIdText(
+    'modal-shortcut-clicks',
+    'Outside actions: 1',
     'The outside button still acts on the same click'
   )
   tap(recorder())
@@ -8828,10 +8277,7 @@ await check('shortcut-modal', async () => {
     () => recorder()?.description === 'Listening…',
     'Recorder listens before a background press'
   )
-  await click(
-    node => node.text === 'Shortcut modal',
-    'noninteractive modal header'
-  )
+  await clickText('Shortcut modal', 'noninteractive modal header')
   await until(
     () => recorder()?.description === '⌃K' && recorder()?.selected === 'false',
     'A background press cancels recording'
@@ -8928,13 +8374,13 @@ await check('drawer', async () => {
       box(done)[3] <= bounds[3] && box(done)[1] > bounds[3] - 80 * density,
       'Footer stays at the end of the drawer'
     )
-    await click(node => node.text === 'Done', 'drawer footer')
+    await clickText('Done', 'drawer footer')
     await closed()
     console.log(
       'Native ' + side + ' drawer geometry, controls and footer passed'
     )
   }
-  await click(node => node.text === 'Open filters', 'default drawer')
+  await clickText('Open filters', 'default drawer')
   const defaultPanel = await until(
     current => panel(current),
     'default right drawer opens'
@@ -8943,9 +8389,9 @@ await check('drawer', async () => {
     Math.abs(box(defaultPanel.attributes)[2] - viewport[2]) <= 3,
     'The omitted edge defaults to the right'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
+  pressKey('2070')
   await closed()
-  await click(node => node.text === 'Open filters', 'default drawer again')
+  await clickText('Open filters', 'default drawer again')
   await until(current => panel(current), 'drawer reopens after Escape')
   shell(
     'uitest',
@@ -9003,7 +8449,7 @@ await check('drawer-swipes', async () => {
       ...inward.map(String)
     )
     assert.ok(
-      findNode(tree(), node => node.id === 'dazz-drawer-surface'),
+      nodeById('dazz-drawer-surface'),
       'An inward gesture preserves ' + side
     )
     shell(
@@ -9023,7 +8469,7 @@ await check('drawer-swipes', async () => {
 
 await check('drawer-keyboard', async () => {
   await launch('drawer')
-  await click(node => node.text === 'right', 'keyboard drawer trigger', true)
+  await clickText('right', 'keyboard drawer trigger', true)
   const panel = current =>
     findNode(current, node => node.id === 'dazz-drawer-surface')
   await until(current => panel(current), 'keyboard drawer opens')
@@ -9038,14 +8484,14 @@ await check('drawer-keyboard', async () => {
       )
     )
     if (focused) break
-    shell('uitest', 'uiInput', 'keyEvent', '2049')
+    pressKey('2049')
   }
   assert.ok(focused, 'Tab reaches the close button')
-  shell('uitest', 'uiInput', 'keyEvent', '2054')
+  pressKey('2054')
   await until(current => !panel(current), 'Enter closes the native drawer')
-  shell('uitest', 'uiInput', 'keyEvent', '2054')
+  pressKey('2054')
   await until(current => panel(current), 'focus returns to the drawer trigger')
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
+  pressKey('2070')
   await until(current => !panel(current), 'Escape closes the reopened drawer')
   console.log(
     'Native drawer keyboard close and trigger focus restoration passed'
@@ -9131,10 +8577,8 @@ await check('drawer-overflow', async () => {
       'An outward gesture at the body edge dismisses ' + side
     )
   }
-  const viewport = box(
-    findNode(tree(), node => node.id === 'document-column').attributes
-  )
-  await click(node => node.text === 'Without footer', 'drawer without a footer')
+  const viewport = box(nodeById('document-column').attributes)
+  await clickText('Without footer', 'drawer without a footer')
   const surface = await until(
     current => panel(current),
     'optional-footer drawer opens'
@@ -9153,7 +8597,7 @@ await check('drawer-overflow', async () => {
     Math.abs(box(body.attributes)[3] - bounds[3]) <= 3,
     'The body occupies the space of the omitted footer'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
+  pressKey('2070')
   await until(current => !panel(current), 'optional-footer drawer closes')
   console.log(
     'Native drawer overflow, scroll handoff, fixed footer and percentage sizing passed'
@@ -9162,7 +8606,7 @@ await check('drawer-overflow', async () => {
 
 await check('form', async () => {
   await launch('form')
-  await click(node => node.text === 'Create account', 'form submit')
+  await clickText('Create account', 'form submit')
   await until(
     current =>
       flatten(current).filter(
@@ -9171,7 +8615,7 @@ await check('form', async () => {
     'both required fields validate'
   )
   function formEditors() {
-    const scope = findNode(tree(), node => node.id === 'example-form/0')
+    const scope = nodeById('example-form/0')
     return flatten(scope).filter(node => node.type === 'TextInput')
   }
   for (const [index, value] of ['Ada', 'ada@example.com'].entries()) {
@@ -9185,18 +8629,16 @@ await check('form', async () => {
       value
     )
     // The desktop IME may leave injected Latin text in pre-edit state.
-    shell('uitest', 'uiInput', 'keyEvent', '2054')
+    pressKey('2054')
     await wait(250)
   }
-  await click(node => node.text === 'Create account', 'valid form submit')
-  await until(
-    current =>
-      !flatten(current).some(
-        node => node.text === 'Please fill out this field.'
-      ),
-    'valid form has no errors'
+  await clickText('Create account', 'valid form submit')
+  await waitForText(
+    'Please fill out this field.',
+    'valid form has no errors',
+    false
   )
-  await click(node => node.text === 'Clear', 'form reset')
+  await clickText('Clear', 'form reset')
   await until(
     () => formEditors().every(node => !node.text),
     'form reset clears both editors'
@@ -9224,7 +8666,7 @@ async function editorFor(id) {
       scope &&
       flatten(scope).find(node => node.type === 'TextInput' && visible(node))
     if (editor) return editor
-    const document = flatten(tree()).find(node => node.id === 'document-column')
+    const document = attrById('document-column')
     const [left, top, right, bottom] = box(document)
     shell(
       'uitest',
@@ -9248,7 +8690,7 @@ await check('menubar-keyboard', async () => {
     'menubar',
   ])
   const primary = () =>
-    flatten(findNode(tree(), node => node.id === 'bar-primary')).filter(
+    flatten(nodeById('bar-primary')).filter(
       node => node.type === 'Button' && /-trigger-\d+$/.test(node.id)
     )
   const buttons = primary()
@@ -9268,30 +8710,27 @@ await check('menubar-keyboard', async () => {
     flatten(root).some(
       node => node.type === 'Menu' && /^dazzui-menu-surface-\d+$/.test(node.id)
     )
-  await click(node => node.id === 'bar-before', 'focus before the composite')
-  shell('uitest', 'uiInput', 'keyEvent', '2049')
+  await clickId('bar-before', 'focus before the composite')
+  pressKey('2049')
   await until(
     () => focused(0),
     'Tab enters the bar at its first enabled trigger'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2015')
+  pressKey('2015')
   await until(() => focused(2), 'Right skips the disabled trigger')
   assert.ok(!hasMenu(tree()), 'Closed-bar arrows only move focus')
-  shell('uitest', 'uiInput', 'keyEvent', '2082')
+  pressKey('2082')
   await until(() => focused(3), 'End reaches Help')
-  shell('uitest', 'uiInput', 'keyEvent', '2015')
+  pressKey('2015')
   await until(() => focused(0), 'Right wraps to File')
-  shell('uitest', 'uiInput', 'keyEvent', '2049')
-  await until(
-    root =>
-      flatten(root).some(
-        node => node.id === 'bar-after' && node.focused === 'true'
-      ),
+  pressKey('2049')
+  await waitIdFocused(
+    'bar-after',
     'Tab exits the whole composite instead of visiting every label'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2047', '2049')
+  pressKey('2047', '2049')
   await until(() => focused(0), 'Reverse Tab restores the remembered trigger')
-  shell('uitest', 'uiInput', 'keyEvent', '2013')
+  pressKey('2013')
   await until(
     root =>
       menuRows(root).some(
@@ -9299,7 +8738,7 @@ await check('menubar-keyboard', async () => {
       ),
     'Down opens File and focuses its first action'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2015')
+  pressKey('2015')
   await until(
     root =>
       flatten(root).some(node => node.text === 'Sidebar') &&
@@ -9313,17 +8752,17 @@ await check('menubar-keyboard', async () => {
     1,
     'Only the selected top-level menu stays open'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
+  pressKey('2070')
   await until(
     root => !hasMenu(root) && focused(2),
     'Escape returns to the active View trigger'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2014')
+  pressKey('2014')
   await until(
     () => focused(0),
     'Left returns to File across the disabled label'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2012')
+  pressKey('2012')
   await until(
     root =>
       menuRows(root).some(
@@ -9331,9 +8770,9 @@ await check('menubar-keyboard', async () => {
       ),
     'Up opens File at its last enabled action'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
+  pressKey('2070')
   await until(root => !hasMenu(root) && focused(0), 'Escape returns to File')
-  shell('uitest', 'uiInput', 'keyEvent', '2050')
+  pressKey('2050')
   await until(
     root =>
       menuRows(root).some(
@@ -9341,7 +8780,7 @@ await check('menubar-keyboard', async () => {
       ),
     'Space opens at the first action without double activation'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2049')
+  pressKey('2049')
   await until(
     root =>
       !hasMenu(root) &&
@@ -9350,14 +8789,14 @@ await check('menubar-keyboard', async () => {
       ),
     'Tab from a popup closes it and continues after the bar'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2047', '2049')
+  pressKey('2047', '2049')
   await until(() => focused(0), 'Reverse Tab returns to File')
-  shell('uitest', 'uiInput', 'keyEvent', '2013')
+  pressKey('2013')
   await until(
     root => menuRows(root).some(node => node.focused === 'true'),
     'File opens before reverse popup traversal'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2047', '2049')
+  pressKey('2047', '2049')
   await until(
     root =>
       !hasMenu(root) &&
@@ -9380,9 +8819,9 @@ await check('menubar-pointer', async () => {
     'paintPopup',
     'menubar',
   ])
-  const buttons = flatten(
-    findNode(tree(), node => node.id === 'bar-primary')
-  ).filter(node => node.type === 'Button' && /-trigger-\d+$/.test(node.id))
+  const buttons = flatten(nodeById('bar-primary')).filter(
+    node => node.type === 'Button' && /-trigger-\d+$/.test(node.id)
+  )
   const move = (node, press = false) => {
     const b = box(node)
     shell(
@@ -9402,10 +8841,7 @@ await check('menubar-pointer', async () => {
   await wait(200)
   assert.equal(openPanels(tree()).length, 0, 'Hover does not open an idle bar')
   await click(node => node.id === buttons[0].id, 'open File from the pointer')
-  await until(
-    root => flatten(root).some(node => node.text === 'Rename'),
-    'File actions'
-  )
+  await waitForText('Rename', 'File actions')
   move(buttons[3])
   await until(
     root =>
@@ -9416,7 +8852,7 @@ await check('menubar-pointer', async () => {
   move(buttons[1])
   await wait(200)
   assert.ok(
-    flatten(tree()).some(node => node.text === 'Documentation'),
+    hasText('Documentation'),
     'Disabled label does not replace the open menu'
   )
   move(buttons[2])
@@ -9432,10 +8868,7 @@ await check('menubar-pointer', async () => {
     '#00000000',
     'The open trigger retains its wash'
   )
-  await click(
-    node => node.id === 'bar-after',
-    'outside press on a live underlying control'
-  )
+  await clickId('bar-after', 'outside press on a live underlying control')
   await until(
     root => openPanels(root).length === 0,
     'Outside press dismisses the modal menu'
@@ -9446,26 +8879,17 @@ await check('menubar-pointer', async () => {
     ),
     'The modal outside press is consumed before the underlying action'
   )
-  await click(
-    node => node.id === 'bar-after',
-    'underlying action after dismissal'
-  )
-  await until(
-    root =>
-      flatten(root).some(
-        node =>
-          node.id === 'bar-count' && node.text === 'Actions: 0; outside: 1'
-      ),
+  await clickId('bar-after', 'underlying action after dismissal')
+  await waitIdText(
+    'bar-count',
+    'Actions: 0; outside: 1',
     'Underlying controls become live again after dismissal'
   )
   await click(
     node => node.id === buttons[0].id,
     'reopen File for touch handoff'
   )
-  await until(
-    root => flatten(root).some(node => node.text === 'Rename'),
-    'File reopens'
-  )
+  await waitForText('Rename', 'File reopens')
   await click(
     node => node.id === buttons[3].id,
     'touch Help while File is open'
@@ -9482,7 +8906,7 @@ await check('menubar-pointer', async () => {
   )
   await wait(200)
   assert.ok(
-    flatten(tree()).some(node => node.text === 'Documentation'),
+    hasText('Documentation'),
     'A disabled bar label keeps the current menu open'
   )
   await click(
@@ -9493,20 +8917,11 @@ await check('menubar-pointer', async () => {
     root => openPanels(root).length === 0,
     'The open label toggles its own menu closed'
   )
-  await click(node => node.id === 'bar-toggle-modal', 'choose the nonmodal bar')
-  await until(
-    root =>
-      flatten(root).some(
-        node => node.id === 'bar-modal' && node.text === 'Nonmodal'
-      ),
-    'Nonmodal fixture state'
-  )
+  await clickId('bar-toggle-modal', 'choose the nonmodal bar')
+  await waitIdText('bar-modal', 'Nonmodal', 'Nonmodal fixture state')
   await click(node => node.id === buttons[3].id, 'open a nonmodal Help menu')
-  await until(
-    root => flatten(root).some(node => node.text === 'Documentation'),
-    'Nonmodal Help actions'
-  )
-  await click(node => node.id === 'bar-after', 'nonmodal outside action')
+  await waitForText('Documentation', 'Nonmodal Help actions')
+  await clickId('bar-after', 'nonmodal outside action')
   await until(
     root =>
       openPanels(root).length === 0 &&
@@ -9516,21 +8931,18 @@ await check('menubar-pointer', async () => {
       ),
     'Nonmodal outside press both dismisses and activates its underlying control'
   )
-  const secondary = flatten(
-    findNode(tree(), node => node.id === 'bar-secondary')
-  ).filter(node => node.type === 'Button' && /-trigger-\d+$/.test(node.id))
+  const secondary = flatten(nodeById('bar-secondary')).filter(
+    node => node.type === 'Button' && /-trigger-\d+$/.test(node.id)
+  )
   await click(
     node => node.id === secondary[0].id,
     'open the independent secondary bar'
   )
-  await until(
-    root => flatten(root).some(node => node.text === 'Arrange'),
-    'Secondary Window actions'
-  )
+  await waitForText('Arrange', 'Secondary Window actions')
   move(buttons[2])
   await wait(200)
   assert.ok(
-    flatten(tree()).some(node => node.text === 'Arrange'),
+    hasText('Arrange'),
     'Hovering an idle sibling bar does not steal the active scope'
   )
   move(secondary[1])
@@ -9540,10 +8952,7 @@ await check('menubar-pointer', async () => {
       openPanels(root).length === 1,
     'Only the secondary bar performs its own hover handoff'
   )
-  await click(
-    node => node.text === 'Inspect',
-    'activate a secondary menu action'
-  )
+  await clickText('Inspect', 'activate a secondary menu action')
   await until(
     root =>
       openPanels(root).length === 0 &&
@@ -9553,32 +8962,17 @@ await check('menubar-pointer', async () => {
       ),
     'The secondary menu retains its own action and closes'
   )
-  await click(
-    node => node.id === 'bar-toggle-modal',
-    'restore the default modal mouse path'
-  )
-  await until(
-    root =>
-      flatten(root).some(
-        node => node.id === 'bar-modal' && node.text === 'Modal'
-      ),
-    'Default modal fixture state'
-  )
+  await clickId('bar-toggle-modal', 'restore the default modal mouse path')
+  await waitIdText('bar-modal', 'Modal', 'Default modal fixture state')
   move(buttons[3], true)
-  await until(
-    root => flatten(root).some(node => node.text === 'Documentation'),
-    'A physical mouse click opens Help'
-  )
+  await waitForText('Documentation', 'A physical mouse click opens Help')
   move(buttons[1], true)
-  await until(
-    root => flatten(root).some(node => node.text === 'Documentation'),
+  await waitForText(
+    'Documentation',
     'A mouse press on the disabled label preserves Help'
   )
   move(buttons[0])
-  await until(
-    root => flatten(root).some(node => node.text === 'Rename'),
-    'Mouse movement hands off to File'
-  )
+  await waitForText('Rename', 'Mouse movement hands off to File')
   move(buttons[0], true)
   await until(
     root => openPanels(root).length === 0,
@@ -9590,17 +8984,10 @@ await check('menubar-pointer', async () => {
 })
 
 await check('menubar-layout', async () => {
-  const themes = JSON.parse(
-    fs.readFileSync(
-      'packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
-      'utf8'
-    )
+  const themes = loadThemes()
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/menubar-layout'
   )
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/menubar-layout'
-  )
-  fs.mkdirSync(directory, { recursive: true })
   const length = value => value.value * (value.unit === 'rem' ? 16 : 1)
   const color = value =>
     '#' +
@@ -9608,19 +8995,12 @@ await check('menubar-layout', async () => {
       .map(byte => byte.toString(16).padStart(2, '0'))
       .join('')
       .toUpperCase()
-  for (const theme of ['cobalt-light', 'cobalt-dark', 'lime-light']) {
-    await launch('menu', [
-      '--ps',
-      'sizing',
-      'design',
-      '--ps',
-      'themeName',
-      theme,
-    ])
+  for (const theme of THEMES) {
+    await launchDesign('menu', theme)
     await reveal(node => node.id === 'menu/2/0', 'the source menubar')
-    const buttons = flatten(
-      findNode(tree(), node => node.id === 'menu/2/0')
-    ).filter(node => node.type === 'Button' && /-trigger-\d+$/.test(node.id))
+    const buttons = flatten(nodeById('menu/2/0')).filter(
+      node => node.type === 'Button' && /-trigger-\d+$/.test(node.id)
+    )
     assert.deepEqual(
       buttons.map(node => node.text),
       ['File', 'View', 'Help']
@@ -9672,10 +9052,7 @@ await check('menubar-layout', async () => {
       details.push({ native, face })
     }
     await click(node => node.id === buttons[0].id, 'open the source File menu')
-    await until(
-      root => flatten(root).some(node => node.text === 'Rename'),
-      'File menu drawing'
-    )
+    await waitForText('Rename', 'File menu drawing')
     const openFace = await inspectNative(buttons[0].id + '-face')
     assert.equal(
       openFace.$attrs.backgroundColor,
@@ -9696,30 +9073,16 @@ await check('menubar-layout', async () => {
 })
 
 await check('menu-layout', async () => {
-  const themes = JSON.parse(
-    fs.readFileSync(
-      'packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
-      'utf8'
-    )
+  const themes = loadThemes()
+  const directory = ensureOutDir(
+    'packages/arkts/dazzui/example/entry/build/verification/menu-layout'
   )
-  const directory = path.resolve(
-    option('--paint-output') ??
-      'packages/arkts/dazzui/example/entry/build/verification/menu-layout'
-  )
-  fs.mkdirSync(directory, { recursive: true })
   const length = value => value.value * (value.unit === 'rem' ? 16 : 1)
   const reports = []
-  for (const theme of ['cobalt-light', 'cobalt-dark', 'lime-light']) {
+  for (const theme of THEMES) {
     const tokens = themes[theme]
-    await launch('menu', [
-      '--ps',
-      'sizing',
-      'design',
-      '--ps',
-      'themeName',
-      theme,
-    ])
-    await click(node => node.id === 'menu/0/0', 'open the action menu', true)
+    await launchDesign('menu', theme)
+    await clickId('menu/0/0', 'open the action menu', true)
     const panel = await until(
       root =>
         flatten(root).find(node => node.id?.startsWith('dazzui-menu-surface-')),
@@ -9732,7 +9095,7 @@ await check('menu-layout', async () => {
         Math.abs(actual / density - expected) <= 1,
         `${theme} ${label}: ${actual / density}, expected ${expected}`
       )
-    const rows = flatten(findNode(tree(), node => node.id === panel.id)).filter(
+    const rows = flatten(nodeById(panel.id)).filter(
       node => node.type === 'MenuItem'
     )
     assert.equal(
@@ -9770,9 +9133,7 @@ await check('menu-layout', async () => {
       length(tokens['menu.min-width']),
       'intrinsic action panel width'
     )
-    const anchor = box(
-      findNode(tree(), node => node.id === 'menu/0/0').attributes
-    )
+    const anchor = box(nodeById('menu/0/0').attributes)
     near(
       native.$geometry.frame.y - anchor[3],
       length(tokens['spacing.1']),
@@ -9820,7 +9181,7 @@ await check('menu-layout', async () => {
       'Pointer highlight uses the shared neutral normal recipe'
     )
     assert.equal(Number(paint.shadow.radius), 0, 'Highlighted rows remain flat')
-    shell('uitest', 'uiInput', 'keyEvent', '2081')
+    pressKey('2081')
     assert.equal(
       (await inspectNative(rows[0].id)).$attrs.backgroundColor,
       color(tokens['control.color.normal.surface.hovered.color']),
@@ -9847,10 +9208,7 @@ await check('menu-layout', async () => {
       'Disabled action cannot dismiss the menu'
     )
     await click(node => node.id === rows[1].id, 'activate Duplicate')
-    await until(
-      root => !flatten(root).some(node => node.id === panel.id),
-      'native action dismisses menu'
-    )
+    await waitForId(panel.id, 'native action dismisses menu', false)
   }
   const viewButton = findLabeledButton(tree(), 'View')
   assert.ok(viewButton)
@@ -9860,9 +9218,9 @@ await check('menu-layout', async () => {
       flatten(root).find(node => node.id?.startsWith('dazzui-menu-surface-')),
     'View radio menu'
   )
-  const radioRows = flatten(
-    findNode(tree(), node => node.id === radioPanel.id)
-  ).filter(node => node.type === 'MenuItem')
+  const radioRows = flatten(nodeById(radioPanel.id)).filter(
+    node => node.type === 'MenuItem'
+  )
   assert.deepEqual(
     radioRows.map(row => row.selected),
     ['true', 'false', 'false'],
@@ -9890,17 +9248,15 @@ await check('menu-layout', async () => {
         index === 0 ? 'Visibility.Visible' : 'Visibility.Hidden'
       )
   }
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
+  pressKey('2070')
   await launch('select', ['--ps', 'sizing', 'design'])
-  await click(node => node.id === 'select/0/0', 'open a language select', true)
+  await clickId('select/0/0', 'open a language select', true)
   const panel = await until(
     root => flatten(root).find(node => /^dazz-select-\d+-menu$/.test(node.id)),
     'native select panel'
   )
   const native = await inspectNative(panel.id)
-  const trigger = box(
-    findNode(tree(), node => node.id === 'select/0/0').attributes
-  )
+  const trigger = box(nodeById('select/0/0').attributes)
   const source = themes['cobalt-light']
   const hex = value =>
     '#' +
@@ -9936,7 +9292,7 @@ await check('menu-layout', async () => {
     ) <= 1,
     'Select target gap follows the shared spacing role'
   )
-  const rows = flatten(findNode(tree(), node => node.id === panel.id)).filter(
+  const rows = flatten(nodeById(panel.id)).filter(
     node => node.type === 'MenuItem'
   )
   assert.equal(rows.length, 4)
@@ -9951,7 +9307,7 @@ await check('menu-layout', async () => {
       'Plain select options use the shared compact row height'
     )
   }
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
+  pressKey('2070')
   for (const [index, disabled] of [
     [0, false],
     [1, true],
@@ -9961,7 +9317,7 @@ await check('menu-layout', async () => {
       node => node.id === id,
       disabled ? 'disabled field' : 'placeholder field'
     )
-    const field = flatten(findNode(tree(), node => node.id === id)).find(node =>
+    const field = flatten(nodeById(id)).find(node =>
       /^dazz-select-\d+-trigger$/.test(node.id)
     )
     assert.ok(field)
@@ -10078,7 +9434,7 @@ await check('menu-layout', async () => {
 
 await check('select', async () => {
   await launch('select')
-  await click(node => node.id === 'select/2/0', 'grouped select', true)
+  await clickId('select/2/0', 'grouped select', true)
   await until(
     current =>
       ['People', 'Agents', 'Grace', 'Codex'].every(label =>
@@ -10090,21 +9446,16 @@ await check('select', async () => {
     /^dazz-select-\d+-menu$/.test(node.id)
   )
   assert.ok(panel)
-  const tokens = JSON.parse(
-    fs.readFileSync(
-      'packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
-      'utf8'
-    )
-  )['cobalt-light']
+  const tokens = loadThemes()['cobalt-light']
   const length = value => value.value * (value.unit === 'rem' ? 16 : 1)
   const headerHeight =
     length(tokens.captionSmall.fontSize) +
     length(tokens['spacing.1.5']) +
     length(tokens['spacing.1'])
   const menu = await inspectNative(panel.id)
-  const headings = flatten(
-    findNode(tree(), node => node.id === panel.id)
-  ).filter(node => /^dazz-select-\d+-group-\d+$/.test(node.id))
+  const headings = flatten(nodeById(panel.id)).filter(node =>
+    /^dazz-select-\d+-group-\d+$/.test(node.id)
+  )
   assert.equal(headings.length, 2)
   for (const heading of headings) {
     const native = await inspectNative(heading.id)
@@ -10156,51 +9507,45 @@ await check('select', async () => {
     flatten(tree()).some(node => node.id === panel.id),
     'Pressing a heading keeps the option list open'
   )
-  await click(node => node.text === 'Codex', 'grouped option')
+  await clickText('Codex', 'grouped option')
   await until(
     () => flatten(section('select/2')).some(node => node.text === 'Codex'),
     'grouped selection updates field'
   )
-  await click(node => node.id === 'select/2/0', 'reopen grouped select')
+  await clickId('select/2/0', 'reopen grouped select')
   await until(
     current => findNode(current, node => node.type === 'Menu'),
     'grouped menu for Home'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2081')
-  shell('uitest', 'uiInput', 'keyEvent', '2054')
+  pressKey('2081')
+  pressKey('2054')
   await until(
     () => flatten(section('select/2')).some(node => node.text === 'Unassigned'),
     'Home reaches the first ungrouped option'
   )
-  await click(node => node.id === 'select/2/0', 'reopen grouped select for End')
+  await clickId('select/2/0', 'reopen grouped select for End')
   await until(
     current => findNode(current, node => node.type === 'Menu'),
     'grouped menu for End'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2082')
-  shell('uitest', 'uiInput', 'keyEvent', '2054')
+  pressKey('2082')
+  pressKey('2054')
   await until(
     () => flatten(section('select/2')).some(node => node.text === 'Codex'),
     'End reaches the last grouped option'
   )
-  await click(
-    node => node.id === 'select/2/0',
-    'reopen grouped select for arrows'
-  )
-  shell('uitest', 'uiInput', 'keyEvent', '2081')
-  shell('uitest', 'uiInput', 'keyEvent', '2013')
-  shell('uitest', 'uiInput', 'keyEvent', '2054')
+  await clickId('select/2/0', 'reopen grouped select for arrows')
+  pressKey('2081')
+  pressKey('2013')
+  pressKey('2054')
   await until(
     () => flatten(section('select/2')).some(node => node.text === 'Ada'),
     'Down skips the People heading'
   )
-  await click(
-    node => node.id === 'select/2/0',
-    'reopen grouped select for Space'
-  )
-  shell('uitest', 'uiInput', 'keyEvent', '2082')
-  shell('uitest', 'uiInput', 'keyEvent', '2012')
-  shell('uitest', 'uiInput', 'keyEvent', '2050')
+  await clickId('select/2/0', 'reopen grouped select for Space')
+  pressKey('2082')
+  pressKey('2012')
+  pressKey('2050')
   await until(
     () => flatten(section('select/2')).some(node => node.text === 'Claude'),
     'Up and Space choose the preceding option'
@@ -10212,17 +9557,17 @@ await check('select', async () => {
 
 await check('select-typeahead', async () => {
   await launch('select')
-  await click(node => node.id === 'select/0/0', 'open language options', true)
+  await clickId('select/0/0', 'open language options', true)
   await until(
     root => findNode(root, node => node.type === 'Menu'),
     'language menu for type-ahead'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2023')
+  pressKey('2023')
   assert.ok(
     !flatten(section('select/0')).some(node => node.text === 'German'),
     'Open-list type-ahead changes focus before committing a value'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2054')
+  pressKey('2054')
   await until(
     () => flatten(section('select/0')).some(node => node.text === 'German'),
     'Typing G reaches German without changing the value before Enter'
@@ -10235,7 +9580,7 @@ await check('select-typeahead', async () => {
       ),
     'Selection returns native focus to its own trigger'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2021')
+  pressKey('2021')
   await until(
     () => flatten(section('select/0')).some(node => node.text === 'English'),
     'Closed-trigger type-ahead directly selects English'
@@ -10245,7 +9590,7 @@ await check('select-typeahead', async () => {
     'Closed-trigger type-ahead does not open a popup'
   )
   await wait(800)
-  shell('uitest', 'uiInput', 'keyEvent', '2026')
+  pressKey('2026')
   await until(
     () => flatten(section('select/0')).some(node => node.text === 'Japanese'),
     'A later typing session starts a fresh prefix'
@@ -10254,12 +9599,7 @@ await check('select-typeahead', async () => {
     /^dazz-select-\d+-trigger$/.test(node.id)
   )
   const geometry = (await inspectNative(button.id)).$geometry
-  const tokens = JSON.parse(
-    fs.readFileSync(
-      'packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
-      'utf8'
-    )
-  )['cobalt-light']
+  const tokens = loadThemes()['cobalt-light']
   const length = value => value.value * (value.unit === 'rem' ? 16 : 1)
   const inset =
     length(tokens['spacing.3']) +
@@ -10277,7 +9617,7 @@ await check('select-typeahead', async () => {
     root => findNode(root, node => node.type === 'Menu'),
     'The painted chevron passes activation to the native Select'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
+  pressKey('2070')
   await until(
     () =>
       flatten(section('select/0')).some(
@@ -10294,11 +9634,7 @@ await check('select-typeahead', async () => {
 
 await check('menu-keyboard', async () => {
   await launch('menu')
-  await click(
-    node => node.id === 'menu/0/0',
-    'open action menu for keyboard',
-    true
-  )
+  await clickId('menu/0/0', 'open action menu for keyboard', true)
   const panel = await until(
     root =>
       flatten(root).find(node => node.id?.startsWith('dazzui-menu-surface-')),
@@ -10308,30 +9644,24 @@ await check('menu-keyboard', async () => {
     flatten(tree()).some(
       node => node.id === panel.id + '-item-' + index && node.focused === 'true'
     )
-  shell('uitest', 'uiInput', 'keyEvent', '2082')
+  pressKey('2082')
   await until(() => focused(1), 'End skips the disabled Delete action')
-  shell('uitest', 'uiInput', 'keyEvent', '2081')
+  pressKey('2081')
   await until(() => focused(0), 'Home focuses Rename')
-  shell('uitest', 'uiInput', 'keyEvent', '2020')
+  pressKey('2020')
   await until(
     () => focused(1),
     'Typing D reaches Duplicate and skips disabled Delete'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2054')
-  await until(
-    root => !flatten(root).some(node => node.id === panel.id),
-    'Enter activates the highlighted action'
-  )
+  pressKey('2054')
+  await waitForId(panel.id, 'Enter activates the highlighted action', false)
   await until(
     root => findLabeledButton(root, 'Actions')?.attributes.focused === 'true',
     'Action menu restores focus to its native trigger button'
   )
-  await click(node => node.id === 'menu/0/0', 'reopen action menu for Escape')
-  await until(
-    root => flatten(root).some(node => node.id === panel.id),
-    'action menu for Escape'
-  )
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
+  await clickId('menu/0/0', 'reopen action menu for Escape')
+  await waitForId(panel.id, 'action menu for Escape')
+  pressKey('2070')
   await until(
     root =>
       !flatten(root).some(node => node.id === panel.id) &&
@@ -10339,7 +9669,7 @@ await check('menu-keyboard', async () => {
     'Escape dismisses and restores native trigger focus'
   )
   await reveal(node => node.id === 'menu/1/0', 'context menu card')
-  const card = box(findNode(tree(), node => node.id === 'menu/1/0').attributes)
+  const card = box(nodeById('menu/1/0').attributes)
   shell(
     'uinput',
     '-M',
@@ -10354,14 +9684,15 @@ await check('menu-keyboard', async () => {
       flatten(root).find(node => node.id?.startsWith('dazzui-menu-surface-')),
     'native right-click menu'
   )
-  const rows = flatten(findNode(tree(), node => node.id === context.id)).filter(
+  const rows = flatten(nodeById(context.id)).filter(
     node => node.type === 'MenuItem'
   )
   assert.equal(rows.length, 3)
   await click(node => node.id === rows[1].id, 'Duplicate from the context menu')
-  await until(
-    root => !flatten(root).some(node => node.id === context.id),
-    'Native context-menu action closes its own panel'
+  await waitForId(
+    context.id,
+    'Native context-menu action closes its own panel',
+    false
   )
   console.log(
     'Native Menu Home/End, disabled skipping, type-ahead, Enter and right-click activation passed'
@@ -10369,7 +9700,7 @@ await check('menu-keyboard', async () => {
 })
 await check('segmented-control', async () => {
   await launch('segmented-control')
-  await click(node => node.text === 'Board', 'segment')
+  await clickText('Board', 'segment')
   await until(current => {
     const scope = findNode(
       current,
@@ -10386,7 +9717,7 @@ await check('segmented-control', async () => {
       )
     )
   }, 'controlled segment selection')
-  shell('uitest', 'uiInput', 'keyEvent', '2015')
+  pressKey('2015')
   await until(() => {
     const scope = section('segmented-control/0')
     const tabs = findNode(
@@ -10400,7 +9731,7 @@ await check('segmented-control', async () => {
       flatten(tabs).some(node => node.focused === 'true')
     )
   }, 'segment arrows preserve the selected option')
-  shell('uitest', 'uiInput', 'keyEvent', '2054')
+  pressKey('2054')
   await until(() => {
     const tabs = findNode(
       section('segmented-control/0'),
@@ -10409,8 +9740,8 @@ await check('segmented-control', async () => {
     const selected = findNode(tabs, node => node.selected === 'true')
     return selected && flatten(selected).some(node => node.text === 'Timeline')
   }, 'Enter confirms the focused segment')
-  shell('uitest', 'uiInput', 'keyEvent', '2081')
-  shell('uitest', 'uiInput', 'keyEvent', '2050')
+  pressKey('2081')
+  pressKey('2050')
   await until(() => {
     const selected = findNode(
       section('segmented-control/0'),
@@ -10418,8 +9749,8 @@ await check('segmented-control', async () => {
     )
     return selected && flatten(selected).some(node => node.text === 'List')
   }, 'Home and Space confirm the first segment')
-  shell('uitest', 'uiInput', 'keyEvent', '2082')
-  shell('uitest', 'uiInput', 'keyEvent', '2050')
+  pressKey('2082')
+  pressKey('2050')
   await until(() => {
     const selected = findNode(
       section('segmented-control/0'),
@@ -10433,19 +9764,16 @@ await check('combobox', async () => {
   await launch('combobox')
   const editor = await editorFor('combobox/0')
   tap(editor)
-  await until(
-    current => flatten(current).some(node => node.text === 'Japan'),
-    'searchable choices open'
-  )
+  await waitForText('Japan', 'searchable choices open')
   shell('uitest', 'uiInput', 'text', 'jap')
-  shell('uitest', 'uiInput', 'keyEvent', '2054')
+  pressKey('2054')
   await until(
     current =>
       flatten(current).some(node => node.text === 'Japan') &&
       !flatten(current).some(node => node.text === 'Germany'),
     'query filters choices'
   )
-  await click(node => node.text === 'Japan', 'filtered choice')
+  await clickText('Japan', 'filtered choice')
   await until(
     () =>
       flatten(section('combobox/0')).some(
@@ -10464,14 +9792,11 @@ await check('combobox', async () => {
       ),
     'selection clears'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
+  pressKey('2070')
   const autocomplete = await editorFor('combobox/2')
   tap(autocomplete)
-  await until(
-    current => flatten(current).some(node => node.text === 'Inter'),
-    'autocomplete suggestions open'
-  )
-  await click(node => node.text === 'JetBrains Mono', 'autocomplete suggestion')
+  await waitForText('Inter', 'autocomplete suggestions open')
+  await clickText('JetBrains Mono', 'autocomplete suggestion')
   await until(
     () =>
       flatten(section('combobox/2')).some(
@@ -10487,13 +9812,10 @@ await check('combobox', async () => {
 await check('combobox-keyboard', async () => {
   await launch('combobox')
   tap(await editorFor('combobox/0'))
-  await until(
-    current => flatten(current).some(node => node.text === 'Japan'),
-    'keyboard choices open'
-  )
-  shell('uitest', 'uiInput', 'keyEvent', '2013')
-  shell('uitest', 'uiInput', 'keyEvent', '2013')
-  shell('uitest', 'uiInput', 'keyEvent', '2054')
+  await waitForText('Japan', 'keyboard choices open')
+  pressKey('2013')
+  pressKey('2013')
+  pressKey('2054')
   await until(
     () =>
       flatten(section('combobox/0')).some(
@@ -10502,15 +9824,11 @@ await check('combobox-keyboard', async () => {
     'Down and Enter choose the highlighted item'
   )
   tap(await editorFor('combobox/0'))
-  shell('uitest', 'uiInput', 'keyEvent', '2072', '2017')
+  pressKey('2072', '2017')
   shell('uitest', 'uiInput', 'text', 'zzzz')
-  shell('uitest', 'uiInput', 'keyEvent', '2054')
-  await until(
-    current =>
-      flatten(current).some(node => node.text === 'No country by that name'),
-    'empty query result'
-  )
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
+  pressKey('2054')
+  await waitForText('No country by that name', 'empty query result')
+  pressKey('2070')
   await until(
     () =>
       flatten(section('combobox/0')).some(
@@ -10520,7 +9838,7 @@ await check('combobox-keyboard', async () => {
   )
   tap(await editorFor('combobox/2'))
   shell('uitest', 'uiInput', 'text', 'xyz')
-  shell('uitest', 'uiInput', 'keyEvent', '2054')
+  pressKey('2054')
   await until(
     () =>
       flatten(section('combobox/2')).some(
@@ -10528,7 +9846,7 @@ await check('combobox-keyboard', async () => {
       ),
     'autocomplete accepts arbitrary text'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2070')
+  pressKey('2070')
   assert.ok(
     flatten(section('combobox/2')).some(
       node => node.type === 'TextInput' && node.text === 'xyz'
@@ -10542,26 +9860,14 @@ await check('combobox-keyboard', async () => {
 
 await check('panels', async () => {
   await launch('')
-  await click(node => node.id === 'toggle-theme-panel', 'theme panel toggle')
-  await until(
-    current => !flatten(current).some(node => node.id === 'theme-panel'),
-    'theme panel collapsed'
-  )
-  await click(node => node.id === 'toggle-theme-panel', 'theme panel toggle')
-  await until(
-    current => flatten(current).some(node => node.id === 'theme-panel'),
-    'theme panel restored'
-  )
-  await click(node => node.id === 'toggle-sidebar', 'sidebar toggle')
-  await until(
-    current => !flatten(current).some(node => node.id === 'component-list'),
-    'sidebar collapsed'
-  )
-  await click(node => node.id === 'toggle-sidebar', 'sidebar toggle')
-  await until(
-    current => flatten(current).some(node => node.id === 'component-list'),
-    'sidebar restored'
-  )
+  await clickId('toggle-theme-panel', 'theme panel toggle')
+  await waitForId('theme-panel', 'theme panel collapsed', false)
+  await clickId('toggle-theme-panel', 'theme panel toggle')
+  await waitForId('theme-panel', 'theme panel restored')
+  await clickId('toggle-sidebar', 'sidebar toggle')
+  await waitForId('component-list', 'sidebar collapsed', false)
+  await clickId('toggle-sidebar', 'sidebar toggle')
+  await waitForId('component-list', 'sidebar restored')
   console.log('Native gallery panel controls passed')
 })
 await check('pill-tabs', async () => {
@@ -10587,7 +9893,7 @@ await check('pill-tabs', async () => {
     ),
     'Counts are separate label runs'
   )
-  await click(node => node.text === 'All', 'all pill')
+  await clickText('All', 'all pill')
   const selectedLabel = () => {
     const selected = findNode(
       section('pill-tabs/0'),
@@ -10600,14 +9906,14 @@ await check('pill-tabs', async () => {
       : ''
   }
   await until(() => selectedLabel().includes('All'), 'pill click selects')
-  shell('uitest', 'uiInput', 'keyEvent', '2015')
+  pressKey('2015')
   assert.ok(selectedLabel().includes('All'), 'Pill arrows preserve selection')
-  shell('uitest', 'uiInput', 'keyEvent', '2054')
+  pressKey('2054')
   await until(
     () => selectedLabel().includes('Unread'),
     'Enter confirms the focused pill'
   )
-  shell('uitest', 'uiInput', 'keyEvent', '2049')
+  pressKey('2049')
   await until(() => {
     const tabs = findNode(
       section('pill-tabs/0'),
@@ -10668,9 +9974,7 @@ await check('stage', async () => {
   const card = findNode(scope, node => node.id === 'stage-icon/0')
   assert.ok(row, 'Native story row exists')
   assert.ok(card, 'Native stage card exists')
-  const rail = box(
-    findNode(tree(), node => node.id === 'component-list').attributes
-  )
+  const rail = box(nodeById('component-list').attributes)
   const density = (rail[2] - rail[0]) / 272
   const stage = box(card.attributes)
   assert.ok(
@@ -10696,7 +10000,7 @@ await check('stage', async () => {
 
 await check('window', async () => {
   await launch('segmented-control')
-  await click(node => node.text === 'Board', 'segment before resizing')
+  await clickText('Board', 'segment before resizing')
   const geometry = (current = tree()) => {
     const nodes = flatten(current)
     const document = nodes.find(node => node.id === 'document-column')

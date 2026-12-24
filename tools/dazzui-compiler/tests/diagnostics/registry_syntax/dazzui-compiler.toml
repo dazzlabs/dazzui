@@ -1,3 +1,0 @@
-# A table left open.
-[component.Row
-props.title = { type = "string" }

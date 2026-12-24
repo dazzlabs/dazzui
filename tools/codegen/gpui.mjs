@@ -1,8 +1,19 @@
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
-import { SUPPORT as FLUTTER_SUPPORT } from './flutter.mjs'
-import { gaps } from './support.mjs'
+import {
+  BASE_SUPPORT,
+  CHILDREN as C,
+  collectGlyphNames,
+  extendSupport,
+  gaps,
+  hasOnlyKeys,
+  rustRawString,
+  validateWindowChrome,
+  validTabsItems,
+  walkScene,
+  WINDOW_SUPPORT,
+} from './support.mjs'
 import { HarmonyReactCompiler } from './harmony-react.mjs'
 import { scenesJson } from './scenes.mjs'
 
@@ -10,165 +21,108 @@ import { scenesJson } from './scenes.mjs'
  * The GPUI example's generated sources: the stories as data, the glyphs
  * they name, and the themes the window offers — and one file in the kit
  * itself, the glyphs its components draw.
- *
- * `SUPPORT` is the contract with the GPUI scene interpreter
- * (`packages/rust/dazzui/example/src/lib/mapping.rs`), as Flutter's is with
- * its own.
  */
-export const SUPPORT = structuredClone(FLUTTER_SUPPORT)
-SUPPORT.WindowFrame = [
-  '#children',
-  'title',
-  'subtitle',
-  'platform',
-  'titleHidden',
-  'titlebar',
-  'fullSizeContent',
-  'controls',
-  'inactive',
-  'width',
-  'height',
-  'minWidth',
-  'maxWidth',
-  'minHeight',
-  'maxHeight',
-  'onClose',
-  'onMinimize',
-  'onMaximize',
-]
-SUPPORT.WindowTitlebar = [
-  'title',
-  'subtitle',
-  'titleHidden',
-  'controls',
-  'leading',
-  'toolbar',
-  'trailing',
-  'accessory',
-  'onClose',
-  'onMinimize',
-  'onMaximize',
-]
-for (const name of [
-  'WindowBody',
-  'WindowMain',
-  'WindowContent',
-  'WindowFooter',
-  'WindowPane',
-])
-  SUPPORT[name] = ['#children']
-SUPPORT.Toggle.push('pressed', 'onPressedChange')
-SUPPORT.SearchField.push('size')
-SUPPORT.NumberField.push(
-  'value',
-  'onValueChange',
-  'onValueCommitted',
-  'smallStep',
-  'largeStep',
-  'snapOnStep',
-  'allowWheelScrub',
-  'allowOutOfRange',
-  'size',
-  'state',
-  'tint',
-  'disabled',
-  'readOnly',
-  'placeholder'
-)
-SUPPORT.FieldValue = ['size', 'mono', '#children']
-SUPPORT.SidebarMenuSub = ['#children']
-SUPPORT.SidebarInput = [...SUPPORT.TextField, 'tint', 'value', 'onValueChange']
-SUPPORT.SidebarRail = ['label', 'disabled', 'onClick']
-SUPPORT.SidebarMenuSubItem = ['#children']
-SUPPORT.SidebarGroupAction = [
+const SIDEBAR_GROUP_ACTION = [
   'label',
   'size',
   'variant',
   'tint',
   'disabled',
   'onClick',
-  '#children',
+  C,
 ]
-SUPPORT.SidebarMenuAction = [...SUPPORT.SidebarGroupAction, 'showOnHover']
-SUPPORT.SidebarMenuSubButton = [
-  'icon',
-  'active',
-  'size',
-  'variant',
-  'tint',
-  'disabled',
-  'onClick',
-  '#children',
-]
-SUPPORT.SidebarMenuButton.push('size', 'variant', 'tint', 'disabled')
-SUPPORT.Tabs = [
-  'items',
-  'value',
-  'onValueChange',
-  'onClose',
+const GPUI_TEXT_FIELD = [
+  ...BASE_SUPPORT.TextField,
+  'leading',
   'trailing',
-  'aria-label',
+  'fullWidth',
 ]
-SUPPORT.ChromeBar = [
-  'width',
-  'height',
-  'padding',
-  'background',
-  'borderWidth',
-  'borderColor',
-  '#children',
-]
-SUPPORT.Checkbox.push(
-  'value',
-  'parent',
-  'readOnly',
-  'checked',
-  'onCheckedChange'
-)
-SUPPORT.CheckboxGroup = [
-  'value',
-  'defaultValue',
-  'allValues',
-  'disabled',
-  'onValueChange',
-  '#children',
-]
-SUPPORT.PreferenceGroup = ['title', 'description', '#children']
-SUPPORT.PreferenceRow = [
-  'title',
-  'subtitle',
-  'icon',
-  'align',
-  'href',
-  'onOpen',
-  '#children',
-]
-SUPPORT.PreferenceSection = ['label', 'footer', 'variant', '#children']
-SUPPORT.PreferenceDivider = ['orientation', 'tone']
-SUPPORT.PreferenceBackButton = ['onClick', '#children']
-SUPPORT.Sidebar.push(
-  'density',
-  'resizable',
-  'defaultWidth',
-  'minWidth',
-  'maxWidth',
-  'onWidthChange',
-  'onCollapse',
-  'collapseThreshold',
-  'resizeLabel'
-)
-SUPPORT.Tree.push('variant')
-SUPPORT.Card.push('padding', 'interactive')
-SUPPORT.CardHeader = ['title', 'description', 'actions', '#children']
-SUPPORT.Checkbox.push('color')
-SUPPORT.AccordionItem.push('truncate')
-SUPPORT.Collapsible.push('truncate')
-SUPPORT.Dialog.push('contained')
-SUPPORT.DialogHeader.push('leading', 'trailing', 'monoSubtitle')
-SUPPORT.EmptyState.push('icon', 'description')
-SUPPORT.SearchField.push('shortcut')
-SUPPORT.Table.push('bordered')
-SUPPORT.TextField.push('leading', 'trailing', 'fullWidth')
+
+export const SUPPORT = extendSupport(BASE_SUPPORT, {
+  replace: {
+    PreferenceGroup: ['title', 'description', C],
+    PreferenceRow: ['title', 'subtitle', 'icon', 'align', 'href', 'onOpen', C],
+    PreferenceSection: ['label', 'footer', 'variant', C],
+  },
+  add: {
+    ...WINDOW_SUPPORT,
+    Toggle: ['pressed', 'onPressedChange'],
+    SearchField: ['size', 'shortcut'],
+    NumberField: [
+      'value',
+      'onValueChange',
+      'onValueCommitted',
+      'smallStep',
+      'largeStep',
+      'snapOnStep',
+      'allowWheelScrub',
+      'allowOutOfRange',
+      'size',
+      'state',
+      'tint',
+      'disabled',
+      'readOnly',
+      'placeholder',
+    ],
+    FieldValue: ['size', 'mono', C],
+    SidebarMenuSub: [C],
+    SidebarInput: [...GPUI_TEXT_FIELD, 'tint', 'value', 'onValueChange'],
+    SidebarRail: ['label', 'disabled', 'onClick'],
+    SidebarMenuSubItem: [C],
+    SidebarGroupAction: SIDEBAR_GROUP_ACTION,
+    SidebarMenuAction: [...SIDEBAR_GROUP_ACTION, 'showOnHover'],
+    SidebarMenuSubButton: [
+      'icon',
+      'active',
+      'size',
+      'variant',
+      'tint',
+      'disabled',
+      'onClick',
+      C,
+    ],
+    SidebarMenuButton: ['size', 'variant', 'tint', 'disabled'],
+    Checkbox: [
+      'value',
+      'parent',
+      'readOnly',
+      'checked',
+      'onCheckedChange',
+      'color',
+    ],
+    CheckboxGroup: [
+      'value',
+      'defaultValue',
+      'allValues',
+      'disabled',
+      'onValueChange',
+      C,
+    ],
+    PreferenceDivider: ['orientation', 'tone'],
+    PreferenceBackButton: ['onClick', C],
+    Sidebar: [
+      'density',
+      'resizable',
+      'defaultWidth',
+      'minWidth',
+      'maxWidth',
+      'onWidthChange',
+      'onCollapse',
+      'collapseThreshold',
+      'resizeLabel',
+    ],
+    Tree: ['variant'],
+    Card: ['padding', 'interactive'],
+    CardHeader: ['title', 'description', 'actions', C],
+    AccordionItem: ['truncate'],
+    Collapsible: ['truncate'],
+    Dialog: ['contained'],
+    DialogHeader: ['leading', 'trailing', 'monoSubtitle'],
+    EmptyState: ['icon', 'description'],
+    Table: ['bordered'],
+    TextField: ['leading', 'trailing', 'fullWidth'],
+  },
+})
 
 /** Addresses for opted-in examples, without widening shared conformance. */
 export function extensionScenes(stories, shared) {
@@ -192,142 +146,49 @@ export function extensionScenes(stories, shared) {
 /** Every component and prop a story sets that GPUI does not draw. */
 export function unsupported(stories) {
   const found = gaps(stories, SUPPORT, 'GPUI')
-  const visit = (value, scene, where) => {
-    if (Array.isArray(value))
-      return value.forEach(item => visit(item, scene, where))
-    if (!value || typeof value !== 'object') return
-    if (value.$el === 'PreferenceThemeSwatches') {
-      const prop = value.props?.options
-      const options = prop?.$state ? scene.state?.[prop.$state] : prop
-      if (
-        !Array.isArray(options) ||
-        !options.every(
-          option =>
-            option &&
-            typeof option.value === 'string' &&
-            typeof option.label === 'string' &&
-            (option.theme === undefined || typeof option.theme === 'string') &&
-            Object.keys(option).every(key =>
-              ['value', 'label', 'theme'].includes(key)
-            )
-        )
-      )
-        found.push(`${where}: unmapped PreferenceThemeSwatches options`)
-    }
-    if (['WindowFrame', 'WindowTitlebar'].includes(value.$el)) {
+  const checkScene = (scene, where) =>
+    walkScene(scene, value => {
       const props = value.props ?? {}
-      if (
-        props.platform !== undefined &&
-        ![
-          'macos',
-          'macos15',
-          'windows',
-          'gnome',
-          'ubuntu',
-          'kde',
-          'omarchy',
-        ].includes(props.platform)
-      )
-        found.push(`${where}: unmapped window platform`)
-      if (
-        props.controls !== undefined &&
-        props.controls !== false &&
-        (!props.controls ||
-          typeof props.controls !== 'object' ||
-          Array.isArray(props.controls) ||
-          Object.entries(props.controls).some(
-            ([key, state]) =>
-              !['close', 'minimize', 'maximize'].includes(key) ||
-              ![true, false, 'enabled', 'disabled', 'hidden'].includes(state)
-          ))
-      )
-        found.push(`${where}: unmapped window controls`)
-      if (
-        props.titlebar !== undefined &&
-        props.titlebar !== false &&
-        (!props.titlebar ||
-          typeof props.titlebar !== 'object' ||
-          Array.isArray(props.titlebar) ||
-          Object.keys(props.titlebar).some(
-            key =>
-              !['leading', 'toolbar', 'trailing', 'accessory'].includes(key)
-          ))
-      )
-        found.push(`${where}: unmapped window titlebar`)
-      for (const key of [
-        'width',
-        'height',
-        'minWidth',
-        'maxWidth',
-        'minHeight',
-        'maxHeight',
-      ])
+      if (value.$el === 'PreferenceThemeSwatches') {
+        const prop = props.options
+        const options = prop?.$state ? scene.state?.[prop.$state] : prop
         if (
-          props[key] !== undefined &&
-          !(
-            (typeof props[key] === 'number' &&
-              Number.isFinite(props[key]) &&
-              props[key] >= 0) ||
-            (typeof props[key] === 'string' &&
-              /^\d+(?:\.\d+)?(?:px|rem|%)$/.test(props[key]))
+          !Array.isArray(options) ||
+          !options.every(
+            option =>
+              option &&
+              typeof option.value === 'string' &&
+              typeof option.label === 'string' &&
+              (option.theme === undefined ||
+                typeof option.theme === 'string') &&
+              hasOnlyKeys(option, ['value', 'label', 'theme'])
           )
         )
-          found.push(`${where}: unmapped window ${key}`)
-    }
-    if (value.$el === 'Tabs') {
-      const prop = value.props?.items
-      const items = prop?.$state ? scene.state?.[prop.$state] : prop
-      const keys = [
-        'value',
-        'label',
-        'icon',
-        'count',
-        'status',
-        'busy',
-        'detail',
-        'closable',
-        'title',
-        'disabled',
-      ]
+          found.push(`${where}: unmapped PreferenceThemeSwatches options`)
+      }
+      if (['WindowFrame', 'WindowTitlebar'].includes(value.$el))
+        validateWindowChrome(props, where, found, {
+          platformPrefix: 'unmapped',
+          otherPrefix: 'unmapped',
+        })
+      if (value.$el === 'Tabs') {
+        const items = props.items?.$state
+          ? scene.state?.[props.items.$state]
+          : props.items
+        if (!validTabsItems(items)) found.push(`${where}: unmapped Tabs items`)
+      }
       if (
-        !Array.isArray(items) ||
-        !items.every(
-          item =>
-            item &&
-            typeof item.value === 'string' &&
-            typeof item.label === 'string' &&
-            Object.keys(item).every(key => keys.includes(key)) &&
-            (item.icon === undefined || typeof item.icon?.$icon === 'string') &&
-            (item.count === undefined ||
-              (typeof item.count === 'number' &&
-                Number.isFinite(item.count))) &&
-            ['busy', 'closable', 'disabled'].every(
-              key => item[key] === undefined || typeof item[key] === 'boolean'
-            ) &&
-            ['detail', 'title'].every(
-              key => item[key] === undefined || typeof item[key] === 'string'
-            ) &&
-            (item.status === undefined ||
-              ['neutral', 'primary', 'success', 'warning', 'danger'].includes(
-                item.status
-              ))
-        )
+        value.$el === 'ChromeBar' &&
+        (props.background !== 'surface-chrome' ||
+          props.borderColor !== 'border' ||
+          props.borderWidth !== 'stroke.hairline')
       )
-        found.push(`${where}: unmapped Tabs items`)
-    }
-    if (
-      value.$el === 'ChromeBar' &&
-      (value.props.background !== 'surface-chrome' ||
-        value.props.borderColor !== 'border' ||
-        value.props.borderWidth !== 'stroke.hairline')
-    )
-      found.push(`${where}: unmapped ChromeBar tokens`)
-    Object.values(value).forEach(item => visit(item, scene, where))
-  }
+        found.push(`${where}: unmapped ChromeBar tokens`)
+    })
   for (const story of stories) {
-    visit(story.preview, story.preview, `${story.id} preview`)
+    checkScene(story.preview, `${story.id} preview`)
     for (const example of story.examples)
-      visit(example.scene, example.scene, `${story.id} / ${example.title}`)
+      checkScene(example.scene, `${story.id} / ${example.title}`)
   }
   return found
 }
@@ -366,13 +227,6 @@ const module = id =>
 /** A story's file name on GPUI. */
 export const storyFile = id => `${snake(id)}.rs`
 
-/** A string as a raw literal with enough hashes to fence it. */
-function raw(text) {
-  let hashes = '#'
-  while (text.includes(`"${hashes}`)) hashes += '#'
-  return `r${hashes}"${text}"${hashes}`
-}
-
 /**
  * A story as JSON inside a raw string, parsed once at launch — the SwiftUI
  * example's arrangement, for the same reason: a literal tree of Rust values
@@ -397,7 +251,7 @@ export function storyRs(story) {
   return `// Generated by tools/codegen from
 // packages/js/dazzui/example/src/stories/${story.sourceFile ?? `${story.id}.tsx`}. Do not edit.
 
-pub const STORY: &str = ${raw(`\n${json}\n`)};
+pub const STORY: &str = ${rustRawString(`\n${json}\n`)};
 `
 }
 
@@ -419,12 +273,14 @@ const exampleRequire = root =>
   createRequire(path.join(root, 'packages/js/dazzui/example/package.json'))
 
 let renderer
+const svgCache = new Map()
 /**
  * A Fluent glyph's SVG, exactly as React renders it: the icon component is
  * rendered to markup and its paths kept, so GPUI draws the same outline the
  * web does rather than a second source's idea of it.
  */
 export function glyphSvg(root, name) {
+  if (svgCache.has(name)) return svgCache.get(name)
   renderer ??= (() => {
     const require = exampleRequire(root)
     const React = require('react')
@@ -439,9 +295,11 @@ export function glyphSvg(root, name) {
   const grid = Number(/viewBox="0 0 (\d+) \1"/.exec(markup)?.[1])
   const paths = [...markup.matchAll(/ d="([^"]+)"/g)].map(match => match[1])
   if (!grid || !paths.length) throw new Error(`Unreadable glyph ${name}`)
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${grid} ${grid}">${paths
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${grid} ${grid}">${paths
     .map(d => `<path fill="#000" d="${d}"/>`)
     .join('')}</svg>`
+  svgCache.set(name, svg)
+  return svg
 }
 
 /** `ChevronDown12Regular` → `CHEVRON_DOWN_12_REGULAR`. */
@@ -480,7 +338,7 @@ ${names.map(name => `pub const ${constant(name)}: &str = "dazzui/${name}.svg";`)
 
 /// Every glyph above, by its asset path, as SVG.
 pub(crate) static SVGS: &[(&str, &str)] = &[
-${names.map(name => `    (${constant(name)}, ${raw(glyphSvg(root, name))}),`).join('\n')}
+${names.map(name => `    (${constant(name)}, ${rustRawString(glyphSvg(root, name))}),`).join('\n')}
 ];
 `
 }
@@ -495,22 +353,14 @@ export function glyphsRs(root, stories) {
   return `${header}
 /// The Fluent glyphs the example draws, by their React name, as SVG.
 pub static GLYPHS: &[(&str, &str)] = &[
-${[...svgs].map(([name, svg]) => `    (${JSON.stringify(name)}, ${raw(svg)}),`).join('\n')}
+${[...svgs].map(([name, svg]) => `    (${JSON.stringify(name)}, ${rustRawString(svg)}),`).join('\n')}
 ];
 `
 }
 
 export function glyphSvgs(root, stories) {
-  const names = new Set()
-  const visit = value => {
-    if (Array.isArray(value)) return value.forEach(visit)
-    if (!value || typeof value !== 'object') return
-    if (typeof value.$icon === 'string') names.add(value.$icon)
-    Object.values(value).forEach(visit)
-  }
-  visit(stories)
   const window = path.join(root, 'packages/js/dazzui/example/src/components')
-  for (const name of importedGlyphs(window)) names.add(name)
+  const names = collectGlyphNames(stories, importedGlyphs(window))
   return new Map([...names].sort().map(name => [name, glyphSvg(root, name)]))
 }
 

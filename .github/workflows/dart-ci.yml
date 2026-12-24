@@ -38,6 +38,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes libgtk-3-dev libx11-dev libxi-dev
+      - name: Analyze the Flutter package
+        working-directory: packages/dart/dazzui
+        run: flutter analyze
+      - name: Run the Flutter package test suite
+        working-directory: packages/dart/dazzui
+        run: flutter test
       - name: Every story, in light and dark, and its interactions
         working-directory: packages/dart/dazzui/example
         run: flutter test test/stories_test.dart

@@ -32,3 +32,15 @@ jobs:
       # shaders at launch draws the same thing.
       - run: cargo build --workspace --features runtime-shaders
       - run: cargo test --workspace --features runtime-shaders
+
+  nsh:
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: packages/rust/dazzui-nsh
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - run: rustup toolchain install stable --profile minimal --component rustfmt
+      - run: cargo fmt --all --check
+      - run: cargo test --workspace

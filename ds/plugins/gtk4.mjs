@@ -460,7 +460,8 @@ export function generateCSS(themes, codeFontFamily, options = {}) {
       for (const suffix of invariantRecipes) {
         const shared = minimalEntries.get(`recipe-${TINTS[0]}-${suffix}`)
         minimalEntries.set(`recipe-${suffix}`, shared)
-        for (const tint of TINTS) minimalEntries.delete(`recipe-${tint}-${suffix}`)
+        for (const tint of TINTS)
+          minimalEntries.delete(`recipe-${tint}-${suffix}`)
       }
       const keys = new Set()
       for (const id of Object.keys(patch)) {
@@ -691,7 +692,8 @@ export function generateRust(themes, minimalOverrides = null) {
       .filter(k => after.has(k))
       .sort()
       .map(
-        k => `            ${JSON.stringify(k)} => Some(${fmtRgba(after.get(k))}),`
+        k =>
+          `            ${JSON.stringify(k)} => Some(${fmtRgba(after.get(k))}),`
       )
   }
   const minimalDarkArms = minimalArms('dark')

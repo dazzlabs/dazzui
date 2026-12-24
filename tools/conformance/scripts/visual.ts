@@ -4,9 +4,17 @@ import { isDeepStrictEqual } from 'node:util'
 
 import type { Readings, Run, Scenes, Tolerances } from '../src/lib/model.ts'
 import { colourDistance } from '../src/lib/verdict.ts'
-import { decode, imagePath, validateCapture } from './capture.ts'
+import {
+  DecodeCache,
+  DEFAULT_CONCURRENCY,
+  imagePath,
+  mapPool,
+  type Raster,
+  validateCapture,
+} from './capture.ts'
 
 const json = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8'))
+
 export async function loadCapture(dir: string) {
   const run = json<Run>(join(dir, 'run.json'))
   const scope = run.scope
@@ -42,35 +50,57 @@ export async function loadCapture(dir: string) {
     (!run.incremental && !isDeepStrictEqual(scope.platforms, run.platforms))
   )
     throw new Error('Requested platforms do not match the published run')
-  const readings: Record<string, Readings> = {}
-  for (const platform of new Set(['react', ...scope.platforms])) {
+  const platforms = [...new Set(['react', ...scope.platforms])]
+  for (const platform of platforms)
     if (!/^[a-z][a-z0-9-]*$/.test(platform))
       throw new Error('Invalid platform name')
-    const root = join(dir, platform)
-    const r = json<Readings>(join(root, 'readings.json'))
-    const stamp = run.snapshots?.[platform]
-    if (!stamp || stamp.collected !== r.collected || stamp.commit !== r.commit)
-      throw new Error(`${platform}: stale snapshot`)
-    readings[platform] = await validateCapture(
-      root,
-      platform,
-      r,
-      scenes,
-      scope,
-      run.commit,
-      true
-    )
-  }
+  const readings: Record<string, Readings> = {}
+  const perPlatformConcurrency = Math.max(
+    1,
+    Math.floor(DEFAULT_CONCURRENCY / platforms.length)
+  )
+  await Promise.all(
+    platforms.map(async platform => {
+      const root = join(dir, platform)
+      const r = json<Readings>(join(root, 'readings.json'))
+      const stamp = run.snapshots?.[platform]
+      if (
+        !stamp ||
+        stamp.collected !== r.collected ||
+        stamp.commit !== r.commit
+      )
+        throw new Error(`${platform}: stale snapshot`)
+      readings[platform] = await validateCapture(
+        root,
+        platform,
+        r,
+        scenes,
+        scope,
+        run.commit,
+        true,
+        { fullDecode: false, concurrency: perPlatformConcurrency }
+      )
+    })
+  )
   function unchanged() {
     if (json<Run>(join(dir, 'run.json')).revision !== run.revision)
       throw new Error(`${dir}: run changed during verification`)
   }
   unchanged()
-  return { dir, run, scope, readings, scenes, tolerances, unchanged }
+  return {
+    dir,
+    run,
+    scope,
+    readings,
+    scenes,
+    tolerances,
+    unchanged,
+    cache: new DecodeCache(),
+    majorityCache: new Map<string, Promise<string | null>>(),
+  }
 }
 
 type Capture = Awaited<ReturnType<typeof loadCapture>>
-type Raster = Awaited<ReturnType<typeof decode>>
 
 /** Compare at native resolution. A thin outline must not disappear in the
  * average of a large canvas. Ignore rounding and hidden RGB under alpha. */
@@ -132,30 +162,18 @@ export async function compareImages(
   const label = platform + (history ? ' history' : ' vs React')
   if (!a || a.font !== b.font || a.scale !== b.scale || (!history && !a.font))
     throw new Error(`${label}: incompatible scale or font`)
-  const differences: string[] = []
-  let compared = 0
-  async function compare(id: string, left: string, right: string) {
-    const [expected, actual] = await Promise.all([
-      decode(imagePath(join(before.dir, a.platform), left)),
-      decode(imagePath(join(after.dir, b.platform), right)),
-    ])
-    const score = similarity(expected, actual)
-    compared++
-    if (score < after.tolerances.image) {
-      const dims = (r: Raster) => `${r.info.width}x${r.info.height}`
-      differences.push(
-        `${id} image ${score.toFixed(4)} < ${after.tolerances.image} (${dims(expected)} vs ${dims(actual)})`
-      )
-    }
-  }
+  const structuralDifferences: string[] = []
+  const pairs: { id: string; left: string; right: string }[] = []
+  const leftRoot = join(before.dir, a.platform)
+  const rightRoot = join(after.dir, b.platform)
   for (const theme of after.scope.themes) {
     if (history)
       for (const id of after.scope.scenes)
-        await compare(
-          theme + ' ' + id,
-          a.scenes[theme]![id]!,
-          b.scenes[theme]![id]!
-        )
+        pairs.push({
+          id: theme + ' ' + id,
+          left: imagePath(leftRoot, a.scenes[theme]![id]!),
+          right: imagePath(rightRoot, b.scenes[theme]![id]!),
+        })
     const left = a.themes[theme]!,
       right = b.themes[theme]!
     const addresses = history
@@ -166,17 +184,38 @@ export async function compareImages(
       const prior = left[address],
         current = right[address]
       if (!prior || !current) {
-        if (history) differences.push(`${id} specimen coverage changed`)
+        if (history)
+          structuralDifferences.push(`${id} specimen coverage changed`)
         continue
       }
       if (history)
         for (const [property, value] of Object.entries(prior.values))
           if (value != null && current.values[property] == null)
-            differences.push(`${id} ${property} became unread`)
-      await compare(id, prior.image!, current.image!)
+            structuralDifferences.push(`${id} ${property} became unread`)
+      pairs.push({
+        id,
+        left: imagePath(leftRoot, prior.image!),
+        right: imagePath(rightRoot, current.image!),
+      })
     }
   }
+  const compared = pairs.length
   if (!compared) throw new Error(`${label}: no comparable images`)
+  const pixelDifferences = (
+    await mapPool(pairs, DEFAULT_CONCURRENCY, async ({ id, left, right }) => {
+      const [expected, actual] = await Promise.all([
+        before.cache.get(left),
+        after.cache.get(right),
+      ])
+      const score = similarity(expected, actual)
+      if (score < after.tolerances.image) {
+        const dims = (r: Raster) => `${r.info.width}x${r.info.height}`
+        return `${id} image ${score.toFixed(4)} < ${after.tolerances.image} (${dims(expected)} vs ${dims(actual)})`
+      }
+      return null
+    })
+  ).filter((diff): diff is string => diff !== null)
+  const differences = [...structuralDifferences, ...pixelDifferences]
   console.log(
     `${label}: ${compared} image pairs, ${differences.length} differences`
   )
@@ -186,22 +225,30 @@ export async function compareImages(
 
 /** A majority of opaque pixels is unambiguous for a flat surface. Do not
  * infer text, translucent washes or strokes from the background. */
-async function majority(root: string, file: string) {
-  const { data } = await decode(imagePath(root, file))
-  let candidate = 0,
-    count = 0
-  for (let i = 0; i < data.length; i += 4) {
-    const pixel = data.readUInt32BE(i)
-    if (count === 0) candidate = pixel
-    count += pixel === candidate ? 1 : -1
+function majority(capture: Capture, root: string, file: string) {
+  const full = imagePath(root, file)
+  let pending = capture.majorityCache.get(full)
+  if (!pending) {
+    pending = (async () => {
+      const { data } = await capture.cache.get(full)
+      let candidate = 0,
+        count = 0
+      for (let i = 0; i < data.length; i += 4) {
+        const pixel = data.readUInt32BE(i)
+        if (count === 0) candidate = pixel
+        count += pixel === candidate ? 1 : -1
+      }
+      if ((candidate & 255) !== 255) return null
+      let matches = 0
+      for (let i = 0; i < data.length; i += 4)
+        if (data.readUInt32BE(i) === candidate) matches++
+      return matches > data.length / 8
+        ? '#' + (candidate >>> 8).toString(16).padStart(6, '0')
+        : null
+    })()
+    capture.majorityCache.set(full, pending)
   }
-  if ((candidate & 255) !== 255) return null
-  let matches = 0
-  for (let i = 0; i < data.length; i += 4)
-    if (data.readUInt32BE(i) === candidate) matches++
-  return matches > data.length / 8
-    ? '#' + (candidate >>> 8).toString(16).padStart(6, '0')
-    : null
+  return pending
 }
 
 /** An independent colour probe when text rasterization is not comparable. */
@@ -209,28 +256,56 @@ export async function compareFills(capture: Capture, platform: string) {
   const { dir, readings, scope, tolerances } = capture
   const ref = readings.react!,
     impl = readings[platform]!
-  const differences: string[] = []
-  let compared = 0,
-    unknown = 0
+  const jobs: {
+    theme: string
+    address: string
+    fill: string
+    refImage: string
+    implImage: string
+  }[] = []
   for (const theme of scope.themes) {
     for (const [address, entry] of Object.entries(ref.themes[theme]!)) {
       const fill = entry.values.fill
       const other = impl.themes[theme]![address]
       if (!other || typeof fill !== 'string' || !/^#[0-9a-f]{6}$/i.test(fill))
         continue
-      const expected = await majority(join(dir, 'react'), entry.image!)
+      jobs.push({
+        theme,
+        address,
+        fill,
+        refImage: entry.image!,
+        implImage: other.image!,
+      })
+    }
+  }
+  const refRoot = join(dir, 'react')
+  const implRoot = join(dir, platform)
+  const outcomes = await mapPool(
+    jobs,
+    DEFAULT_CONCURRENCY,
+    async ({ theme, address, fill, refImage, implImage }) => {
+      const expected = await majority(capture, refRoot, refImage)
       if (!expected || colourDistance(expected, fill)! >= tolerances.colour)
-        continue
-      const actual = await majority(join(dir, platform), other.image!)
-      if (!actual) {
-        unknown++
-        continue
-      }
-      compared++
+        return { kind: 'skip' as const }
+      const actual = await majority(capture, implRoot, implImage)
+      if (!actual) return { kind: 'unknown' as const }
       if (colourDistance(expected, actual)! >= tolerances.colour)
-        differences.push(
-          `${theme} ${address} background ${expected} vs ${actual}`
-        )
+        return {
+          kind: 'diff' as const,
+          diff: `${theme} ${address} background ${expected} vs ${actual}`,
+        }
+      return { kind: 'match' as const }
+    }
+  )
+  const differences: string[] = []
+  let compared = 0,
+    unknown = 0
+  for (const outcome of outcomes) {
+    if (outcome.kind === 'unknown') unknown++
+    else if (outcome.kind === 'match') compared++
+    else if (outcome.kind === 'diff') {
+      compared++
+      differences.push(outcome.diff)
     }
   }
   console.log(

@@ -8,6 +8,7 @@
     "packages": "pnpm run tokens && pnpm run components",
     "omarchy:sync": "node ds/scripts/sync-omarchy.mjs",
     "tokens": "pnpm --filter @dazzlabs/dazzui-ds build",
+    "tokens:test": "node --test ds/plugins/*.test.mjs",
     "components": "pnpm --filter @dazzlabs/dazzui build && pnpm --filter @dazzlabs/dazzui-mobile build && pnpm --filter @dazzlabs/dazzui-html build",
     "html:build": "pnpm --filter @dazzlabs/dazzui-html build",
     "contrast:test": "node --test ds/plugins/contrast.test.mjs packages/js/dazzui/example/scripts/theme-contrast.test.mjs",

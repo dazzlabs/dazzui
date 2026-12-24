@@ -18,6 +18,7 @@ import { parseArgs } from 'node:util'
 
 import {
   baseline,
+  contractAddresses,
   EVERY,
   format,
   hold,
@@ -62,6 +63,7 @@ const capture = await loadCapture(
   args.data ? pathOf(args.data) : join(here, 'data')
 )
 const { run, scope, tolerances } = capture
+const knownAddresses = contractAddresses(capture.scenes)
 const readings = Object.values(capture.readings)
 const reference = capture.readings.react!
 if (!scope.images && !args['metrics-only'])
@@ -163,15 +165,19 @@ for (const implementation of readings) {
     continue
   }
 
-  const held = hold(lines, measured)
+  const held = hold(lines, measured, knownAddresses)
   const { stale } = held
+  const unknown = held.unknown ?? []
   // A missing specimen that appeared may expose new property differences.
   // Validate the proposed replacement before writing any platform's file.
-  const next = args.prune && stale.length ? pruned(text, measured) : undefined
+  const next =
+    args.prune && (stale.length || unknown.length)
+      ? pruned(text, measured, knownAddresses)
+      : undefined
   const unexpected =
     next === undefined
       ? held.unexpected
-      : hold(parse(next), measured).unexpected
+      : hold(parse(next), measured, knownAddresses).unexpected
   const unresolved = lines.filter(line =>
     measured.themes.some(theme => {
       if (
@@ -200,11 +206,12 @@ for (const implementation of readings) {
   if (next !== undefined) {
     pending.set(file, next)
     console.log(
-      `${platform}: prepared to prune ${stale.length} lines that now pass`
+      `${platform}: prepared to prune ${stale.length + unknown.length} lines that now pass or no longer exist`
     )
   }
   const staleNow = args.prune ? [] : stale
-  if (!unexpected.length && !staleNow.length) {
+  const unknownNow = args.prune ? [] : unknown
+  if (!unexpected.length && !staleNow.length && !unknownNow.length) {
     console.log(
       `${platform}: ${measured.failing.size} failing checks over ${themes}, all listed`
     )
@@ -219,6 +226,15 @@ for (const implementation of readings) {
       console.error(`  ${failure}`)
     if (unexpected.length > SHOWN)
       console.error(`  … and ${unexpected.length - SHOWN} more`)
+  }
+  if (unknownNow.length) {
+    console.error(
+      `${platform}: ${unknownNow.length} expectations name addresses absent from scenes.json — delete them from expectations/${platform}.txt:`
+    )
+    for (const line of unknownNow.slice(0, SHOWN))
+      console.error(`  ${line.theme} ${line.address} ${line.property}`)
+    if (unknownNow.length > SHOWN)
+      console.error(`  … and ${unknownNow.length - SHOWN} more`)
   }
   if (staleNow.length) {
     console.error(
@@ -250,7 +266,11 @@ if (failed) {
  * nothing, the themes a `*` line still fails in, or the properties a
  * specimen that stopped being missing is now off in.
  */
-function pruned(text: string, measured: Measured): string {
+function pruned(
+  text: string,
+  measured: Measured,
+  knownAddresses?: ReadonlySet<string>
+): string {
   const out: string[] = []
   for (const raw of text.split('\n')) {
     const [line] = parse(raw) as (Line | undefined)[]
@@ -258,7 +278,7 @@ function pruned(text: string, measured: Measured): string {
       out.push(raw)
       continue
     }
-    const lines = replacing(line, measured)
+    const lines = replacing(line, measured, knownAddresses)
     if (lines.length === 1 && lines[0] === line) {
       out.push(raw)
       continue

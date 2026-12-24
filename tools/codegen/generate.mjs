@@ -18,23 +18,28 @@ import * as harmony from './harmony.mjs'
 import { readHarmonyReactStories } from './harmony-react.mjs'
 import * as swiftui from './swiftui.mjs'
 import * as winui from './winui.mjs'
-import { readStories, readThemes } from './stories.mjs'
+import {
+  overlayPlatformStories,
+  readBaseStories,
+  readThemes,
+} from './stories.mjs'
 import { scenesJson } from './scenes.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const check = process.argv.includes('--check')
 
-const stories = await readStories(root)
-const gpuiPortable = await readStories(root, { platform: 'gpui' })
+const base = await readBaseStories(root)
+const stories = overlayPlatformStories(base)
+const gpuiPortable = overlayPlatformStories(base, 'gpui')
 const gpuiOnly = gpui.readReactStories(root)
 const gpuiStories = [...gpuiPortable, ...gpuiOnly].sort((a, b) =>
   a.name.localeCompare(b.name)
 )
-const [flutterStories, swiftStories, winuiStories] = await Promise.all(
-  ['flutter', 'swiftui', 'winui'].map(platform =>
-    readStories(root, { platform })
-  )
-)
+const [flutterStories, swiftStories, winuiStories] = [
+  'flutter',
+  'swiftui',
+  'winui',
+].map(platform => overlayPlatformStories(base, platform))
 const gaps = [
   ...nsh
     .unsupported(stories)
@@ -167,10 +172,20 @@ outputs.set(
   `${rust}/lib/themes.rs`,
   gpui.themesRs(
     themes,
-    await fs.readFile(
-      path.join(root, 'packages/rust/dazzui/src/generated/theme_tokens.rs'),
-      'utf8'
-    )
+    await fs
+      .readFile(
+        path.join(
+          root,
+          'packages/rust/dazzui-tokens/src/generated/theme_tokens.rs'
+        ),
+        'utf8'
+      )
+      .catch(() =>
+        fs.readFile(
+          path.join(root, 'packages/rust/dazzui/src/generated/theme_tokens.rs'),
+          'utf8'
+        )
+      )
   )
 )
 outputs.set('packages/rust/dazzui/src/glyphs.rs', gpui.kitGlyphsRs(root))
@@ -254,7 +269,7 @@ ${iconFiles.map(file => `  <file>${file}</file>`).join('\n')}
 )
 for (const [file, content] of nsh.outputs(root, stories, themes))
   outputs.set(file, content)
-formatOutputs(outputs)
+await formatOutputs(outputs)
 
 /*
  * `outputs.json` records what this owns and the hash it last wrote. A file it
@@ -285,7 +300,7 @@ for (const [relative, expectedHash] of Object.entries(previous)) {
     return null
   })
   if (content === null) continue
-  if (hash(content) !== expectedHash)
+  if (hash(content.replaceAll('\r\n', '\n')) !== expectedHash)
     throw new Error(`Refusing to delete modified generated file: ${relative}`)
   if (check) stale.push(relative)
   else await fs.unlink(file)
@@ -300,19 +315,21 @@ outputs.set(
     2
   ) + '\n'
 )
-for (const [relative, content] of outputs) {
-  const file = path.join(root, relative)
-  const current = await fs.readFile(file, 'utf8').catch(error => {
-    if (error.code !== 'ENOENT') throw error
-    return null
+await Promise.all(
+  [...outputs].map(async ([relative, content]) => {
+    const file = path.join(root, relative)
+    const current = await fs.readFile(file, 'utf8').catch(error => {
+      if (error.code !== 'ENOENT') throw error
+      return null
+    })
+    if (current !== null && current.replaceAll('\r\n', '\n') === content) return
+    if (check) stale.push(relative)
+    else {
+      await fs.mkdir(path.dirname(file), { recursive: true })
+      await fs.writeFile(file, content)
+    }
   })
-  if (current === content) continue
-  if (check) stale.push(relative)
-  else {
-    await fs.mkdir(path.dirname(file), { recursive: true })
-    await fs.writeFile(file, content)
-  }
-}
+)
 if (stale.length)
   throw new Error(`Run pnpm codegen; stale outputs:\n${stale.join('\n')}`)
 console.log(

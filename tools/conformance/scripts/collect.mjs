@@ -2,16 +2,16 @@
  * Collect into isolation, then publish successful measurements. Incremental
  * runs replace only requested platform/theme/scenes; verdicts stay derived.
  */
-import { execFileSync, spawnSync } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
-import { release as osRelease } from 'node:os'
+import { availableParallelism, release as osRelease } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
 import { FAMILY_GROUPS, MODES } from '../src/lib/themes.ts'
-import { validateCapture } from './capture.ts'
+import { mapPool, validateCapture } from './capture.ts'
 import {
   json,
   lockRun,
@@ -55,6 +55,8 @@ const { values: options } = parseArgs({
     themes: { type: 'string', default: 'drawn' },
     scenes: { type: 'string' },
     'no-images': { type: 'boolean', default: false },
+    serial: { type: 'boolean', default: false },
+    concurrency: { type: 'string' },
   },
 })
 const data = resolve(options.out)
@@ -125,29 +127,76 @@ try {
       oldRun.platforms,
       collectors.map(([id]) => id)
     )
-  let failed = false
-  for (const [platform, command, args, cwd] of collectors) {
-    const out = join(staging, platform)
-    const passed = [
-      '--out',
-      out,
-      '--themes',
-      ['all', 'drawn'].includes(options.themes)
-        ? options.themes
-        : themes.join(','),
-    ]
-    if (options.scenes) passed.push('--scenes', scenes.join(','))
-    if (options['no-images']) passed.push('--no-images')
-    const result = spawnSync(command, [...args, ...passed], {
-      cwd: join(repo, cwd),
-      stdio: 'inherit',
-      env: { ...process.env, DAZZUI_CONFORMANCE_COMMIT: commit },
+  const requestedConcurrency = options.serial
+    ? 1
+    : options.concurrency
+      ? Number.parseInt(options.concurrency, 10)
+      : Math.min(collectors.length, Math.max(2, availableParallelism()))
+  if (!Number.isInteger(requestedConcurrency) || requestedConcurrency < 1)
+    throw new Error(`Invalid concurrency: ${options.concurrency}`)
+  const runCollector = (platform, command, args, cwd, streamPrefix) =>
+    new Promise(resolveRun => {
+      const child = spawn(command, args, {
+        cwd: join(repo, cwd),
+        stdio: streamPrefix ? ['ignore', 'pipe', 'pipe'] : 'inherit',
+        env: { ...process.env, DAZZUI_CONFORMANCE_COMMIT: commit },
+      })
+      const pipePrefixed = (stream, target) => {
+        if (!stream) return
+        let pending = ''
+        stream.setEncoding('utf8')
+        stream.on('data', chunk => {
+          pending += chunk
+          const lines = pending.split('\n')
+          pending = lines.pop() ?? ''
+          for (const line of lines) target.write(`[${platform}] ${line}\n`)
+        })
+        stream.on('end', () => {
+          if (pending) target.write(`[${platform}] ${pending}\n`)
+        })
+      }
+      if (streamPrefix) {
+        pipePrefixed(child.stdout, process.stdout)
+        pipePrefixed(child.stderr, process.stderr)
+      }
+      child.on('error', error => resolveRun({ status: 1, error }))
+      child.on('close', status => resolveRun({ status: status ?? 1 }))
     })
-    const file = join(out, 'readings.json')
-    if (result.status !== 0 || result.error) {
-      if (result.error) console.error(`${platform}: ${result.error.message}`)
-      failed = true
-    } else if (existsSync(file)) {
+  const parallel = requestedConcurrency > 1 && collectors.length > 1
+  let failed = false
+  const results = await mapPool(
+    collectors,
+    requestedConcurrency,
+    async ([platform, command, args, cwd]) => {
+      const out = join(staging, platform)
+      const passed = [
+        '--out',
+        out,
+        '--themes',
+        ['all', 'drawn'].includes(options.themes)
+          ? options.themes
+          : themes.join(','),
+      ]
+      if (options.scenes) passed.push('--scenes', scenes.join(','))
+      if (options['no-images']) passed.push('--no-images')
+      const result = await runCollector(
+        platform,
+        command,
+        [...args, ...passed],
+        cwd,
+        parallel
+      )
+      const file = join(out, 'readings.json')
+      if (result.status !== 0 || result.error) {
+        if (result.error) console.error(`${platform}: ${result.error.message}`)
+        failed = true
+        return null
+      }
+      if (!existsSync(file)) {
+        console.error(`${platform}: collector produced no readings`)
+        failed = true
+        return null
+      }
       const fresh = json(file)
       await validateCapture(out, platform, fresh, contract, scope, commit)
       const previous =
@@ -165,12 +214,10 @@ try {
             scenes
           )
         : undefined
-      collected.push({ platform, out, fresh, previous, gaps })
-    } else {
-      console.error(`${platform}: collector produced no readings`)
-      failed = true
+      return { platform, out, fresh, previous, gaps }
     }
-  }
+  )
+  for (const item of results) if (item) collected.push(item)
   if (failed)
     throw new Error('Collection failed; the previous run was retained')
   const platforms = options.incremental ? [...(oldRun?.platforms ?? [])] : []

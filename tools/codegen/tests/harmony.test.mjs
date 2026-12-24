@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import {
   HarmonyReactCompiler,
   readHarmonyReactStories,
@@ -29,7 +30,7 @@ test('every promised component has a native interpreter branch', () => {
 })
 
 test('WindowFrame reads all actual React scenes, scoped slots and application state', async () => {
-  const root = new URL('../../../', import.meta.url).pathname
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
   const source = fs.readFileSync(
     new URL(
       '../../../packages/js/dazzui/example/src/stories/react/window-frame.tsx',
@@ -126,7 +127,7 @@ test('WindowFrame reads all actual React scenes, scoped slots and application st
 })
 
 test('HarmonyOS story reader compiles the actual React-only Tabs page without changing the portable grammar', async () => {
-  const root = new URL('../../../', import.meta.url).pathname
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
   const source = fs.readFileSync(
     new URL(
       '../../../packages/js/dazzui/example/src/stories/react/tabs.tsx',
@@ -391,7 +392,7 @@ test('unsupported controls, props, ranges and actions stay explicit', () => {
 })
 
 test('HarmonyOS reads every actual DateRangePicker example and seals its data presets', async () => {
-  const root = new URL('../../../', import.meta.url).pathname
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
   const source = fs.readFileSync(
     new URL(
       '../../../packages/js/dazzui/example/src/stories/date-range-picker.tsx',
@@ -482,7 +483,7 @@ test('HarmonyOS reads every actual DateRangePicker example and seals its data pr
 })
 
 test('HarmonyOS reads the Calendar source dates, ranges, notes and tints without duplicating its fixtures', async () => {
-  const root = new URL('../../../', import.meta.url).pathname
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
   const source = fs.readFileSync(
     new URL(
       '../../../packages/js/dazzui/example/src/stories/calendar.tsx',

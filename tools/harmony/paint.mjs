@@ -341,21 +341,63 @@ export function checkShadowPaint(file, themes) {
   }
 }
 
+/** Expand diff-over-`lime-light` (or full) `tokens.json` into full theme maps. */
+export function expandThemes(raw) {
+  const base = raw['lime-light']
+  if (!base) return raw
+  const baseKeys = Object.keys(base).length
+  const out = {}
+  for (const [name, entry] of Object.entries(raw)) {
+    if (name === 'lime-light') {
+      out[name] = { ...base }
+      continue
+    }
+    // Full legacy theme objects already contain nearly all base keys; diff
+    // theme objects carry only overrides plus explicit `null` tombstones.
+    if (
+      'color.surface' in entry &&
+      Object.keys(entry).length > baseKeys / 2 &&
+      !Object.values(entry).includes(null)
+    ) {
+      out[name] = entry
+      continue
+    }
+    const merged = { ...base }
+    for (const [key, value] of Object.entries(entry)) {
+      if (value === null) delete merged[key]
+      else merged[key] = value
+    }
+    out[name] = merged
+  }
+  return out
+}
+
+let cachedThemes
+/** Read and expand `packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json` once. */
+export function loadThemes() {
+  if (!cachedThemes) {
+    cachedThemes = expandThemes(
+      JSON.parse(
+        fs.readFileSync(
+          new URL(
+            '../../packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
+            import.meta.url
+          ),
+          'utf8'
+        )
+      )
+    )
+  }
+  return cachedThemes
+}
+
 if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
 ) {
   const directory = process.argv[2]
   assert.ok(directory, 'Pass a measured paint-capture directory')
-  const themes = JSON.parse(
-    fs.readFileSync(
-      new URL(
-        '../../packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
-        import.meta.url
-      ),
-      'utf8'
-    )
-  )
+  const themes = loadThemes()
   const files = fs
     .readdirSync(directory)
     .filter(file => /^native-(?:shadow-|none).*\.json$/.test(file))

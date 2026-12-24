@@ -1,35 +1,17 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import { createRequire } from 'node:module'
-import { fileURLToPath, pathToFileURL } from 'node:url'
 import { readPNG } from './paint.mjs'
+import { RGBA_SNIPPET, withReferenceBrowser } from './reference.mjs'
 import { checkTextInk } from './text-ink.mjs'
 
-const repo = fileURLToPath(new URL('../../', import.meta.url))
-const example = path.join(repo, 'packages/js/dazzui/example')
-const require = createRequire(path.join(example, 'package.json'))
-const { createServer } = await import(
-  pathToFileURL(require.resolve('vite')).href
-)
-const { chromium } = require('playwright')
-const directory = path.resolve(
-  process.argv[2] ??
-    'packages/arkts/dazzui/example/entry/build/verification/window-titles'
-)
-const files = fs
-  .readdirSync(directory)
-  .filter(name => /^native-window-titles-.*\.json$/.test(name))
-assert.ok(files.length, 'Measure native window titles first')
-const fixture = path.join(example, '.build/harmony-window-titles')
-fs.mkdirSync(fixture, { recursive: true })
-fs.writeFileSync(
-  path.join(fixture, 'index.html'),
-  '<!doctype html><html><body><div id="root"></div><script type="module" src="./reference.mjs"></script></body></html>'
-)
-fs.writeFileSync(
-  path.join(fixture, 'reference.mjs'),
-  `
+const reports = []
+await withReferenceBrowser(
+  {
+    name: 'window-titles',
+    defaultDir:
+      'packages/arkts/dazzui/example/entry/build/verification/window-titles',
+    fixtureScript: `
 import { createElement as h } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
@@ -41,17 +23,7 @@ const root = createRoot(document.getElementById('root'))
 const css = document.createElement('style')
 css.textContent = 'body{margin:0;background:var(--color-surface)}#root{position:absolute;left:40px;top:40px;width:760px}'
 document.head.append(css)
-const rgba = value => {
-  // Compare submitted font colors, not a premultiplied canvas round trip.
-  // Readback changes low-alpha RGB channels even when the CSS ink is exact.
-  const rgb = /^rgba?\\(([^)]+)\\)$/.exec(value)
-  const srgb = /^color\\(srgb ([^)]+)\\)$/.exec(value)
-  if (!rgb && !srgb) throw new Error('Unsupported computed font color: ' + value)
-  const parts = (rgb ?? srgb)[1].split(/[\\s,/]+/).filter(Boolean)
-  const c = parts.slice(0,3).map(n => Math.round(parseFloat(n) * (srgb || n.endsWith('%') ? n.endsWith('%') ? 2.55 : 255 : 1)))
-  c.push(parts.length === 4 ? Math.round(parseFloat(parts[3]) * (parts[3].endsWith('%') ? 2.55 : 255)) : 255)
-  return '#' + [c[3], ...c.slice(0,3)].map(n => n.toString(16).padStart(2,'0')).join('').toUpperCase()
-}
+${RGBA_SNIPPET}
 const text = node => {
   const style = getComputedStyle(node), bounds = node.getBoundingClientRect()
   return { text: node.textContent, size: parseFloat(style.fontSize), leading: parseFloat(style.lineHeight),
@@ -75,149 +47,131 @@ window.measureWindowTitles = async (theme, section) => {
       icon: icon ? { color: rgba(getComputedStyle(icon).color), width: parseFloat(getComputedStyle(icon).width), height: parseFloat(getComputedStyle(icon).height) } : undefined }
   })
 }
-`
-)
-const server = await createServer({
-  root: example,
-  logLevel: 'warn',
-  server: { host: '127.0.0.1', port: 0 },
-})
-await server.listen()
-let browser
-const reports = []
-try {
-  browser = await chromium.launch({
-    executablePath: process.env.DAZZUI_CHROMIUM_EXECUTABLE || undefined,
-  })
-  for (const file of files) {
-    const native = JSON.parse(
-      fs.readFileSync(path.join(directory, file), 'utf8')
-    )
-    const page = await browser.newPage({
-      viewport: { width: 1000, height: 1000 },
-    })
-    try {
-      await page.goto(
-        new URL(
-          '.build/harmony-window-titles/index.html',
-          server.resolvedUrls.local[0]
-        ).href
-      )
-      await page.waitForFunction(() => window.measureWindowTitles)
-      const comparisons = []
-      for (const section of new Set(
-        native.frames.map(frame => frame.section)
-      )) {
-        const references = await page.evaluate(
-          ({ theme, section }) => window.measureWindowTitles(theme, section),
-          { theme: native.theme, section }
-        )
-        for (const frame of native.frames.filter(
-          frame => frame.section === section
+`,
+  },
+  async ({ directory, openPage, readJSON, writeJSON }) => {
+    const files = fs
+      .readdirSync(directory)
+      .filter(name => /^native-window-titles-.*\.json$/.test(name))
+    assert.ok(files.length, 'Measure native window titles first')
+    for (const file of files) {
+      const native = readJSON(file)
+      const { page } = await openPage({
+        viewport: { width: 1000, height: 1000 },
+      })
+      try {
+        await page.waitForFunction(() => window.measureWindowTitles)
+        const comparisons = []
+        for (const section of new Set(
+          native.frames.map(frame => frame.section)
         )) {
-          const expected = references[frame.index]
-          assert.equal(frame.platform, expected.platform)
-          const compare = (actual, expected) => {
-            const attrs = actual.native.$attrs
-            const measured = {
-              size: parseFloat(attrs.fontSize),
-              leading: parseFloat(attrs.lineHeight),
-              weight: Number(attrs.fontWeight),
-              color: attrs.fontColor,
+          const references = await page.evaluate(
+            ({ theme, section }) => window.measureWindowTitles(theme, section),
+            { theme: native.theme, section }
+          )
+          for (const frame of native.frames.filter(
+            frame => frame.section === section
+          )) {
+            const expected = references[frame.index]
+            assert.equal(frame.platform, expected.platform)
+            const compare = (actual, expected) => {
+              const attrs = actual.native.$attrs
+              const measured = {
+                size: parseFloat(attrs.fontSize),
+                leading: parseFloat(attrs.lineHeight),
+                weight: Number(attrs.fontWeight),
+                color: attrs.fontColor,
+              }
+              const passed =
+                actual.text === expected.text &&
+                Math.abs(measured.size - expected.size) <= 0.05 &&
+                Math.abs(measured.leading - expected.leading) <= 0.05 &&
+                measured.weight === expected.weight &&
+                measured.color === expected.color
+              return { expected, measured, passed }
             }
-            const passed =
-              actual.text === expected.text &&
-              Math.abs(measured.size - expected.size) <= 0.05 &&
-              Math.abs(measured.leading - expected.leading) <= 0.05 &&
-              measured.weight === expected.weight &&
-              measured.color === expected.color
-            return { expected, measured, passed }
+            let inkPaint
+            if (section === 4 && frame.platform === 'windows')
+              assert.ok(
+                frame.inkPaint,
+                'Capture the real title/body ink with the current window-title check'
+              )
+            if (frame.inkPaint) {
+              assert.equal(frame.inkPaint.title.text, expected.title.text)
+              assert.equal(frame.inkPaint.body.text, expected.body.text)
+              const raster = readPNG(
+                fs.readFileSync(path.join(directory, frame.inkPaint.file))
+              )
+              const title = checkTextInk(
+                raster,
+                frame.inkPaint.title.bounds,
+                expected.title.color,
+                expected.background
+              )
+              const body = checkTextInk(
+                raster,
+                frame.inkPaint.body.bounds,
+                expected.body.color,
+                expected.background
+              )
+              inkPaint = { title, body, passed: title.passed && body.passed }
+            }
+            comparisons.push({
+              section,
+              index: frame.index,
+              platform: frame.platform,
+              title: compare(frame.title, expected.title),
+              inkPaint,
+              subtitle: frame.subtitle
+                ? compare(frame.subtitle, expected.subtitle)
+                : undefined,
+              icon: frame.icon
+                ? (() => {
+                    const measured = {
+                      color: frame.icon.$attrs.fillColor,
+                      width: parseFloat(frame.icon.$attrs.width),
+                      height: parseFloat(frame.icon.$attrs.height),
+                    }
+                    return {
+                      expected: expected.icon,
+                      measured,
+                      passed:
+                        measured.color === expected.icon.color &&
+                        Math.abs(measured.width - expected.icon.width) <=
+                          0.05 &&
+                        Math.abs(measured.height - expected.icon.height) <=
+                          0.05,
+                    }
+                  })()
+                : undefined,
+            })
           }
-          let inkPaint
-          if (section === 4 && frame.platform === 'windows')
-            assert.ok(
-              frame.inkPaint,
-              'Capture the real title/body ink with the current window-title check'
-            )
-          if (frame.inkPaint) {
-            assert.equal(frame.inkPaint.title.text, expected.title.text)
-            assert.equal(frame.inkPaint.body.text, expected.body.text)
-            const raster = readPNG(
-              fs.readFileSync(path.join(directory, frame.inkPaint.file))
-            )
-            const title = checkTextInk(
-              raster,
-              frame.inkPaint.title.bounds,
-              expected.title.color,
-              expected.background
-            )
-            const body = checkTextInk(
-              raster,
-              frame.inkPaint.body.bounds,
-              expected.body.color,
-              expected.background
-            )
-            inkPaint = { title, body, passed: title.passed && body.passed }
-          }
-          comparisons.push({
-            section,
-            index: frame.index,
-            platform: frame.platform,
-            title: compare(frame.title, expected.title),
-            inkPaint,
-            subtitle: frame.subtitle
-              ? compare(frame.subtitle, expected.subtitle)
-              : undefined,
-            icon: frame.icon
-              ? (() => {
-                  const measured = {
-                    color: frame.icon.$attrs.fillColor,
-                    width: parseFloat(frame.icon.$attrs.width),
-                    height: parseFloat(frame.icon.$attrs.height),
-                  }
-                  return {
-                    expected: expected.icon,
-                    measured,
-                    passed:
-                      measured.color === expected.icon.color &&
-                      Math.abs(measured.width - expected.icon.width) <= 0.05 &&
-                      Math.abs(measured.height - expected.icon.height) <= 0.05,
-                  }
-                })()
-              : undefined,
+          await page.screenshot({
+            path: path.join(
+              directory,
+              'react-window-titles-' + native.theme + '-' + section + '.png'
+            ),
+            fullPage: true,
           })
         }
-        await page.screenshot({
-          path: path.join(
-            directory,
-            'react-window-titles-' + native.theme + '-' + section + '.png'
+        const report = {
+          theme: native.theme,
+          frames: comparisons,
+          passed: comparisons.every(
+            frame =>
+              frame.title.passed &&
+              (frame.subtitle?.passed ?? true) &&
+              (frame.icon?.passed ?? true) &&
+              (frame.inkPaint?.passed ?? true)
           ),
-          fullPage: true,
-        })
+        }
+        reports.push(report)
+        console.log(JSON.stringify(report))
+      } finally {
+        await page.close()
       }
-      const report = {
-        theme: native.theme,
-        frames: comparisons,
-        passed: comparisons.every(
-          frame =>
-            frame.title.passed &&
-            (frame.subtitle?.passed ?? true) &&
-            (frame.icon?.passed ?? true) &&
-            (frame.inkPaint?.passed ?? true)
-        ),
-      }
-      reports.push(report)
-      console.log(JSON.stringify(report))
-    } finally {
-      await page.close()
     }
+    writeJSON('reference-results.json', reports)
   }
-} finally {
-  await browser?.close()
-  await server.close()
-}
-fs.writeFileSync(
-  path.join(directory, 'reference-results.json'),
-  JSON.stringify(reports, null, 2)
 )
 if (reports.some(report => !report.passed)) process.exitCode = 1

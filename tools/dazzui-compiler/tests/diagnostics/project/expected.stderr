@@ -1,9 +1,0 @@
-error: page `P` is defined twice
-  --> page.rs:47:10
-   |
-47 |     page P(model: M) {
-   |          ^
-   |
-help: the first is at page.rs:41
-
-error: could not compile due to 1 previous error

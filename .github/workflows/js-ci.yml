@@ -57,7 +57,14 @@ jobs:
       - run: pnpm codegen:check
       - run: pnpm codegen:test
       - run: pnpm packages
+      - run: pnpm tokens:test
       - run: pnpm --filter @dazzlabs/dazzui-example exec playwright install --with-deps --only-shell chromium
+      - run: pnpm html:test
+      - run: pnpm --filter @dazzlabs/dazzui test
+      - run: pnpm --filter @dazzlabs/dazzui-mobile test
+      - run: pnpm --filter @dazzlabs/dazzui-conformance test
+      - run: pnpm harmony:test
+      - run: pnpm harmony:mobile:test
       - run: pnpm contrast:test
       - run: pnpm typecheck
       - run: pnpm lint

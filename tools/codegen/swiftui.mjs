@@ -1,20 +1,26 @@
-import { SUPPORT as FLUTTER_SUPPORT } from './flutter.mjs'
-import { gaps } from './support.mjs'
+import {
+  BASE_SUPPORT,
+  CHILDREN,
+  collectGlyphNames,
+  extendSupport,
+  gaps,
+} from './support.mjs'
 
 /*
  * The SwiftUI example's generated sources: the stories as data, the glyphs
  * they name, and the themes the window offers.
  *
  * `SUPPORT` is the contract with the SwiftUI scene interpreter
- * (`Example/Sources/Example/Lib/Mapping.swift`), as Flutter's is with its
- * own. The two draw the same components today, so the list starts as
- * Flutter's; it is SwiftUI's to narrow or widen.
+ * (`Example/Sources/Example/Lib/Mapping.swift`), derived from `BASE_SUPPORT`.
  */
-export const SUPPORT = structuredClone(FLUTTER_SUPPORT)
 // The SwiftUI gallery maps section framing but omits heading action slots.
-SUPPORT.PreferenceGroup = ['title', 'description', '#children']
-SUPPORT.PreferenceRow = ['title', 'subtitle', 'onOpen', '#children']
-SUPPORT.PreferenceSection = ['label', 'footer', 'variant', '#children']
+export const SUPPORT = extendSupport(BASE_SUPPORT, {
+  replace: {
+    PreferenceGroup: ['title', 'description', CHILDREN],
+    PreferenceRow: ['title', 'subtitle', 'onOpen', CHILDREN],
+    PreferenceSection: ['label', 'footer', 'variant', CHILDREN],
+  },
+})
 
 /** Every component and prop a story sets that SwiftUI does not draw. */
 export const unsupported = stories => gaps(stories, SUPPORT, 'SwiftUI')
@@ -103,14 +109,7 @@ ${stories.map(story => `    ${member(story.id)},`).join('\n')}
 }
 
 export function glyphsSwift(stories) {
-  const names = new Set()
-  const visit = value => {
-    if (Array.isArray(value)) return value.forEach(visit)
-    if (!value || typeof value !== 'object') return
-    if (typeof value.$icon === 'string') names.add(value.$icon)
-    Object.values(value).forEach(visit)
-  }
-  visit(stories)
+  const names = collectGlyphNames(stories)
   const swift = name => name.replace(/^./, letter => letter.toLowerCase())
   return `${header}import FluentIcons
 

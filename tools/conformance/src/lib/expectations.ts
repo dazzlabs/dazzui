@@ -1,4 +1,4 @@
-import type { Readings, Tolerances } from './model'
+import type { Readings, Scenes, Tolerances } from './model'
 import { checks } from './verdict.ts'
 
 /*
@@ -83,15 +83,38 @@ export function measure(
   return { themes, held, failing, passed, unread }
 }
 
+/** Every specimen address defined by the shared scene contract. */
+export function contractAddresses(scenes: Scenes): Set<string> {
+  const addresses = new Set<string>()
+  for (const story of scenes.stories)
+    for (const scene of story.scenes)
+      for (const specimen of scene.specimens) addresses.add(specimen.address)
+  return addresses
+}
+
+/** Expectation lines whose address does not exist in the scene contract. */
+export function deadLines(
+  lines: readonly Line[],
+  knownAddresses: ReadonlySet<string>
+): Line[] {
+  return lines.filter(line => !knownAddresses.has(line.address))
+}
+
 export interface Held {
   /** Failing checks no line lists. */
   unexpected: string[]
   /** Lines that no longer fail, with what now passes. */
   stale: { line: Line; passes: string[] }[]
+  /** Lines naming specimen addresses absent from `scenes.json`. */
+  unknown?: Line[]
 }
 
 /** A run held to a platform's lines: what fails unlisted, and what is listed and passes. */
-export function hold(lines: readonly Line[], measured: Measured): Held {
+export function hold(
+  lines: readonly Line[],
+  measured: Measured,
+  knownAddresses?: ReadonlySet<string>
+): Held {
   const listed = new Set(lines.map(key))
   const unexpected = [...measured.failing].filter(failure => {
     const [, address, property] = failure.split(' ')
@@ -101,7 +124,12 @@ export function hold(lines: readonly Line[], measured: Measured): Held {
     )
   })
   const stale: Held['stale'] = []
+  const unknown: Line[] = []
   for (const line of lines) {
+    if (knownAddresses && !knownAddresses.has(line.address)) {
+      unknown.push(line)
+      continue
+    }
     // A line about something this run did not measure says nothing either way.
     const themes = (
       line.theme === EVERY ? measured.themes : [line.theme]
@@ -111,7 +139,9 @@ export function hold(lines: readonly Line[], measured: Measured): Held {
     )
     if (passes.length) stale.push({ line, passes })
   }
-  return { unexpected: unexpected.sort(), stale }
+  return knownAddresses
+    ? { unexpected: unexpected.sort(), stale, unknown }
+    : { unexpected: unexpected.sort(), stale }
 }
 
 /** Lines for every failing check, `*` where a check fails in every measured theme. */
@@ -140,7 +170,12 @@ export function baseline(measured: Measured): Line[] {
  * such. A `*`-theme line that still fails in some themes keeps a line for
  * each of them.
  */
-export function replacing(line: Line, measured: Measured): Line[] {
+export function replacing(
+  line: Line,
+  measured: Measured,
+  knownAddresses?: ReadonlySet<string>
+): Line[] {
+  if (knownAddresses && !knownAddresses.has(line.address)) return []
   const [held] = hold([line], measured).stale
   if (!held) return [line]
   const still =
@@ -174,8 +209,12 @@ export function replacing(line: Line, measured: Measured): Line[] {
 }
 
 /** The lines left once what now passes is taken out. */
-export function prune(lines: readonly Line[], measured: Measured): Line[] {
-  return lines.flatMap(line => replacing(line, measured))
+export function prune(
+  lines: readonly Line[],
+  measured: Measured,
+  knownAddresses?: ReadonlySet<string>
+): Line[] {
+  return lines.flatMap(line => replacing(line, measured, knownAddresses))
 }
 
 /** Addresses in the order a story reads — `button/2/10` after `button/2/9`. */
@@ -184,10 +223,20 @@ function sort(lines: Line[]): Line[] {
   return lines.sort(
     (a, b) =>
       collator.compare(a.address, b.address) ||
-      (a.property === EVERY ? -1 : b.property === EVERY ? 1 : 0) ||
-      a.property.localeCompare(b.property) ||
-      (a.theme === EVERY ? -1 : b.theme === EVERY ? 1 : 0) ||
-      a.theme.localeCompare(b.theme)
+      (a.property === b.property
+        ? 0
+        : a.property === EVERY
+          ? -1
+          : b.property === EVERY
+            ? 1
+            : a.property.localeCompare(b.property)) ||
+      (a.theme === b.theme
+        ? 0
+        : a.theme === EVERY
+          ? -1
+          : b.theme === EVERY
+            ? 1
+            : a.theme.localeCompare(b.theme))
   )
 }
 

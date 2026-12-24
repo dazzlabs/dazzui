@@ -1,278 +1,67 @@
-import { gaps, CHILDREN as C } from './support.mjs'
+import {
+  BASE_SUPPORT,
+  CHILDREN as C,
+  extendSupport,
+  gaps,
+  hasOnlyKeys,
+  walkScene,
+} from './support.mjs'
 import { glyphSvgs, glyphSvg, kitGlyphNames } from './gpui.mjs'
 
 // Keep this list beside the native scene mapper: a listed prop must be read.
-export const SUPPORT = {
-  ActionBar: [C, 'align'],
-  FormField: [C, 'label', 'hint', 'state', 'tint'],
-  Preferences: [C],
-  PreferenceGroup: [C, 'title', 'description', 'action'],
-  PreferenceSection: [C, 'label', 'footer', 'action'],
-  PreferenceRow: [C, 'title', 'subtitle', 'icon', 'onOpen', 'tint'],
-  Menu: ['trigger', 'items'],
-  KeyCap: [C, 'variant', 'size'],
-  SectionLabel: [C, 'faint', 'tint'],
-  EmptyState: [C, 'title', 'action'],
-  Avatar: ['name', 'size', 'shape', 'tint', 'fallback', 'src'],
-  Callout: [C, 'title', 'icon', 'action', 'size', 'tint'],
-  Collapsible: [C, 'title', 'defaultOpen', 'open', 'onOpenChange'],
-  RadioGroup: [
-    'options',
-    'value',
-    'defaultValue',
-    'onValueChange',
-    'size',
-    'tint',
-    'aria-label',
-  ],
-  SegmentedControl: [
-    'items',
-    'value',
-    'defaultValue',
-    'onValueChange',
-    'size',
-    'tint',
-    'stretch',
-    'aria-label',
-  ],
-  Row: [C, 'gap', 'align', 'justify', 'width'],
-  Col: [C, 'gap', 'align', 'width'],
-  Frame: [C, 'width', 'height'],
-  Text: [C, 'strong', 'tone', 'tint'],
-  Button: [
-    C,
-    'size',
-    'variant',
-    'tint',
-    'disabled',
-    'fullWidth',
-    'shortcut',
-    'onClick',
-  ],
-  IconButton: [C, 'size', 'variant', 'tint', 'disabled', 'label', 'onClick'],
-  Icon: ['icon', 'size'],
-  Badge: [C, 'size', 'variant', 'tint'],
-  Card: [C, 'size', 'variant'],
-  Checkbox: [
-    C,
-    'size',
-    'tint',
-    'disabled',
-    'checked',
-    'defaultChecked',
-    'indeterminate',
-    'note',
-    'onCheckedChange',
-  ],
-  Switch: [
-    'size',
-    'tint',
-    'disabled',
-    'checked',
-    'defaultChecked',
-    'onCheckedChange',
-    'aria-label',
-  ],
-  Toggle: [
-    C,
-    'size',
-    'variant',
-    'tint',
-    'disabled',
-    'pressed',
-    'defaultPressed',
-    'onPressedChange',
-    'label',
-  ],
-  TextField: [
-    'size',
-    'tint',
-    'disabled',
-    'value',
-    'defaultValue',
-    'onValueChange',
-    'placeholder',
-    'readOnly',
-    'mono',
-    'state',
-    'aria-label',
-  ],
-  Select: [
-    'size',
-    'tint',
-    'disabled',
-    'value',
-    'defaultValue',
-    'onValueChange',
-    'placeholder',
-    'options',
-    'aria-label',
-  ],
-  Slider: [
-    'size',
-    'tint',
-    'disabled',
-    'value',
-    'defaultValue',
-    'onValueChange',
-    'min',
-    'max',
-    'step',
-    'aria-label',
-  ],
-  Progress: ['size', 'tint', 'value', 'aria-label'],
-  Divider: ['orientation'],
-}
-
-Object.assign(SUPPORT, {
-  Accordion: [
-    C,
-    'value',
-    'defaultValue',
-    'onValueChange',
-    'multiple',
-    'divided',
-  ],
-  AccordionItem: [C, 'value', 'title'],
-  AvatarGroup: [C, 'max'],
-  Code: [C],
-  CodeBlock: ['code', 'language', 'title', 'copyable', 'lineNumbers'],
-  NumberField: [
-    'defaultValue',
-    'min',
-    'max',
-    'step',
-    'unit',
-    'aria-label',
-    'onValueChange',
-  ],
-  OtpField: [
-    'length',
-    'groupAfter',
-    'size',
-    'state',
-    'aria-label',
-    'onValueChange',
-  ],
-  SearchField: ['value', 'placeholder', 'aria-label', 'onValueChange'],
-  Combobox: [
-    'options',
-    'defaultValue',
-    'placeholder',
-    'clearable',
-    'empty',
-    'onValueChange',
-  ],
-  Skeleton: ['width', 'height', 'shape'],
-  SkeletonText: ['lines'],
-  Spinner: ['size', 'onAccent'],
-  Meter: ['value', 'label', 'showValue', 'size', 'tint', 'aria-label'],
-  StepList: [C],
-  Step: ['label', 'meta', 'status'],
-  Table: [C],
-  TableHead: [C],
-  TableRow: [C],
-  TableCell: [C, 'head', 'align'],
-  OptionCard: [C, 'title', 'description', 'selected', 'disabled', 'onClick'],
-  Link: [C, 'href', 'external', 'tint', 'underline'],
-  PillTabs: ['items', 'value', 'defaultValue', 'onValueChange', 'aria-label'],
-  ToggleGroup: [
-    'items',
-    'value',
-    'multiple',
-    'size',
-    'aria-label',
-    'onValueChange',
-  ],
-  Tag: [C, 'tint', 'selected', 'onSelectedChange', 'onRemove'],
-  Dialog: [C, 'trigger', 'width', 'tone'],
-  DialogHeader: ['title', 'subtitle'],
-  DialogBody: [C],
-  DialogFooter: [C],
-  DialogClose: ['render'],
-  Drawer: [C, 'trigger', 'title', 'description', 'side', 'footer'],
-  DrawerClose: ['render'],
-  Popover: [C, 'trigger', 'title', 'description', 'side', 'width'],
-  PopoverClose: ['render'],
-  PreviewCard: [C, 'trigger', 'width'],
-  Tooltip: [C, 'label', 'side'],
+export const SUPPORT = extendSupport(BASE_SUPPORT, {
+  omit: {
+    PreferenceThemeSwatches: true,
+    Select: ['state'],
+    AvatarGroup: ['size'],
+    Calendar: ['navigation', 'aria-label'],
+    DateRangePicker: ['weekStartsOn'],
+    Autocomplete: ['size'],
+    Tree: ['expanded', 'onExpandedChange', 'tint'],
+  },
+  add: {
+    FormField: ['tint'],
+    EmptyState: [C],
+    Avatar: ['tint', 'fallback', 'src'],
+    Callout: ['icon'],
+    Collapsible: ['open', 'onOpenChange'],
+    RadioGroup: ['value', 'onValueChange', 'tint'],
+    SegmentedControl: ['defaultValue', 'tint', 'stretch'],
+    IconButton: ['disabled', 'onClick'],
+    Checkbox: ['checked', 'onCheckedChange'],
+    Switch: ['checked', 'onCheckedChange'],
+    Toggle: ['tint', 'disabled', 'pressed', 'onPressedChange'],
+    TextField: ['tint', 'value', 'onValueChange'],
+    Slider: [
+      'tint',
+      'disabled',
+      'value',
+      'onValueChange',
+      'min',
+      'max',
+      'step',
+    ],
+    Accordion: ['value', 'onValueChange'],
+    NumberField: ['onValueChange'],
+    OtpField: ['onValueChange'],
+    Combobox: ['onValueChange'],
+    OptionCard: [C],
+    PillTabs: ['value', 'onValueChange'],
+    Autocomplete: ['onValueChange'],
+  },
 })
-Object.assign(SUPPORT, {
-  Calendar: [
-    'value',
-    'defaultValue',
-    'onValueChange',
-    'mode',
-    'months',
-    'weekStartsOn',
-    'today',
-    'min',
-    'max',
-    'size',
-    'tint',
-  ],
-  DateRangePicker: [
-    'value',
-    'defaultValue',
-    'onValueChange',
-    'today',
-    'months',
-    'presets',
-    'durations',
-    'timeStep',
-    'disabled',
-    'state',
-    'size',
-    'tint',
-    'aria-label',
-  ],
-  ToastProvider: [C],
-  ToastViewport: ['placement'],
-  Form: [C, 'onSubmit'],
-  Fieldset: [C, 'legend'],
-  Autocomplete: ['items', 'placeholder', 'onValueChange'],
-  ShortcutRecorder: [
-    'value',
-    'disabled',
-    'state',
-    'onValueChange',
-    'onClear',
-    'aria-label',
-  ],
-  Splitter: [C, 'orientation'],
-  SplitterPanel: [C, 'defaultSize', 'minSize', 'maxSize'],
-  Tree: [
-    'items',
-    'defaultExpanded',
-    'selected',
-    'onSelectedChange',
-    'size',
-    'aria-label',
-  ],
-  ContextMenu: [C, 'items'],
-  Menubar: ['menus'],
-  SidebarProvider: [C],
-  Sidebar: [C, 'variant', 'collapsible'],
-  SidebarHeader: [C],
-  SidebarContent: [C],
-  SidebarGroup: [C],
-  SidebarGroupContent: [C],
-  SidebarGroupLabel: [C],
-  SidebarMenu: [C],
-  SidebarMenuItem: [C],
-  SidebarMenuButton: [C, 'icon', 'active', 'tooltip', 'onClick'],
-  SidebarMenuBadge: [C],
-  SidebarInset: [C],
-  SidebarTrigger: [],
-})
-SUPPORT.Button.push('type')
-SUPPORT.Slider.push('showValue')
 
-SUPPORT.TextField.push('multiline', 'rows', 'type', 'required')
-SUPPORT.Collapsible.push('meta')
-SUPPORT.SegmentedControl.push('iconOnly', 'activeStyle')
-SUPPORT.Progress.push('gradient')
-SUPPORT.Divider.push('tone')
+const MENU_KEYS = [
+  'label',
+  'icon',
+  'shortcut',
+  'disabled',
+  'onSelect',
+  'checked',
+  'items',
+]
+const CHOICE_KEYS = ['value', 'label', 'disabled', 'icon', 'hint', 'count']
+const TREE_KEYS = ['id', 'label', 'icon', 'meta', 'disabled', 'children']
 
 export function sceneGaps(id, scene) {
   const problems = gaps(
@@ -280,115 +69,79 @@ export function sceneGaps(id, scene) {
     SUPPORT,
     'Native Shell'
   )
-  const visit = value => {
-    if (!value || typeof value !== 'object') return
-    if (value.$el === 'Badge' && value.props?.variant === 'weak')
-      problems.push(`${id}: Badge variant ${value.props.variant} is not mapped`)
+  const validMenu = items =>
+    Array.isArray(items) &&
+    items.every(item =>
+      item.type === 'separator'
+        ? hasOnlyKeys(item, ['type'])
+        : typeof item.label === 'string' &&
+          hasOnlyKeys(item, MENU_KEYS) &&
+          (!item.items || validMenu(item.items))
+    )
+  const validTree = items =>
+    Array.isArray(items) &&
+    items.every(
+      o =>
+        typeof o.id === 'string' &&
+        typeof o.label === 'string' &&
+        hasOnlyKeys(o, TREE_KEYS) &&
+        (!o.children || validTree(o.children))
+    )
+  const validSelect = items =>
+    Array.isArray(items) &&
+    items.every(o =>
+      o.options
+        ? typeof o.label === 'string' &&
+          hasOnlyKeys(o, ['label', 'options']) &&
+          validSelect(o.options)
+        : typeof o.label === 'string' &&
+          hasOnlyKeys(o, ['value', 'label', 'disabled'])
+    )
+
+  walkScene(scene, value => {
+    const props = value.props ?? {}
+    if (value.$el === 'Badge' && props.variant === 'weak')
+      problems.push(`${id}: Badge variant ${props.variant} is not mapped`)
     if (value.$el === 'RadioGroup') {
-      const items = value.props?.items ?? value.props?.options
+      const items = props.items ?? props.options
       if (
         !Array.isArray(items) ||
         items.some(
           o =>
             typeof o.label !== 'string' ||
-            Object.keys(o).some(
-              k => !['value', 'label', 'disabled'].includes(k)
-            )
+            !hasOnlyKeys(o, ['value', 'label', 'disabled'])
         )
       )
         problems.push(`${id}: rich choice items are not mapped`)
     }
     if (['Menu', 'ContextMenu', 'Menubar'].includes(value.$el)) {
-      const validMenu = items =>
-        Array.isArray(items) &&
-        items.every(item =>
-          item.type === 'separator'
-            ? Object.keys(item).every(k => k === 'type')
-            : typeof item.label === 'string' &&
-              Object.keys(item).every(k =>
-                [
-                  'label',
-                  'icon',
-                  'shortcut',
-                  'disabled',
-                  'onSelect',
-                  'checked',
-                  'items',
-                ].includes(k)
-              ) &&
-              (!item.items || validMenu(item.items))
-        )
       const valid =
         value.$el === 'Menubar'
-          ? Array.isArray(value.props?.menus) &&
-            value.props.menus.every(
+          ? Array.isArray(props.menus) &&
+            props.menus.every(
               m =>
                 typeof m.label === 'string' &&
-                Object.keys(m).every(k => ['label', 'items'].includes(k)) &&
+                hasOnlyKeys(m, ['label', 'items']) &&
                 validMenu(m.items)
             )
-          : validMenu(value.props?.items)
+          : validMenu(props.items)
       if (!valid) problems.push(`${id}: unsupported menu item data`)
     }
     if (['SegmentedControl', 'PillTabs', 'ToggleGroup'].includes(value.$el)) {
-      const items = value.props?.items
       if (
-        !Array.isArray(items) ||
-        items.some(
-          o =>
-            typeof o.value !== 'string' ||
-            Object.keys(o).some(
-              k =>
-                ![
-                  'value',
-                  'label',
-                  'disabled',
-                  'icon',
-                  'hint',
-                  'count',
-                ].includes(k)
-            )
+        !Array.isArray(props.items) ||
+        props.items.some(
+          o => typeof o.value !== 'string' || !hasOnlyKeys(o, CHOICE_KEYS)
         )
       )
         problems.push(`${id}: unsupported choice item data`)
     }
-    if (value.$el === 'Tree') {
-      const validTree = items =>
-        Array.isArray(items) &&
-        items.every(
-          o =>
-            typeof o.id === 'string' &&
-            typeof o.label === 'string' &&
-            Object.keys(o).every(k =>
-              ['id', 'label', 'icon', 'meta', 'disabled', 'children'].includes(
-                k
-              )
-            ) &&
-            (!o.children || validTree(o.children))
-        )
-      if (!validTree(value.props?.items))
-        problems.push(`${id}: unsupported tree item data`)
-    }
+    if (value.$el === 'Tree' && !validTree(props.items))
+      problems.push(`${id}: unsupported tree item data`)
     if (value.$el === 'Select' || value.$el === 'Combobox') {
-      const options = value.props?.options
-      const valid = items =>
-        Array.isArray(items) &&
-        items.every(o =>
-          o.options
-            ? typeof o.label === 'string' &&
-              Object.keys(o).every(k => ['label', 'options'].includes(k)) &&
-              valid(o.options)
-            : typeof o.label === 'string' &&
-              Object.keys(o).every(k =>
-                ['value', 'label', 'disabled'].includes(k)
-              )
-        )
-      if (!valid(options))
+      if (!validSelect(props.options))
         problems.push(`${id}: rich select options are not mapped`)
-      if (
-        value.props?.placeholder &&
-        typeof value.props.placeholder !== 'string'
-      )
+      if (props.placeholder && typeof props.placeholder !== 'string')
         problems.push(`${id}: rich select placeholders are not mapped`)
     }
     if (
@@ -396,11 +149,7 @@ export function sceneGaps(id, scene) {
       value.$do.some(action => !('set' in action) && !('toast' in action))
     )
       problems.push(`${id}: action other than a state setter is not mapped`)
-    Object.values(value).forEach(v =>
-      Array.isArray(v) ? v.forEach(visit) : visit(v)
-    )
-  }
-  visit(scene)
+  })
   return [...new Set(problems)]
 }
 

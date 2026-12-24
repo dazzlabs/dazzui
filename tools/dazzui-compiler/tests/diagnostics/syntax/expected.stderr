@@ -1,8 +1,0 @@
-error: a page takes its model: `page Name(model: Model)`; it reads the model's value as `model.field`
-  --> page.rs:41:12
-   |
-41 |     page P(state: S, model: M) {
-   |            ^^^^^
-   |
-
-error: could not compile due to 1 previous error

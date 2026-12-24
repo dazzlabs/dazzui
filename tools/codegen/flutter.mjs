@@ -1,4 +1,9 @@
-import { CHILDREN as children, gaps } from './support.mjs'
+import {
+  BASE_SUPPORT,
+  collectGlyphNames,
+  extendSupport,
+  gaps,
+} from './support.mjs'
 
 /*
  * The Flutter example's generated sources: the stories as data, the glyphs
@@ -11,211 +16,7 @@ import { CHILDREN as children, gaps } from './support.mjs'
  * the component and the prop — a React change never lands on Flutter as a
  * quiet gap.
  */
-
-const tint = 'tint'
-const size = 'size'
-const label = 'aria-label'
-
-export const SUPPORT = {
-  // The stage.
-  Row: ['gap', 'width', 'align', 'justify', children],
-  Col: ['gap', 'width', 'align', children],
-  Frame: ['width', 'height', children],
-  Text: ['tone', 'strong', tint, children],
-
-  Accordion: ['defaultValue', 'multiple', 'divided', children],
-  AccordionItem: ['value', 'title', children],
-  ActionBar: ['align', children],
-  Autocomplete: ['items', 'placeholder', size],
-  Avatar: ['name', size, 'shape'],
-  AvatarGroup: ['max', size, children],
-  Badge: ['variant', tint, size, children],
-  Button: [
-    'variant',
-    tint,
-    size,
-    'shortcut',
-    'disabled',
-    'type',
-    'fullWidth',
-    'onClick',
-    children,
-  ],
-  Calendar: [
-    'mode',
-    'value',
-    'defaultValue',
-    'onValueChange',
-    size,
-    'months',
-    'min',
-    'max',
-    'weekStartsOn',
-    'today',
-    'navigation',
-    tint,
-    label,
-  ],
-  Callout: [tint, size, 'title', 'action', children],
-  Card: ['variant', size, children],
-  Checkbox: [
-    'defaultChecked',
-    'indeterminate',
-    'disabled',
-    'note',
-    tint,
-    size,
-    children,
-  ],
-  Code: [children],
-  CodeBlock: ['code', 'title', 'language', 'lineNumbers', 'copyable'],
-  Collapsible: ['title', 'defaultOpen', 'meta', children],
-  Combobox: ['options', 'defaultValue', 'placeholder', 'empty', 'clearable'],
-  ContextMenu: ['items', children],
-  DateRangePicker: [
-    'value',
-    'defaultValue',
-    'onValueChange',
-    'presets',
-    'durations',
-    'timeStep',
-    'months',
-    'weekStartsOn',
-    'today',
-    size,
-    'state',
-    tint,
-    'disabled',
-    label,
-  ],
-  Dialog: ['width', 'tone', 'trigger', children],
-  DialogBody: [children],
-  DialogClose: ['render'],
-  DialogFooter: [children],
-  DialogHeader: ['title', 'subtitle'],
-  Divider: ['tone', 'orientation'],
-  Drawer: ['side', 'title', 'description', 'trigger', 'footer', children],
-  DrawerClose: ['render'],
-  EmptyState: ['title', 'action'],
-  Fieldset: ['legend', children],
-  Form: ['onSubmit', children],
-  FormField: ['label', 'hint', 'state', children],
-  Icon: ['icon', size],
-  IconButton: ['label', 'variant', tint, size, children],
-  KeyCap: ['variant', size, children],
-  Link: ['href', 'external', 'underline', tint, children],
-  Menu: ['trigger', 'items'],
-  Menubar: ['menus'],
-  Meter: ['value', 'label', 'showValue', size, tint, label],
-  NumberField: ['defaultValue', 'unit', 'min', 'max', 'step', label],
-  OptionCard: ['title', 'description', 'selected', 'onClick', 'disabled'],
-  OtpField: ['length', 'groupAfter', size, 'state', label],
-  PillTabs: ['items', 'defaultValue', label],
-  Popover: ['trigger', 'title', 'description', 'width', 'side', children],
-  PopoverClose: ['render'],
-  PreferenceGroup: ['title', 'description', 'action', children],
-  PreferenceRow: ['title', 'subtitle', 'icon', tint, 'onOpen', children],
-  PreferenceSection: ['label', 'footer', 'action', children],
-  PreferenceThemeSwatches: [
-    'options',
-    'value',
-    'defaultValue',
-    'onValueChange',
-    label,
-  ],
-  Preferences: [children],
-  PreviewCard: ['trigger', 'width', children],
-  Progress: ['value', size, tint, 'gradient', label],
-  RadioGroup: ['options', 'defaultValue', size, label],
-  SearchField: ['value', 'onValueChange', 'placeholder', label],
-  SectionLabel: ['faint', tint, children],
-  SegmentedControl: [
-    'items',
-    'value',
-    'onValueChange',
-    size,
-    'iconOnly',
-    'activeStyle',
-    label,
-  ],
-  Select: [
-    'options',
-    'value',
-    'defaultValue',
-    'onValueChange',
-    'placeholder',
-    'state',
-    'tint',
-    size,
-    'disabled',
-    label,
-  ],
-  ShortcutRecorder: [
-    'value',
-    'onValueChange',
-    'onClear',
-    'state',
-    'disabled',
-    label,
-  ],
-  Sidebar: ['variant', 'collapsible', children],
-  SidebarContent: [children],
-  SidebarGroup: [children],
-  SidebarGroupContent: [children],
-  SidebarGroupLabel: [children],
-  SidebarHeader: [children],
-  SidebarInset: [children],
-  SidebarMenu: [children],
-  SidebarMenuBadge: [children],
-  SidebarMenuButton: ['icon', 'tooltip', 'active', 'onClick', children],
-  SidebarMenuItem: [children],
-  SidebarProvider: [children],
-  SidebarTrigger: [],
-  Skeleton: ['shape', 'width', 'height'],
-  SkeletonText: ['lines'],
-  Slider: ['defaultValue', size, 'showValue', label],
-  Spinner: [size, 'onAccent'],
-  Splitter: ['orientation', children],
-  SplitterPanel: ['defaultSize', 'minSize', 'maxSize', children],
-  Step: ['status', 'label', 'meta'],
-  StepList: [children],
-  Switch: ['defaultChecked', size, tint, 'disabled', label],
-  Table: [children],
-  TableCell: ['head', 'align', children],
-  TableHead: [children],
-  TableRow: [children],
-  Tag: ['selected', 'onSelectedChange', 'onRemove', tint, children],
-  TextField: [
-    'defaultValue',
-    'placeholder',
-    'type',
-    'required',
-    'state',
-    'readOnly',
-    'mono',
-    size,
-    'disabled',
-    'multiline',
-    'rows',
-    label,
-  ],
-  ToastProvider: [children],
-  ToastViewport: ['placement'],
-  Toggle: ['label', size, 'defaultPressed', 'variant', children],
-  ToggleGroup: ['items', 'value', 'onValueChange', 'multiple', size, label],
-  Tooltip: ['label', 'side', children],
-  Tree: [
-    'items',
-    size,
-    'defaultExpanded',
-    'expanded',
-    'onExpandedChange',
-    'selected',
-    'onSelectedChange',
-    tint,
-    label,
-  ],
-}
+export const SUPPORT = extendSupport(BASE_SUPPORT)
 
 /** Every component and prop a story sets that Flutter does not draw. */
 export const unsupported = stories => gaps(stories, SUPPORT, 'Flutter')
@@ -279,7 +80,7 @@ ${examples.join('\n')}
 `
 }
 
-/** Every story, by name — the React example's \`stories/index.ts\`. */
+/** Every story, by name — the React example's `stories/index.ts`. */
 export function storiesIndexDart(stories) {
   // A Dart keyword cannot be a prefix; `switch` becomes `switch_`.
   const prefix = story => {
@@ -313,7 +114,7 @@ List<Story> matching([String query = '']) {
 `
 }
 
-/** \`ArrowDownload20Regular\` → \`arrow_download_20_regular\`. */
+/** `ArrowDownload20Regular` → `arrow_download_20_regular`. */
 const snake = name =>
   name
     .replace(/([a-z])([A-Z0-9])/g, '$1_$2')
@@ -321,14 +122,7 @@ const snake = name =>
     .toLowerCase()
 
 export function glyphsDart(stories) {
-  const names = new Set()
-  const visit = value => {
-    if (Array.isArray(value)) return value.forEach(visit)
-    if (!value || typeof value !== 'object') return
-    if (typeof value.$icon === 'string') names.add(value.$icon)
-    Object.values(value).forEach(visit)
-  }
-  visit(stories)
+  const names = collectGlyphNames(stories)
   return `${header}import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/widgets.dart';
 

@@ -1,54 +1,60 @@
-import { SUPPORT as FLUTTER_SUPPORT } from './flutter.mjs'
-import { CHILDREN, gaps } from './support.mjs'
+import {
+  BASE_SUPPORT,
+  CHILDREN,
+  collectGlyphNames,
+  extendSupport,
+  gaps,
+} from './support.mjs'
 
 /*
  * The WinUI 3 example's generated sources: the stories as data, the glyphs
  * they name, and the themes the window offers.
  *
  * `SUPPORT` is the contract with the WinUI scene interpreter
- * (`example/Lib/Mapping.cs`), as Flutter's is with its own. The three
- * draw the same components today, so the list starts as Flutter's; it is
- * WinUI's to narrow or widen.
+ * (`example/Lib/Mapping.cs`), derived from `BASE_SUPPORT`.
  */
-export const SUPPORT = structuredClone(FLUTTER_SUPPORT)
-SUPPORT.PreferenceGroup = ['title', 'description', CHILDREN]
-SUPPORT.PreferenceSection = ['label', 'footer', CHILDREN]
-SUPPORT.Table = ['tint', 'aria-label', CHILDREN]
-SUPPORT.TableHead = ['aria-label', CHILDREN]
-SUPPORT.TableRow = ['active', 'interactive', 'onClick', 'aria-label', CHILDREN]
-SUPPORT.TableCell = ['head', 'align', 'aria-label', CHILDREN]
-SUPPORT.Autocomplete = [
-  'items',
-  'value',
-  'defaultValue',
-  'onValueChange',
-  'placeholder',
-  'empty',
-  'size',
-  'state',
-  'tint',
-  'mono',
-  'disabled',
-  'required',
-  'readOnly',
-  'aria-label',
-]
-SUPPORT.Combobox = [
-  'options',
-  'value',
-  'defaultValue',
-  'onValueChange',
-  'placeholder',
-  'empty',
-  'clearable',
-  'size',
-  'state',
-  'tint',
-  'disabled',
-  'required',
-  'readOnly',
-  'aria-label',
-]
+export const SUPPORT = extendSupport(BASE_SUPPORT, {
+  replace: {
+    PreferenceGroup: ['title', 'description', CHILDREN],
+    PreferenceSection: ['label', 'footer', CHILDREN],
+    Table: ['tint', 'aria-label', CHILDREN],
+    TableHead: ['aria-label', CHILDREN],
+    TableRow: ['active', 'interactive', 'onClick', 'aria-label', CHILDREN],
+    TableCell: ['head', 'align', 'aria-label', CHILDREN],
+    Autocomplete: [
+      'items',
+      'value',
+      'defaultValue',
+      'onValueChange',
+      'placeholder',
+      'empty',
+      'size',
+      'state',
+      'tint',
+      'mono',
+      'disabled',
+      'required',
+      'readOnly',
+      'aria-label',
+    ],
+    Combobox: [
+      'options',
+      'value',
+      'defaultValue',
+      'onValueChange',
+      'placeholder',
+      'empty',
+      'clearable',
+      'size',
+      'state',
+      'tint',
+      'disabled',
+      'required',
+      'readOnly',
+      'aria-label',
+    ],
+  },
+})
 
 /** Every component and prop a story sets that WinUI does not draw. */
 export const unsupported = stories => gaps(stories, SUPPORT, 'WinUI')
@@ -169,14 +175,7 @@ export function glyphOf(name) {
 }
 
 export function glyphsCs(stories) {
-  const names = new Set(SHELL_GLYPHS)
-  const visit = value => {
-    if (Array.isArray(value)) return value.forEach(visit)
-    if (!value || typeof value !== 'object') return
-    if (typeof value.$icon === 'string') names.add(value.$icon)
-    Object.values(value).forEach(visit)
-  }
-  visit(stories)
+  const names = collectGlyphNames(stories, SHELL_GLYPHS)
   return `${header}using FluentIcons.Common;
 
 namespace DazzUI.Example;
