@@ -496,10 +496,12 @@
 }
 
 /* The label is one box so the row can drop it cleanly when the column
-   becomes a rail. */
+   becomes a rail. Clip horizontally only so `line-height: 1` never slices
+   descenders off glyphs like g, p, q, y. */
 .dz-sidebar__menu-label {
   min-width: 0;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -508,7 +510,8 @@
    the icon is the last element child, so keep its overflow visible. */
 .dz-sidebar__menu-button > span:last-child:not(.dz-sidebar__menu-icon) {
   min-width: 0;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
