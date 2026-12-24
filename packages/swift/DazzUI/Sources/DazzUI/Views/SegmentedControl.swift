@@ -181,6 +181,7 @@ private struct Segment<Value: Hashable>: View {
     let besideLabel = item.icon != nil && !glyphOnly
 
     Pressable(action: action, enabled: !item.disabled, cornerRadius: radius) { state in
+      let inlinePadding = stretch ? min(metrics.paddingInline, vars.spacing1) : metrics.paddingInline
       HStack(spacing: metrics.gap) {
         if let icon = item.icon { Icon(icon) }
         if !glyphOnly { Text(item.label).fractionalLabelWidth() }
@@ -193,8 +194,8 @@ private struct Segment<Value: Hashable>: View {
       .lineLimit(1)
       .multilineTextAlignment(.center)
       .foregroundStyle(content(state: state))
-      .padding(.leading, metrics.paddingInline - (besideLabel ? vars.controlLabelGlyphInset : 0))
-      .padding(.trailing, metrics.paddingInline)
+      .padding(.leading, max(0, inlinePadding - (besideLabel ? vars.controlLabelGlyphInset : 0)))
+      .padding(.trailing, inlinePadding)
       .frame(maxWidth: stretch ? .infinity : nil)
       .frame(height: height)
       .background(surface)
