@@ -1,6 +1,40 @@
 import { paintBytes } from '../scripts/tints.mjs'
+import { contrastBytes, luminance } from './color-math.mjs'
 import { resolveThemes } from './resolve.mjs'
 import { color } from './harmony.mjs'
+
+const DARK_STEPS = [700, 800, 900, 950]
+const LIGHT_STEPS = [400, 300, 200, 100, 50]
+
+/**
+ * Pick a filled status color on `tint`'s ramp that clears WCAG AA 4.5:1
+ * against `onPrimary` (ArkUI `CustomColors` shares `fontOnPrimary` across
+ * `brand`, `warning`, `alert`, and `confirm` fills).
+ */
+function legibleStatusFill(values, tint, onPrimary, minContrast = 4.5) {
+  const id = 'control.color.filled.surface.normal'
+  const base = paintBytes(values, id, tint)
+  const alpha = values[`${id}.alpha`] ?? 1
+  if (!onPrimary || contrastBytes(onPrimary, base) >= minContrast) {
+    return color(base, alpha)
+  }
+  const fgLum = luminance(onPrimary.slice(1).map(v => v / 255))
+  const bgLum = luminance(base.slice(1).map(v => v / 255))
+  const steps = fgLum >= bgLum ? DARK_STEPS : LIGHT_STEPS
+  let best = base
+  let bestRatio = contrastBytes(onPrimary, base)
+  for (const step of steps) {
+    const candidate = values[`color.${tint}.${step}`]
+    if (!candidate) continue
+    const ratio = contrastBytes(onPrimary, candidate)
+    if (ratio >= minContrast) return color(candidate, alpha)
+    if (ratio > bestRatio) {
+      best = candidate
+      bestRatio = ratio
+    }
+  }
+  return color(best, alpha)
+}
 
 /** ArkUI owns geometry, type, motion and interaction; ds supplies colors. */
 export function mobileColors(values) {
@@ -11,11 +45,12 @@ export function mobileColors(values) {
   }
   const accent = recipe('filled', 'surface')
   const emphasis = recipe('plain', 'content')
+  const onPrimary = values['color.on-accent']
   return {
     brand: accent,
-    warning: recipe('filled', 'surface', 'warning'),
-    alert: recipe('filled', 'surface', 'danger'),
-    confirm: recipe('filled', 'surface', 'success'),
+    warning: legibleStatusFill(values, 'warning', onPrimary),
+    alert: legibleStatusFill(values, 'danger', onPrimary),
+    confirm: legibleStatusFill(values, 'success', onPrimary),
     fontPrimary: role('content'),
     fontSecondary: role('content-secondary'),
     fontTertiary: role('content-muted'),

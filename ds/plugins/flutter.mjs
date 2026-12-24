@@ -2,6 +2,7 @@ import { tintLookup } from './tint-lookup.mjs'
 import YAML from 'yaml'
 import { scalingRole } from './scaling.mjs'
 import { resolveMinimalColors } from './variants.mjs'
+import { collectThemeModes, oklchToSrgb, valueForTheme } from './color-math.mjs'
 
 /**
  * Terrazzo plugin to generate Flutter design tokens
@@ -420,29 +421,8 @@ function formatOpacity(value) {
   return num === Math.floor(num) ? `${num}.0` : String(num)
 }
 
-/**
- * Which modes apply to each theme, in the order they would cascade in CSS.
- *
- * The themes are read back out of the same `modeSelectors` the stylesheets
- * use, so the two platforms cannot drift: a theme selected by two modes gets
- * both, later-wins, exactly as the equal-specificity CSS blocks would.
- *
- * `[data-theme='lime-dark']` -> ['lime', 'dark', 'lime-dark']
- */
-function collectThemes(modeSelectors) {
-  const themes = new Map()
-
-  for (const { mode, selectors = [] } of modeSelectors) {
-    for (const selector of selectors) {
-      const match = /\[data-theme='([^']+)'\]/.exec(selector)
-      if (!match) continue
-      const name = match[1]
-      if (!themes.has(name)) themes.set(name, [])
-      themes.get(name).push(mode)
-    }
-  }
-  return themes
-}
+const collectThemes = modeSelectors =>
+  collectThemeModes(modeSelectors, { includeDefault: false })
 
 /** `lime-dark` -> `themeVariablesLimeDark`. */
 function themeInstanceName(theme) {
@@ -452,15 +432,6 @@ function themeInstanceName(theme) {
     .map(part => part.charAt(0).toUpperCase() + part.slice(1))
     .join('')
   return `themeVariables${suffix}`
-}
-
-/** The value a token takes under one theme, or undefined if it never moves. */
-function valueForTheme(token, modes) {
-  let picked
-  for (const mode of modes) {
-    if (token.mode?.[mode]) picked = token.mode[mode]
-  }
-  return picked
 }
 
 /**
@@ -1016,82 +987,20 @@ function generateClassContent(categories, allTokens) {
               `    this.${varName} = Colors.${dartName(baseColorName)},`
             )
           } else {
-            // Group control color tokens by their base ID (without state and .shade/.alpha/.color suffix)
             const controlColorGroupsPalette = new Map()
-
-            // Not all shades reference the same base color, use original logic
             for (const token of group.tokens) {
               const varName = tokenIdToVarName(token.id)
-
-              // Check if this is a control token in Global category
               const isControlToken =
                 isGlobalCategory && varName.startsWith('control')
-
-              // Group control.color tokens that end with .shade, .alpha, or .color
               if (
-                isControlToken &&
-                varName.startsWith('controlColor') &&
-                (token.id.endsWith('.shade') ||
-                  token.id.endsWith('.alpha') ||
-                  token.id.endsWith('.color'))
-              ) {
-                // Extract base ID without state (normal/hovered/pressed/disabled) and .shade/.alpha/.color
-                const withoutSuffix = token.id.replace(
-                  /\.(shade|alpha|color)$/,
-                  ''
+                recordControlColorToken(
+                  controlColorGroupsPalette,
+                  token,
+                  isControlToken,
+                  varName
                 )
-                const match = withoutSuffix.match(
-                  /^(.+)\.(normal|hovered|pressed|disabled)$/
-                )
-
-                if (match) {
-                  const baseId = match[1]
-                  const state = match[2]
-
-                  if (!controlColorGroupsPalette.has(baseId)) {
-                    controlColorGroupsPalette.set(baseId, {
-                      normal: {
-                        shade: null,
-                        shadeToken: null,
-                        alpha: null,
-                        color: null,
-                      },
-                      hovered: {
-                        shade: null,
-                        shadeToken: null,
-                        alpha: null,
-                        color: null,
-                      },
-                      pressed: {
-                        shade: null,
-                        shadeToken: null,
-                        alpha: null,
-                        color: null,
-                      },
-                      disabled: {
-                        shade: null,
-                        shadeToken: null,
-                        alpha: null,
-                        color: null,
-                      },
-                      comment: null,
-                    })
-                  }
-
-                  const group = controlColorGroupsPalette.get(baseId)
-                  if (token.id.endsWith('.shade')) {
-                    group[state].shade = token.$value
-                    group[state].shadeToken = token
-                    if (!group.comment) group.comment = generateComment(token)
-                  } else if (token.id.endsWith('.alpha')) {
-                    group[state].alpha = token.$value
-                  } else if (token.id.endsWith('.color')) {
-                    group[state].color = token
-                    if (!group.comment) group.comment = generateComment(token)
-                  }
-                  continue
-                }
-              }
+              )
+                continue
 
               const comment = generateComment(token)
               const targetFieldSections = isControlToken
@@ -1101,36 +1010,21 @@ function generateClassContent(categories, allTokens) {
                 ? controlTokensBuffer.initializers
                 : initializerSections
 
-              if (comment) {
-                targetFieldSections.push(`  ${comment}`)
-              }
+              if (comment) targetFieldSections.push(`  ${comment}`)
 
               const originalValue = token.$originalValue || token.$value
               let colorReference = null
-
               if (
                 token.$type === 'color' &&
                 typeof originalValue === 'string'
               ) {
                 const refId = extractRefId(originalValue)
-                if (refId && refId.startsWith('base.color.')) {
+                if (refId?.startsWith('base.color.')) {
                   const parts = refId.split('.')
-                  if (
-                    parts.length === 4 &&
-                    parts[0] === 'base' &&
-                    parts[1] === 'color'
-                  ) {
-                    const baseColorName = parts[2]
-                    const shade = parts[3]
-                    colorReference = `Colors.${dartName(baseColorName)}[${shade}]!`
-                  } else if (
-                    parts.length === 3 &&
-                    parts[0] === 'base' &&
-                    parts[1] === 'color'
-                  ) {
-                    // e.g. {base.color.white}
-                    const baseColorName = parts[2]
-                    colorReference = `Colors.${dartName(baseColorName)}`
+                  if (parts.length === 4) {
+                    colorReference = `Colors.${dartName(parts[2])}[${parts[3]}]!`
+                  } else if (parts.length === 3) {
+                    colorReference = `Colors.${dartName(parts[2])}`
                   }
                 }
               }
@@ -1143,925 +1037,87 @@ function generateClassContent(categories, allTokens) {
               } else {
                 const value = convertTokenValue(token, allTokens)
                 targetFieldSections.push(`  final ${value.type} ${varName};`)
-                const needsConst = ![
-                  'int',
-                  'double',
-                  'num',
-                  'String',
-                  'bool',
-                  'FontWeight',
-                ].includes(value.type)
-                const constKeyword = needsConst ? 'const ' : ''
+                const constKeyword = PRIMITIVE_DART_TYPES.has(value.type)
+                  ? ''
+                  : 'const '
                 targetInitializerSections.push(
                   `    this.${varName} = ${constKeyword}${value.value},`
                 )
               }
             }
-
-            // Process grouped control color tokens from palette section
-            for (const [baseId, group] of controlColorGroupsPalette) {
-              // Check if each state has either color OR (shade AND alpha)
-              const hasValidNormal =
-                group.normal.color !== null ||
-                (group.normal.shade !== null && group.normal.alpha !== null)
-              const hasValidHovered =
-                group.hovered.color !== null ||
-                (group.hovered.shade !== null && group.hovered.alpha !== null)
-              const hasValidPressed =
-                group.pressed.color !== null ||
-                (group.pressed.shade !== null && group.pressed.alpha !== null)
-              const hasValidDisabled =
-                group.disabled.color !== null ||
-                (group.disabled.shade !== null && group.disabled.alpha !== null)
-
-              const hasAllStates =
-                hasValidNormal &&
-                hasValidHovered &&
-                hasValidPressed &&
-                hasValidDisabled
-
-              if (hasAllStates) {
-                const varName = tokenIdToVarName(baseId)
-                const targetFieldSections = controlTokensBuffer.fields
-                const targetInitializerSections =
-                  controlTokensBuffer.initializers
-
-                if (group.comment) {
-                  targetFieldSections.push(`  ${group.comment}`)
-                }
-
-                targetFieldSections.push(`  final ColorDescriptor ${varName};`)
-
-                // Format opacity values to always show decimal point
-                const formatOpacity = val => {
-                  const num = Number(val)
-                  return num === Math.floor(num) ? `${num}.0` : String(num)
-                }
-
-                // Helper to convert color token to Dart Color value
-                const getColorValue = colorToken => {
-                  if (!colorToken) return null
-                  const value = convertTokenValue(colorToken, allTokens)
-                  return value.value
-                }
-
-                const params = []
-                if (group.normal.color) {
-                  params.push(
-                    `      normalColor: ${getColorValue(group.normal.color)}`
-                  )
-                }
-                if (group.normal.shade !== null) {
-                  params.push(`      normalShade: ${group.normal.shade}`)
-                }
-                if (group.normal.alpha !== null) {
-                  params.push(
-                    `      normalOpacity: ${formatOpacity(group.normal.alpha)}`
-                  )
-                }
-                if (group.hovered.color) {
-                  params.push(
-                    `      hoveredColor: ${getColorValue(group.hovered.color)}`
-                  )
-                }
-                if (group.hovered.shade !== null) {
-                  params.push(`      hoveredShade: ${group.hovered.shade}`)
-                }
-                if (group.hovered.alpha !== null) {
-                  params.push(
-                    `      hoveredOpacity: ${formatOpacity(group.hovered.alpha)}`
-                  )
-                }
-                if (group.pressed.color) {
-                  params.push(
-                    `      pressedColor: ${getColorValue(group.pressed.color)}`
-                  )
-                }
-                if (group.pressed.shade !== null) {
-                  params.push(`      pressedShade: ${group.pressed.shade}`)
-                }
-                if (group.pressed.alpha !== null) {
-                  params.push(
-                    `      pressedOpacity: ${formatOpacity(group.pressed.alpha)}`
-                  )
-                }
-                if (group.disabled.color) {
-                  params.push(
-                    `      disabledColor: ${getColorValue(group.disabled.color)}`
-                  )
-                }
-                if (group.disabled.shade !== null) {
-                  params.push(`      disabledShade: ${group.disabled.shade}`)
-                }
-                if (group.disabled.alpha !== null) {
-                  params.push(
-                    `      disabledOpacity: ${formatOpacity(group.disabled.alpha)}`
-                  )
-                }
-
-                targetInitializerSections.push(
-                  `    this.${varName} = const ColorDescriptor(\n` +
-                    params.join(',\n') +
-                    ',\n' +
-                    `    ),`
-                )
-              }
-            }
-          }
-        }
-
-        // Group control color tokens by their base ID (without state and .shade/.alpha/.color suffix)
-        const controlColorGroupsOther = new Map()
-
-        // Generate the remaining tokens in this subcategory (semantic colors + interactive.*)
-        for (const token of otherTokens) {
-          const varName = tokenIdToVarName(token.id)
-
-          // Check if this is a control token in Global category
-          const isControlToken =
-            isGlobalCategory && varName.startsWith('control')
-
-          // Group control.color tokens that end with .shade, .alpha, or .color
-          if (
-            isControlToken &&
-            varName.startsWith('controlColor') &&
-            (token.id.endsWith('.shade') ||
-              token.id.endsWith('.alpha') ||
-              token.id.endsWith('.color'))
-          ) {
-            // Extract base ID without state (normal/hovered/pressed/disabled) and .shade/.alpha/.color
-            const withoutSuffix = token.id.replace(/\.(shade|alpha|color)$/, '')
-            const match = withoutSuffix.match(
-              /^(.+)\.(normal|hovered|pressed|disabled)$/
-            )
-
-            if (match) {
-              const baseId = match[1]
-              const state = match[2]
-
-              if (!controlColorGroupsOther.has(baseId)) {
-                controlColorGroupsOther.set(baseId, {
-                  normal: { shade: null, alpha: null, color: null },
-                  hovered: { shade: null, alpha: null, color: null },
-                  pressed: { shade: null, alpha: null, color: null },
-                  disabled: { shade: null, alpha: null, color: null },
-                  comment: null,
-                })
-              }
-
-              const group = controlColorGroupsOther.get(baseId)
-              if (token.id.endsWith('.color')) {
-                group[state].color = token
-                if (!group.comment) group.comment = generateComment(token)
-              } else if (token.id.endsWith('.shade')) {
-                group[state].shade = token.$value
-                group[state].shadeToken = token
-                if (!group.comment) group.comment = generateComment(token)
-              } else if (token.id.endsWith('.alpha')) {
-                group[state].alpha = token.$value
-                if (!group.comment) group.comment = generateComment(token)
-              }
-              continue
-            }
-          }
-
-          const comment = generateComment(token)
-          const targetFieldSections = isControlToken
-            ? controlTokensBuffer.fields
-            : fieldSections
-          const targetInitializerSections = isControlToken
-            ? controlTokensBuffer.initializers
-            : initializerSections
-
-          if (comment) {
-            targetFieldSections.push(`  ${comment}`)
-          }
-
-          const originalValue = token.$originalValue || token.$value
-          let value = convertTokenValue(token, allTokens)
-
-          // Check if the value contains token references
-          // First check the original value for token references like {token.id}
-          const hasTokenReference = (() => {
-            // Check original value for token reference pattern
-            if (typeof originalValue === 'string') {
-              const refId = extractRefId(originalValue)
-              if (refId && !isBaseTokenId(refId)) return true
-            }
-
-            // For complex types (objects), recursively check if any property value is a token reference string
-            if (typeof originalValue === 'object' && originalValue !== null) {
-              const hasTokenRefInObject = obj => {
-                for (const value of Object.values(obj)) {
-                  if (typeof value === 'string') {
-                    const refId = extractRefId(value)
-                    if (refId && !isBaseTokenId(refId)) return true
-                  }
-                  if (
-                    typeof value === 'object' &&
-                    value !== null &&
-                    !Array.isArray(value)
-                  ) {
-                    if (hasTokenRefInObject(value)) {
-                      return true
-                    }
-                  }
-                }
-                return false
-              }
-
-              if (hasTokenRefInObject(originalValue)) {
-                return true
-              }
-            }
-
-            // Also check the converted value for token references
-            // Skip if it's just a primitive value (number, string literal, or enum)
-            if (
-              value.value.match(
-                /^(const\s+)?(Color\(0x|FontWeight\.w\d+|BorderStyle\.|'\w+'|\d+\.?\d*|const\s+\[?\]?)$/
-              )
-            ) {
-              return false
-            }
-
-            // Check if value contains identifiers that look like token references
-            const tokenRefPattern =
-              /\b([a-z][a-zA-Z0-9_]*(?:_[a-zA-Z0-9]+)*)\b(?!\s*[:(])/g
-            const matches = value.value.match(tokenRefPattern)
-            if (!matches) return false
-
-            const dartKeywords = [
-              'const',
-              'final',
-              'var',
-              'true',
-              'false',
-              'null',
-            ]
-            const typeNames = [
-              'Color',
-              'TextStyle',
-              'BorderSide',
-              'BoxShadow',
-              'Offset',
-              'FontWeight',
-              'BorderStyle',
-              'ColorDescriptor',
-            ]
-
-            const actualReferences = matches.filter(
-              m => !dartKeywords.includes(m) && !typeNames.includes(m)
-            )
-            return actualReferences.length > 0
-          })()
-
-          // If has token reference, use getter; otherwise use constructor parameter
-          let useGetter = hasTokenReference
-
-          // A color that re-points per theme must stay a stored field — a
-          // getter cannot be overridden by a theme instance — so when its
-          // default aliases the palette (a non-const expression in Dart),
-          // the default collapses to the resolved constant instead, exactly
-          // as a literal default would.
-          const themed =
-            token.mode && Object.keys(token.mode).some(mode => mode !== '.')
-          if (useGetter && themed && value.type === 'Color') {
-            value = { type: 'Color', value: convertColorValue(token.$value) }
-            useGetter = false
-          }
-          // The same for a length a theme re-picks — a desktop's own control
-          // padding — whose default aliases a semantic step. Only a step no
-          // theme moves: the stored default is that step's value, and a theme
-          // that moved the step would not move this field with it.
-          if (useGetter && themed && value.type === 'double') {
-            assertFixedAlias(token, allTokens)
-            value = {
-              type: 'double',
-              value: convertDimensionValue(token.$value, allTokens),
-            }
-            useGetter = false
-          }
-          if (
-            useGetter &&
-            value.type === 'TextStyle' &&
-            value.value.startsWith('TextStyle(')
-          ) {
-            value = storeTypeMetrics(
-              token,
-              varName,
-              value,
-              targetFieldSections,
-              targetInitializerSections,
+            emitControlColorGroups(
+              controlColorGroupsPalette,
+              controlTokensBuffer,
               allTokens
             )
           }
-
-          if (useGetter) {
-            if (value.type === 'TextStyle' && value.value.includes(',')) {
-              const formattedValue = value.value
-                .replace('const TextStyle(', 'TextStyle(')
-                .replace('TextStyle(', 'TextStyle(\n    ')
-                .replace(/, /g, ',\n    ')
-                .replace(/\)$/, ',\n  )')
-              targetFieldSections.push(
-                `  ${value.type} get ${varName} => ${formattedValue};`
-              )
-            } else {
-              targetFieldSections.push(
-                `  ${value.type} get ${varName} => ${value.value};`
-              )
-            }
-          } else {
-            if (value.type === 'TextStyle' && value.value.includes(',')) {
-              const formattedValue = value.value
-                .replace('TextStyle(', 'const TextStyle(\n    ')
-                .replace(/, /g, ',\n    ')
-                .replace(/\)$/, ',\n  )')
-              targetFieldSections.push(`  final ${value.type} ${varName};`)
-              targetInitializerSections.push(
-                `    this.${varName} = ${formattedValue},`
-              )
-            } else {
-              targetFieldSections.push(`  final ${value.type} ${varName};`)
-              const primitiveTypes = [
-                'int',
-                'double',
-                'num',
-                'String',
-                'bool',
-                'FontWeight',
-              ]
-              const needsConst = !primitiveTypes.includes(value.type)
-              const constKeyword = needsConst ? 'const ' : ''
-              targetInitializerSections.push(
-                `    this.${varName} = ${constKeyword}${value.value},`
-              )
-            }
-          }
         }
 
-        // Process grouped control color tokens
-        for (const [baseId, group] of controlColorGroupsOther) {
-          // Check if each state has either color OR (shade AND alpha)
-          const hasValidNormal =
-            group.normal.color !== null ||
-            (group.normal.shade !== null && group.normal.alpha !== null)
-          const hasValidHovered =
-            group.hovered.color !== null ||
-            (group.hovered.shade !== null && group.hovered.alpha !== null)
-          const hasValidPressed =
-            group.pressed.color !== null ||
-            (group.pressed.shade !== null && group.pressed.alpha !== null)
-          const hasValidDisabled =
-            group.disabled.color !== null ||
-            (group.disabled.shade !== null && group.disabled.alpha !== null)
-
-          const hasAllStates =
-            hasValidNormal &&
-            hasValidHovered &&
-            hasValidPressed &&
-            hasValidDisabled
-
-          if (hasAllStates) {
-            const varName = tokenIdToVarName(baseId)
-            const targetFieldSections = controlTokensBuffer.fields
-            const targetInitializerSections = controlTokensBuffer.initializers
-
-            if (group.comment) {
-              targetFieldSections.push(`  ${group.comment}`)
-            }
-
-            // A recipe naming a semantic colour — `{color.surface}` for the
-            // neutral control, `{color.on-accent}` for what a filled one
-            // prints — resolves to another field on this same class. A
-            // `const ColorDescriptor(...)` in the constructor's initialiser
-            // list cannot reach an instance member, so those are emitted as
-            // getters instead. The test is what the recipe references rather
-            // than which recipe it is: a semantic role added to any variant
-            // has to land on the same side of this line.
-            const shouldEmitAsGetter = [
-              'normal',
-              'hovered',
-              'pressed',
-              'disabled',
-            ].some(state => {
-              const colorToken = group[state].color
-              if (!colorToken) return false
-              const ref = extractRefId(
-                colorToken.$originalValue ?? colorToken.$value
-              )
-              return ref !== null && !ref.startsWith('base.')
-            })
-
-            if (!shouldEmitAsGetter) {
-              targetFieldSections.push(`  final ColorDescriptor ${varName};`)
-            }
-
-            // A getter's shades would be fixed — but a shade a theme
-            // re-picks (`tinted` reads 700 on paper and 300 on a dark
-            // canvas) is stored as a field of its own, so the theme has a
-            // parameter to re-point and the getter reads the step this
-            // instance carries.
-            const shadeFields = {}
-            if (shouldEmitAsGetter) {
-              for (const state of [
-                'normal',
-                'hovered',
-                'pressed',
-                'disabled',
-              ]) {
-                const shadeToken = group[state].shadeToken
-                if (!shadeToken) continue
-                const moves = Object.keys(shadeToken.mode ?? {}).some(
-                  mode => mode !== '.'
-                )
-                if (!moves) continue
-                const name = tokenIdToVarName(`${baseId}.${state}.shade`)
-                shadeFields[state] = name
-                targetFieldSections.push(
-                  `  /// The ramp step \`${varName}\` picks when ${state}; a theme re-points it.`,
-                  `  final int ${name};`
-                )
-                targetInitializerSections.push(
-                  `    this.${name} = ${group[state].shade},`
-                )
-              }
-            }
-
-            // Format opacity values to always show decimal point
-            const formatOpacity = val => {
-              const num = Number(val)
-              return num === Math.floor(num) ? `${num}.0` : String(num)
-            }
-
-            // Helper to convert color token to Dart Color value
-            const getColorValue = colorToken => {
-              if (!colorToken) return null
-              const value = convertTokenValue(colorToken, allTokens)
-              return value.value
-            }
-
-            const params = []
-            if (group.normal.color) {
-              params.push(
-                `      normalColor: ${getColorValue(group.normal.color)}`
-              )
-            }
-            if (group.normal.shade !== null) {
-              params.push(
-                `      normalShade: ${shadeFields.normal ?? group.normal.shade}`
-              )
-            }
-            if (group.normal.alpha !== null) {
-              params.push(
-                `      normalOpacity: ${formatOpacity(group.normal.alpha)}`
-              )
-            }
-            if (group.hovered.color) {
-              params.push(
-                `      hoveredColor: ${getColorValue(group.hovered.color)}`
-              )
-            }
-            if (group.hovered.shade !== null) {
-              params.push(
-                `      hoveredShade: ${shadeFields.hovered ?? group.hovered.shade}`
-              )
-            }
-            if (group.hovered.alpha !== null) {
-              params.push(
-                `      hoveredOpacity: ${formatOpacity(group.hovered.alpha)}`
-              )
-            }
-            if (group.pressed.color) {
-              params.push(
-                `      pressedColor: ${getColorValue(group.pressed.color)}`
-              )
-            }
-            if (group.pressed.shade !== null) {
-              params.push(
-                `      pressedShade: ${shadeFields.pressed ?? group.pressed.shade}`
-              )
-            }
-            if (group.pressed.alpha !== null) {
-              params.push(
-                `      pressedOpacity: ${formatOpacity(group.pressed.alpha)}`
-              )
-            }
-            if (group.disabled.color) {
-              params.push(
-                `      disabledColor: ${getColorValue(group.disabled.color)}`
-              )
-            }
-            if (group.disabled.shade !== null) {
-              params.push(
-                `      disabledShade: ${shadeFields.disabled ?? group.disabled.shade}`
-              )
-            }
-            if (group.disabled.alpha !== null) {
-              params.push(
-                `      disabledOpacity: ${formatOpacity(group.disabled.alpha)}`
-              )
-            }
-
-            if (shouldEmitAsGetter) {
-              // Adjust indentation for a multi-line getter body.
-              const getterParams = params.map(p => p.replace(/^      /, '    '))
-              targetFieldSections.push(
-                `  ColorDescriptor get ${varName} => ColorDescriptor(\n` +
-                  getterParams.join(',\n') +
-                  ',\n' +
-                  `  );`
-              )
-            } else {
-              targetInitializerSections.push(
-                `    this.${varName} = const ColorDescriptor(\n` +
-                  params.join(',\n') +
-                  ',\n' +
-                  `    ),`
-              )
-            }
-          }
+        const controlColorGroupsOther = new Map()
+        for (const token of otherTokens) {
+          const varName = tokenIdToVarName(token.id)
+          const isControlToken =
+            isGlobalCategory && varName.startsWith('control')
+          if (
+            recordControlColorToken(
+              controlColorGroupsOther,
+              token,
+              isControlToken,
+              varName
+            )
+          )
+            continue
+          emitRegularToken(
+            token,
+            varName,
+            isControlToken,
+            fieldSections,
+            initializerSections,
+            controlTokensBuffer,
+            allTokens
+          )
         }
+        emitControlColorGroups(
+          controlColorGroupsOther,
+          controlTokensBuffer,
+          allTokens,
+          { allowGetter: true }
+        )
 
         fieldSections.push('')
         continue
       }
 
-      // Group control color tokens by their base ID (without state and .shade/.alpha/.color suffix)
       const controlColorGroups = new Map()
-
-      // Generate tokens for this subcategory
       for (const token of subcategory.tokens) {
-        // Do not generate base.* tokens into ThemeVariables
-        if (isBaseTokenId(token.id)) {
-          continue
-        }
+        if (isBaseTokenId(token.id)) continue
         // Semantic font faces (`font.ui`, `font.display`, `font.code`) are
         // emitted as `FontFace` fields by `generateFontFaces`.
-        if (token.$type === 'fontFamily' && faceFieldName(`{${token.id}}`)) {
+        if (token.$type === 'fontFamily' && faceFieldName(`{${token.id}}`))
           continue
-        }
 
         const varName = tokenIdToVarName(token.id)
-
-        // Check if this is a control token in Global category
         const isControlToken = isGlobalCategory && varName.startsWith('control')
-
-        // Group control.color tokens that end with .shade, .alpha, or .color
         if (
-          isControlToken &&
-          varName.startsWith('controlColor') &&
-          (token.id.endsWith('.shade') ||
-            token.id.endsWith('.alpha') ||
-            token.id.endsWith('.color'))
-        ) {
-          // Extract base ID without state (normal/hovered/pressed/disabled) and .shade/.alpha/.color
-          const withoutSuffix = token.id.replace(/\.(shade|alpha|color)$/, '')
-          const match = withoutSuffix.match(
-            /^(.+)\.(normal|hovered|pressed|disabled)$/
-          )
-
-          if (match) {
-            const baseId = match[1]
-            const state = match[2]
-
-            if (!controlColorGroups.has(baseId)) {
-              controlColorGroups.set(baseId, {
-                normal: {
-                  shade: null,
-                  shadeToken: null,
-                  alpha: null,
-                  color: null,
-                },
-                hovered: {
-                  shade: null,
-                  shadeToken: null,
-                  alpha: null,
-                  color: null,
-                },
-                pressed: {
-                  shade: null,
-                  shadeToken: null,
-                  alpha: null,
-                  color: null,
-                },
-                disabled: {
-                  shade: null,
-                  shadeToken: null,
-                  alpha: null,
-                  color: null,
-                },
-                comment: null,
-              })
-            }
-
-            const group = controlColorGroups.get(baseId)
-            if (token.id.endsWith('.shade')) {
-              group[state].shade = token.$value
-              group[state].shadeToken = token
-              if (!group.comment) group.comment = generateComment(token)
-            } else if (token.id.endsWith('.alpha')) {
-              group[state].alpha = token.$value
-            } else if (token.id.endsWith('.color')) {
-              group[state].color = token
-              if (!group.comment) group.comment = generateComment(token)
-            }
-            continue
-          }
-        }
-
-        const comment = generateComment(token)
-        const targetFieldSections = isControlToken
-          ? controlTokensBuffer.fields
-          : fieldSections
-        const targetInitializerSections = isControlToken
-          ? controlTokensBuffer.initializers
-          : initializerSections
-
-        if (comment) {
-          targetFieldSections.push(`  ${comment}`)
-        }
-
-        const originalValue = token.$originalValue || token.$value
-        let value = convertTokenValue(token, allTokens)
-
-        // Check if the value contains token references
-        // First check the original value for token references like {token.id}
-        const hasTokenReference = (() => {
-          // Check original value for token reference pattern
-          if (typeof originalValue === 'string') {
-            // Match token reference pattern: {token.id}
-            const refId = extractRefId(originalValue)
-            if (refId && !isBaseTokenId(refId)) return true
-          }
-
-          // For complex types (objects), recursively check if any property value is a token reference string
-          if (typeof originalValue === 'object' && originalValue !== null) {
-            const hasTokenRefInObject = obj => {
-              for (const value of Object.values(obj)) {
-                if (typeof value === 'string') {
-                  const refId = extractRefId(value)
-                  if (refId && !isBaseTokenId(refId)) return true
-                }
-                if (
-                  typeof value === 'object' &&
-                  value !== null &&
-                  !Array.isArray(value)
-                ) {
-                  if (hasTokenRefInObject(value)) {
-                    return true
-                  }
-                }
-              }
-              return false
-            }
-
-            if (hasTokenRefInObject(originalValue)) {
-              return true
-            }
-          }
-
-          // Also check the converted value for token references
-          // Skip if it's just a primitive value (number, string literal, or enum)
-          if (
-            value.value.match(
-              /^(const\s+)?(Color\(0x|FontWeight\.w\d+|BorderStyle\.|'\w+'|\d+\.?\d*|const\s+\[?\]?)$/
-            )
-          ) {
-            return false
-          }
-
-          // Check if value contains identifiers that look like token references
-          // (lowercase_with_underscores or camelCase, not followed by parentheses)
-          const tokenRefPattern =
-            /\b([a-z][a-zA-Z0-9_]*(?:_[a-zA-Z0-9]+)*)\b(?!\s*[:(])/g
-          const matches = value.value.match(tokenRefPattern)
-
-          if (!matches) return false
-
-          // Filter out Dart keywords and type names
-          const dartKeywords = [
-            'const',
-            'final',
-            'var',
-            'true',
-            'false',
-            'null',
-          ]
-          const typeNames = [
-            'Color',
-            'TextStyle',
-            'BorderSide',
-            'BoxShadow',
-            'Offset',
-            'FontWeight',
-            'BorderStyle',
-          ]
-
-          const actualReferences = matches.filter(
-            m => !dartKeywords.includes(m) && !typeNames.includes(m)
-          )
-
-          return actualReferences.length > 0
-        })()
-
-        // If has token reference, use getter; otherwise use constructor parameter
-        let useGetter = hasTokenReference
-
-        // A color that re-points per theme must stay a stored field — a
-        // getter cannot be overridden by a theme instance — so when its
-        // default aliases the palette (a non-const expression in Dart),
-        // the default collapses to the resolved constant instead, exactly
-        // as a literal default would.
-        const themed =
-          token.mode && Object.keys(token.mode).some(mode => mode !== '.')
-        if (useGetter && themed && value.type === 'Color') {
-          value = { type: 'Color', value: convertColorValue(token.$value) }
-          useGetter = false
-        }
-        // The same for a length a theme re-picks — a desktop's own control
-        // padding — whose default aliases a semantic step. Only a step no
-        // theme moves: the stored default is that step's value, and a theme
-        // that moved the step would not move this field with it.
-        if (useGetter && themed && value.type === 'double') {
-          assertFixedAlias(token, allTokens)
-          value = {
-            type: 'double',
-            value: convertDimensionValue(token.$value, allTokens),
-          }
-          useGetter = false
-        }
-        if (
-          useGetter &&
-          value.type === 'TextStyle' &&
-          value.value.startsWith('TextStyle(')
-        ) {
-          value = storeTypeMetrics(
+          recordControlColorToken(
+            controlColorGroups,
             token,
-            varName,
-            value,
-            targetFieldSections,
-            targetInitializerSections,
-            allTokens
+            isControlToken,
+            varName
           )
-        }
-
-        if (useGetter) {
-          // Format TextStyle on multiple lines for better readability
-          if (value.type === 'TextStyle' && value.value.includes(',')) {
-            const formattedValue = value.value
-              .replace('const TextStyle(', 'TextStyle(')
-              .replace('TextStyle(', 'TextStyle(\n    ')
-              .replace(/, /g, ',\n    ')
-              .replace(/\)$/, ',\n  )')
-            targetFieldSections.push(
-              `  ${value.type} get ${varName} => ${formattedValue};`
-            )
-          } else {
-            targetFieldSections.push(
-              `  ${value.type} get ${varName} => ${value.value};`
-            )
-          }
-        } else {
-          // Format TextStyle on multiple lines for better readability
-          if (value.type === 'TextStyle' && value.value.includes(',')) {
-            const formattedValue = value.value
-              .replace('TextStyle(', 'const TextStyle(\n    ')
-              .replace(/, /g, ',\n    ')
-              .replace(/\)$/, ',\n  )')
-            targetFieldSections.push(`  final ${value.type} ${varName};`)
-            targetInitializerSections.push(
-              `    this.${varName} = ${formattedValue},`
-            )
-          } else {
-            targetFieldSections.push(`  final ${value.type} ${varName};`)
-            // Add const only for complex types (not primitives like int, double, num, String)
-            const primitiveTypes = [
-              'int',
-              'double',
-              'num',
-              'String',
-              'bool',
-              'FontWeight',
-            ]
-            const needsConst = !primitiveTypes.includes(value.type)
-            const constKeyword = needsConst ? 'const ' : ''
-            targetInitializerSections.push(
-              `    this.${varName} = ${constKeyword}${value.value},`
-            )
-          }
-        }
+        )
+          continue
+        emitRegularToken(
+          token,
+          varName,
+          isControlToken,
+          fieldSections,
+          initializerSections,
+          controlTokensBuffer,
+          allTokens
+        )
       }
-
-      // Process grouped control color tokens
-      for (const [baseId, group] of controlColorGroups) {
-        // Check if each state has either color OR (shade AND alpha)
-        const hasValidNormal =
-          group.normal.color !== null ||
-          (group.normal.shade !== null && group.normal.alpha !== null)
-        const hasValidHovered =
-          group.hovered.color !== null ||
-          (group.hovered.shade !== null && group.hovered.alpha !== null)
-        const hasValidPressed =
-          group.pressed.color !== null ||
-          (group.pressed.shade !== null && group.pressed.alpha !== null)
-        const hasValidDisabled =
-          group.disabled.color !== null ||
-          (group.disabled.shade !== null && group.disabled.alpha !== null)
-
-        const hasAllStates =
-          hasValidNormal &&
-          hasValidHovered &&
-          hasValidPressed &&
-          hasValidDisabled
-
-        if (hasAllStates) {
-          const varName = tokenIdToVarName(baseId)
-          const targetFieldSections = controlTokensBuffer.fields
-          const targetInitializerSections = controlTokensBuffer.initializers
-
-          if (group.comment) {
-            targetFieldSections.push(`  ${group.comment}`)
-          }
-
-          targetFieldSections.push(`  final ColorDescriptor ${varName};`)
-
-          // Format opacity values to always show decimal point
-          const formatOpacity = val => {
-            const num = Number(val)
-            return num === Math.floor(num) ? `${num}.0` : String(num)
-          }
-
-          // Helper to convert color token to Dart Color value
-          const getColorValue = colorToken => {
-            if (!colorToken) return null
-            const value = convertTokenValue(colorToken, allTokens)
-            return value.value
-          }
-
-          const params = []
-          if (group.normal.color) {
-            params.push(
-              `      normalColor: ${getColorValue(group.normal.color)}`
-            )
-          }
-          if (group.normal.shade !== null) {
-            params.push(`      normalShade: ${group.normal.shade}`)
-          }
-          if (group.normal.alpha !== null) {
-            params.push(
-              `      normalOpacity: ${formatOpacity(group.normal.alpha)}`
-            )
-          }
-          if (group.hovered.color) {
-            params.push(
-              `      hoveredColor: ${getColorValue(group.hovered.color)}`
-            )
-          }
-          if (group.hovered.shade !== null) {
-            params.push(`      hoveredShade: ${group.hovered.shade}`)
-          }
-          if (group.hovered.alpha !== null) {
-            params.push(
-              `      hoveredOpacity: ${formatOpacity(group.hovered.alpha)}`
-            )
-          }
-          if (group.pressed.color) {
-            params.push(
-              `      pressedColor: ${getColorValue(group.pressed.color)}`
-            )
-          }
-          if (group.pressed.shade !== null) {
-            params.push(`      pressedShade: ${group.pressed.shade}`)
-          }
-          if (group.pressed.alpha !== null) {
-            params.push(
-              `      pressedOpacity: ${formatOpacity(group.pressed.alpha)}`
-            )
-          }
-          if (group.disabled.color) {
-            params.push(
-              `      disabledColor: ${getColorValue(group.disabled.color)}`
-            )
-          }
-          if (group.disabled.shade !== null) {
-            params.push(`      disabledShade: ${group.disabled.shade}`)
-          }
-          if (group.disabled.alpha !== null) {
-            params.push(
-              `      disabledOpacity: ${formatOpacity(group.disabled.alpha)}`
-            )
-          }
-
-          targetInitializerSections.push(
-            `    this.${varName} = const ColorDescriptor(\n` +
-              params.join(',\n') +
-              ',\n' +
-              `    ),`
-          )
-        }
-      }
+      emitControlColorGroups(controlColorGroups, controlTokensBuffer, allTokens)
 
       // Only add a separator line if this subcategory actually emitted output.
       // (When we skip headers like "Base" and also skip base.* tokens, we'd otherwise
@@ -2088,6 +1144,270 @@ function generateClassContent(categories, allTokens) {
   return {
     fields: fieldSections.join('\n'),
     initializers: initializerSections.join('\n'),
+  }
+}
+
+const RECIPE_STATES = ['normal', 'hovered', 'pressed', 'disabled']
+const PRIMITIVE_DART_TYPES = new Set([
+  'int',
+  'double',
+  'num',
+  'String',
+  'bool',
+  'FontWeight',
+])
+const DART_NON_TOKEN_IDENTIFIERS = new Set([
+  'const',
+  'final',
+  'var',
+  'true',
+  'false',
+  'null',
+  'Color',
+  'TextStyle',
+  'BorderSide',
+  'BoxShadow',
+  'Offset',
+  'FontWeight',
+  'BorderStyle',
+  'ColorDescriptor',
+])
+
+function recordControlColorToken(groups, token, isControlToken, varName) {
+  if (
+    !isControlToken ||
+    !varName.startsWith('controlColor') ||
+    !(
+      token.id.endsWith('.shade') ||
+      token.id.endsWith('.alpha') ||
+      token.id.endsWith('.color')
+    )
+  ) {
+    return false
+  }
+  const withoutSuffix = token.id.replace(/\.(shade|alpha|color)$/, '')
+  const match = withoutSuffix.match(/^(.+)\.(normal|hovered|pressed|disabled)$/)
+  if (!match) return false
+
+  const [, baseId, state] = match
+  if (!groups.has(baseId)) {
+    groups.set(baseId, {
+      normal: { shade: null, shadeToken: null, alpha: null, color: null },
+      hovered: { shade: null, shadeToken: null, alpha: null, color: null },
+      pressed: { shade: null, shadeToken: null, alpha: null, color: null },
+      disabled: { shade: null, shadeToken: null, alpha: null, color: null },
+      comment: null,
+    })
+  }
+  const group = groups.get(baseId)
+  if (token.id.endsWith('.shade')) {
+    group[state].shade = token.$value
+    group[state].shadeToken = token
+    if (!group.comment) group.comment = generateComment(token)
+  } else if (token.id.endsWith('.alpha')) {
+    group[state].alpha = token.$value
+    if (!group.comment) group.comment = generateComment(token)
+  } else if (token.id.endsWith('.color')) {
+    group[state].color = token
+    if (!group.comment) group.comment = generateComment(token)
+  }
+  return true
+}
+
+function emitControlColorGroups(
+  groups,
+  controlTokensBuffer,
+  allTokens,
+  { allowGetter = false } = {}
+) {
+  for (const [baseId, group] of groups) {
+    const hasAllStates = RECIPE_STATES.every(
+      state =>
+        group[state].color !== null ||
+        (group[state].shade !== null && group[state].alpha !== null)
+    )
+    if (!hasAllStates) continue
+
+    const varName = tokenIdToVarName(baseId)
+    const targetFieldSections = controlTokensBuffer.fields
+    const targetInitializerSections = controlTokensBuffer.initializers
+
+    if (group.comment) targetFieldSections.push(`  ${group.comment}`)
+
+    const shouldEmitAsGetter =
+      allowGetter &&
+      RECIPE_STATES.some(state => {
+        const colorToken = group[state].color
+        if (!colorToken) return false
+        const ref = extractRefId(colorToken.$originalValue ?? colorToken.$value)
+        return ref !== null && !ref.startsWith('base.')
+      })
+
+    if (!shouldEmitAsGetter) {
+      targetFieldSections.push(`  final ColorDescriptor ${varName};`)
+    }
+
+    const shadeFields = {}
+    if (shouldEmitAsGetter) {
+      for (const state of RECIPE_STATES) {
+        const shadeToken = group[state].shadeToken
+        if (!shadeToken) continue
+        if (!Object.keys(shadeToken.mode ?? {}).some(mode => mode !== '.'))
+          continue
+        const name = tokenIdToVarName(`${baseId}.${state}.shade`)
+        shadeFields[state] = name
+        targetFieldSections.push(
+          `  /// The ramp step \`${varName}\` picks when ${state}; a theme re-points it.`,
+          `  final int ${name};`
+        )
+        targetInitializerSections.push(
+          `    this.${name} = ${group[state].shade},`
+        )
+      }
+    }
+
+    const params = []
+    for (const state of RECIPE_STATES) {
+      const cell = group[state]
+      if (cell.color) {
+        params.push(
+          `      ${state}Color: ${convertTokenValue(cell.color, allTokens).value}`
+        )
+      }
+      if (cell.shade !== null) {
+        params.push(`      ${state}Shade: ${shadeFields[state] ?? cell.shade}`)
+      }
+      if (cell.alpha !== null) {
+        params.push(`      ${state}Opacity: ${formatOpacity(cell.alpha)}`)
+      }
+    }
+
+    if (shouldEmitAsGetter) {
+      const getterParams = params.map(p => p.replace(/^      /, '    '))
+      targetFieldSections.push(
+        `  ColorDescriptor get ${varName} => ColorDescriptor(\n${getterParams.join(',\n')},\n  );`
+      )
+    } else {
+      targetInitializerSections.push(
+        `    this.${varName} = const ColorDescriptor(\n${params.join(',\n')},\n    ),`
+      )
+    }
+  }
+}
+
+function hasDartTokenReference(originalValue, convertedValue) {
+  const isBaseTokenId = id => typeof id === 'string' && id.startsWith('base.')
+  if (typeof originalValue === 'string') {
+    const refId = extractRefId(originalValue)
+    if (refId && !isBaseTokenId(refId)) return true
+  }
+  if (typeof originalValue === 'object' && originalValue !== null) {
+    const hasRefInObject = obj => {
+      for (const entry of Object.values(obj)) {
+        if (typeof entry === 'string') {
+          const refId = extractRefId(entry)
+          if (refId && !isBaseTokenId(refId)) return true
+        } else if (
+          typeof entry === 'object' &&
+          entry !== null &&
+          !Array.isArray(entry) &&
+          hasRefInObject(entry)
+        ) {
+          return true
+        }
+      }
+      return false
+    }
+    if (hasRefInObject(originalValue)) return true
+  }
+  if (
+    /^(const\s+)?(Color\(0x|FontWeight\.w\d+|BorderStyle\.|'\w+'|\d+\.?\d*|const\s+\[?\]?)$/.test(
+      convertedValue
+    )
+  ) {
+    return false
+  }
+  const matches = convertedValue.match(
+    /\b([a-z][a-zA-Z0-9_]*(?:_[a-zA-Z0-9]+)*)\b(?!\s*[:(])/g
+  )
+  return Boolean(matches?.some(m => !DART_NON_TOKEN_IDENTIFIERS.has(m)))
+}
+
+function emitRegularToken(
+  token,
+  varName,
+  isControlToken,
+  fieldSections,
+  initializerSections,
+  controlTokensBuffer,
+  allTokens
+) {
+  const comment = generateComment(token)
+  const targetFieldSections = isControlToken
+    ? controlTokensBuffer.fields
+    : fieldSections
+  const targetInitializerSections = isControlToken
+    ? controlTokensBuffer.initializers
+    : initializerSections
+
+  if (comment) targetFieldSections.push(`  ${comment}`)
+
+  const originalValue = token.$originalValue || token.$value
+  let value = convertTokenValue(token, allTokens)
+  let useGetter = hasDartTokenReference(originalValue, value.value)
+
+  const themed =
+    token.mode && Object.keys(token.mode).some(mode => mode !== '.')
+  if (useGetter && themed && value.type === 'Color') {
+    value = { type: 'Color', value: convertColorValue(token.$value) }
+    useGetter = false
+  }
+  if (useGetter && themed && value.type === 'double') {
+    assertFixedAlias(token, allTokens)
+    value = {
+      type: 'double',
+      value: convertDimensionValue(token.$value, allTokens),
+    }
+    useGetter = false
+  }
+  if (
+    useGetter &&
+    value.type === 'TextStyle' &&
+    value.value.startsWith('TextStyle(')
+  ) {
+    value = storeTypeMetrics(
+      token,
+      varName,
+      value,
+      targetFieldSections,
+      targetInitializerSections,
+      allTokens
+    )
+  }
+
+  if (useGetter) {
+    const body =
+      value.type === 'TextStyle' && value.value.includes(',')
+        ? value.value
+            .replace('const TextStyle(', 'TextStyle(')
+            .replace('TextStyle(', 'TextStyle(\n    ')
+            .replace(/, /g, ',\n    ')
+            .replace(/\)$/, ',\n  )')
+        : value.value
+    targetFieldSections.push(`  ${value.type} get ${varName} => ${body};`)
+  } else if (value.type === 'TextStyle' && value.value.includes(',')) {
+    const formatted = value.value
+      .replace('TextStyle(', 'const TextStyle(\n    ')
+      .replace(/, /g, ',\n    ')
+      .replace(/\)$/, ',\n  )')
+    targetFieldSections.push(`  final ${value.type} ${varName};`)
+    targetInitializerSections.push(`    this.${varName} = ${formatted},`)
+  } else {
+    targetFieldSections.push(`  final ${value.type} ${varName};`)
+    const constKeyword = PRIMITIVE_DART_TYPES.has(value.type) ? '' : 'const '
+    targetInitializerSections.push(
+      `    this.${varName} = ${constKeyword}${value.value},`
+    )
   }
 }
 
@@ -2318,26 +1638,16 @@ function convertColorValue(value) {
   }
 
   if (typeof value === 'object' && value.colorSpace) {
-    // Terrazzo normalises a token's colour into whichever space it was
-    // written in, so the space has to be read rather than assumed. A hex
-    // literal arrives as sRGB and its components are already the channels;
-    // running those through the OKLCH conversion reads lightness off the
-    // red channel and turns white into magenta.
-    const rgb =
+    const [r, g, b] =
       value.colorSpace === 'srgb'
-        ? {
-            r: value.components[0],
-            g: value.components[1],
-            b: value.components[2],
-          }
-        : oklchToRgb(value)
-    const alpha = Math.round((value.alpha ?? 1) * 255)
-    const r = Math.round(rgb.r * 255)
-    const g = Math.round(rgb.g * 255)
-    const b = Math.round(rgb.b * 255)
-
-    const hex = [alpha, r, g, b]
-      .map(v => v.toString(16).padStart(2, '0'))
+        ? value.components
+        : oklchToSrgb(value.components)
+    const hex = [value.alpha ?? 1, r, g, b]
+      .map(v =>
+        Math.round(Math.max(0, Math.min(1, v)) * 255)
+          .toString(16)
+          .padStart(2, '0')
+      )
       .join('')
       .toUpperCase()
 
@@ -2345,55 +1655,6 @@ function convertColorValue(value) {
   }
 
   return 'Color(0xFF000000) // Unknown color format'
-}
-
-/**
- * Convert OKLCH color to RGB
- * Based on the OKLCH color space conversion
- */
-function oklchToRgb(oklch) {
-  const { components, alpha = 1 } = oklch
-  const [L, C, H] = components
-
-  // Convert OKLCH to OKLAB
-  const hRad = (H * Math.PI) / 180
-  const a = C * Math.cos(hRad)
-  const b = C * Math.sin(hRad)
-
-  // Convert OKLAB to linear RGB
-  const l_ = L + 0.3963377774 * a + 0.2158037573 * b
-  const m_ = L - 0.1055613458 * a - 0.0638541728 * b
-  const s_ = L - 0.0894841775 * a - 1.291485548 * b
-
-  const l = l_ * l_ * l_
-  const m = m_ * m_ * m_
-  const s = s_ * s_ * s_
-
-  let r = +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s
-  let g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s
-  let b_ = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
-
-  // Apply gamma correction (sRGB)
-  r = srgbGamma(r)
-  g = srgbGamma(g)
-  b_ = srgbGamma(b_)
-
-  // Clamp values
-  r = Math.max(0, Math.min(1, r))
-  g = Math.max(0, Math.min(1, g))
-  b_ = Math.max(0, Math.min(1, b_))
-
-  return { r, g, b: b_, alpha }
-}
-
-/**
- * Apply sRGB gamma correction
- */
-function srgbGamma(value) {
-  if (value <= 0.0031308) {
-    return 12.92 * value
-  }
-  return 1.055 * Math.pow(value, 1 / 2.4) - 0.055
 }
 
 /**
@@ -2604,49 +1865,31 @@ function convertBorderValue(value, tokens) {
  * Convert shadow value to Flutter BoxShadow list
  */
 function convertShadowValue(value, tokens) {
-  if (Array.isArray(value)) {
-    const shadows = value.map(shadow => {
-      const offsetX = shadow.offsetX
-        ? convertDimensionValue(shadow.offsetX, tokens)
-        : '0.0'
-      const offsetY = shadow.offsetY
-        ? convertDimensionValue(shadow.offsetY, tokens)
-        : '0.0'
-      const blur = shadow.blur
-        ? convertDimensionValue(shadow.blur, tokens)
-        : '0.0'
-      const spread = shadow.spread
-        ? convertDimensionValue(shadow.spread, tokens)
-        : '0.0'
-      const color = shadow.color
-        ? convertColorValue(shadow.color)
-        : 'Color(0x33000000)'
-
-      return `BoxShadow(offset: Offset(${offsetX}, ${offsetY}), blurRadius: ${blur}, spreadRadius: ${spread}, color: ${color})`
-    })
-
-    return `[${shadows.join(', ')}]`
-  }
-
-  if (typeof value === 'object') {
-    const offsetX = value.offsetX
-      ? convertDimensionValue(value.offsetX, tokens)
+  const layers = Array.isArray(value)
+    ? value
+    : value && typeof value === 'object'
+      ? [value]
+      : null
+  if (!layers) return '[]'
+  const shadows = layers.map(shadow => {
+    const offsetX = shadow.offsetX
+      ? convertDimensionValue(shadow.offsetX, tokens)
       : '0.0'
-    const offsetY = value.offsetY
-      ? convertDimensionValue(value.offsetY, tokens)
+    const offsetY = shadow.offsetY
+      ? convertDimensionValue(shadow.offsetY, tokens)
       : '0.0'
-    const blur = value.blur ? convertDimensionValue(value.blur, tokens) : '0.0'
-    const spread = value.spread
-      ? convertDimensionValue(value.spread, tokens)
+    const blur = shadow.blur
+      ? convertDimensionValue(shadow.blur, tokens)
       : '0.0'
-    const color = value.color
-      ? convertColorValue(value.color)
+    const spread = shadow.spread
+      ? convertDimensionValue(shadow.spread, tokens)
+      : '0.0'
+    const color = shadow.color
+      ? convertColorValue(shadow.color)
       : 'Color(0x33000000)'
-
-    return `[BoxShadow(offset: Offset(${offsetX}, ${offsetY}), blurRadius: ${blur}, spreadRadius: ${spread}, color: ${color})]`
-  }
-
-  return '[]'
+    return `BoxShadow(offset: Offset(${offsetX}, ${offsetY}), blurRadius: ${blur}, spreadRadius: ${spread}, color: ${color})`
+  })
+  return `[${shadows.join(', ')}]`
 }
 
 /**

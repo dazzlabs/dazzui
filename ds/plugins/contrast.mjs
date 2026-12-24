@@ -1,3 +1,9 @@
+import {
+  compositeBytes,
+  contrastRatio,
+  lightness,
+  luminance,
+} from './color-math.mjs'
 import { resolveThemes } from './resolve.mjs'
 import { applyMinimalSnapshot, resolveMinimalOverrides } from './variants.mjs'
 import { paintBytes, tints } from '../scripts/tints.mjs'
@@ -172,6 +178,8 @@ class ContrastPlugin {
             ...minimalVariantFailures(`${name} [minimal]`, minimal, dark)
           )
         }
+      } else if (snapshot['color.field-error']) {
+        failures.push(...omarchyFieldFailures(name, snapshot))
       }
     }
 
@@ -241,12 +249,6 @@ function step(tokens, theme, modes, aId, bId, min, failures) {
   }
 }
 
-/** CIE L* of an opaque srgb colour. */
-function lightness(rgb) {
-  const y = luminance(rgb)
-  return y > 0.008856 ? 116 * Math.cbrt(y) - 16 : 903.3 * y
-}
-
 /** Normalized color value (hex string or srgb object) -> { c: [r,g,b], a }. */
 function toRgba(value, id) {
   if (typeof value === 'string' && value.startsWith('#')) {
@@ -269,18 +271,35 @@ function toRgba(value, id) {
   )
 }
 
-/** WCAG 2 contrast, the translucent ink composited over its ground first. */
+/** WCAG 2.1 contrast, the translucent ink composited over its ground first. */
 function contrast(fg, bg) {
-  const over = fg.c.map((v, i) => v * fg.a + bg.c[i] * (1 - fg.a))
-  const [hi, lo] = [luminance(over), luminance(bg.c)].sort((a, b) => b - a)
-  return (hi + 0.05) / (lo + 0.05)
+  return contrastRatio([...fg.c, fg.a], bg.c)
 }
 
-function luminance(rgb) {
-  const [r, g, b] = rgb.map(v =>
-    v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
-  )
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+/**
+ * Field-error and raised-field contrast checks for imported (Omarchy) themes,
+ * ensuring dark themes never regress onto light-mode `danger.700` or weak
+ * `content-muted` on `surface-raised`.
+ */
+export function omarchyFieldFailures(name, snapshot) {
+  const failures = []
+  const checkPair = (role, fg, bg, floor) => {
+    const ratio = contrastRatio(fg, bg)
+    if (!(ratio >= floor))
+      failures.push(`${name} ${role}: ${ratio.toFixed(3)}, needs ${floor}`)
+  }
+  const groundOf = role => snapshot['color.' + role].slice(1).map(v => v / 255)
+  for (const [host, floor] of [
+    ['surface', 4.5],
+    ['surface-muted', 4.2],
+    ['surface-column', 4.2],
+    ['surface-overlay', 4.2],
+  ]) {
+    const ground = groundOf(host)
+    const fg = compositeBytes(snapshot['color.field-error'], ground)
+    checkPair(`color.field-error on ${host}`, fg, ground, floor)
+  }
+  return failures
 }
 
 // Match the paint order in a control: first the surface over its host,
@@ -291,12 +310,7 @@ export function controlFailures(
   { requireColumnCardGap = true, dark = name.endsWith('-dark') } = {}
 ) {
   const failures = []
-  const composite = ([a, ...rgb], ground, opacity = 1) => {
-    const alpha = (a / 255) * opacity
-    return rgb.map(
-      (channel, i) => (channel / 255) * alpha + ground[i] * (1 - alpha)
-    )
-  }
+  const composite = compositeBytes
   const checkPair = (role, fg, bg, floor) => {
     const [lo, hi] = [luminance(fg), luminance(bg)].sort((a, b) => a - b)
     const ratio = (hi + 0.05) / (lo + 0.05)

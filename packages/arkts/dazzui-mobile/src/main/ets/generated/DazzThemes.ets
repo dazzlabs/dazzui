@@ -74,9 +74,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF111C2E",
-          "warning": "#FFE0912A",
+          "warning": "#FF8A5210",
           "alert": "#FFC4342F",
-          "confirm": "#FF177D4A",
+          "confirm": "#FF105B37",
           "fontPrimary": "#FF111C2E",
           "fontSecondary": "#C7111C2E",
           "fontTertiary": "#A8111C2E",
@@ -171,7 +171,7 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF2563EB",
-          "warning": "#FFE0912A",
+          "warning": "#FF8A5210",
           "alert": "#FFC4342F",
           "confirm": "#FF177D4A",
           "fontPrimary": "#FF0D203B",
@@ -268,7 +268,7 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF087976",
-          "warning": "#FFE0912A",
+          "warning": "#FF8A5210",
           "alert": "#FFC4342F",
           "confirm": "#FF177D4A",
           "fontPrimary": "#FF0E1F26",
@@ -365,7 +365,7 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF3F3F46",
-          "warning": "#FFE0912A",
+          "warning": "#FF8A5210",
           "alert": "#FFC4342F",
           "confirm": "#FF177D4A",
           "fontPrimary": "#FF17171B",
@@ -462,7 +462,7 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FFB24D23",
-          "warning": "#FFE0912A",
+          "warning": "#FF8A5210",
           "alert": "#FFC4342F",
           "confirm": "#FF177D4A",
           "fontPrimary": "#FF241A11",
@@ -559,7 +559,7 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF6F60C6",
-          "warning": "#FFE0912A",
+          "warning": "#FF8A5210",
           "alert": "#FFC4342F",
           "confirm": "#FF177D4A",
           "fontPrimary": "#FF23242E",
@@ -656,9 +656,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF4C6499",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF105B37",
           "fontPrimary": "#FF1A1B26",
           "fontSecondary": "#FF40414B",
           "fontTertiary": "#FF666771",
@@ -753,9 +753,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF264C9E",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF0A0B0C",
           "fontSecondary": "#FF343536",
           "fontTertiary": "#FF5F6060",
@@ -850,9 +850,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF55709B",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF1E1E2E",
           "fontSecondary": "#FF454553",
           "fontTertiary": "#FF6B6C79",
@@ -947,9 +947,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF1E66F5",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF4C4F69",
           "fontSecondary": "#FF686B81",
           "fontTertiary": "#FF686B81",
@@ -1044,9 +1044,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF4E5187",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF060B1E",
           "fontSecondary": "#FF333543",
           "fontTertiary": "#FF605F69",
@@ -1141,9 +1141,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF4F746F",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF2D353B",
           "fontSecondary": "#FF51575B",
           "fontTertiary": "#FF696E70",
@@ -1189,7 +1189,7 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
         "darkColors": {
           "brand": "#FF7FBBB3",
           "warning": "#FFFFB86B",
-          "alert": "#FFFF6B6B",
+          "alert": "#FFE48181",
           "confirm": "#FF34D399",
           "fontPrimary": "#FFD3C6AA",
           "fontSecondary": "#FFB5AC96",
@@ -1238,9 +1238,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF205EA6",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF100F0F",
           "fontSecondary": "#FF3B3A38",
           "fontTertiary": "#FF666460",
@@ -1335,9 +1335,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF4E6C65",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF282828",
           "fontSecondary": "#FF4D4C4B",
           "fontTertiary": "#FF6E6C69",
@@ -1432,9 +1432,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF519C61",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF0B0C16",
           "fontSecondary": "#FF363740",
           "fontTertiary": "#FF60636A",
@@ -1529,9 +1529,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF567E6E",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF142620",
           "fontSecondary": "#FF3D4C47",
           "fontTertiary": "#FF66736E",
@@ -1626,9 +1626,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF888573",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF1F1F28",
           "fontSecondary": "#FF46464C",
           "fontTertiary": "#FF6D6C70",
@@ -1723,9 +1723,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF705E59",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF0C0B0C",
           "fontSecondary": "#FF383738",
           "fontTertiary": "#FF636263",
@@ -1820,9 +1820,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF567D92",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF16242D",
           "fontSecondary": "#FF3E4A52",
           "fontTertiary": "#FF677177",
@@ -1917,9 +1917,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF3264EB",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF212121",
           "fontSecondary": "#FF484848",
           "fontTertiary": "#FF6F6F6F",
@@ -2014,9 +2014,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF8F5808",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF121212",
           "fontSecondary": "#FF3A3A3A",
           "fontTertiary": "#FF626262",
@@ -2111,9 +2111,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF4A512F",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF222222",
           "fontSecondary": "#FF474747",
           "fontTertiary": "#FF6D6D6B",
@@ -2208,9 +2208,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF506478",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF2E3440",
           "fontSecondary": "#FF525761",
           "fontTertiary": "#FF6C717A",
@@ -2305,9 +2305,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF9B6940",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF05182E",
           "fontSecondary": "#FF324050",
           "fontTertiary": "#FF5E6873",
@@ -2402,9 +2402,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF975745",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF2C2525",
           "fontSecondary": "#FF514B4B",
           "fontTertiary": "#FF746F6F",
@@ -2499,9 +2499,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF56949F",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF575279",
           "fontSecondary": "#FF6F6A8A",
           "fontTertiary": "#FF6F6A8A",
@@ -2596,9 +2596,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF4B5053",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF101315",
           "fontSecondary": "#FF393C3D",
           "fontTertiary": "#FF626465",
@@ -2693,9 +2693,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF9E6306",
-          "warning": "#FFE0912A",
-          "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "warning": "#FF8A5210",
+          "alert": "#FFC4342F",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF1C1C1E",
           "fontSecondary": "#FF454546",
           "fontTertiary": "#FF6D6D6E",
@@ -2790,9 +2790,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF575757",
-          "warning": "#FFE0912A",
+          "warning": "#FF8A5210",
           "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF000000",
           "fontSecondary": "#FF2E2E2E",
           "fontTertiary": "#FF5C5C5C",
@@ -2887,9 +2887,9 @@ export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.Lime): Custo
       return {
         "colors": {
           "brand": "#FF6E6E6E",
-          "warning": "#FFE0912A",
+          "warning": "#FF8A5210",
           "alert": "#FFD64040",
-          "confirm": "#FF1F9D5E",
+          "confirm": "#FF177D4A",
           "fontPrimary": "#FF000000",
           "fontSecondary": "#FF2E2E2E",
           "fontTertiary": "#FF5C5C5C",

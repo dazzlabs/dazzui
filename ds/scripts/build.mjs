@@ -1,7 +1,8 @@
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { execSync } from 'node:child_process'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 import { loadTokens, writeFiles } from '@terrazzo/cli'
 import { Logger, build, parse } from '@terrazzo/parser'
 import YAML from 'yaml'
@@ -10,6 +11,8 @@ import { writeOmarchyCSS } from './omarchy-css.mjs'
 import config from '../terrazzo.config.mjs'
 import { expandRecipes } from './recipes.mjs'
 import { checkMetrics, expandThemes } from './themes.mjs'
+
+const execFileAsync = promisify(execFile)
 
 /**
  * Where each platform package's generated sources land.
@@ -24,9 +27,16 @@ import { checkMetrics, expandThemes } from './themes.mjs'
  */
 const TARGETS = [
   {
-    package: 'dazzui (Native Shell)',
-    dir: path.join('..', 'packages', 'rust', 'dazzui-nsh', 'src', 'generated'),
-    files: ['nsh/theme_tokens.rs'],
+    package: 'dazzui-tokens (Rust)',
+    dir: path.join(
+      '..',
+      'packages',
+      'rust',
+      'dazzui-tokens',
+      'src',
+      'generated'
+    ),
+    files: ['rust/theme_tokens.rs'],
   },
   {
     package: 'dazzui-mobile (HarmonyOS)',
@@ -123,7 +133,7 @@ const TARGETS = [
   {
     package: 'dazzui (GPUI)',
     dir: path.join('..', 'packages', 'rust', 'dazzui', 'src', 'generated'),
-    files: ['gpui/theme_tokens.rs', 'gpui/theme_catalog.rs'],
+    files: ['gpui/theme_catalog.rs'],
   },
   {
     package: 'DazzUI',
@@ -224,27 +234,31 @@ async function stripLeaks(source) {
 }
 
 async function distribute() {
-  for (const target of TARGETS) {
-    const targetDir = path.join(process.cwd(), target.dir)
-    await fs.mkdir(targetDir, { recursive: true })
+  await Promise.all(
+    TARGETS.map(async target => {
+      const targetDir = path.join(process.cwd(), target.dir)
+      await fs.mkdir(targetDir, { recursive: true })
 
-    for (const file of target.files) {
-      const source = path.join(process.cwd(), 'dist', file)
-      const dest = path.join(targetDir, path.basename(file))
+      await Promise.all(
+        target.files.map(async file => {
+          const source = path.join(process.cwd(), 'dist', file)
+          const dest = path.join(targetDir, path.basename(file))
 
-      if (file === 'style.css' || file === 'html/tokens.css') {
-        await fs.writeFile(dest, await stripLeaks(source))
-      } else {
-        await fs.copyFile(source, dest)
-      }
-      if (file === 'style.css' || file === 'mobile/mobile.css') {
-        await writeOmarchyCSS(targetDir, path.basename(file))
-      }
-    }
-    console.log(
-      `→ ${target.files.length} files to ${target.package} (${target.dir})`
-    )
-  }
+          if (file === 'style.css' || file === 'html/tokens.css') {
+            await fs.writeFile(dest, await stripLeaks(source))
+          } else {
+            await fs.copyFile(source, dest)
+          }
+          if (file === 'style.css' || file === 'mobile/mobile.css') {
+            await writeOmarchyCSS(targetDir, path.basename(file))
+          }
+        })
+      )
+      console.log(
+        `→ ${target.files.length} files to ${target.package} (${target.dir})`
+      )
+    })
+  )
 }
 
 /**
@@ -254,16 +268,29 @@ async function distribute() {
  * and then in fvm's default install; a machine with neither still builds,
  * it just leaves the formatting to whoever runs Flutter next.
  */
-function formatDart(files) {
-  const candidates = [
-    'dart',
-    path.join(os.homedir(), 'fvm/versions/stable/bin/dart'),
-  ]
+async function formatDart(files) {
+  const win = process.platform === 'win32'
+  const candidates = win
+    ? [
+        'dart.exe',
+        'dart.bat',
+        path.join(os.homedir(), 'fvm/versions/stable/bin/dart.bat'),
+      ]
+    : ['dart', path.join(os.homedir(), 'fvm/versions/stable/bin/dart')]
   for (const dart of candidates) {
     try {
-      execSync(`${dart} format ${files.map(f => `"${f}"`).join(' ')}`, {
-        stdio: 'pipe',
-      })
+      if (win && dart.endsWith('.bat')) {
+        await execFileAsync('cmd.exe', [
+          '/d',
+          '/s',
+          '/c',
+          dart,
+          'format',
+          ...files,
+        ])
+      } else {
+        await execFileAsync(dart, ['format', ...files])
+      }
       return
     } catch {
       // Not this candidate — try the next.
@@ -276,11 +303,10 @@ function formatDart(files) {
  * The Rust source is committed formatted for the same reason. `rustfmt` is
  * looked for on PATH; without it the file is left as the plugin wrote it.
  */
-function formatRust(files) {
+async function formatRust(files) {
+  const bin = process.platform === 'win32' ? 'rustfmt.exe' : 'rustfmt'
   try {
-    execSync(`rustfmt --edition 2024 ${files.map(f => `"${f}"`).join(' ')}`, {
-      stdio: 'pipe',
-    })
+    await execFileAsync(bin, ['--edition', '2024', ...files])
   } catch {
     console.warn('rustfmt not found; the generated Rust file is unformatted.')
   }
@@ -295,14 +321,16 @@ async function main() {
       .filter(file => file.endsWith('.dart'))
       .map(file => path.join(process.cwd(), target.dir, path.basename(file)))
   )
-  if (dartFiles.length > 0) formatDart(dartFiles)
-
   const rustFiles = TARGETS.flatMap(target =>
     target.files
       .filter(file => file.endsWith('.rs'))
       .map(file => path.join(process.cwd(), target.dir, path.basename(file)))
   )
-  if (rustFiles.length > 0) formatRust(rustFiles)
+
+  await Promise.all([
+    dartFiles.length > 0 ? formatDart(dartFiles) : null,
+    rustFiles.length > 0 ? formatRust(rustFiles) : null,
+  ])
 }
 
 main().catch(err => {

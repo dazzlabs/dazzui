@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import winUI3Plugin from './winui3.mjs'
+import winUI3Plugin, { compactThemes, expandThemes } from './winui3.mjs'
 import { parse } from '@terrazzo/parser'
 import config from '../terrazzo.config.mjs'
 
@@ -36,7 +36,7 @@ function generate(tokens, modeSelectors = []) {
     tokens,
     outputFile(name, contents) {
       assert.equal(name, 'winui3/tokens.json')
-      result = JSON.parse(contents)
+      result = expandThemes(JSON.parse(contents))
     },
   })
   return result
@@ -91,4 +91,18 @@ test('fails on missing aliases and cycles instead of silently emitting a value',
     () => generate({ a: { aliasOf: 'b' }, b: { aliasOf: 'a' } }),
     /Circular token/
   )
+})
+
+test('compact diff-over-lime-light preserves tombstones and round-trips cleanly', () => {
+  const full = {
+    'lime-light': { a: 1, b: [255, 1, 2, 3], onlyBase: { x: 1 } },
+    'cobalt-dark': { a: 1, b: [255, 4, 5, 6], extra: 'ok' },
+  }
+  const compact = compactThemes(full)
+  assert.deepEqual(compact['cobalt-dark'], {
+    b: [255, 4, 5, 6],
+    extra: 'ok',
+    onlyBase: null,
+  })
+  assert.deepEqual(expandThemes(compact), full)
 })

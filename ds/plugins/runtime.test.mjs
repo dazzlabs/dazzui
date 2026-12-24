@@ -2,12 +2,15 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
 import { generate } from './runtime.mjs'
+import { expandThemes } from './winui3.mjs'
 
-const themes = JSON.parse(
-  fs.readFileSync(
-    new URL(
-      '../../packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
-      import.meta.url
+const themes = expandThemes(
+  JSON.parse(
+    fs.readFileSync(
+      new URL(
+        '../../packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
+        import.meta.url
+      )
     )
   )
 )

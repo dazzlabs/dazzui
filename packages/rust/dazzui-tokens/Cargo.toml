@@ -1,0 +1,7 @@
+[package]
+name = "dazzui-tokens"
+version = "0.1.0"
+edition = "2024"
+description = "Shared design-system token tables for DazzUI Rust toolkits."
+license = "MIT"
+publish = false

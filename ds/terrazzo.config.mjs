@@ -5,7 +5,6 @@ import composePlugin from './plugins/compose.mjs'
 import controlPlugin from './plugins/control.mjs'
 import flutterPlugin from './plugins/flutter.mjs'
 import gpuiPlugin from './plugins/gpui.mjs'
-import nshPlugin from './plugins/nsh.mjs'
 import gtk4Plugin from './plugins/gtk4.mjs'
 import harmonyPlugin from './plugins/harmony.mjs'
 import harmonyMobilePlugin from './plugins/harmony-mobile.mjs'
@@ -253,7 +252,6 @@ export default defineConfig({
     swiftUIPlugin({ modeSelectors }),
     winUI3Plugin({ modeSelectors }),
     gpuiPlugin({ modeSelectors }),
-    nshPlugin({ modeSelectors }),
     gtk4Plugin({ modeSelectors }),
     harmonyPlugin({ modeSelectors }),
     harmonyMobilePlugin({ modeSelectors }),

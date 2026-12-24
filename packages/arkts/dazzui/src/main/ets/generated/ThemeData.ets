@@ -5783,11 +5783,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFCFD0D9",
       "progress.gradient.from": "#FF4C6499",
       "progress.gradient.to": "#FFAABEE7",
+      "color.field-label": "#FF83848E",
       "focus.ring": "#734C6499",
       "focus.glow": "#244C6499",
       "focus.glow.primary": "#244C6499",
-      "dialog.scrim": "#401A1B26",
-      "color.field-label": "#FF1A1B26"
+      "dialog.scrim": "#401A1B26"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -6161,11 +6161,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FF7AA2F7",
       "progress.gradient.to": "#FFBAD0FD",
+      "color.field-label": "#FF62667E",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#805E84D6",
       "focus.glow": "#245E84D6",
       "focus.glow.primary": "#245E84D6",
-      "dialog.scrim": "#40A9B1D6",
-      "color.field-label": "#FFA9B1D6"
+      "dialog.scrim": "#40A9B1D6"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -6623,11 +6624,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFD8D8D7",
       "progress.gradient.from": "#FF264C9E",
       "progress.gradient.to": "#FF95B5F5",
+      "color.field-label": "#FF808180",
       "focus.ring": "#73264C9E",
       "focus.glow": "#24264C9E",
       "focus.glow.primary": "#24264C9E",
-      "dialog.scrim": "#400A0B0C",
-      "color.field-label": "#FF0A0B0C"
+      "dialog.scrim": "#400A0B0C"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -7001,11 +7002,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FF3D7BFF",
       "progress.gradient.to": "#FFA0C1FF",
+      "color.field-label": "#FF70706D",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#802763E5",
       "focus.glow": "#242763E5",
       "focus.glow.primary": "#242763E5",
-      "dialog.scrim": "#40D6D4CD",
-      "color.field-label": "#FFD6D4CD"
+      "dialog.scrim": "#40D6D4CD"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -7463,11 +7465,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFD6D8E0",
       "progress.gradient.from": "#FF55709B",
       "progress.gradient.to": "#FFAEC3E5",
+      "color.field-label": "#FF898A96",
       "focus.ring": "#7355709B",
       "focus.glow": "#2455709B",
       "focus.glow.primary": "#2455709B",
-      "dialog.scrim": "#401E1E2E",
-      "color.field-label": "#FF1E1E2E"
+      "dialog.scrim": "#401E1E2E"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -7841,11 +7843,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FF89B4FA",
       "progress.gradient.to": "#FFC1D8FD",
+      "color.field-label": "#FF767A91",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#806992D6",
       "focus.glow": "#246992D6",
       "focus.glow.primary": "#246992D6",
-      "dialog.scrim": "#40CDD6F4",
-      "color.field-label": "#FFCDD6F4"
+      "dialog.scrim": "#40CDD6F4"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -8303,11 +8306,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFD0D3DB",
       "progress.gradient.from": "#FF1E66F5",
       "progress.gradient.to": "#FFA7C5FB",
+      "color.field-label": "#FF9EA0AF",
       "focus.ring": "#731E66F5",
       "focus.glow": "#241E66F5",
       "focus.glow.primary": "#241E66F5",
-      "dialog.scrim": "#404C4F69",
-      "color.field-label": "#FF4C4F69"
+      "dialog.scrim": "#404C4F69"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -8681,11 +8684,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FF74A0F9",
       "progress.gradient.to": "#FFB7CFFE",
+      "color.field-label": "#FF898B92",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#805882D8",
       "focus.glow": "#245882D8",
       "focus.glow.primary": "#245882D8",
-      "dialog.scrim": "#40EFF1F5",
-      "color.field-label": "#FFEFF1F5"
+      "dialog.scrim": "#40EFF1F5"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -9143,11 +9147,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFDFD6D3",
       "progress.gradient.from": "#FF4E5187",
       "progress.gradient.to": "#FFB0B4DF",
+      "color.field-label": "#FF838086",
       "focus.ring": "#734E5187",
       "focus.glow": "#244E5187",
       "focus.glow.primary": "#244E5187",
-      "dialog.scrim": "#40060B1E",
-      "color.field-label": "#FF060B1E"
+      "dialog.scrim": "#40060B1E"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -9521,11 +9525,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FF7D82D9",
       "progress.gradient.to": "#FFB8BEFF",
+      "color.field-label": "#FF836D66",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#80666ABE",
       "focus.glow": "#24666ABE",
       "focus.glow.primary": "#24666ABE",
-      "dialog.scrim": "#40FFCEAD",
-      "color.field-label": "#FFFFCEAD"
+      "dialog.scrim": "#40FFCEAD"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -9983,11 +9988,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFD6D4D0",
       "progress.gradient.from": "#FF4F746F",
       "progress.gradient.to": "#FFACC7C3",
+      "color.field-label": "#FF919394",
       "focus.ring": "#734F746F",
       "focus.glow": "#244F746F",
       "focus.glow.primary": "#244F746F",
-      "dialog.scrim": "#402D353B",
-      "color.field-label": "#FF2D353B"
+      "dialog.scrim": "#402D353B"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -10361,11 +10366,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FF7FBBB3",
       "progress.gradient.to": "#FFB5DED8",
+      "color.field-label": "#FF807E72",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#805F9B93",
       "focus.glow": "#245F9B93",
       "focus.glow.primary": "#245F9B93",
-      "dialog.scrim": "#40D3C6AA",
-      "color.field-label": "#FFD3C6AA"
+      "dialog.scrim": "#40D3C6AA"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -10823,11 +10829,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFE0DED3",
       "progress.gradient.from": "#FF205EA6",
       "progress.gradient.to": "#FF92BEF5",
+      "color.field-label": "#FF888680",
       "focus.ring": "#73205EA6",
       "focus.glow": "#24205EA6",
       "focus.glow.primary": "#24205EA6",
-      "dialog.scrim": "#40100F0F",
-      "color.field-label": "#FF100F0F"
+      "dialog.scrim": "#40100F0F"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -11201,11 +11207,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FF759BC8",
       "progress.gradient.to": "#FFB1CDEE",
+      "color.field-label": "#FF83827C",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#805B80AC",
       "focus.glow": "#245B80AC",
       "focus.glow.primary": "#245B80AC",
-      "dialog.scrim": "#40FFFCF0",
-      "color.field-label": "#FFFFFCF0"
+      "dialog.scrim": "#40FFFCF0"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -11663,11 +11670,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFD8D3CC",
       "progress.gradient.from": "#FF4E6C65",
       "progress.gradient.to": "#FFADC3BE",
+      "color.field-label": "#FF8F8D88",
       "focus.ring": "#734E6C65",
       "focus.glow": "#244E6C65",
       "focus.glow.primary": "#244E6C65",
-      "dialog.scrim": "#40282828",
-      "color.field-label": "#FF282828"
+      "dialog.scrim": "#40282828"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -12041,11 +12048,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FF7DAEA3",
       "progress.gradient.to": "#FFB5D8CF",
+      "color.field-label": "#FF7E7360",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#80609086",
       "focus.glow": "#24609086",
       "focus.glow.primary": "#24609086",
-      "dialog.scrim": "#40D4BE98",
-      "color.field-label": "#FFD4BE98"
+      "dialog.scrim": "#40D4BE98"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -12503,11 +12511,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFDADEE2",
       "progress.gradient.from": "#FF519C61",
       "progress.gradient.to": "#FFA8DCB0",
+      "color.field-label": "#FF82858B",
       "focus.ring": "#73519C61",
       "focus.glow": "#24519C61",
       "focus.glow.primary": "#24519C61",
-      "dialog.scrim": "#400B0C16",
-      "color.field-label": "#FF0B0C16"
+      "dialog.scrim": "#400B0C16"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -12881,11 +12889,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FF82FB9C",
       "progress.gradient.to": "#FFBDFDC7",
+      "color.field-label": "#FF74828B",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#8053CE72",
       "focus.glow": "#2453CE72",
       "focus.glow.primary": "#2453CE72",
-      "dialog.scrim": "#40DDF7FF",
-      "color.field-label": "#FFDDF7FF"
+      "dialog.scrim": "#40DDF7FF"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -13343,11 +13352,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFD8DDDB",
       "progress.gradient.from": "#FF567E6E",
       "progress.gradient.to": "#FFAFCCBF",
+      "color.field-label": "#FF86918D",
       "focus.ring": "#73567E6E",
       "focus.glow": "#24567E6E",
       "focus.glow.primary": "#24567E6E",
-      "dialog.scrim": "#40142620",
-      "color.field-label": "#FF142620"
+      "dialog.scrim": "#40142620"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -13721,11 +13730,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FF8BCBB1",
       "progress.gradient.to": "#FFBAE7D4",
+      "color.field-label": "#FF7A8A83",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#8068A78E",
       "focus.glow": "#2468A78E",
       "focus.glow.primary": "#2468A78E",
-      "dialog.scrim": "#40DFEDE5",
-      "color.field-label": "#FFDFEDE5"
+      "dialog.scrim": "#40DFEDE5"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -14183,11 +14193,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFD8D8D4",
       "progress.gradient.from": "#FF888573",
       "progress.gradient.to": "#FFCDCBBE",
+      "color.field-label": "#FF8B8B8C",
       "focus.ring": "#73888573",
       "focus.glow": "#24888573",
       "focus.glow.primary": "#24888573",
-      "dialog.scrim": "#401F1F28",
-      "color.field-label": "#FF1F1F28"
+      "dialog.scrim": "#401F1F28"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -14561,11 +14571,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FFDCD7BA",
       "progress.gradient.to": "#FFECE8D4",
+      "color.field-label": "#FF7E7B71",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#80B2AD91",
       "focus.glow": "#24B2AD91",
       "focus.glow.primary": "#24B2AD91",
-      "dialog.scrim": "#40DCD7BA",
-      "color.field-label": "#FFDCD7BA"
+      "dialog.scrim": "#40DCD7BA"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -15023,11 +15034,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFE0DFE0",
       "progress.gradient.from": "#FF705E59",
       "progress.gradient.to": "#FFC7B9B5",
+      "color.field-label": "#FF858485",
       "focus.ring": "#73705E59",
       "focus.glow": "#24705E59",
       "focus.glow.primary": "#24705E59",
-      "dialog.scrim": "#400C0B0C",
-      "color.field-label": "#FF0C0B0C"
+      "dialog.scrim": "#400C0B0C"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -15401,11 +15412,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FFB59790",
       "progress.gradient.to": "#FFDEC8C2",
+      "color.field-label": "#FF838484",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#80987B74",
       "focus.glow": "#24987B74",
       "focus.glow.primary": "#24987B74",
-      "dialog.scrim": "#40FAFCFB",
-      "color.field-label": "#FFFAFCFB"
+      "dialog.scrim": "#40FAFCFB"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -15863,11 +15875,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFD7DBDE",
       "progress.gradient.from": "#FF567D92",
       "progress.gradient.to": "#FFAECADA",
+      "color.field-label": "#FF868F94",
       "focus.ring": "#73567D92",
       "focus.glow": "#24567D92",
       "focus.glow.primary": "#24567D92",
-      "dialog.scrim": "#4016242D",
-      "color.field-label": "#FF16242D"
+      "dialog.scrim": "#4016242D"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -16241,11 +16253,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FF8BC9EB",
       "progress.gradient.to": "#FFB9E4FC",
+      "color.field-label": "#FF76838E",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#8067A4C5",
       "focus.glow": "#2467A4C5",
       "focus.glow.primary": "#2467A4C5",
-      "dialog.scrim": "#40D6E2EE",
-      "color.field-label": "#FFD6E2EE"
+      "dialog.scrim": "#40D6E2EE"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -16703,11 +16716,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFDCDCDC",
       "progress.gradient.from": "#FF3264EB",
       "progress.gradient.to": "#FFA7C3FD",
+      "color.field-label": "#FF8E8E8E",
       "focus.ring": "#733264EB",
       "focus.glow": "#243264EB",
       "focus.glow.primary": "#243264EB",
-      "dialog.scrim": "#40212121",
-      "color.field-label": "#FF212121"
+      "dialog.scrim": "#40212121"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -17081,11 +17094,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FF809FF3",
       "progress.gradient.to": "#FFBDCFFB",
+      "color.field-label": "#FF848484",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#806481D3",
       "focus.glow": "#246481D3",
       "focus.glow.primary": "#246481D3",
-      "dialog.scrim": "#40FAFAFA",
-      "color.field-label": "#FFFAFAFA"
+      "dialog.scrim": "#40FAFAFA"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -17543,11 +17557,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFD3D3D3",
       "progress.gradient.from": "#FF8F5808",
       "progress.gradient.to": "#FFE0B589",
+      "color.field-label": "#FF828282",
       "focus.ring": "#738F5808",
       "focus.glow": "#248F5808",
       "focus.glow.primary": "#248F5808",
-      "dialog.scrim": "#40121212",
-      "color.field-label": "#FF121212"
+      "dialog.scrim": "#40121212"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -17921,11 +17935,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FFE68E0D",
       "progress.gradient.to": "#FFFDC489",
+      "color.field-label": "#FF686868",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#80BA761F",
       "focus.glow": "#24BA761F",
       "focus.glow.primary": "#24BA761F",
-      "dialog.scrim": "#40BEBEBE",
-      "color.field-label": "#FFBEBEBE"
+      "dialog.scrim": "#40BEBEBE"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -18383,11 +18398,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFD4D4D1",
       "progress.gradient.from": "#FF4A512F",
       "progress.gradient.to": "#FFB1B79D",
+      "color.field-label": "#FF8A8A88",
       "focus.ring": "#734A512F",
       "focus.glow": "#244A512F",
       "focus.glow.primary": "#244A512F",
-      "dialog.scrim": "#40222222",
-      "color.field-label": "#FF222222"
+      "dialog.scrim": "#40222222"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -18761,11 +18776,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FF78824B",
       "progress.gradient.to": "#FFB9C19A",
+      "color.field-label": "#FF727269",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#80646E37",
       "focus.glow": "#24646E37",
       "focus.glow.primary": "#24646E37",
-      "dialog.scrim": "#40C2C2B0",
-      "color.field-label": "#FFC2C2B0"
+      "dialog.scrim": "#40C2C2B0"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -19223,11 +19239,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFD7DADE",
       "progress.gradient.from": "#FF506478",
       "progress.gradient.to": "#FFAFBECE",
+      "color.field-label": "#FF92969D",
       "focus.ring": "#73506478",
       "focus.glow": "#24506478",
       "focus.glow.primary": "#24506478",
-      "dialog.scrim": "#402E3440",
-      "color.field-label": "#FF2E3440"
+      "dialog.scrim": "#402E3440"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -19601,11 +19617,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FF81A1C1",
       "progress.gradient.to": "#FFB8CFE7",
+      "color.field-label": "#FF838994",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#806685A4",
       "focus.glow": "#246685A4",
       "focus.glow.primary": "#246685A4",
-      "dialog.scrim": "#40D8DEE9",
-      "color.field-label": "#FFD8DEE9"
+      "dialog.scrim": "#40D8DEE9"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -20063,11 +20080,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFDCD9D4",
       "progress.gradient.from": "#FF9B6940",
       "progress.gradient.to": "#FFE3BC9E",
+      "color.field-label": "#FF81888E",
       "focus.ring": "#739B6940",
       "focus.glow": "#249B6940",
       "focus.glow.primary": "#249B6940",
-      "dialog.scrim": "#4005182E",
-      "color.field-label": "#FF05182E"
+      "dialog.scrim": "#4005182E"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -20441,11 +20458,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FFFAA968",
       "progress.gradient.to": "#FFFDD3B3",
+      "color.field-label": "#FF7E7A6D",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#80D38543",
       "focus.glow": "#24D38543",
       "focus.glow.primary": "#24D38543",
-      "dialog.scrim": "#40F6DCAC",
-      "color.field-label": "#FFF6DCAC"
+      "dialog.scrim": "#40F6DCAC"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -20903,11 +20921,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFDCD9D9",
       "progress.gradient.from": "#FF975745",
       "progress.gradient.to": "#FFE5B3A4",
+      "color.field-label": "#FF938E8E",
       "focus.ring": "#73975745",
       "focus.glow": "#24975745",
       "focus.glow.primary": "#24975745",
-      "dialog.scrim": "#402C2525",
-      "color.field-label": "#FF2C2525"
+      "dialog.scrim": "#402C2525"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -21281,11 +21299,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FFF38D70",
       "progress.gradient.to": "#FFFCC5B5",
+      "color.field-label": "#FF897F80",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#80D06D51",
       "focus.glow": "#24D06D51",
       "focus.glow.primary": "#24D06D51",
-      "dialog.scrim": "#40E6D9DB",
-      "color.field-label": "#FFE6D9DB"
+      "dialog.scrim": "#40E6D9DB"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -21743,11 +21762,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFDBD5D7",
       "progress.gradient.from": "#FF56949F",
       "progress.gradient.to": "#FFAAD5DD",
+      "color.field-label": "#FFA9A3B3",
       "focus.ring": "#7356949F",
       "focus.glow": "#2456949F",
       "focus.glow.primary": "#2456949F",
-      "dialog.scrim": "#40575279",
-      "color.field-label": "#FF575279"
+      "dialog.scrim": "#40575279"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -22121,11 +22140,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FF96BDC3",
       "progress.gradient.to": "#FFC2DEE2",
+      "color.field-label": "#FF918D92",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#80759BA1",
       "focus.glow": "#24759BA1",
       "focus.glow.primary": "#24759BA1",
-      "dialog.scrim": "#40FAF4ED",
-      "color.field-label": "#FFFAF4ED"
+      "dialog.scrim": "#40FAF4ED"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -22583,11 +22603,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFD5D6D7",
       "progress.gradient.from": "#FF4B5053",
       "progress.gradient.to": "#FFB1B5B7",
+      "color.field-label": "#FF828485",
       "focus.ring": "#734B5053",
       "focus.glow": "#244B5053",
       "focus.glow.primary": "#244B5053",
-      "dialog.scrim": "#40101315",
-      "color.field-label": "#FF101315"
+      "dialog.scrim": "#40101315"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -22961,11 +22981,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FF798186",
       "progress.gradient.to": "#FFB9BFC3",
+      "color.field-label": "#FF6D7071",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#80656C71",
       "focus.glow": "#24656C71",
       "focus.glow.primary": "#24656C71",
-      "dialog.scrim": "#40CACCCC",
-      "color.field-label": "#FFCACCCC"
+      "dialog.scrim": "#40CACCCC"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -23423,11 +23444,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFDEDEDF",
       "progress.gradient.from": "#FF9E6306",
       "progress.gradient.to": "#FFE7BA88",
+      "color.field-label": "#FF8D8D8E",
       "focus.ring": "#739E6306",
       "focus.glow": "#249E6306",
       "focus.glow.primary": "#249E6306",
-      "dialog.scrim": "#401C1C1E",
-      "color.field-label": "#FF1C1C1E"
+      "dialog.scrim": "#401C1C1E"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -23801,11 +23822,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FFFF9F0A",
       "progress.gradient.to": "#FFFDD0A2",
+      "color.field-label": "#FF89898B",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#80CD831F",
       "focus.glow": "#24CD831F",
       "focus.glow.primary": "#24CD831F",
-      "dialog.scrim": "#40F5F5F7",
-      "color.field-label": "#FFF5F5F7"
+      "dialog.scrim": "#40F5F5F7"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -24262,11 +24284,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFE0E0E0",
       "progress.gradient.from": "#FF575757",
       "progress.gradient.to": "#FFB8B8B8",
+      "color.field-label": "#FF808080",
       "focus.ring": "#73575757",
       "focus.glow": "#24575757",
       "focus.glow.primary": "#24575757",
-      "dialog.scrim": "#40000000",
-      "color.field-label": "#FF000000"
+      "dialog.scrim": "#40000000"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -24640,11 +24662,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FF8D8D8D",
       "progress.gradient.to": "#FFC4C4C4",
+      "color.field-label": "#FF808080",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#80757575",
       "focus.glow": "#24757575",
       "focus.glow.primary": "#24757575",
-      "dialog.scrim": "#40FFFFFF",
-      "color.field-label": "#FFFFFFFF"
+      "dialog.scrim": "#40FFFFFF"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -25101,11 +25124,11 @@ export const THEMES: Record<string, ThemeData> = {
       "color.surface-sunken": "#FFE0E0E0",
       "progress.gradient.from": "#FF6E6E6E",
       "progress.gradient.to": "#FFC1C1C1",
+      "color.field-label": "#FF808080",
       "focus.ring": "#736E6E6E",
       "focus.glow": "#246E6E6E",
       "focus.glow.primary": "#246E6E6E",
-      "dialog.scrim": "#40000000",
-      "color.field-label": "#FF000000"
+      "dialog.scrim": "#40000000"
     },
     "metrics": {
       "avatar.radius": 0,
@@ -25479,11 +25502,12 @@ export const THEMES: Record<string, ThemeData> = {
       "color.warning.500": "#FFFFB86B",
       "progress.gradient.from": "#FFA5A5A5",
       "progress.gradient.to": "#FFD0D0D0",
+      "color.field-label": "#FF808080",
+      "color.field-error": "#FFFF8F8F",
       "focus.ring": "#80878787",
       "focus.glow": "#24878787",
       "focus.glow.primary": "#24878787",
-      "dialog.scrim": "#40FFFFFF",
-      "color.field-label": "#FFFFFFFF"
+      "dialog.scrim": "#40FFFFFF"
     },
     "metrics": {
       "avatar.radius": 0,

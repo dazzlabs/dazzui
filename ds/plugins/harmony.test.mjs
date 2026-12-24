@@ -2,12 +2,15 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
 import { color, dimension, generate, snapshot, themeData } from './harmony.mjs'
+import { expandThemes } from './winui3.mjs'
 
-const snapshots = JSON.parse(
-  fs.readFileSync(
-    new URL(
-      '../../packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
-      import.meta.url
+const snapshots = expandThemes(
+  JSON.parse(
+    fs.readFileSync(
+      new URL(
+        '../../packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
+        import.meta.url
+      )
     )
   )
 )
@@ -34,7 +37,7 @@ test('HarmonyOS output is reproducible from the shared resolved graph', () => {
 test('every theme override reconstructs its complete native snapshot', () => {
   const { base, overrides } = themeData(snapshots)
   for (const [name, values] of Object.entries(snapshots)) {
-    const expected = snapshot(values)
+    const expected = snapshot(values, name.endsWith('-dark'))
     for (const group of Object.keys(base))
       assert.deepEqual(
         { ...base[group], ...overrides[name][group] },

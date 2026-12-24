@@ -40,7 +40,7 @@ export default function gpuiPlugin({ modeSelectors = [] } = {}) {
   return {
     name: '@dazzlabs/dazzui-ds-plugin-gpui',
     build({ tokens, outputFile }) {
-      outputFile('gpui/theme_tokens.rs', generate(tokens, modeSelectors))
+      outputFile('rust/theme_tokens.rs', generate(tokens, modeSelectors))
       outputFile('gpui/theme_catalog.rs', generateCatalog(modeSelectors))
     },
   }
@@ -118,13 +118,26 @@ export function generate(tokens, modeSelectors, { generator = 'gpui' } = {}) {
   const hasMinimal =
     Object.keys(minimalOverrides.light).length > 0 &&
     Object.keys(minimalOverrides.dark).length > 0
-  for (const snapshot of Object.values(themes)) {
-    snapshot['color.field-label'] ??= snapshot['color.content-subtle']
-    snapshot['color.field-error'] ??= snapshot['color.danger.700']
-  }
-  const fields = describe(themes[BASE])
-  const values = Object.fromEntries(
+  const normalized = Object.fromEntries(
     Object.entries(themes).map(([name, snapshot]) => [
+      name,
+      {
+        ...snapshot,
+        'color.field-label':
+          snapshot['color.field-label'] ?? snapshot['color.content-subtle'],
+        'color.field-error':
+          snapshot['color.field-error'] ??
+          snapshot[
+            modes.get(name)?.includes('dark')
+              ? 'color.danger.300'
+              : 'color.danger.700'
+          ],
+      },
+    ])
+  )
+  const fields = describe(normalized[BASE])
+  const values = Object.fromEntries(
+    Object.entries(normalized).map(([name, snapshot]) => [
       name,
       Object.fromEntries(
         fields.map(field => [field.name, field.emit(snapshot)])
@@ -136,9 +149,10 @@ export function generate(tokens, modeSelectors, { generator = 'gpui' } = {}) {
       const dark = modes.get(name).includes('dark')
       const resolved = hasMinimal
         ? applyMinimalSnapshot(snapshot, dark, minimalOverrides)
-        : snapshot
+        : { ...snapshot }
       resolved['color.field-label'] ??= resolved['color.content-subtle']
-      resolved['color.field-error'] ??= resolved['color.danger.700']
+      resolved['color.field-error'] ??=
+        resolved[dark ? 'color.danger.300' : 'color.danger.700']
       return [
         name,
         Object.fromEntries(
@@ -151,16 +165,9 @@ export function generate(tokens, modeSelectors, { generator = 'gpui' } = {}) {
   const lines = [
     HEADER.replace('gpui.mjs', `${generator}.mjs`),
     '',
-    '#![allow(clippy::all)]',
-    '',
-    'use crate::tokens::*;',
+    'use crate::*;',
     '',
     ...['ui', 'display', 'code'].flatMap(role => [
-      generator === 'gpui'
-        ? '#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]'
-        : role === 'code'
-          ? '#[cfg(any(target_os = "linux", target_os = "macos"))]'
-          : '#[cfg(target_os = "linux")]',
       `pub const FONT_${role.toUpperCase()}: &[&str] = &[${(tokens[`font.${role}`] ?? tokens[`base.font.${role}`]).$value.map(name => JSON.stringify(name)).join(', ')}];`,
       '',
     ]),
@@ -290,7 +297,7 @@ function describe(snapshot) {
         name: fieldName(group),
         type: 'Ramp',
         emit: s =>
-          `Ramp([${SHADES.map(shade => color(s[`${group}.${shade}`])).join(', ')}], crate::Tint::${role})`,
+          `Ramp([${SHADES.map(shade => color(s[`${group}.${shade}`])).join(', ')}], TintIndex::${role})`,
       })
       continue
     }

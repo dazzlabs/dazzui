@@ -1,4 +1,5 @@
 import { tintSources } from '../scripts/tints.mjs'
+import { collectThemeModes } from './color-math.mjs'
 import { rgba, roles } from './compose.mjs'
 
 /**
@@ -42,16 +43,7 @@ export default function mobileCSSPlugin({ modeSelectors = [] } = {}) {
 
 /** Every theme by name, with the modes it applies, Lime Light first. */
 export function collectThemes(modeSelectors) {
-  const themes = new Map([['lime-light', []]])
-  for (const { mode, selectors = [] } of modeSelectors) {
-    for (const selector of selectors) {
-      const name = /\[data-theme='([^']+)'\]/.exec(selector)?.[1]
-      if (!name) continue
-      if (!themes.has(name)) themes.set(name, [])
-      themes.get(name).push(mode)
-    }
-  }
-  return themes
+  return collectThemeModes(modeSelectors)
 }
 
 const TINTS = ['primary', 'neutral', 'info', 'success', 'warning', 'danger']

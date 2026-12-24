@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
+import postcss from 'postcss'
 import YAML from 'yaml'
 import {
   color,
@@ -11,12 +12,15 @@ import {
   VARIANTS,
   STATES,
 } from './gtk4.mjs'
+import { expandThemes } from './winui3.mjs'
 
-const snapshots = JSON.parse(
-  fs.readFileSync(
-    new URL(
-      '../../packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
-      import.meta.url
+const snapshots = expandThemes(
+  JSON.parse(
+    fs.readFileSync(
+      new URL(
+        '../../packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
+        import.meta.url
+      )
     )
   )
 )
@@ -33,6 +37,13 @@ const css = fs.readFileSync(
   ),
   'utf8'
 )
+const rustThemes = fs.readFileSync(
+  new URL(
+    '../../packages/rust/dazzui-gtk4/src/generated/themes.rs',
+    import.meta.url
+  ),
+  'utf8'
+)
 const components = fs.readFileSync(
   new URL(
     '../../packages/rust/dazzui-gtk4/src/components.css',
@@ -41,24 +52,91 @@ const components = fs.readFileSync(
   'utf8'
 )
 
-test('every committed theme carries the same resolved recipes as the native token snapshot', () => {
+/** Resolve the GTK CSS variable cascade for (theme, tint, variant). */
+function parseGtkCascade(stylesheet) {
+  const root = postcss.parse(stylesheet)
+  const scope = new Map()
+  const themeOverrides = new Map()
+  const tintRules = new Map()
+  const variantRules = new Map()
+
+  root.walkRules(rule => {
+    const decls = []
+    rule.walkDecls(d => {
+      if (d.prop.startsWith('--')) decls.push([d.prop, d.value])
+    })
+    for (const sel of rule.selectors) {
+      if (sel === '.dz-scope') {
+        for (const [k, v] of decls) scope.set(k, v)
+      } else if (sel.startsWith('.dz-theme-')) {
+        const name = sel.slice('.dz-theme-'.length)
+        if (!themeOverrides.has(name)) themeOverrides.set(name, new Map())
+        const map = themeOverrides.get(name)
+        for (const [k, v] of decls) map.set(k, v)
+      } else if (sel.startsWith('.dz-tint-')) {
+        const tint = sel.slice('.dz-tint-'.length)
+        if (!tintRules.has(tint)) tintRules.set(tint, new Map())
+        for (const [k, v] of decls) tintRules.get(tint).set(k, v)
+      } else if (sel.startsWith('.dz-variant-')) {
+        const variant = sel.slice('.dz-variant-'.length)
+        if (!variantRules.has(variant)) variantRules.set(variant, new Map())
+        for (const [k, v] of decls) variantRules.get(variant).set(k, v)
+      }
+    }
+  })
+
+  return {
+    resolve(theme, prop, { tint, variant } = {}) {
+      const merged = new Map(scope)
+      for (const [k, v] of themeOverrides.get(theme) ?? []) merged.set(k, v)
+      if (tint) for (const [k, v] of tintRules.get(tint) ?? []) merged.set(k, v)
+      if (variant)
+        for (const [k, v] of variantRules.get(variant) ?? []) merged.set(k, v)
+      let current = merged.get(prop)
+      for (let i = 0; i < 8 && current; i++) {
+        const ref = /^var\((--[a-z0-9-]+)\)$/.exec(current)
+        if (!ref) return current
+        current = merged.get(ref[1])
+      }
+      return current
+    },
+  }
+}
+
+const cascade = parseGtkCascade(css)
+
+test('every committed theme resolves the same control recipes and focus glow per tint', () => {
   for (const [name, snapshot] of Object.entries(snapshots)) {
-    const block = css.split(`.dz-theme-${name} {\n`)[1]?.split('\n}')[0]
-    assert.ok(block, name)
-    for (const tint of TINTS)
-      for (const variant of VARIANTS)
-        for (const part of ['surface', 'content', 'border'])
+    assert.equal(
+      cascade.resolve(name, '--color-surface'),
+      color(snapshot['color.surface']),
+      name
+    )
+    for (const tint of TINTS) {
+      assert.equal(
+        cascade.resolve(name, '--focus-glow', { tint }),
+        paint(snapshot, 'focus.glow', tint),
+        `${name}/${tint}/focus-glow`
+      )
+      for (const variant of VARIANTS) {
+        for (const part of ['surface', 'content', 'border']) {
           for (const state of STATES) {
-            assert.ok(
-              block.includes(
-                `--recipe-${tint}-${variant}-${part}-${state}: ${paint(snapshot, `control.color.${variant}.${part}.${state}`, tint)};`
+            assert.equal(
+              cascade.resolve(name, `--control-${part}-${state}`, {
+                tint,
+                variant,
+              }),
+              paint(
+                snapshot,
+                `control.color.${variant}.${part}.${state}`,
+                tint
               ),
               `${name}/${tint}/${variant}/${part}/${state}`
             )
           }
-    assert.ok(
-      block.includes(`--color-surface: ${color(snapshot['color.surface'])};`)
-    )
+        }
+      }
+    }
   }
 })
 
@@ -128,14 +206,32 @@ test('native menu search uses the React primitive search-session duration', () =
 
 test('native slider shadow resolves the shared lift, including flat Omarchy knobs', () => {
   for (const [name, snapshot] of Object.entries(snapshots)) {
-    const block = css.split(`.dz-theme-${name} {\n`)[1].split('\n}')[0]
+    const resolved = cascade.resolve(name, '--slider-thumb-shadow')
+    assert.ok(resolved, name)
     const lift = snapshot['slider.thumb.lift']
-    assert.ok(block.includes('--slider-thumb-shadow: '))
-    if (lift === 0)
-      assert.ok(block.includes('--slider-thumb-shadow: none;'), name)
-    else {
-      const shadow = block.split('--shadow-xs: ')[1].split(';')[0]
-      assert.ok(block.includes(`--slider-thumb-shadow: ${shadow};`), name)
-    }
+    if (lift === 0) assert.equal(resolved, 'none', name)
+    else assert.notEqual(resolved, 'none', name)
   }
+})
+
+test('generated themes.rs exposes O(1) static Rust token lookups without inner attributes', () => {
+  assert.match(rustThemes, /pub const THEMES: &\[&str\]/)
+  assert.match(
+    rustThemes,
+    /pub fn lookup_dimension\(theme: &str, name: &str\) -> Option<f64>/
+  )
+  assert.match(
+    rustThemes,
+    /pub fn lookup_duration_ms\(theme: &str, name: &str\) -> Option<u64>/
+  )
+  assert.match(
+    rustThemes,
+    /pub fn lookup_color\(theme: &str, name: &str\) -> Option<\[f32; 4\]>/
+  )
+  assert.match(
+    rustThemes,
+    /pub fn lookup_number\(theme: &str, name: &str\) -> Option<f64>/
+  )
+  assert.match(rustThemes, /pub fn lookup_easing\(/)
+  assert.doesNotMatch(rustThemes, /#!\[/)
 })

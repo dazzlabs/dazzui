@@ -1,8 +1,4 @@
-import Foundation
 import SwiftUI
-#if canImport(os)
-  import os
-#endif
 
 /// The complete token set for one theme.
 ///
@@ -225,86 +221,41 @@ public struct ThemeVariables: Sendable {
       var controlMetrics: ControlMetricsTable?
     }
 
-    #if canImport(os)
-      private let cache = OSAllocatedUnfairLock(initialState: CacheState())
+    private let cache = LockedBox(CacheState())
 
-      func cachedControlColor(at index: Int, _ build: () -> [ControlColors]) -> ControlColors {
-        if let hit = cache.withLock({ $0.controlColors?[index] }) {
-          return hit
-        }
-        let built = build()
-        return cache.withLock { state in
-          if let raced = state.controlColors { return raced[index] }
-          state.controlColors = built
-          return built[index]
-        }
+    func cachedControlColor(at index: Int, _ build: () -> [ControlColors]) -> ControlColors {
+      if let hit = cache.withLock({ $0.controlColors?[index] }) {
+        return hit
       }
-
-      func cachedControlMetrics(
-        for size: ControlSize,
-        _ build: () -> ControlMetricsTable
-      ) -> ControlMetrics {
-        if let hit = cache.withLock({ $0.controlMetrics?[size] }) {
-          return hit
-        }
-        let built = build()
-        return cache.withLock { state in
-          if let raced = state.controlMetrics { return raced[size] }
-          state.controlMetrics = built
-          return built[size]
-        }
-      }
-
-      func invalidateCache() {
-        cache.withLock { state in
-          state.controlColors = nil
-          state.controlMetrics = nil
-        }
-      }
-    #else
-      private let cacheLock = NSLock()
-      private var cacheState = CacheState()
-
-      func cachedControlColor(at index: Int, _ build: () -> [ControlColors]) -> ControlColors {
-        cacheLock.lock()
-        if let hit = cacheState.controlColors?[index] {
-          cacheLock.unlock()
-          return hit
-        }
-        cacheLock.unlock()
-        let built = build()
-        cacheLock.lock()
-        defer { cacheLock.unlock() }
-        if let raced = cacheState.controlColors { return raced[index] }
-        cacheState.controlColors = built
+      let built = build()
+      return cache.withLock { state in
+        if let raced = state.controlColors { return raced[index] }
+        state.controlColors = built
         return built[index]
       }
+    }
 
-      func cachedControlMetrics(
-        for size: ControlSize,
-        _ build: () -> ControlMetricsTable
-      ) -> ControlMetrics {
-        cacheLock.lock()
-        if let hit = cacheState.controlMetrics?[size] {
-          cacheLock.unlock()
-          return hit
-        }
-        cacheLock.unlock()
-        let built = build()
-        cacheLock.lock()
-        defer { cacheLock.unlock() }
-        if let raced = cacheState.controlMetrics { return raced[size] }
-        cacheState.controlMetrics = built
+    func cachedControlMetrics(
+      for size: ControlSize,
+      _ build: () -> ControlMetricsTable
+    ) -> ControlMetrics {
+      if let hit = cache.withLock({ $0.controlMetrics?[size] }) {
+        return hit
+      }
+      let built = build()
+      return cache.withLock { state in
+        if let raced = state.controlMetrics { return raced[size] }
+        state.controlMetrics = built
         return built[size]
       }
+    }
 
-      func invalidateCache() {
-        cacheLock.lock()
-        cacheState.controlColors = nil
-        cacheState.controlMetrics = nil
-        cacheLock.unlock()
+    func invalidateCache() {
+      cache.withLock { state in
+        state.controlColors = nil
+        state.controlMetrics = nil
       }
-    #endif
+    }
 
     init(
       colorPrimary: ColorSwatch,

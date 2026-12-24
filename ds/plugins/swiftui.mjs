@@ -3,6 +3,7 @@ import YAML from 'yaml'
 import { scalingRole } from './scaling.mjs'
 import { buildCatalog } from './catalog.mjs'
 import { resolveMinimalColors } from './variants.mjs'
+import { collectThemeModes, oklchToSrgb, valueForTheme } from './color-math.mjs'
 
 /**
  * Terrazzo plugin to generate the SwiftUI token sources.
@@ -375,86 +376,41 @@ function generateThemeVariablesFile(
       var controlMetrics: ControlMetricsTable?
     }
 
-    #if canImport(os)
-      private let cache = OSAllocatedUnfairLock(initialState: CacheState())
+    private let cache = LockedBox(CacheState())
 
-      func cachedControlColor(at index: Int, _ build: () -> [ControlColors]) -> ControlColors {
-        if let hit = cache.withLock({ $0.controlColors?[index] }) {
-          return hit
-        }
-        let built = build()
-        return cache.withLock { state in
-          if let raced = state.controlColors { return raced[index] }
-          state.controlColors = built
-          return built[index]
-        }
+    func cachedControlColor(at index: Int, _ build: () -> [ControlColors]) -> ControlColors {
+      if let hit = cache.withLock({ $0.controlColors?[index] }) {
+        return hit
       }
-
-      func cachedControlMetrics(
-        for size: ControlSize,
-        _ build: () -> ControlMetricsTable
-      ) -> ControlMetrics {
-        if let hit = cache.withLock({ $0.controlMetrics?[size] }) {
-          return hit
-        }
-        let built = build()
-        return cache.withLock { state in
-          if let raced = state.controlMetrics { return raced[size] }
-          state.controlMetrics = built
-          return built[size]
-        }
-      }
-
-      func invalidateCache() {
-        cache.withLock { state in
-          state.controlColors = nil
-          state.controlMetrics = nil
-        }
-      }
-    #else
-      private let cacheLock = NSLock()
-      private var cacheState = CacheState()
-
-      func cachedControlColor(at index: Int, _ build: () -> [ControlColors]) -> ControlColors {
-        cacheLock.lock()
-        if let hit = cacheState.controlColors?[index] {
-          cacheLock.unlock()
-          return hit
-        }
-        cacheLock.unlock()
-        let built = build()
-        cacheLock.lock()
-        defer { cacheLock.unlock() }
-        if let raced = cacheState.controlColors { return raced[index] }
-        cacheState.controlColors = built
+      let built = build()
+      return cache.withLock { state in
+        if let raced = state.controlColors { return raced[index] }
+        state.controlColors = built
         return built[index]
       }
+    }
 
-      func cachedControlMetrics(
-        for size: ControlSize,
-        _ build: () -> ControlMetricsTable
-      ) -> ControlMetrics {
-        cacheLock.lock()
-        if let hit = cacheState.controlMetrics?[size] {
-          cacheLock.unlock()
-          return hit
-        }
-        cacheLock.unlock()
-        let built = build()
-        cacheLock.lock()
-        defer { cacheLock.unlock() }
-        if let raced = cacheState.controlMetrics { return raced[size] }
-        cacheState.controlMetrics = built
+    func cachedControlMetrics(
+      for size: ControlSize,
+      _ build: () -> ControlMetricsTable
+    ) -> ControlMetrics {
+      if let hit = cache.withLock({ $0.controlMetrics?[size] }) {
+        return hit
+      }
+      let built = build()
+      return cache.withLock { state in
+        if let raced = state.controlMetrics { return raced[size] }
+        state.controlMetrics = built
         return built[size]
       }
+    }
 
-      func invalidateCache() {
-        cacheLock.lock()
-        cacheState.controlColors = nil
-        cacheState.controlMetrics = nil
-        cacheLock.unlock()
+    func invalidateCache() {
+      cache.withLock { state in
+        state.controlColors = nil
+        state.controlMetrics = nil
       }
-    #endif`
+    }`
     : ''
 
   const storageEquality = systemSizing
@@ -507,9 +463,7 @@ function generateThemeVariablesFile(
 `
     : ''
 
-  const imports = systemSizing
-    ? `import Foundation\nimport SwiftUI\n#if canImport(os)\n  import os\n#endif`
-    : `import SwiftUI`
+  const imports = `import SwiftUI`
 
   const structConformances = systemSizing ? 'Sendable' : 'Sendable, Equatable'
 
@@ -965,36 +919,8 @@ ${overrides.map(o => `    ${o.name}: ${o.value}`).join(',\n')}
   return `${blocks.join('\n')}\n}\n`
 }
 
-/**
- * Which modes apply to each theme, in the order they would cascade in CSS.
- *
- * Read back out of the same `modeSelectors` the stylesheets use, so the
- * platforms cannot drift: a theme selected by two modes gets both, later
- * winning, exactly as the equal-specificity CSS blocks would.
- */
-function collectThemes(modeSelectors) {
-  const themes = new Map()
-
-  for (const { mode, selectors = [] } of modeSelectors) {
-    for (const selector of selectors) {
-      const match = /\[data-theme='([^']+)'\]/.exec(selector)
-      if (!match) continue
-      if (!themes.has(match[1])) themes.set(match[1], [])
-      themes.get(match[1]).push(mode)
-    }
-  }
-
-  return themes
-}
-
-/** The value a token takes under one theme, or undefined if it never moves. */
-function valueForTheme(token, modes) {
-  let picked
-  for (const mode of modes) {
-    if (token.mode?.[mode]) picked = token.mode[mode]
-  }
-  return picked
-}
+const collectThemes = modeSelectors =>
+  collectThemeModes(modeSelectors, { includeDefault: false })
 
 // MARK: - Color descriptors
 
@@ -1282,20 +1208,16 @@ function colorLiteral(value) {
     // the space is read rather than assumed: a hex literal arrives as sRGB
     // and its components are already the channels, where running those
     // through the OKLCH conversion would read lightness off the red channel.
-    const rgb =
+    const [r, g, b] =
       value.colorSpace === 'srgb'
-        ? {
-            r: value.components[0],
-            g: value.components[1],
-            b: value.components[2],
-          }
-        : oklchToRgb(value)
+        ? value.components
+        : oklchToSrgb(value.components)
 
     const bytes = [
       Math.round((value.alpha ?? 1) * 255),
-      Math.round(rgb.r * 255),
-      Math.round(rgb.g * 255),
-      Math.round(rgb.b * 255),
+      Math.round(r * 255),
+      Math.round(g * 255),
+      Math.round(b * 255),
     ]
     return argb(
       bytes
@@ -1312,39 +1234,6 @@ function colorLiteral(value) {
 function argb(hex) {
   const upper = hex.toUpperCase()
   return `Color(argb: 0x${upper.slice(0, 4)}_${upper.slice(4)})`
-}
-
-function oklchToRgb(oklch) {
-  const [L, C, H] = oklch.components
-  const hRad = (H * Math.PI) / 180
-  const a = C * Math.cos(hRad)
-  const b = C * Math.sin(hRad)
-
-  const l_ = L + 0.3963377774 * a + 0.2158037573 * b
-  const m_ = L - 0.1055613458 * a - 0.0638541728 * b
-  const s_ = L - 0.0894841775 * a - 1.291485548 * b
-
-  const l = l_ * l_ * l_
-  const m = m_ * m_ * m_
-  const s = s_ * s_ * s_
-
-  return {
-    r: clamp(srgbGamma(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s)),
-    g: clamp(
-      srgbGamma(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s)
-    ),
-    b: clamp(srgbGamma(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)),
-  }
-}
-
-function srgbGamma(value) {
-  return value <= 0.0031308
-    ? 12.92 * value
-    : 1.055 * Math.pow(value, 1 / 2.4) - 0.055
-}
-
-function clamp(value) {
-  return Math.max(0, Math.min(1, value))
 }
 
 // MARK: - Names

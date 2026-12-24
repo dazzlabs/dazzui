@@ -1,4 +1,10 @@
 import { tintSources } from '../scripts/tints.mjs'
+import {
+  alphaOver,
+  collectThemeModes,
+  contrastRatio,
+  tokenColorToRgba,
+} from './color-math.mjs'
 /** Material 3 owns the components; ds supplies only their color roles. */
 export default function composePlugin({ modeSelectors = [] } = {}) {
   return {
@@ -13,15 +19,7 @@ export default function composePlugin({ modeSelectors = [] } = {}) {
 }
 
 export function renderSchemes(tokens, modeSelectors) {
-  const themes = new Map([['lime-light', []]])
-  for (const { mode, selectors = [] } of modeSelectors) {
-    for (const selector of selectors) {
-      const name = /\[data-theme='([^']+)'\]/.exec(selector)?.[1]
-      if (!name) continue
-      if (!themes.has(name)) themes.set(name, [])
-      themes.get(name).push(mode)
-    }
-  }
+  const themes = collectThemeModes(modeSelectors)
   const schemes = new Map(
     [...themes].map(([name, modes]) => [name, roles(tokens, modes, name)])
   )
@@ -96,49 +94,95 @@ export function roles(tokens, modes, name) {
     const black = color('base.color.black')
     return contrast(white, fill) >= contrast(black, fill) ? white : black
   }
+  const dark = modes.includes('dark')
+  // Ensure Material container labels and surface variants stay >= 4.5:1 even
+  // on imported Omarchy palettes that omit hand-tuned tint overrides.
+  const legibleOn = (preferred, grounds, fallbacks) => {
+    const minContrast = fg => Math.min(...grounds.map(bg => contrast(fg, bg)))
+    if (minContrast(preferred) >= 4.5) return preferred
+    let best = preferred
+    let bestRatio = minContrast(preferred)
+    for (const candidate of fallbacks) {
+      const ratio = minContrast(candidate)
+      if (ratio >= 4.5) return candidate
+      if (ratio > bestRatio) {
+        best = candidate
+        bestRatio = ratio
+      }
+    }
+    return best
+  }
+  const containerLabel = (tint, bg) =>
+    legibleOn(
+      recipe('tinted', 'content', tint),
+      [bg],
+      dark
+        ? [
+            color(`color.${tint}.200`),
+            color(`color.${tint}.100`),
+            ink,
+            color('base.color.white'),
+          ]
+        : [
+            color(`color.${tint}.800`),
+            color(`color.${tint}.900`),
+            ink,
+            color('base.color.black'),
+          ]
+    )
+  const primaryContainer = container('primary')
+  const tertiaryContainer = container('info')
+  const errorContainer = container('danger')
+  const surfaceVariant = color('color.surface-inset')
+  const surfaceContainerHighest = color('color.surface-raised')
+  const onSurfaceVariant = legibleOn(
+    color(dark ? 'color.content-secondary' : 'color.content-muted'),
+    [surfaceVariant, surfaceContainerHighest],
+    [
+      color('color.content-secondary'),
+      ink,
+      color(dark ? 'base.color.white' : 'base.color.black'),
+    ]
+  )
   return {
     primary,
     onPrimary: color('color.on-accent'),
-    primaryContainer: container('primary'),
-    onPrimaryContainer: recipe('tinted', 'content', 'primary'),
+    primaryContainer,
+    onPrimaryContainer: containerLabel('primary', primaryContainer),
     inversePrimary: color('color.on-accent'),
     secondary: color('color.content-secondary'),
     onSecondary: paper,
-    secondaryContainer: color('color.surface-inset'),
+    secondaryContainer: surfaceVariant,
     onSecondaryContainer: ink,
     tertiary,
     onTertiary: onFill(tertiary),
-    tertiaryContainer: container('info'),
-    onTertiaryContainer: recipe('tinted', 'content', 'info'),
+    tertiaryContainer,
+    onTertiaryContainer: containerLabel('info', tertiaryContainer),
     background: color('color.canvas'),
     onBackground: ink,
     surface: paper,
     onSurface: ink,
-    surfaceVariant: color('color.surface-inset'),
+    surfaceVariant,
     // Filled Material fields use the highest container, like raised HTML fields.
-    onSurfaceVariant: color(
-      sources && modes.includes('dark')
-        ? 'color.content-secondary'
-        : 'color.content-muted'
-    ),
+    onSurfaceVariant,
     surfaceTint: primary,
     inverseSurface: ink,
     inverseOnSurface: paper,
     error,
     onError: onFill(error),
-    errorContainer: container('danger'),
-    onErrorContainer: recipe('tinted', 'content', 'danger'),
+    errorContainer,
+    onErrorContainer: containerLabel('danger', errorContainer),
     outline: color('color.border-muted'),
     outlineVariant: color('color.border'),
     // Material applies its own scrim opacity.
     scrim: color('base.color.black'),
-    surfaceBright: color('color.surface-raised'),
+    surfaceBright: surfaceContainerHighest,
     surfaceDim: color('color.surface-sunken'),
     surfaceContainerLowest: color('color.canvas'),
     surfaceContainerLow: color('color.surface-column'),
     surfaceContainer: color('color.surface-muted'),
     surfaceContainerHigh: color('color.surface-overlay'),
-    surfaceContainerHighest: color('color.surface-raised'),
+    surfaceContainerHighest,
     primaryFixedDim: over(
       recipe('tinted', 'surface', 'primary', 'hovered'),
       paper
@@ -151,55 +195,9 @@ export function roles(tokens, modes, name) {
   }
 }
 
-export function rgba(value) {
-  if (typeof value === 'string' && /^#[\da-f]{6}([\da-f]{2})?$/i.test(value)) {
-    return [1, 3, 5]
-      .map(i => parseInt(value.slice(i, i + 2), 16) / 255)
-      .concat(value.length === 9 ? parseInt(value.slice(7), 16) / 255 : 1)
-  }
-  if (value?.colorSpace === 'srgb')
-    return [...value.components, value.alpha ?? 1]
-  if (value?.colorSpace === 'oklch') {
-    const [l, c, h] = value.components
-    const a = c * Math.cos((h * Math.PI) / 180)
-    const b = c * Math.sin((h * Math.PI) / 180)
-    const x = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3
-    const y = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3
-    const z = (l - 0.0894841775 * a - 1.291485548 * b) ** 3
-    return [
-      4.0767416621 * x - 3.3077115913 * y + 0.2309699292 * z,
-      -1.2684380046 * x + 2.6097574011 * y - 0.3413193965 * z,
-      -0.0041960863 * x - 0.7034186147 * y + 1.707614701 * z,
-    ]
-      .map(v =>
-        Math.max(
-          0,
-          Math.min(
-            1,
-            v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055
-          )
-        )
-      )
-      .concat(value.alpha ?? 1)
-  }
-  throw new Error(`Unsupported Compose color: ${JSON.stringify(value)}`)
-}
-
-function over(fg, bg) {
-  return fg
-    .slice(0, 3)
-    .map((v, i) => v * fg[3] + bg[i] * (1 - fg[3]))
-    .concat(1)
-}
-function contrast(a, b) {
-  const luminance = c =>
-    c
-      .slice(0, 3)
-      .map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-      .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
-  const [hi, lo] = [luminance(over(a, b)), luminance(b)].sort((x, y) => y - x)
-  return (hi + 0.05) / (lo + 0.05)
-}
+export const rgba = tokenColorToRgba
+const over = alphaOver
+const contrast = contrastRatio
 function literal(c) {
   return `Color(0x${[c[3], ...c.slice(0, 3)]
     .map(v =>

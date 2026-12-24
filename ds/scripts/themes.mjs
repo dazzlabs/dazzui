@@ -29,6 +29,13 @@
 
 import fs from 'node:fs'
 import YAML from 'yaml'
+import {
+  clamp01,
+  contrastRatio,
+  lightness,
+  oklchToSrgb,
+  srgbToOklch,
+} from '../plugins/color-math.mjs'
 
 const source = YAML.parse(
   fs.readFileSync(new URL('../themes/omarchy.yaml', import.meta.url), 'utf8')
@@ -505,50 +512,12 @@ function mix(a, b, t) {
   return a.map((v, i) => Math.round((v + (b[i] - v) * t) * 255) / 255)
 }
 
-const clamp01 = v => Math.min(1, Math.max(0, v))
-
-const linear = v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
-const gamma = v =>
-  v <= 0.0031308
-    ? 12.92 * v
-    : 1.055 * Math.sign(v) * Math.abs(v) ** (1 / 2.4) - 0.055
-
-function luminance(rgb) {
-  const [r, g, b] = rgb.map(linear)
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-
-/** CIE L*, the measure `plugins/contrast.mjs` holds the ladder to. */
-function lightness(rgb) {
-  const y = luminance(rgb)
-  return y > 0.008856 ? 116 * Math.cbrt(y) - 16 : 903.3 * y
-}
-
-export function contrast(a, b) {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
-  return (hi + 0.05) / (lo + 0.05)
-}
+export const contrast = contrastRatio
 
 function oklch(rgb) {
-  const [r, g, b] = rgb.map(linear)
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
-  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s
-  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s
-  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
-  return [L, Math.hypot(A, B), Math.atan2(B, A)]
+  return srgbToOklch(rgb)
 }
 
-function fromOklch([L, C, h]) {
-  const A = C * Math.cos(h)
-  const B = C * Math.sin(h)
-  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3
-  const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3
-  const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3
-  return [
-    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-  ].map(gamma)
+function fromOklch(color) {
+  return oklchToSrgb(color, { radians: true, clamp: false })
 }

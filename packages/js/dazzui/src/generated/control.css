@@ -1278,7 +1278,7 @@
 [data-theme='omarchy-white-dark'] {
   --focus-ring: color-mix(in srgb, var(--color-primary-600) 50%, transparent);
   --color-field-label: var(--color-content-subtle);
-  --color-field-error: var(--color-danger-700);
+  --color-field-error: var(--color-danger-300);
   --dz-primary-filled-surface-normal: var(--color-primary-500);
   --dz-neutral-filled-surface-normal: var(--color-neutral-500);
   --dz-info-filled-surface-normal: var(--color-info-500);

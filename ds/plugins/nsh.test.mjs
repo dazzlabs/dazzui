@@ -2,19 +2,16 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
-test('Native Shell carries the complete shared Rust token representation', () => {
+test('shared dazzui-tokens crate carries the complete toolkit-agnostic Rust tokens', () => {
   const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
-  const native = read(
-    '../../packages/rust/dazzui-nsh/src/generated/theme_tokens.rs'
+  const shared = read(
+    '../../packages/rust/dazzui-tokens/src/generated/theme_tokens.rs'
   )
-  const gpui = read('../../packages/rust/dazzui/src/generated/theme_tokens.rs')
-  // The toolkits compile the same font stacks on different operating
-  // systems. Normalize only those cfg attributes, keeping every token.
-  const shared = source =>
-    source.replace(/^#\[cfg\(.+\)\]\n(?=pub const FONT_)/gm, '')
-  assert.equal(
-    shared(native.replace('ds/plugins/nsh.mjs', 'ds/plugins/gpui.mjs')),
-    shared(gpui)
-  )
-  assert.doesNotMatch(native, /use gpui/)
+  assert.match(shared, /pub struct ThemeTokens/)
+  assert.match(shared, /pub static THEMES: &\[ThemeEntry\]/)
+  assert.match(shared, /pub const FONT_UI: &\[&str\]/)
+  assert.match(shared, /pub const FONT_DISPLAY: &\[&str\]/)
+  assert.match(shared, /pub const FONT_CODE: &\[&str\]/)
+  assert.match(shared, /TintIndex::Primary/)
+  assert.doesNotMatch(shared, /use gpui|use nsh_core|#!\[allow/)
 })

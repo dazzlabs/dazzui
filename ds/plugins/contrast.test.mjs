@@ -1,17 +1,24 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { controlFailures, minimalVariantFailures } from './contrast.mjs'
+import {
+  controlFailures,
+  minimalVariantFailures,
+  omarchyFieldFailures,
+} from './contrast.mjs'
 import { applyMinimalSnapshot } from './variants.mjs'
 import { paintBytes } from '../scripts/tints.mjs'
 import { buildCatalog } from './catalog.mjs'
 import { modeSelectors } from '../terrazzo.config.mjs'
+import { expandThemes } from './winui3.mjs'
 
-const themes = JSON.parse(
-  readFileSync(
-    new URL(
-      '../../packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
-      import.meta.url
+const themes = expandThemes(
+  JSON.parse(
+    readFileSync(
+      new URL(
+        '../../packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
+        import.meta.url
+      )
     )
   )
 )
@@ -35,7 +42,17 @@ test('only drawn palettes opt into tint-specific recipes', () => {
       else {
         assert.equal(values['focus.ring.shade'], 600)
         assert.equal(values['focus.ring.alpha'], half === 'dark' ? 0.5 : 0.45)
-        assert.equal('color.field-label' in values, false)
+        assert.deepEqual(
+          values['color.field-label'],
+          values['color.content-subtle'],
+          name
+        )
+        assert.deepEqual(
+          values['color.field-error'],
+          values[half === 'dark' ? 'color.danger.300' : 'color.danger.700'],
+          name
+        )
+        assert.deepEqual(omarchyFieldFailures(name, values), [], name)
       }
     }
   }

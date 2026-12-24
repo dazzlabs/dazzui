@@ -28,7 +28,7 @@ export function color(bytes, alpha = 1) {
   )
 }
 
-export function snapshot(values) {
+export function snapshot(values, dark = false) {
   const result = Object.fromEntries(groups.map(group => [group, {}]))
   for (const [id, value] of Object.entries(values)) {
     if (
@@ -90,8 +90,9 @@ export function snapshot(values) {
       }
     }
   }
-  result.colors['color.field-label'] ??= result.colors['color.content']
-  result.colors['color.field-error'] ??= result.colors['color.danger.700']
+  result.colors['color.field-label'] ??= result.colors['color.content-subtle']
+  result.colors['color.field-error'] ??=
+    result.colors[dark ? 'color.danger.300' : 'color.danger.700']
   const tints = values['control.color.tints'] ?? {}
   for (const variant of [
     'filled',
@@ -128,7 +129,7 @@ export function themeData(themes) {
   })
   const overrides = Object.fromEntries(
     Object.entries(themes).map(([name, values]) => {
-      const resolved = snapshot(values)
+      const resolved = snapshot(values, name.endsWith('-dark'))
       return [
         name,
         Object.fromEntries(

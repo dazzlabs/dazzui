@@ -414,7 +414,7 @@ function render(
       )
     }
     const label = sources ? 'muted' : 'subtle'
-    const error = sources && modes.includes('dark') ? 300 : 700
+    const error = modes.includes('dark') ? 300 : 700
     declarations.push(
       `  --color-field-label: var(--color-content-${label});`,
       `  --color-field-error: var(--color-danger-${error});`
