@@ -96,7 +96,7 @@
       .background(v.colorSurfaceOverlay)
       .clipShape(RoundedRectangle(cornerRadius: v.radiusLarge, style: .circular))
       .border(v.colorBorderStrong, width: v.strokeHairline, cornerRadius: v.radiusLarge)
-      .tokenShadow(v.shadowLg)
+      .tokenShadow(v.shadowMd)
       .onExitCommand { action(.close) }
     }
     private func option(_ title: String, _ name: String, _ flag: Binding<Bool>) -> some View {

@@ -226,7 +226,7 @@ button.dz-preference-row:focus-visible { outline: var(--focus-width) solid var(-
 .dz-segmented-control > button.dz-segment-glyph-leading:dir(rtl) { padding-left: var(--control-padding-inline); padding-right: calc(var(--control-padding-inline) - var(--control-label-glyph-inset)); }
 .dz-tabs button { background: none; border: none; box-shadow: none; padding: var(--spacing-2) var(--spacing-3); color: var(--color-content-muted); }
 .dz-tabs button:checked { color: var(--color-content); background: var(--color-surface); border-radius: var(--radius-medium); }
-.dz-popover > contents, .dz-menu-button popover > contents, .dz-select popover > contents { padding: var(--spacing-1); background: var(--color-surface-overlay); color: var(--color-content); border: var(--stroke-hairline) solid var(--color-border-strong); border-radius: var(--radius-large); box-shadow: var(--shadow-lg); }
+.dz-popover > contents, .dz-menu-button popover > contents, .dz-select popover > contents { padding: var(--spacing-1); background: var(--color-surface-overlay); color: var(--color-content); border: var(--stroke-hairline) solid var(--color-border-strong); border-radius: var(--radius-large); box-shadow: var(--shadow-md); }
 .dz-dialog-body { padding: calc(var(--spacing-4) + var(--spacing-0-5)); min-width: var(--dialog-width); }
 .dz-table, .dz-tree { background: var(--color-surface); color: var(--color-content); }
 .dz-table row:selected, .dz-tree row:selected { background: var(--color-surface-subtle); font-weight: var(--label-medium-font-weight); }

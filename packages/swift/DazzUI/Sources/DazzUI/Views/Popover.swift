@@ -57,7 +57,7 @@ struct PopoverPanel<Content: View>: View {
     .background(vars.colorSurfaceOverlay)
     .clipShape(RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular))
     .border(vars.colorBorderStrong, width: vars.strokeHairline, cornerRadius: vars.radiusLarge)
-    .tokenShadow(vars.shadowLg)
+    .tokenShadow(vars.shadowMd)
     .fixedSize(horizontal: width == nil && maxWidth == nil, vertical: true)
     .accessibilityElement(children: .contain)
   }

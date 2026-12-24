@@ -6,7 +6,7 @@ let popupSurfaceSequence: number = 0
 
 /** The native popup casts its shadow outside the content clipping boundary. */
 export function popupShadow(tokens: DazzTokens, density: number): ShadowOptions {
-  return shadowOptions(tokens.shadow('shadow.lg')[0], density)
+  return shadowOptions(tokens.shadow('shadow.md')[0], density)
 }
 
 /** The shared prose popup: geometry and decoration come from ds. */

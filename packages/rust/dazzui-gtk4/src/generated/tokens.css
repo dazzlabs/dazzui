@@ -182,10 +182,10 @@
   --radius-small: 9999px;
   --radius-tiny: 7px;
   --segmented-control-inset: 3px;
-  --shadow-2xs: 0px 1px 2px 0px rgba(17, 28, 46, 0.121569);
-  --shadow-lg: 0px 10px 30px 0px rgba(17, 28, 46, 0.180392);
-  --shadow-md: 0px 8px 24px 0px rgba(17, 28, 46, 0.180392);
-  --shadow-sm: 0px 4px 12px 0px rgba(17, 28, 46, 0.141176);
+  --shadow-2xs: 0px 1px 2px 0px rgba(17, 28, 46, 0.039216);
+  --shadow-lg: 0px 8px 16px 0px rgba(17, 28, 46, 0.078431);
+  --shadow-md: 0px 4px 8px 0px rgba(17, 28, 46, 0.070588);
+  --shadow-sm: 0px 1px 3px 0px rgba(17, 28, 46, 0.070588);
   --shortcut-recorder-width: 132px;
   --sidebar-item-padding-inline: 8px;
   --sidebar-padding-inline: 8px;
@@ -250,7 +250,7 @@
   --wash-surface: 0.06;
   --color-field-label: rgba(17, 28, 46, 0.658824);
   --color-field-error: rgba(196, 52, 47, 1);
-  --slider-thumb-shadow: 0px 1px 3px 0px rgba(17, 28, 46, 0.141176);
+  --slider-thumb-shadow: 0px 1px 2px 0px rgba(17, 28, 46, 0.058824);
   --focus-ring: rgba(28, 42, 65, 0.55);
   --dialog-scrim: rgba(17, 28, 46, 0.25);
   --focus-glow-primary: rgba(17, 28, 46, 0.14);
@@ -6130,17 +6130,17 @@
 }
 
 .dz-theme-cobalt-light, .dz-theme-frost-light, .dz-theme-graphite-light, .dz-theme-ember-light, .dz-theme-nocturne-light, .dz-theme-omarchy-tokyo-night-light, .dz-theme-omarchy-anduril-bluechip-light, .dz-theme-omarchy-catppuccin-light, .dz-theme-omarchy-catppuccin-latte-light, .dz-theme-omarchy-ethereal-light, .dz-theme-omarchy-everforest-light, .dz-theme-omarchy-flexoki-light-light, .dz-theme-omarchy-gruvbox-light, .dz-theme-omarchy-hackerman-light, .dz-theme-omarchy-jade-horse-light, .dz-theme-omarchy-kanagawa-light, .dz-theme-omarchy-last-horizon-light, .dz-theme-omarchy-lumon-light, .dz-theme-omarchy-lupine-light, .dz-theme-omarchy-matte-black-light, .dz-theme-omarchy-miasma-light, .dz-theme-omarchy-nord-light, .dz-theme-omarchy-retro-82-light, .dz-theme-omarchy-ristretto-light, .dz-theme-omarchy-rose-pine-light, .dz-theme-omarchy-solitude-light, .dz-theme-omarchy-starship-light, .dz-theme-omarchy-vantablack-light, .dz-theme-omarchy-white-light {
-  --shadow-2xs: 0px 1px 2px 0px rgba(0, 0, 0, 0.101961);
-  --shadow-lg: 0px 10px 30px 0px rgba(0, 0, 0, 0.219608);
-  --shadow-md: 0px 8px 24px 0px rgba(0, 0, 0, 0.2);
-  --shadow-sm: 0px 4px 12px 0px rgba(0, 0, 0, 0.141176);
+  --shadow-2xs: 0px 1px 2px 0px rgba(0, 0, 0, 0.031373);
+  --shadow-lg: 0px 8px 16px 0px rgba(0, 0, 0, 0.078431);
+  --shadow-md: 0px 4px 8px 0px rgba(0, 0, 0, 0.070588);
+  --shadow-sm: 0px 1px 3px 0px rgba(0, 0, 0, 0.070588);
 }
 
 .dz-theme-cobalt-dark, .dz-theme-frost-dark, .dz-theme-graphite-dark, .dz-theme-ember-dark, .dz-theme-nocturne-dark, .dz-theme-omarchy-tokyo-night-dark, .dz-theme-omarchy-anduril-bluechip-dark, .dz-theme-omarchy-catppuccin-dark, .dz-theme-omarchy-catppuccin-latte-dark, .dz-theme-omarchy-ethereal-dark, .dz-theme-omarchy-everforest-dark, .dz-theme-omarchy-flexoki-light-dark, .dz-theme-omarchy-gruvbox-dark, .dz-theme-omarchy-hackerman-dark, .dz-theme-omarchy-jade-horse-dark, .dz-theme-omarchy-kanagawa-dark, .dz-theme-omarchy-last-horizon-dark, .dz-theme-omarchy-lumon-dark, .dz-theme-omarchy-lupine-dark, .dz-theme-omarchy-matte-black-dark, .dz-theme-omarchy-miasma-dark, .dz-theme-omarchy-nord-dark, .dz-theme-omarchy-retro-82-dark, .dz-theme-omarchy-ristretto-dark, .dz-theme-omarchy-rose-pine-dark, .dz-theme-omarchy-solitude-dark, .dz-theme-omarchy-starship-dark, .dz-theme-omarchy-vantablack-dark, .dz-theme-omarchy-white-dark, .dz-theme-lime-dark {
-  --shadow-2xs: 0px 1px 2px 0px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0px 14px 36px 0px rgba(0, 0, 0, 0.580392);
-  --shadow-md: 0px 10px 28px 0px rgba(0, 0, 0, 0.54902);
-  --shadow-sm: 0px 4px 14px 0px rgba(0, 0, 0, 0.45098);
+  --shadow-2xs: 0px 1px 2px 0px rgba(0, 0, 0, 0.101961);
+  --shadow-lg: 0px 8px 16px 0px rgba(0, 0, 0, 0.180392);
+  --shadow-md: 0px 4px 8px 0px rgba(0, 0, 0, 0.160784);
+  --shadow-sm: 0px 1px 3px 0px rgba(0, 0, 0, 0.141176);
   --color-field-error: rgba(255, 143, 143, 1);
   --recipe-neutral-tinted-content-normal: rgba(212, 212, 212, 1);
   --recipe-neutral-tinted-content-hovered: rgba(229, 229, 229, 1);
@@ -6196,11 +6196,11 @@
 }
 
 .dz-theme-cobalt-light, .dz-theme-frost-light, .dz-theme-graphite-light, .dz-theme-ember-light, .dz-theme-nocturne-light {
-  --slider-thumb-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.121569);
+  --slider-thumb-shadow: 0px 1px 2px 0px rgba(0, 0, 0, 0.05098);
 }
 
 .dz-theme-cobalt-dark, .dz-theme-frost-dark, .dz-theme-graphite-dark, .dz-theme-ember-dark, .dz-theme-nocturne-dark, .dz-theme-lime-dark {
-  --slider-thumb-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.45098);
+  --slider-thumb-shadow: 0px 1px 2px 0px rgba(0, 0, 0, 0.121569);
   --recipe-neutral-filled-surface-normal: rgba(161, 161, 161, 1);
   --recipe-neutral-filled-surface-hovered: rgba(212, 212, 212, 1);
   --recipe-neutral-filled-surface-pressed: rgba(212, 212, 212, 0.9);

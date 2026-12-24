@@ -724,7 +724,7 @@ minimum width. Group captions use noninteractive custom rows inside native
 `MenuItemGroup`s, avoiding the native builder-header minimum without adding
 keyboard stops. A composite native menu host keeps the actual Menu and its
 surface background as siblings. Its foreground Scroll clips long lists;
-a separate Gaussian drawing layer casts `shadow.lg` outside that viewport,
+a separate Gaussian drawing layer casts `shadow.md` outside that viewport,
 and a fixed border stays above the scrolling rows. The silhouette uses the
 physical painted border box, rounded at the native pixel boundary. No proxy
 node attributes or extra invisible menus are needed. The native Menu retains

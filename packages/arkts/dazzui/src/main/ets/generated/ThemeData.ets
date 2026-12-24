@@ -1246,9 +1246,9 @@ export const BASE: ThemeData = {
     "shadow.2xl": [
       {
         "x": 0,
-        "y": 24,
-        "radius": 56,
-        "color": "#3D111C2E"
+        "y": 20,
+        "radius": 40,
+        "color": "#21111C2E"
       }
     ],
     "shadow.2xs": [
@@ -1256,47 +1256,47 @@ export const BASE: ThemeData = {
         "x": 0,
         "y": 1,
         "radius": 2,
-        "color": "#1F111C2E"
+        "color": "#0A111C2E"
       }
     ],
     "shadow.lg": [
       {
         "x": 0,
-        "y": 10,
-        "radius": 30,
-        "color": "#2E111C2E"
+        "y": 8,
+        "radius": 16,
+        "color": "#14111C2E"
       }
     ],
     "shadow.md": [
       {
         "x": 0,
-        "y": 8,
-        "radius": 24,
-        "color": "#2E111C2E"
+        "y": 4,
+        "radius": 8,
+        "color": "#12111C2E"
       }
     ],
     "shadow.sm": [
       {
         "x": 0,
-        "y": 4,
-        "radius": 12,
-        "color": "#24111C2E"
+        "y": 1,
+        "radius": 3,
+        "color": "#12111C2E"
       }
     ],
     "shadow.xl": [
       {
         "x": 0,
-        "y": 12,
-        "radius": 32,
-        "color": "#33111C2E"
+        "y": 14,
+        "radius": 24,
+        "color": "#17111C2E"
       }
     ],
     "shadow.xs": [
       {
         "x": 0,
         "y": 1,
-        "radius": 3,
-        "color": "#24111C2E"
+        "radius": 2,
+        "color": "#0F111C2E"
       }
     ]
   }
@@ -1847,9 +1847,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -1857,47 +1857,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -2284,9 +2284,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -2294,47 +2294,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -2708,9 +2708,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -2718,47 +2718,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -3133,9 +3133,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -3143,47 +3143,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -3557,9 +3557,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -3567,47 +3567,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -3982,9 +3982,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -3992,47 +3992,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -4407,9 +4407,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -4417,47 +4417,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -4832,9 +4832,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -4842,47 +4842,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -5265,9 +5265,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -5275,47 +5275,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -5690,9 +5690,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -5700,47 +5700,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -6062,9 +6062,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -6072,47 +6072,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -6531,9 +6531,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -6541,47 +6541,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -6903,9 +6903,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -6913,47 +6913,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -7372,9 +7372,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -7382,47 +7382,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -7744,9 +7744,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -7754,47 +7754,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -8213,9 +8213,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -8223,47 +8223,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -8585,9 +8585,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -8595,47 +8595,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -9054,9 +9054,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -9064,47 +9064,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -9426,9 +9426,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -9436,47 +9436,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -9895,9 +9895,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -9905,47 +9905,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -10267,9 +10267,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -10277,47 +10277,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -10736,9 +10736,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -10746,47 +10746,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -11108,9 +11108,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -11118,47 +11118,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -11577,9 +11577,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -11587,47 +11587,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -11949,9 +11949,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -11959,47 +11959,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -12418,9 +12418,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -12428,47 +12428,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -12790,9 +12790,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -12800,47 +12800,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -13259,9 +13259,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -13269,47 +13269,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -13631,9 +13631,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -13641,47 +13641,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -14100,9 +14100,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -14110,47 +14110,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -14472,9 +14472,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -14482,47 +14482,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -14941,9 +14941,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -14951,47 +14951,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -15313,9 +15313,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -15323,47 +15323,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -15782,9 +15782,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -15792,47 +15792,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -16154,9 +16154,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -16164,47 +16164,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -16623,9 +16623,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -16633,47 +16633,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -16995,9 +16995,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -17005,47 +17005,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -17464,9 +17464,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -17474,47 +17474,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -17836,9 +17836,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -17846,47 +17846,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -18305,9 +18305,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -18315,47 +18315,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -18677,9 +18677,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -18687,47 +18687,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -19146,9 +19146,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -19156,47 +19156,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -19518,9 +19518,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -19528,47 +19528,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -19987,9 +19987,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -19997,47 +19997,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -20359,9 +20359,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -20369,47 +20369,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -20828,9 +20828,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -20838,47 +20838,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -21200,9 +21200,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -21210,47 +21210,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -21669,9 +21669,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -21679,47 +21679,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -22041,9 +22041,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -22051,47 +22051,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -22510,9 +22510,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -22520,47 +22520,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -22882,9 +22882,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -22892,47 +22892,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -23351,9 +23351,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -23361,47 +23361,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -23723,9 +23723,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -23733,47 +23733,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -24192,9 +24192,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -24202,47 +24202,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -24563,9 +24563,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -24573,47 +24573,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -25032,9 +25032,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -25042,47 +25042,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -25403,9 +25403,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 56,
-          "color": "#47000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#21000000"
         }
       ],
       "shadow.2xs": [
@@ -25413,47 +25413,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#1A000000"
+          "color": "#08000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 30,
-          "color": "#38000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#14000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 8,
-          "radius": 24,
-          "color": "#33000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#12000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 12,
-          "color": "#24000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#12000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 12,
-          "radius": 32,
-          "color": "#3D000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#17000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#1F000000"
+          "radius": 2,
+          "color": "#0D000000"
         }
       ]
     }
@@ -25872,9 +25872,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -25882,47 +25882,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }
@@ -26282,9 +26282,9 @@ export const THEMES: Record<string, ThemeData> = {
       "shadow.2xl": [
         {
           "x": 0,
-          "y": 24,
-          "radius": 64,
-          "color": "#B3000000"
+          "y": 20,
+          "radius": 40,
+          "color": "#47000000"
         }
       ],
       "shadow.2xs": [
@@ -26292,47 +26292,47 @@ export const THEMES: Record<string, ThemeData> = {
           "x": 0,
           "y": 1,
           "radius": 2,
-          "color": "#66000000"
+          "color": "#1A000000"
         }
       ],
       "shadow.lg": [
         {
           "x": 0,
-          "y": 14,
-          "radius": 36,
-          "color": "#94000000"
+          "y": 8,
+          "radius": 16,
+          "color": "#2E000000"
         }
       ],
       "shadow.md": [
         {
           "x": 0,
-          "y": 10,
-          "radius": 28,
-          "color": "#8C000000"
+          "y": 4,
+          "radius": 8,
+          "color": "#29000000"
         }
       ],
       "shadow.sm": [
         {
           "x": 0,
-          "y": 4,
-          "radius": 14,
-          "color": "#73000000"
+          "y": 1,
+          "radius": 3,
+          "color": "#24000000"
         }
       ],
       "shadow.xl": [
         {
           "x": 0,
-          "y": 16,
-          "radius": 40,
-          "color": "#99000000"
+          "y": 14,
+          "radius": 24,
+          "color": "#38000000"
         }
       ],
       "shadow.xs": [
         {
           "x": 0,
           "y": 1,
-          "radius": 3,
-          "color": "#73000000"
+          "radius": 2,
+          "color": "#1F000000"
         }
       ]
     }

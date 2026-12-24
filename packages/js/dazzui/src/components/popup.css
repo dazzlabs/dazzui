@@ -47,7 +47,7 @@
   background-color: var(--color-surface-overlay);
   border: var(--stroke-hairline) solid var(--color-border-strong);
   border-radius: var(--radius-large);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-md);
   outline: 0;
 }
 

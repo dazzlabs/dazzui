@@ -63,7 +63,7 @@ class PopoverPanel extends StatelessWidget {
             width: context.hairlineWidth,
           ),
           borderRadius: BorderRadius.circular(vars.radiusLarge),
-          boxShadow: vars.shadowLg,
+          boxShadow: vars.shadowMd,
         ),
         child: DefaultTextStyle.merge(
           style: vars.bodySmall.copyWith(color: vars.colorContent),

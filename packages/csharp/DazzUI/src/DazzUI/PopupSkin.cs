@@ -60,7 +60,7 @@ internal static class PopupSkin
             presenter.Shadow = null;
             Skin.SetCorner(presenter, theme.Number("radius.large"));
             if (Part<FrameworkElement>(presenter, "DazzPopupLift") is FrameworkElement lift)
-                Elevation.Draw(presenter, lift, theme, "lg");
+                Elevation.Draw(presenter, lift, theme, "md");
         }
         if (!Prepared.TryGetValue(presenter, out _))
         {

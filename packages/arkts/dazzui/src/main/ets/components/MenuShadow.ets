@@ -113,7 +113,7 @@ export struct DazzMenuShadow {
         .onAreaChange((_old: Area, area: Area) => this.measureSurface(area))
         .onDidScroll(() => { this.viewport.scrollOffset = this.scroller.currentOffset().yOffset })
       DazzShadowLayer({ paintWidth: this.paintWidth, paintHeight: this.paintHeight,
-        corner: this.tokens.metric('radius.large'), shadowLayers: this.tokens.shadow('shadow.lg') })
+        corner: this.tokens.metric('radius.large'), shadowLayers: this.tokens.shadow('shadow.md') })
         .position({ x: 0, y: 0 }).zIndex(0)
         .hitTestBehavior(HitTestMode.None).touchable(false).focusable(false).accessibilityLevel('no-hide-descendants')
       // Paint the viewport border independently of the scrolling content.

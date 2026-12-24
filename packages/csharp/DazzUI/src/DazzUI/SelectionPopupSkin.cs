@@ -290,7 +290,7 @@ internal static class SelectionPopupSkin
         private void Lift()
         {
             Shadow = null;
-            if (GetTemplateChild("DazzSelectionLift") is FrameworkElement lift) Elevation.Draw(this, lift, theme, "lg");
+            if (GetTemplateChild("DazzSelectionLift") is FrameworkElement lift) Elevation.Draw(this, lift, theme, "md");
         }
     }
 }

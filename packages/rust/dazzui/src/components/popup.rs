@@ -448,7 +448,7 @@ pub fn sheet(t: &ThemeTokens) -> Div {
         .border(px(t.stroke_hairline))
         .border_color(t.color_border_strong.hsla())
         .rounded(px(t.radius_large))
-        .shadow(shadows(t.shadow_lg))
+        .shadow(shadows(t.shadow_md))
         .text_color(t.color_content.hsla())
 }
 

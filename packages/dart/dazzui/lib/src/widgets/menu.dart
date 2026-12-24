@@ -267,7 +267,7 @@ class MenuPanel extends StatelessWidget {
               width: context.hairlineWidth,
             ),
             borderRadius: BorderRadius.circular(vars.radiusLarge),
-            boxShadow: vars.shadowLg,
+            boxShadow: vars.shadowMd,
           ),
           // `overflow: hidden auto`: a panel capped at the room it has
           // scrolls its rows; one that fits is as tall as they are.

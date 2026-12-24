@@ -250,7 +250,7 @@ outset and offset and keeps its origin aligned to the surface's pixel phase.
 Other native controls and popup hosts use `foundation/Shadow.ets` to map offsets
 and sigma into native shadow options. The native popup host passes the targeted
 Gaussian check; a directly attached small button shadow did not, so Button
-uses the separate drawing layer. Menu and Select use `shadow.lg` behind their
+uses the separate drawing layer. Menu and Select use `shadow.md` behind their
 clipped foreground viewport; their native host defaults failed the shared
 Gaussian profile. The silhouette follows the native painted border box,
 rounded to physical pixels, rather than the fractional layout rectangle.

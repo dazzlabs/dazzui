@@ -535,7 +535,7 @@ class _DateRangePickerState extends State<DateRangePicker> {
           width: context.hairlineWidth,
         ),
         borderRadius: BorderRadius.circular(vars.radiusLarge),
-        boxShadow: vars.shadowLg,
+        boxShadow: vars.shadowMd,
       ),
       // The width is the sum of its parts rather than measured: the months
       // and the column are both stated lengths, and a select inside measures

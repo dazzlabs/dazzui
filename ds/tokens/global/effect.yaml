@@ -22,28 +22,49 @@ shadow:
       offsetY: 1px
       blur: 2px
       spread: 0px
-      color: "#111c2e1f"
+      color: "#111c2e0a"
     $extensions:
       mode:
         cobalt:
+          offsetX: 0px
+          offsetY: 1px
+          blur: 2px
+          spread: 0px
+          color: "#00000008"
+        dark:
           offsetX: 0px
           offsetY: 1px
           blur: 2px
           spread: 0px
           color: "#0000001a"
+  xs:
+    $value:
+      offsetX: 0px
+      offsetY: 1px
+      blur: 2px
+      spread: 0px
+      color: "#111c2e0f"
+    $extensions:
+      mode:
+        cobalt:
+          offsetX: 0px
+          offsetY: 1px
+          blur: 2px
+          spread: 0px
+          color: "#0000000d"
         dark:
           offsetX: 0px
           offsetY: 1px
           blur: 2px
           spread: 0px
-          color: "#00000066"
-  xs:
+          color: "#0000001f"
+  sm:
     $value:
       offsetX: 0px
       offsetY: 1px
       blur: 3px
       spread: 0px
-      color: "#111c2e24"
+      color: "#111c2e12"
     $extensions:
       mode:
         cobalt:
@@ -51,115 +72,94 @@ shadow:
           offsetY: 1px
           blur: 3px
           spread: 0px
-          color: "#0000001f"
+          color: "#00000012"
         dark:
           offsetX: 0px
           offsetY: 1px
           blur: 3px
-          spread: 0px
-          color: "#00000073"
-  sm:
-    $value:
-      offsetX: 0px
-      offsetY: 4px
-      blur: 12px
-      spread: 0px
-      color: "#111c2e24"
-    $extensions:
-      mode:
-        cobalt:
-          offsetX: 0px
-          offsetY: 4px
-          blur: 12px
           spread: 0px
           color: "#00000024"
-        dark:
-          offsetX: 0px
-          offsetY: 4px
-          blur: 14px
-          spread: 0px
-          color: "#00000073"
   md:
     $value:
       offsetX: 0px
-      offsetY: 8px
-      blur: 24px
+      offsetY: 4px
+      blur: 8px
       spread: 0px
-      color: "#111c2e2e"
+      color: "#111c2e12"
+    $extensions:
+      mode:
+        cobalt:
+          offsetX: 0px
+          offsetY: 4px
+          blur: 8px
+          spread: 0px
+          color: "#00000012"
+        dark:
+          offsetX: 0px
+          offsetY: 4px
+          blur: 8px
+          spread: 0px
+          color: "#00000029"
+  lg:
+    $value:
+      offsetX: 0px
+      offsetY: 8px
+      blur: 16px
+      spread: 0px
+      color: "#111c2e14"
     $extensions:
       mode:
         cobalt:
           offsetX: 0px
           offsetY: 8px
-          blur: 24px
+          blur: 16px
           spread: 0px
-          color: "#00000033"
+          color: "#00000014"
         dark:
           offsetX: 0px
-          offsetY: 10px
-          blur: 28px
+          offsetY: 8px
+          blur: 16px
           spread: 0px
-          color: "#0000008c"
-  lg:
-    $value:
-      offsetX: 0px
-      offsetY: 10px
-      blur: 30px
-      spread: 0px
-      color: "#111c2e2e"
-    $extensions:
-      mode:
-        cobalt:
-          offsetX: 0px
-          offsetY: 10px
-          blur: 30px
-          spread: 0px
-          color: "#00000038"
-        dark:
-          offsetX: 0px
-          offsetY: 14px
-          blur: 36px
-          spread: 0px
-          color: "#00000094"
+          color: "#0000002e"
   xl:
     $value:
       offsetX: 0px
-      offsetY: 12px
-      blur: 32px
+      offsetY: 14px
+      blur: 24px
       spread: 0px
-      color: "#111c2e33"
+      color: "#111c2e17"
     $extensions:
       mode:
         cobalt:
           offsetX: 0px
-          offsetY: 12px
-          blur: 32px
+          offsetY: 14px
+          blur: 24px
           spread: 0px
-          color: "#0000003d"
+          color: "#00000017"
         dark:
           offsetX: 0px
-          offsetY: 16px
-          blur: 40px
+          offsetY: 14px
+          blur: 24px
           spread: 0px
-          color: "#00000099"
+          color: "#00000038"
   2xl:
     $value:
       offsetX: 0px
-      offsetY: 24px
-      blur: 56px
+      offsetY: 20px
+      blur: 40px
       spread: 0px
-      color: "#111c2e3d"
+      color: "#111c2e21"
     $extensions:
       mode:
         cobalt:
           offsetX: 0px
-          offsetY: 24px
-          blur: 56px
+          offsetY: 20px
+          blur: 40px
           spread: 0px
-          color: "#00000047"
+          color: "#00000021"
         dark:
           offsetX: 0px
-          offsetY: 24px
-          blur: 64px
+          offsetY: 20px
+          blur: 40px
           spread: 0px
-          color: "#000000b3"
+          color: "#00000047"

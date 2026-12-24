@@ -87,7 +87,7 @@ internal static class PopupParityTests
                 Check(Math.Abs(presenter.Padding.Left - theme.Number("spacing.1")) < .01
                     && Math.Abs(presenter.BorderThickness.Left - theme.Number("stroke.hairline")) < .01,
                     $"{name}: popup sheet did not use shared padding and border.");
-                Check(UI.Elevation.GetShadow(presenter) == "lg", $"{name}: popup lost the shared large shadow.");
+                Check(UI.Elevation.GetShadow(presenter) == "md", $"{name}: popup lost the shared medium shadow.");
 
                 foreach (var item in menu.Flyout.Items)
                 {

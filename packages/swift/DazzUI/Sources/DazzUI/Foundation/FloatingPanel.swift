@@ -67,7 +67,7 @@ struct FloatingPanelModifier<Panel: SwiftUI.View>: ViewModifier {
         if isPresented {
           GeometryReader { proxy in
             let frame = proxy.frame(in: .global)
-            let shadows = theme.vars.shadowLg
+            let shadows = theme.vars.shadowMd
             let inset = tooltip ? theme.vars.spacing3 : shadows.map {
               $0.blur + $0.spread + max(abs($0.x), abs($0.y))
             }.max() ?? 0

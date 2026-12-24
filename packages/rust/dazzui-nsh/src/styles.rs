@@ -78,7 +78,7 @@ pub fn popup(s: StyleRefinement, t: &ThemeTokens) -> StyleRefinement {
         .border_color(t.color_border_strong.hsla())
         .bg(t.color_surface_overlay.hsla())
         .text_color(t.color_content.hsla())
-        .shadow(shadows(t.shadow_lg))
+        .shadow(shadows(t.shadow_md))
 }
 
 /// The shared TextField / Select box, distinct from a recessed button.

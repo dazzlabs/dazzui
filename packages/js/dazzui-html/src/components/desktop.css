@@ -5,7 +5,7 @@
   background: var(--color-surface);
   border: var(--spacing-px) solid var(--color-border-strong);
   border-radius: var(--frame-window-radius);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-xl);
   overflow: hidden;
   min-width: 0;
 }

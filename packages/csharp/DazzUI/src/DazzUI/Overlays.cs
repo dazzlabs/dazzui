@@ -352,7 +352,7 @@ public class Popover
             if (owner is null) return;
             owner.LayoutUpdated += FollowAppearance;
             owner.Unloaded += OwnerUnloaded;
-            if (Presenter is FlyoutPresenter presenter) OverlaySkin.Lift(presenter, Appearance.GetTheme(owner), "lg");
+            if (Presenter is FlyoutPresenter presenter) OverlaySkin.Lift(presenter, Appearance.GetTheme(owner), "md");
         };
         Flyout.Closed += (_, _) =>
         {
@@ -373,7 +373,7 @@ public class Popover
         // its editor descendants, so focus and in-progress input survive.
         OverlaySkin.UpdateProse(presenter, theme, maximum, Width);
         if (Content is not null) Appearance.SetTheme(Content, theme);
-        OverlaySkin.Lift(presenter, theme, "lg");
+        OverlaySkin.Lift(presenter, theme, "md");
     }
     private void RememberAppearance(Theme theme, double maximum)
     {

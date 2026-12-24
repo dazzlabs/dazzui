@@ -449,7 +449,7 @@ public struct DateRangePicker: View {
     .background(vars.colorSurfaceOverlay)
     .clipShape(RoundedRectangle(cornerRadius: vars.radiusLarge, style: .circular))
     .border(vars.colorBorderStrong, width: hairline, cornerRadius: vars.radiusLarge)
-    .tokenShadow(vars.shadowLg)
+    .tokenShadow(vars.shadowMd)
     .fixedSize()
   }
 
