@@ -10,8 +10,7 @@
 //     .package(url: "https://github.com/dazzlabs/dazzui.git", revision: "<commit>")
 //
 // Pin a revision rather than a version: the repository's tags belong to the
-// npm packages. On Apple platforms, use `xcodebuild`; the icon package's
-// asset catalog needs Xcode's build system (see packages/swift/DazzUI/README.md).
+// npm packages.
 
 import Foundation
 
@@ -29,16 +28,11 @@ let package = Package(
   ],
   dependencies: [
     .package(name: "NativeAPI", path: nativeAPIPath),
-    .package(
-      url: "https://github.com/microsoft/fluentui-system-icons.git",
-      revision: "21d5d02f724be2aaf586564775fff73a18a76eb6"
-    ),
   ],
   targets: [
     .target(
       name: "DazzUI",
       dependencies: [
-        .product(name: "FluentIcons", package: "fluentui-system-icons"),
         .product(
           name: "NativeAPI",
           package: "NativeAPI",

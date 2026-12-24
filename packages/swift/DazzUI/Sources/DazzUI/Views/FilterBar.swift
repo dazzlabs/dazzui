@@ -1,6 +1,5 @@
 #if os(macOS)
   import SwiftUI
-  import FluentIcons
 
   /// A finite domain for a filter. Field names must be unique.
   public struct FilterField {
@@ -94,7 +93,7 @@
                 filters[i].value = value
               }
             }
-            IconButton(label: "Remove " + filter.field, icon: .dismiss12Regular, size: .small) {
+            IconButton(label: "Remove " + filter.field, icon: .close, size: .small) {
               filters.removeAll { $0.id == filter.id }
             }
           }.foregroundStyle(v.colorContentMuted)

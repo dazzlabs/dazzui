@@ -1,5 +1,4 @@
 @_spi(Playground) import DazzUI
-import FluentIcons
 import SwiftUI
 
 /*
@@ -809,7 +808,7 @@ func strings(_ value: Value) -> [String] {
 }
 
 /// The glyph an icon element or a bare `$icon` names.
-func iconOf(_ value: Value) -> FluentIcon? {
+func iconOf(_ value: Value) -> IconGlyph? {
   if value["$icon"] != nil { return glyph(value) }
   if let icon = value["props"]?["icon"] { return glyph(icon) }
   return nil
@@ -1304,7 +1303,7 @@ private struct SidebarTriggerNode: View {
 
   var body: some View {
     IconButton(label: "Toggle sidebar", action: sidebar.toggle) {
-      Icon(.panelLeft20Regular)
+      Icon(.panelLeft)
     }
   }
 }

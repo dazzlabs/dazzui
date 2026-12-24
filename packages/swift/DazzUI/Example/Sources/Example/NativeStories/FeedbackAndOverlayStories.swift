@@ -1,5 +1,4 @@
 import DazzUI
-import FluentIcons
 import SwiftUI
 
 extension NativeStories {
@@ -16,15 +15,15 @@ extension NativeStories {
       },
       GalleryExample(title: "Update available") {
         Banner(
-          "Restart to finish installing updates.", tint: .primary, icon: .info20Regular,
+          "Restart to finish installing updates.", tint: .primary, icon: ExampleIcon.info.glyph,
           dismissible: true)
       },
       GalleryExample(title: "Success") {
-        Banner("All changes synced.", tint: .success, icon: .checkmarkCircle20Regular)
+        Banner("All changes synced.", tint: .success, icon: ExampleIcon.checkmarkCircle.glyph)
       },
       GalleryExample(title: "Warning") {
         Banner(
-          "Storage is almost full.", tint: .warning, icon: .warning20Regular, dismissible: true)
+          "Storage is almost full.", tint: .warning, icon: ExampleIcon.warning.glyph, dismissible: true)
       },
       GalleryExample(title: "Retry or dismiss") {
         SyncBannerDemo()
@@ -177,11 +176,11 @@ private struct SyncBannerDemo: View {
 
   var body: some View {
     if synced {
-      Banner("All changes synced.", tint: .success, icon: .checkmarkCircle20Regular)
+      Banner("All changes synced.", tint: .success, icon: ExampleIcon.checkmarkCircle.glyph)
     } else if open {
       Banner(
         "Your edits are saved on this device.", title: "Sync failed", tint: .danger,
-        icon: .cloudOff20Regular,
+        icon: ExampleIcon.cloudOff.glyph,
         action: DazzUI.Button("Retry", size: .small, variant: .tinted, tint: .danger) {
           synced = true
         },
@@ -201,10 +200,10 @@ private struct CommandPaletteDemo: View {
   private var items: [CommandItem] {
     [
       CommandItem(
-        id: "new", label: "New file", group: "Workspace", icon: .document20Regular,
+        id: "new", label: "New file", group: "Workspace", icon: ExampleIcon.document.glyph,
         shortcut: "⌘N", onSelect: { result = "Created file" }),
       CommandItem(
-        id: "open", label: "Open recent", group: "Workspace", icon: .folder20Regular,
+        id: "open", label: "Open recent", group: "Workspace", icon: ExampleIcon.folder.glyph,
         items: [
           CommandItem(
             id: "app", label: "App.swift", detail: "Sources",
@@ -214,7 +213,7 @@ private struct CommandPaletteDemo: View {
             onSelect: { result = "Opened Editor.swift" }),
         ]),
       CommandItem(
-        id: "settings", label: "Settings", group: "Application", icon: .settings20Regular,
+        id: "settings", label: "Settings", group: "Application", icon: ExampleIcon.settings.glyph,
         shortcut: "⌘,", onSelect: { result = "Opened settings" }),
     ]
   }

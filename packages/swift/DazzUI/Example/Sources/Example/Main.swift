@@ -29,7 +29,8 @@ struct ExampleApp: App {
         theme: location.theme,
         variant: location.variant,
         sizing: sizing,
-        surfaceMaterial: surfaceMaterial
+        surfaceMaterial: surfaceMaterial,
+        iconPack: location.iconPack
       )
       .frame(minWidth: 960, minHeight: 600)
     }

@@ -1,5 +1,4 @@
 #if os(macOS)
-import FluentIcons
 import SwiftUI
 
 public enum TreeDropPosition: Sendable { case before, inside, after }
@@ -452,7 +451,7 @@ private struct TreeDataGridRowView: View {
     let node = row.node
     let vars = theme.vars
     return HStack(spacing: vars.spacing1) {
-      Icon(.chevronRight12Regular, size: vars.iconSmall)
+      Icon(.chevronRight, size: vars.iconSmall)
         .rotationEffect(.degrees(row.open ? 90 : 0))
         .foregroundStyle(vars.colorContentFaint)
         .opacity(node.isBranch ? 1 : 0)

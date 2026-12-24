@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 /// Corner geometry of a ``Toggle``.
@@ -175,7 +174,7 @@ public extension Toggle where Label == Icon {
   /// height so it sits in a toolbar beside the ``IconButton``s that do not
   /// latch.
   init(
-    _ icon: FluentIcon,
+    _ icon: IconGlyph,
     label: String,
     pressed: Bool = false,
     size: ControlSize = .medium,
@@ -243,9 +242,9 @@ public struct ToggleItem: Identifiable, Sendable {
   public var label: String
   public var enabled: Bool
   /// Draws the member as a lone glyph, with ``label`` as its accessible name.
-  public var icon: FluentIcon?
+  public var icon: IconGlyph?
 
-  public init(value: String, label: String, enabled: Bool = true, icon: FluentIcon? = nil) {
+  public init(value: String, label: String, enabled: Bool = true, icon: IconGlyph? = nil) {
     self.value = value
     self.label = label
     self.enabled = enabled

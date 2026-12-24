@@ -1,5 +1,4 @@
 import SwiftUI
-import FluentIcons
 
 /// Date segments use the same local Gregorian calendar as the popup.
 public struct DatePicker: View {
@@ -28,7 +27,7 @@ public struct DatePicker: View {
       DateSegment("Day", day, 1...(calendar.range(of: .day, in: .month, for: value)?.count ?? 31)) {
         set(year, month, $0)
       }
-      IconButton(label: "Choose date", icon: .calendar16Regular, size: .small, enabled: enabled) {
+      IconButton(label: "Choose date", icon: .calendar, size: .small, enabled: enabled) {
         open.toggle()
       }
       .preference(key: PickerActivity.self, value: open)
@@ -105,7 +104,7 @@ public struct TimePicker: View {
           let label = time + (hour12 ? " " + period(h) : "")
           return MenuItem(label, checked: h == hour && m == minute, onSelect: { set(h, m, 0) })
         }) { trigger in
-          IconButton(label: "Choose time", icon: .chevronDown12Regular, size: .small,
+          IconButton(label: "Choose time", icon: .chevronDown, size: .small,
                      enabled: enabled, action: trigger.toggle)
             .preference(key: PickerActivity.self, value: trigger.open)
         }

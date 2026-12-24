@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 private struct InlineLinkKey: EnvironmentKey {
@@ -82,7 +81,7 @@ public struct Link: View {
           .lineBox(vars.bodyMedium, lineHeight: inline ? vars.bodyMedium.naturalLineHeight : nil)
           .underline(ruled(state: state))
         if external {
-          Icon(.arrowUpRight12Regular, size: vars.iconSmall)
+          Icon(.arrowUpRight, size: vars.iconSmall)
         }
       }
       .foregroundStyle(content)

@@ -1,4 +1,3 @@
-import FluentIcons
 import class NativeAPI.UrlOpener
 import SwiftUI
 
@@ -110,7 +109,7 @@ public struct PreferenceBackButton: View {
     Pressable(action: action, cornerRadius: vars.radiusSmall) { state in
       let lit = state.hovered || state.pressed
       HStack(spacing: vars.spacing1) {
-        Icon(.chevronLeft16Regular, size: vars.iconSmall)
+        Icon(.chevronLeft, size: vars.iconSmall)
         Text(title)
           .font(vars.labelMedium.font.weight(.medium))
           .lineLimit(1)

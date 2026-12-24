@@ -110,14 +110,15 @@ ${stories.map(story => `    ${member(story.id)},`).join('\n')}
 
 export function glyphsSwift(stories) {
   const names = collectGlyphNames(stories)
-  const swift = name => name.replace(/^./, letter => letter.toLowerCase())
-  return `${header}import FluentIcons
+  return `${header}import DazzUI
 
-/// The Fluent glyphs the stories name, by their React name.
-let glyphs: [String: FluentIcon] = [
+/// The story glyphs the generated scenes name, by their React name.
+let glyphs: [String: IconGlyph] = [
 ${[...names]
   .sort()
-  .map(name => `  ${JSON.stringify(name)}: .${swift(name)},`)
+  .map(
+    name => `  ${JSON.stringify(name)}: exampleGlyph(${JSON.stringify(name)}),`
+  )
   .join('\n')}
 ]
 `

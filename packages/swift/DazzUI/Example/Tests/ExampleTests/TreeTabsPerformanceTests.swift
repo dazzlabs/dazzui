@@ -57,7 +57,7 @@ final class TreeTabsPerformanceTests: XCTestCase {
   }
 
   func testRulerMeasuresSharedChromeOnceAndKeepsDifferentTextAndBadges() {
-    var items = (0..<256).map { TabItem(value: $0, label: "Document \($0)", icon: .document20Regular) }
+    var items = (0..<256).map { TabItem(value: $0, label: "Document \($0)", icon: .semantic(.file)) }
     let plain = TabsRulerPlan(items: items, active: 255, canClose: false)
     XCTAssertEqual(plain.probes.count, 257)
     XCTAssertEqual(plain.liveProbes.count, 3)
@@ -85,7 +85,7 @@ final class TreeTabsPerformanceTests: XCTestCase {
       let items = (0..<48).map { index in
         let label = index == 20 && document.changedLabel
           ? String(repeating: "W", count: 40) : "Document \(index)"
-        return TabItem(value: index, label: label, icon: .document20Regular)
+        return TabItem(value: index, label: label, icon: .semantic(.file))
       }
       DazzUI.Tabs(items: items, value: 47) { _ in }
         .fixedSize(horizontal: true, vertical: false)
@@ -138,7 +138,7 @@ final class TreeTabsPerformanceTests: XCTestCase {
 
   private struct OverflowTabs: View {
     @ObservedObject var selection: OverflowSelection
-    let items = (0..<36).map { TabItem(value: $0, label: "Document \($0)", icon: .document20Regular) }
+    let items = (0..<36).map { TabItem(value: $0, label: "Document \($0)", icon: .semantic(.file)) }
 
     var body: some View {
       DazzUI.Tabs(items: items, value: selection.value) { id in

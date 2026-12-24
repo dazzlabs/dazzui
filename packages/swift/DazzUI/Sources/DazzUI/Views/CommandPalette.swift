@@ -1,18 +1,17 @@
 import SwiftUI
-import FluentIcons
 
 public struct CommandItem: Identifiable {
   public var id: String
   public var label: String
   public var group: String?
   public var detail: String?
-  public var icon: FluentIcon?
+  public var icon: IconGlyph?
   public var shortcut: String?
   public var items: [CommandItem]?
   public var onSelect: (() -> Void)?
 
   public init(id: String, label: String, group: String? = nil, detail: String? = nil,
-              icon: FluentIcon? = nil, shortcut: String? = nil, items: [CommandItem]? = nil,
+              icon: IconGlyph? = nil, shortcut: String? = nil, items: [CommandItem]? = nil,
               onSelect: (() -> Void)? = nil) {
     self.id = id
     self.label = label

@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 /// What a tab's dot says: nothing is drawn without it.
@@ -15,7 +14,7 @@ public struct TabItem<Value: Hashable>: Identifiable {
   public var value: Value
   /// The tab's name. It is also the tooltip when the tab is drawn as its icon alone.
   public var label: String
-  public var icon: FluentIcon?
+  public var icon: IconGlyph?
   /// Trailing count, in the label's own line.
   public var count: Int?
   /// A dot before the label: a state the reader cannot see while another tab is showing.
@@ -37,7 +36,7 @@ public struct TabItem<Value: Hashable>: Identifiable {
   public init(
     value: Value,
     label: String,
-    icon: FluentIcon? = nil,
+    icon: IconGlyph? = nil,
     count: Int? = nil,
     status: TabStatus? = nil,
     busy: Bool = false,
@@ -199,7 +198,7 @@ public struct Tabs<Value: Hashable, Trailing: View>: View {
           align: .end
         ) { state in
           IconButton(label: "\(hidden.count) more", action: state.toggle) {
-            Icon(.moreHorizontal20Regular, size: 14)
+            Icon(.moreHorizontal, size: 14)
           }
         }
         .fixedSize()
@@ -557,7 +556,7 @@ private struct TabsTab<Value: Hashable>: View {
           // Offered on the tab that is showing and under the pointer; it keeps
           // its place either way, so a tab is one width whether it shows or not.
           IconButton(label: "Close \(item.label)", action: close) {
-            Icon(.dismiss20Regular, size: 12)
+            Icon(.close, size: 12)
           }
           .padding(.leading, -vars.spacing15)
           .padding(.trailing, vars.spacing1)

@@ -1,12 +1,11 @@
 import SwiftUI
-import FluentIcons
 
 public struct BreadcrumbItem: Identifiable {
   public var id: String
   public var label: String
-  public var icon: FluentIcon?
+  public var icon: IconGlyph?
 
-  public init(id: String, label: String, icon: FluentIcon? = nil) {
+  public init(id: String, label: String, icon: IconGlyph? = nil) {
     self.id = id
     self.label = label
     self.icon = icon
@@ -72,7 +71,7 @@ public struct Breadcrumb: View {
             if items.count > 2 {
               divider
               Menu(items: parents, align: .start) { trigger in
-                IconButton(label: overflowLabel, icon: .moreHorizontal20Regular,
+                IconButton(label: overflowLabel, icon: .moreHorizontal,
                            size: .small, action: trigger.toggle)
               }
               .fixedSize()
@@ -115,7 +114,7 @@ public struct Breadcrumb: View {
       if let separator {
         separator
       } else {
-        Icon(direction == .rightToLeft ? .chevronLeft12Regular : .chevronRight12Regular,
+        Icon(direction == .rightToLeft ? .chevronLeft : .chevronRight,
              size: theme.vars.iconSmall)
       }
     }

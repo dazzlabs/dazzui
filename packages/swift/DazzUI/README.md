@@ -358,42 +358,46 @@ theme; a successful build is not a visual conformance check.
 
 ## Icons
 
-The set is Fluent — Microsoft's official Swift package, the same set
-`packages/js/dazzui` pulls from `@fluentui/react-icons`. That sameness is
-the point: the React components name specific glyphs, so a port drawing its own
-checkmark would be a different mark at a different weight in the same box.
+`DazzUI` carries **zero external icon dependencies**. Built-in component chrome
+icons (chevrons, checkmarks, dismiss buttons, search, eye, status glyphs, etc.)
+are referenced semantically through `SystemIcon` and default to embedded
+Phosphor Icons (regular weight, MIT License) vector geometry rendered with pure
+SwiftUI `Shape` / `Path`.
 
-| React component | Glyph |
-| --- | --- |
-| `checkbox.tsx`, `menu.tsx`, `step-list.tsx` | `Checkmark12Filled` |
-| `search-field.tsx`, `toast.tsx` | `Dismiss12Regular` |
-| `search-field.tsx` | `Search16Regular` |
-| `text-field.tsx`, `date-range-picker.tsx` | `ChevronDown12Regular` |
-| `shortcut-recorder.tsx` | `DismissCircle12Filled` |
-| `calendar.tsx` | `ChevronLeft12Regular`, `ChevronRight12Regular` |
-| `date-range-picker.tsx` | `Calendar16Regular` — the web names `CalendarLtr16Regular`, which the Swift package does not carry; the two differ only in the dots' direction |
+Hosts can replace all or any subset of chrome icons through `.icons(...)` or
+`IconProvider` (nested scopes merge with their parent), and pass any icon source
+to components through `IconGlyph`:
 
-`Icon` takes a `FluentIcon`, and the components that carry one — `IconButton`,
-`NavItem`, `MenuItem` — take one too. It also keeps an `Image` initialiser, so
-a host can draw its own artwork at icon size the way React's `IconGlyph`
-accepts any component that renders an `<svg>`.
+- SF Symbols: `IconGlyph.system("magnifyingglass")`
+- Any SwiftUI `Image` (asset catalog, FluentIcons, PhosphorSwift, etc.): `IconGlyph.image(Image(...))`
+- Built-in semantic chrome icon: `IconGlyph.semantic(.search)` or `Icon(.search)`
+- Filled or stroked vector paths: `IconGlyph.vector(...)` / `IconGlyph.stroke(...)`
+- Arbitrary SwiftUI views: `IconGlyph.view { MyCustomGlyph() }`
+
+```swift
+ContentView()
+  .icons([
+    .search: .system("magnifyingglass"),
+    .close: .system("xmark"),
+  ])
+```
+
+The `Example/` gallery includes a live **Lucide / Phosphor** switcher in its
+theme panel (`-icons lucide|phosphor`).
 
 ## Building
 
-**Use `xcodebuild`, not `swift build`:**
+Build the library with SwiftPM or Xcode:
+
+```bash
+swift build
+```
+
+or:
 
 ```bash
 xcodebuild -scheme DazzUI -destination 'platform=macOS' build
 ```
-
-The icon package ships a 20,000-glyph asset catalog that its own manifest
-never declares as a resource. SwiftPM therefore leaves `Bundle.module`
-unsynthesised and the dependency fails to compile with
-`type 'Bundle' has no member 'module'`; Xcode's build system processes the
-catalog into a resource bundle and the package builds. This is an upstream
-manifest bug rather than anything this package can configure around, and it is
-why the first build after a clean checkout spends several minutes compiling
-the catalog.
 
 ## Playground
 

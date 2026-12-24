@@ -25,11 +25,11 @@ internal final class NativeMenuSession {
   var didClose: () -> Void = {}
   var whileTracking: (() -> Void)?
 
-  init(entries: [NativeMenuEntry], theme: Theme, scale: CGFloat = 2) {
+  init(entries: [NativeMenuEntry], theme: Theme, iconSet: IconSet = .default, scale: CGFloat = 2) {
     menu = NativeAPI.Menu.create()
     guard let menu else { return }
     NativeMenuBuilder.fill(menu, entries: entries) { item, choice in
-      configure(item, choice: choice, theme: theme, scale: scale)
+      configure(item, choice: choice, theme: theme, iconSet: iconSet, scale: scale)
     }
     menuListener = menu.addListener { [weak self] event in
       guard let self else { return }
@@ -52,7 +52,7 @@ internal final class NativeMenuSession {
   }
 
   private func configure(
-    _ item: NativeAPI.MenuItem, choice: MenuItem, theme: Theme, scale: CGFloat
+    _ item: NativeAPI.MenuItem, choice: MenuItem, theme: Theme, iconSet: IconSet, scale: CGFloat
   ) {
     if let icon = choice.icon {
       let bodySize = SystemTypography.shared.getBodyFont().size
@@ -63,6 +63,7 @@ internal final class NativeMenuSession {
         icon.environment(\.dazzIconSize, size)
           .foregroundStyle(theme.vars.colorContent)
           .environment(\.theme, theme)
+          .environment(\.iconSet, iconSet)
           .fixedSize()
       }
       if let image {

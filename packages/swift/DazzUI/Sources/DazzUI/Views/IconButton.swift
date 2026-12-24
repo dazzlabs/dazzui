@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 /// A square button.
@@ -139,10 +138,10 @@ public struct IconButton<Content: View>: View {
 }
 
 public extension IconButton where Content == Icon {
-  /// An icon button drawn from a Fluent icon.
+  /// An icon button drawn from an ``IconGlyph``.
   init(
     label: String,
-    icon: FluentIcon,
+    icon: IconGlyph,
     size: ControlSize = .medium,
     variant: ControlVariant = .plain,
     tint: Tint = .neutral,
@@ -161,6 +160,31 @@ public extension IconButton where Content == Icon {
       nativeTooltip: nativeTooltip,
       action: action,
       content: { Icon(icon) }
+    )
+  }
+
+  /// An icon button drawn from a built-in ``SystemIcon``.
+  init(
+    label: String,
+    icon: SystemIcon,
+    size: ControlSize = .medium,
+    variant: ControlVariant = .plain,
+    tint: Tint = .neutral,
+    enabled: Bool = true,
+    tooltipSide: TooltipSide = .top,
+    nativeTooltip: Bool = false,
+    action: @escaping () -> Void
+  ) {
+    self.init(
+      label: label,
+      icon: .semantic(icon),
+      size: size,
+      variant: variant,
+      tint: tint,
+      enabled: enabled,
+      tooltipSide: tooltipSide,
+      nativeTooltip: nativeTooltip,
+      action: action
     )
   }
 }

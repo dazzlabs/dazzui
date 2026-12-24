@@ -110,7 +110,7 @@ public struct SplitButton<Label: View>: View {
       Menu(items: items) { trigger in
         IconButton(label: menuLabel, size: size, variant: variant, tint: tint,
                    enabled: enabled && !loading && !items.isEmpty, action: trigger.toggle) {
-          Icon(.chevronDown12Regular, size: vars.iconSmall)
+          Icon(.chevronDown, size: vars.iconSmall)
         }
         .overlay(alignment: .leading) {
           if variant != .normal && variant != .outlined {

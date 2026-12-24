@@ -4,20 +4,9 @@
 // `packages/js/dazzui` and `packages/dart/dazzui`. Same tokens, same four
 // themes, same components.
 //
-// The icon set is Microsoft's official Swift package, which is the same set
-// `packages/js/dazzui` pulls from `@fluentui/react-icons`: the React
-// components name specific glyphs, so a port that drew its own would be a
-// different mark at a different weight in the same box.
-//
-// It is pinned by revision because the repository's tags belong to the npm
-// packages rather than to the Swift one, so a host carrying both dependencies
-// resolves a single copy.
-//
-// On Apple platforms, build with `xcodebuild`. The icon package ships a
-// 20,000-glyph asset catalog its own manifest never declares as a resource,
-// so SwiftPM alone leaves `Bundle.module` unsynthesised and the dependency
-// fails to compile. Xcode's build system processes the catalog and the
-// package builds. See the README.
+// Built-in chrome icons ship as embedded Phosphor Icons regular vector paths
+// with zero external icon dependencies; hosts can supply SF Symbols, Lucide,
+// Phosphor, Fluent, or custom SwiftUI views through `.icons(...)`.
 
 import Foundation
 
@@ -35,17 +24,12 @@ let package = Package(
   ],
   dependencies: [
     .package(name: "NativeAPI", path: nativeAPIPath),
-    .package(
-      url: "https://github.com/microsoft/fluentui-system-icons.git",
-      revision: "21d5d02f724be2aaf586564775fff73a18a76eb6"
-    ),
   ],
   targets: [
     .target(name: "DazzUIDock", dependencies: ["DazzUI"]),
     .target(
       name: "DazzUI",
       dependencies: [
-        .product(name: "FluentIcons", package: "fluentui-system-icons"),
         .product(name: "NativeAPI", package: "NativeAPI"),
       ]
     )

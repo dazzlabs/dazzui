@@ -18,7 +18,7 @@ final class RenderingTests: XCTestCase {
 
     init(documents: Documents, count: Int = 256) {
       self.documents = documents
-      self.items = (0..<count).map { TabItem(value: $0, label: "Document \($0)", icon: .document20Regular) }
+      self.items = (0..<count).map { TabItem(value: $0, label: "Document \($0)", icon: .semantic(.file)) }
     }
 
     var body: some View {

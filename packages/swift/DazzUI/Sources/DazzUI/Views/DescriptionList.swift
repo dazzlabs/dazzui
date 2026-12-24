@@ -1,4 +1,3 @@
-import FluentIcons
 import class NativeAPI.Clipboard
 import SwiftUI
 
@@ -58,7 +57,7 @@ public struct DescriptionList: View {
             if item.copyable {
               IconButton(
                 label: tick ? "Copied" : "Copy " + item.label,
-                icon: tick ? .checkmark16Regular : .copy16Regular, size: .small, enabled: canCopy
+                icon: tick ? .check : .copy, size: .small, enabled: canCopy
               ) {
                 Clipboard.shared.writeTextAsync(item.value) { success in
                   guard success else { return }

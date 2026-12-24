@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 /// Which edge of the trigger the panel hangs from.
@@ -73,11 +72,11 @@ public struct MenuItem: Identifiable {
     self.items = items
   }
 
-  /// The common row: a label, optionally a Fluent icon and a shortcut set as
+  /// The common row: a label, optionally an icon glyph and a shortcut set as
   /// glyphs rather than boxed as key caps.
   public init(
     _ label: String,
-    icon: FluentIcon? = nil,
+    icon: IconGlyph? = nil,
     shortcut: String? = nil,
     checked: Bool? = nil,
     disabled: Bool = false,
@@ -367,7 +366,7 @@ private struct MenuScrollIndicator: View {
         startPoint: .top,
         endPoint: .bottom
       )
-      Icon(edge == .top ? .chevronUp12Regular : .chevronDown12Regular, size: 12)
+      Icon(edge == .top ? .chevronUp : .chevronDown, size: 12)
         .foregroundStyle(tint)
         .padding(edge == .top ? .top : .bottom, 2)
     }
@@ -488,10 +487,9 @@ struct MenuRow: View {
       let detail = vars.colorContentMuted
       HStack(spacing: vars.spacing2) {
         if item.checked != nil || reserveCheckColumn {
-          // `Checkmark12Filled`, the glyph `menu.tsx` names. The column holds
-          // its width whether or not the item is checked — including alongside
-          // submenus — so the labels stay on one left edge.
-          Icon(.checkmark12Filled, size: vars.iconSmall)
+          // The column holds its width whether or not the item is checked —
+          // including alongside submenus — so the labels stay on one left edge.
+          Icon(.check, size: vars.iconSmall)
             .frame(width: vars.iconSmall)
             .opacity(item.checked == true ? 1 : 0)
         }
@@ -510,7 +508,7 @@ struct MenuRow: View {
         if isBranch {
           // `.dz-popup__chevron`: the affordance a branch wears where a leaf
           // wears its shortcut.
-          Icon(.chevronRight12Regular, size: vars.iconSmall)
+          Icon(.chevronRight, size: vars.iconSmall)
             .foregroundStyle(detail)
         }
       }

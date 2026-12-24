@@ -1,5 +1,4 @@
 import AppKit
-import FluentIcons
 import class NativeAPI.DisplayManager
 import class NativeAPI.Window
 import SwiftUI
@@ -573,7 +572,7 @@ final class DesktopPrimitivesTests: XCTestCase {
         leadingClearance: WindowChromeMetrics.trafficLightClearance
       ) {
         Spacer(minLength: 0)
-        IconButton(label: "Settings", icon: .settings20Regular, tooltipSide: .bottom) {}
+        IconButton(label: "Settings", icon: .system("gearshape"), tooltipSide: .bottom) {}
       }
       WindowToolbar(title: "Details") {
         Spacer(minLength: 0)
@@ -621,7 +620,7 @@ final class DesktopPrimitivesTests: XCTestCase {
         collapsible: .icon,
         collapsed: true
       ) {
-        SidebarHeader { Icon(.panelLeft20Regular) }
+        SidebarHeader { Icon(.panelLeft) }
         SidebarContent {
           SidebarGroup("Main") {
             SidebarMenu {
@@ -630,7 +629,7 @@ final class DesktopPrimitivesTests: XCTestCase {
                   active: true,
                   tooltip: "Home",
                   action: {},
-                  icon: { Icon(.home20Regular) },
+                  icon: { Icon(.system("house")) },
                   label: { Text("Home") }
                 )
               }
@@ -638,7 +637,7 @@ final class DesktopPrimitivesTests: XCTestCase {
           }
         }
         SidebarFooter {
-          IconButton(label: "Help", icon: .questionCircle20Regular) {}
+          IconButton(label: "Help", icon: .system("questionmark.circle")) {}
         }
       }
       Rectangle()
@@ -738,12 +737,12 @@ final class DesktopPrimitivesTests: XCTestCase {
         title: "Syncing",
         tint: .info,
         timeout: 0.12,
-        icon: .arrowSync20Regular,
+        icon: .semantic(.sync),
         loading: false
       )
     )
     XCTAssertEqual(toaster.toasts.count, 1)
-    XCTAssertEqual(toaster.toasts.first?.options.icon, .arrowSync20Regular)
+    XCTAssertEqual(toaster.toasts.first?.options.icon, .semantic(.sync))
 
     // Pause immediately; toast must stay alive past the original 120ms timeout.
     toaster.pause(id)
@@ -794,12 +793,12 @@ final class DesktopPrimitivesTests: XCTestCase {
                     active: true,
                     showActionOnHover: true,
                     action: {},
-                    icon: { Icon(.folder20Regular) },
+                    icon: { Icon(.folder) },
                     label: { Text("Projects") },
                     badge: { SidebarMenuBadge("3") },
                     rowAction: {
                       SidebarMenuAction(showOnHover: true) {
-                        IconButton(label: "More", icon: .moreHorizontal16Regular) {}
+                        IconButton(label: "More", icon: .moreHorizontal) {}
                       }
                     }
                   )
@@ -843,9 +842,9 @@ final class DesktopPrimitivesTests: XCTestCase {
             trailing: {
               HStack(spacing: 8) {
                 Button("Save", variant: .filled, loading: true) {}
-                Button("Add", variant: .recessed, action: {}) { Icon(.add16Regular) }
+                Button("Add", variant: .recessed, action: {}) { Icon(.system("plus")) }
                 Toggle(
-                  .pin16Regular,
+                  .system("pin"),
                   label: "Pin",
                   pressed: true,
                   tint: .primary,
@@ -866,7 +865,7 @@ final class DesktopPrimitivesTests: XCTestCase {
             placeholder: "Search",
             borderless: false,
             onSubmit: {},
-            leading: { Icon(.search16Regular) },
+            leading: { Icon(.search) },
             trailing: { Badge("⌘K", size: .small) }
           )
           TextField(
@@ -879,7 +878,7 @@ final class DesktopPrimitivesTests: XCTestCase {
           )
         }
         EmptyState(
-          icon: .search20Regular,
+          icon: .semantic(.search),
           title: "No results",
           description: "Try a different query"
         ) {
@@ -890,8 +889,8 @@ final class DesktopPrimitivesTests: XCTestCase {
             title: "Device",
             subtitle: "192.168.1.42",
             monoSubtitle: true,
-            leading: { Icon(.desktop20Regular) },
-            accessory: { IconButton(label: "Close", icon: .dismiss16Regular) {} }
+            leading: { Icon(.system("desktopcomputer")) },
+            accessory: { IconButton(label: "Close", icon: .close) {} }
           )
           DialogBody {
             Code("dazzui --version")

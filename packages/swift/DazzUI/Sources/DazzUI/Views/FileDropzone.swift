@@ -1,4 +1,3 @@
-import FluentIcons
 import NativeAPI
 import SwiftUI
 
@@ -73,7 +72,7 @@ public struct FileDropzone: SwiftUI.View {
       }
     } label: {
       VStack(spacing: v.spacing1) {
-        Icon(.folder20Regular, size: v.iconLarge)
+        Icon(.folder, size: v.iconLarge)
         Text(label ?? prompt)
           .font(v.labelMedium.font)
         if let detail { Text(detail).font(v.bodySmall.font).foregroundStyle(v.colorContentMuted) }
@@ -117,7 +116,7 @@ public struct FileItem: SwiftUI.View {
   public var body: some SwiftUI.View {
     let v = theme.vars
     HStack(spacing: v.spacing2) {
-      Icon(.document20Regular, size: v.iconMedium)
+      Icon(.file, size: v.iconMedium)
       VStack(alignment: .leading, spacing: v.spacing1) {
         HStack(spacing: v.spacing2) {
           Text(name).lineLimit(1).truncationMode(.middle)
@@ -128,7 +127,7 @@ public struct FileItem: SwiftUI.View {
       }
       if let onRemove {
         IconButton(
-          label: "Remove " + name, icon: .dismiss12Regular, size: .small, action: onRemove)
+          label: "Remove " + name, icon: .close, size: .small, action: onRemove)
       }
     }
     .font(v.bodySmall.font)

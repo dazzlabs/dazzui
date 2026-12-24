@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 /// What a pane shows before it has content: a muted line, optional icon and
@@ -85,9 +84,9 @@ public extension EmptyState where Leading == EmptyView {
 }
 
 public extension EmptyState where Leading == Icon {
-  /// An empty state with a Fluent icon, title, optional description, and action.
+  /// An empty state with an icon glyph, title, optional description, and action.
   init(
-    icon: FluentIcon,
+    icon: IconGlyph,
     title: String,
     description: String? = nil,
     @ViewBuilder action: @escaping () -> Action
@@ -102,9 +101,9 @@ public extension EmptyState where Leading == Icon {
 }
 
 public extension EmptyState where Leading == Icon, Action == EmptyView {
-  /// An empty state with a Fluent icon, title, and optional description.
+  /// An empty state with an icon glyph, title, and optional description.
   init(
-    icon: FluentIcon,
+    icon: IconGlyph,
     title: String,
     description: String? = nil
   ) {

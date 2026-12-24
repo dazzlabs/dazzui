@@ -1,6 +1,5 @@
 #if os(macOS)
   import SwiftUI
-  import FluentIcons
 
   public struct NotificationItem: Identifiable {
     public var id: String
@@ -51,14 +50,14 @@
           }
           Spacer(minLength: 0)
           IconButton(
-            label: "Read all", icon: .checkmark16Regular, size: .small, enabled: unread > 0
+            label: "Read all", icon: .check, size: .small, enabled: unread > 0
           ) {
             for index in items.indices where items[index].progress == nil {
               items[index].unread = false
             }
           }
           IconButton(
-            label: "Clear history", icon: .broom16Regular, size: .small, enabled: !history.isEmpty
+            label: "Clear history", icon: .clearAll, size: .small, enabled: !history.isEmpty
           ) {
             items.removeAll { $0.progress == nil }
           }
@@ -117,14 +116,14 @@
     let item: NotificationItem
     let clear: () -> Void
 
-    private var glyph: FluentIcon {
-      if item.progress != nil { return .arrowSync16Regular }
+    private var glyph: SystemIcon {
+      if item.progress != nil { return .sync }
       switch item.tint {
-      case .danger: return .errorCircle16Filled
-      case .warning: return .warning16Filled
-      case .success: return .checkmarkCircle16Filled
-      case .neutral: return .subtractCircle16Regular
-      default: return .info16Filled
+      case .danger: return .danger
+      case .warning: return .warning
+      case .success: return .success
+      case .neutral: return .neutral
+      default: return .info
       }
     }
 
@@ -157,7 +156,7 @@
                   v.colorContentSubtle
                 ).opacity(showClear ? 0 : 1)
                 IconButton(
-                  label: "Clear " + item.title, icon: .dismiss12Regular, size: .small, action: clear
+                  label: "Clear " + item.title, icon: .close, size: .small, action: clear
                 )
                 .focused($focused).opacity(showClear ? 1 : 0)
               }.fixedSize()

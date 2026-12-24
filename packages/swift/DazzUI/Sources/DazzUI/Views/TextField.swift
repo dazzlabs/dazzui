@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 /// Whether the control is reporting a problem.
@@ -454,7 +453,7 @@ public struct TextField: View {
           }
           editor
           if canClear {
-            IconButton(label: "Clear", icon: .dismiss12Regular, size: .small) {
+            IconButton(label: "Clear", icon: .close, size: .small) {
               text = ""
               focused = true
             }
@@ -741,7 +740,7 @@ public struct Select<Value: Hashable>: View {
         .lineLimit(1)
         .truncationMode(.tail)
         .frame(maxWidth: width == .fill && !accessory ? .infinity : nil, alignment: .leading)
-        Icon(.chevronDown12Regular, size: vars.iconSmall)
+        Icon(.chevronDown, size: vars.iconSmall)
           .foregroundStyle(vars.colorContentSubtle)
       }
       .font(FieldStyle.font(size: metrics.content.size, mono: false, vars: vars))

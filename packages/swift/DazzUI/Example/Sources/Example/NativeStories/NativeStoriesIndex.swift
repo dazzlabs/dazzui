@@ -1,5 +1,4 @@
 import DazzUI
-import FluentIcons
 import SwiftUI
 
 /// Native SwiftUI gallery stories for components outside the portable codegen
@@ -105,16 +104,16 @@ enum NativeStories {
           TooltipProvider {
             HStack(spacing: 8) {
               Tooltip("Edit") {
-                IconButton(label: "Edit", icon: .edit20Regular, action: {})
+                IconButton(label: "Edit", icon: ExampleIcon.edit.glyph, action: {})
               }
               Tooltip("Copy") {
-                IconButton(label: "Copy", icon: .copy20Regular, action: {})
+                IconButton(label: "Copy", icon: ExampleIcon.copy.glyph, action: {})
               }
               Tooltip("Delete") {
-                IconButton(label: "Delete", icon: .delete20Regular, action: {})
+                IconButton(label: "Delete", icon: ExampleIcon.delete.glyph, action: {})
               }
               Tooltip("Settings") {
-                IconButton(label: "Settings", icon: .settings20Regular, action: {})
+                IconButton(label: "Settings", icon: ExampleIcon.settings.glyph, action: {})
               }
             }
           }

@@ -1,5 +1,3 @@
-import FluentIcons
-
 /// Inline search for a list or a table.
 ///
 /// The box belongs to the wrapper rather than to the text field, because the
@@ -80,7 +78,7 @@ public struct SearchField<Hint: View>: View {
     )
 
     HStack(spacing: metrics.gap) {
-      Icon(.search16Regular, size: metrics.iconSize)
+      Icon(.search, size: metrics.iconSize)
         .foregroundStyle(hintInk)
 
       field
@@ -128,7 +126,7 @@ public struct SearchField<Hint: View>: View {
       action: { onValueChange("") },
       cornerRadius: vars.radiusNone
     ) { state in
-      Icon(.dismiss12Regular, size: theme.vars.iconSmall)
+      Icon(.close, size: theme.vars.iconSmall)
         .foregroundStyle(state.hovered ? vars.colorContent : hintInk)
         .animation(vars.motion, value: state.hovered)
         .glassPress(state.enabled && state.pressed)

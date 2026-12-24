@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		FF10000000000000000001 /* DazzUI in Frameworks */ = {isa = PBXBuildFile; productRef = FF10000000000000000010 /* DazzUI */; };
-		FF10000000000000000002 /* FluentIcons in Frameworks */ = {isa = PBXBuildFile; productRef = FF10000000000000000011 /* FluentIcons */; };
 		FF10000000000000000003 /* DazzUIDock in Frameworks */ = {isa = PBXBuildFile; productRef = FF10000000000000000014 /* DazzUIDock */; };
 		FF10000000000000000004 /* DazzUIExtras in Frameworks */ = {isa = PBXBuildFile; productRef = FF10000000000000000015 /* DazzUIExtras */; };
 /* End PBXBuildFile section */
@@ -47,7 +46,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				FF10000000000000000001 /* DazzUI in Frameworks */,
-				FF10000000000000000002 /* FluentIcons in Frameworks */,
 				FF10000000000000000003 /* DazzUIDock in Frameworks */,
 				FF10000000000000000004 /* DazzUIExtras in Frameworks */,
 			);
@@ -102,7 +100,6 @@
 			name = Example;
 			packageProductDependencies = (
 				FF10000000000000000010 /* DazzUI */,
-				FF10000000000000000011 /* FluentIcons */,
 				FF10000000000000000014 /* DazzUIDock */,
 				FF10000000000000000015 /* DazzUIExtras */,
 			);
@@ -163,7 +160,6 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				FF10000000000000000012 /* XCLocalSwiftPackageReference ".." */,
-				FF10000000000000000013 /* XCRemoteSwiftPackageReference "fluentui-system-icons" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = FF10000000000000000051 /* Products */;
@@ -371,17 +367,6 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		FF10000000000000000013 /* XCRemoteSwiftPackageReference "fluentui-system-icons" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/microsoft/fluentui-system-icons.git";
-			requirement = {
-				kind = revision;
-				revision = 21d5d02f724be2aaf586564775fff73a18a76eb6;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
 /* Begin XCSwiftPackageProductDependency section */
 		FF10000000000000000010 /* DazzUI */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -394,11 +379,6 @@
 		FF10000000000000000015 /* DazzUIExtras */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = DazzUIExtras;
-		};
-		FF10000000000000000011 /* FluentIcons */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = FF10000000000000000013 /* XCRemoteSwiftPackageReference "fluentui-system-icons" */;
-			productName = FluentIcons;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

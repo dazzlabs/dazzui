@@ -9,6 +9,7 @@ struct ThemePanel: View, Equatable {
   @Binding var scaling: CGFloat
   @Binding var menuPresentation: MenuPresentation
   @Binding var surfaceMaterial: SurfaceMaterial
+  @Binding var iconPack: IconPack
   var omarchy: OmarchyPalette?
   var followingOmarchy = false
   var onFollowOmarchy: ((Bool) -> Void)?
@@ -19,6 +20,7 @@ struct ThemePanel: View, Equatable {
   private let scalingValue: CGFloat
   private let menuPresentationValue: MenuPresentation
   private let surfaceMaterialValue: SurfaceMaterial
+  private let iconPackValue: IconPack
 
   @Environment(\.theme) private var current
   @Environment(\.isGlassActive) private var glass
@@ -30,6 +32,7 @@ struct ThemePanel: View, Equatable {
     scaling: Binding<CGFloat>,
     menuPresentation: Binding<MenuPresentation>,
     surfaceMaterial: Binding<SurfaceMaterial> = .constant(.standard),
+    iconPack: Binding<IconPack> = .constant(.lucide),
     omarchy: OmarchyPalette? = nil,
     followingOmarchy: Bool = false,
     onFollowOmarchy: ((Bool) -> Void)? = nil
@@ -40,6 +43,7 @@ struct ThemePanel: View, Equatable {
     self._scaling = scaling
     self._menuPresentation = menuPresentation
     self._surfaceMaterial = surfaceMaterial
+    self._iconPack = iconPack
     self.omarchy = omarchy
     self.followingOmarchy = followingOmarchy
     self.onFollowOmarchy = onFollowOmarchy
@@ -49,6 +53,7 @@ struct ThemePanel: View, Equatable {
     self.scalingValue = scaling.wrappedValue
     self.menuPresentationValue = menuPresentation.wrappedValue
     self.surfaceMaterialValue = surfaceMaterial.wrappedValue
+    self.iconPackValue = iconPack.wrappedValue
   }
 
   static func == (lhs: ThemePanel, rhs: ThemePanel) -> Bool {
@@ -58,6 +63,7 @@ struct ThemePanel: View, Equatable {
       && lhs.scalingValue == rhs.scalingValue
       && lhs.menuPresentationValue == rhs.menuPresentationValue
       && lhs.surfaceMaterialValue == rhs.surfaceMaterialValue
+      && lhs.iconPackValue == rhs.iconPackValue
       && lhs.omarchy == rhs.omarchy
       && lhs.followingOmarchy == rhs.followingOmarchy
       && (lhs.onFollowOmarchy == nil) == (rhs.onFollowOmarchy == nil)
@@ -78,7 +84,7 @@ struct ThemePanel: View, Equatable {
             accessibilityName: theme.dark ? "Switch to light" : "Switch to dark",
             action: { theme.dark.toggle() }
           ) {
-            Icon(theme.dark ? .weatherMoon20Regular : .weatherSunny20Regular)
+            Icon(theme.dark ? ExampleIcon.weatherMoon.glyph : ExampleIcon.weatherSunny.glyph)
           }
         }
       }
@@ -102,6 +108,15 @@ struct ThemePanel: View, Equatable {
                 SegmentedItem(value: ThemeVariant.minimal, label: "Minimal"),
               ],
               value: variant, onValueChange: { variant = $0 },
+              stretch: true
+            )
+            SectionLabel { Text("Icons") }
+              .font(vars.labelTiny.font)
+            SegmentedControl(
+              items: IconPack.allCases.map { pack in
+                SegmentedItem(value: pack, label: pack.title)
+              },
+              value: iconPack, onValueChange: { iconPack = $0 },
               stretch: true
             )
             if SurfaceMaterial.isGlassSupported {

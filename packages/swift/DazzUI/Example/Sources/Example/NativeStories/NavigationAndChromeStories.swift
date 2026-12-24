@@ -1,6 +1,5 @@
 import DazzUI
 import DazzUIDock
-import FluentIcons
 import SwiftUI
 
 extension NativeStories {
@@ -206,11 +205,11 @@ private struct ActivityBarDemo: View {
       ActivityBar(
         selection: $selection,
         items: [
-          ActivityBarItem("Files", label: "Files", icon: .folder20Regular),
-          ActivityBarItem("Search", label: "Search", icon: .search20Regular, enabled: !searchDisabled),
-          ActivityBarItem("Mail", label: "Mail", icon: .mail20Regular, unread: unread),
+          ActivityBarItem("Files", label: "Files", icon: ExampleIcon.folder.glyph),
+          ActivityBarItem("Search", label: "Search", icon: ExampleIcon.search.glyph, enabled: !searchDisabled),
+          ActivityBarItem("Mail", label: "Mail", icon: ExampleIcon.mail.glyph, unread: unread),
         ],
-        bottom: [ActivityBarItem("Settings", label: "Settings", icon: .settings20Regular)]
+        bottom: [ActivityBarItem("Settings", label: "Settings", icon: ExampleIcon.settings.glyph)]
       )
       if sidebar {
         Sidebar(collapsible: .none, defaultWidth: 212) {
@@ -276,7 +275,7 @@ private struct BreadcrumbDemo: View {
         BreadcrumbItem(
           id: parts[...index].joined(separator: "/"),
           label: String(parts[index]),
-          icon: index == 0 ? .folder20Regular : nil
+          icon: index == 0 ? ExampleIcon.folder.glyph : nil
         )
       },
       path: path,
@@ -413,11 +412,11 @@ private struct TabsSectionsDemo: View {
   @Environment(\.theme) private var theme
 
   private let items: [TabItem<String>] = [
-    TabItem(value: "pulls", label: "Pull Requests", icon: .board20Regular, count: 2),
-    TabItem(value: "issues", label: "Issues", icon: .book20Regular, count: 4),
-    TabItem(value: "actions", label: "Actions", icon: .timeline20Regular),
-    TabItem(value: "releases", label: "Releases", icon: .document20Regular, count: 12),
-    TabItem(value: "settings", label: "Settings", icon: .settings20Regular),
+    TabItem(value: "pulls", label: "Pull Requests", icon: ExampleIcon.board.glyph, count: 2),
+    TabItem(value: "issues", label: "Issues", icon: ExampleIcon.book.glyph, count: 4),
+    TabItem(value: "actions", label: "Actions", icon: ExampleIcon.timeline.glyph),
+    TabItem(value: "releases", label: "Releases", icon: ExampleIcon.document.glyph, count: 12),
+    TabItem(value: "settings", label: "Settings", icon: ExampleIcon.settings.glyph),
   ]
 
   var body: some View {
@@ -460,7 +459,7 @@ private struct TabsDocumentsDemo: View {
       },
       accessibilityLabel: "Open documents"
     ) {
-      IconButton(label: "New tab", icon: .add16Regular, size: .small) {
+      IconButton(label: "New tab", icon: ExampleIcon.add.glyph, size: .small) {
         let next = "q\(counter)"
         items.append(TabItem(value: next, label: "Query \(counter)", closable: true))
         selected = next
@@ -500,11 +499,11 @@ private struct ToolbarDemo: View {
       ]
     ) {
       DazzUI.ToolbarGroup {
-        DazzUI.Toggle(.textBold20Regular, label: "Bold", pressed: bold) { bold.toggle() }
+        DazzUI.Toggle(ExampleIcon.textBold.glyph, label: "Bold", pressed: bold) { bold.toggle() }
           .toolbarControl()
-        DazzUI.Toggle(.textItalic20Regular, label: "Italic", pressed: italic) { italic.toggle() }
+        DazzUI.Toggle(ExampleIcon.textItalic.glyph, label: "Italic", pressed: italic) { italic.toggle() }
           .toolbarControl()
-        DazzUI.Toggle(.textUnderline20Regular, label: "Underline", pressed: underline) {
+        DazzUI.Toggle(ExampleIcon.textUnderline.glyph, label: "Underline", pressed: underline) {
           underline.toggle()
         }
         .toolbarControl()
@@ -534,7 +533,7 @@ private struct WindowChromeDemo: View {
       case .mac:
         WindowTitlebar(title: "Release Notes", subtitle: "main", draggable: false) {
           Spacer()
-          IconButton(label: "Settings", icon: .settings16Regular, size: .small) {}
+          IconButton(label: "Settings", icon: ExampleIcon.settings.glyph, size: .small) {}
         }
       case .windows:
         WindowToolbar(title: "Workspace", subtitle: "Windows 11", draggable: false) {

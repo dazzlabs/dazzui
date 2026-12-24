@@ -11,6 +11,7 @@ struct AppView: View {
   @State private var scaling: CGFloat = 1
   @State private var menuPresentation: MenuPresentation = .custom
   @State private var surfaceMaterial: SurfaceMaterial
+  @State private var iconPack: IconPack
 
   /// On an Omarchy machine the window wears the machine's theme, and follows
   /// it, until another is picked.
@@ -26,6 +27,7 @@ struct AppView: View {
     variant: ThemeVariant = .tinted,
     sizing: ThemeSizing = .design,
     surfaceMaterial: SurfaceMaterial = .standard,
+    iconPack: IconPack = .lucide,
     omarchyDirectory: String? = nil,
     omarchyConfig: String? = nil
   ) {
@@ -34,6 +36,7 @@ struct AppView: View {
     _variant = State(initialValue: variant)
     _sizing = State(initialValue: sizing)
     _surfaceMaterial = State(initialValue: surfaceMaterial)
+    _iconPack = State(initialValue: iconPack)
     _followingOmarchy = State(initialValue: theme == nil)
     self.omarchyDirectory = omarchyDirectory
     self.omarchyConfig = omarchyConfig
@@ -62,6 +65,7 @@ struct AppView: View {
       scaling: $scaling,
       menuPresentation: $menuPresentation,
       surfaceMaterial: $surfaceMaterial,
+      iconPack: $iconPack,
       omarchy: omarchy,
       followingOmarchy: omarchy != nil && followingOmarchy,
       onFollowOmarchy: { following in
@@ -73,6 +77,7 @@ struct AppView: View {
     )
     .menuPresentation(menuPresentation)
     .surfaceMaterial(surfaceMaterial)
+    .exampleIconPack(iconPack)
     .modifier(OmarchyOverrideModifier(override: activeOmarchy))
     .theme(theme.name, sizing: sizing, variant: variant, scaling: scaling)
     .overlayHost()

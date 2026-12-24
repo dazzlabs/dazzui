@@ -1,6 +1,5 @@
 import NativeAPI
 import SwiftUI
-import FluentIcons
 
 /// A single-line TextField whose secure editor is replaced only while revealed.
 public struct PasswordField: SwiftUI.View {
@@ -57,7 +56,7 @@ public struct PasswordField: SwiftUI.View {
             .foregroundStyle(theme.vars.colorContentMuted)
         }
         IconButton(label: shown.wrappedValue ? hideLabel : showLabel,
-                   icon: shown.wrappedValue ? .eyeOff20Regular : .eye20Regular,
+                   icon: shown.wrappedValue ? .eyeOff : .eye,
                    size: .small, variant: highlight ? .tinted : .plain,
                    tint: highlight ? .primary : .neutral, enabled: enabled) {
           focused = false

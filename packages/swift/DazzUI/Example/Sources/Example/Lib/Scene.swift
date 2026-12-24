@@ -1,5 +1,4 @@
 import DazzUI
-import FluentIcons
 import SwiftUI
 
 /// A scene's slots: the values its `useState`s hold.
@@ -114,7 +113,7 @@ func isLive(_ value: Value) -> Bool {
 }
 
 /// The glyph an `$icon` names.
-func glyph(_ value: Value) -> FluentIcon {
+func glyph(_ value: Value) -> IconGlyph {
   guard let name = value["$icon"]?.string, let glyph = glyphs[name] else {
     fatalError("No glyph for \(value)")
   }

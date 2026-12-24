@@ -282,7 +282,7 @@ final class MenuPresentationTests: XCTestCase {
       entries: [
         .heading("People"),
         .item(
-          MenuItem("Ada", icon: .add20Regular, shortcut: "⌘A", checked: true)),
+          MenuItem("Ada", icon: .system("plus"), shortcut: "⌘A", checked: true)),
         .item(MenuItem("Unavailable", checked: false, disabled: true)),
       ], theme: Theme(.cobaltLight))
     XCTAssertEqual(session.appKitMenu.items[0].title, "People")

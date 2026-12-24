@@ -217,6 +217,7 @@ private struct OverlayScope: Equatable {
   let theme: Theme
   let presentation: MenuPresentation
   let surfaceMaterial: SurfaceMaterial
+  let iconSet: IconSet
   let accessibilityPrefs: AccessibilityDisplayPreferences
   let locale: Locale
 }
@@ -245,6 +246,7 @@ private struct Presenting<Layer: View>: ViewModifier {
   @Environment(\.theme) private var theme
   @Environment(\.menuPresentation) private var presentation
   @Environment(\.surfaceMaterial) private var surfaceMaterial
+  @Environment(\.iconSet) private var iconSet
   @Environment(\.accessibilityDisplayPreferences) private var accessibilityPrefs
   @Environment(\.locale) private var locale
   @State private var id = UUID()
@@ -270,6 +272,7 @@ private struct Presenting<Layer: View>: ViewModifier {
           theme: theme,
           presentation: presentation,
           surfaceMaterial: surfaceMaterial,
+          iconSet: iconSet,
           accessibilityPrefs: accessibilityPrefs,
           locale: locale
         )
@@ -291,6 +294,7 @@ private struct Presenting<Layer: View>: ViewModifier {
         theme: theme,
         presentation: presentation,
         surfaceMaterial: surfaceMaterial,
+        iconSet: iconSet,
         accessibilityPrefs: accessibilityPrefs,
         locale: locale
       )
@@ -324,6 +328,7 @@ private struct Presenting<Layer: View>: ViewModifier {
       .environment(\.locale, scope.locale)
       .menuPresentation(scope.presentation)
       .surfaceMaterial(scope.surfaceMaterial)
+      .environment(\.iconSet, scope.iconSet)
       .environment(\.accessibilityDisplayPreferences, scope.accessibilityPrefs)
       .environment(\.closeOverlay, CloseOverlayAction(close))
     #if os(macOS)

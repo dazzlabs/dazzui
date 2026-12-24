@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 /// A span of days. `end` is nil while the first day has been picked and the
@@ -635,7 +634,7 @@ public struct Calendar: View {
     let height = vars.spacing5 + vars.spacing1 + 6 * cell + 5 * vars.calendarCellGap
     return VStack(spacing: vars.spacing1) {
       HStack {
-        IconButton(label: years ? "Previous twelve years" : "Previous year", icon: .chevronLeft12Regular) {
+        IconButton(label: years ? "Previous twelve years" : "Previous year", icon: .chevronLeft) {
           setMonth(math.addMonths(month, -step))
         }
         SwiftUI.Button(years ? "\(first) – \(first + 11)" : String(year)) {
@@ -644,7 +643,7 @@ public struct Calendar: View {
         .buttonStyle(.plain)
         .frame(maxWidth: .infinity)
         .font(.system(size: vars.labelMedium.size, weight: vars.labelMedium.weight))
-        IconButton(label: years ? "Next twelve years" : "Next year", icon: .chevronRight12Regular) {
+        IconButton(label: years ? "Next twelve years" : "Next year", icon: .chevronRight) {
           setMonth(math.addMonths(month, step))
         }
       }
@@ -693,7 +692,7 @@ public struct Calendar: View {
       HStack(spacing: vars.spacing1) {
         if navigation {
           if index == 0 {
-            IconButton(label: strings.previousMonth, icon: .chevronLeft12Regular) {
+            IconButton(label: strings.previousMonth, icon: .chevronLeft) {
               setMonth(math.addMonths(firstMonth, -1))
             }
           } else {
@@ -714,7 +713,7 @@ public struct Calendar: View {
           .frame(maxWidth: .infinity)
         if navigation {
           if index == months - 1 {
-            IconButton(label: strings.nextMonth, icon: .chevronRight12Regular) {
+            IconButton(label: strings.nextMonth, icon: .chevronRight) {
               setMonth(math.addMonths(firstMonth, 1))
             }
           } else {

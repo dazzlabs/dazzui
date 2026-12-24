@@ -55,7 +55,7 @@ public struct Toolbar<Content: View>: View {
           Menu(items: secondary.map { item in
             MenuItem(id: item.id, label: item.label, disabled: !item.enabled, onSelect: item.action)
           }, side: axis == .horizontal ? .bottom : .trailing) { trigger in
-            IconButton(label: overflowLabel, icon: .moreHorizontal20Regular, action: trigger.toggle)
+            IconButton(label: overflowLabel, icon: .moreHorizontal, action: trigger.toggle)
               .toolbarControl()
           }
         }

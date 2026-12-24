@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 /// One section of an ``Accordion``: the header that opens it, and everything
@@ -8,7 +7,7 @@ public struct AccordionItem: Identifiable {
   /// survives a re-order where an index would not.
   public var id: String
   public var title: String
-  public var icon: FluentIcon?
+  public var icon: IconGlyph?
   public var meta: AnyView?
   public var disabled: Bool
   public var content: AnyView
@@ -16,7 +15,7 @@ public struct AccordionItem: Identifiable {
   public init<Content: View>(
     _ id: String,
     title: String,
-    icon: FluentIcon? = nil,
+    icon: IconGlyph? = nil,
     meta: AnyView? = nil,
     disabled: Bool = false,
     @ViewBuilder content: () -> Content

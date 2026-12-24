@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 /// `medium` in a sidebar, `small` in the narrower rail.
@@ -211,10 +210,10 @@ public extension NavItem where Leading == EmptyView, Label == Text {
 }
 
 public extension NavItem where Leading == Icon, Label == Text {
-  /// A row drawn from an SF Symbol and a plain string.
+  /// A row drawn from an icon glyph and a plain string.
   init(
     _ title: String,
-    icon: FluentIcon,
+    icon: IconGlyph,
     active: Bool = false,
     size: NavItemSize = .medium,
     tint: Tint = .primary,

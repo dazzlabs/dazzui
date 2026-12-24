@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 /// The recipes a tag can wear — the ``Badge``'s set, since it is the badge's
@@ -53,7 +52,7 @@ public struct Tag: View {
     size: BadgeSize = .medium,
     variant: TagVariant = .tinted,
     tint: Tint = .primary,
-    icon: FluentIcon? = nil,
+    icon: IconGlyph? = nil,
     selected: Bool? = nil,
     enabled: Bool = true,
     removeLabel: String = "Remove",
@@ -244,7 +243,7 @@ private struct Dismiss: View {
 
     Pressable(action: action, enabled: enabled, cornerRadius: vars.radiusFull, help: label) {
       state in
-      Icon(.dismiss12Regular, size: vars.iconSmall)
+      Icon(.close, size: vars.iconSmall)
         .foregroundStyle(ink)
         .opacity(
           !state.enabled

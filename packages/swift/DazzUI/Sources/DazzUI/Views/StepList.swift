@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 /// What a step has to say about itself: finished, running, or still ahead.
@@ -70,8 +69,7 @@ public struct Step<Label: View, Meta: View>: View {
   private var marker: some View {
     let vars = theme.vars
 
-    // `Checkmark12Filled`, the glyph `step-list.tsx` names.
-    return Icon(.checkmark12Filled, size: vars.iconSmall)
+    return Icon(.check, size: vars.iconSmall)
       .opacity(status == .done ? 1 : 0)
       .foregroundStyle(vars.colorSuccess[600])
       .frame(width: vars.iconMedium, height: vars.iconMedium)

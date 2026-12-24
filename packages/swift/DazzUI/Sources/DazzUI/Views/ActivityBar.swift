@@ -1,13 +1,12 @@
-import FluentIcons
 import SwiftUI
 
 public struct ActivityBarItem: Identifiable {
   public let id: String
   public var label: String
-  public var icon: FluentIcon
+  public var icon: IconGlyph
   public var unread: Int
   public var enabled: Bool
-  public init(_ id: String, label: String, icon: FluentIcon, unread: Int = 0, enabled: Bool = true)
+  public init(_ id: String, label: String, icon: IconGlyph, unread: Int = 0, enabled: Bool = true)
   {
     self.id = id
     self.label = label

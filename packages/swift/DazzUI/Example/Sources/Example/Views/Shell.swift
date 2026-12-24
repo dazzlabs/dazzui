@@ -18,6 +18,7 @@ struct Shell: View {
   @Binding var scaling: CGFloat
   @Binding var menuPresentation: MenuPresentation
   @Binding var surfaceMaterial: SurfaceMaterial
+  @Binding var iconPack: IconPack
   var omarchy: OmarchyPalette?
   var followingOmarchy = false
   var onFollowOmarchy: ((Bool) -> Void)?
@@ -51,13 +52,13 @@ struct Shell: View {
           draggable: false,
           leading: {
             IconButton(label: "Toggle sidebar ⌘B", action: { withAnimation(vars.motion) { listOpen.toggle() } }) {
-              Icon(.panelLeft20Regular)
+              Icon(ExampleIcon.panelLeft.glyph)
             }
           }
         ) {
           Spacer()
           IconButton(label: "Toggle theme panel", action: { withAnimation(vars.motion) { themesOpen.toggle() } }) {
-            Icon(.panelRight20Regular)
+            Icon(ExampleIcon.panelRight.glyph)
           }
         }
         Group {
@@ -80,6 +81,7 @@ struct Shell: View {
           scaling: $scaling,
           menuPresentation: $menuPresentation,
           surfaceMaterial: $surfaceMaterial,
+          iconPack: $iconPack,
           omarchy: omarchy,
           followingOmarchy: followingOmarchy,
           onFollowOmarchy: onFollowOmarchy
@@ -146,7 +148,7 @@ private struct ComponentList: View {
         }
         SidebarGroup {
           NavItem(active: page == nil, size: .small, action: { page = nil }) {
-            Icon(.home20Regular)
+            Icon(ExampleIcon.home.glyph)
           } label: {
             Text("Overview")
           }

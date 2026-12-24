@@ -1,4 +1,3 @@
-import FluentIcons
 import NativeAPI
 import SwiftUI
 
@@ -454,7 +453,7 @@ private struct ClearButton: SwiftUI.View {
     let vars = theme.vars
 
     Pressable(action: action, cornerRadius: vars.radiusNone, help: label) { state in
-      Icon(.dismissCircle12Filled, size: vars.iconSmall)
+      Icon(.clear, size: vars.iconSmall)
         .foregroundStyle(
           state.hovered || state.pressed ? vars.colorContentSubtle : vars.colorContentFaint
         )

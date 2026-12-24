@@ -1,5 +1,4 @@
 import AppKit
-import FluentIcons
 import SwiftUI
 import XCTest
 
@@ -202,7 +201,7 @@ final class SurfaceMaterialTests: XCTestCase {
         NSHostingView(rootView: HStack {
           DazzUI.Button("Save", variant: variant, action: {})
           DazzUI.Button("Save", variant: variant, loading: true, action: {})
-          IconButton(label: "Back", icon: .arrowLeft16Regular, variant: variant, action: {})
+          IconButton(label: "Back", icon: ExampleIcon.arrowLeft.glyph, variant: variant, action: {})
         }
         .surfaceMaterial(material)
         .theme(.cobaltLight)).fittingSize
@@ -439,15 +438,15 @@ final class SurfaceMaterialTests: XCTestCase {
           WindowTitlebar(title: "Workspace", subtitle: "macOS 26") {
             DazzUI.Toolbar {
               ToolbarGroup {
-                IconButton(label: "Back", icon: .arrowLeft16Regular) {}
-                IconButton(label: "Forward", icon: .arrowRight16Regular) {}
+                IconButton(label: "Back", icon: ExampleIcon.arrowLeft.glyph) {}
+                IconButton(label: "Forward", icon: ExampleIcon.arrowRight.glyph) {}
               }
             }
           }
           SidebarProvider {
             ActivityBar(
               selection: Binding(get: { activity }, set: { activity = $0 }),
-              items: [ActivityBarItem("files", label: "Files", icon: .folder20Regular)]
+              items: [ActivityBarItem("files", label: "Files", icon: .semantic(.folder))]
             )
             Sidebar(variant: .floating) {
               SidebarHeader { Text("Nav") }

@@ -1,4 +1,3 @@
-import FluentIcons
 import class NativeAPI.Clipboard
 import SwiftUI
 
@@ -29,7 +28,7 @@ public struct CopyButton: View {
   public var body: some View {
     let canCopy = enabled && Clipboard.shared.isSupported()
     let label = copyCount == 0 ? copyLabel : copiedLabel
-    let icon: FluentIcon = copyCount == 0 ? .copy16Regular : .checkmark16Regular
+    let icon: SystemIcon = copyCount == 0 ? .copy : .check
     Group {
       if showLabel {
         Button(size: size, leading: Icon(icon), enabled: canCopy, action: copy) { Text(label) }

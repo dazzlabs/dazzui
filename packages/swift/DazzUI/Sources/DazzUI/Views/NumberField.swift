@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 /// A number, with the two things a plain text control never gets right: a
@@ -192,8 +191,8 @@ private struct Stepper: View {
     let vars = theme.vars
 
     VStack(spacing: 0) {
-      StepButton(icon: .chevronUp12Regular, action: increase, help: "Increase")
-      StepButton(icon: .chevronDown12Regular, action: decrease, help: "Decrease")
+      StepButton(icon: .chevronUp, action: increase, help: "Increase")
+      StepButton(icon: .chevronDown, action: decrease, help: "Decrease")
     }
     // Split rather than given a height each: a fixed one overflows the small
     // profile, whose box is barely two glyphs tall.
@@ -204,7 +203,7 @@ private struct Stepper: View {
 }
 
 private struct StepButton: View {
-  let icon: FluentIcon
+  let icon: SystemIcon
   let action: (() -> Void)?
   let help: String
 

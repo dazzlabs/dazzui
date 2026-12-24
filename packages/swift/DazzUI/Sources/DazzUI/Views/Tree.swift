@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 /// Two densities, both under control height: a tree is a column of names rather
@@ -13,7 +12,7 @@ public enum TreeSize: String, CaseIterable, Sendable {
 public struct TreeNode: Identifiable {
   public let id: String
   public var label: String
-  public var icon: FluentIcon?
+  public var icon: IconGlyph?
   /// A trailing aside: a count, a change marker.
   public var meta: String?
   public var labelView: AnyView?
@@ -32,7 +31,7 @@ public struct TreeNode: Identifiable {
   public init(
     id: String,
     label: String,
-    icon: FluentIcon? = nil,
+    icon: IconGlyph? = nil,
     meta: String? = nil,
     children: [TreeNode]? = nil,
     enabled: Bool = true
@@ -384,7 +383,7 @@ private struct Twisty: View {
 
     Group {
       if branch {
-        Icon(.chevronRight12Regular, size: vars.iconSmall)
+        Icon(.chevronRight, size: vars.iconSmall)
           .rotationEffect(.degrees(open ? 90 : 0))
           .foregroundStyle(vars.colorContentFaint)
           .animation(vars.motion, value: open)

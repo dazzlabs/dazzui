@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 /// What the picker chooses: when something starts, when it ends, and whether
@@ -373,9 +372,7 @@ public struct DateRangePicker: View {
         gap: vars.spacing2,
         stretch: stretchedControl
       ) {
-        // `CalendarLtr16Regular` on the web; the Swift icon package carries
-        // the glyph only as `Calendar16Regular`.
-        Icon(.calendar16Regular, size: vars.iconSmall)
+        Icon(.calendar, size: vars.iconSmall)
           .foregroundStyle(enabled ? iconInk : vars.colorContentFaint)
         Group {
           if let value {
@@ -386,7 +383,7 @@ public struct DateRangePicker: View {
         }
         .lineLimit(1)
         .truncationMode(.tail)
-        Icon(.chevronDown12Regular, size: vars.iconSmall)
+        Icon(.chevronDown, size: vars.iconSmall)
           .foregroundStyle(enabled ? iconInk : vars.colorContentFaint)
       }
       .font(FieldStyle.font(size: metrics.content.size, mono: false, vars: vars))
@@ -481,7 +478,7 @@ public struct DateRangePicker: View {
           size: .small,
           variant: .plain,
           tint: .neutral,
-          trailing: Icon(.chevronDown12Regular),
+          trailing: Icon(.chevronDown),
           action: state.toggle
         )
       }

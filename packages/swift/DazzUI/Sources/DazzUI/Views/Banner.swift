@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 /// A panel-wide notice. A host can own dismissal with an open binding,
@@ -7,7 +6,7 @@ public struct Banner: View {
   public var message: String
   public var title: String?
   public var tint: Tint
-  public var icon: FluentIcon?
+  public var icon: IconGlyph?
   public var action: AnyView?
   public var dismissible: Bool
   public var dismissLabel: String
@@ -19,7 +18,7 @@ public struct Banner: View {
 
   public init(
     _ message: String, title: String? = nil, tint: Tint = .neutral,
-    icon: FluentIcon? = nil, action: (any View)? = nil,
+    icon: IconGlyph? = nil, action: (any View)? = nil,
     dismissible: Bool = false, dismissLabel: String = "Dismiss",
     open: Binding<Bool>? = nil, onDismiss: (() -> Void)? = nil
   ) {
@@ -45,7 +44,7 @@ public struct Banner: View {
           HStack(spacing: theme.vars.spacing1) {
             action
             if dismissible {
-              IconButton(label: dismissLabel, icon: .dismiss12Regular, size: .small, tint: tint) {
+              IconButton(label: dismissLabel, icon: .close, size: .small, tint: tint) {
                 if let open { open.wrappedValue = false } else { dismissed = true }
                 onDismiss?()
               }

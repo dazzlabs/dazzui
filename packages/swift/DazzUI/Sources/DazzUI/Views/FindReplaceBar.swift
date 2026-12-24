@@ -1,6 +1,5 @@
 #if os(macOS)
   import SwiftUI
-  import FluentIcons
 
   public struct FindReplaceState: Equatable {
     public var query: String
@@ -51,7 +50,7 @@
         HStack(spacing: v.spacing1) {
           IconButton(
             label: "Toggle replace",
-            icon: state.expanded ? .chevronDown12Regular : .chevronRight12Regular, size: .small
+            icon: state.expanded ? .chevronDown : .chevronRight, size: .small
           ) { state.expanded.toggle() }
           TextField(
             text: $state.query, placeholder: "Find", size: .small,
@@ -68,12 +67,12 @@
           option("ab", "Whole word", $state.wholeWord)
           option(".*", "Regular expression", $state.regex)
           IconButton(
-            label: "Previous match", icon: .chevronUp12Regular, size: .small, enabled: hasMatch
+            label: "Previous match", icon: .chevronUp, size: .small, enabled: hasMatch
           ) { action(.previous) }
           IconButton(
-            label: "Next match", icon: .chevronDown12Regular, size: .small, enabled: hasMatch
+            label: "Next match", icon: .chevronDown, size: .small, enabled: hasMatch
           ) { action(.next) }
-          IconButton(label: "Close", icon: .dismiss12Regular, size: .small) { action(.close) }
+          IconButton(label: "Close", icon: .close, size: .small) { action(.close) }
         }
         if state.expanded {
           HStack(spacing: v.spacing1) {

@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 /// The six `control.color.*` recipes as a sidebar row spends them.

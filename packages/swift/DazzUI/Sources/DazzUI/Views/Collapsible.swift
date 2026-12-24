@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 /// The header row of a disclosure, and the panel under it.
@@ -10,7 +9,7 @@ import SwiftUI
 struct DisclosureHeader<Meta: View>: View {
   let title: String
   let open: Bool
-  let icon: FluentIcon?
+  let icon: IconGlyph?
   let enabled: Bool
   let toggle: () -> Void
   @ViewBuilder let meta: () -> Meta
@@ -30,7 +29,7 @@ struct DisclosureHeader<Meta: View>: View {
         // The chevron points along the row when shut and down the page when
         // open — one glyph rotated rather than two swapped, so the turn is the
         // animation. It is the only moving part.
-        Icon(.chevronRight12Regular, size: vars.iconSmall)
+        Icon(.chevronRight, size: vars.iconSmall)
           .rotationEffect(.degrees(open ? 90 : 0))
           .frame(width: vars.iconSmall)
           .foregroundStyle(enabled ? vars.colorContentSubtle : disabledInk)
@@ -120,7 +119,7 @@ struct DisclosurePanel<Content: View>: View {
 /// off the page and a ``Dialog`` stops the page.
 public struct Collapsible<Content: View, Meta: View>: View {
   public var title: String
-  public var icon: FluentIcon?
+  public var icon: IconGlyph?
   /// Drive it from outside. Left `nil` the view holds its own state.
   public var open: Bool?
   public var initiallyOpen: Bool
@@ -134,7 +133,7 @@ public struct Collapsible<Content: View, Meta: View>: View {
 
   public init(
     title: String,
-    icon: FluentIcon? = nil,
+    icon: IconGlyph? = nil,
     open: Bool? = nil,
     initiallyOpen: Bool = false,
     onOpenChange: ((Bool) -> Void)? = nil,
@@ -181,7 +180,7 @@ public extension Collapsible where Meta == EmptyView {
   /// A disclosure with nothing trailing on its header.
   init(
     title: String,
-    icon: FluentIcon? = nil,
+    icon: IconGlyph? = nil,
     open: Bool? = nil,
     initiallyOpen: Bool = false,
     onOpenChange: ((Bool) -> Void)? = nil,

@@ -1,6 +1,5 @@
 #if os(macOS)
   import SwiftUI
-  import FluentIcons
 
   /// Page numbers start at one. The parent updates the total after a query.
   public struct Pagination: View {
@@ -42,7 +41,7 @@
       HStack(spacing: v.spacing1) {
         if let total { Text("\(total) results").padding(.trailing, v.spacing1) }
         IconButton(
-          label: "Previous page", icon: .chevronLeft16Regular, size: .small, enabled: current > 1
+          label: "Previous page", icon: .chevronLeft, size: .small, enabled: current > 1
         ) { choose(current - 1) }
         if compact {
           Text("\(current) / \(last)").monospacedDigit()
@@ -59,7 +58,7 @@
           }
         }
         IconButton(
-          label: "Next page", icon: .chevronRight12Regular, size: .small, enabled: current < last
+          label: "Next page", icon: .chevronRight, size: .small, enabled: current < last
         ) { choose(current + 1) }
       }.font(.system(size: v.bodySmall.size)).foregroundStyle(v.colorContentSecondary)
         .accessibilityElement(children: .contain).accessibilityLabel("Pagination")

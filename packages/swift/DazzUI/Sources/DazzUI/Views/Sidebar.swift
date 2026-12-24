@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 /// How far the divider may travel. Below the floor the labels stop fitting
@@ -538,7 +537,7 @@ public extension SidebarTrigger where IconContent == Icon {
       variant: variant,
       tint: tint,
       action: action,
-      icon: { Icon(.panelLeft20Regular) }
+      icon: { Icon(.panelLeft) }
     )
   }
 }

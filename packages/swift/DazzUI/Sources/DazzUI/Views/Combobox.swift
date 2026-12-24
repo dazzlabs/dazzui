@@ -1,5 +1,3 @@
-import FluentIcons
-
 /// One choosable option: the value a caller gets back, and the label the query
 /// is matched against.
 import SwiftUI
@@ -137,13 +135,13 @@ public struct Combobox<Value: Hashable>: View {
       .lineLimit(1)
       .font(FieldStyle.font(size: metrics.content.size, mono: false, vars: vars))
       if clearable && value != nil {
-        FieldAction(icon: .dismiss12Regular, help: "Clear", enabled: canEdit) {
+        FieldAction(icon: .close, help: "Clear", enabled: canEdit) {
           value = nil
           query = ""
         }
       }
       FieldAction(
-        icon: open ? .chevronUp12Regular : .chevronDown12Regular,
+        icon: open ? .chevronUp : .chevronDown,
         help: "Open",
         enabled: canEdit
       ) {
@@ -288,7 +286,7 @@ public struct Autocomplete: View {
   }
 }
 private struct FieldAction: View {
-  let icon: FluentIcon
+  let icon: SystemIcon
   let help: String
   let enabled: Bool
   let action: () -> Void

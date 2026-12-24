@@ -54,6 +54,7 @@ private struct NativeMenuModifier: ViewModifier {
   let switchMenu: () -> Void
   @Environment(\.menuPresentation) private var preference
   @Environment(\.theme) private var theme
+  @Environment(\.iconSet) private var iconSet
 
   func body(content: Content) -> some SwiftUI.View {
     // Explicit platform menus are independent of the preference for ordinary controls.
@@ -63,7 +64,8 @@ private struct NativeMenuModifier: ViewModifier {
         if presentation.usesNativeMenus {
           NativeMenuAnchor(
             isPresented: $isPresented, presentation: presentation,
-            hasEntries: hasEntries, entries: entries, theme: theme, side: side, align: align,
+            hasEntries: hasEntries, entries: entries, theme: theme, iconSet: iconSet,
+            side: side, align: align,
             point: point, bar: bar, menuID: menuID, switchMenu: switchMenu)
         }
       }
@@ -115,6 +117,7 @@ private struct NativeMenuAnchor: SwiftUI.View {
   let hasEntries: Bool
   let entries: () -> [NativeMenuEntry]
   let theme: Theme
+  let iconSet: IconSet
   let side: PopoverSide
   let align: MenuAlign
   let point: CGPoint?
@@ -153,7 +156,7 @@ private struct NativeMenuAnchor: SwiftUI.View {
     let binding = $isPresented
     anchor.update(
       window: target, shown: geometry.shown, presentation: presentation,
-      entries: entries, theme: theme, side: side, align: align, point: point, bar: bar,
+      entries: entries, theme: theme, iconSet: iconSet, side: side, align: align, point: point, bar: bar,
       dismiss: { binding.wrappedValue = false })
   }
 }
@@ -186,18 +189,20 @@ final class NativeMenuController: Equatable {
 
   func update(
     window: NativeAPI.Window?, shown: Bool, presentation: MenuPresentation,
-    entries: [NativeMenuEntry], theme: Theme, side: PopoverSide = .bottom, align: MenuAlign,
+    entries: [NativeMenuEntry], theme: Theme, iconSet: IconSet = .default,
+    side: PopoverSide = .bottom, align: MenuAlign,
     point: CGPoint?, bar: NativeMenuBar?, dismiss: @escaping () -> Void
   ) {
     update(
       window: window, shown: shown, presentation: presentation,
-      entries: { entries }, theme: theme, side: side, align: align, point: point, bar: bar,
+      entries: { entries }, theme: theme, iconSet: iconSet, side: side, align: align, point: point, bar: bar,
       dismiss: dismiss)
   }
 
   func update(
     window: NativeAPI.Window?, shown: Bool, presentation: MenuPresentation,
-    entries: () -> [NativeMenuEntry], theme: Theme, side: PopoverSide = .bottom, align: MenuAlign,
+    entries: () -> [NativeMenuEntry], theme: Theme, iconSet: IconSet = .default,
+    side: PopoverSide = .bottom, align: MenuAlign,
     point: CGPoint?, bar: NativeMenuBar?, dismiss: @escaping () -> Void
   ) {
     let changed = self.presentation != nil && self.presentation != presentation
@@ -232,7 +237,8 @@ final class NativeMenuController: Equatable {
     }
     generation += 1
     let token = generation
-    let session = NativeMenuSession(entries: entries(), theme: theme, scale: scale)
+    let session = NativeMenuSession(
+      entries: entries(), theme: theme, iconSet: iconSet, scale: scale)
     self.session = session
     session.didClose = { [weak self] in
       guard let self, self.generation == token else { return }

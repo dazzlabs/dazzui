@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 /// A checkbox has its own three sizes rather than the control profile's four:
@@ -141,7 +140,7 @@ public struct Checkbox<Label: View>: View {
     // A tick says every one; a dash says some. Both sit a step under the label
     // so they clear the box's corners.
     return Icon(
-      indeterminate ? .subtract12Filled : .checkmark12Filled,
+      indeterminate ? .minus : .check,
       size: min(vars.iconSmall, boxSize - vars.checkboxThickness * 2)
     )
     .opacity(marked ? 1 : 0)

@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 /// The three track sizes. Each reads the matching control profile, so a
@@ -34,7 +33,7 @@ public struct SegmentedItem<Value: Hashable>: Identifiable {
   /// The segment's name. With `iconOnly` it names the glyph to VoiceOver.
   public var label: String
   /// A glyph drawn before the label, or in its place with `iconOnly`.
-  public var icon: FluentIcon?
+  public var icon: IconGlyph?
   public var disabled: Bool
 
   public var id: Value { value }
@@ -42,7 +41,7 @@ public struct SegmentedItem<Value: Hashable>: Identifiable {
   public init(
     value: Value,
     label: String,
-    icon: FluentIcon? = nil,
+    icon: IconGlyph? = nil,
     disabled: Bool = false
   ) {
     self.value = value

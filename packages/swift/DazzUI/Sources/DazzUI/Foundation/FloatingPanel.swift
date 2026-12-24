@@ -57,6 +57,7 @@ struct FloatingPanelModifier<Panel: SwiftUI.View>: ViewModifier {
   @Environment(\.theme) private var theme
   @Environment(\.menuPresentation) private var presentation
   @Environment(\.surfaceMaterial) private var surfaceMaterial
+  @Environment(\.iconSet) private var iconSet
   @Environment(\.accessibilityDisplayPreferences) private var accessibilityPrefs
   @State private var useFallback = false
   @State private var anchorSize: CGSize = .zero
@@ -83,6 +84,7 @@ struct FloatingPanelModifier<Panel: SwiftUI.View>: ViewModifier {
                   .environment(\.colorScheme, theme.colorScheme)
                   .menuPresentation(presentation)
                   .surfaceMaterial(surfaceMaterial)
+                  .environment(\.iconSet, iconSet)
                   .environment(\.accessibilityDisplayPreferences, accessibilityPrefs)
               )
             )

@@ -1,4 +1,3 @@
-import FluentIcons
 import SwiftUI
 
 /// Which edge a ``ToastViewport``'s stack hangs from.
@@ -186,7 +185,7 @@ private struct ToastDismiss: View {
     let vars = theme.vars
 
     Pressable(action: action, cornerRadius: vars.radiusSmall) { state in
-      Icon(.dismiss12Regular, size: vars.iconSmall)
+      Icon(.close, size: vars.iconSmall)
         .foregroundStyle(
           state.hovered || state.pressed ? vars.colorContent : vars.colorContentSubtle
         )
@@ -269,7 +268,7 @@ public struct ToastOptions {
   public var dismissable: Bool
   public var timeout: Double?
   /// Optional leading Fluent icon.
-  public var icon: FluentIcon?
+  public var icon: IconGlyph?
   /// Shows a ``Spinner`` in the leading slot while work is in flight.
   public var loading: Bool
   /// Optional custom leading view (takes precedence over `icon` when provided).
@@ -281,7 +280,7 @@ public struct ToastOptions {
     action: ToastAction? = nil,
     dismissable: Bool = true,
     timeout: Double? = nil,
-    icon: FluentIcon? = nil,
+    icon: IconGlyph? = nil,
     loading: Bool = false,
     leading: (any View)? = nil
   ) {
@@ -461,6 +460,7 @@ public struct ToasterViewport: View {
 private struct ToastScope: Equatable {
   let theme: Theme
   let surfaceMaterial: SurfaceMaterial
+  let iconSet: IconSet
   let accessibilityPrefs: AccessibilityDisplayPreferences
 }
 
@@ -473,12 +473,14 @@ private struct ToasterStack: View {
 
   @Environment(\.theme) private var theme
   @Environment(\.surfaceMaterial) private var surfaceMaterial
+  @Environment(\.iconSet) private var iconSet
   @Environment(\.accessibilityDisplayPreferences) private var accessibilityPrefs
 
   private var currentScope: ToastScope {
     ToastScope(
       theme: theme,
       surfaceMaterial: surfaceMaterial,
+      iconSet: iconSet,
       accessibilityPrefs: accessibilityPrefs
     )
   }
@@ -538,6 +540,7 @@ private struct ToasterStack: View {
         .allowsHitTesting(!toasts.isEmpty)
         .theme(scope.theme)
         .surfaceMaterial(scope.surfaceMaterial)
+        .environment(\.iconSet, scope.iconSet)
         .environment(\.accessibilityDisplayPreferences, scope.accessibilityPrefs)
       )
     )
