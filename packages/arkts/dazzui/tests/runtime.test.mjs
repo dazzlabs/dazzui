@@ -2900,6 +2900,7 @@ test('native runtime resolves all theme/tint/variant/state recipes to the shared
 test('control sizes map to matching labels and tiny is typography only', () => {
   const tokens = new DazzTokens()
   assert.equal(tokens.type('labelTiny').size, 11)
+  assert.equal(tokens.type('labelLarge').size, 15)
   assert.throws(
     () => tokens.metric('control.tiny.size'),
     /Unknown DazzUI metric/
@@ -2907,7 +2908,7 @@ test('control sizes map to matching labels and tiny is typography only', () => {
   for (const [size, label, px] of [
     ['small', 'labelSmall', 12],
     ['medium', 'labelMedium', 13],
-    ['large', 'labelLarge', 15],
+    ['large', 'labelMedium', 13],
   ]) {
     assert.equal(tokens.type(label).size, px)
     assert.deepEqual(tokens.type(`control.${size}.content`), tokens.type(label))

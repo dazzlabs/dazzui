@@ -2787,12 +2787,12 @@ public struct ThemeVariables: Sendable {
   public var controlMediumPaddingBlock: CGFloat { spacing15 }
   public var controlMediumRadius: CGFloat { radiusSmall }
   public var controlMediumContent: TypeStyle { systemSizing?.content(.medium, design: labelMedium) ?? labelMedium }
-  public var controlLargeIconSize: CGFloat { iconLarge }
+  public var controlLargeIconSize: CGFloat { iconMedium }
   public var controlLargeGap: CGFloat { spacing15 }
   public var controlLargePaddingBlock: CGFloat { spacing15 }
   public var controlLargePaddingInline: CGFloat { spacing3 }
   public var controlLargeRadius: CGFloat { radiusMedium }
-  public var controlLargeContent: TypeStyle { systemSizing?.content(.large, design: labelLarge) ?? labelLarge }
+  public var controlLargeContent: TypeStyle { systemSizing?.content(.large, design: labelMedium) ?? labelMedium }
   public var iconSmall: CGFloat { spacing3 }
   public var iconMedium: CGFloat { spacing4 }
   public var iconLarge: CGFloat { spacing5 }

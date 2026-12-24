@@ -390,12 +390,12 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   --control-container-radius: var(--base-corner-xl-lime);
   --control-label-glyph-inset: var(--spacing-0-5);
   --control-label-glyph-shrink: var(--spacing-0-5);
-  --control-large-content-font-family: var(--label-large-font-family);
-  --control-large-content-font-size: var(--label-large-font-size);
-  --control-large-content-font-weight: var(--label-large-font-weight);
-  --control-large-content-line-height: var(--label-large-line-height);
+  --control-large-content-font-family: var(--label-medium-font-family);
+  --control-large-content-font-size: var(--label-medium-font-size);
+  --control-large-content-font-weight: var(--label-medium-font-weight);
+  --control-large-content-line-height: var(--label-medium-line-height);
   --control-large-gap: var(--spacing-1-5);
-  --control-large-icon-size: var(--icon-large);
+  --control-large-icon-size: var(--icon-medium);
   --control-large-padding-block: var(--spacing-1-5);
   --control-large-padding-inline: var(--spacing-3);
   --control-large-radius: var(--radius-medium);

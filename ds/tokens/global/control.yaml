@@ -95,7 +95,7 @@ control:
       $value: "{labelMedium}"
   large:
     icon-size:
-      $value: "{icon.large}"
+      $value: "{icon.medium}"
     gap:
       $value: "{spacing.1.5}"
     padding:
@@ -109,4 +109,4 @@ control:
       $value: "{radius.medium}"
     content:
       $type: typography
-      $value: "{labelLarge}"
+      $value: "{labelMedium}"

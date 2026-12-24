@@ -823,13 +823,13 @@ class ThemeVariables {
   final double controlMediumSize;
   double get controlMediumRadius => radiusSmall;
   TextStyle get controlMediumContent => labelMedium;
-  double get controlLargeIconSize => iconLarge;
+  double get controlLargeIconSize => iconMedium;
   double get controlLargeGap => spacing15;
   double get controlLargePaddingBlock => spacing15;
   double get controlLargePaddingInline => spacing3;
   final double controlLargeSize;
   double get controlLargeRadius => radiusMedium;
-  TextStyle get controlLargeContent => labelLarge;
+  TextStyle get controlLargeContent => labelMedium;
 
   // #endregion
 

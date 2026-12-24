@@ -88,8 +88,7 @@ templates require their respective renderers.
 Glyphs use the shared 12/16/20px `icon.small / medium / large` scale.
 Auxiliary glyphs (chevrons, checks, dismiss) use small;
 leading and navigation glyphs use medium. Sized controls bind their icon
-through `control.<size>.icon-size`: small and medium use
-medium, large uses large. Marks inside constrained boxes fit that box.
+through `control.<size>.icon-size`: all three sizes use medium. Marks inside constrained boxes fit that box.
 React's `Icon` defaults to its enclosing slot's size, or `icon.medium` when
 standalone. An explicit `size` or inline width/height overrides the default.
 Slots size raw SVGs as well, without changing avatars or spinners.

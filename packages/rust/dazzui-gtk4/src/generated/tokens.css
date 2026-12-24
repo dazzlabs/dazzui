@@ -83,11 +83,11 @@
   --control-label-glyph-inset: 2px;
   --control-label-glyph-shrink: 2px;
   --control-large-content-font-family: ".AppleSystemUIFont", "SF Pro Text", sans-serif, "PingFang SC", "Noto Sans CJK SC", monospace, sans-serif;
-  --control-large-content-font-size: 15px;
+  --control-large-content-font-size: 13px;
   --control-large-content-font-weight: 600;
-  --control-large-content-line-height: 15px;
+  --control-large-content-line-height: 13px;
   --control-large-gap: 6px;
-  --control-large-icon-size: 20px;
+  --control-large-icon-size: 16px;
   --control-large-padding-block: 6px;
   --control-large-padding-inline: 12px;
   --control-large-radius: 9999px;

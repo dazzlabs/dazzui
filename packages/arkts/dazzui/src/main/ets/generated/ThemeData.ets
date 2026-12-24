@@ -538,7 +538,7 @@ export const BASE: ThemeData = {
     "control.label-glyph.inset": 2,
     "control.label-glyph.shrink": 2,
     "control.large.gap": 6,
-    "control.large.icon-size": 20,
+    "control.large.icon-size": 16,
     "control.large.padding.block": 6,
     "control.large.padding.inline": 12,
     "control.large.radius": 9999,
@@ -743,9 +743,9 @@ export const BASE: ThemeData = {
       "leading": 14
     },
     "control.large.content": {
-      "size": 15,
+      "size": 13,
       "weight": 600,
-      "leading": 15
+      "leading": 13
     },
     "control.medium.content": {
       "size": 13,

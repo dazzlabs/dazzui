@@ -45,7 +45,7 @@
 /* Sizes -------------------------------------------------------------------
  * Geometry and type both come off the shared size profile that `[data-size]`
  * binds, with no per-size block at all. The profile carries the design's own
- * control type — 12px, 13px and 15px — so a
+ * control type — 12px, 13px and 13px — so a
  * button that re-pointed its type would be running a step ahead of every
  * other control on the same row.
  */
