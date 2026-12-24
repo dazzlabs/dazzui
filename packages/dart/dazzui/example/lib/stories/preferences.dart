@@ -280,7 +280,7 @@ const story = Story(
     ),
     Example(
       title: "Choosing a theme",
-      note: "Each swatch is drawn in its own theme, whatever the page is in.",
+      note: "Each swatch follows the page’s light or dark appearance while keeping its own family palette.",
       demo: Scene(
         content: {
           "\$el": "Col",
@@ -302,18 +302,14 @@ const story = Story(
                           "props": {
                             "aria-label": "Theme",
                             "options": [
-                              {
-                                "value": "lime-light",
-                                "label": "Lime",
-                                "theme": "",
-                              },
-                              {"value": "cobalt-light", "label": "Cobalt"},
-                              {"value": "frost-light", "label": "Frost"},
-                              {"value": "graphite-light", "label": "Graphite"},
-                              {"value": "ember-light", "label": "Ember"},
-                              {"value": "nocturne-light", "label": "Nocturne"},
+                              {"value": "lime", "label": "Lime"},
+                              {"value": "cobalt", "label": "Cobalt"},
+                              {"value": "frost", "label": "Frost"},
+                              {"value": "graphite", "label": "Graphite"},
+                              {"value": "ember", "label": "Ember"},
+                              {"value": "nocturne", "label": "Nocturne"},
                             ],
-                            "defaultValue": "lime-light",
+                            "defaultValue": "lime",
                           },
                           "\$at": 3,
                         },

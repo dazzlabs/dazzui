@@ -340,26 +340,27 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
       assert.equal(automatic, expected, theme + ' auto')
       assert.equal(grouped, expected, theme + ' grouped')
     }
-    for (const [theme, radius] of [
-      ['lime-light', '12px'],
-      ['graphite-light', '10px'],
-      ['omarchy-tokyo-night-light', '0px'],
+    for (const [theme, tileRadius, swatchRadius] of [
+      ['lime-light', '12px', '9999px'],
+      ['cobalt-light', '12px', '8px'],
+      ['graphite-light', '10px', '7px'],
+      ['omarchy-tokyo-night-light', '0px', '0px'],
     ]) {
       await page.evaluate(
         name => document.documentElement.setAttribute('data-theme', name),
         theme
       )
-      for (const selector of [
-        '.gk-themes__tile',
-        '.dz-preference-themes__swatch',
-        '.dz-preference-themes__window',
+      for (const [selector, expectedRadius] of [
+        ['.gk-themes__tile', tileRadius],
+        ['.dz-preference-themes__swatch', swatchRadius],
+        ['.dz-preference-themes__window', swatchRadius],
       ]) {
         const corners = await page
           .locator(selector)
           .evaluateAll(nodes => [
             ...new Set(nodes.map(node => getComputedStyle(node).borderRadius)),
           ])
-        assert.deepEqual(corners, [radius], theme + ' ' + selector)
+        assert.deepEqual(corners, [expectedRadius], theme + ' ' + selector)
       }
       const columns = await page
         .locator('.gk-section .dz-preferences')
@@ -393,6 +394,40 @@ test('preference theme swatches retain button semantics, palettes and wrapping',
         assert.ok(Math.max(...values) - Math.min(...values) < 0.5, theme)
       }
     }
+
+    // Family swatches on the Choosing a theme story adapt to light and dark.
+    await page.evaluate(() =>
+      document.documentElement.setAttribute('data-theme', 'cobalt-light')
+    )
+    const lightSwatches = await page
+      .locator('.dz-preference-themes__window')
+      .evaluateAll(nodes =>
+        nodes.map(node => ({
+          theme: node.getAttribute('data-theme'),
+          preview: node.hasAttribute('data-theme-preview'),
+          background: getComputedStyle(node).backgroundColor,
+        }))
+      )
+    assert.equal(lightSwatches[0].theme, '')
+    assert.equal(lightSwatches[0].preview, true)
+    assert.equal(lightSwatches[1].theme, 'cobalt-light')
+    await page.evaluate(() =>
+      document.documentElement.setAttribute('data-theme', 'cobalt-dark')
+    )
+    const darkSwatches = await page
+      .locator('.dz-preference-themes__window')
+      .evaluateAll(nodes =>
+        nodes.map(node => ({
+          theme: node.getAttribute('data-theme'),
+          preview: node.hasAttribute('data-theme-preview'),
+          background: getComputedStyle(node).backgroundColor,
+        }))
+      )
+    assert.equal(darkSwatches[0].theme, 'lime-dark')
+    assert.equal(darkSwatches[0].preview, false)
+    assert.equal(darkSwatches[1].theme, 'cobalt-dark')
+    assert.notEqual(darkSwatches[0].background, lightSwatches[0].background)
+    assert.notEqual(darkSwatches[1].background, lightSwatches[1].background)
   } finally {
     await browser.close()
     await server.close()

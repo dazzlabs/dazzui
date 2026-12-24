@@ -102,12 +102,19 @@ internal sealed class ThemeSwatch : RadioButton
     {
         var outer = Appearance.GetTheme(this);
         var id = option.Theme ?? option.Value;
-        var vars = new Theme(id.Length == 0 ? "lime-light" : id);
+        var resolved = id.Length == 0
+            ? "lime-light"
+            : Theme.Has(id)
+                ? id
+                : Theme.Has($"{id}-{(outer.IsDark ? "dark" : "light")}")
+                    ? $"{id}-{(outer.IsDark ? "dark" : "light")}"
+                    : outer.Name;
+        var vars = new Theme(resolved);
         var rule = vars.Number("stroke.hairline");
-        // A swatch is a card, not a pill: Lime's radius-small is 9999.
-        const double radius = 8;
-        Width = vars.Number("control.small.size") * 1.5;
-        Height = vars.Number("control.small.size");
+        var height = outer.Number("control.small.size");
+        var radius = Math.Min(outer.Number("control.small.radius"), height / 2);
+        Width = height * 1.5;
+        Height = height;
         CornerRadius = new CornerRadius(radius);
         window.Background = vars.Brush("color.surface");
         window.BorderBrush = vars.Brush("color.border-strong");

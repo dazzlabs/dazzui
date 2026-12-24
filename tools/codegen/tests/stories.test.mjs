@@ -79,8 +79,8 @@ test('theme swatches compile only for the native ports that opt in', async () =>
     const swatch = scene.content.children[0].children[0].children[0].children[0]
     assert.equal(swatch.$el, 'PreferenceThemeSwatches')
     assert.equal(swatch.props.options.length, 6)
-    assert.equal(swatch.props.options[0].theme, '')
-    assert.equal(swatch.props.defaultValue, 'lime-light')
+    assert.equal(swatch.props.options[0].value, 'lime')
+    assert.equal(swatch.props.defaultValue, 'lime')
     if (platform === 'swiftui') {
       assert.equal(variants.title, 'Section variants')
       const column = variants.scene.content.children[0]

@@ -131,7 +131,7 @@ test('GPUI compiles the existing theme swatch example and rejects unknown option
     .examples.at(-1)
   const swatches = find(example.scene.content, 'PreferenceThemeSwatches')
   assert.equal(swatches.props.options.length, 6)
-  assert.equal(swatches.props.options[0].theme, '')
+  assert.equal(swatches.props.options[0].value, 'lime')
   assert.deepEqual(unsupported(stories), [])
   swatches.props.options[0].unmapped = true
   assert.ok(

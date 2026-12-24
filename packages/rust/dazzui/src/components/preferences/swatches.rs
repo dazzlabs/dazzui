@@ -1,7 +1,7 @@
 //! A run of native buttons, each drawing a miniature window in its own
 //! palette. Only selection and focus use the surrounding preference theme.
 use super::*;
-use crate::Theme;
+use crate::{Appearance, Theme};
 use crate::components::checkbox::kit;
 use crate::components::tooltip::Tooltip;
 use crate::foundation::press::ButtonPress;
@@ -72,6 +72,7 @@ impl PreferenceThemeSwatches {
 impl RenderOnce for PreferenceThemeSwatches {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let host = cx.theme();
+        let dark = cx.is_dark();
         let own = window.use_keyed_state(part_id(&self.id, "value"), cx, move |_, _| {
             self.default_value
         });
@@ -89,10 +90,17 @@ impl RenderOnce for PreferenceThemeSwatches {
             widths.push(size * 1.5);
             let palette = if name.is_empty() {
                 Theme::named("lime-light").unwrap().tokens
+            } else if let Some(family) = Theme::family_meta(name) {
+                let resolved = family.theme_name(if dark {
+                    Appearance::Dark
+                } else {
+                    Appearance::Light
+                });
+                Theme::named(resolved).map_or(host, |entry| entry.tokens)
             } else {
                 named.map_or(host, |entry| entry.tokens)
             };
-            let radius = host.spacing_2;
+            let radius = host.control_small_radius.min(size / 2.0);
             // Only the column meets the window's rounded inner corners.
             let column_radius = (radius - metrics.stroke_hairline).max(0.);
             let id = part_id(&self.id, option.value.clone());

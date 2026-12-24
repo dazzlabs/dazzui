@@ -123,4 +123,44 @@ final class PreferenceThemeSwatchesTests: XCTestCase {
     XCTAssertGreaterThan(size.height, ThemeName.cobaltLight.variables.controlSmallSize)
     XCTAssertNotNil(try bitmap(host))
   }
+
+  func testFamilyOptionsAdaptToLightAndDarkThemes() throws {
+    let families = [
+      PreferenceThemeOption(family: .lime),
+      PreferenceThemeOption(family: .cobalt),
+    ]
+    func content(_ theme: ThemeName) -> some View {
+      let dark = theme.colorScheme == .dark
+      return HStack(spacing: 0) {
+        PreferenceThemeSwatches(options: families, value: .lime)
+          .theme(theme)
+          .frame(width: 100, height: 40)
+        ThemeFamily.lime.themeName(dark: dark).variables.colorSurfaceColumn.frame(width: 10)
+        ThemeFamily.cobalt.themeName(dark: dark).variables.colorSurfaceColumn.frame(width: 10)
+      }.frame(height: 40)
+    }
+    let host = NSHostingView(rootView: content(.cobaltLight))
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 120, height: 40),
+      styleMask: .borderless, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    defer { window.close() }
+    window.contentView = host
+    window.makeKeyAndOrderFront(nil)
+    for theme in [ThemeName.cobaltLight, ThemeName.cobaltDark] {
+      host.rootView = content(theme)
+      RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+      let shot = try bitmap(host)
+      for (point, reference) in [(CGPoint(x: 15, y: 20), CGFloat(105)),
+        (CGPoint(x: 57, y: 20), CGFloat(115))] {
+        let x = Int(point.x * CGFloat(shot.pixelsWide) / host.bounds.width)
+        let y = Int(point.y * CGFloat(shot.pixelsHigh) / host.bounds.height)
+        let refX = Int(reference * CGFloat(shot.pixelsWide) / host.bounds.width)
+        let actual = try XCTUnwrap(shot.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB))
+        let expected = try XCTUnwrap(shot.colorAt(x: refX, y: y)?.usingColorSpace(.deviceRGB))
+        XCTAssertEqual(actual.redComponent, expected.redComponent, accuracy: 0.01, "\(theme)")
+        XCTAssertEqual(actual.greenComponent, expected.greenComponent, accuracy: 0.01, "\(theme)")
+        XCTAssertEqual(actual.blueComponent, expected.blueComponent, accuracy: 0.01, "\(theme)")
+      }
+    }
+  }
 }

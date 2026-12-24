@@ -270,7 +270,7 @@ fn theme_panel(theme: Theme, dark: Signal<bool>) -> AnyElement {
                         .rounded(move||px(theme.tokens().radius_large)).border(move||px(theme.tokens().stroke_control))
                         .border_color(move||if theme.name().starts_with(&format!("{current}-")){theme.tokens().control_color_filled_surface_normal.resolve(&theme.tokens().color_primary)}else{dazzui_nsh::tokens::Color::TRANSPARENT.hsla()})
                         .on_press(move||{theme.set(&format!("{target}-{}",if dark.get(){"dark"}else{"light"}));})
-                        .child(view().h(px(44.0)).w_full().flex_row().overflow_hidden().rounded(move||px(palette.get().radius_large)).border(move||px(palette.get().stroke_hairline)).border_color(move||palette.get().color_border.hsla()).bg(move||palette.get().color_surface.hsla())
+                        .child(view().h(px(44.0)).w_full().flex_row().overflow_hidden().rounded(move||px((theme.tokens().radius_large-theme.tokens().spacing_1).max(0.0))).border(move||px(palette.get().stroke_hairline)).border_color(move||palette.get().color_border.hsla()).bg(move||palette.get().color_surface.hsla())
                             .child(view().w(px(14.0)).h_full().bg(move||palette.get().color_surface_column.hsla()))
                             .child(view().flex_1().p(px(6.0)).gap(px(4.0)).child(view().h(px(4.0)).w_full().bg(move||palette.get().color_content.hsla()))
                                 .child(view().h(px(12.0)).w_full().rounded(move||px(palette.get().radius_tiny)).bg(move||palette.get().control_color_filled_surface_normal.resolve(&palette.get().color_primary)))))

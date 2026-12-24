@@ -202,7 +202,7 @@ fn previews_keep_own_colours_but_empty_and_unknown_theme_names_inherit_metrics(
     cx: &mut TestAppContext,
 ) {
     let (view, cx) = setup(cx);
-    for host in ["lime-light", "cobalt-dark", "omarchy-nord-dark"] {
+    for host in ["lime-light", "graphite-light", "cobalt-dark", "omarchy-nord-dark"] {
         cx.update(|_, cx| Theme::set(host, cx));
         cx.run_until_parked();
         let painted = paint(&view, cx);
@@ -224,6 +224,17 @@ fn previews_keep_own_colours_but_empty_and_unknown_theme_names_inherit_metrics(
             assert_eq!(
                 previews[index].bounds.size.height,
                 px(metrics.control_small_size)
+            );
+            assert_eq!(
+                previews[index]
+                    .style
+                    .corner_radii
+                    .top_left
+                    .to_pixels(previews[index].rem_size),
+                px(metrics
+                    .control_small_radius
+                    .min(metrics.control_small_size / 2.0)),
+                "radius {name} in {host}"
             );
             assert_eq!(
                 previews[index]
@@ -307,6 +318,61 @@ fn swatches_wrap_inside_a_preference_row_without_squeezing_its_label(cx: &mut Te
         }
         if width < 300. {
             assert!(previews.last().unwrap().bounds.top() > previews[0].bounds.top());
+        }
+    }
+}
+
+#[gpui::test]
+fn family_options_adapt_to_light_and_dark_themes(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        dazzui::init(cx);
+        Theme::set("cobalt-light", cx);
+    });
+    struct FamilyHarness {
+        paints: Rc<RefCell<Vec<ObservedPaint>>>,
+    }
+    impl Render for FamilyHarness {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            self.paints.borrow_mut().clear();
+            let choices = vec![
+                PreferenceThemeOption::new("lime", "Lime"),
+                PreferenceThemeOption::new("cobalt", "Cobalt"),
+            ];
+            div().size_full().p(px(24.)).child(PaintProbe {
+                child: PreferenceThemeSwatches::new("families", choices)
+                    .value("lime")
+                    .into_any_element(),
+                paints: self.paints.clone(),
+            })
+        }
+    }
+    let (view, cx) = cx.add_window_view(|_, _| FamilyHarness {
+        paints: Rc::default(),
+    });
+    cx.run_until_parked();
+    for (host, expected) in [
+        ("cobalt-light", ["lime-light", "cobalt-light"]),
+        ("cobalt-dark", ["lime-dark", "cobalt-dark"]),
+    ] {
+        cx.update(|_, cx| Theme::set(host, cx));
+        cx.run_until_parked();
+        let painted = view.read_with(cx, |v, _| v.paints.borrow().last().unwrap().clone());
+        let previews = windows(&painted);
+        assert_eq!(previews.len(), 2);
+        for (index, theme_name) in expected.into_iter().enumerate() {
+            let tokens = Theme::named(theme_name).unwrap().tokens;
+            assert_eq!(
+                previews[index]
+                    .style
+                    .background
+                    .as_ref()
+                    .unwrap()
+                    .color()
+                    .unwrap()
+                    .solid_color(),
+                Some(tokens.color_surface.hsla()),
+                "{theme_name} in {host}"
+            );
         }
     }
 }

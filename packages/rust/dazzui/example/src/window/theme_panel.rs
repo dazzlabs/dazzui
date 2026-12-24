@@ -205,11 +205,17 @@ fn tile_for(
         dark: theme.dark,
     };
     let active = family.value == theme.family;
+    let border = if active {
+        t.stroke_control.round()
+    } else {
+        t.stroke_hairline
+    };
+    let corner = (t.radius_large - border).max(0.0);
     let title = div()
         .flex()
         .flex_col()
         .min_w_0()
-        .child(preview(&row.id(), variant, t.spacing_10))
+        .child(preview(&row.id(), variant, t.spacing_10, corner))
         .child(
             div()
                 .h(px(t.spacing_6))
@@ -238,16 +244,17 @@ fn tile_for(
 
 /// A theme in miniature: a window of its own — the column, the paper, two
 /// lines of its ink and a button in its accent — drawn in that theme.
-fn preview(id: &str, variant: ThemeVariant, height: f32) -> AnyElement {
+fn preview(id: &str, variant: ThemeVariant, height: f32, corner: f32) -> AnyElement {
     let Some(entry) = Theme::named(id) else {
         return div().into_any_element();
     };
-    themed_variant(entry, variant, Preview { height }).into_any_element()
+    themed_variant(entry, variant, Preview { height, corner }).into_any_element()
 }
 
 #[derive(IntoElement)]
 struct Preview {
     height: f32,
+    corner: f32,
 }
 
 impl gpui::RenderOnce for Preview {
@@ -259,6 +266,7 @@ impl gpui::RenderOnce for Preview {
             .w_full()
             .h(px(self.height))
             .overflow_hidden()
+            .rounded_t(px(self.corner))
             .bg(t.color_surface.hsla())
             .border_b(px(t.stroke_hairline))
             .border_color(t.color_border.hsla())
@@ -267,6 +275,7 @@ impl gpui::RenderOnce for Preview {
                     .flex_none()
                     .w(relative(0.28))
                     .h_full()
+                    .rounded_tl(px(self.corner))
                     .bg(t.color_surface_column.hsla())
                     .border_r(px(t.stroke_hairline))
                     .border_color(edge),

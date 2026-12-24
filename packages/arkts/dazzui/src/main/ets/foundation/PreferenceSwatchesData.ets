@@ -1,6 +1,5 @@
 import { DazzTokens, THEME_NAMES } from './Tokens'
-
-export const SWATCH_CORNER_RADIUS: number = 8
+import { isDarkTheme, isThemeFamily, resolveThemeForMode } from './ThemeAppearance'
 
 export interface DazzPreferenceThemeOption {
   value: string
@@ -42,6 +41,9 @@ export function resolveSwatchThemeName(
   const candidate = option.theme !== undefined ? option.theme : option.value
   if (candidate === '') return 'lime-light'
   if (THEME_NAMES.indexOf(candidate) >= 0) return candidate
+  if (isThemeFamily(candidate)) {
+    return resolveThemeForMode(candidate, isDarkTheme(fallback) ? 'dark' : 'light')
+  }
   if (THEME_NAMES.indexOf(fallback) >= 0) return fallback
   return 'lime-light'
 }
@@ -55,7 +57,8 @@ export function resolveSwatchPalette(
     themeName === outerTokens.name
       ? outerTokens
       : new DazzTokens(themeName, outerTokens.systemStyle)
-  const swatchHeight = swatchTokens.size('small')
+  const swatchHeight = outerTokens.size('small')
+  const radius = Math.min(outerTokens.metric('control.small.radius'), swatchHeight / 2)
   return {
     themeName,
     surface: swatchTokens.color('surface'),
@@ -65,7 +68,7 @@ export function resolveSwatchPalette(
     accent: swatchTokens.color('primary.500'),
     swatchWidth: swatchHeight * 1.5,
     swatchHeight,
-    radius: SWATCH_CORNER_RADIUS,
+    radius,
     hairline: swatchTokens.metric('stroke.hairline'),
     paperPadding: swatchTokens.metric('spacing.1'),
     inkHeight: swatchTokens.metric('spacing.0.5'),

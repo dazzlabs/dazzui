@@ -522,15 +522,18 @@ class PreferenceThemeOption<T> {
   final String label;
   final String? theme;
 
-  ThemeVariables get variables {
+  ThemeVariables get variables => variablesFor(Brightness.light);
+
+  ThemeVariables variablesFor(Brightness brightness) {
     final String id = theme ?? '$value';
-    return themeVariablesByName[id.isEmpty ? 'lime-light' : id] ??
-        themeVariables;
+    if (id.isEmpty) return themeVariables;
+    final ThemeVariables? exact = themeVariablesByName[id];
+    if (exact != null) return exact;
+    final String adaptive =
+        '$id-${brightness == Brightness.dark ? 'dark' : 'light'}';
+    return themeVariablesByName[adaptive] ?? themeVariables;
   }
 }
-
-/// A swatch is a card, not a pill: Lime's radius-small is 9999.
-const double _themeSwatchRadius = 8;
 
 /// Theme previews in a preference row. Choosing one reports a value; the host
 /// decides where to apply it. Each preview keeps its own palette.
@@ -561,7 +564,13 @@ class _PreferenceThemeSwatchesState<T>
 
   @override
   Widget build(BuildContext context) {
-    final ThemeVariables page = Theme.of(context).vars;
+    final ThemeData host = Theme.of(context);
+    final ThemeVariables page = host.vars;
+    final Brightness brightness = host.brightness;
+    final double radius = page.controlSmallRadius.clamp(
+      0.0,
+      page.controlSmallSize / 2,
+    );
     final T? current = widget.value ?? _own;
     final gap = page.preferencesThemeSwatchesGap;
     final options = widget.options;
@@ -580,23 +589,21 @@ class _PreferenceThemeSwatchesState<T>
                 child: Pressable(
                   semanticsLabel: option.label,
                   checked: option.value == current,
-                  borderRadius: const BorderRadius.all(
-                    Radius.circular(_themeSwatchRadius),
-                  ),
+                  borderRadius: BorderRadius.circular(radius),
                   onPressed: () {
                     setState(() => _own = option.value);
                     widget.onValueChange?.call(option.value);
                   },
                   builder: (context, states) => CustomPaint(
                     painter: _ThemeSwatchPainter(
-                      vars: option.variables,
+                      vars: option.variablesFor(brightness),
                       page: page,
                       selected: option.value == current,
                       direction: Directionality.of(context),
                     ),
                     child: SizedBox(
-                      width: option.variables.controlSmallSize * 1.5,
-                      height: option.variables.controlSmallSize,
+                      width: page.controlSmallSize * 1.5,
+                      height: page.controlSmallSize,
                     ),
                   ),
                 ),
@@ -615,18 +622,14 @@ class _PreferenceThemeSwatchesState<T>
         child: LayoutBuilder(
           builder: (context, constraints) {
             double limit = constraints.maxWidth;
-            // Keep natural wrapping for previews with different dimensions.
             if (limit.isFinite && options.isNotEmpty) {
-              final size = options.first.variables.controlSmallSize;
-              if (options.every((o) => o.variables.controlSmallSize == size)) {
-                final stride = size * 1.5 + gap;
-                final capacity = ((limit + gap) / stride).floor().clamp(
-                  1,
-                  options.length,
-                );
-                final rows = (options.length / capacity).ceil();
-                limit = (options.length / rows).ceil() * stride - gap;
-              }
+              final stride = page.controlSmallSize * 1.5 + gap;
+              final capacity = ((limit + gap) / stride).floor().clamp(
+                1,
+                options.length,
+              );
+              final rows = (options.length / capacity).ceil();
+              limit = (options.length / rows).ceil() * stride - gap;
             }
             return Align(
               alignment: AlignmentDirectional.centerEnd,
@@ -660,9 +663,13 @@ class _ThemeSwatchPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final Rect rect = Offset.zero & size;
+    final double radius = page.controlSmallRadius.clamp(
+      0.0,
+      size.shortestSide / 2,
+    );
     final RRect window = RRect.fromRectAndRadius(
       rect,
-      const Radius.circular(_themeSwatchRadius),
+      Radius.circular(radius),
     );
     final Paint paint = Paint();
     if (selected) {
@@ -673,16 +680,16 @@ class _ThemeSwatchPainter extends CustomPainter {
               .withValues(
                 alpha: descriptor.normalOpacity ?? 1,
               );
-      final RRect outer = RRect.fromRectAndRadius(
-        rect,
-        const Radius.circular(_themeSwatchRadius),
+      RRect ring(double spread) => RRect.fromRectAndRadius(
+        rect.inflate(spread),
+        Radius.circular(radius > 0 ? radius + spread : 0),
       );
       canvas.drawRRect(
-        outer.inflate(page.strokeHairline + page.strokeControl),
+        ring(page.strokeHairline + page.strokeControl),
         paint..color = border,
       );
       canvas.drawRRect(
-        outer.inflate(page.strokeHairline),
+        ring(page.strokeHairline),
         paint..color = page.colorSurface,
       );
     }

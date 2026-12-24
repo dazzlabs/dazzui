@@ -8,6 +8,7 @@ import {
 } from 'react'
 
 import { cx } from '../lib/cx'
+import { DEFAULT_THEME, isThemeFamily, resolveThemeName } from '../lib/theme'
 import type { Tint } from '../lib/tint'
 import { Divider, type DividerProps } from './divider'
 import { SectionLabel } from './section-label'
@@ -266,10 +267,25 @@ export interface PreferenceThemeOption<T extends string = string> {
   /** The theme's name, in the tooltip and to a screen reader. */
   label: string
   /**
-   * The `data-theme` the swatch is drawn in; `value` when left out. An empty
-   * string is the theme `:root` holds, which has no selector of its own.
+   * The theme family or concrete `data-theme` the swatch is drawn in; `value`
+   * when left out. A family name (such as `'lime'` or `'cobalt'`) adapts to
+   * the surrounding light/dark theme; a concrete theme name (`'nocturne-dark'`)
+   * or empty string (`:root`) stays pinned.
    */
   theme?: string
+}
+
+function readHostDark(element: Element | null): boolean {
+  const themed = element?.closest('[data-theme]')
+  const name = themed?.getAttribute('data-theme')
+  if (name) {
+    if (name.endsWith('-dark')) return true
+    if (name.endsWith('-light')) return false
+  }
+  if (element && typeof getComputedStyle === 'function') {
+    return getComputedStyle(element).colorScheme === 'dark'
+  }
+  return false
 }
 
 export interface PreferenceThemeSwatchesProps<
@@ -305,7 +321,27 @@ export function PreferenceThemeSwatches<T extends string = string>({
 }: PreferenceThemeSwatchesProps<T>) {
   const [own, setOwn] = useState(defaultValue)
   const current = value ?? own
+  const rootRef = useRef<HTMLDivElement>(null)
   const run = useRef<HTMLDivElement>(null)
+  const [hostDark, setHostDark] = useState(() =>
+    typeof document !== 'undefined'
+      ? readHostDark(document.documentElement)
+      : false
+  )
+  useLayoutEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    const sync = () => setHostDark(readHostDark(root))
+    sync()
+    const observer = new MutationObserver(sync)
+    for (let node: Element | null = root; node; node = node.parentElement) {
+      observer.observe(node, {
+        attributes: true,
+        attributeFilter: ['data-theme'],
+      })
+    }
+    return () => observer.disconnect()
+  }, [])
   useLayoutEffect(() => {
     const list = run.current
     const container = list?.parentElement
@@ -348,14 +384,20 @@ export function PreferenceThemeSwatches<T extends string = string>({
   }, [options])
   return (
     <div
+      ref={rootRef}
       role="radiogroup"
       className={cx('dz-preference-themes', className)}
       {...props}
     >
       <div ref={run} className="dz-preference-themes__options">
         {options.map(option => {
-          const theme = option.theme ?? option.value
-          const atRoot = theme === ''
+          const raw = option.theme ?? option.value
+          const family = isThemeFamily(raw)
+          const resolved = family
+            ? resolveThemeName(raw, hostDark ? 'dark' : 'light')
+            : raw
+          const atRoot = raw === '' || (family && resolved === DEFAULT_THEME)
+          const dataTheme = atRoot ? '' : resolved
           return (
             <Tooltip key={option.value} label={option.label}>
               <button
@@ -371,7 +413,7 @@ export function PreferenceThemeSwatches<T extends string = string>({
               >
                 <span
                   className="dz-preference-themes__window"
-                  data-theme={theme}
+                  data-theme={dataTheme}
                   data-theme-preview={atRoot ? '' : undefined}
                   aria-hidden
                 >

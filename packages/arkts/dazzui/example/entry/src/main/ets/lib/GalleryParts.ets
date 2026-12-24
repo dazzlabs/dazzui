@@ -62,9 +62,10 @@ export struct GalleryThemeTile {
       }.width('100%')
     }.width('100%').padding(0).stateEffect(false)
       .backgroundColor(this.tokens.color('surface'))
+      .borderRadius(this.tokens.metric('radius.large'))
       .border({ width: this.tokens.metric('stroke.hairline'),
         color: this.selected ? this.tokens.color('primary.600') : this.tokens.color('border'),
-        radius: this.tokens.metric('control.container.radius') })
+        radius: this.tokens.metric('radius.large') })
       .clip(true).accessibilityText(this.title)
       .accessibilityChecked(this.selected).onClick(() => this.onChoose())
   }

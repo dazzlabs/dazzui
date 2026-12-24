@@ -62,6 +62,17 @@ internal static class PreferenceThemeSwatchesTests
             $"The page theme changed the preview palette: {((SolidColorBrush)firstWindow.Background).Color} instead of {light.Color("color.surface")}.");
         Check(Math.Abs(width - control.ActualWidth) < 0.1,
             $"The page theme changed preview geometry: {width} to {control.ActualWidth}; swatches {radios[0].ActualWidth}, {radios[1].ActualWidth}.");
+        foreach (var (themeName, expectedRadius) in new[] { ("lime-light", 12.0), ("cobalt-light", 8.0), ("graphite-light", 7.0), ("omarchy-tokyo-night-light", 0.0) })
+        {
+            scope.Theme = new UI.Theme(themeName);
+            await Task.Delay(50);
+            shell.UpdateLayout();
+            Check(radios.All(radio => radio.CornerRadius.TopLeft == expectedRadius),
+                $"{themeName}: swatch corner radius did not follow control.small.radius ({expectedRadius}).");
+        }
+        scope.Theme = new UI.Theme("lime-light");
+        await Task.Delay(50);
+        shell.UpdateLayout();
         control.Value = "paper";
         Check(radios[0].IsChecked == true && radios[1].IsChecked == false, "External value updates were ignored.");
         control.ValueChanged += (_, _) => control.Value = "paper";
@@ -84,17 +95,23 @@ internal static class PreferenceThemeSwatchesTests
         shell.UpdateLayout();
         var generated = Walk(scene).OfType<UI.PreferenceThemeSwatches>().Single();
         var generatedRadios = Walk(generated).OfType<RadioButton>().ToArray();
-        Check(generated.Options.Count == 6 && generated.Value == "lime-light",
+        Check(generated.Options.Count == 6 && generated.Value == "lime",
             "The generated React theme example lost its options or initial value.");
-        for (var i = 0; i < generated.Options.Count; i++)
+        foreach (var (hostTheme, suffix) in new[] { ("lime-light", "light"), ("cobalt-dark", "dark") })
         {
-            var option = generated.Options[i];
-            var preview = Walk(generatedRadios[i]).OfType<Border>().First(border => border.Child is Grid);
-            var id = option.Theme ?? option.Value;
-            var expected = new UI.Theme(id.Length == 0 ? "lime-light" : id);
-            Check(((SolidColorBrush)preview.Background).Color == expected.Color("color.surface"),
-                $"The generated {option.Label} swatch did not resolve its own theme.");
+            shell.Choose(ThemeChoice.Parse(hostTheme));
+            await Task.Delay(60);
+            shell.UpdateLayout();
+            for (var i = 0; i < generated.Options.Count; i++)
+            {
+                var option = generated.Options[i];
+                var preview = Walk(generatedRadios[i]).OfType<Border>().First(border => border.Child is Grid);
+                var expected = new UI.Theme($"{option.Value}-{suffix}");
+                Check(((SolidColorBrush)preview.Background).Color == expected.Color("color.surface"),
+                    $"The generated {option.Label} swatch did not adapt to {hostTheme}.");
+            }
         }
+        shell.Choose(ThemeChoice.Default);
         await SmokeTest.SaveAsync(scene, output, "theme-swatches-story.png");
     }
 }

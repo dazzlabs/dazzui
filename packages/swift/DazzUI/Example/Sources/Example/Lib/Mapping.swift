@@ -419,9 +419,21 @@ let components: [String: ComponentBuilder] = [
   "Preferences": { n in AnyView(Preferences { n.kids }) },
   "PreferenceThemeSwatches": { n in
     let options: [PreferenceThemeOption<String>] = (n["options"].array ?? []).map { option in
-      let palette = option["theme"].map { ThemeName(rawValue: $0.text) ?? .limeLight }
-      return PreferenceThemeOption(value: option["value"]?.text ?? "",
-        label: option["label"]?.text ?? "", theme: palette)
+      let value = option["value"]?.text ?? ""
+      let label = option["label"]?.text ?? ""
+      if let rawTheme = option["theme"]?.text {
+        if rawTheme.isEmpty {
+          return PreferenceThemeOption(value: value, label: label, theme: .limeLight)
+        }
+        if let exact = ThemeName(rawValue: rawTheme) {
+          return PreferenceThemeOption(value: value, label: label, theme: exact)
+        }
+        if let family = DazzUI.ThemeFamily(rawValue: rawTheme) {
+          return PreferenceThemeOption(value: value, label: label, family: family)
+        }
+        return PreferenceThemeOption(value: value, label: label, theme: .limeLight)
+      }
+      return PreferenceThemeOption(value: value, label: label)
     }
     return bound(n, onChange: "onValueChange", fallback: "defaultValue", initial: "",
       read: { $0.text }, write: Value.string) { value in

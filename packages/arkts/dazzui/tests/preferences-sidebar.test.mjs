@@ -55,12 +55,9 @@ const {
   isAppearanceMode,
   isDarkTheme,
 } = load('src/main/ets/foundation/ThemeAppearance.ets')
-const {
-  SWATCH_CORNER_RADIUS,
-  resolveSwatchThemeName,
-  resolveSwatchPalette,
-  swatchRunWidth,
-} = load('src/main/ets/foundation/PreferenceSwatchesData.ets')
+const { resolveSwatchThemeName, resolveSwatchPalette, swatchRunWidth } = load(
+  'src/main/ets/foundation/PreferenceSwatchesData.ets'
+)
 const {
   clampSidebarWidth,
   resolveSidebarBounds,
@@ -91,6 +88,18 @@ test('theme swatch resolution isolates each swatch palette while keeping selecti
   assert.equal(
     resolveSwatchThemeName({ value: 'lime', label: 'Lime', theme: '' }),
     'lime-light'
+  )
+  assert.equal(
+    resolveSwatchThemeName({ value: 'lime', label: 'Lime' }, 'cobalt-light'),
+    'lime-light'
+  )
+  assert.equal(
+    resolveSwatchThemeName({ value: 'lime', label: 'Lime' }, 'cobalt-dark'),
+    'lime-dark'
+  )
+  assert.equal(
+    resolveSwatchThemeName({ value: 'cobalt', label: 'Cobalt' }, 'lime-dark'),
+    'cobalt-dark'
   )
   assert.equal(
     resolveSwatchThemeName({
@@ -128,9 +137,12 @@ test('theme swatch resolution isolates each swatch palette while keeping selecti
   assert.equal(palette.border, limeLight.color('border-strong'))
   assert.equal(palette.ink, limeLight.color('content'))
   assert.equal(palette.accent, limeLight.color('primary.500'))
-  assert.equal(palette.radius, SWATCH_CORNER_RADIUS)
-  assert.equal(palette.swatchHeight, limeLight.size('small'))
-  assert.equal(palette.swatchWidth, limeLight.size('small') * 1.5)
+  assert.equal(
+    palette.radius,
+    Math.min(outer.metric('control.small.radius'), outer.size('small') / 2)
+  )
+  assert.equal(palette.swatchHeight, outer.size('small'))
+  assert.equal(palette.swatchWidth, outer.size('small') * 1.5)
   assert.equal(palette.ringGap, outer.metric('stroke.hairline'))
   assert.equal(palette.ringGapColor, outer.color('surface'))
   assert.equal(palette.ringStroke, outer.metric('stroke.control'))
@@ -138,6 +150,18 @@ test('theme swatch resolution isolates each swatch palette while keeping selecti
     palette.ringColor,
     outer.paint('outlined', 'border', 'normal', 'primary')
   )
+  for (const [themeName, expectedRadius] of [
+    ['lime-light', 12],
+    ['cobalt-light', 8],
+    ['graphite-light', 7],
+    ['omarchy-tokyo-night-light', 0],
+  ]) {
+    const resolved = resolveSwatchPalette(
+      { value: 'lime', label: 'Lime', theme: 'lime-light' },
+      new DazzTokens(themeName)
+    )
+    assert.equal(resolved.radius, expectedRadius, themeName)
+  }
 })
 
 test('resizable sidebar width helpers clamp, reverse right-side drag, reset and step by keyboard', () => {

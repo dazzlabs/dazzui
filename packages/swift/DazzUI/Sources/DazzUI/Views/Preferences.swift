@@ -650,20 +650,51 @@ public struct PreferenceThemeOption<Value: Hashable>: Identifiable {
   public var value: Value
   public var label: String
   public var theme: ThemeName?
+  public var family: ThemeFamily?
   public var id: Value { value }
 
   public init(value: Value, label: String, theme: ThemeName? = nil) {
     self.value = value
     self.label = label
     self.theme = theme
+    self.family = nil
+  }
+
+  public init(value: Value, label: String, family: ThemeFamily) {
+    self.value = value
+    self.label = label
+    self.theme = nil
+    self.family = family
   }
 
   var variables: ThemeVariables {
-    (theme ?? ThemeName(rawValue: String(describing: value)) ?? .cobaltLight).variables
+    variables(dark: false)
+  }
+
+  func variables(dark: Bool) -> ThemeVariables {
+    if let theme { return theme.variables }
+    if let family { return family.themeName(dark: dark).variables }
+    if let valueFamily = value as? ThemeFamily {
+      return valueFamily.themeName(dark: dark).variables
+    }
+    let raw = String(describing: value)
+    if let exact = ThemeName(rawValue: raw) {
+      return exact.variables
+    }
+    if let parsedFamily = ThemeFamily(rawValue: raw) {
+      return parsedFamily.themeName(dark: dark).variables
+    }
+    return ThemeName.cobaltLight.variables
   }
 }
 
 public extension PreferenceThemeOption where Value == ThemeFamily {
+  /// Creates a swatch option for a typed ``ThemeFamily`` that follows the
+  /// surrounding theme's light/dark appearance.
+  init(family: ThemeFamily) {
+    self.init(value: family, label: family.displayName, family: family)
+  }
+
   /// Creates a swatch option for a typed ``ThemeFamily``, previewed in the
   /// specified light/dark half.
   init(family: ThemeFamily, dark: Bool) {
@@ -724,8 +755,8 @@ private struct PreferenceSwatch<Value: Hashable>: View {
 
   var body: some View {
     let outer = page.vars
-    let vars = option.variables
-    let radius = outer.radiusLarge
+    let vars = option.variables(dark: page.colorScheme == .dark)
+    let radius = min(outer.controlSmallRadius, outer.controlSmallSize / 2)
     Tooltip {
       Text(option.label)
     } content: {
@@ -762,12 +793,14 @@ private struct PreferenceSwatch<Value: Hashable>: View {
           if selected {
             let gap = outer.strokeHairline
             let stroke = outer.strokeControl
-            RoundedRectangle(cornerRadius: radius + gap + stroke / 2)
+            let outerRadius = radius > 0 ? radius + gap + stroke / 2 : 0
+            let gapRadius = radius > 0 ? radius + gap : 0
+            RoundedRectangle(cornerRadius: outerRadius)
               .stroke(outer.controlColor(.outlined, .border,
                 tint: .primary, state: .normal), lineWidth: stroke)
               .padding(-gap - stroke / 2)
               .background {
-                RoundedRectangle(cornerRadius: radius + gap)
+                RoundedRectangle(cornerRadius: gapRadius)
                   .stroke(outer.colorSurface, lineWidth: gap)
                   .padding(-gap / 2)
               }

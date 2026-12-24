@@ -12,12 +12,12 @@ import type { StoryExtension } from '../../lib/story'
 // The native ports resolve each swatch's own palette from their token tables.
 
 const THEMES = [
-  { value: 'lime-light', label: 'Lime', theme: '' },
-  { value: 'cobalt-light', label: 'Cobalt' },
-  { value: 'frost-light', label: 'Frost' },
-  { value: 'graphite-light', label: 'Graphite' },
-  { value: 'ember-light', label: 'Ember' },
-  { value: 'nocturne-light', label: 'Nocturne' },
+  { value: 'lime', label: 'Lime' },
+  { value: 'cobalt', label: 'Cobalt' },
+  { value: 'frost', label: 'Frost' },
+  { value: 'graphite', label: 'Graphite' },
+  { value: 'ember', label: 'Ember' },
+  { value: 'nocturne', label: 'Nocturne' },
 ]
 
 const extension: StoryExtension = {
@@ -26,7 +26,7 @@ const extension: StoryExtension = {
   examples: [
     {
       title: 'Choosing a theme',
-      note: 'Each swatch is drawn in its own theme, whatever the page is in.',
+      note: 'Each swatch follows the page’s light or dark appearance while keeping its own family palette.',
       Demo: () => (
         <Col width="32rem">
           <Preferences>
@@ -35,7 +35,7 @@ const extension: StoryExtension = {
                 <PreferenceThemeSwatches
                   aria-label="Theme"
                   options={THEMES}
-                  defaultValue="lime-light"
+                  defaultValue="lime"
                 />
               </PreferenceRow>
               <PreferenceRow title="Follow the system">

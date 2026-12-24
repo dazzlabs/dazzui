@@ -420,7 +420,7 @@
   height: var(--control-small-size);
   display: block;
   box-sizing: border-box;
-  border-radius: var(--radius-large);
+  border-radius: var(--control-small-radius);
   cursor: pointer;
 }
 

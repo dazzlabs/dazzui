@@ -277,11 +277,15 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   match the provider and supply a response-specific nonce for Base UI styles.
 - `PreferenceThemeSwatches` is also available on Flutter, macOS SwiftUI and
   WinUI 3. Each option has a value, an accessible label and an optional theme
-  override; omitting that override uses the value as the theme name. The
-  miniature window reads its own generated palette and geometry, while the
-  selection ring and the gap between swatches use the surrounding theme.
-  In React and SwiftUI, the page sets the preview frame size and corner
-  radius so all options line up even when their palettes differ.
+  override; omitting that override uses the value as the theme or family name.
+  A theme family name (such as `lime` or `cobalt`) adapts to the surrounding
+  light or dark appearance, while a concrete light/dark theme name (or empty
+  string for `:root`) stays pinned. The miniature window reads its own
+  generated palette and geometry, while the selection ring and the gap
+  between swatches use the surrounding theme. The page sets the preview frame
+  size and corner radius (`control.small.radius`, aligned with buttons and
+  clamped to a pill where needed) so all options line up and follow the
+  active theme even when their palettes differ.
   Selecting reports a value rather than applying a theme to the app. Native
   previews wrap at the trailing edge of narrow preference rows. Flutter and
   SwiftUI accept controlled or default values; WinUI exposes a bindable

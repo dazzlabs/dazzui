@@ -153,8 +153,7 @@ internal sealed class ThemeTile : Surface
     /// <summary>The option card's recipe: tinted and outlined in the accent when chosen.</summary>
     private void Paint()
     {
-        // One radius for every family, whatever the family's own scale says.
-        const double radius = 8;
+        var radius = Theme.Number("radius.large");
         var hairline = Theme.Number("stroke.control");
         CornerRadius = new CornerRadius(radius);
         BorderThickness = new Thickness(hairline);

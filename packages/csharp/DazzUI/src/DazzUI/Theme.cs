@@ -73,6 +73,7 @@ public sealed class Theme
     public bool IsDark { get; }
     public FontFamily CodeFont => PlatformFonts.Code;
     public static IReadOnlyList<string> Names => Loaded.Order;
+    public static bool Has(string name) => Themes.ContainsKey(name);
     public static Theme Default { get; } = new("lime-light");
 
     public Theme(string name, ThemeSizing sizing = ThemeSizing.Design, ThemeVariant variant = ThemeVariant.Tinted)

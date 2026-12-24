@@ -199,7 +199,7 @@ struct PreferenceThemeSwatch {
             .border({
               width: this.palette.ringGap,
               color: this.palette.ringGapColor,
-              radius: this.palette.radius + this.palette.ringGap,
+              radius: this.palette.radius > 0 ? this.palette.radius + this.palette.ringGap : 0,
             })
             .hitTestBehavior(HitTestMode.None)
             .touchable(false)
@@ -217,9 +217,11 @@ struct PreferenceThemeSwatch {
               width: this.palette.ringStroke,
               color: this.palette.ringColor,
               radius:
-                this.palette.radius +
-                this.palette.ringGap +
-                this.palette.ringStroke,
+                this.palette.radius > 0
+                  ? this.palette.radius +
+                    this.palette.ringGap +
+                    this.palette.ringStroke
+                  : 0,
             })
             .hitTestBehavior(HitTestMode.None)
             .touchable(false)

@@ -240,4 +240,92 @@ void main() {
       lessThan(tester.getRect(swatches).left),
     );
   });
+
+  testWidgets('swatch corner radius follows the active theme', (tester) async {
+    for (final (theme, expected) in [
+      (ThemeData.limeLight(), 12.0),
+      (ThemeData.cobaltLight(), 8.0),
+      (ThemeData.graphiteLight(), 7.0),
+      (
+        ThemeData.limeLight().copyWith(
+          vars: themeVariablesByName['omarchy-tokyo-night-light']!,
+        ),
+        0.0,
+      ),
+    ]) {
+      await tester.pumpWidget(
+        host(
+          const Center(
+            child: PreferenceThemeSwatches(
+              options: options,
+              value: 'paper',
+            ),
+          ),
+          theme: theme,
+        ),
+      );
+      for (final pressable in tester.widgetList<Pressable>(
+        find.byType(Pressable),
+      )) {
+        expect(
+          pressable.borderRadius,
+          BorderRadius.circular(expected),
+          reason: '${theme.vars.controlSmallRadius}',
+        );
+      }
+    }
+  });
+
+  testWidgets('family options adapt to light and dark themes', (tester) async {
+    const families = [
+      PreferenceThemeOption(value: 'lime', label: 'Lime'),
+      PreferenceThemeOption(value: 'cobalt', label: 'Cobalt'),
+    ];
+    final boundaryKey = GlobalKey();
+    Future<List<int>> pixel(int x, int y) async =>
+        (await tester.runAsync(() async {
+          final boundary =
+              boundaryKey.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary;
+          final image = await boundary.toImage();
+          final bytes = (await image.toByteData(
+            format: ui.ImageByteFormat.rawRgba,
+          ))!;
+          final offset = (y * image.width + x) * 4;
+          final result = bytes.buffer.asUint8List().sublist(offset, offset + 3);
+          image.dispose();
+          return result;
+        }))!;
+    List<int> rgb(Color color) => [
+      (color.r * 255).round(),
+      (color.g * 255).round(),
+      (color.b * 255).round(),
+    ];
+    Widget buildFor(ThemeData theme) => host(
+      Center(
+        child: RepaintBoundary(
+          key: boundaryKey,
+          child: const PreferenceThemeSwatches(
+            options: families,
+            value: 'lime',
+          ),
+        ),
+      ),
+      theme: theme,
+    );
+    await tester.pumpWidget(buildFor(ThemeData.cobaltLight()));
+    await tester.pump();
+    expect(await pixel(4, 12), rgb(themeVariables.colorSurfaceColumn));
+    expect(
+      await pixel(46, 12),
+      rgb(themeVariablesCobaltLight.colorSurfaceColumn),
+    );
+    await tester.pumpWidget(buildFor(ThemeData.cobaltDark()));
+    await tester.pump();
+    expect(await pixel(4, 12), rgb(themeVariablesLimeDark.colorSurfaceColumn));
+    expect(
+      await pixel(46, 12),
+      rgb(themeVariablesCobaltDark.colorSurfaceColumn),
+    );
+  });
 }

@@ -338,7 +338,7 @@ pub const STORY: &str = r#"
     },
     {
       "title": "Choosing a theme",
-      "note": "Each swatch is drawn in its own theme, whatever the page is in.",
+      "note": "Each swatch follows the page’s light or dark appearance while keeping its own family palette.",
       "demo": {
         "content": {
           "$el": "Col",
@@ -367,32 +367,31 @@ pub const STORY: &str = r#"
                             "aria-label": "Theme",
                             "options": [
                               {
-                                "value": "lime-light",
-                                "label": "Lime",
-                                "theme": ""
+                                "value": "lime",
+                                "label": "Lime"
                               },
                               {
-                                "value": "cobalt-light",
+                                "value": "cobalt",
                                 "label": "Cobalt"
                               },
                               {
-                                "value": "frost-light",
+                                "value": "frost",
                                 "label": "Frost"
                               },
                               {
-                                "value": "graphite-light",
+                                "value": "graphite",
                                 "label": "Graphite"
                               },
                               {
-                                "value": "ember-light",
+                                "value": "ember",
                                 "label": "Ember"
                               },
                               {
-                                "value": "nocturne-light",
+                                "value": "nocturne",
                                 "label": "Nocturne"
                               }
                             ],
-                            "defaultValue": "lime-light"
+                            "defaultValue": "lime"
                           },
                           "$at": 3
                         }
