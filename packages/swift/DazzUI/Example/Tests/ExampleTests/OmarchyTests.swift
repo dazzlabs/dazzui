@@ -328,6 +328,29 @@ final class OmarchyTests: XCTestCase {
     XCTAssertNotNil(appHost.bitmapImageRepForCachingDisplay(in: appHost.bounds))
   }
 
+  func testLowContrastPalettesDeriveWithoutCrashing() throws {
+    let cases: [(String, String, Bool)] = [
+      ("#808080", "#808080", true),
+      ("#808080", "#808080", false),
+      ("#101010", "#121212", true),
+      ("#f5f5f5", "#f3f3f3", false),
+    ]
+    for (bg, fg, dark) in cases {
+      let toml = """
+      mode = "\(dark ? "dark" : "light")"
+      background = "\(bg)"
+      foreground = "\(fg)"
+      accent = "#3366cc"
+      """
+      let palette = try XCTUnwrap(OmarchyPalette.parse(toml, name: "low-contrast"))
+      let vars = palette.themeVariables
+      XCTAssertEqual(argbHex(vars.colorSurface), argbHex(palette.background))
+      XCTAssertEqual(argbHex(vars.colorContent), argbHex(palette.foreground))
+      XCTAssertEqual(vars.colorSurfaceGrouped.srgbBytes.a, 0xFF)
+      XCTAssertEqual(palette.opposite.themeVariables.colorSurfaceGrouped.srgbBytes.a, 0xFF)
+    }
+  }
+
   private func makeTempDirectory() throws -> URL {
     let url = FileManager.default.temporaryDirectory
       .appendingPathComponent("dazzui-omarchy-\(UUID().uuidString)")
@@ -369,6 +392,7 @@ final class OmarchyTests: XCTestCase {
       v.colorSurfaceOverlay,
       v.colorSurfaceChrome,
       v.colorSurfaceColumn,
+      v.colorSurfaceGrouped,
       v.colorContent,
       v.colorContentSecondary,
       v.colorContentNav,

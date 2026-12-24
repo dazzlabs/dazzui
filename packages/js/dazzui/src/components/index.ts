@@ -410,7 +410,14 @@ export {
 } from './toolbar'
 export { Tooltip, type TooltipProps, TooltipProvider } from './tooltip'
 export { Text, Heading, type TextProps, type HeadingProps } from './typography'
-export { Tree, type TreeNode, type TreeProps, type TreeSize } from './tree'
+export {
+  computeTreeCheckCounts,
+  Tree,
+  type TreeCheckCounts,
+  type TreeNode,
+  type TreeProps,
+  type TreeSize,
+} from './tree'
 export {
   TreeDataGrid,
   type TreeDataGridProps,

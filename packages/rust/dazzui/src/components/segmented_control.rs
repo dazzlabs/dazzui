@@ -1,5 +1,6 @@
 //! A choice between a few segments that always has one.
 
+use crate::tokens::prelude::*;
 use std::rc::Rc;
 
 use gpui::{
@@ -210,7 +211,7 @@ impl RenderOnce for SegmentedControl {
                     .text_color(t.color_content_secondary.hsla())
                     .whitespace_nowrap()
                     .when(self.stretch, |this| this.flex_1())
-                    .when(pressed, |this| {
+                    .when(pressed && !item.disabled, |this| {
                         let this = this
                             .font_weight(t.label_medium.font_weight())
                             .shadow(shadows(t.shadow_2xs));
@@ -227,7 +228,12 @@ impl RenderOnce for SegmentedControl {
                     .children(label)
                     .when(visible, |this| this.child(kit::outline(t, radius - inset)));
                 if item.disabled {
-                    segment = segment.opacity(0.5).cursor_not_allowed();
+                    let disabled =
+                        ControlColors::resolve(t, Variant::Normal, Tint::Neutral, State::Disabled);
+                    segment = segment
+                        .bg(disabled.surface)
+                        .text_color(disabled.content)
+                        .cursor_not_allowed();
                 } else {
                     let handler = self.on_value_change.clone();
                     let value = item.value.clone();

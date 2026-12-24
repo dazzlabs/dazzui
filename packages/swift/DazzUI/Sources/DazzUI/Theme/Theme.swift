@@ -1,4 +1,3 @@
-import Foundation
 import SwiftUI
 
 /// The active theme: which one it is, and the variables it resolved to.
@@ -192,91 +191,82 @@ private final class ResolvedThemeCache: @unchecked Sendable {
   private static let omarchyLimit = 64
   private static let scalingLimit = 64
 
-  private let lock = NSLock()
-  private var designTables: [DesignKey: ResolvedTheme] = [:]
-  private var systemTables: [SystemKey: ResolvedTheme] = [:]
-  private var omarchyTables: [OmarchyKey: ResolvedTheme] = [:]
+  private struct State: Sendable {
+    var designTables: [DesignKey: ResolvedTheme] = [:]
+    var systemTables: [SystemKey: ResolvedTheme] = [:]
+    var omarchyTables: [OmarchyKey: ResolvedTheme] = [:]
+    var scaledTables: [ScaleKey: ResolvedTheme] = [:]
+  }
+
+  private let box = LockedBox(State())
 
   // Each cached value retains its base, so its identifier cannot be reused.
   private struct ScaleKey: Hashable {
     let base: ObjectIdentifier
     let factor: CGFloat
   }
-  private var scaledTables: [ScaleKey: ResolvedTheme] = [:]
 
   func scaled(_ base: ResolvedTheme, to factor: CGFloat) -> ResolvedTheme {
     let key = ScaleKey(base: ObjectIdentifier(base), factor: factor)
-    lock.lock()
-    if let hit = scaledTables[key] {
-      lock.unlock()
+    if let hit = box.withLock({ $0.scaledTables[key] }) {
       return hit
     }
-    lock.unlock()
     let made = ResolvedTheme(base: base, scaling: factor)
-    lock.lock()
-    defer { lock.unlock() }
-    if let raced = scaledTables[key] { return raced }
-    if scaledTables.count >= Self.scalingLimit { scaledTables.removeAll() }
-    scaledTables[key] = made
-    return made
+    return box.withLock { state in
+      if let raced = state.scaledTables[key] { return raced }
+      if state.scaledTables.count >= Self.scalingLimit { state.scaledTables.removeAll() }
+      state.scaledTables[key] = made
+      return made
+    }
   }
 
   func design(_ name: ThemeName, variant: ThemeVariant) -> ResolvedTheme {
     let key = DesignKey(name: name, variant: variant)
-    lock.lock()
-    if let hit = designTables[key] {
-      lock.unlock()
+    if let hit = box.withLock({ $0.designTables[key] }) {
       return hit
     }
-    lock.unlock()
     let made = ResolvedTheme(
       name.variables.withVariant(variant, colorScheme: name.colorScheme), metrics: nil)
-    lock.lock()
-    defer { lock.unlock() }
-    if let raced = designTables[key] { return raced }
-    designTables[key] = made
-    return made
+    return box.withLock { state in
+      if let raced = state.designTables[key] { return raced }
+      state.designTables[key] = made
+      return made
+    }
   }
 
   func system(
     _ name: ThemeName, variant: ThemeVariant, _ metrics: SystemSizingMetrics
   ) -> ResolvedTheme {
     let key = SystemKey(name: name, variant: variant, metrics: metrics)
-    lock.lock()
-    if let hit = systemTables[key] {
-      lock.unlock()
+    if let hit = box.withLock({ $0.systemTables[key] }) {
       return hit
     }
-    lock.unlock()
     let made = ResolvedTheme(
       name.variables.withVariant(variant, colorScheme: name.colorScheme)
         .resolvingSystemSizing(metrics),
       metrics: metrics)
-    lock.lock()
-    defer { lock.unlock() }
-    if let raced = systemTables[key] { return raced }
-    if systemTables.count >= Self.systemLimit { systemTables.removeAll() }
-    systemTables[key] = made
-    return made
+    return box.withLock { state in
+      if let raced = state.systemTables[key] { return raced }
+      if state.systemTables.count >= Self.systemLimit { state.systemTables.removeAll() }
+      state.systemTables[key] = made
+      return made
+    }
   }
 
   func omarchy(_ palette: OmarchyPalette, variant: ThemeVariant) -> ResolvedTheme {
     let key = OmarchyKey(palette: palette, variant: variant)
-    lock.lock()
-    if let hit = omarchyTables[key] {
-      lock.unlock()
+    if let hit = box.withLock({ $0.omarchyTables[key] }) {
       return hit
     }
-    lock.unlock()
     let made = ResolvedTheme(
       palette.themeVariables.withVariant(variant, colorScheme: palette.colorScheme),
       metrics: nil, omarchy: palette)
-    lock.lock()
-    defer { lock.unlock() }
-    if let raced = omarchyTables[key] { return raced }
-    if omarchyTables.count >= Self.omarchyLimit { omarchyTables.removeAll() }
-    omarchyTables[key] = made
-    return made
+    return box.withLock { state in
+      if let raced = state.omarchyTables[key] { return raced }
+      if state.omarchyTables.count >= Self.omarchyLimit { state.omarchyTables.removeAll() }
+      state.omarchyTables[key] = made
+      return made
+    }
   }
 }
 

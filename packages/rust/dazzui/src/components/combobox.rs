@@ -8,6 +8,7 @@
 //! edits the query, which narrows the list. Base UI does this on the web;
 //! the rows are never focused, only highlighted.
 
+use crate::tokens::prelude::*;
 use std::rc::Rc;
 
 use gpui::{

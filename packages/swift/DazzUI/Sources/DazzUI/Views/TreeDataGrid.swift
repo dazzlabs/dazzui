@@ -63,7 +63,6 @@ public struct TreeDataGrid: View {
 
   @State private var expanded: [String]
   @State private var ownSelection: Set<String> = []
-  @State private var hovered: String?
   @State private var active: String?
   @State private var anchor: String?
   @State private var editID: String?
@@ -72,7 +71,7 @@ public struct TreeDataGrid: View {
   @State private var descending = false
   @State private var widths: [String: CGFloat] = [:]
   @State private var initialWidth: CGFloat?
-  @State private var cache = TreeRowsCache()
+  @State private var cache = TreeDataGridCache()
   @State private var dragScope = UUID().uuidString + ":"
   @Environment(\.theme) private var theme
   @FocusState private var focused: Bool
@@ -102,17 +101,13 @@ public struct TreeDataGrid: View {
   }
 
   private var rows: TreeRows {
-    guard let before = columns.first(where: { $0.id == sortID })?.before else {
-      return cache.rows(for: items, expanded: expanded)
-    }
-    func sorted(_ nodes: [TreeNode]) -> [TreeNode] {
-      nodes.sorted { descending ? before($1, $0) : before($0, $1) }.map { node in
-        var copy = node
-        if let children = node.children { copy.children = sorted(children) }
-        return copy
-      }
-    }
-    return TreeRows(sorted(items), expanded: expanded)
+    cache.rows(
+      for: items,
+      sortID: sortID,
+      descending: descending,
+      columns: columns,
+      expanded: expanded
+    )
   }
 
   private func toggle(_ id: String) {
@@ -168,6 +163,7 @@ public struct TreeDataGrid: View {
   public var body: some View {
     let vars = theme.vars
     let visible = rows
+    let leafCounts = interactions.checked.map { cache.leafCounts(for: items, checked: $0.wrappedValue) }
     let grid = !columns.isEmpty
     let radius = grid ? vars.radiusLarge : 0
     let minWidth = columns.reduce(CGFloat.zero) { $0 + width($1) }
@@ -177,7 +173,7 @@ public struct TreeDataGrid: View {
           LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
             Section {
               ForEach(visible) { row in
-                line(row, in: visible)
+                line(row, in: visible, leafCounts: leafCounts)
               }
             } header: {
               if grid { header }
@@ -270,7 +266,189 @@ public struct TreeDataGrid: View {
     draft = node.label
   }
 
-  private func name(_ row: TreeRow) -> some View {
+  private func line(
+    _ row: TreeRow,
+    in rows: TreeRows,
+    leafCounts: [String: TreeLeafCount]?
+  ) -> some View {
+    let chosen = selected.contains(row.id)
+    let isEditing = editID == row.id
+    let count = leafCounts.map { $0[row.id] ?? TreeLeafCount(total: 0, checked: 0) }
+    return TreeDataGridRowView(
+      row: row,
+      columns: columns,
+      widths: widths,
+      height: height,
+      size: size,
+      tint: tint,
+      chosen: chosen,
+      isFocusedActive: focused && editID == nil && row.id == active,
+      leafCount: count,
+      isEditing: isEditing,
+      draft: $draft,
+      editingFocus: $editing,
+      canMove: interactions.move != nil && row.node.enabled && editID == nil,
+      dragPayload: dragScope + row.id,
+      onToggle: {
+        if row.node.enabled && row.node.isBranch { toggle(row.id) }
+      },
+      onCheck: { check(row.node) },
+      onBeginEdit: { beginEdit(row.node) },
+      onCommitEdit: {
+        let trimmed = draft.trimmedWhitespace
+        if !trimmed.isEmpty && trimmed != row.node.label {
+          interactions.rename?(row.id, trimmed)
+        }
+        editID = nil
+      },
+      onCancelEdit: { editID = nil },
+      onTap: {
+        choose(row, in: rows)
+        if row.node.enabled && row.node.isBranch && !interactions.multiple { toggle(row.id) }
+      },
+      onDrop: { payload, y in
+        guard payload.hasPrefix(dragScope) else { return false }
+        let id = String(payload.dropFirst(dragScope.count))
+        guard let source = rows.firstIndex(where: { $0.id == id }),
+          let target = rows.firstIndex(where: { $0.id == row.id }), source != target
+        else { return false }
+        if source < target && rows[(source + 1)...target].allSatisfy({ $0.level > rows[source].level }) {
+          return false
+        }
+        let inside = row.node.isBranch && y > height / 4 && y < height * 0.75
+        interactions.move?(id, row.id, inside ? .inside : y < height / 2 ? .before : .after)
+        return true
+      }
+    )
+  }
+}
+
+private struct TreeLeafCount {
+  let total: Int
+  let checked: Int
+}
+
+/// Caches sorted tree items, flattened `TreeRows`, and bottom-up O(N)
+/// descendant leaf counts so hover and partial updates stay O(1) per row.
+private final class TreeDataGridCache {
+  private let rowsCache = TreeRowsCache()
+  private var sortSource: [TreeNode]?
+  private var cachedSortID: String?
+  private var cachedDescending = false
+  private var sortedItems: [TreeNode] = []
+
+  private var leafSource: [TreeNode]?
+  private var cachedChecked: Set<String>?
+  private var cachedLeafCounts: [String: TreeLeafCount] = [:]
+
+  private static func sameStorage(_ a: [TreeNode]?, _ b: [TreeNode]) -> Bool {
+    guard let a, a.count == b.count else { return false }
+    return a.withUnsafeBufferPointer { orig in
+      b.withUnsafeBufferPointer { orig.baseAddress == $0.baseAddress }
+    }
+  }
+
+  func rows(
+    for items: [TreeNode],
+    sortID: String?,
+    descending: Bool,
+    columns: [TreeDataGridColumn],
+    expanded: [String]
+  ) -> TreeRows {
+    guard let sortID, let before = columns.first(where: { $0.id == sortID })?.before else {
+      sortSource = nil
+      cachedSortID = nil
+      sortedItems = []
+      return rowsCache.rows(for: items, expanded: expanded)
+    }
+    if !Self.sameStorage(sortSource, items)
+      || cachedSortID != sortID
+      || cachedDescending != descending
+    {
+      func sorted(_ nodes: [TreeNode]) -> [TreeNode] {
+        nodes.sorted { descending ? before($1, $0) : before($0, $1) }.map { node in
+          var copy = node
+          if let children = node.children { copy.children = sorted(children) }
+          return copy
+        }
+      }
+      sortSource = items
+      cachedSortID = sortID
+      cachedDescending = descending
+      sortedItems = sorted(items)
+    }
+    return rowsCache.rows(for: sortedItems, expanded: expanded)
+  }
+
+  func leafCounts(for items: [TreeNode], checked: Set<String>) -> [String: TreeLeafCount] {
+    if Self.sameStorage(leafSource, items), cachedChecked == checked {
+      return cachedLeafCounts
+    }
+    var counts: [String: TreeLeafCount] = [:]
+    counts.reserveCapacity(items.count)
+    @discardableResult
+    func visit(_ node: TreeNode) -> TreeLeafCount {
+      guard node.enabled && !node.loading else {
+        let zero = TreeLeafCount(total: 0, checked: 0)
+        counts[node.id] = zero
+        return zero
+      }
+      guard let children = node.children, !children.isEmpty else {
+        let leaf = TreeLeafCount(total: 1, checked: checked.contains(node.id) ? 1 : 0)
+        counts[node.id] = leaf
+        return leaf
+      }
+      var total = 0
+      var marked = 0
+      for child in children {
+        let c = visit(child)
+        total += c.total
+        marked += c.checked
+      }
+      let branch = TreeLeafCount(total: total, checked: marked)
+      counts[node.id] = branch
+      return branch
+    }
+    for node in items { _ = visit(node) }
+    leafSource = items
+    cachedChecked = checked
+    cachedLeafCounts = counts
+    return counts
+  }
+}
+
+/// Isolated row view so hovering a row never invalidates `TreeDataGrid.body`.
+private struct TreeDataGridRowView: View {
+  let row: TreeRow
+  let columns: [TreeDataGridColumn]
+  let widths: [String: CGFloat]
+  let height: CGFloat
+  let size: TreeSize
+  let tint: Tint
+  let chosen: Bool
+  let isFocusedActive: Bool
+  let leafCount: TreeLeafCount?
+  let isEditing: Bool
+  @Binding var draft: String
+  var editingFocus: FocusState<Bool>.Binding
+  let canMove: Bool
+  let dragPayload: String
+  let onToggle: () -> Void
+  let onCheck: () -> Void
+  let onBeginEdit: () -> Void
+  let onCommitEdit: () -> Void
+  let onCancelEdit: () -> Void
+  let onTap: () -> Void
+  let onDrop: (String, CGFloat) -> Bool
+
+  @State private var hovered = false
+  @Environment(\.theme) private var theme
+
+  private func width(_ column: TreeDataGridColumn) -> CGFloat {
+    max(64, widths[column.id] ?? column.width)
+  }
+
+  private var nameCell: some View {
     let node = row.node
     let vars = theme.vars
     return HStack(spacing: vars.spacing1) {
@@ -280,38 +458,32 @@ public struct TreeDataGrid: View {
         .opacity(node.isBranch ? 1 : 0)
         .frame(width: vars.spacing4)
         .contentShape(Rectangle())
-        .onTapGesture { if node.enabled && node.isBranch { toggle(node.id) } }
+        .onTapGesture(perform: onToggle)
       if let icon = node.iconView { icon }
       else if let icon = node.icon { Icon(icon, size: vars.iconMedium) }
-      if let checked = interactions.checked {
-        let ids = leaves(node)
-        let count = ids.filter { checked.wrappedValue.contains($0) }.count
+      if let leafCount {
         Checkbox(
-          checked: count > 0 && count == ids.count,
-          indeterminate: count > 0 && count < ids.count,
-          onCheckedChange: { _ in check(node) }, size: .small, tint: tint, enabled: !ids.isEmpty
+          checked: leafCount.checked > 0 && leafCount.checked == leafCount.total,
+          indeterminate: leafCount.checked > 0 && leafCount.checked < leafCount.total,
+          onCheckedChange: { _ in onCheck() }, size: .small, tint: tint, enabled: leafCount.total > 0
         ) { EmptyView() }
         .accessibilityLabel(node.label)
       }
-      if editID == node.id {
+      if isEditing {
         SwiftUI.TextField("Rename", text: $draft)
           .textFieldStyle(.plain)
           .padding(.horizontal, vars.spacing1)
           .border(vars.focusRing, width: vars.strokeHairline, cornerRadius: vars.radiusTiny)
-          .focused($editing)
-          .onAppear { editing = true }
-          .onSubmit {
-            let trimmed = draft.trimmedWhitespace
-            if !trimmed.isEmpty && trimmed != node.label { interactions.rename?(node.id, trimmed) }
-            editID = nil
-          }
-          .onExitCommand { editID = nil }
-          .onChange(of: editing) { if !$0 { editID = nil } }
+          .focused(editingFocus)
+          .onAppear { editingFocus.wrappedValue = true }
+          .onSubmit(onCommitEdit)
+          .onExitCommand(perform: onCancelEdit)
+          .onChange(of: editingFocus.wrappedValue) { if !$0 { onCancelEdit() } }
       } else {
         Group {
           if let view = node.labelView { view } else { Text(node.label) }
         }
-        .onTapGesture(count: 2) { beginEdit(node) }
+        .onTapGesture(count: 2, perform: onBeginEdit)
       }
       Spacer(minLength: 0)
       if row.open && node.loading { Text("Loading…").foregroundStyle(vars.colorContentFaint) }
@@ -326,15 +498,14 @@ public struct TreeDataGrid: View {
     .clipped()
   }
 
-  private func line(_ row: TreeRow, in rows: TreeRows) -> some View {
+  var body: some View {
     let vars = theme.vars
-    let chosen = selected.contains(row.id)
     let shape = RoundedRectangle(cornerRadius: vars.radiusSmall)
-    let over = row.node.enabled && hovered == row.id
+    let over = row.node.enabled && hovered
     let normal = over ? vars.colorContent : row.node.enabled ? vars.colorContentNav : vars.colorContentFaint
     let surface = over ? vars.controlColor(.normal, .surface, tint: tint, state: .hovered) : Color.clear
-    return HStack(spacing: 0) {
-      name(row)
+    HStack(spacing: 0) {
+      nameCell
       ForEach(columns.dropFirst()) { column in
         Text(column.cell(row.node))
           .padding(.horizontal, vars.spacing3)
@@ -348,27 +519,13 @@ public struct TreeDataGrid: View {
     .foregroundStyle(chosen ? vars.controlColor(.tinted, .content, tint: tint, state: .normal) : normal)
     .frame(maxWidth: .infinity, alignment: .leading)
     .frame(height: height)
-    .onHover { inside in
-      if inside { hovered = row.id } else if hovered == row.id { hovered = nil }
-    }
+    .onHover { hovered = $0 }
     .background(chosen ? vars.controlColor(.tinted, .surface, tint: tint, state: .normal) : surface, in: shape)
-    .overlay { if focused && editID == nil && row.id == active { shape.strokeBorder(vars.focusRing, lineWidth: vars.focusWidth) } }
+    .overlay { if isFocusedActive { shape.strokeBorder(vars.focusRing, lineWidth: vars.focusWidth) } }
     .contentShape(Rectangle())
-    .onTapGesture {
-      choose(row, in: rows)
-      if row.node.enabled && row.node.isBranch && !interactions.multiple { toggle(row.id) }
-    }
+    .onTapGesture(perform: onTap)
     .accessibilityAddTraits(chosen ? [.isSelected] : [])
-    .treeDrag(interactions.move != nil && row.node.enabled && editID == nil, payload: dragScope + row.id) { payload, y in
-      guard payload.hasPrefix(dragScope) else { return false }
-      let id = String(payload.dropFirst(dragScope.count))
-      guard let source = rows.firstIndex(where: { $0.id == id }),
-            let target = rows.firstIndex(where: { $0.id == row.id }), source != target else { return false }
-      if source < target && rows[(source + 1)...target].allSatisfy({ $0.level > rows[source].level }) { return false }
-      let inside = row.node.isBranch && y > height / 4 && y < height * 0.75
-      interactions.move?(id, row.id, inside ? .inside : y < height / 2 ? .before : .after)
-      return true
-    }
+    .treeDrag(canMove, payload: dragPayload, drop: onDrop)
   }
 }
 

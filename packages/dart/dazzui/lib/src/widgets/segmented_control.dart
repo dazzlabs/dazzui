@@ -185,13 +185,15 @@ class _Segment<T> extends StatelessWidget {
     final ThemeVariables vars = Theme.of(context).vars;
     final BorderRadius corner = BorderRadius.circular(radius);
 
+    final bool enabled = item.enabled && onPressed != null;
+
     return Pressable(
       onPressed: onPressed,
-      enabled: item.enabled,
+      enabled: enabled,
       selected: selected,
       borderRadius: corner,
       builder: (context, states) {
-        final bool hovered = states.contains(WidgetState.hovered);
+        final bool hovered = enabled && states.contains(WidgetState.hovered);
         // A glyph beside a label is drawn and padded the way Button draws
         // it: `control.label-glyph.shrink` under the profile's icon, and the
         // start `control.label-glyph.inset` closer. A glyph alone keeps the
@@ -200,10 +202,14 @@ class _Segment<T> extends StatelessWidget {
         final bool labelled = icon != null && !iconOnly;
 
         Color? surface;
-        Color content = hovered
+        Color content = !enabled
+            ? vars.colorContentFaint
+            : hovered
             ? vars.colorContent
             : vars.colorContentSecondary;
-        if (selected) {
+        if (!enabled) {
+          surface = selected ? vars.colorSurfaceSunken : null;
+        } else if (selected) {
           switch (activeStyle) {
             case SegmentedActiveStyle.raised:
               surface = vars.colorSurfaceRaised;
@@ -242,46 +248,45 @@ class _Segment<T> extends StatelessWidget {
             ? null
             : Icon(icon, semanticLabel: iconOnly ? item.label : null);
 
-        return Opacity(
-          opacity: item.enabled ? 1 : 0.5,
-          child: SizedBox(
-            height: height,
-            child: AnimatedContainer(
-              duration: vars.motionDuration,
-              curve: vars.motionEasing,
-              padding: EdgeInsetsDirectional.only(
-                start: labelled
-                    ? vars.controlPaddingInline(size) -
-                          vars.controlLabelGlyphInset
-                    : vars.controlPaddingInline(size),
-                end: vars.controlPaddingInline(size),
-              ),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: surface,
-                borderRadius: corner,
-                // Both active styles lift with the hairline shadow.
-                boxShadow: selected ? vars.shadow2xs : const <BoxShadow>[],
-              ),
-              child: glyph == null
-                  ? label
-                  : IconTheme.merge(
-                      data: IconThemeData(
-                        size: labelled
-                            ? vars.controlIconSize(size) -
-                                  vars.controlLabelGlyphShrink
-                            : vars.controlIconSize(size),
-                        color: content,
-                      ),
-                      child: labelled
-                          ? Row(
-                              mainAxisSize: MainAxisSize.min,
-                              spacing: _gap(vars),
-                              children: [glyph, label],
-                            )
-                          : glyph,
-                    ),
+        return SizedBox(
+          height: height,
+          child: AnimatedContainer(
+            duration: vars.motionDuration,
+            curve: vars.motionEasing,
+            padding: EdgeInsetsDirectional.only(
+              start: labelled
+                  ? vars.controlPaddingInline(size) -
+                        vars.controlLabelGlyphInset
+                  : vars.controlPaddingInline(size),
+              end: vars.controlPaddingInline(size),
             ),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: surface,
+              borderRadius: corner,
+              // Both active styles lift with the hairline shadow; disabled flattens.
+              boxShadow: selected && enabled
+                  ? vars.shadow2xs
+                  : const <BoxShadow>[],
+            ),
+            child: glyph == null
+                ? label
+                : IconTheme.merge(
+                    data: IconThemeData(
+                      size: labelled
+                          ? vars.controlIconSize(size) -
+                                vars.controlLabelGlyphShrink
+                          : vars.controlIconSize(size),
+                      color: content,
+                    ),
+                    child: labelled
+                        ? Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: _gap(vars),
+                            children: [glyph, label],
+                          )
+                        : glyph,
+                  ),
           ),
         );
       },

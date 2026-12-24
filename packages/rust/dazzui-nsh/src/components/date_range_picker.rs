@@ -1,4 +1,5 @@
 //! A transactional range editor. The popup owns a draft until Done.
+use crate::tokens::prelude::*;
 use crate::{CalendarDate, CalendarValue, SelectItem, Size, Theme, Tint, Variant, styles};
 use chrono::{Datelike, Duration, Local, NaiveDate, NaiveDateTime, NaiveTime, Timelike};
 use nsh_core::prelude::*;
@@ -464,7 +465,9 @@ pub fn DateRangePicker(
                                     .collect::<Vec<_>>()
                                     .join(" ")
                             })
-                            .style_with(move |s| styles::typography(s, theme.tokens().label_medium.with_weight(500))),
+                            .style_with(move |s| {
+                                styles::typography(s, theme.tokens().label_medium.with_weight(500))
+                            }),
                         )
                         .child(
                             view()

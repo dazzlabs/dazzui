@@ -3,6 +3,7 @@
 //! in where it stands: flush to one edge, rounded only on the two corners
 //! still inside the view.
 
+use crate::tokens::prelude::*;
 use gpui::{
     AnyElement, App, Bounds, Element, ElementId, GlobalElementId, InspectorElementId,
     InteractiveElement, IntoElement, LayoutId, ParentElement, Pixels, RenderOnce, Styled, Window,

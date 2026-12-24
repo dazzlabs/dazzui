@@ -1,3 +1,4 @@
+use crate::tokens::prelude::*;
 use crate::{SelectItem, Size, Theme, Tint, Variant, styles};
 use nsh_core::prelude::*;
 #[derive(Clone, PartialEq, Props)]
@@ -195,7 +196,10 @@ pub fn SegmentedControl(
                                         .style_when(p.stretch, |s| s.flex_1());
                                     let s = s.style_when(
                                         p.leading_icon.get() && !p.icon_only.get(),
-                                        |s| s.pl(px(profile.padding_inline - t.control_label_glyph_inset)),
+                                        |s| {
+                                            s.pl(px(profile.padding_inline
+                                                - t.control_label_glyph_inset))
+                                        },
                                     );
                                     if active.get() {
                                         let s = s.shadow(crate::tokens::shadows(t.shadow_2xs));

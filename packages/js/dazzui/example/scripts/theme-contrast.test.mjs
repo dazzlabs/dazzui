@@ -1,9 +1,20 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { chromium } from 'playwright'
 import { DRAWN_THEME_FAMILIES } from '@dazzlabs/dazzui'
 import { compile } from '../../../dazzui-html/scripts/compile.mjs'
+
+const htmlMinUrl = new URL(
+  '../../../dazzui-html/dist/dazzui-html.min.css',
+  import.meta.url
+)
+
+function loadHtmlMinCss() {
+  return existsSync(htmlMinUrl)
+    ? readFileSync(htmlMinUrl, 'utf8')
+    : compile().min
+}
 
 // ds checks the numerical floors. Verify the shipping selectors still paint
 // those exact roles, including the native placeholder and switch pseudo-elements.
@@ -21,9 +32,10 @@ test('desktop and HTML samples use the contrast-checked roles', async t => {
       new URL(import.meta.resolve('@dazzlabs/dazzui/components.css')),
       'utf8'
     )
-  for (const html of [false, true]) {
+  const htmlCss = loadHtmlMinCss()
+  const verify = async html => {
     const page = await browser.newPage({ reducedMotion: 'reduce' })
-    await page.setContent(`<style>${html ? compile().min : react}
+    await page.setContent(`<style>${html ? htmlCss : react}
       *, *::before, *::placeholder { transition: none !important }
     </style>
     <main ${html ? 'data-dazzui' : ''}>
@@ -170,4 +182,5 @@ test('desktop and HTML samples use the contrast-checked roles', async t => {
     }
     await page.close()
   }
+  await Promise.all([verify(false), verify(true)])
 })

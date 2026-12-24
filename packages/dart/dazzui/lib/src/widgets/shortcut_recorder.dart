@@ -234,17 +234,23 @@ class _ShortcutRecorderState extends State<ShortcutRecorder> {
     final bool clearable = bound && !_recording && widget.enabled;
     final bool error = widget.state == TextFieldState.error;
 
-    final Color border = _rejected || error
+    final Color border = !widget.enabled
+        ? const Color(0x00000000)
+        : _rejected || error
         ? vars.colorDanger[600]!
         : _recording
         ? ramp[600]!
         : vars.colorBorderStrong;
-    final Color surface = error
+    final Color surface = !widget.enabled
+        ? vars.colorSurfaceSunken
+        : error
         ? vars.colorDanger[50]!
         : _recording
         ? vars.colorSurface
         : vars.colorSurfaceMuted;
-    final Color? glow = _rejected
+    final Color? glow = !widget.enabled
+        ? null
+        : _rejected
         ? vars.colorDanger[50]
         : _recording
         ? ramp[vars.focusGlowShade]!.withValues(alpha: vars.focusGlowAlpha)
@@ -277,31 +283,28 @@ class _ShortcutRecorderState extends State<ShortcutRecorder> {
         setState(() => _recording = true);
         _focus.requestFocus();
       },
-      builder: (context, states) => Opacity(
-        opacity: widget.enabled ? 1 : 0.6,
-        child: AnimatedContainer(
-          duration: vars.motionDuration,
-          curve: vars.motionEasing,
-          height: vars.controlMediumSize,
-          constraints: BoxConstraints(minWidth: vars.shortcutRecorderWidth),
-          padding: EdgeInsets.symmetric(
-            horizontal: clearable ? vars.spacing8 : vars.spacing3,
-          ),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: surface,
-            border: Border.all(color: border, width: context.hairlineWidth),
-            borderRadius: radius,
-            boxShadow: glow == null
-                ? null
-                : [BoxShadow(color: glow, spreadRadius: vars.focusWidth)],
-          ),
-          child: Text(
-            label,
-            maxLines: 1,
-            softWrap: false,
-            style: face.copyWith(color: ink),
-          ),
+      builder: (context, states) => AnimatedContainer(
+        duration: vars.motionDuration,
+        curve: vars.motionEasing,
+        height: vars.controlMediumSize,
+        constraints: BoxConstraints(minWidth: vars.shortcutRecorderWidth),
+        padding: EdgeInsets.symmetric(
+          horizontal: clearable ? vars.spacing8 : vars.spacing3,
+        ),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: surface,
+          border: Border.all(color: border, width: context.hairlineWidth),
+          borderRadius: radius,
+          boxShadow: glow == null
+              ? null
+              : [BoxShadow(color: glow, spreadRadius: vars.focusWidth)],
+        ),
+        child: Text(
+          label,
+          maxLines: 1,
+          softWrap: false,
+          style: face.copyWith(color: ink),
         ),
       ),
     );

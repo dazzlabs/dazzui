@@ -1,6 +1,7 @@
 //! The code face, at two scales: a run inside a sentence, and a block read
 //! rather than edited.
 
+use crate::tokens::prelude::*;
 use std::time::Duration;
 
 use gpui::{

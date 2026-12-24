@@ -1,5 +1,6 @@
 //! The micro-heading that organises a pane.
 
+use crate::tokens::prelude::*;
 use gpui::{AnyElement, App, IntoElement, ParentElement, RenderOnce, Styled, Window, div};
 
 use crate::foundation::{StyledExt, Tint};

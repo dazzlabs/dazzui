@@ -1,5 +1,6 @@
 //! A hairline between two things.
 
+use crate::tokens::prelude::*;
 use gpui::{AlignSelf, App, IntoElement, RenderOnce, Styled, Window, div, px};
 
 use crate::theme::ActiveTheme;

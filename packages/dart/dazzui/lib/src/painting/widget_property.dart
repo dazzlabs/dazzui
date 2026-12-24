@@ -5,11 +5,12 @@ import '../foundation/widget_size.dart';
 import '../foundation/widget_tint.dart';
 import '../foundation/widget_variant.dart';
 import '../theme/theme.dart';
+import 'varianted_widget_state_color.dart';
 
 extension WidgetPropertyX on WidgetProperty {
   /// Resolves the property for the given [tint].
   T tinted<T>(WidgetTint? tint) {
-    return resolveWith({}, tint: tint);
+    return resolveWith(const <WidgetState>{}, tint: tint);
   }
 
   /// Resolves the property for the given [size].
@@ -17,7 +18,7 @@ extension WidgetPropertyX on WidgetProperty {
     if (size is! WidgetSize) {
       throw ArgumentError('size must be a WidgetSize');
     }
-    return resolveWith({}, size: size);
+    return resolveWith(const <WidgetState>{}, size: size);
   }
 
   /// Resolves the property for the given [variant].
@@ -27,13 +28,22 @@ extension WidgetPropertyX on WidgetProperty {
     Color? seedColor, {
     WidgetTint? tint,
   }) {
+    final self = this;
+    if (self is VariantedWidgetStateColor) {
+      return self.resolveColor(
+        states,
+        tint: tint,
+        variant: variant,
+        seedColor: seedColor,
+      ) as T;
+    }
     return resolveWith(
       states,
       variant: variant,
       tint: tint,
-      extra: {
-        'seedColor': seedColor,
-      }..removeWhere((key, value) => value == null),
+      extra: seedColor == null
+          ? null
+          : <String, dynamic>{'seedColor': seedColor},
     );
   }
 
@@ -138,17 +148,6 @@ class TintedWidgetProperty<T> implements WidgetProperty<T> {
 
   final String? debugName;
 
-  Map<NamedTint, T> get _values {
-    return {
-      NamedTint.primary: primary,
-      NamedTint.neutral: neutral,
-      NamedTint.success: success,
-      NamedTint.danger: danger,
-      NamedTint.warning: warning,
-      NamedTint.info: info,
-    };
-  }
-
   @override
   T resolve(Set<WidgetState> states) => resolveWith(states);
 
@@ -165,7 +164,14 @@ class TintedWidgetProperty<T> implements WidgetProperty<T> {
         'tint is required for ${debugName ?? T.runtimeType} property.',
       );
     }
-    return _values[tint.namedTint]!;
+    return switch (tint.namedTint) {
+      NamedTint.primary => primary,
+      NamedTint.neutral => neutral,
+      NamedTint.success => success,
+      NamedTint.danger => danger,
+      NamedTint.warning => warning,
+      NamedTint.info => info,
+    };
   }
 }
 
@@ -187,15 +193,6 @@ class VariantedWidgetProperty<T> implements WidgetProperty<T> {
 
   final String? debugName;
 
-  Map<NamedVariant, T> get _values {
-    return {
-      NamedVariant.filled: filled,
-      NamedVariant.tinted: tinted,
-      NamedVariant.outlined: outlined,
-      NamedVariant.plain: plain,
-    };
-  }
-
   @override
   T resolve(Set<WidgetState> states) => resolveWith(states);
 
@@ -213,7 +210,13 @@ class VariantedWidgetProperty<T> implements WidgetProperty<T> {
         'variant is required for ${debugName ?? T.runtimeType} property.',
       );
     }
-    return _values[variant.namedVariant]!;
+    return switch (variant.namedVariant) {
+      NamedVariant.normal || NamedVariant.recessed => normal,
+      NamedVariant.filled => filled,
+      NamedVariant.tinted => tinted,
+      NamedVariant.outlined => outlined,
+      NamedVariant.plain => plain,
+    };
   }
 }
 
@@ -230,14 +233,6 @@ class SizedWidgetProperty<T> implements WidgetProperty<T> {
   final T large;
 
   final String? debugName;
-
-  Map<NamedSize, T> get _values {
-    return {
-      NamedSize.small: small,
-      NamedSize.medium: medium,
-      NamedSize.large: large,
-    };
-  }
 
   @override
   T resolve(Set<WidgetState> states) => resolveWith(states);
@@ -256,7 +251,11 @@ class SizedWidgetProperty<T> implements WidgetProperty<T> {
         'size is required for ${debugName ?? T.runtimeType} property.',
       );
     }
-    return _values[size.namedSize]!;
+    return switch (size.namedSize) {
+      NamedSize.small => small,
+      NamedSize.medium => medium,
+      NamedSize.large => large,
+    };
   }
 }
 
@@ -280,17 +279,6 @@ class StatedWidgetProperty<T> implements WidgetProperty<T> {
 
   final String? debugName;
 
-  Map<WidgetState?, T?> get _values {
-    return {
-      null: normal,
-      WidgetState.hovered: hovered,
-      WidgetState.focused: focused,
-      WidgetState.pressed: pressed,
-      WidgetState.selected: selected,
-      WidgetState.disabled: disabled,
-    };
-  }
-
   @override
   T resolve(Set<WidgetState> states) => resolveWith(states);
 
@@ -303,18 +291,21 @@ class StatedWidgetProperty<T> implements WidgetProperty<T> {
     Map<String, dynamic>? extra,
     ThemeData? theme,
   }) {
-    const List<WidgetState> sortedStates = [
-      WidgetState.disabled,
-      WidgetState.selected,
-      WidgetState.pressed,
-      WidgetState.focused,
-      WidgetState.hovered,
-    ];
-    for (final state in sortedStates) {
-      if (states.contains(state) && _values[state] != null) {
-        return _values[state]!;
-      }
+    if (disabled != null && states.contains(WidgetState.disabled)) {
+      return disabled as T;
     }
-    return _values[null]!;
+    if (selected != null && states.contains(WidgetState.selected)) {
+      return selected as T;
+    }
+    if (pressed != null && states.contains(WidgetState.pressed)) {
+      return pressed as T;
+    }
+    if (focused != null && states.contains(WidgetState.focused)) {
+      return focused as T;
+    }
+    if (hovered != null && states.contains(WidgetState.hovered)) {
+      return hovered as T;
+    }
+    return normal;
   }
 }

@@ -25,11 +25,31 @@ assert.deepEqual(result.diagnostics, [])
 const exports = {}
 vm.runInThisContext(`(function(exports) { ${result.outputText}\n})`)(exports)
 const { dazzTheme, DazzThemeFamily, DAZZ_THEME_FAMILIES } = exports
-const snapshots = JSON.parse(
-  fs.readFileSync(
-    new URL(
-      '../../../../packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
-      import.meta.url
+function expandTokenSnapshots(raw) {
+  const base = raw['lime-light'] ?? {}
+  const expanded = {}
+  for (const [name, overrides] of Object.entries(raw)) {
+    if (name === 'lime-light' || 'spacing.1' in overrides) {
+      expanded[name] = overrides
+      continue
+    }
+    const merged = { ...base }
+    for (const [key, value] of Object.entries(overrides)) {
+      if (value === null) delete merged[key]
+      else merged[key] = value
+    }
+    expanded[name] = merged
+  }
+  return expanded
+}
+
+const snapshots = expandTokenSnapshots(
+  JSON.parse(
+    fs.readFileSync(
+      new URL(
+        '../../../../packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
+        import.meta.url
+      )
     )
   )
 )

@@ -1,5 +1,6 @@
 //! The few things every component's box does the same way.
 
+use crate::tokens::prelude::*;
 use gpui::{Div, Hsla, InteractiveElement, Stateful, StatefulInteractiveElement, Styled, px};
 
 use crate::foundation::axes::{ControlColors, Profile, State, Tint, Variant};

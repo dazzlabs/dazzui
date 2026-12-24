@@ -144,6 +144,25 @@ final class PaletteTests: XCTestCase {
     XCTAssertNotNil(modeThemed)
   }
 
+  func testMobileToneResolutionAcrossAllFamilies() {
+    for family in ThemeFamily.drawn {
+      for scheme in [ColorScheme.light, ColorScheme.dark] {
+        let palette = family.palette(for: scheme)
+        XCTAssertEqual(palette.successHairline, palette.success.opacity(0.25))
+        XCTAssertEqual(palette.infoHairline, palette.info.opacity(0.25))
+        XCTAssertEqual(palette.floatingChrome, palette.colorSurfaceChrome)
+
+        for tone in MobileTone.allCases {
+          XCTAssertNotEqual(palette.fill(for: tone), .clear)
+          XCTAssertNotEqual(palette.onFill(for: tone), .clear)
+          XCTAssertNotEqual(palette.ink(for: tone), .clear)
+          XCTAssertNotEqual(palette.surface(for: tone), .clear)
+          XCTAssertNotEqual(palette.hairline(for: tone), .clear)
+        }
+      }
+    }
+  }
+
   func testPaletteIsPointerSizedEquatableWithCopyOnWriteIsolation() {
     XCTAssertEqual(MemoryLayout<Palette>.size, MemoryLayout<AnyObject>.size)
     let original = Palette.cobaltLight

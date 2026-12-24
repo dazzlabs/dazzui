@@ -216,14 +216,34 @@ const {
   windowHandoff,
 } = load('src/main/ets/foundation/WindowData.ets')
 
+function expandTokenSnapshots(raw) {
+  const base = raw['lime-light'] ?? {}
+  const expanded = {}
+  for (const [name, overrides] of Object.entries(raw)) {
+    if (name === 'lime-light' || 'spacing.1' in overrides) {
+      expanded[name] = overrides
+      continue
+    }
+    const merged = { ...base }
+    for (const [key, value] of Object.entries(overrides)) {
+      if (value === null) delete merged[key]
+      else merged[key] = value
+    }
+    expanded[name] = merged
+  }
+  return expanded
+}
+
 test('shared shadow options map CSS sigma and offsets across native display densities', () => {
-  const snapshots = JSON.parse(
-    fs.readFileSync(
-      path.resolve(
-        root,
-        '../../csharp/DazzUI/src/DazzUI/Generated/tokens.json'
-      ),
-      'utf8'
+  const snapshots = expandTokenSnapshots(
+    JSON.parse(
+      fs.readFileSync(
+        path.resolve(
+          root,
+          '../../csharp/DazzUI/src/DazzUI/Generated/tokens.json'
+        ),
+        'utf8'
+      )
     )
   )
   const logical = value => value.value * (value.unit === 'rem' ? 16 : 1)
@@ -2819,11 +2839,13 @@ test('tab keyboard navigation matches the actual React handler for disabled, mis
   assert.deepEqual(tabsOrder(0, 0, -1), [])
 })
 
-const snapshots = JSON.parse(
-  fs.readFileSync(
-    new URL(
-      '../../../../packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
-      import.meta.url
+const snapshots = expandTokenSnapshots(
+  JSON.parse(
+    fs.readFileSync(
+      new URL(
+        '../../../../packages/csharp/DazzUI/src/DazzUI/Generated/tokens.json',
+        import.meta.url
+      )
     )
   )
 )

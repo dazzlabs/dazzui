@@ -1332,6 +1332,7 @@ dependencies = [
  "block",
  "chrono",
  "core-text",
+ "dazzui-tokens",
  "gpui",
  "icu_properties",
  "icu_segmenter",
@@ -1361,6 +1362,10 @@ dependencies = [
  "serde_json",
  "time",
 ]
+
+[[package]]
+name = "dazzui-tokens"
+version = "0.1.0"
 
 [[package]]
 name = "deflate64"

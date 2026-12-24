@@ -1,6 +1,7 @@
 //! Swatches retain each preview's palette while selection belongs to the host.
 #[allow(dead_code)]
 mod support;
+use dazzui::tokens::prelude::*;
 use dazzui::{PreferenceRow, PreferenceThemeOption, PreferenceThemeSwatches, Theme};
 use gpui::{
     Context, Entity, FocusHandle, InteractiveElement, IntoElement, KeyUpEvent, Keystroke,

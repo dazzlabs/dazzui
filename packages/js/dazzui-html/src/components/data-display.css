@@ -137,7 +137,10 @@
 }
 
 :slot(progress-circle) > svg > circle:last-child {
-  stroke: var(--tint-600, var(--color-primary-600));
+  stroke: var(
+    --control-color-filled-surface-normal,
+    var(--dz-primary-filled-surface-normal)
+  );
   stroke-linecap: round;
 }
 
@@ -269,12 +272,8 @@
 
 :slot(tree) a[aria-current='page'] {
   background: color-mix(in srgb, var(--color-primary-500) 14%, transparent);
-  color: var(--color-primary-700);
+  color: var(--dz-primary-tinted-content-normal);
   font-weight: var(--base-font-weight-semibold);
-}
-
-:host[data-theme$='-dark'] :slot(tree) a[aria-current='page'] {
-  color: var(--color-primary-300);
 }
 
 :slot(key-value) {

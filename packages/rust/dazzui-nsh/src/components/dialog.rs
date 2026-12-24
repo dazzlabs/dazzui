@@ -1,3 +1,4 @@
+use crate::tokens::prelude::*;
 use crate::{Theme, Tint, styles, tokens::shadows};
 use nsh_core::{element::Placement, prelude::*};
 use std::rc::Rc;
@@ -225,7 +226,16 @@ pub fn PopoverPanel(p: PopoverPanelProps) -> impl IntoElement {
         })
         .child(dynamic(move || {
             p.title.get().map(|title| {
-                text(title).style_with(move |s| styles::typography(s, theme.tokens().label_medium.in_face(crate::tokens::Face::Display).with_weight(700)))
+                text(title).style_with(move |s| {
+                    styles::typography(
+                        s,
+                        theme
+                            .tokens()
+                            .label_medium
+                            .in_face(crate::tokens::Face::Display)
+                            .with_weight(700),
+                    )
+                })
             })
         }))
         .child(dynamic(move || {

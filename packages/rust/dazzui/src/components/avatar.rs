@@ -1,5 +1,6 @@
 //! The picture that stands for a person or a project.
 
+use crate::tokens::prelude::*;
 use gpui::{
     AnyElement, App, BoxShadow, Hsla, IntoElement, ParentElement, RenderOnce, SharedString, Styled,
     StyledImage, Window, div, img, point, prelude::FluentBuilder, px,

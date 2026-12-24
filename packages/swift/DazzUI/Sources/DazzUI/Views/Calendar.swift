@@ -1,8 +1,5 @@
 import FluentIcons
 import SwiftUI
-#if canImport(os)
-  import os
-#endif
 
 /// A span of days. `end` is nil while the first day has been picked and the
 /// second has not — a range mid-pick is still a value, because the picker
@@ -165,22 +162,11 @@ internal final class DayMathCache: @unchecked Sendable {
     var buildCount = 0
   }
 
-  #if canImport(os)
-    private let state = OSAllocatedUnfairLock(initialState: State())
+  private let state = LockedBox(State())
 
-    private func withState<R>(_ body: (inout State) -> R) -> R {
-      state.withLock(body)
-    }
-  #else
-    private let lock = NSLock()
-    private var state = State()
-
-    private func withState<R>(_ body: (inout State) -> R) -> R {
-      lock.lock()
-      defer { lock.unlock() }
-      return body(&state)
-    }
-  #endif
+  private func withState<R>(_ body: (inout State) -> R) -> R {
+    state.withLock(body)
+  }
 
   func dayMath(weekStartsOn: Int, timeZone: TimeZone = currentLocalTimeZone()) -> DayMath {
     guard (1...7).contains(weekStartsOn) else {
@@ -238,41 +224,40 @@ private struct MonthGridCacheKey: Hashable, Sendable {
 internal final class MonthGridCache: @unchecked Sendable {
   static let shared = MonthGridCache()
   private static let limit = 256
-  private let lock = NSLock()
-  private var entries: [MonthGridCacheKey: CachedMonthGrid] = [:]
-  private var computeCount = 0
+
+  private struct State: Sendable {
+    var entries: [MonthGridCacheKey: CachedMonthGrid] = [:]
+    var computeCount = 0
+  }
+
+  private let box = LockedBox(State())
 
   fileprivate func grid(
     for key: MonthGridCacheKey,
     compute: () -> CachedMonthGrid
   ) -> CachedMonthGrid {
-    lock.lock()
-    if let hit = entries[key] {
-      lock.unlock()
+    if let hit = box.withLock({ $0.entries[key] }) {
       return hit
     }
-    lock.unlock()
     let built = compute()
-    lock.lock()
-    defer { lock.unlock() }
-    if let raced = entries[key] { return raced }
-    if entries.count >= Self.limit { entries.removeAll(keepingCapacity: true) }
-    entries[key] = built
-    computeCount += 1
-    return built
+    return box.withLock { state in
+      if let raced = state.entries[key] { return raced }
+      if state.entries.count >= Self.limit { state.entries.removeAll(keepingCapacity: true) }
+      state.entries[key] = built
+      state.computeCount += 1
+      return built
+    }
   }
 
   internal var totalComputations: Int {
-    lock.lock()
-    defer { lock.unlock() }
-    return computeCount
+    box.withLock { $0.computeCount }
   }
 
   internal func resetForTesting() {
-    lock.lock()
-    entries.removeAll()
-    computeCount = 0
-    lock.unlock()
+    box.withLock { state in
+      state.entries.removeAll()
+      state.computeCount = 0
+    }
   }
 }
 

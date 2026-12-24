@@ -66,7 +66,9 @@ class Step extends StatelessWidget {
     final Color labelColor = switch (status) {
       StepStatus.done => vars.colorContentMuted,
       StepStatus.active => vars.colorContent,
-      StepStatus.idle => vars.colorContentSubtle,
+      StepStatus.idle => vars.colorContentSubtle.withValues(
+        alpha: vars.colorContentSubtle.a * 0.8,
+      ),
     };
     final ramp = switch (tint) {
       StepTint.primary => vars.colorPrimary,
@@ -76,43 +78,43 @@ class Step extends StatelessWidget {
       StepTint.warning => vars.colorWarning,
       StepTint.danger => vars.colorDanger,
     };
-    final Color metaColor = status == StepStatus.active
-        ? vars.tintColor('plain.content.normal.${tint.name}') ??
-              ramp[vars.controlColorPlainContent.normalShade!]!
-        : vars.colorContentFaint;
+    final Color metaColor = switch (status) {
+      StepStatus.active =>
+        vars.tintColor('plain.content.normal.${tint.name}') ??
+            ramp[vars.controlColorPlainContent.normalShade!]!,
+      StepStatus.done => vars.colorContentFaint,
+      StepStatus.idle => vars.colorContentFaint.withValues(
+        alpha: vars.colorContentFaint.a * 0.8,
+      ),
+    };
 
-    return Opacity(
-      // Not started yet: the whole row recedes, marker and meta included —
-      // the plan is visible, the past and present are what read.
-      opacity: status == StepStatus.idle ? 0.8 : 1,
-      child: Row(
-        spacing: vars.spacing25,
-        children: [
-          _Marker(status: status, tint: tint),
-          Flexible(
-            child: Text(
-              label,
-              style: vars.labelMedium.copyWith(
-                fontWeight: status == StepStatus.active
-                    ? vars.labelMedium.fontWeight
-                    : FontWeight.w500,
-                color: labelColor,
-              ),
+    return Row(
+      spacing: vars.spacing25,
+      children: [
+        _Marker(status: status, tint: tint),
+        Flexible(
+          child: Text(
+            label,
+            style: vars.labelMedium.copyWith(
+              fontWeight: status == StepStatus.active
+                  ? vars.labelMedium.fontWeight
+                  : FontWeight.w500,
+              color: labelColor,
             ),
           ),
-          if (meta != null) ...[
-            const Spacer(),
-            Text(
-              meta!,
-              style: vars.captionSmall.copyWith(
-                fontSize: vars.labelTiny.fontSize,
-                height: 1,
-                color: metaColor,
-              ),
+        ),
+        if (meta != null) ...[
+          const Spacer(),
+          Text(
+            meta!,
+            style: vars.captionSmall.copyWith(
+              fontSize: vars.labelTiny.fontSize,
+              height: 1,
+              color: metaColor,
             ),
-          ],
+          ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -163,7 +165,9 @@ class _Marker extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(
-          color: vars.colorBorderMuted,
+          color: vars.colorBorderMuted.withValues(
+            alpha: vars.colorBorderMuted.a * 0.8,
+          ),
           width: vars.strokeControl,
         ),
       ),

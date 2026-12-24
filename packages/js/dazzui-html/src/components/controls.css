@@ -1,11 +1,7 @@
 /* Zero-JS native form controls & bridges over React's button/link/switch CSS */
 
 :slot(link) {
-  color: var(--color-primary-600);
-}
-
-:host[data-theme$='-dark'] :slot(link) {
-  color: var(--color-primary-400);
+  color: var(--dz-primary-plain-content-normal);
 }
 
 :slot(link)[data-tint='neutral'] {
@@ -91,11 +87,11 @@
     var(--tint-500, var(--color-primary-500)) 45%,
     var(--color-border-strong)
   );
-  color: var(--tint-700, var(--color-primary-700));
+  color: var(--dz-primary-tinted-content-normal);
 }
 
-:host[data-theme$='-dark'] :slot(toggle-button):has(> input:checked) {
-  color: var(--tint-300, var(--color-primary-300));
+:slot(toggle-button)[data-tint]:has(> input:checked) {
+  color: var(--control-color-tinted-content-normal);
 }
 
 :slot(toggle-button):has(> input:focus-visible) {
@@ -274,7 +270,7 @@
 /* Slider ------------------------------------------------------------------- */
 :slot(slider) {
   width: 100%;
-  accent-color: var(--color-primary-600);
+  accent-color: var(--dz-primary-filled-surface-normal);
   cursor: pointer;
 }
 
@@ -341,11 +337,7 @@ label:slot(field) {
 
 :slot(field-error) {
   @type body-small;
-  color: var(--color-danger-600);
-}
-
-:host[data-theme$='-dark'] :slot(field-error) {
-  color: var(--color-danger-400);
+  color: var(--color-field-error);
 }
 
 :slot(field) > :slot(field-error) {

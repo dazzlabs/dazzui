@@ -1,3 +1,4 @@
+use crate::tokens::prelude::*;
 use crate::{Size, Theme, Tint, styles};
 pub use nsh_base::{TreeEntry, TreeItem};
 use nsh_core::prelude::*;
@@ -38,11 +39,18 @@ pub fn Tree(p: TreeProps, cx: Scope<TreeEvent>) -> impl IntoElement {
             s.style_with(move |s| {
                 let t = theme.tokens();
                 let small = matches!(p.size.get(), Size::Small);
-                styles::typography(s, if small { t.label_tiny } else { t.label_medium.with_weight(500) })
-                    .h(px(if small { t.spacing_6 } else { t.spacing_7 }))
-                    .gap(px(t.spacing_1))
-                    .rounded(px(t.radius_small))
-                    .text_color(t.color_content_nav.hsla())
+                styles::typography(
+                    s,
+                    if small {
+                        t.label_tiny
+                    } else {
+                        t.label_medium.with_weight(500)
+                    },
+                )
+                .h(px(if small { t.spacing_6 } else { t.spacing_7 }))
+                .gap(px(t.spacing_1))
+                .rounded(px(t.radius_small))
+                .text_color(t.color_content_nav.hsla())
             })
         })
         .item_class(move || {

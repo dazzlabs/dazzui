@@ -18,6 +18,7 @@
 //! Dates are `chrono`'s: a day is a [`NaiveDate`], civil and local, since
 //! the kit draws a calendar and does not do calendars.
 
+use crate::tokens::prelude::*;
 use std::rc::Rc;
 
 use chrono::{Datelike, Days, Local, Months, NaiveDate, Weekday};

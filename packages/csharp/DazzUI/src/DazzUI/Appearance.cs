@@ -8,7 +8,7 @@ namespace DazzUI;
 /// <summary>Per-subtree theme inheritance. Registrations are weak and require no disposal.</summary>
 public static class Appearance
 {
-    private sealed record Registration(Action Refresh);
+    private sealed record Registration(Action<Theme?> Refresh);
     private static readonly ConditionalWeakTable<FrameworkElement, Registration> Registrations = new();
     private sealed class TextScaling { }
     private static readonly ConditionalWeakTable<DependencyObject, TextScaling> ResolvedText = new();
@@ -20,13 +20,15 @@ public static class Appearance
         "Size", typeof(ControlSize), typeof(Appearance), new PropertyMetadata(ControlSize.Medium, Changed));
     public static readonly DependencyProperty VariantProperty = DependencyProperty.RegisterAttached(
         "Variant", typeof(ControlVariant), typeof(Appearance), new PropertyMetadata(ControlVariant.Recessed, Changed));
+    private static Theme? LocalTheme(DependencyObject element)
+    {
+        if (element is Button && element.GetValue(Button.ThemeProperty) is Theme buttonTheme) return buttonTheme;
+        return element.GetValue(ThemeProperty) as Theme;
+    }
     public static Theme GetTheme(DependencyObject element)
     {
         for (DependencyObject? current = element; current is not null; current = VisualTreeHelper.GetParent(current))
-        {
-            if (current is Button && current.GetValue(Button.ThemeProperty) is Theme buttonTheme) return buttonTheme;
-            if (current.GetValue(ThemeProperty) is Theme theme) return theme;
-        }
+            if (LocalTheme(current) is Theme theme) return theme;
         return Theme.Default;
     }
     public static void SetTheme(DependencyObject element, Theme? value) => element.SetValue(ThemeProperty, value);
@@ -42,12 +44,12 @@ public static class Appearance
 
     internal static void Bind(FrameworkElement element, Action refresh)
     {
-        void Apply()
+        void Apply(Theme? resolved = null)
         {
             refresh();
             // Text and glyphs created by custom templates must not apply the
             // accessibility scale a second time after their tokens were resolved.
-            UpdateTextScaling(element);
+            UpdateTextScaling(element, resolved ?? GetTheme(element));
         }
         var pending = 0;
         void SystemChanged()
@@ -58,16 +60,16 @@ public static class Appearance
                 Interlocked.Exchange(ref pending, 0);
                 SystemStyle.RefreshFonts();
                 var theme = GetTheme(element);
-                if (element.IsLoaded && theme.Sizing == ThemeSizing.System) Apply();
+                if (element.IsLoaded && theme.Sizing == ThemeSizing.System) Apply(theme);
             })) Interlocked.Exchange(ref pending, 0);
         }
         Registrations.Add(element, new Registration(Apply));
         element.Loaded += (_, _) => { SystemStyle.Changed -= SystemChanged; SystemStyle.Changed += SystemChanged; Apply(); };
         element.Unloaded += (_, _) => SystemStyle.Changed -= SystemChanged;
     }
-    internal static void UpdateTextScaling(DependencyObject root)
+    internal static void UpdateTextScaling(DependencyObject root, Theme? inherited = null)
     {
-        var theme = GetTheme(root);
+        var theme = LocalTheme(root) ?? inherited ?? GetTheme(root);
         var automatic = theme.Sizing != ThemeSizing.System;
         // Native symbol fonts deliberately opt out of accessibility scaling.
         // Restore only text that this traversal disabled, preserving that opt-out.
@@ -89,15 +91,17 @@ public static class Appearance
         {
             var child = VisualTreeHelper.GetChild(root, i);
             if (child is FrameworkElement element && Registrations.TryGetValue(element, out _)) continue;
-            UpdateTextScaling(child);
+            UpdateTextScaling(child, theme);
         }
     }
     private static void Changed(DependencyObject sender, DependencyPropertyChangedEventArgs args) => Refresh(sender);
-    public static void Refresh(DependencyObject root)
+    public static void Refresh(DependencyObject root) => Refresh(root, null);
+    private static void Refresh(DependencyObject root, Theme? inherited)
     {
+        var theme = LocalTheme(root) ?? inherited ?? GetTheme(root);
         if (root is FrameworkElement element && (element is not Surface || element.IsLoaded) && Registrations.TryGetValue(element, out var registration))
-            registration.Refresh();
-        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++) Refresh(VisualTreeHelper.GetChild(root, i));
+            registration.Refresh(theme);
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++) Refresh(VisualTreeHelper.GetChild(root, i), theme);
     }
 }
 
@@ -130,19 +134,37 @@ public sealed class ThemeScope : Surface
 
 internal static class Skin
 {
+    private static readonly string[] InputPrefixes = ["TextControl", "ComboBox"];
+    private static readonly string[] ForegroundStates = ["PointerOver", "Pressed", "Focused", "FocusedPressed"];
+    private static readonly string[] PlaceholderStates = ["", "PointerOver", "Focused", "Disabled"];
+    private static readonly string[] ComboDropDownStates = ["", "Focused", "FocusedPressed", "Disabled"];
+    private static readonly DependencyProperty[] BaselineProperties =
+    [
+        TextBlock.FontFamilyProperty,
+        TextBlock.FontSizeProperty,
+        TextBlock.FontWeightProperty,
+        TextBlock.TextProperty,
+        TextBlock.LineHeightProperty,
+        TextBlock.IsTextScaleFactorEnabledProperty,
+    ];
     private static readonly ConditionalWeakTable<Control, Dictionary<string, SolidColorBrush>> StateBrushes = new();
     // Visual states retain the resource object they resolved. Updating its
     // colour keeps an already focused, hovered or disabled template current.
-    internal static void StateBrush(Control control, string key, SolidColorBrush brush)
+    internal static void StateBrush(Control control, string key, Windows.UI.Color color)
     {
         var brushes = StateBrushes.GetOrCreateValue(control);
-        if (brushes.TryGetValue(key, out var current)) current.Color = brush.Color;
+        if (brushes.TryGetValue(key, out var current))
+        {
+            if (current.Color != color) current.Color = color;
+        }
         else
         {
+            var brush = new SolidColorBrush(color);
             brushes[key] = brush;
             control.Resources[key] = brush;
         }
     }
+    internal static void StateBrush(Control control, string key, SolidColorBrush brush) => StateBrush(control, key, brush.Color);
     private sealed class WeightConverter(Control control) : Microsoft.UI.Xaml.Data.IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language) =>
@@ -178,8 +200,11 @@ internal static class Skin
             if (words is null || words.ActualHeight <= 0 || !ReferenceEquals(control.Content, words)) return;
             var baseline = PlatformFonts.LineBaseline(words.FontFamily, words.FontSize, words.FontWeight, Height);
             var offset = baseline - words.BaselineOffset;
-            if (words.RenderTransform is not TranslateTransform translation || Math.Abs(translation.Y - offset) > 0.001)
-                words.RenderTransform = new TranslateTransform { Y = offset };
+            if (words.RenderTransform is TranslateTransform translation)
+            {
+                if (Math.Abs(translation.Y - offset) > 0.001) translation.Y = offset;
+            }
+            else words.RenderTransform = new TranslateTransform { Y = offset };
         }
         internal void Update()
         {
@@ -190,8 +215,8 @@ internal static class Skin
                 TextStyle.Features(words);
                 if (control is KeyCap) TextStyle.Keyboard(words);
                 words.SizeChanged += (_, _) => AlignBaseline();
-                words.LayoutUpdated += (_, _) => AlignBaseline();
-                foreach (var property in new[] { TextBlock.FontFamilyProperty, TextBlock.FontSizeProperty, TextBlock.FontWeightProperty })
+                words.Loaded += (_, _) => AlignBaseline();
+                foreach (var property in BaselineProperties)
                     words.RegisterPropertyChangedCallback(property, (_, _) => AlignBaseline());
                 foreach (var property in new[] { "FontFamily", "FontSize" })
                 {
@@ -317,41 +342,51 @@ internal static class Skin
         var inline = control.Padding.Left + (control is ComboBox ? control.BorderThickness.Left : 0);
         control.Padding = new Thickness(inline, control.Padding.Top, inline, control.Padding.Bottom);
         // In error the whole field is re-tinted to danger: edge, wash and ink together.
-        control.BorderBrush = invalid ? theme.Brush("color.danger.600") : theme.Brush("color.border-strong");
-        control.Background = !control.IsEnabled ? theme.Recipe(ControlVariant.Normal, WidgetTint.Neutral, "surface", "disabled")
-            : invalid ? theme.Brush("color.danger.50") : theme.Brush("color.surface-muted");
-        control.Foreground = !control.IsEnabled ? theme.Recipe(ControlVariant.Normal, WidgetTint.Neutral, "content", "disabled")
-            : invalid ? theme.Brush("color.danger.800") : theme.Brush("color.content");
-        control.FontWeight = new Windows.UI.Text.FontWeight { Weight = (ushort)theme.Token("bodySmall").GetProperty("fontWeight").GetInt32() };
-        foreach (var prefix in new[] { "TextControl", "ComboBox" })
+        var borderColor = invalid ? theme.Color("color.danger.600") : theme.Color("color.border-strong");
+        var disabledBg = theme.RecipeColor(ControlVariant.Normal, WidgetTint.Neutral, "surface", "disabled");
+        var disabledFg = theme.RecipeColor(ControlVariant.Normal, WidgetTint.Neutral, "content", "disabled");
+        var bgColor = !control.IsEnabled ? disabledBg
+            : invalid ? theme.Color("color.danger.50") : theme.Color("color.surface-muted");
+        var fgColor = !control.IsEnabled ? disabledFg
+            : invalid ? theme.Color("color.danger.800") : theme.Color("color.content");
+        control.BorderBrush = Theme.BrushFor(borderColor);
+        control.Background = Theme.BrushFor(bgColor);
+        control.Foreground = Theme.BrushFor(fgColor);
+        control.FontWeight = theme.Weight("bodySmall");
+        var bgFocused = invalid ? theme.Color("color.danger.50") : theme.Color("color.surface");
+        var tint = Appearance.GetTint(control);
+        var borderFocused = theme.RecipeColor(ControlVariant.Outlined, invalid ? WidgetTint.Danger : tint, "border");
+        foreach (var prefix in InputPrefixes)
         {
-            StateBrush(control, prefix + "Background", (SolidColorBrush)control.Background);
-            StateBrush(control, prefix + "BackgroundPointerOver", (SolidColorBrush)control.Background);
-            StateBrush(control, prefix + "BackgroundPressed", (SolidColorBrush)control.Background);
-            StateBrush(control, prefix + "BackgroundFocused", invalid ? theme.Brush("color.danger.50") : theme.Brush("color.surface"));
-            StateBrush(control, prefix + "BackgroundDisabled", theme.Recipe(ControlVariant.Normal, WidgetTint.Neutral, "surface", "disabled"));
-            StateBrush(control, prefix + "BorderBrush", (SolidColorBrush)control.BorderBrush);
-            StateBrush(control, prefix + "BorderBrushPointerOver", (SolidColorBrush)control.BorderBrush);
-            StateBrush(control, prefix + "BorderBrushPressed", (SolidColorBrush)control.BorderBrush);
-            StateBrush(control, prefix + "BorderBrushDisabled", (SolidColorBrush)control.BorderBrush);
-            StateBrush(control, prefix + "BorderBrushFocused", theme.Recipe(ControlVariant.Outlined, invalid ? WidgetTint.Danger : Appearance.GetTint(control), "border"));
-            StateBrush(control, prefix + "Foreground", (SolidColorBrush)control.Foreground);
-            foreach (var state in new[] { "PointerOver", "Pressed", "Focused", "FocusedPressed" })
-                StateBrush(control, prefix + "Foreground" + state, (SolidColorBrush)control.Foreground);
-            StateBrush(control, prefix + "ForegroundDisabled", theme.Recipe(ControlVariant.Normal, WidgetTint.Neutral, "content", "disabled"));
+            StateBrush(control, prefix + "Background", bgColor);
+            StateBrush(control, prefix + "BackgroundPointerOver", bgColor);
+            StateBrush(control, prefix + "BackgroundPressed", bgColor);
+            StateBrush(control, prefix + "BackgroundFocused", bgFocused);
+            StateBrush(control, prefix + "BackgroundDisabled", disabledBg);
+            StateBrush(control, prefix + "BorderBrush", borderColor);
+            StateBrush(control, prefix + "BorderBrushPointerOver", borderColor);
+            StateBrush(control, prefix + "BorderBrushPressed", borderColor);
+            StateBrush(control, prefix + "BorderBrushDisabled", borderColor);
+            StateBrush(control, prefix + "BorderBrushFocused", borderFocused);
+            StateBrush(control, prefix + "Foreground", fgColor);
+            foreach (var state in ForegroundStates)
+                StateBrush(control, prefix + "Foreground" + state, fgColor);
+            StateBrush(control, prefix + "ForegroundDisabled", disabledFg);
         }
-        var placeholder = theme.Brush(control.IsEnabled ? "color.content-muted" : "color.content-faint");
-        foreach (var state in new[] { "", "PointerOver", "Focused", "Disabled" })
-            StateBrush(control, "TextControlPlaceholderForeground" + state, placeholder);
+        var placeholderColor = theme.Color(control.IsEnabled ? "color.content-muted" : "color.content-faint");
+        var placeholder = Theme.BrushFor(placeholderColor);
+        foreach (var state in PlaceholderStates)
+            StateBrush(control, "TextControlPlaceholderForeground" + state, placeholderColor);
         if (control is ComboBox)
         {
             // The native focus border and selection pill otherwise keep the
             // Windows accent even when the field wears another ds family.
-            StateBrush(control, "ComboBoxBackgroundBorderBrushFocused", theme.Alpha($"color.primary.{theme.Number("focus.ring.shade")}", theme.Number("focus.ring.alpha")));
-            StateBrush(control, "ComboBoxItemPillFillBrush", theme.Brush($"color.{Theme.Key(Appearance.GetTint(control))}.600"));
-            foreach (var state in new[] { "", "Focused", "FocusedPressed", "Disabled" })
+            StateBrush(control, "ComboBoxBackgroundBorderBrushFocused", theme.AlphaColor($"color.primary.{theme.Number("focus.ring.shade")}", theme.Number("focus.ring.alpha")));
+            StateBrush(control, "ComboBoxItemPillFillBrush", theme.Color($"color.{Theme.Key(tint)}.600"));
+            var subtleFg = theme.Color("color.content-subtle");
+            foreach (var state in ComboDropDownStates)
                 StateBrush(control, "ComboBoxDropDownGlyphForeground" + state,
-                    state == "Disabled" ? theme.Recipe(ControlVariant.Normal, WidgetTint.Neutral, "content", "disabled") : theme.Brush("color.content-subtle"));
+                    state == "Disabled" ? disabledFg : subtleFg);
         }
         if (control is TextBox text) text.PlaceholderForeground = placeholder;
         if (control is ComboBox choice) choice.PlaceholderForeground = placeholder;
@@ -427,11 +462,28 @@ public static class Elevation
     /// <summary>The shadow token (<c>2xs</c> … <c>2xl</c>) the kit draws under this control, if any.</summary>
     public static string? GetShadow(DependencyObject element) => (string?)element.GetValue(ShadowProperty);
 
+    private sealed class LayerVisual(
+        Microsoft.UI.Composition.CompositionRoundedRectangleGeometry geometry,
+        Microsoft.UI.Composition.ShapeVisual shape,
+        Microsoft.UI.Composition.CompositionVisualSurface surface,
+        Microsoft.UI.Composition.DropShadow shadow,
+        Microsoft.UI.Composition.SpriteVisual sprite)
+    {
+        public readonly Microsoft.UI.Composition.CompositionRoundedRectangleGeometry Geometry = geometry;
+        public readonly Microsoft.UI.Composition.ShapeVisual Shape = shape;
+        public readonly Microsoft.UI.Composition.CompositionVisualSurface Surface = surface;
+        public readonly Microsoft.UI.Composition.DropShadow Shadow = shadow;
+        public readonly Microsoft.UI.Composition.SpriteVisual Sprite = sprite;
+    }
+
     private sealed class Lift
     {
         public Theme Theme = Theme.Default;
         public string? Token;
         public double Corner;
+        public Microsoft.UI.Composition.ContainerVisual? Root;
+        public readonly List<LayerVisual> Layers = [];
+        public bool Attached;
     }
     private static readonly ConditionalWeakTable<FrameworkElement, Lift> Lifts = new();
 
@@ -477,42 +529,77 @@ public static class Elevation
         var size = new System.Numerics.Vector2((float)host.ActualWidth, (float)host.ActualHeight);
         if (lift.Token is null || size.X <= 0 || size.Y <= 0)
         {
-            Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.SetElementChildVisual(host, null);
+            if (lift.Attached)
+            {
+                Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.SetElementChildVisual(host, null);
+                lift.Attached = false;
+            }
             return;
         }
         var compositor = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(host).Compositor;
-        var layers = compositor.CreateContainerVisual();
-        layers.Size = size;
-        foreach (var layer in lift.Theme.Shadow("shadow." + lift.Token).Reverse())
+        if (lift.Root is null) lift.Root = compositor.CreateContainerVisual();
+        lift.Root.Size = size;
+
+        var shadowLayers = lift.Theme.Shadow("shadow." + lift.Token);
+        var scale = host.XamlRoot?.RasterizationScale ?? 1;
+        float Snap(double value) => (float)(Math.Round(value * scale, MidpointRounding.AwayFromZero) / scale);
+
+        var count = 0;
+        for (var i = shadowLayers.Count - 1; i >= 0; i--)
         {
+            var layer = shadowLayers[i];
             if (layer.Inset) continue;
+
+            LayerVisual visual;
+            if (count < lift.Layers.Count)
+            {
+                visual = lift.Layers[count];
+            }
+            else
+            {
+                var geometry = compositor.CreateRoundedRectangleGeometry();
+                var shape = compositor.CreateShapeVisual();
+                var spriteShape = compositor.CreateSpriteShape(geometry);
+                spriteShape.FillBrush = compositor.CreateColorBrush(Microsoft.UI.Colors.Black);
+                shape.Shapes.Add(spriteShape);
+                var surface = compositor.CreateVisualSurface();
+                surface.SourceVisual = shape;
+                var shadow = compositor.CreateDropShadow();
+                shadow.Mask = compositor.CreateSurfaceBrush(surface);
+                var sprite = compositor.CreateSpriteVisual();
+                sprite.Shadow = shadow;
+                lift.Root.Children.InsertAtTop(sprite);
+                visual = new LayerVisual(geometry, shape, surface, shadow, sprite);
+                lift.Layers.Add(visual);
+            }
+
             var spread = (float)layer.Spread;
             var shapeSize = new System.Numerics.Vector2(size.X + 2 * spread, size.Y + 2 * spread);
-            var geometry = compositor.CreateRoundedRectangleGeometry();
-            geometry.Size = shapeSize;
-            geometry.CornerRadius = new System.Numerics.Vector2((float)(lift.Corner + layer.Spread));
-            var shape = compositor.CreateShapeVisual();
-            shape.Size = shapeSize;
-            shape.Shapes.Add(compositor.CreateSpriteShape(geometry));
-            ((Microsoft.UI.Composition.CompositionSpriteShape)shape.Shapes[0]).FillBrush = compositor.CreateColorBrush(Microsoft.UI.Colors.Black);
-            var surface = compositor.CreateVisualSurface();
-            surface.SourceVisual = shape;
-            surface.SourceSize = shapeSize;
-            var shadow = compositor.CreateDropShadow();
-            shadow.Mask = compositor.CreateSurfaceBrush(surface);
-            shadow.Color = layer.Color;
+            visual.Geometry.Size = shapeSize;
+            visual.Geometry.CornerRadius = new System.Numerics.Vector2((float)(lift.Corner + layer.Spread));
+            visual.Shape.Size = shapeSize;
+            visual.Surface.SourceSize = shapeSize;
+            visual.Shadow.Color = layer.Color;
             // Composition's blur radius spans three standard deviations;
             // CSS's blur length spans two.
-            shadow.BlurRadius = (float)(layer.Blur * 1.5);
-            var scale = host.XamlRoot?.RasterizationScale ?? 1;
-            float Offset(double value) => (float)(Math.Round(value * scale, MidpointRounding.AwayFromZero) / scale);
-            shadow.Offset = new System.Numerics.Vector3(Offset(layer.X), Offset(layer.Y), 0);
-            var sprite = compositor.CreateSpriteVisual();
-            sprite.Size = shapeSize;
-            sprite.Offset = new System.Numerics.Vector3(-spread, -spread, 0);
-            sprite.Shadow = shadow;
-            layers.Children.InsertAtTop(sprite);
+            visual.Shadow.BlurRadius = (float)(layer.Blur * 1.5);
+            visual.Shadow.Offset = new System.Numerics.Vector3(Snap(layer.X), Snap(layer.Y), 0);
+            visual.Sprite.Size = shapeSize;
+            visual.Sprite.Offset = new System.Numerics.Vector3(-spread, -spread, 0);
+            count++;
         }
-        Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.SetElementChildVisual(host, layers);
+
+        while (lift.Layers.Count > count)
+        {
+            var last = lift.Layers[^1];
+            lift.Root.Children.Remove(last.Sprite);
+            lift.Layers.RemoveAt(lift.Layers.Count - 1);
+        }
+
+        if (!lift.Attached)
+        {
+            Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.SetElementChildVisual(host, lift.Root);
+            lift.Attached = true;
+        }
     }
 }

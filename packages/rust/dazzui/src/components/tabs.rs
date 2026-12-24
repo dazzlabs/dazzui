@@ -5,6 +5,7 @@ use crate::foundation::motion::{Motion, cubic_bezier};
 use crate::foundation::press::ButtonPress;
 use crate::foundation::{ControlColors, State, StyledExt, focus_visible, pointer_down};
 use crate::generated::ThemeTokens;
+use crate::tokens::prelude::*;
 use crate::{ActiveTheme, Icon, IconButton, Menu, MenuItem, Size, Tint, Variant, glyphs};
 use gpui::{
     AnyElement, App, ElementId, Entity, FocusHandle, InteractiveElement, IntoElement,
@@ -39,7 +40,9 @@ impl TabStatus {
     fn color(self, t: &ThemeTokens) -> gpui::Hsla {
         match self {
             Self::Neutral => t.color_border_muted.hsla(),
-            Self::Primary => t.control_color_filled_surface_normal.resolve(&t.color_primary),
+            Self::Primary => t
+                .control_color_filled_surface_normal
+                .resolve(&t.color_primary),
             Self::Success => t.color_status_success.hsla(),
             Self::Warning => t.color_status_warning.hsla(),
             Self::Danger => t.color_danger.shade(500).hsla(),
@@ -520,7 +523,9 @@ impl RenderOnce for Tabs {
                 .id(id.clone())
                 .children(body(item, compact, &id, false, t, window, cx));
             if item.disabled {
-                tab = tab.opacity(0.5).cursor_not_allowed();
+                let disabled =
+                    ControlColors::resolve(t, Variant::Normal, Tint::Neutral, State::Disabled);
+                tab = tab.text_color(disabled.content).cursor_not_allowed();
             } else {
                 let ink = t.color_content.hsla();
                 tab = tab

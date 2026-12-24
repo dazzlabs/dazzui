@@ -78,11 +78,10 @@ public struct FormField<Content: View>: View {
   /// One ink for both lines: subtle while the field is fine, and the accent's
   /// text grade off the re-tinted ramp once it is not.
   private var ink: Color {
-    if theme.vars.tintProfile != 0 {
-      return reportedState == .error ? theme.vars.controlColor(.plain, .content, tint: .danger) : theme.vars.colorContentMuted
+    if reportedState == .error {
+      return theme.vars.controlColor(.plain, .content, tint: .danger)
     }
-    guard reportedState == .error else { return theme.vars.colorContentSubtle }
-    return theme.vars.ramp(tintFor(reportedState, tint))[700]
+    return theme.vars.tintProfile != 0 ? theme.vars.colorContentMuted : theme.vars.colorContentSubtle
   }
 
   /// `line-height: 1.6` — prose leading, stated as a multiple in the

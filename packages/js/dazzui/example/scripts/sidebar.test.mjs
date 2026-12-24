@@ -245,8 +245,8 @@ test('sidebar geometry, hints and keyboard activation follow React', async () =>
     for (const [open, collapsed, enabled] of [
       [false, undefined, true],
       [true, undefined, false],
-      [true, true, false],
-      [false, false, true],
+      [true, true, true],
+      [false, false, false],
     ]) {
       await page.mouse.move(0, 0)
       await mount({ open, collapsed })

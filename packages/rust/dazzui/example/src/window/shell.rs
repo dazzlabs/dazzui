@@ -2,6 +2,7 @@
 //! document under its toolbar, and the theme panel — the React example's
 //! `components/shell.tsx`, drawn from the kit alone.
 
+use dazzui::tokens::prelude::*;
 use std::collections::HashMap;
 use std::rc::Rc;
 

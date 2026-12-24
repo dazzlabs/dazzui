@@ -1,5 +1,6 @@
 //! Free-standing filter pills: a tab list with no track.
 
+use crate::tokens::prelude::*;
 use std::rc::Rc;
 
 use gpui::{
@@ -150,7 +151,15 @@ impl RenderOnce for PillTabs {
                     .rounded(px(t.radius_full))
                     .whitespace_nowrap()
                     .map(|this| {
-                        if selected {
+                        if item.disabled {
+                            let disabled = ControlColors::resolve(
+                                t,
+                                Variant::Normal,
+                                Tint::Neutral,
+                                State::Disabled,
+                            );
+                            this.bg(disabled.surface).text_color(disabled.content)
+                        } else if selected {
                             this.bg(filled.surface)
                                 .text_color(filled.content)
                                 .font_weight(t.label_medium.with_weight(700).font_weight())
@@ -167,7 +176,7 @@ impl RenderOnce for PillTabs {
                     }))
                     .when(visible, |this| this.child(kit::outline(t, t.radius_full)));
                 if item.disabled {
-                    pill = pill.opacity(0.5).cursor_not_allowed();
+                    pill = pill.cursor_not_allowed();
                 } else {
                     let sunken = t.color_surface_sunken.hsla();
                     let content = t.color_content.hsla();

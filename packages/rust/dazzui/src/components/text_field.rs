@@ -1,6 +1,7 @@
 //! A line of text, or several, that a person writes — and the box every text
 //! control wears.
 
+use crate::tokens::prelude::*;
 use gpui::{
     AnyElement, App, BoxShadow, Div, ElementId, Hsla, InteractiveElement, IntoElement, MouseButton,
     ParentElement, RenderOnce, SharedString, Stateful, Styled, Window, div, point,

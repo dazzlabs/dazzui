@@ -1,5 +1,6 @@
 //! A tinted notice.
 
+use crate::tokens::prelude::*;
 use gpui::{
     AnyElement, App, IntoElement, ParentElement, RenderOnce, Styled, Window, div,
     prelude::FluentBuilder, px,

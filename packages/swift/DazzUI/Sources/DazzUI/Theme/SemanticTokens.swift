@@ -1,4 +1,3 @@
-import Foundation
 import class NativeAPI.Application
 import SwiftUI
 #if os(macOS)
@@ -10,9 +9,19 @@ import SwiftUI
 // MARK: - Color math
 
 public extension Color {
+  private static var currentSystemIsDark: Bool {
+    Application.shared.getSystemBrightness() == .dark
+  }
+
   /// Extracts normalized sRGB RGBA components in `0...1`.
   internal var srgbComponents: (r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) {
     srgbComponents(in: nil)
+  }
+
+  /// Extracts normalized sRGB RGBA components in `0...1` for a specific
+  /// appearance so dynamic colours resolve consistently with the cache key.
+  internal func srgbComponents(dark: Bool) -> (r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) {
+    srgbComponents(in: dark ? .dark : .light)
   }
 
   internal func srgbComponents(in scheme: ColorScheme?) -> (r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) {
@@ -25,7 +34,7 @@ public extension Color {
   internal func resolvedComponents(in scheme: ColorScheme?) -> (r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) {
     if #available(macOS 14, iOS 17, *) {
       var environment = EnvironmentValues()
-      environment.colorScheme = scheme ?? (Application.shared.getSystemBrightness() == .dark ? .dark : .light)
+      environment.colorScheme = scheme ?? (Self.currentSystemIsDark ? .dark : .light)
       let resolved = resolve(in: environment)
       return (
         CGFloat(resolved.red), CGFloat(resolved.green),
@@ -54,35 +63,39 @@ public extension Color {
   /// compositing — useful for baking a translucent wash onto a theme surface
   /// so surfaces look identical over raised panels and windows alike.
   func blended(over background: Color, alpha: CGFloat? = nil) -> Color {
+    let dark = Self.currentSystemIsDark
     let key = ColorMathCacheKey(
       op: .blend,
       a: self,
       b: background,
-      param: alpha.map { UInt64($0.bitPattern) } ?? UInt64.max
+      param: alpha.map { UInt64($0.bitPattern) } ?? UInt64.max,
+      dark: dark
     )
     return ColorMathCache.shared.resolve(key) {
-      self.computeBlended(over: background, alpha: alpha)
+      self.computeBlended(over: background, alpha: alpha, dark: dark)
     }
   }
 
   /// Channel-wise sRGB linear interpolation from `self` to `other`, alpha included.
   func lerp(to other: Color, t: CGFloat) -> Color {
+    let dark = Self.currentSystemIsDark
     let key = ColorMathCacheKey(
       op: .lerp,
       a: self,
       b: other,
-      param: UInt64(t.bitPattern)
+      param: UInt64(t.bitPattern),
+      dark: dark
     )
     return ColorMathCache.shared.resolve(key) {
-      self.computeLerp(to: other, t: t)
+      self.computeLerp(to: other, t: t, dark: dark)
     }
   }
 
-  private func computeBlended(over background: Color, alpha: CGFloat?) -> Color {
-    let fRaw = srgbComponents
+  private func computeBlended(over background: Color, alpha: CGFloat?, dark: Bool) -> Color {
+    let fRaw = srgbComponents(dark: dark)
     let fAlpha = min(1, max(0, alpha ?? fRaw.a))
     guard fAlpha > 0 else { return background }
-    let b = background.srgbComponents
+    let b = background.srgbComponents(dark: dark)
     let inv = 1 - fAlpha
     if b.a >= 1 {
       return Self.srgbColor(
@@ -103,10 +116,10 @@ public extension Color {
     )
   }
 
-  private func computeLerp(to other: Color, t: CGFloat) -> Color {
+  private func computeLerp(to other: Color, t: CGFloat, dark: Bool) -> Color {
     let clamped = min(1, max(0, t))
-    let a = srgbComponents
-    let b = other.srgbComponents
+    let a = srgbComponents(dark: dark)
+    let b = other.srgbComponents(dark: dark)
     return Self.srgbColor(
       r: a.r + (b.r - a.r) * clamped,
       g: a.g + (b.g - a.g) * clamped,
@@ -130,63 +143,66 @@ private struct ColorMathCacheKey: Hashable, Sendable {
   let a: Color
   let b: Color
   let param: UInt64
+  let dark: Bool
 }
 
 internal final class ColorMathCache: @unchecked Sendable {
   static let shared = ColorMathCache()
   private static let limit = 1024
 
-  private let lock = NSLock()
   // Leave room for all generated tokens plus runtime palettes. After the
   // limit, new values can still be resolved normally through SwiftUI.
   private static let fixedLimit = 4096
-  private var fixed: [Color: NativeColor] = [:]
-  private var entries: [ColorMathCacheKey: Color] = [:]
-  private var computeCount = 0
 
-  private func withLock<Result>(_ body: () -> Result) -> Result {
-    lock.lock()
-    defer { lock.unlock() }
-    return body()
+  private struct State: Sendable {
+    var fixed: [Color: NativeColor] = [:]
+    var entries: [ColorMathCacheKey: Color] = [:]
+    var computeCount = 0
   }
 
+  private let box = LockedBox(State())
+
   func store(_ native: NativeColor, for color: Color) {
-    withLock {
-      if fixed.count < Self.fixedLimit { fixed[color] = native }
+    box.withLock { state in
+      if state.fixed.count < Self.fixedLimit { state.fixed[color] = native }
     }
   }
 
   func nativeColor(for color: Color) -> NativeColor? {
-    withLock { fixed[color] }
+    box.withLock { $0.fixed[color] }
   }
 
   fileprivate func resolve(_ key: ColorMathCacheKey, compute: () -> Color) -> Color {
-    if let hit = withLock({ entries[key] }) { return hit }
+    if let hit = box.withLock({ $0.entries[key] }) {
+      return hit
+    }
     // Dynamic SwiftUI colors may change with the appearance even when
     // their identity is unchanged. Only memoize known constant pairs.
-    let cacheable = withLock { fixed[key.a] != nil && fixed[key.b] != nil }
+    let cacheable = box.withLock { $0.fixed[key.a] != nil && $0.fixed[key.b] != nil }
     let computed = compute()
     guard cacheable else { return computed }
 
-    return withLock {
-      if let raced = entries[key] { return raced }
-      if entries.count >= Self.limit {
-        entries.removeAll(keepingCapacity: true)
+    return box.withLock { state in
+      if let raced = state.entries[key] {
+        return raced
       }
-      entries[key] = computed
-      computeCount += 1
+      if state.entries.count >= Self.limit {
+        state.entries.removeAll(keepingCapacity: true)
+      }
+      state.entries[key] = computed
+      state.computeCount += 1
       return computed
     }
   }
 
   internal var totalComputations: Int {
-    withLock { computeCount }
+    box.withLock { $0.computeCount }
   }
 
   internal func resetForTesting() {
-    withLock {
-      entries.removeAll()
-      computeCount = 0
+    box.withLock { state in
+      state.entries.removeAll()
+      state.computeCount = 0
     }
   }
 }

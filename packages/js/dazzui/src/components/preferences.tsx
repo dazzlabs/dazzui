@@ -1,7 +1,6 @@
 import { ChevronLeft16Regular } from '@fluentui/react-icons'
 import {
   type ComponentPropsWithoutRef,
-  type CSSProperties,
   type ReactNode,
   useLayoutEffect,
   useRef,
@@ -308,15 +307,22 @@ export function PreferenceThemeSwatches<T extends string = string>({
   const current = value ?? own
   const run = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
-    const list = run.current!
-    const container = list.parentElement!
+    const list = run.current
+    const container = list?.parentElement
+    if (!list || !container) return
     const buttons = Array.from(list.querySelectorAll('[role="radio"]'))
+    let lastLimit = list.style.maxWidth
+    let lastWidth = -1
+    let lastSize = -1
     // Observe the available width independently of the capped run, so it
     // can expand again on resize. Mixed-size previews keep natural wrapping.
     function balance() {
-      const width = container.getBoundingClientRect().width
-      const size = buttons[0]?.getBoundingClientRect().width
-      const gap = parseFloat(getComputedStyle(list).columnGap)
+      const width = container!.getBoundingClientRect().width
+      const size = buttons[0]?.getBoundingClientRect().width ?? 0
+      if (width === lastWidth && size === lastSize) return
+      lastWidth = width
+      lastSize = size
+      const gap = parseFloat(getComputedStyle(list!).columnGap)
       let limit = ''
       if (
         size &&
@@ -329,7 +335,10 @@ export function PreferenceThemeSwatches<T extends string = string>({
           limit = (size + gap) * columns - gap + 'px'
         }
       }
-      list.style.maxWidth = limit
+      if (limit !== lastLimit) {
+        lastLimit = limit
+        list!.style.maxWidth = limit
+      }
     }
     balance()
     const observer = new ResizeObserver(balance)
@@ -362,8 +371,8 @@ export function PreferenceThemeSwatches<T extends string = string>({
               >
                 <span
                   className="dz-preference-themes__window"
-                  data-theme={atRoot ? undefined : theme}
-                  style={atRoot ? readRootTheme() : undefined}
+                  data-theme={theme}
+                  data-theme-preview={atRoot ? '' : undefined}
                   aria-hidden
                 >
                   <span className="dz-preference-themes__column" />
@@ -379,29 +388,4 @@ export function PreferenceThemeSwatches<T extends string = string>({
       </div>
     </div>
   )
-}
-
-/** What a swatch draws with. */
-const DRAWN = [
-  '--color-surface',
-  '--color-surface-column',
-  '--color-border-strong',
-  '--color-content',
-  '--color-primary-500',
-] as const
-
-let rootTheme: CSSProperties | undefined
-
-/** The values `:root` holds under no `data-theme`, read once. */
-function readRootTheme(): CSSProperties {
-  if (rootTheme) return rootTheme
-  const root = document.documentElement
-  const applied = root.getAttribute('data-theme')
-  root.removeAttribute('data-theme')
-  const computed = getComputedStyle(root)
-  rootTheme = Object.fromEntries(
-    DRAWN.map(name => [name, computed.getPropertyValue(name)])
-  ) as CSSProperties
-  if (applied !== null) root.setAttribute('data-theme', applied)
-  return rootTheme
 }

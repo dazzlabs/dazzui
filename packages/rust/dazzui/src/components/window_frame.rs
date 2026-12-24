@@ -1,6 +1,7 @@
 //! Presentation windows. Chrome metrics follow the platform's stylesheet;
 //! surfaces, type, spacing and shadows come from the active design system.
 use crate::components::collapsible::part_id;
+use crate::tokens::prelude::*;
 use crate::{
     ActiveTheme, Length, ThemeTokens,
     foundation::{StyledExt, precise_text, provide, scoped},

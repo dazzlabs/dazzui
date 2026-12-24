@@ -4,6 +4,7 @@
 //! step to grab, with the hairline every separator is drawn in centred inside
 //! it. Under the pointer the rule takes the accent and doubles.
 
+use crate::tokens::prelude::*;
 use std::rc::Rc;
 
 use gpui::{

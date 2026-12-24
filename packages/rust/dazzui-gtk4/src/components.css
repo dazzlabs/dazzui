@@ -71,7 +71,10 @@
 .dz-checkbox.dz-size-small check, .dz-radio.dz-size-small radio { min-width: calc(var(--checkbox-small-box) - 2 * var(--stroke-hairline)); min-height: calc(var(--checkbox-small-box) - 2 * var(--stroke-hairline)); }
 .dz-checkbox.dz-size-medium check, .dz-radio.dz-size-medium radio { min-width: calc(var(--checkbox-medium-box) - 2 * var(--stroke-hairline)); min-height: calc(var(--checkbox-medium-box) - 2 * var(--stroke-hairline)); }
 .dz-checkbox.dz-size-large check, .dz-radio.dz-size-large radio { min-width: calc(var(--checkbox-large-box) - 2 * var(--stroke-hairline)); min-height: calc(var(--checkbox-large-box) - 2 * var(--stroke-hairline)); }
-.dz-checkbox:disabled, .dz-radio:disabled, .dz-switch:disabled { opacity: 0.6; }
+.dz-checkbox:disabled, .dz-radio:disabled { color: var(--recipe-normal-content-disabled); }
+.dz-checkbox:disabled check, .dz-radio:disabled radio { background-color: var(--recipe-normal-surface-disabled); border-color: var(--color-border); color: var(--recipe-normal-content-disabled); }
+.dz-switch:disabled { background: var(--recipe-normal-surface-disabled); }
+.dz-switch:disabled slider { background: var(--recipe-normal-content-disabled); }
 .dz-switch { border: none; padding: var(--spacing-0-5); border-radius: var(--radius-full); background: var(--color-surface-sunken); box-shadow: none; }
 .dz-switch:checked { background: var(--recipe-filled-surface-normal); }
 .dz-switch slider { border: none; margin: 0; padding: 0; background: var(--color-content-muted); border-radius: var(--radius-full); box-shadow: none; }
@@ -198,7 +201,6 @@ button.dz-preference-row:focus-visible { outline: var(--focus-width) solid var(-
 .dz-preference-text { padding: var(--preferences-row-padding) 0; }
 .dz-preference-subtitle { color: var(--color-content-subtle); }
 .dz-option-card { padding: var(--spacing-3-5) var(--spacing-3); border: var(--stroke-hairline) solid var(--color-border); border-radius: var(--radius-large); background: var(--color-surface-muted); border-spacing: 0; }
-.dz-option-card.dz-option-fractional-body { padding-top: calc(var(--spacing-3-5) + var(--dz-option-body-height, 0px) / 2); padding-bottom: calc(var(--spacing-3-5) + var(--dz-option-body-height, 0px) / 2); }
 .dz-option-card > check, .dz-option-card > radio { min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; -gtk-icon-size: 0; opacity: 0; }
 .dz-option-card:hover:not(:checked):not(:disabled) { background-color: var(--color-surface-subtle); }
 .dz-option-card:checked { border-color: var(--recipe-outlined-border-normal); background: alpha(var(--tint-600), var(--wash-surface)); box-shadow: inset 0 0 0 calc(var(--stroke-control) - var(--stroke-hairline)) var(--recipe-outlined-border-normal); }
@@ -215,7 +217,7 @@ button.dz-preference-row:focus-visible { outline: var(--focus-width) solid var(-
 .dz-segmented-control > button:hover { color: var(--color-content); }
 .dz-segmented-control > button:checked { color: var(--color-content); background: var(--color-surface-raised); font-weight: var(--label-medium-font-weight); box-shadow: var(--shadow-2xs); }
 .dz-segments-filled > button:checked { color: var(--recipe-filled-content-normal); background: var(--recipe-filled-surface-normal); }
-.dz-segmented-control > button:disabled { opacity: 0.5; }
+.dz-segmented-control > button:disabled { background: var(--recipe-normal-surface-disabled); color: var(--recipe-normal-content-disabled); box-shadow: none; }
 .dz-segmented-control > button:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
 .dz-segment-content { border-spacing: var(--control-gap); }
 .dz-segment-glyph { -gtk-icon-size: calc(var(--control-icon-size) - var(--control-label-glyph-shrink)); }
@@ -285,7 +287,7 @@ button.dz-preference-row:focus-visible { outline: var(--focus-width) solid var(-
 .dz-pill-tab image { -gtk-icon-size: var(--icon-medium); }
 .dz-pill-tab:hover:not(:checked):not(:disabled) { background-color: var(--color-surface-sunken); color: var(--color-content); }
 .dz-pill-tab:checked { background-color: var(--recipe-filled-surface-normal); color: var(--recipe-filled-content-normal); font-weight: 700; }
-.dz-pill-tab:disabled { opacity: 0.5; }
+.dz-pill-tab:disabled { background-color: var(--recipe-normal-surface-disabled); color: var(--recipe-normal-content-disabled); }
 .dz-pill-tab:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
 
 .dz-select-placeholder { color: var(--color-content-muted); }
@@ -500,7 +502,7 @@ button.dz-preference-row:focus-visible { outline: var(--focus-width) solid var(-
 .dz-shortcut-recorder-button.dz-rejected { border-color: var(--color-danger-600); box-shadow: 0 0 0 var(--focus-width) var(--color-danger-50); }
 .dz-shortcut-recorder-button.dz-invalid { border-color: var(--color-danger-600); background-color: var(--color-danger-50); color: var(--color-danger-800); }
 .dz-shortcut-recorder-button:focus-visible, .dz-shortcut-recorder-clear:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
-.dz-shortcut-recorder-button:disabled { color: var(--color-content-faint); opacity: 0.6; }
+.dz-shortcut-recorder-button:disabled { background-color: var(--recipe-normal-surface-disabled); border-color: var(--color-border); color: var(--recipe-normal-content-disabled); }
 .dz-shortcut-recorder-clear { min-width: 0; min-height: 0; margin: 0 var(--spacing-2) 0 0; padding: 0; border: 0; background: none; box-shadow: none; text-shadow: none; color: var(--color-content-faint); font-size: var(--label-medium-font-size); line-height: 1; transition: color var(--motion-duration) var(--motion-easing); }
 .dz-shortcut-recorder-clear:dir(rtl) { margin: 0 0 0 var(--spacing-2); }
 .dz-shortcut-recorder-clear .dz-icon { -gtk-icon-size: var(--icon-small); }

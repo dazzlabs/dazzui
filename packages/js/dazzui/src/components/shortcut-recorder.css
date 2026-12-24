@@ -77,8 +77,9 @@
 
 .dz-shortcut-recorder__button:disabled {
   cursor: not-allowed;
-  color: var(--color-content-faint);
-  opacity: 0.6;
+  background-color: var(--control-color-normal-surface-disabled);
+  border-color: var(--control-color-normal-border-disabled);
+  color: var(--control-color-normal-content-disabled);
 }
 
 .dz-shortcut-recorder__clear {

@@ -1,5 +1,6 @@
 //! Erasing a label's type must not change a control's geometry.
 
+use dazzui::tokens::prelude::*;
 use dazzui::{
     ActiveTheme, Badge, Button, Checkbox, KeyCap, SectionLabel, SidebarMenuBadge, StyledExt, Theme,
 };

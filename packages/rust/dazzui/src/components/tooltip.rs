@@ -1,6 +1,7 @@
 //! The label a control surfaces on hover or keyboard focus. It never carries
 //! anything essential: it is a reminder of what an icon means.
 
+use crate::tokens::prelude::*;
 use std::{
     cell::{Cell, RefCell},
     rc::{Rc, Weak},

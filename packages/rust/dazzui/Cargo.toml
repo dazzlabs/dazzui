@@ -23,6 +23,7 @@ zed-font-kit = { path = "compat/font-kit" }
 taffy = { path = "compat/taffy" }
 
 [dependencies]
+dazzui-tokens = { path = "../dazzui-tokens" }
 gpui = "0.2.2"
 # A calendar's value is a date, and `chrono` is the date a Rust program has.
 chrono = "0.4"

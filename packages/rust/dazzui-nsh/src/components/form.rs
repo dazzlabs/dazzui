@@ -79,8 +79,6 @@ pub fn Fieldset(p: FieldsetProps) -> impl IntoElement {
         .role(AccessibilityRole::Group)
         .label(p.legend)
         .gap(move || px(theme.tokens().spacing_3))
-        .child(
-            text(p.legend).style_with(move |s| styles::typography(s, theme.tokens().label_tiny)),
-        )
+        .child(text(p.legend).style_with(move |s| styles::typography(s, theme.tokens().label_tiny)))
         .child(p.children)
 }

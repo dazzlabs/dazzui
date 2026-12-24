@@ -31,7 +31,7 @@ ThemeVariables deriveOmarchyThemeVariables({
   final anchor = dark ? 500 : 600;
   final ramp = _rampThrough(accentRgb, anchor, paper, dark);
 
-  _Rgb off(double dL) => _stepOff(paper, ink, dL)!;
+  _Rgb off(double dL) => _stepOff(paper, ink, dL) ?? ink;
   _Rgb under(double dL) => _stepOff(paper, const [0, 0, 0], dL) ?? off(dL);
 
   final muted = off(steps.muted);
@@ -41,6 +41,13 @@ ThemeVariables deriveOmarchyThemeVariables({
   final raised = dark ? off(steps.raised) : paper;
   final canvas = dark ? under(steps.canvas) : off(steps.canvas);
   final overlay = dark ? muted : paper;
+  final columnHex = _rgb(_color(column));
+  final grouped = dark
+      ? _mix(paper, const [1, 1, 1], 0.04)
+      : [
+          for (var i = 0; i < 3; i++)
+            (paper[i] * 255 + columnHex[i] * 255) / 510,
+        ];
 
   final washOver = [
     (paper, dark ? 5.5 : 4.5),
@@ -82,6 +89,7 @@ ThemeVariables deriveOmarchyThemeVariables({
     colorSurfaceOverlay: _color(overlay),
     colorSurfaceChrome: _color(muted),
     colorSurfaceColumn: _color(column),
+    colorSurfaceGrouped: _color(grouped),
     colorContent: _color(ink),
     colorContentSecondary: _color(_mix(paper, ink, secondaryT)),
     colorContentNav: _color(_mix(paper, ink, navT)),

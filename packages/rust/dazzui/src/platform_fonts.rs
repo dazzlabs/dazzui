@@ -5,6 +5,7 @@
 //! than the browser. `monospace` also needs a concrete family: GPUI's Linux
 //! loader matches family names literally rather than resolving aliases.
 
+use crate::tokens::FaceExt;
 #[cfg(target_os = "linux")]
 use std::{ffi::CStr, sync::OnceLock};
 
@@ -280,17 +281,91 @@ fn match_grapheme(grapheme: &str) -> Option<String> {
     }
 }
 
-fn authored_family(name: &str) -> Option<String> {
+fn authored_family(name: &'static str) -> Option<std::borrow::Cow<'static, str>> {
     #[cfg(target_os = "linux")]
     match name {
         // Chromium's CSS generic defaults go through these aliases, which
         // need not match Fontconfig's bare sans-serif and serif defaults.
-        "sans-serif" => return resolve(c"Arial"),
-        "serif" => return resolve(c"Times New Roman"),
-        "monospace" => return resolve(c"monospace"),
+        "sans-serif" => {
+            static SANS: OnceLock<Option<String>> = OnceLock::new();
+            return SANS
+                .get_or_init(|| resolve(c"Arial"))
+                .as_deref()
+                .map(std::borrow::Cow::Borrowed);
+        }
+        "serif" => {
+            static SERIF: OnceLock<Option<String>> = OnceLock::new();
+            return SERIF
+                .get_or_init(|| resolve(c"Times New Roman"))
+                .as_deref()
+                .map(std::borrow::Cow::Borrowed);
+        }
+        "monospace" => {
+            static MONO: OnceLock<Option<String>> = OnceLock::new();
+            return MONO
+                .get_or_init(|| resolve(c"monospace"))
+                .as_deref()
+                .map(std::borrow::Cow::Borrowed);
+        }
         _ => {}
     }
-    Some(name.to_owned())
+    Some(std::borrow::Cow::Borrowed(name))
+}
+
+fn available_font_names(system: &gpui::TextSystem) -> &'static std::collections::HashSet<String> {
+    static AVAILABLE: std::sync::OnceLock<std::collections::HashSet<String>> =
+        std::sync::OnceLock::new();
+    AVAILABLE.get_or_init(|| system.all_font_names().into_iter().collect())
+}
+
+fn resolved_candidates(
+    system: &gpui::TextSystem,
+    face: crate::tokens::Face,
+    base_font: &gpui::Font,
+    size: gpui::Pixels,
+) -> std::sync::Arc<Vec<(gpui::Font, gpui::FontId)>> {
+    use std::{
+        collections::HashMap,
+        sync::{Arc, Mutex, OnceLock},
+    };
+    type CacheKey = (usize, crate::tokens::Face, gpui::Font, u32);
+    static CACHE: OnceLock<Mutex<HashMap<CacheKey, Arc<Vec<(gpui::Font, gpui::FontId)>>>>> =
+        OnceLock::new();
+
+    let key = (
+        system as *const gpui::TextSystem as usize,
+        face,
+        base_font.clone(),
+        f32::from(size).to_bits(),
+    );
+    let cache = CACHE.get_or_init(Default::default);
+    if let Some(cached) = cache.lock().unwrap().get(&key) {
+        return Arc::clone(cached);
+    }
+
+    let names = available_font_names(system);
+    let list: Vec<(gpui::Font, gpui::FontId)> = face
+        .families()
+        .iter()
+        .filter_map(|family| authored_family(family))
+        .filter(|name| names.contains(name.as_ref()))
+        .map(|family| {
+            let mut font = base_font.clone();
+            font.family = match family {
+                std::borrow::Cow::Borrowed(s) => s.into(),
+                std::borrow::Cow::Owned(s) => s.into(),
+            };
+            let id = system.resolve_font(&font);
+            (font, id)
+        })
+        .collect();
+    let arc = Arc::new(list);
+    let mut guard = cache.lock().unwrap();
+    if guard.len() >= 512 {
+        guard.clear();
+    }
+    guard.insert(key, Arc::clone(&arc));
+    arc
 }
 
 fn requires_glyph(ch: char) -> bool {
@@ -310,16 +385,31 @@ pub(crate) fn runs(
     use crate::tokens::Face;
     use unicode_segmentation::UnicodeSegmentation;
 
-    let base = style.to_run(0);
+    if text.is_empty() {
+        return Vec::new();
+    }
     let Some(face) = [Face::Text, Face::Display, Face::Mono]
         .into_iter()
         .find(|face| style.font_family.as_ref() == face.family())
     else {
         return vec![style.to_run(text.len())];
     };
+    let base = style.to_run(0);
     let primary = system.resolve_font(&base.font);
-    let mut candidates = None;
-    let mut available = None;
+
+    // Fast path: pure ASCII supported entirely by the primary face needs no
+    // grapheme segmentation, fallback lookup, or per-grapheme TextRun clones.
+    if text.is_ascii()
+        && text.bytes().all(|byte| {
+            byte.is_ascii_control() || system.advance(primary, size, byte as char).is_ok()
+        })
+    {
+        let mut run = base;
+        run.len = text.len();
+        return vec![run];
+    }
+
+    let mut candidates: Option<std::sync::Arc<Vec<(gpui::Font, gpui::FontId)>>> = None;
     let mut runs: Vec<gpui::TextRun> = Vec::new();
     for grapheme in text.graphemes(true) {
         let supported = |font| {
@@ -327,47 +417,39 @@ pub(crate) fn runs(
                 .chars()
                 .all(|ch| !requires_glyph(ch) || system.advance(font, size, ch).is_ok())
         };
-        let mut run = base.clone();
-        run.len = grapheme.len();
+        let mut font_override = None;
         if !supported(primary) {
-            let candidates = candidates.get_or_insert_with(|| {
-                let names = available.get_or_insert_with(|| system.all_font_names());
-                face.families()
-                    .iter()
-                    .filter_map(|family| authored_family(family))
-                    .filter(|name| names.contains(name))
-                    .map(|family| {
-                        let mut font = base.font.clone();
-                        font.family = family.into();
-                        let id = system.resolve_font(&font);
-                        (font, id)
-                    })
-                    .collect::<Vec<_>>()
-            });
-            if let Some((font, _)) = candidates.iter().find(|(_, id)| supported(*id)) {
-                run.font = font.clone();
+            let list = candidates
+                .get_or_insert_with(|| resolved_candidates(system, face, &base.font, size));
+            if let Some((font, _)) = list.iter().find(|(_, id)| supported(*id)) {
+                font_override = Some(font.clone());
             } else {
+                let names = available_font_names(system);
                 for family in system_fallbacks(grapheme, &base.font, size, face) {
-                    if !available
-                        .as_ref()
-                        .unwrap()
-                        .iter()
-                        .any(|name| name == &family)
-                    {
+                    if !names.contains(&family) {
                         continue;
                     }
                     let mut font = base.font.clone();
                     font.family = family.into();
                     if supported(system.resolve_font(&font)) {
-                        run.font = font;
+                        font_override = Some(font);
                         break;
                     }
                 }
             }
         }
-        match runs.last_mut() {
-            Some(last) if last.font == run.font => last.len += run.len,
-            _ => runs.push(run),
+        let target_font = font_override.as_ref().unwrap_or(&base.font);
+        if let Some(last) = runs.last_mut()
+            && &last.font == target_font
+        {
+            last.len += grapheme.len();
+        } else {
+            let mut run = base.clone();
+            run.len = grapheme.len();
+            if let Some(font) = font_override {
+                run.font = font;
+            }
+            runs.push(run);
         }
     }
     runs

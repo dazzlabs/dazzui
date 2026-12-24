@@ -7,6 +7,7 @@
 //! whether it has collapsed to its icons, which is what the rows, labels and
 //! counts inside it change for.
 
+use crate::tokens::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;

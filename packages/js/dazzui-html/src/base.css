@@ -2,7 +2,7 @@
   color: var(--color-content);
   background-color: var(--color-surface);
   @type body-medium;
-  accent-color: var(--color-primary-600);
+  accent-color: var(--dz-primary-filled-surface-normal);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -20,7 +20,7 @@
 :is(input[type='checkbox'], input[type='radio'], progress, meter):not(
   [data-slot]
 ) {
-  accent-color: var(--color-primary-600);
+  accent-color: var(--dz-primary-filled-surface-normal);
   vertical-align: middle;
   max-width: 100%;
 }

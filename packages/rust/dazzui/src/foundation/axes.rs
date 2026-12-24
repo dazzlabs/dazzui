@@ -1,6 +1,7 @@
 //! The axes a control is drawn along — the `data-*` attributes React's
 //! stylesheets select on — and the recipe table they pick a colour from.
 
+use crate::tokens::prelude::*;
 use gpui::Hsla;
 
 use crate::generated::ThemeTokens;

@@ -20,6 +20,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
 [dependencies]
+dazzui-tokens = { path = "../dazzui-tokens" }
 nsh-core.workspace = true
 nsh-base.workspace = true
 chrono = { version = "0.4", default-features = false, features = ["clock", "wasmbind"] }

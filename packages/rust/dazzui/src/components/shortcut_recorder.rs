@@ -1,5 +1,6 @@
 //! The control a settings row rebinds a shortcut with.
 
+use crate::tokens::prelude::*;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -12,7 +13,7 @@ use gpui::{
 use crate::components::icon::Icon;
 use crate::components::text_field::{FieldState, glow, part_id};
 use crate::foundation::text_input::{OnEvent, OnText};
-use crate::foundation::{Tint, focus_visible, pointer_down, ring};
+use crate::foundation::{ControlColors, State, Tint, Variant, focus_visible, pointer_down, ring};
 use crate::glyphs;
 use crate::theme::ActiveTheme;
 
@@ -291,7 +292,12 @@ impl RenderOnce for ShortcutRecorder {
             shadow.push(ring(t));
         }
         if self.disabled {
-            ink = t.color_content_faint.hsla();
+            let disabled =
+                ControlColors::resolve(t, Variant::Normal, Tint::Neutral, State::Disabled);
+            surface = disabled.surface;
+            border = disabled.border;
+            ink = disabled.content;
+            shadow.clear();
         }
 
         let on_key_down = {
@@ -389,7 +395,7 @@ impl RenderOnce for ShortcutRecorder {
             .shadow(shadow)
             .child(crate::foundation::text_child(label));
         if disabled {
-            button = button.cursor_not_allowed().opacity(0.6);
+            button = button.cursor_not_allowed();
         } else {
             let state = state.downgrade();
             let modifiers_state = state.clone();

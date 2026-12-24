@@ -1,4 +1,5 @@
 //! Inspect the platform text system without TestAppContext's synthetic fonts.
+use dazzui::tokens::prelude::*;
 use dazzui::tokens::Face;
 use gpui::{Application, FontWeight, TextStyle, WindowTextSystem, px};
 use serde_json::{Value, json};

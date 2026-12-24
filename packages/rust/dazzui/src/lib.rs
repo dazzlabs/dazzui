@@ -31,6 +31,7 @@ pub use theme::{
     ActiveTheme, Appearance, AppearanceMode, Theme, ThemeFamilyMeta, ThemeGroup, ThemeGroupInfo,
     ThemeMeta, ThemeVariant, resolve_appearance, resolve_theme_name, themed, themed_variant,
 };
+pub use tokens::prelude::*;
 
 /// Installs what the kit needs app-wide: the theme, Lime Light until one
 /// is set, the keyboard watch that decides when focus is shown, and the keys

@@ -1,5 +1,6 @@
 //! A `Badge` you can act on: select it, dismiss it, or both.
 
+use crate::tokens::prelude::*;
 use std::rc::Rc;
 
 use gpui::{
@@ -297,7 +298,9 @@ impl RenderOnce for Tag {
                 .child(Icon::new(glyphs::DISMISS_12_REGULAR).size(t.icon_small))
                 .when(visible, |this| this.child(kit::outline(t, t.radius_tiny)));
             if self.disabled {
-                button = button.opacity(0.4).cursor_not_allowed();
+                let disabled =
+                    ControlColors::resolve(t, Variant::Normal, Tint::Neutral, State::Disabled);
+                button = button.text_color(disabled.content).cursor_not_allowed();
             } else {
                 let wash = fade(ink, 0.16);
                 button = button

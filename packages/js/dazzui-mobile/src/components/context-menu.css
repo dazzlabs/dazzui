@@ -16,19 +16,28 @@
 .dzm-context-menu-backdrop {
   z-index: var(--dzm-layer-popup);
   background: var(--dzm-context-menu-dim);
+  transition: background var(--dzm-context-menu-fade);
+}
+
+.dzm-context-menu-backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   -webkit-backdrop-filter: var(--dzm-context-menu-blur);
   backdrop-filter: var(--dzm-context-menu-blur);
-  transition:
-    background var(--dzm-context-menu-fade),
-    -webkit-backdrop-filter var(--dzm-context-menu-fade),
-    backdrop-filter var(--dzm-context-menu-fade);
+  opacity: 1;
+  transition: opacity var(--dzm-context-menu-fade);
+  pointer-events: none;
 }
 
 .dzm-context-menu-backdrop[data-starting-style],
 .dzm-context-menu-backdrop[data-ending-style] {
   background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+}
+
+.dzm-context-menu-backdrop[data-starting-style]::before,
+.dzm-context-menu-backdrop[data-ending-style]::before {
+  opacity: 0;
 }
 
 .dzm-context-menu__lift {

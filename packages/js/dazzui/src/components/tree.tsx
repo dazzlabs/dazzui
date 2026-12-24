@@ -98,26 +98,35 @@ function labelText<T extends string>(node: TreeNode<T>) {
  */
 function flatten<T extends string>(
   items: readonly TreeNode<T>[],
-  open: ReadonlySet<T>,
-  level = 1,
-  parent?: T
+  open: ReadonlySet<T>
 ): Row<T>[] {
-  return items.flatMap((node, index) => {
-    const branch = node.children !== undefined
-    const isOpen = branch && open.has(node.id)
-    const row: Row<T> = {
-      node,
-      level,
-      parent,
-      index,
-      siblings: items.length,
-      branch,
-      open: isOpen,
+  const out: Row<T>[] = []
+  function walk(
+    nodes: readonly TreeNode<T>[],
+    level: number,
+    parent: T | undefined
+  ) {
+    const siblings = nodes.length
+    for (let index = 0; index < siblings; index++) {
+      const node = nodes[index]!
+      const branch = node.children !== undefined
+      const isOpen = branch && open.has(node.id)
+      out.push({
+        node,
+        level,
+        parent,
+        index,
+        siblings,
+        branch,
+        open: isOpen,
+      })
+      if (isOpen && node.children?.length) {
+        walk(node.children, level + 1, node.id)
+      }
     }
-    return isOpen
-      ? [row, ...flatten(node.children ?? [], open, level + 1, node.id)]
-      : [row]
-  })
+  }
+  walk(items, 1, undefined)
+  return out
 }
 
 /**
@@ -142,9 +151,54 @@ export function Tree<T extends string = string>(props: TreeProps<T>) {
   return <TreeSurface {...props} />
 }
 
+export interface TreeCheckCounts {
+  leaves: number
+  checked: number
+}
+
+export function computeTreeCheckCounts<T extends string>(
+  items: readonly TreeNode<T>[],
+  marks: ReadonlySet<T>
+): Map<T, TreeCheckCounts> {
+  const counts = new Map<T, TreeCheckCounts>()
+  function visit(node: TreeNode<T>): TreeCheckCounts {
+    let leaves = 0
+    let checked = 0
+    if (node.children?.length) {
+      for (let i = 0; i < node.children.length; i++) {
+        const child = visit(node.children[i]!)
+        leaves += child.leaves
+        checked += child.checked
+      }
+    } else {
+      leaves = 1
+      checked = marks.has(node.id) ? 1 : 0
+    }
+    const entry =
+      node.disabled || node.loading
+        ? { leaves: 0, checked: 0 }
+        : { leaves, checked }
+    counts.set(node.id, entry)
+    return entry
+  }
+  for (let i = 0; i < items.length; i++) visit(items[i]!)
+  return counts
+}
+
 function leafIds<T extends string>(node: TreeNode<T>): T[] {
-  if (node.disabled || node.loading) return []
-  return node.children?.length ? node.children.flatMap(leafIds) : [node.id]
+  const out: T[] = []
+  function collect(current: TreeNode<T>) {
+    if (current.disabled || current.loading) return
+    if (current.children?.length) {
+      for (let i = 0; i < current.children.length; i++) {
+        collect(current.children[i]!)
+      }
+      return
+    }
+    out.push(current.id)
+  }
+  collect(node)
+  return out
 }
 
 export function TreeSurface<T extends string = string>({
@@ -179,6 +233,11 @@ export function TreeSurface<T extends string = string>({
     [expanded, ownExpanded]
   )
   const rows = useMemo(() => flatten(items, open), [items, open])
+  const idToIndex = useMemo(() => {
+    const map = new Map<T, number>()
+    for (let i = 0; i < rows.length; i++) map.set(rows[i]!.node.id, i)
+    return map
+  }, [rows])
 
   /* The roving tab stop. It starts on the selection so that tabbing into a
      tree lands where the reader left off rather than at the top of a file
@@ -191,7 +250,7 @@ export function TreeSurface<T extends string = string>({
 
   const prefix = useId()
   const viewport = useRef<HTMLDivElement>(null)
-  const [scroll, setScroll] = useState(0)
+  const [scrollStart, setScrollStart] = useState(0)
   const [ownSelection, setSelection] = useState<T[]>([])
   const anchor = useRef<T | undefined>(undefined)
   const [editing, edit] = useState<T>()
@@ -201,11 +260,14 @@ export function TreeSurface<T extends string = string>({
     [selection, ownSelection]
   )
   const marks = useMemo(() => new Set(checked), [checked])
+  const checkCounts = useMemo(
+    () => (checked ? computeTreeCheckCounts(items, marks) : null),
+    [checked, items, marks]
+  )
   const step = size === 'small' ? 24 : 28
   const limit = height ? Math.ceil(height / step) + 6 : rows.length
-  const start = height
-    ? Math.max(0, Math.min(rows.length - limit, Math.floor(scroll / step) - 3))
-    : 0
+  const maxStart = Math.max(0, rows.length - limit)
+  const start = height ? Math.max(0, Math.min(maxStart, scrollStart)) : 0
 
   const focusRow = (id: T) => {
     setActive(id)
@@ -263,11 +325,10 @@ export function TreeSurface<T extends string = string>({
   /* Shutting a folder can take the roving tab stop with it, and a tree with
      no `tabIndex={0}` anywhere cannot be tabbed into at all. So the stop
      falls back to the first row rather than to nothing. */
-  const stop = rows.some(row => row.node.id === active)
-    ? active
-    : rows[0]?.node.id
+  const stop =
+    active !== undefined && idToIndex.has(active) ? active : rows[0]?.node.id
 
-  const at = (id: T) => rows.findIndex(row => row.node.id === id)
+  const at = (id: T) => idToIndex.get(id) ?? -1
 
   const move = (from: number, by: number) => {
     let index = from + by
@@ -369,7 +430,8 @@ export function TreeSurface<T extends string = string>({
   }
 
   const visible = rows.slice(start, start + limit)
-  const current = stop === undefined ? undefined : rows[at(stop)]
+  const stopIndex = stop === undefined ? -1 : at(stop)
+  const current = stopIndex >= 0 ? rows[stopIndex] : undefined
   return (
     <div
       role={grid ? 'treegrid' : 'tree'}
@@ -385,11 +447,24 @@ export function TreeSurface<T extends string = string>({
       aria-multiselectable={multiple}
       tabIndex={height ? 0 : undefined}
       aria-activedescendant={
-        height && current && visible.includes(current)
-          ? prefix + at(current.node.id)
+        height && stopIndex >= start && stopIndex < start + limit
+          ? prefix + stopIndex
           : undefined
       }
-      onScroll={height ? e => setScroll(e.currentTarget.scrollTop) : undefined}
+      onScroll={
+        height
+          ? e => {
+              const next = Math.max(
+                0,
+                Math.min(
+                  maxStart,
+                  Math.floor(e.currentTarget.scrollTop / step) - 3
+                )
+              )
+              setScrollStart(prev => (prev === next ? prev : next))
+            }
+          : undefined
+      }
       onKeyDown={
         height && current
           ? e => {
@@ -420,8 +495,9 @@ export function TreeSurface<T extends string = string>({
       {visible.map((row, index) => {
         const id = row.node.id
         const selectedRow = multiple ? chosen.has(id) : selected === id
-        const leaves = checked ? leafIds(row.node) : []
-        const count = leaves.filter(key => marks.has(key)).length
+        const counts = checkCounts?.get(id)
+        const leafCount = counts?.leaves ?? 0
+        const count = counts?.checked ?? 0
         const label =
           row.node.text ??
           (typeof row.node.label === 'string' ? row.node.label : id)
@@ -455,10 +531,10 @@ export function TreeSurface<T extends string = string>({
                   tint={tint}
                   size="small"
                   tabIndex={-1}
-                  disabled={!leaves.length}
-                  checked={count > 0 && count === leaves.length}
-                  indeterminate={count > 0 && count < leaves.length}
-                  onCheckedChange={() => check(leaves)}
+                  disabled={!leafCount}
+                  checked={count > 0 && count === leafCount}
+                  indeterminate={count > 0 && count < leafCount}
+                  onCheckedChange={() => check(leafIds(row.node))}
                 />
               </span>
             ) : null}

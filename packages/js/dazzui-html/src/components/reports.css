@@ -151,12 +151,12 @@
   align-items: center;
   gap: var(--spacing-1);
   @type label-tiny;
-  color: var(--tint-700, var(--color-content-muted));
+  color: var(--color-content-muted);
   font-variant-numeric: tabular-nums;
 }
 
-:host[data-theme$='-dark'] :slot(trend)[data-tint] {
-  color: var(--tint-300, var(--color-content-muted));
+:slot(trend)[data-tint] {
+  color: var(--control-color-plain-content-normal);
 }
 
 :slot(trend)[data-direction='up']::before {
@@ -172,7 +172,7 @@
 :slot(sparkline) {
   width: 5.5rem;
   height: 1.5rem;
-  color: var(--color-primary-600);
+  color: var(--dz-primary-filled-surface-normal);
 }
 
 /* Charts & Legends --------------------------------------------------------- */
@@ -311,7 +311,7 @@
   width: 8px;
   height: 8px;
   border-radius: var(--radius-full);
-  background: var(--color-primary-600);
+  background: var(--dz-primary-filled-surface-normal);
   box-shadow: 0 0 0 3px var(--color-surface);
 }
 
@@ -354,14 +354,10 @@
 
 :slot(steps) > li[aria-current='step'] {
   background: color-mix(in srgb, var(--color-primary-500) 14%, transparent);
-  color: var(--color-primary-700);
-}
-
-:host[data-theme$='-dark'] :slot(steps) > li[aria-current='step'] {
-  color: var(--color-primary-300);
+  color: var(--dz-primary-tinted-content-normal);
 }
 
 :slot(steps) > li[aria-current='step'] > span {
-  background: var(--color-primary-600);
-  color: var(--color-on-accent);
+  background: var(--dz-primary-filled-surface-normal);
+  color: var(--dz-primary-filled-content-normal);
 }

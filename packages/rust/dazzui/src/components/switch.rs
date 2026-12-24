@@ -1,5 +1,6 @@
 //! A setting that is on or off, and commits the moment it is pressed.
 
+use crate::tokens::prelude::*;
 use std::rc::Rc;
 
 use gpui::{
@@ -111,9 +112,11 @@ impl RenderOnce for Switch {
             ),
         };
         let filled = ControlColors::resolve(t, Variant::Filled, self.tint, State::Normal);
+        let disabled_colors =
+            ControlColors::resolve(t, Variant::Normal, Tint::Neutral, State::Disabled);
         let modern = |part| {
             let opacity = recipe(t, Variant::Filled, part, State::Normal).opacity();
-            checked && opacity > 0. && opacity < 1.
+            checked && !self.disabled && opacity > 0. && opacity < 1.
         };
         let thumb_id = kit::child_id(&self.id, "thumb");
         let thumb = background_transition(
@@ -122,7 +125,9 @@ impl RenderOnce for Switch {
                 .flex_none()
                 .size(px(thumb))
                 .rounded(px(t.radius_full))
-                .bg(if checked {
+                .bg(if self.disabled {
+                    disabled_colors.content
+                } else if checked {
                     filled.content
                 } else {
                     t.color_content_muted.hsla()
@@ -145,7 +150,9 @@ impl RenderOnce for Switch {
             .h(px(height))
             .p(px(t.spacing_0_5))
             .rounded(px(t.radius_full))
-            .bg(if checked {
+            .bg(if self.disabled {
+                disabled_colors.surface
+            } else if checked {
                 filled.surface
             } else {
                 t.color_surface_sunken.hsla()
@@ -155,7 +162,7 @@ impl RenderOnce for Switch {
         track = background_transition(track, self.id, t, modern(Part::Surface), window, cx);
 
         if self.disabled {
-            track = track.opacity(0.6).cursor_not_allowed();
+            track = track.cursor_not_allowed();
         } else {
             track = track
                 .cursor_pointer()

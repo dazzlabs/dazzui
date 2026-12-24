@@ -7,6 +7,7 @@
 //! reach the ends; Enter and Space select and toggle; a printable key jumps by
 //! type-ahead over the visible rows.
 
+use crate::tokens::prelude::*;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 

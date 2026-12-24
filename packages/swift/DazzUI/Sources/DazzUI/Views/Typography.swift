@@ -10,7 +10,7 @@
         case .default: v.colorContent
         case .secondary: v.colorContentSecondary
         case .muted: v.colorContentMuted
-        case .danger: v.colorDanger[600]
+        case .danger: v.dangerText
         }
       }
     }

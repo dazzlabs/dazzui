@@ -95,6 +95,7 @@ export function SidebarProvider({
 }: SidebarProviderProps) {
   const [ownOpen, setOwnOpen] = useState(defaultOpen)
   const [resizing, setResizing] = useState(false)
+  const wrapperRef = useRef<HTMLDivElement>(null)
   const open = openProp ?? ownOpen
 
   const setOpen = useCallback(
@@ -109,7 +110,9 @@ export function SidebarProvider({
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== KEYBOARD_SHORTCUT) return
+      if (!wrapperRef.current?.isConnected) return
+      if (event.defaultPrevented || event.altKey || event.shiftKey) return
+      if (event.key.toLowerCase() !== KEYBOARD_SHORTCUT) return
       if (!event.metaKey && !event.ctrlKey) return
       event.preventDefault()
       toggleSidebar()
@@ -135,6 +138,7 @@ export function SidebarProvider({
             of icons opens each one at once after the first. */}
         <TooltipProvider delay={0}>
           <div
+            ref={wrapperRef}
             data-resizing={resizing || undefined}
             className={cx('dz-sidebar-wrapper', className)}
             {...props}
@@ -237,6 +241,25 @@ export function Sidebar({
       : collapsed
         ? 'collapsed'
         : 'expanded'
+
+  const scopedSidebar = useMemo<SidebarContextValue | null>(
+    () =>
+      collapsed === undefined
+        ? null
+        : {
+            ...sidebar,
+            state,
+            open: !collapsed,
+          },
+    [collapsed, sidebar, state]
+  )
+  const content = scopedSidebar ? (
+    <SidebarContext.Provider value={scopedSidebar}>
+      {children}
+    </SidebarContext.Provider>
+  ) : (
+    children
+  )
 
   const controlledPx = typeof width === 'number' ? width : undefined
   const currentWidth = controlledPx ?? ownWidth
@@ -381,7 +404,7 @@ export function Sidebar({
         className={cx('dz-sidebar', className)}
         {...props}
       >
-        {children}
+        {content}
         {resizer}
       </div>
     )
@@ -418,7 +441,7 @@ export function Sidebar({
         className={cx('dz-sidebar__container', className)}
         {...props}
       >
-        <div className="dz-sidebar__inner">{children}</div>
+        <div className="dz-sidebar__inner">{content}</div>
         {resizer}
       </div>
     </div>

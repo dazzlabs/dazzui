@@ -31,8 +31,8 @@ internal static class FeedbackMotion
     internal static KeySpline EaseInOut() => new() { ControlPoint1 = new Point(.42, 0), ControlPoint2 = new Point(.58, 1) };
     internal static KeySpline Easing(Theme theme)
     {
-        var curve = theme.Token("motion.easing");
-        return new KeySpline { ControlPoint1 = new Point(curve[0].GetDouble(), curve[1].GetDouble()), ControlPoint2 = new Point(curve[2].GetDouble(), curve[3].GetDouble()) };
+        var curve = theme.Curve("motion.easing");
+        return new KeySpline { ControlPoint1 = new Point(curve[0], curve[1]), ControlPoint2 = new Point(curve[2], curve[3]) };
     }
     internal static Storyboard Between(DependencyObject target, string property, double from, double to, TimeSpan duration, KeySpline curve, bool repeat = false)
     {

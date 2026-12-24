@@ -98,66 +98,69 @@ class _Pill<T> extends StatelessWidget {
     final ThemeVariables vars = Theme.of(context).vars;
     final BorderRadius radius = BorderRadius.circular(vars.radiusFull);
 
+    final bool enabled = item.enabled && onPressed != null;
+
     return Pressable(
       onPressed: onPressed,
-      enabled: item.enabled,
+      enabled: enabled,
       selected: selected,
       borderRadius: radius,
       builder: (context, states) {
-        final bool hovered = states.contains(WidgetState.hovered);
+        final bool hovered = enabled && states.contains(WidgetState.hovered);
 
-        final Color surface = selected
+        final Color surface = !enabled
+            ? vars.colorSurfaceSunken
+            : selected
             ? vars.tintColor('filled.surface.normal.${tint.name}') ??
                   _ramp(
                     vars,
                     tint.namedTint,
                   )[vars.controlColorFilledSurface.normalShade!]!
             : (hovered ? vars.colorSurfaceSunken : vars.colorSurfaceInset);
-        final Color content = selected
+        final Color content = !enabled
+            ? vars.colorContentFaint
+            : selected
             ? vars.tintColor('filled.content.normal.${tint.name}') ??
                   vars.colorOnAccent
             : (hovered ? vars.colorContent : vars.colorContentNav);
 
-        return Opacity(
-          opacity: item.enabled ? 1 : 0.5,
-          child: SizedBox(
-            height: vars.controlSmallSize,
-            child: AnimatedContainer(
-              duration: vars.motionDuration,
-              curve: vars.motionEasing,
-              padding: EdgeInsets.symmetric(horizontal: vars.spacing3),
-              decoration: BoxDecoration(
-                color: surface,
-                borderRadius: radius,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: vars.controlSmallGap,
-                children: [
+        return SizedBox(
+          height: vars.controlSmallSize,
+          child: AnimatedContainer(
+            duration: vars.motionDuration,
+            curve: vars.motionEasing,
+            padding: EdgeInsets.symmetric(horizontal: vars.spacing3),
+            decoration: BoxDecoration(
+              color: surface,
+              borderRadius: radius,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: vars.controlSmallGap,
+              children: [
+                Text(
+                  item.label,
+                  style: vars.labelTiny.copyWith(
+                    height: 1,
+                    fontWeight: selected
+                        ? FontWeight.w700
+                        : vars.labelTiny.fontWeight,
+                    color: content,
+                  ),
+                ),
+                if (item.count != null)
                   Text(
-                    item.label,
+                    '${item.count}',
                     style: vars.labelTiny.copyWith(
                       height: 1,
                       fontWeight: selected
                           ? FontWeight.w700
                           : vars.labelTiny.fontWeight,
                       color: content,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                  if (item.count != null)
-                    Text(
-                      '${item.count}',
-                      style: vars.labelTiny.copyWith(
-                        height: 1,
-                        fontWeight: selected
-                            ? FontWeight.w700
-                            : vars.labelTiny.fontWeight,
-                        color: content,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                ],
-              ),
+              ],
             ),
           ),
         );

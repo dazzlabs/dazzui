@@ -400,52 +400,54 @@ class _SwitchState extends State<Switch> with TickerProviderStateMixin {
       cursor: isInteractive && kIsWeb
           ? SystemMouseCursors.click
           : MouseCursor.defer,
-      child: Opacity(
-        opacity: widget.onChanged == null ? _kSwitchDisabledOpacity : 1.0,
-        child: FocusableActionDetector(
-          onShowFocusHighlight: _onShowFocusHighlight,
-          actions: _actionMap,
-          enabled: isInteractive,
-          focusNode: widget.focusNode,
-          onFocusChange: widget.onFocusChange,
-          autofocus: widget.autofocus,
-          child: _SwitchRenderObjectWidget(
-            value: widget.value,
-            switchWidth: switchWidth,
-            switchHeight: switchHeight,
-            trackWidth: trackWidth,
-            trackHeight: trackHeight,
-            activeColor: activeColor,
-            trackColor: theme.vars.colorSurfaceSunken,
-            // Muted ink keeps the off thumb visible against the groove.
-            // The on thumb uses the filled control's label colour.
-            thumbColor: (widget.value
-                ? theme.vars.tintColor(
-                        'filled.content.normal.${widget.tint.name}',
-                      ) ??
-                      theme.vars.controlColorFilledContent.normalColor!
-                : theme.vars.colorContentMuted),
-            thumbSize: thumbSize,
-            // Opacity, lightness, and saturation values were approximated with
-            // color pickers on the switches in the macOS settings.
-            focusColor: CupertinoDynamicColor.resolve(
-              HSLColor.fromColor(
-                theme
-                    .vars
-                    .colorPrimary[theme
-                        .vars
-                        .controlColorFilledSurface
-                        .normalShade!]!
-                    .withValues(alpha: 0.80),
-              ).withLightness(0.69).withSaturation(0.835).toColor(),
-              context,
-            ),
-            onChanged: widget.onChanged,
-            textDirection: Directionality.of(context),
-            isFocused: isFocused,
-            state: this,
-            onOffLabelColors: onOffLabelColors,
+      child: FocusableActionDetector(
+        onShowFocusHighlight: _onShowFocusHighlight,
+        actions: _actionMap,
+        enabled: isInteractive,
+        focusNode: widget.focusNode,
+        onFocusChange: widget.onFocusChange,
+        autofocus: widget.autofocus,
+        child: _SwitchRenderObjectWidget(
+          value: widget.value,
+          switchWidth: switchWidth,
+          switchHeight: switchHeight,
+          trackWidth: trackWidth,
+          trackHeight: trackHeight,
+          activeColor: isInteractive
+              ? activeColor
+              : theme.vars.colorSurfaceSunken,
+          trackColor: theme.vars.colorSurfaceSunken,
+          // Muted ink keeps the off thumb visible against the groove.
+          // The on thumb uses the filled control's label colour; disabled
+          // flattens to the groove with faint ink.
+          thumbColor: !isInteractive
+              ? theme.vars.colorContentFaint
+              : (widget.value
+                    ? theme.vars.tintColor(
+                            'filled.content.normal.${widget.tint.name}',
+                          ) ??
+                          theme.vars.controlColorFilledContent.normalColor!
+                    : theme.vars.colorContentMuted),
+          thumbSize: thumbSize,
+          // Opacity, lightness, and saturation values were approximated with
+          // color pickers on the switches in the macOS settings.
+          focusColor: CupertinoDynamicColor.resolve(
+            HSLColor.fromColor(
+              theme
+                  .vars
+                  .colorPrimary[theme
+                      .vars
+                      .controlColorFilledSurface
+                      .normalShade!]!
+                  .withValues(alpha: 0.80),
+            ).withLightness(0.69).withSaturation(0.835).toColor(),
+            context,
           ),
+          onChanged: widget.onChanged,
+          textDirection: Directionality.of(context),
+          isFocused: isFocused,
+          state: this,
+          onOffLabelColors: onOffLabelColors,
         ),
       ),
     );
@@ -569,9 +571,6 @@ _kOffLabelColor = CupertinoDynamicColor.withBrightnessAndContrast(
   highContrastColor: Color.fromARGB(255, 255, 255, 255),
   darkHighContrastColor: Color.fromARGB(255, 255, 255, 255),
 );
-// Opacity of a disabled switch, as eye-balled from iOS Simulator on Mac.
-const double _kSwitchDisabledOpacity = 0.5;
-
 const Duration _kReactionDuration = Duration(milliseconds: 300);
 const Duration _kToggleDuration = Duration(milliseconds: 200);
 

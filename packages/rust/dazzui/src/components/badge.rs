@@ -1,5 +1,6 @@
 //! A status or a count, read at a glance and never pressed.
 
+use crate::tokens::prelude::*;
 use gpui::{AnyElement, App, IntoElement, ParentElement, RenderOnce, Styled, Window, div, px};
 
 use crate::components::icon::icon_slot;

@@ -31,20 +31,8 @@ class VariantedWidgetStateColor implements WidgetProperty<Color> {
   final Color? Function(String)? tintColor;
   final String? debugName;
 
-  Map<NamedVariant?, ColorDescriptor> get _values {
-    return {
-      null: normal,
-      NamedVariant.normal: normal,
-      NamedVariant.recessed: recessed ?? normal,
-      NamedVariant.filled: filled,
-      NamedVariant.tinted: tinted,
-      NamedVariant.outlined: outlined,
-      NamedVariant.plain: plain,
-    };
-  }
-
   @override
-  Color resolve(Set<WidgetState> states) => resolveWith(states);
+  Color resolve(Set<WidgetState> states) => resolveColor(states);
 
   @override
   Color resolveWith(
@@ -54,13 +42,29 @@ class VariantedWidgetStateColor implements WidgetProperty<Color> {
     WidgetSize? size,
     Map<String, dynamic>? extra,
   }) {
-    Color? seedColor;
-    if (extra != null) {
-      seedColor = extra.containsKey('seedColor') ? extra['seedColor'] : null;
-    }
+    return resolveColor(
+      states,
+      tint: tint,
+      variant: variant,
+      seedColor: extra?['seedColor'] as Color?,
+    );
+  }
 
-    // Get the base color descriptor for the variant
-    ColorDescriptor descriptor = _values[variant?.namedVariant]!;
+  /// Resolves the colour without allocating a descriptor or `extra` map.
+  Color resolveColor(
+    Set<WidgetState> states, {
+    WidgetTint? tint,
+    WidgetVariant? variant,
+    Color? seedColor,
+  }) {
+    final ColorDescriptor descriptor = switch (variant?.namedVariant) {
+      null || NamedVariant.normal => normal,
+      NamedVariant.recessed => recessed ?? normal,
+      NamedVariant.filled => filled,
+      NamedVariant.tinted => tinted,
+      NamedVariant.outlined => outlined,
+      NamedVariant.plain => plain,
+    };
 
     // Select color, shade, and opacity based on the current state
     Color? stateColor;

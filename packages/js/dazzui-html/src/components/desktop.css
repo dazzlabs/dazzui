@@ -97,11 +97,7 @@
 
 :slot(activity-bar) > :is(a, button)[aria-current='page'] {
   background: color-mix(in srgb, var(--color-primary-500) 14%, transparent);
-  color: var(--color-primary-700);
-}
-
-:host[data-theme$='-dark'] :slot(activity-bar) > :is(a, button)[aria-current='page'] {
-  color: var(--color-primary-300);
+  color: var(--dz-primary-tinted-content-normal);
 }
 
 :slot(sidebar) {
@@ -165,12 +161,8 @@
 
 :slot(nav-item)[aria-current='page'] {
   background: color-mix(in srgb, var(--color-primary-500) 14%, transparent);
-  color: var(--color-primary-700);
+  color: var(--dz-primary-tinted-content-normal);
   font-weight: var(--base-font-weight-semibold);
-}
-
-:host[data-theme$='-dark'] :slot(nav-item)[aria-current='page'] {
-  color: var(--color-primary-300);
 }
 
 /* Toolbar, Status Bar, Sticky Bar ------------------------------------------ */
@@ -339,7 +331,7 @@
 }
 
 :slot(pagination) a[aria-current='page'] {
-  background: var(--color-primary-600);
+  background: var(--dz-primary-filled-surface-normal);
   border-color: transparent;
-  color: var(--color-on-accent);
+  color: var(--dz-primary-filled-content-normal);
 }

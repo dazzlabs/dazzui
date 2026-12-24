@@ -44,7 +44,7 @@
  * `strokeBorder` overlay draws it. Thickening the border itself would move
  * the title and description half a pixel in as the card is chosen.
  */
-.dz-option-card[aria-checked='true'] {
+.dz-option-card[aria-checked='true']:not(:disabled) {
   background-color: color-mix(
     in srgb,
     var(--tint-600) calc(var(--wash-surface) * 100%),
@@ -53,7 +53,7 @@
   border-color: var(--control-color-outlined-border-normal);
 }
 
-.dz-option-card[aria-checked='true']::after {
+.dz-option-card[aria-checked='true']:not(:disabled)::after {
   content: '';
   position: absolute;
   inset: calc(var(--stroke-hairline) * -1);
@@ -63,7 +63,8 @@
   pointer-events: none;
 }
 
-.dz-option-card[aria-checked='true'] .dz-option-card__description {
+.dz-option-card[aria-checked='true']:not(:disabled)
+  .dz-option-card__description {
   color: var(--color-content-muted);
 }
 
@@ -75,6 +76,11 @@
 .dz-option-card:disabled {
   cursor: not-allowed;
   background-color: var(--control-color-normal-surface-disabled);
+  color: var(--control-color-normal-content-disabled);
+}
+
+.dz-option-card:disabled .dz-option-card__title,
+.dz-option-card:disabled .dz-option-card__description {
   color: var(--control-color-normal-content-disabled);
 }
 

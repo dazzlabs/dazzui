@@ -442,6 +442,7 @@ name = "dazzui-nsh"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "dazzui-tokens",
  "nsh-base",
  "nsh-core",
  "nsh-engine",
@@ -465,6 +466,10 @@ dependencies = [
  "serde",
  "serde_json",
 ]
+
+[[package]]
+name = "dazzui-tokens"
+version = "0.1.0"
 
 [[package]]
 name = "defmt"

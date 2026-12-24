@@ -1,5 +1,5 @@
-//! GTK allocates integer content heights. Carry this card's native paragraph
-//! height in fractional CSS padding, so its painted border retains that height.
+//! Direct layout manager for OptionCard body measurement and allocation,
+//! avoiding per-card display-wide CssProvider restyles.
 use crate::{Theme, prelude::*};
 use gtk::{glib, subclass::prelude::*};
 fn children(w: &gtk::Widget) -> Vec<gtk::Widget> {
@@ -49,67 +49,15 @@ fn body_height(w: &gtk::Widget, width: i32) -> f64 {
 }
 mod imp {
     use super::*;
-    pub struct Layout {
-        pub provider: std::cell::OnceCell<gtk::CssProvider>,
-        pub selector: std::cell::RefCell<String>,
-        pub height: std::cell::Cell<f64>,
-        pub pending: std::cell::Cell<Option<f64>>,
-        pub idle: std::cell::RefCell<Option<glib::SourceId>>,
-    }
-    impl Default for Layout {
-        fn default() -> Self {
-            Self {
-                provider: Default::default(),
-                selector: Default::default(),
-                height: std::cell::Cell::new(f64::NAN),
-                pending: Default::default(),
-                idle: Default::default(),
-            }
-        }
-    }
+    #[derive(Default)]
+    pub struct Layout {}
     #[glib::object_subclass]
     impl ObjectSubclass for Layout {
         const NAME: &'static str = "DazzOptionCardLayout";
         type Type = super::Layout;
         type ParentType = gtk::LayoutManager;
     }
-    impl ObjectImpl for Layout {
-        fn dispose(&self) {
-            if let Some(id) = self.idle.take() {
-                id.remove();
-            }
-        }
-    }
-    impl Layout {
-        pub fn request(&self, height: f64) {
-            if self.height.get() == height {
-                self.pending.set(None);
-                if let Some(id) = self.idle.take() {
-                    id.remove();
-                }
-                return;
-            }
-            self.pending.set(Some(height));
-            if self.idle.borrow().is_some() {
-                return;
-            }
-            let weak = self.obj().downgrade();
-            *self.idle.borrow_mut() = Some(glib::idle_add_local_once(move || {
-                let Some(layout) = weak.upgrade() else {
-                    return;
-                };
-                let imp = layout.imp();
-                imp.idle.take();
-                if let Some(height) = imp.pending.take() {
-                    imp.height.set(height);
-                    imp.provider.get().unwrap().load_from_string(&format!(
-                        ".{} {{ --dz-option-body-height: {height:.6}px; }}",
-                        imp.selector.borrow()
-                    ));
-                }
-            }));
-        }
-    }
+    impl ObjectImpl for Layout {}
     impl LayoutManagerImpl for Layout {
         fn request_mode(&self, _: &gtk::Widget) -> gtk::SizeRequestMode {
             gtk::SizeRequestMode::HeightForWidth
@@ -121,17 +69,8 @@ mod imp {
             for_size: i32,
         ) -> (i32, i32, i32, i32) {
             if o == gtk::Orientation::Vertical {
-                let desired = body_height(w, for_size);
-                self.request(desired);
-                // Keep requests conservative until the next style pass. CSS
-                // must never be invalidated inside an ancestor's measurement.
-                let current = if self.height.get().is_finite() {
-                    self.height.get()
-                } else {
-                    0.
-                };
-                let extra = (desired - current).max(0.).ceil() as i32;
-                return (extra, extra, -1, -1);
+                let desired = body_height(w, for_size).round().max(0.) as i32;
+                return (desired, desired, -1, -1);
             }
             let (mut min, mut nat) = (0., 0.);
             for child in children(w) {
@@ -148,7 +87,6 @@ mod imp {
             )
         }
         fn allocate(&self, w: &gtk::Widget, width: i32, allocated_height: i32, _: i32) {
-            self.request(body_height(w, width));
             let column = w.downcast_ref::<gtk::CheckButton>().unwrap().child();
             for child in children(w) {
                 if Some(&child) == column.as_ref() {
@@ -174,25 +112,5 @@ mod imp {
 }
 glib::wrapper! {pub struct Layout(ObjectSubclass<imp::Layout>) @extends gtk::LayoutManager;}
 pub(super) fn install(card: &gtk::CheckButton) {
-    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
-    let selector = format!(
-        "dz-option-body-{}",
-        NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-    );
-    let provider = gtk::CssProvider::new();
-    let display = card.display();
-    gtk::style_context_add_provider_for_display(
-        &display,
-        &provider,
-        gtk::STYLE_PROVIDER_PRIORITY_APPLICATION + 1,
-    );
-    let layout: Layout = glib::Object::new();
-    layout.imp().provider.set(provider.clone()).unwrap();
-    *layout.imp().selector.borrow_mut() = selector.clone();
-    card.add_css_class(&selector);
-    card.add_css_class("dz-option-fractional-body");
-    card.connect_destroy(move |_| {
-        gtk::style_context_remove_provider_for_display(&display, &provider)
-    });
-    card.set_layout_manager(Some(layout));
+    card.set_layout_manager(Some(glib::Object::new::<Layout>()));
 }

@@ -1,3 +1,4 @@
+use crate::tokens::prelude::*;
 use crate::{Size, State, Theme, Tint, Variant, axes::ControlColors, styles};
 use nsh_core::{element::ImageSrc, prelude::*};
 
@@ -118,10 +119,10 @@ pub fn EmptyState(p: EmptyStateProps) -> impl IntoElement {
         })
         .child(text(p.title))
         .child(p.children)
-        .child(p.action.place(move |slot| {
-            slot.flex_row()
-                .gap(move || px(theme.tokens().spacing_2))
-        }))
+        .child(
+            p.action
+                .place(move |slot| slot.flex_row().gap(move || px(theme.tokens().spacing_2))),
+        )
 }
 #[derive(Clone, PartialEq, Props)]
 pub struct AvatarProps {
@@ -233,7 +234,9 @@ pub fn Callout(p: CalloutProps) -> impl IntoElement {
                         .style_with(move |s| {
                             let t = theme.tokens();
                             styles::typography(s, t.label_medium.with_weight(500))
-                                .line_height(px(t.label_medium.size * t.callout_description_leading))
+                                .line_height(
+                                    px(t.label_medium.size * t.callout_description_leading),
+                                )
                                 .font_weight(t.caption_small.font_weight())
                                 .text_color(
                                     t.control_color_tinted_content_normal

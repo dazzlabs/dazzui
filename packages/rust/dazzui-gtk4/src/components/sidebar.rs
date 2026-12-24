@@ -794,24 +794,7 @@ impl Sidebar {
     }
 }
 fn easing(theme: Theme) -> [f64; 4] {
-    let selector = format!(".dz-theme-{} {{\n", theme.name());
-    let block = crate::TOKENS_CSS
-        .split_once(&selector)
-        .unwrap()
-        .1
-        .split_once("\n}")
-        .unwrap()
-        .0;
-    let value = block
-        .lines()
-        .find_map(|l| l.trim().strip_prefix("--motion-easing: cubic-bezier("))
-        .unwrap();
-    let values: Vec<f64> = value
-        .trim_end_matches(");")
-        .split(',')
-        .map(|s| s.trim().parse().unwrap())
-        .collect();
-    values.try_into().unwrap()
+    theme.easing()
 }
 fn bezier(time: f64, [x1, y1, x2, y2]: [f64; 4]) -> f64 {
     let coordinate = |t: f64, a: f64, b: f64| {

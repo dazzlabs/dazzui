@@ -62,6 +62,11 @@ export struct DazzButton {
   @State private paintWidth: number = 0
   @State private paintHeight: number = 0
   private nativeFocusID: string = focusID('button')
+  private cachedCornerList: number[] = [0, 0, 0, 0]
+  private cachedPaintSurface: string = ''
+  private cachedPaintBorder: string = ''
+  private cachedPaintEdgeWidth: number = -1
+  private cachedPaintDescriptor: string = ''
   focusID(): string { return this.focusControlID || this.nativeFocusID }
   private mouseReleased: () => void = () => { this.mousePressed = false; this.pointer.offRelease(this.mouseReleased) }
   cancelPress(): void { this.pressed = false; this.spaceArmed = false; this.mouseReleased() }
@@ -90,12 +95,31 @@ export struct DazzButton {
     const end = this.groupPosition === 'only' || this.groupPosition === 'last' ? radius : 0
     return { topLeft: start, bottomLeft: start, topRight: end, bottomRight: end }
   }
+  cornerList(): number[] {
+    const c = this.corners()
+    const cached = this.cachedCornerList
+    if (cached[0] !== c.topLeft || cached[1] !== c.topRight || cached[2] !== c.bottomRight || cached[3] !== c.bottomLeft) {
+      this.cachedCornerList = [c.topLeft, c.topRight, c.bottomRight, c.bottomLeft]
+    }
+    return this.cachedCornerList
+  }
   surface(): string {
     return this.chrome && this.variant === 'plain' && this.tint === 'neutral' && this.hovered && !this.disabled
       ? this.tokens.color('surface-subtle') : this.tokens.paint(this.variant, 'surface', this.state(), this.tint)
   }
   edge(): string { return this.tokens.paint(this.variant, 'border', this.state(), this.tint) }
-  paintDescriptor(): string { return JSON.stringify({ surface: this.surface(), border: this.edge(), edgeWidth: this.tokens.metric('stroke.hairline') }) }
+  paintDescriptor(): string {
+    const surface = this.surface()
+    const border = this.edge()
+    const edgeWidth = this.tokens.metric('stroke.hairline')
+    if (surface !== this.cachedPaintSurface || border !== this.cachedPaintBorder || edgeWidth !== this.cachedPaintEdgeWidth) {
+      this.cachedPaintSurface = surface
+      this.cachedPaintBorder = border
+      this.cachedPaintEdgeWidth = edgeWidth
+      this.cachedPaintDescriptor = `{"surface":"${surface}","border":"${border}","edgeWidth":${edgeWidth}}`
+    }
+    return this.cachedPaintDescriptor
+  }
   ink(): string {
     return this.chrome && this.variant === 'plain' && this.tint === 'neutral' && !this.disabled
       ? this.tokens.color(this.hovered ? 'content' : 'content-subtle') : this.tokens.paint(this.variant, 'content', this.state(), this.tint)
@@ -111,13 +135,13 @@ export struct DazzButton {
     Stack({ alignContent: Alignment.TopStart }) {
       if (this.elevated() && this.paintWidth > 0 && this.paintHeight > 0) {
         DazzShadowLayer({ paintWidth: this.paintWidth, paintHeight: this.paintHeight,
-          corners: [this.corners().topLeft, this.corners().topRight, this.corners().bottomRight, this.corners().bottomLeft],
-          shadowLayers: this.tokens.shadow('shadow.2xs') })
+          corners: this.cornerList(),
+          shadowLayers: this.tokens.shadowRef('shadow.2xs') })
           .position({ x: 0, y: 0 }).hitTestBehavior(HitTestMode.None).touchable(false).focusable(false)
       }
       if (this.paintWidth > 0 && this.paintHeight > 0) {
         DazzButtonPaint({ paintWidth: this.paintWidth, paintHeight: this.paintHeight, anchorID: this.focusID(),
-          corners: [this.corners().topLeft, this.corners().topRight, this.corners().bottomRight, this.corners().bottomLeft],
+          corners: this.cornerList(),
           surfaceColor: this.surface(), edgeColor: this.edge(), edgeWidth: this.tokens.metric('stroke.hairline'), hasFocus: this.focused && !this.disabled })
           .position({ x: 0, y: 0 }).hitTestBehavior(HitTestMode.None).touchable(false).focusable(false)
       }

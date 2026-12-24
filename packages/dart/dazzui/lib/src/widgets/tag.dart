@@ -154,7 +154,7 @@ class Tag extends StatelessWidget {
       // and this edge. One alone is not enough — a tinted tag that was already
       // tinted would look untouched, and an edge alone is a pixel to spot in a
       // row of forty.
-      if (_pressable && selected!) {
+      if (_pressable && selected! && !states.contains(WidgetState.disabled)) {
         border = vars.controlColorBorder.varianted<Color>(
           TagVariant.outlined,
           const <WidgetState>{},
@@ -245,7 +245,6 @@ class _Dismiss extends StatelessWidget {
   /// The pointer wash on the dismiss target, over whatever the capsule is.
   static const double _hoverAlpha = 0.16;
   static const double _restOpacity = 0.6;
-  static const double _deadOpacity = 0.4;
 
   @override
   Widget build(BuildContext context) {
@@ -260,6 +259,11 @@ class _Dismiss extends StatelessWidget {
       builder: (context, states) {
         final bool hovered = states.contains(WidgetState.hovered);
         final bool dead = states.contains(WidgetState.disabled);
+        final Color glyphColor = dead
+            ? vars.colorContentFaint
+            : hovered
+            ? ink
+            : ink.withValues(alpha: ink.a * _restOpacity);
 
         return AnimatedContainer(
           duration: vars.motionDuration,
@@ -270,13 +274,10 @@ class _Dismiss extends StatelessWidget {
                 : const Color(0x00000000),
             borderRadius: BorderRadius.circular(vars.radiusFull),
           ),
-          child: Opacity(
-            opacity: dead ? _deadOpacity : (hovered ? 1 : _restOpacity),
-            child: Icon(
-              FluentIcons.dismiss_12_regular,
-              size: vars.iconSmall,
-              color: ink,
-            ),
+          child: Icon(
+            FluentIcons.dismiss_12_regular,
+            size: vars.iconSmall,
+            color: glyphColor,
           ),
         );
       },

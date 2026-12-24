@@ -255,6 +255,31 @@ hyprland_active_border = "rgba(8a8588ee) rgba(e2dddcee)"
       await subscription.cancel();
       expect(seen, ['catppuccin', 'tokyo-night']);
     });
+
+    test('low-contrast palettes derive without crashing', () {
+      for (final (bg, fg, dark) in const [
+        ('#808080', '#808080', true),
+        ('#808080', '#808080', false),
+        ('#101010', '#121212', true),
+        ('#f5f5f5', '#f3f3f3', false),
+        ('#000000', '#010101', true),
+        ('#ffffff', '#fefefe', false),
+      ]) {
+        final palette = OmarchyPalette.tryParse(
+          'mode = "${dark ? 'dark' : 'light'}"\n'
+          'background = "$bg"\n'
+          'foreground = "$fg"\n'
+          'accent = "#3366cc"\n',
+          name: 'low-contrast',
+        )!;
+        final vars = palette.themeVariables;
+        expect(vars.colorSurface, palette.background);
+        expect(vars.colorContent, palette.foreground);
+        expect(vars.colorSurfaceGrouped.a, 1);
+        final opp = palette.opposite.themeVariables;
+        expect(opp.colorSurfaceGrouped.a, 1);
+      }
+    });
   });
 }
 
@@ -296,6 +321,7 @@ List<Color> _colors(ThemeVariables v) => [
   v.colorSurfaceOverlay,
   v.colorSurfaceChrome,
   v.colorSurfaceColumn,
+  v.colorSurfaceGrouped,
   v.colorContent,
   v.colorContentSecondary,
   v.colorContentNav,

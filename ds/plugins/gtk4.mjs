@@ -657,7 +657,7 @@ function emitLookupFn(
   return lines.join('\n')
 }
 
-export function generateRust(themes) {
+export function generateRust(themes, minimalOverrides = null) {
   const names = Object.keys(themes)
   const extracted = new Map(
     names.map(name => [
@@ -670,6 +670,48 @@ export function generateRust(themes) {
     a[0] === b[0] && a[1] === b[1] && a[2] === b[2] && a[3] === b[3]
   const fmtRgba = ([r, g, b, a]) =>
     `[${rustFloat(r)}, ${rustFloat(g)}, ${rustFloat(b)}, ${rustFloat(a)}]`
+
+  const minimalArms = half => {
+    const patch = minimalOverrides?.[half]
+    if (!patch || Object.keys(patch).length === 0) return []
+    const dark = half === 'dark'
+    const sample =
+      themes[dark ? 'cobalt-dark' : 'cobalt-light'] ?? Object.values(themes)[0]
+    if (!sample) return []
+    const after = extractRustMaps(
+      applyMinimalSnapshot(sample, dark, minimalOverrides),
+      dark
+    ).colors
+    const keys = new Set()
+    for (const id of Object.keys(patch)) {
+      if (id.startsWith('control.color.')) continue
+      keys.add(id === 'dialog.scrim.color' ? 'dialog-scrim' : cssKey(id))
+    }
+    return [...keys]
+      .filter(k => after.has(k))
+      .sort()
+      .map(
+        k => `            ${JSON.stringify(k)} => Some(${fmtRgba(after.get(k))}),`
+      )
+  }
+  const minimalDarkArms = minimalArms('dark')
+  const minimalLightArms = minimalArms('light')
+  const minimalColorFn = [
+    '#[allow(clippy::all)]',
+    'pub fn lookup_minimal_color(dark: bool, name: &str) -> Option<[f32; 4]> {',
+    '    if dark {',
+    '        match name {',
+    ...minimalDarkArms,
+    '            _ => None,',
+    '        }',
+    '    } else {',
+    '        match name {',
+    ...minimalLightArms,
+    '            _ => None,',
+    '        }',
+    '    }',
+    '}',
+  ].join('\n')
 
   const baseName = BASE in themes ? BASE : names[0]
   const baseEasing = extracted.get(baseName).easing
@@ -711,6 +753,8 @@ export function generateRust(themes) {
     '',
     emitLookupFn('color', '[f32; 4]', pick('colors'), fmtRgba, eqRgba),
     '',
+    minimalColorFn,
+    '',
     emitLookupFn('number', 'f64', pick('numbers'), rustFloat),
     '',
     easingFn,
@@ -732,7 +776,7 @@ export default function gtk4Plugin({ modeSelectors = [] } = {}) {
           { minimalOverrides }
         )
       )
-      outputFile('gtk4/themes.rs', generateRust(themes))
+      outputFile('gtk4/themes.rs', generateRust(themes, minimalOverrides))
     },
   }
 }

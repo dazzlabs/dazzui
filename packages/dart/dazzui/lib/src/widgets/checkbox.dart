@@ -137,6 +137,23 @@ class Checkbox extends StatelessWidget {
     // a pill under Lime, and a checkbox that goes round is a radio.
     final BorderRadius radius = BorderRadius.circular(vars.checkboxRadius);
 
+    final Color? boxFill = !enabled
+        ? vars.colorSurfaceSunken
+        : (marked ? fill : null);
+    final Border? boxBorder = !enabled || marked
+        ? null
+        : Border.all(
+            color: vars.colorBorderMuted,
+            width: vars.checkboxThickness,
+          );
+    final Color markColor = !enabled
+        ? vars.colorContentFaint
+        : (vars.tintColor('filled.content.normal.${tint.name}') ??
+              vars.colorOnAccent);
+    final Color labelColor = !enabled
+        ? vars.colorContentFaint
+        : (checked ? vars.colorContent : vars.colorContentMuted);
+
     return Pressable(
       enabled: enabled,
       onPressed: press,
@@ -146,80 +163,67 @@ class Checkbox extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       semanticsLabel: semanticsLabel,
-      builder: (context, states) => Opacity(
-        opacity: enabled ? 1 : 0.6,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedContainer(
-              duration: vars.motionDuration,
-              curve: vars.motionEasing,
-              width: box,
-              height: box,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: marked ? fill : null,
-                borderRadius: radius,
-                // Neutral while empty: an unchecked box is an outline, not a
-                // quiet accent.
-                border: marked
-                    ? null
-                    : Border.all(
-                        color: vars.colorBorderMuted,
-                        width: vars.checkboxThickness,
-                      ),
-              ),
-              // A tick says every one; a dash says some.
-              child: marked
-                  ? _Mark(
-                      color:
-                          vars.tintColor(
-                            'filled.content.normal.${tint.name}',
-                          ) ??
-                          vars.colorOnAccent,
-                      // The glyph sits a step under the label so it clears the
-                      // box's corners.
-                      dimension: vars.iconSmall.clamp(
-                        0,
-                        box - vars.checkboxThickness * 2,
-                      ),
-                      dash: mixed,
-                    )
-                  : null,
+      builder: (context, states) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedContainer(
+            duration: vars.motionDuration,
+            curve: vars.motionEasing,
+            width: box,
+            height: box,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: boxFill,
+              borderRadius: radius,
+              // Neutral while empty; disabled flattens to the groove with no border.
+              border: boxBorder,
             ),
-            if (label != null) ...[
-              SizedBox(width: vars.spacing25),
-              Flexible(
-                child: DefaultTextStyle.merge(
-                  style: vars.labelMedium.copyWith(
-                    // A mixed parent does not take the label weight: it is not
-                    // an answer yet.
-                    fontWeight: checked
-                        ? vars.labelMedium.fontWeight
-                        : FontWeight.w500,
-                    color: checked ? vars.colorContent : vars.colorContentMuted,
-                  ),
-                  child: note == null
-                      ? label!
-                      : Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(child: label!),
-                            SizedBox(width: vars.spacing1),
-                            DefaultTextStyle.merge(
-                              style: vars.labelMedium.copyWith(
-                                fontWeight: FontWeight.w500,
-                                color: vars.colorContentFaint,
-                              ),
-                              child: note!,
-                            ),
-                          ],
-                        ),
+            // A tick says every one; a dash says some.
+            child: marked
+                ? _Mark(
+                    color: markColor,
+                    // The glyph sits a step under the label so it clears the
+                    // box's corners.
+                    dimension: vars.iconSmall.clamp(
+                      0,
+                      box - vars.checkboxThickness * 2,
+                    ),
+                    dash: mixed,
+                  )
+                : null,
+          ),
+          if (label != null) ...[
+            SizedBox(width: vars.spacing25),
+            Flexible(
+              child: DefaultTextStyle.merge(
+                style: vars.labelMedium.copyWith(
+                  // A mixed parent does not take the label weight: it is not
+                  // an answer yet.
+                  fontWeight: checked
+                      ? vars.labelMedium.fontWeight
+                      : FontWeight.w500,
+                  color: labelColor,
                 ),
+                child: note == null
+                    ? label!
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(child: label!),
+                          SizedBox(width: vars.spacing1),
+                          DefaultTextStyle.merge(
+                            style: vars.labelMedium.copyWith(
+                              fontWeight: FontWeight.w500,
+                              color: vars.colorContentFaint,
+                            ),
+                            child: note!,
+                          ),
+                        ],
+                      ),
               ),
-            ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

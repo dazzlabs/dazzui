@@ -1,3 +1,4 @@
+use crate::tokens::prelude::*;
 use crate::{State, Theme, Tint, Variant, styles};
 use nsh_core::prelude::*;
 #[derive(Clone, PartialEq, Props)]
@@ -46,9 +47,16 @@ pub fn OptionCard(p: OptionCardProps, cx: Scope<OptionCardEvent>) -> impl IntoEl
         })
         .focus(move |s| s.style_with(move |s| styles::focus(s, theme.tokens())))
         .on_change(move |_: &bool| cx.emit(OptionCardEvent::Press))
-        .child(
-            text(p.title).style_with(move |s| styles::typography(s, theme.tokens().label_medium.in_face(crate::tokens::Face::Display).with_weight(700))),
-        )
+        .child(text(p.title).style_with(move |s| {
+            styles::typography(
+                s,
+                theme
+                    .tokens()
+                    .label_medium
+                    .in_face(crate::tokens::Face::Display)
+                    .with_weight(700),
+            )
+        }))
         .child(
             styles::paragraph(
                 move || p.description.get().unwrap_or_default(),

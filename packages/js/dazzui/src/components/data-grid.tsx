@@ -52,7 +52,7 @@ export function DataGrid<T>({
 }: DataGridProps<T>) {
   const root = useRef<HTMLDivElement>(null)
   const prefix = useId()
-  const [offset, setOffset] = useState(0)
+  const [scrollStart, setScrollStart] = useState(0)
   const [ownSort, setSort] = useState<DataGridSort | null>(null)
   const order = sort === undefined ? ownSort : sort
   const [widths, resize] = useState(new Map<string, number>())
@@ -72,23 +72,24 @@ export function DataGrid<T>({
     )
   }, [rows, columns, order])
   const ids = useMemo(() => data.map(rowId), [data, rowId])
+  const idToIndex = useMemo(() => {
+    const map = new Map<string, number>()
+    for (let i = 0; i < ids.length; i++) map.set(ids[i]!, i)
+    return map
+  }, [ids])
   const count = useMemo(
     () => ids.reduce((sum, id) => sum + Number(chosen.has(id)), 0),
     [ids, chosen]
   )
   const current = useMemo(
-    () => Math.max(0, focus === undefined ? -1 : ids.indexOf(focus)),
-    [ids, focus]
+    () => Math.max(0, focus === undefined ? -1 : (idToIndex.get(focus) ?? -1)),
+    [idToIndex, focus]
   )
   const step = Math.max(1, rowHeight)
-  const start = Math.max(
-    0,
-    Math.min(
-      ids.length - Math.ceil(height / step),
-      Math.floor(offset / step) - 3
-    )
-  )
-  const end = Math.min(ids.length, start + Math.ceil(height / step) + 6)
+  const visibleCount = Math.ceil(height / step)
+  const maxStart = Math.max(0, ids.length - visibleCount)
+  const start = Math.max(0, Math.min(maxStart, scrollStart))
+  const end = Math.min(ids.length, start + visibleCount + 6)
   const set = (next: string[]) => {
     if (selected === undefined) setSelection(next)
     onSelectedChange?.(next)
@@ -96,7 +97,9 @@ export function DataGrid<T>({
   function pick(i: number, range = false, toggle = false) {
     const id = ids[i]!
     const a =
-      anchor.current === undefined ? current : ids.indexOf(anchor.current)
+      anchor.current === undefined
+        ? current
+        : (idToIndex.get(anchor.current) ?? -1)
     const next = toggle ? new Set(chosen) : new Set<string>()
     if (range && a >= 0) {
       if (anchor.current === undefined) anchor.current = ids[a]
@@ -120,6 +123,7 @@ export function DataGrid<T>({
     if (sort === undefined) setSort(next)
     onSortChange?.(next)
     if (root.current) root.current.scrollTop = 0
+    setScrollStart(0)
   }
   const sizes = columns.map(c =>
     Math.max(c.minWidth ?? 56, widths.get(c.id) ?? c.width)
@@ -138,7 +142,13 @@ export function DataGrid<T>({
         current >= start && current < end ? prefix + current : undefined
       }
       style={{ height }}
-      onScroll={e => setOffset(e.currentTarget.scrollTop)}
+      onScroll={e => {
+        const next = Math.max(
+          0,
+          Math.min(maxStart, Math.floor(e.currentTarget.scrollTop / step) - 3)
+        )
+        setScrollStart(prev => (prev === next ? prev : next))
+      }}
       onKeyDown={e => {
         if (e.target !== e.currentTarget || !ids.length) return
         const i =

@@ -6,6 +6,7 @@
 //! of the window. A plain notice goes after five seconds, one with an action
 //! after eight, and a failure stays until it is dismissed.
 
+use crate::tokens::prelude::*;
 use std::rc::Rc;
 use std::time::Duration;
 

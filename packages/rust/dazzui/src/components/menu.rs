@@ -7,6 +7,7 @@
 //! roves its highlight with the arrow keys, Home and End, chooses with Enter
 //! or Space, and types ahead.
 
+use crate::tokens::prelude::*;
 use std::collections::HashMap;
 use std::rc::Rc;
 

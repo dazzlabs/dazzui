@@ -1,4 +1,5 @@
 //! React-only navigation scenes, read through their explicitly mapped grammar.
+use dazzui::tokens::prelude::*;
 use super::BuildFn;
 use crate::lib::scene::{Node, glyph_path, text};
 use dazzui::{ActiveTheme, TabItem, TabStatus, Tabs};

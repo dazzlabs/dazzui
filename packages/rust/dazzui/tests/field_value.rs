@@ -3,6 +3,7 @@
 #[allow(dead_code)]
 mod support;
 
+use dazzui::tokens::prelude::*;
 use dazzui::{FieldValue, Motion, Size, Theme, tokens::Face};
 use gpui::{
     Context, FocusHandle, InteractiveElement, IntoElement, ObservedPaint, ParentElement, Render,

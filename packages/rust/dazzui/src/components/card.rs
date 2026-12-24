@@ -1,5 +1,6 @@
 //! The filled or bordered box the panels in a layout are built from.
 
+use crate::tokens::prelude::*;
 use gpui::{
     AnyElement, App, InteractiveElement, IntoElement, ParentElement, RenderOnce, Styled, Window,
     div, prelude::FluentBuilder, px,

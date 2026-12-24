@@ -264,6 +264,23 @@ public struct TypeStyle: Sendable, Equatable {
   }
 }
 
+/// Minimal cross-platform mutual-exclusion wrapper so the rest of DazzUI can
+/// share thread-safe caches without importing `Foundation` or `os` per file.
+internal final class LockedBox<State>: @unchecked Sendable {
+  private let lock = NSLock()
+  private var state: State
+
+  init(_ initialState: State) {
+    self.state = initialState
+  }
+
+  func withLock<R>(_ body: (inout State) -> R) -> R {
+    lock.lock()
+    defer { lock.unlock() }
+    return body(&state)
+  }
+}
+
 internal struct TypeMetricsCacheKey: Hashable, Sendable {
   let family: String
   let size: Int
@@ -279,50 +296,46 @@ internal final class TypeMetricsCache: @unchecked Sendable {
   static let shared = TypeMetricsCache()
   private static let limit = 512
 
-  private let lock = NSLock()
-  private var entries: [TypeMetricsCacheKey: CachedTypeMetrics] = [:]
-  private var computeCount = 0
+  private struct State: Sendable {
+    var entries: [TypeMetricsCacheKey: CachedTypeMetrics] = [:]
+    var computeCount = 0
+  }
+
+  private let box = LockedBox(State())
 
   func metrics(for key: TypeMetricsCacheKey, compute: () -> CachedTypeMetrics) -> CachedTypeMetrics {
-    lock.lock()
-    if let hit = entries[key] {
-      lock.unlock()
+    if let hit = box.withLock({ $0.entries[key] }) {
       return hit
     }
-    lock.unlock()
 
     let measured = compute()
 
-    lock.lock()
-    defer { lock.unlock() }
-    if let raced = entries[key] {
-      return raced
+    return box.withLock { state in
+      if let raced = state.entries[key] {
+        return raced
+      }
+      if state.entries.count >= Self.limit {
+        state.entries.removeAll(keepingCapacity: true)
+      }
+      state.entries[key] = measured
+      state.computeCount += 1
+      return measured
     }
-    if entries.count >= Self.limit {
-      entries.removeAll(keepingCapacity: true)
-    }
-    entries[key] = measured
-    computeCount += 1
-    return measured
   }
 
   internal var cachedEntryCount: Int {
-    lock.lock()
-    defer { lock.unlock() }
-    return entries.count
+    box.withLock { $0.entries.count }
   }
 
   internal var totalComputations: Int {
-    lock.lock()
-    defer { lock.unlock() }
-    return computeCount
+    box.withLock { $0.computeCount }
   }
 
   internal func resetForTesting() {
-    lock.lock()
-    entries.removeAll()
-    computeCount = 0
-    lock.unlock()
+    box.withLock { state in
+      state.entries.removeAll()
+      state.computeCount = 0
+    }
   }
 }
 

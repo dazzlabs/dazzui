@@ -12,7 +12,10 @@ pub use components::*;
 pub use generated::ThemeTokens;
 pub use theme::{Theme, ThemeVariant, theme_scope};
 
+pub use tokens::prelude::*;
+
 pub mod prelude {
+    pub use crate::tokens::prelude::*;
     pub use crate::{
         Part, Size, State, Theme, ThemeVariant, Tint, Variant, components::*, theme_scope,
     };

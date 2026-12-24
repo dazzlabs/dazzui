@@ -55,9 +55,9 @@ public struct DataGrid<Row: Identifiable>: View {
   @State private var ownOrder: DataGridSort?
   @State private var widths: [String: CGFloat] = [:]
   @State private var initialWidth: CGFloat?
-  @State private var hovered: Row.ID?
   @State private var anchor: Row.ID?
   @State private var active: Row.ID?
+  @State private var sortCache = DataGridSortCache<Row>()
   @FocusState private var focused: Bool
 
   public init(
@@ -80,10 +80,7 @@ public struct DataGrid<Row: Identifiable>: View {
   private var order: DataGridSort? { if let sort { return sort.wrappedValue }; return ownOrder }
 
   private var data: [Row] {
-    guard let order, let before = columns.first(where: { $0.id == order.column })?.before else {
-      return rows
-    }
-    return rows.sorted { order.descending ? before($1, $0) : before($0, $1) }
+    sortCache.items(for: rows, order: order, columns: columns)
   }
 
   private func width(_ column: DataGridColumn<Row>) -> CGFloat {
@@ -209,12 +206,84 @@ public struct DataGrid<Row: Identifiable>: View {
   }
 
   private func line(_ row: Row, in items: [Row], focused: Bool) -> some View {
-    let vars = theme.vars
     let chosen = selected.contains(row.id)
-    return HStack(spacing: 0) {
-      Checkbox(checked: chosen, onCheckedChange: { _ in
-        pick(row.id, in: items, toggle: true)
-      }, tint: tint) { EmptyView() }
+    return DataGridRowView(
+      row: row,
+      columns: columns,
+      widths: widths,
+      rowHeight: rowHeight,
+      chosen: chosen,
+      focused: focused,
+      tint: tint,
+      onToggle: { pick(row.id, in: items, toggle: true) },
+      onTap: { pick(row.id, in: items) }
+    )
+  }
+}
+
+/// Caches sorted rows by source array storage identity and sort descriptor so
+/// unrelated parent invalidations avoid repeating `O(N log N)` sorts.
+private final class DataGridSortCache<Row> {
+  private var sourceRows: [Row]?
+  private var cachedOrder: DataGridSort?
+  private var sortedRows: [Row] = []
+
+  func items(
+    for rows: [Row],
+    order: DataGridSort?,
+    columns: [DataGridColumn<Row>]
+  ) -> [Row] {
+    guard let order, let before = columns.first(where: { $0.id == order.column })?.before else {
+      sourceRows = nil
+      cachedOrder = nil
+      sortedRows = []
+      return rows
+    }
+    if let sourceRows,
+      cachedOrder == order,
+      sourceRows.count == rows.count,
+      sourceRows.withUnsafeBufferPointer({ orig in
+        rows.withUnsafeBufferPointer { orig.baseAddress == $0.baseAddress }
+      })
+    {
+      return sortedRows
+    }
+    let result = rows.sorted { order.descending ? before($1, $0) : before($0, $1) }
+    sourceRows = rows
+    cachedOrder = order
+    sortedRows = result
+    return result
+  }
+}
+
+/// Isolated row view so pointer hover updates only this row without
+/// invalidating `DataGrid.body` or re-sorting/scanning the full dataset.
+private struct DataGridRowView<Row: Identifiable>: View {
+  let row: Row
+  let columns: [DataGridColumn<Row>]
+  let widths: [String: CGFloat]
+  let rowHeight: CGFloat
+  let chosen: Bool
+  let focused: Bool
+  let tint: Tint
+  let onToggle: () -> Void
+  let onTap: () -> Void
+
+  @State private var hovered = false
+  @Environment(\.theme) private var theme
+
+  private func width(_ column: DataGridColumn<Row>) -> CGFloat {
+    max(column.minimum, widths[column.id] ?? column.width)
+  }
+
+  var body: some View {
+    let vars = theme.vars
+    HStack(spacing: 0) {
+      Checkbox(
+        checked: chosen,
+        onCheckedChange: { _ in onToggle() },
+        tint: tint
+      ) { EmptyView() }
         .accessibilityLabel("Select row")
         .frame(width: vars.spacing10)
       HStack(spacing: 0) {
@@ -228,16 +297,16 @@ public struct DataGrid<Row: Identifiable>: View {
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
       .contentShape(Rectangle())
-      .onTapGesture { pick(row.id, in: items) }
+      .onTapGesture(perform: onTap)
     }
     .font(vars.bodyMedium.font)
     .foregroundStyle(vars.colorContent)
     .frame(height: rowHeight)
-    .onHover { inside in
-      if inside { hovered = row.id } else if hovered == row.id { hovered = nil }
-    }
-    .background(hovered == row.id ? vars.controlColor(.normal, .surface, tint: tint, state: .hovered)
-      : chosen ? vars.ramp(tint)[600].opacity(vars.washSurface) : Color.clear)
+    .onHover { hovered = $0 }
+    .background(
+      hovered ? vars.controlColor(.normal, .surface, tint: tint, state: .hovered)
+        : chosen ? vars.ramp(tint)[600].opacity(vars.washSurface) : Color.clear
+    )
     .rule(vars.colorBorder, edge: .bottom, width: vars.strokeHairline)
     .overlay { if focused { Rectangle().strokeBorder(vars.focusRing, lineWidth: vars.focusWidth) } }
     .accessibilityElement(children: .contain)

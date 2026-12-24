@@ -1,3 +1,4 @@
+use crate::tokens::prelude::*;
 use crate::{Size, State, Theme, Tint, Variant, styles};
 use nsh_core::prelude::*;
 
@@ -46,7 +47,12 @@ pub fn Button(p: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
     let theme = Theme::current();
     provide_context(super::icon::IconSize(std::rc::Rc::new(move || {
         let t = theme.tokens();
-        p.size.get().profile(t).icon_size - if p.icon_only.get() { 0.0 } else { t.control_label_glyph_shrink }
+        p.size.get().profile(t).icon_size
+            - if p.icon_only.get() {
+                0.0
+            } else {
+                t.control_label_glyph_shrink
+            }
     })));
     let form = use_context::<super::form::FormContext>();
     nsh_base::button()

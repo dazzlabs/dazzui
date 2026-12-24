@@ -42,6 +42,14 @@ public func deriveOmarchyThemeVariables(
   let raised = dark ? off(steps.raised) : paper
   let canvas = dark ? under(steps.canvas) : off(steps.canvas)
   let overlay = dark ? muted : paper
+  let columnHex = rgb(color(column))
+  let grouped: RGB = dark
+    ? mix(paper, RGB(r: 1, g: 1, b: 1), 0.04)
+    : RGB(
+      r: (paper.r * 255 + columnHex.r * 255) / 510,
+      g: (paper.g * 255 + columnHex.g * 255) / 510,
+      b: (paper.b * 255 + columnHex.b * 255) / 510
+    )
 
   let washOver: [(RGB, Double)] = [
     (paper, dark ? 5.5 : 4.5),
@@ -81,6 +89,7 @@ public func deriveOmarchyThemeVariables(
   vars.colorSurfaceOverlay = color(overlay)
   vars.colorSurfaceChrome = color(muted)
   vars.colorSurfaceColumn = color(column)
+  vars.colorSurfaceGrouped = color(grouped)
   vars.colorContent = color(ink)
   vars.colorContentSecondary = color(mix(paper, ink, secondaryT))
   vars.colorContentNav = color(mix(paper, ink, navT))

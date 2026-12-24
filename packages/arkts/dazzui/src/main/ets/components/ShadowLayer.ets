@@ -85,10 +85,38 @@ class ShadowRenderNode extends RenderNode {
   }
 }
 
+function sameCorners(a: number[], b: number[]): boolean {
+  if (a.length !== b.length) return false
+  for (let i = 0; i < b.length; i++) if (a[i] !== b[i]) return false
+  return true
+}
+
+function sameLayers(a: DazzShadow[], b: DazzShadow[]): boolean {
+  if (a === b) return true
+  if (a.length !== b.length) return false
+  for (let i = 0; i < b.length; i++) {
+    if (a[i].x !== b[i].x || a[i].y !== b[i].y || a[i].radius !== b[i].radius || a[i].color !== b[i].color) return false
+  }
+  return true
+}
+
 class ShadowController extends NodeController {
   private root?: FrameNode
   private paint: ShadowRenderNode = new ShadowRenderNode()
-  update(width: number, height: number, corner: number, corners: number[], layers: DazzShadow[], density: number): void {
+  private initialized: boolean = false
+  update(width: number, height: number, corner: number, corners: number[], layers: DazzShadow[], density: number): number {
+    if (
+      this.initialized &&
+      this.paint.paintWidth === width &&
+      this.paint.paintHeight === height &&
+      this.paint.corner === corner &&
+      this.paint.density === density &&
+      sameCorners(this.paint.corners, corners) &&
+      sameLayers(this.paint.layers, layers)
+    ) {
+      return this.paint.outset
+    }
+    this.initialized = true
     this.paint.paintWidth = width; this.paint.paintHeight = height
     this.paint.corner = corner; this.paint.layers = layers; this.paint.density = density
     this.paint.corners = corners.slice()
@@ -98,6 +126,7 @@ class ShadowController extends NodeController {
     this.paint.frame = { x: 0, y: 0, width: fullWidth * density, height: fullHeight * density }
     this.root?.commonAttribute.width(fullWidth).height(fullHeight)
     this.paint.invalidate()
+    return this.paint.outset
   }
   makeNode(ui: UIContext): FrameNode {
     if (!this.root) {
@@ -109,7 +138,7 @@ class ShadowController extends NodeController {
     }
     return this.root
   }
-  dispose(): void { this.paint.dispose(); this.root?.dispose(); this.root = undefined }
+  dispose(): void { this.initialized = false; this.paint.dispose(); this.root?.dispose(); this.root = undefined }
 }
 
 /** A pointer-transparent drawing layer; the native content owns layout/input. */
@@ -120,16 +149,19 @@ export struct DazzShadowLayer {
   @Prop @Watch('sync') corner: number = 0
   @Prop @Watch('sync') corners: number[] = []
   @Prop @Watch('sync') shadowLayers: DazzShadow[] = []
+  @State private cachedOutset: number = 0
   private controller: ShadowController = new ShadowController()
-  sync(): void { this.controller.update(this.paintWidth, this.paintHeight, this.corner, this.corners, this.shadowLayers, this.getUIContext().vp2px(1)) }
+  sync(): void {
+    const nextOutset = this.controller.update(this.paintWidth, this.paintHeight, this.corner, this.corners, this.shadowLayers, this.getUIContext().vp2px(1))
+    if (this.cachedOutset !== nextOutset) this.cachedOutset = nextOutset
+  }
   aboutToAppear(): void { this.sync() }
   aboutToDisappear(): void { this.controller.dispose() }
-  outset(): number { return shadowOutset(this.shadowLayers, this.getUIContext().vp2px(1)) }
   build() {
     Stack() {
       NodeContainer(this.controller)
-        .width(this.paintWidth + 2 * this.outset()).height(this.paintHeight + 2 * this.outset())
-        .position({ x: -this.outset(), y: -this.outset() })
+        .width(this.paintWidth + 2 * this.cachedOutset).height(this.paintHeight + 2 * this.cachedOutset)
+        .position({ x: -this.cachedOutset, y: -this.cachedOutset })
         // This is the expanded canvas, not the surface-sized wrapper. Clipping
         // here preserves the full blur and bounds the non-touchable subtree.
         .clip(true).hitTestBehavior(HitTestMode.None).touchable(false).focusable(false).accessibilityLevel('no')

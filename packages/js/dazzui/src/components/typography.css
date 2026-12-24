@@ -36,7 +36,7 @@
 }
 
 .dz-typography[data-tone='danger'] {
-  color: var(--color-danger-600);
+  color: var(--dz-danger-plain-content-normal);
 }
 
 .dz-typography[data-tabular] {

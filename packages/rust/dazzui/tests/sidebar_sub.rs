@@ -2,9 +2,9 @@
 #[allow(dead_code)]
 mod support;
 use dazzui::{
-    ActiveTheme, Sidebar, SidebarCollapsible, SidebarMenu, SidebarMenuBadge, SidebarMenuButton,
-    SidebarMenuItem, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubButtonSize,
-    SidebarMenuSubItem, SidebarProvider, Theme, Tint, Variant,
+    ActiveTheme, PaintExt, Sidebar, SidebarCollapsible, SidebarMenu, SidebarMenuBadge,
+    SidebarMenuButton, SidebarMenuItem, SidebarMenuSub, SidebarMenuSubButton,
+    SidebarMenuSubButtonSize, SidebarMenuSubItem, SidebarProvider, Theme, Tint, Variant,
 };
 use gpui::{
     Context, Entity, FocusHandle, InteractiveElement, IntoElement, KeyUpEvent, Keystroke,

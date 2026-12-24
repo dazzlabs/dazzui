@@ -30,6 +30,16 @@ public struct ThemeSwatchColors: Sendable, Equatable {
   }
 }
 
+/// Semantic emphasis colour role resolved against the active ``Palette``.
+public enum MobileTone: String, CaseIterable, Hashable, Sendable {
+  case neutral
+  case accent
+  case info
+  case success
+  case warning
+  case danger
+}
+
 public extension Palette {
   /// Ramp step used for tinted/plain text on the palette's ground:
   /// shade 700 on light surfaces, shade 300 on dark surfaces.

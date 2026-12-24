@@ -20,8 +20,18 @@ import { DazzSystemStyle } from './SystemStyleData'
 
 export { THEME_NAMES }
 
-// Copy each map: nested theme scopes and host overrides never mutate the
-// generated registry or another window's theme.
+interface ResolvedThemeBundle {
+  colors: Record<string, string>
+  metrics: Record<string, number>
+  typography: Record<string, DazzTypography>
+  recipes: Record<string, DazzPaint>
+  shadows: Record<string, DazzShadow[]>
+}
+
+const THEME_BUNDLE_CACHE: Map<string, ResolvedThemeBundle> = new Map()
+
+// Copy each map once per theme: nested theme scopes share the immutable base
+// bundle without deep-copying all 5 maps on every DazzTokens instantiation.
 function merge<T>(
   base: Record<string, T>,
   overrides: Record<string, T>
@@ -30,6 +40,52 @@ function merge<T>(
   for (const key of Object.keys(base)) result[key] = base[key]
   for (const key of Object.keys(overrides)) result[key] = overrides[key]
   return result
+}
+
+function resolveBundle(
+  name: string,
+  variant: DazzThemeVariant = DEFAULT_THEME_VARIANT
+): ResolvedThemeBundle {
+  const cacheKey = name + ':' + variant
+  const cached = THEME_BUNDLE_CACHE.get(cacheKey)
+  if (cached) return cached
+  const data = THEMES[name]
+  let colors = merge(BASE.colors, data.colors)
+  let recipes = merge(BASE.recipes, data.recipes)
+  if (variant === 'minimal') {
+    const half = name.endsWith('-dark') ? 'dark' : 'light'
+    const patch = MINIMAL_VARIANTS[half]
+    if (patch) {
+      colors = merge(colors, patch.colors)
+      for (const key of Object.keys(patch.recipes)) {
+        const override = patch.recipes[key]
+        const existing = recipes[key]
+        if (
+          existing &&
+          Object.keys(override.tints).length > 0 &&
+          Object.keys(existing.tints).length > 0
+        ) {
+          recipes[key] = {
+            tints: merge(existing.tints, override.tints),
+            shade: existing.shade,
+            color: existing.color,
+            alpha: existing.alpha,
+          }
+        } else if (override.color !== '' || override.shade !== 0) {
+          recipes[key] = override
+        }
+      }
+    }
+  }
+  const bundle: ResolvedThemeBundle = {
+    colors,
+    metrics: merge(BASE.metrics, data.metrics),
+    typography: merge(BASE.typography, data.typography),
+    recipes,
+    shadows: merge(BASE.shadows, data.shadows),
+  }
+  THEME_BUNDLE_CACHE.set(cacheKey, bundle)
+  return bundle
 }
 
 export function withAlpha(color: string, alpha: number): string {
@@ -62,37 +118,14 @@ export class DazzTokens {
       throw new Error('Unknown DazzUI theme: ' + name)
     this.name = name
     this.variant = variant
-    const data = THEMES[name]
-    this.colors = merge(BASE.colors, data.colors)
-    this.metrics = merge(BASE.metrics, data.metrics)
-    this.typography = merge(BASE.typography, data.typography)
-    this.recipes = merge(BASE.recipes, data.recipes)
-    this.shadows = merge(BASE.shadows, data.shadows)
-    if (variant === 'minimal') {
-      const half = name.endsWith('-dark') ? 'dark' : 'light'
-      const patch = MINIMAL_VARIANTS[half]
-      if (patch) {
-        this.colors = merge(this.colors, patch.colors)
-        for (const key of Object.keys(patch.recipes)) {
-          const override = patch.recipes[key]
-          const existing = this.recipes[key]
-          if (existing && Object.keys(override.tints).length > 0 && Object.keys(existing.tints).length > 0) {
-            this.recipes[key] = {
-              tints: merge(existing.tints, override.tints),
-              shade: existing.shade,
-              color: existing.color,
-              alpha: existing.alpha,
-            }
-          } else if (override.color !== '' || override.shade !== 0) {
-            this.recipes[key] = override
-          }
-        }
-      }
-    }
+    const bundle = resolveBundle(name, variant)
+    this.colors = bundle.colors
+    this.recipes = bundle.recipes
+    this.shadows = bundle.shadows
     this.system = systemStyle?.copy()
     const style = this.system
     if (style) {
-      this.typography = merge(this.typography, style.typography)
+      this.typography = merge(bundle.typography, style.typography)
       for (const size of ['small', 'medium', 'large']) {
         this.typography['control.' + size + '.content'] = {
           size:
@@ -106,8 +139,13 @@ export class DazzTokens {
           weight: style.buttonFontWeight,
         }
       }
-      for (const id of Object.keys(this.metrics))
-        this.metrics[id] = style.metric(id, this.metrics[id])
+      const adaptedMetrics: Record<string, number> = {}
+      for (const id of Object.keys(bundle.metrics))
+        adaptedMetrics[id] = style.metric(id, bundle.metrics[id])
+      this.metrics = adaptedMetrics
+    } else {
+      this.metrics = bundle.metrics
+      this.typography = bundle.typography
     }
   }
 
@@ -161,6 +199,13 @@ export class DazzTokens {
         color: shadow.color,
       }
     })
+  }
+  /** Stable readonly shadow layer reference for internal renderers (avoids per-hover array cloning). */
+  shadowRef(id: string): DazzShadow[] {
+    const layers = this.shadows[id]
+    if (layers === undefined)
+      throw new Error('Unknown DazzUI shadow: ' + id)
+    return layers
   }
   size(size: DazzSize, field: string = 'size'): number {
     return this.metric('control.' + size + '.' + field)

@@ -1,5 +1,6 @@
 //! One key hint or cap. A chord is several of these, composed by the caller.
 
+use crate::tokens::prelude::*;
 use gpui::{
     AnyElement, App, IntoElement, ParentElement, RenderOnce, Styled, Window, div,
     prelude::FluentBuilder, px,

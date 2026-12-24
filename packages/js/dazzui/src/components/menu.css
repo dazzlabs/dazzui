@@ -63,6 +63,10 @@
   background: var(--color-border);
 }
 
-.dz-menu .dz-popup__item[data-tone='danger']:not([data-disabled]):not([data-highlighted]) {
-  color: var(--color-danger-600);
+.dz-menu .dz-popup__item[data-tone='danger']:not([data-disabled]) {
+  color: var(--dz-danger-plain-content-normal);
+}
+
+.dz-menu .dz-popup__item[data-tone='danger'][data-highlighted]:not([data-disabled]) {
+  color: var(--dz-danger-plain-content-hovered);
 }

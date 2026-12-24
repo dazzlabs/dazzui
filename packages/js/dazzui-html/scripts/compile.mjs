@@ -8,7 +8,7 @@ import { compileReactComponents, REACT_SOURCES } from './react-bridge.mjs'
 
 export const ROOT = '[data-dazzui]'
 export const IGNORE = '[data-dazzui-ignore]'
-export const EXCLUSION = `:not(${IGNORE}, ${IGNORE} *)`
+export const SCOPE = `(${ROOT}:not(${IGNORE})) to (${IGNORE})`
 
 const pkgRoot = resolve(import.meta.dirname, '..')
 const srcDir = resolve(pkgRoot, 'src')
@@ -96,41 +96,52 @@ function validateManifest(manifest) {
  */
 function pruneUnusedBaseColors(root, extraCssText = '') {
   const referenced = new Set()
+  const queue = []
+  const baseDeps = new Map()
+  const baseDecls = []
   const varRef = /var\(\s*(--[a-z0-9-]+)\b/gi
 
-  const collectFromText = text => {
+  const addRefs = (text, onRef) => {
+    varRef.lastIndex = 0
     let match
     while ((match = varRef.exec(text)) !== null) {
-      referenced.add(match[1])
+      onRef(match[1])
     }
   }
 
-  collectFromText(extraCssText)
-  root.walkDecls(decl => {
-    if (decl.prop.startsWith('--base-color-')) return
-    collectFromText(decl.value)
-  })
+  const mark = name => {
+    if (!referenced.has(name)) {
+      referenced.add(name)
+      queue.push(name)
+    }
+  }
 
-  let changed = true
-  while (changed) {
-    changed = false
-    root.walkDecls(decl => {
-      if (!referenced.has(decl.prop)) return
-      let match
-      while ((match = varRef.exec(decl.value)) !== null) {
-        if (!referenced.has(match[1])) {
-          referenced.add(match[1])
-          changed = true
+  addRefs(extraCssText, mark)
+  root.walkDecls(decl => {
+    if (decl.prop.startsWith('--base-color-')) {
+      baseDecls.push(decl)
+      let deps = baseDeps.get(decl.prop)
+      addRefs(decl.value, ref => {
+        if (!deps) {
+          deps = new Set()
+          baseDeps.set(decl.prop, deps)
         }
-      }
-    })
-  }
-
-  root.walkDecls(decl => {
-    if (decl.prop.startsWith('--base-color-') && !referenced.has(decl.prop)) {
-      decl.remove()
+        deps.add(ref)
+      })
+    } else {
+      addRefs(decl.value, mark)
     }
   })
+
+  for (let i = 0; i < queue.length; i++) {
+    const deps = baseDeps.get(queue[i])
+    if (!deps) continue
+    for (const dep of deps) mark(dep)
+  }
+
+  for (const decl of baseDecls) {
+    if (!referenced.has(decl.prop)) decl.remove()
+  }
 }
 
 function scopeTokenSheet(cssText, from, controlCssText = '') {
@@ -239,38 +250,44 @@ function expandControlSelector(sel, slots) {
 
 function scopeControlSheet(cssText, from, slots) {
   const parsed = postcss.parse(cssText, { from })
+  const hostTree = postcss.root()
+  const scopedTree = postcss.root()
 
   parsed.walkRules(rule => {
+    const hostSelectors = []
     const scopedSelectors = []
     for (const raw of rule.selectors) {
       const trimmed = raw.trim()
       if (trimmed === ':root') {
-        scopedSelectors.push(ROOT)
+        hostSelectors.push(ROOT)
         continue
       }
       if (trimmed.startsWith('[data-theme=')) {
         const spaceIdx = trimmed.indexOf(' ')
         if (spaceIdx === -1) {
-          scopedSelectors.push(`${ROOT}${trimmed}`)
+          hostSelectors.push(`${ROOT}${trimmed}`)
           continue
         }
         const themePart = trimmed.slice(0, spaceIdx)
         const rest = trimmed.slice(spaceIdx + 1)
         for (const expanded of expandControlSelector(rest, slots)) {
-          scopedSelectors.push(
-            `${ROOT}${themePart} :where(${expanded})${EXCLUSION}`
-          )
+          scopedSelectors.push(`:scope${themePart} :where(${expanded})`)
         }
         continue
       }
       for (const expanded of expandControlSelector(trimmed, slots)) {
-        scopedSelectors.push(`:where(${ROOT}) :where(${expanded})${EXCLUSION}`)
+        scopedSelectors.push(`:where(${expanded})`)
       }
     }
-    rule.selectors = scopedSelectors
+    if (hostSelectors.length > 0) {
+      hostTree.append(rule.clone({ selectors: hostSelectors }))
+    }
+    if (scopedSelectors.length > 0) {
+      scopedTree.append(rule.clone({ selectors: scopedSelectors }))
+    }
   })
 
-  return parsed
+  return { hostTree, scopedTree }
 }
 
 function scopeAuthorSelector(slots, selector) {
@@ -288,12 +305,10 @@ function scopeAuthorSelector(slots, selector) {
     slotSelector(slots, name)
   )
 
-  const isHost = expanded.startsWith(':host')
-  const target = isHost ? expanded.replace(/^:host/, ROOT) : expanded
-  return (
-    (isHost ? '' : `:where(${ROOT}) `) +
-    `:where(${target})${EXCLUSION}${pseudo}`
-  )
+  const target = expanded.startsWith(':host')
+    ? expanded.replace(/^:host/, ':scope')
+    : expanded
+  return `:where(${target})${pseudo}`
 }
 
 function expandTypeAtRules(root) {
@@ -320,14 +335,14 @@ function expandTypeAtRules(root) {
   })
 }
 
-function scopeParsedTree(parsed, slots) {
-  parsed.walkRules(rule => {
-    if (
-      rule.parent?.type === 'atrule' &&
-      rule.parent.name.endsWith('keyframes')
-    ) {
-      return
+function scopeParsedTree(parsed, slots, keyframes) {
+  parsed.walkAtRules(atRule => {
+    if (atRule.name.endsWith('keyframes')) {
+      keyframes.push(atRule.clone())
+      atRule.remove()
     }
+  })
+  parsed.walkRules(rule => {
     rule.selectors = rule.selectors.map(sel =>
       scopeAuthorSelector(slots, sel.trim())
     )
@@ -335,7 +350,13 @@ function scopeParsedTree(parsed, slots) {
   return parsed
 }
 
-function compileAuthorFile(filePath, slots, manifest, isLayout = false) {
+function compileAuthorFile(
+  filePath,
+  slots,
+  manifest,
+  keyframes,
+  isLayout = false
+) {
   const parsed = postcss.parse(readFileSync(filePath, 'utf8'), {
     from: filePath,
   })
@@ -356,7 +377,7 @@ function compileAuthorFile(filePath, slots, manifest, isLayout = false) {
     }
   }
 
-  return scopeParsedTree(parsed, slots)
+  return scopeParsedTree(parsed, slots, keyframes)
 }
 
 export function compile() {
@@ -372,6 +393,9 @@ export function compile() {
   }
 
   const bundle = postcss.root()
+  const keyframes = []
+  const scoped = postcss.atRule({ name: 'scope', params: SCOPE })
+
   bundle.append(
     postcss.comment({
       text: `DazzUI HTML — semantic HTML + CSS compiled from ds tokens and ${REACT_SOURCES.length} React component stylesheets.\nSix drawn theme families (lime, cobalt, frost, graphite, ember, nocturne) in light and dark.\nScoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore].`,
@@ -382,24 +406,29 @@ export function compile() {
   const tokensCss = readFileSync(tokensPath, 'utf8')
   const controlCss = readFileSync(controlPath, 'utf8')
   bundle.append(scopeTokenSheet(tokensCss, tokensPath, controlCss))
-  bundle.append(scopeControlSheet(controlCss, controlPath, manifest.slots))
+  const control = scopeControlSheet(controlCss, controlPath, manifest.slots)
+  bundle.append(control.hostTree)
+  scoped.append(control.scopedTree)
 
   // 2. Base document reset, prose typography, and responsive layout primitives.
   for (const name of ['base.css', 'prose.css', 'layout.css']) {
     const filePath = resolve(srcDir, name)
     if (!existsSync(filePath)) continue
-    bundle.append(
+    scoped.append(
       compileAuthorFile(
         filePath,
         manifest.slots,
         manifest,
+        keyframes,
         name === 'layout.css'
       )
     )
   }
 
   // 3. Shared component styles compiled directly from packages/js/dazzui/src/components/*.css.
-  bundle.append(scopeParsedTree(compileReactComponents(), manifest.slots))
+  scoped.append(
+    scopeParsedTree(compileReactComponents(), manifest.slots, keyframes)
+  )
 
   // 4. HTML-only extensions (reports/charts) and thin zero-JS native bridges.
   const componentDir = resolve(srcDir, 'components')
@@ -411,14 +440,21 @@ export function compile() {
     : []
 
   for (const filePath of componentFiles) {
-    bundle.append(compileAuthorFile(filePath, manifest.slots, manifest, false))
+    scoped.append(
+      compileAuthorFile(filePath, manifest.slots, manifest, keyframes, false)
+    )
   }
 
   for (const name of ['states.css', 'print.css']) {
     const filePath = resolve(srcDir, name)
     if (!existsSync(filePath)) continue
-    bundle.append(compileAuthorFile(filePath, manifest.slots, manifest, false))
+    scoped.append(
+      compileAuthorFile(filePath, manifest.slots, manifest, keyframes, false)
+    )
   }
+
+  bundle.append(scoped)
+  for (const frame of keyframes) bundle.append(frame)
 
   const css = bundle.toString() + '\n'
   const minified = transform({

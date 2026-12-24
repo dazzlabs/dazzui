@@ -344,14 +344,14 @@ class MenuRow extends StatelessWidget {
               if (item.checked != null)
                 SizedBox(
                   width: vars.iconSmall,
-                  child: Opacity(
-                    opacity: item.checked! ? 1 : 0,
-                    child: Icon(
-                      FluentIcons.checkmark_12_filled,
-                      size: vars.iconSmall,
-                      color: content,
-                    ),
-                  ),
+                  height: vars.iconSmall,
+                  child: item.checked!
+                      ? Icon(
+                          FluentIcons.checkmark_12_filled,
+                          size: vars.iconSmall,
+                          color: content,
+                        )
+                      : null,
                 ),
               if (item.icon != null)
                 Icon(

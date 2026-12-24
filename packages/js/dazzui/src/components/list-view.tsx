@@ -54,6 +54,7 @@ export function GridList<T>({
   const ref = useRef<HTMLDivElement>(null)
   const prefix = useId()
   const [offset, scroll] = useState(0)
+  const lastWindowSig = useRef('')
   const [focus, setFocus] = useState<string>()
   const [own, setOwn] = useState<string[]>([])
   const selection = useMemo(() => new Set(selected ?? own), [selected, own])
@@ -83,9 +84,14 @@ export function GridList<T>({
     return { groups, total, ids }
   }, [items, itemId, section, count, step, header])
   const { groups, total, ids } = layout
+  const idToIndex = useMemo(() => {
+    const map = new Map<string, number>()
+    for (let i = 0; i < ids.length; i++) map.set(ids[i]!, i)
+    return map
+  }, [ids])
   const current = useMemo(
-    () => Math.max(0, ids.indexOf(focus ?? ids[0] ?? '')),
-    [ids, focus]
+    () => Math.max(0, idToIndex.get(focus ?? ids[0] ?? '') ?? -1),
+    [idToIndex, ids, focus]
   )
   useEffect(() => {
     if (followTail && ref.current)
@@ -94,7 +100,9 @@ export function GridList<T>({
   function choose(i: number, range: boolean, toggle: boolean) {
     const id = ids[i]!
     const from =
-      anchor.current === undefined ? current : ids.indexOf(anchor.current)
+      anchor.current === undefined
+        ? current
+        : (idToIndex.get(anchor.current) ?? -1)
     const next = multiple && toggle ? new Set(selection) : new Set<string>()
     if (multiple && range && from >= 0) {
       anchor.current = ids[from]
@@ -110,10 +118,51 @@ export function GridList<T>({
     onSelectedChange?.(value)
     setFocus(id)
   }
+  function findGroupIndex(itemIndex: number) {
+    let lo = 0
+    let hi = groups.length - 1
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1
+      if (groups[mid]!.end <= itemIndex) lo = mid + 1
+      else hi = mid
+    }
+    return lo
+  }
+  function computeVisible(scrollTop: number) {
+    const minY = scrollTop - step
+    const maxY = scrollTop + height + step
+    let lo = 0
+    let hi = groups.length
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1
+      const g = groups[mid]!
+      if (g.top + g.height <= minY) lo = mid + 1
+      else hi = mid
+    }
+    const result: {
+      g: (typeof groups)[number]
+      start: number
+      end: number
+      skip: number
+    }[] = []
+    const pageRows = Math.ceil(height / step) + 3
+    for (let idx = lo; idx < groups.length; idx++) {
+      const g = groups[idx]!
+      if (g.top >= maxY) break
+      const skip = Math.max(
+        0,
+        Math.floor((scrollTop - g.top - header) / step) - 1
+      )
+      const start = g.start + skip * count
+      const end = Math.min(g.end, start + pageRows * count)
+      result.push({ g, start, end, skip })
+    }
+    return result
+  }
   // A short last row must not let vertical navigation drift into the
   // wrong column in the next section.
   function adjacent(delta: number) {
-    const index = groups.findIndex(g => g.end > current)
+    const index = findGroupIndex(current)
     const group = groups[index]!
     const column = (current - group.start) % count
     if (current + delta < group.start) {
@@ -133,19 +182,10 @@ export function GridList<T>({
     }
     return current + delta
   }
-  const visible = groups
-    .filter(
-      g => g.top + g.height > offset - step && g.top < offset + height + step
-    )
-    .map(g => {
-      const skip = Math.max(0, Math.floor((offset - g.top - header) / step) - 1)
-      const start = g.start + skip * count
-      const end = Math.min(
-        g.end,
-        start + (Math.ceil(height / step) + 3) * count
-      )
-      return { g, start, end, skip }
-    })
+  const visible = computeVisible(offset)
+  lastWindowSig.current = visible
+    .map(v => `${v.g.start}:${v.start}:${v.end}`)
+    .join(';')
   return (
     <div
       className="dz-list-view"
@@ -156,7 +196,16 @@ export function GridList<T>({
       style={{ height }}
       ref={ref}
       tabIndex={0}
-      onScroll={e => scroll(e.currentTarget.scrollTop)}
+      onScroll={e => {
+        const nextOffset = e.currentTarget.scrollTop
+        const nextSig = computeVisible(nextOffset)
+          .map(v => `${v.g.start}:${v.start}:${v.end}`)
+          .join(';')
+        if (nextSig !== lastWindowSig.current) {
+          lastWindowSig.current = nextSig
+          scroll(nextOffset)
+        }
+      }}
       aria-activedescendant={
         visible.some(({ start, end }) => current >= start && current < end)
           ? prefix + current
@@ -197,7 +246,7 @@ export function GridList<T>({
           setFocus(ids[next])
           if (e.shiftKey && multiple) choose(next, true, false)
         }
-        const g = groups.find(g => g.end > next)!
+        const g = groups[findGroupIndex(next)]!
         const top = g.top + Math.floor((next - g.start) / count) * step
         root.scrollTop = Math.min(
           top,

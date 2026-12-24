@@ -87,11 +87,11 @@ public class Button : Microsoft.UI.Xaml.Controls.Button
         Theme.Typography(this, profile + ".content");
         var raised = Raised && IsEnabled;
         if (GetTemplateChild("Lift") is FrameworkElement lift) Elevation.Draw(this, lift, Theme, raised ? "2xs" : null);
-        foreach (var (state, suffix) in new[] { ("normal", ""), ("hovered", "PointerOver"), ("pressed", "Pressed"), ("disabled", "Disabled") })
+        foreach (var (state, suffix) in ButtonStates)
         {
-            SetBrush("ButtonBackground" + suffix, Theme.Recipe(Variant, Tint, "surface", state));
-            SetBrush("ButtonForeground" + suffix, Theme.Recipe(Variant, Tint, "content", state));
-            SetBrush("ButtonBorderBrush" + suffix, Theme.Recipe(Variant, Tint, "border", state));
+            SetBrush("ButtonBackground" + suffix, Theme.RecipeColor(Variant, Tint, "surface", state));
+            SetBrush("ButtonForeground" + suffix, Theme.RecipeColor(Variant, Tint, "content", state));
+            SetBrush("ButtonBorderBrush" + suffix, Theme.RecipeColor(Variant, Tint, "border", state));
         }
         Background = stateBrushes["ButtonBackground"];
         Foreground = stateBrushes[IsEnabled ? "ButtonForeground" : "ButtonForegroundDisabled"];
@@ -166,13 +166,18 @@ public class Button : Microsoft.UI.Xaml.Controls.Button
         if (key == (IsEnabled ? "ButtonForeground" : "ButtonForegroundDisabled")) Foreground = stateBrushes[key];
         if (key == "ButtonBackground") Background = stateBrushes[key];
     }
-    private void SetBrush(string key, Microsoft.UI.Xaml.Media.SolidColorBrush brush)
+    private static readonly (string State, string Suffix)[] ButtonStates =
+        [("normal", ""), ("hovered", "PointerOver"), ("pressed", "Pressed"), ("disabled", "Disabled")];
+    private void SetBrush(string key, Windows.UI.Color color)
     {
         // Keep the resource object alive so an active visual state follows changes.
         if (stateBrushes.TryGetValue(key, out var existing))
-            existing.Color = brush.Color;
+        {
+            if (existing.Color != color) existing.Color = color;
+        }
         else
         {
+            var brush = new Microsoft.UI.Xaml.Media.SolidColorBrush(color);
             stateBrushes[key] = brush;
             Resources[key] = brush;
         }

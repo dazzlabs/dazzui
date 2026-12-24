@@ -37,13 +37,8 @@
 }
 
 :slot(tabs) > label:has(> input:checked) {
-  color: var(--color-primary-600);
-  border-bottom-color: var(--color-primary-600);
-}
-
-:host[data-theme$='-dark'] :slot(tabs) > label:has(> input:checked) {
-  color: var(--color-primary-400);
-  border-bottom-color: var(--color-primary-400);
+  color: var(--dz-primary-plain-content-normal);
+  border-bottom-color: var(--dz-primary-plain-content-normal);
 }
 
 :slot(tabs)[data-variant='pill'] > label {
@@ -54,6 +49,7 @@
 
 :slot(tabs)[data-variant='pill'] > label:has(> input:checked) {
   background: color-mix(in srgb, var(--color-primary-500) 14%, transparent);
+  color: var(--dz-primary-tinted-content-normal);
 }
 
 :slot(tabs) > label:has(> input:focus-visible) {
@@ -171,11 +167,7 @@
 }
 
 :slot(dropdown) > :is(a, button)[data-tint='danger'] {
-  color: var(--color-danger-600);
-}
-
-:host[data-theme$='-dark'] :slot(dropdown) > :is(a, button)[data-tint='danger'] {
-  color: var(--color-danger-400);
+  color: var(--dz-danger-plain-content-normal);
 }
 
 :slot(dropdown) > hr {

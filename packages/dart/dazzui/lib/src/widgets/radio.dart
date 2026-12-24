@@ -84,6 +84,11 @@ class Radio<T> extends StatelessWidget {
           vars,
         )[vars.controlColorFilledSurface.normalShade!]!;
 
+    final Color dotColor = _enabled ? mark : vars.colorContentFaint;
+    final Color labelColor = !_enabled
+        ? vars.colorContentFaint
+        : (_selected ? vars.colorContent : vars.colorContentMuted);
+
     return Pressable(
       enabled: _enabled,
       onPressed: _enabled ? () => onChanged!(value) : null,
@@ -93,56 +98,53 @@ class Radio<T> extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       semanticsLabel: semanticsLabel,
-      builder: (context, states) => Opacity(
-        opacity: _enabled ? 1 : 0.6,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedContainer(
-              duration: vars.motionDuration,
-              curve: vars.motionEasing,
-              width: box,
-              height: box,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                // The ring is neutral while empty and the accent once
-                // selected, and it keeps its outline either way — a filled
-                // circle is a checkbox's signal, not a radio's.
-                border: Border.all(
-                  color: _selected ? mark : vars.colorBorderMuted,
-                  width: vars.radioThickness,
-                ),
-              ),
-              child: _selected
-                  ? Container(
-                      width: dot,
-                      height: dot,
-                      decoration: BoxDecoration(
-                        color: mark,
-                        shape: BoxShape.circle,
-                      ),
+      builder: (context, states) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedContainer(
+            duration: vars.motionDuration,
+            curve: vars.motionEasing,
+            width: box,
+            height: box,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: _enabled ? null : vars.colorSurfaceSunken,
+              shape: BoxShape.circle,
+              // The ring is neutral while empty and the accent once
+              // selected; disabled flattens to the groove with no border.
+              border: _enabled
+                  ? Border.all(
+                      color: _selected ? mark : vars.colorBorderMuted,
+                      width: vars.radioThickness,
                     )
                   : null,
             ),
-            if (label != null) ...[
-              SizedBox(width: vars.spacing25),
-              Flexible(
-                child: DefaultTextStyle.merge(
-                  style: vars.labelMedium.copyWith(
-                    fontWeight: _selected
-                        ? vars.labelMedium.fontWeight
-                        : FontWeight.w500,
-                    color: _selected
-                        ? vars.colorContent
-                        : vars.colorContentMuted,
-                  ),
-                  child: label!,
+            child: _selected
+                ? Container(
+                    width: dot,
+                    height: dot,
+                    decoration: BoxDecoration(
+                      color: dotColor,
+                      shape: BoxShape.circle,
+                    ),
+                  )
+                : null,
+          ),
+          if (label != null) ...[
+            SizedBox(width: vars.spacing25),
+            Flexible(
+              child: DefaultTextStyle.merge(
+                style: vars.labelMedium.copyWith(
+                  fontWeight: _selected
+                      ? vars.labelMedium.fontWeight
+                      : FontWeight.w500,
+                  color: labelColor,
                 ),
+                child: label!,
               ),
-            ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

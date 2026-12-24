@@ -95,6 +95,7 @@ function menuRows(
             disabled={item.disabled}
             className="dz-popup__item"
             data-tone={item.tone}
+            data-checked={item.checked ? '' : undefined}
           >
             {content}
           </Base.SubmenuTrigger>

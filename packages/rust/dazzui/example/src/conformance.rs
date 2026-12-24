@@ -7,6 +7,7 @@
 //! laid out at (`lib/specimen.rs`). Components also observe their own surface
 //! styles and submitted text/SVG runs. Unsupported paint properties stay unread.
 
+use dazzui::tokens::prelude::*;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::Duration;

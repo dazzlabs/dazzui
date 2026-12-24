@@ -3332,6 +3332,63 @@ pub fn lookup_color(theme: &str, name: &str) -> Option<[f32; 4]> {
 }
 
 #[allow(clippy::all)]
+pub fn lookup_minimal_color(dark: bool, name: &str) -> Option<[f32; 4]> {
+    if dark {
+        match name {
+            "color-border" => Some([1.0, 1.0, 1.0, 0.090196]),
+            "color-border-muted" => Some([0.980392, 0.980392, 0.980392, 0.4]),
+            "color-border-strong" => Some([1.0, 1.0, 1.0, 0.141176]),
+            "color-canvas" => Some([0.019608, 0.019608, 0.027451, 1.0]),
+            "color-content" => Some([0.980392, 0.980392, 0.980392, 1.0]),
+            "color-content-faint" => Some([0.388235, 0.388235, 0.431373, 1.0]),
+            "color-content-muted" => Some([0.631373, 0.631373, 0.666667, 1.0]),
+            "color-content-nav" => Some([0.631373, 0.631373, 0.666667, 1.0]),
+            "color-content-secondary" => Some([0.831373, 0.831373, 0.847059, 1.0]),
+            "color-content-subtle" => Some([0.545098, 0.545098, 0.588235, 1.0]),
+            "color-field-label" => Some([0.631373, 0.631373, 0.666667, 1.0]),
+            "color-surface" => Some([0.035294, 0.035294, 0.043137, 1.0]),
+            "color-surface-chrome" => Some([0.035294, 0.035294, 0.043137, 1.0]),
+            "color-surface-column" => Some([0.047059, 0.047059, 0.058824, 1.0]),
+            "color-surface-grouped" => Some([0.066667, 0.066667, 0.078431, 1.0]),
+            "color-surface-inset" => Some([0.094118, 0.094118, 0.105882, 1.0]),
+            "color-surface-muted" => Some([0.054902, 0.054902, 0.066667, 1.0]),
+            "color-surface-overlay" => Some([0.070588, 0.070588, 0.082353, 1.0]),
+            "color-surface-raised" => Some([0.247059, 0.247059, 0.27451, 1.0]),
+            "color-surface-subtle" => Some([1.0, 1.0, 1.0, 0.070588]),
+            "color-surface-sunken" => Some([0.152941, 0.152941, 0.164706, 1.0]),
+            "dialog-scrim" => Some([0.980392, 0.980392, 0.980392, 0.25]),
+            _ => None,
+        }
+    } else {
+        match name {
+            "color-border" => Some([0.035294, 0.035294, 0.043137, 0.078431]),
+            "color-border-muted" => Some([0.443137, 0.443137, 0.478431, 1.0]),
+            "color-border-strong" => Some([0.035294, 0.035294, 0.043137, 0.121569]),
+            "color-canvas" => Some([0.956863, 0.956863, 0.960784, 1.0]),
+            "color-content" => Some([0.035294, 0.035294, 0.043137, 1.0]),
+            "color-content-faint" => Some([0.631373, 0.631373, 0.666667, 1.0]),
+            "color-content-muted" => Some([0.360784, 0.360784, 0.4, 1.0]),
+            "color-content-nav" => Some([0.321569, 0.321569, 0.356863, 1.0]),
+            "color-content-secondary" => Some([0.247059, 0.247059, 0.27451, 1.0]),
+            "color-content-subtle" => Some([0.419608, 0.419608, 0.462745, 1.0]),
+            "color-field-label" => Some([0.360784, 0.360784, 0.4, 1.0]),
+            "color-surface" => Some([1.0, 1.0, 1.0, 1.0]),
+            "color-surface-chrome" => Some([1.0, 1.0, 1.0, 1.0]),
+            "color-surface-column" => Some([0.980392, 0.980392, 0.980392, 1.0]),
+            "color-surface-grouped" => Some([0.980392, 0.980392, 0.980392, 1.0]),
+            "color-surface-inset" => Some([0.956863, 0.956863, 0.960784, 1.0]),
+            "color-surface-muted" => Some([1.0, 1.0, 1.0, 1.0]),
+            "color-surface-overlay" => Some([1.0, 1.0, 1.0, 1.0]),
+            "color-surface-raised" => Some([1.0, 1.0, 1.0, 1.0]),
+            "color-surface-subtle" => Some([0.035294, 0.035294, 0.043137, 0.058824]),
+            "color-surface-sunken" => Some([0.894118, 0.894118, 0.905882, 1.0]),
+            "dialog-scrim" => Some([0.035294, 0.035294, 0.043137, 0.25]),
+            _ => None,
+        }
+    }
+}
+
+#[allow(clippy::all)]
 fn base_number(name: &str) -> Option<f64> {
     match name {
         "badge-line-height" => Some(1.4),

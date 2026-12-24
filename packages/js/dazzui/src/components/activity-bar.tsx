@@ -1,5 +1,11 @@
 import { Toolbar } from '@base-ui/react/toolbar'
-import { createContext, useContext, useRef, type ReactNode } from 'react'
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useRef,
+  type ReactNode,
+} from 'react'
 import { Badge } from './badge'
 import { Icon, type IconGlyph } from './icon'
 import { IconButton } from './icon-button'
@@ -25,8 +31,12 @@ export function ActivityBar({
   bottom,
 }: ActivityBarProps) {
   const moving = useRef(false)
+  const context = useMemo(
+    () => ({ value, onValueChange }),
+    [value, onValueChange]
+  )
   return (
-    <ActivityContext.Provider value={{ value, onValueChange }}>
+    <ActivityContext.Provider value={context}>
       <TooltipProvider>
         <Toolbar.Root
           aria-label={label}

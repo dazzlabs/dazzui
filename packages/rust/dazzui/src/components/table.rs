@@ -1,6 +1,7 @@
 //! A flex grid of rows and cells, rather than a real table: rows are often
 //! clickable and column widths are set by the design.
 
+use crate::tokens::prelude::*;
 use gpui::{
     AnyElement, App, ClickEvent, ElementId, InteractiveElement, IntoElement, ParentElement,
     RenderOnce, StatefulInteractiveElement, Styled, Window, div, prelude::FluentBuilder, px,

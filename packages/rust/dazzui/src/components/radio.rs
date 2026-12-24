@@ -1,5 +1,6 @@
 //! One choice of several, where exactly one holds.
 
+use crate::tokens::prelude::*;
 use std::rc::Rc;
 
 use gpui::{
@@ -98,6 +99,8 @@ impl RenderOnce for Radio {
             Size::Large => (t.radio_large_box, t.radio_large_dot),
         };
         let accent = ControlColors::resolve(t, Variant::Filled, self.tint, State::Normal).surface;
+        let disabled_colors =
+            ControlColors::resolve(t, Variant::Normal, Tint::Neutral, State::Disabled);
 
         let ring = div()
             .flex()
@@ -107,10 +110,24 @@ impl RenderOnce for Radio {
             .size(px(edge))
             .border(px(t.radio_thickness))
             .rounded(px(t.radius_full))
-            .border_color(t.color_border_muted.hsla())
+            .border_color(if self.disabled {
+                t.color_border.hsla()
+            } else {
+                t.color_border_muted.hsla()
+            })
+            .when(self.disabled, |this| this.bg(disabled_colors.surface))
             .when(self.checked, |this| {
-                this.border_color(accent)
-                    .child(div().size(px(dot)).rounded(px(t.radius_full)).bg(accent))
+                let ink = if self.disabled {
+                    disabled_colors.content
+                } else {
+                    accent
+                };
+                this.border_color(if self.disabled {
+                    t.color_border.hsla()
+                } else {
+                    accent
+                })
+                .child(div().size(px(dot)).rounded(px(t.radius_full)).bg(ink))
             });
 
         let mut row = div()
@@ -120,7 +137,9 @@ impl RenderOnce for Radio {
             .items_center()
             .gap(px(t.spacing_2_5))
             .type_style(t.label_medium.with_weight(500))
-            .text_color(if self.checked {
+            .text_color(if self.disabled {
+                disabled_colors.content
+            } else if self.checked {
                 t.color_content.hsla()
             } else {
                 t.color_content_muted.hsla()
@@ -133,7 +152,7 @@ impl RenderOnce for Radio {
             .when(visible, |this| this.child(kit::outline(t, t.radius_tiny)));
 
         if self.disabled {
-            row = row.opacity(0.6).cursor_not_allowed();
+            row = row.cursor_not_allowed();
         } else {
             let on_select = self.on_select;
             row = row

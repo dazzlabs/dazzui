@@ -3,6 +3,7 @@
 mod group;
 pub use group::CheckboxGroup;
 
+use crate::tokens::prelude::*;
 use std::rc::Rc;
 
 use gpui::{
@@ -190,8 +191,18 @@ impl RenderOnce for Checkbox {
         };
         let glyph_edge = t.icon_small.min(edge - 2. * t.checkbox_thickness);
 
-        let unchecked_border = self.color.unwrap_or_else(|| t.color_border_muted.hsla());
-        let checked_fill = self.color.unwrap_or(filled.surface);
+        let disabled_colors =
+            ControlColors::resolve(t, Variant::Normal, Tint::Neutral, State::Disabled);
+        let unchecked_border = if self.disabled {
+            t.color_border.hsla()
+        } else {
+            self.color.unwrap_or_else(|| t.color_border_muted.hsla())
+        };
+        let checked_fill = if self.disabled {
+            disabled_colors.surface
+        } else {
+            self.color.unwrap_or(filled.surface)
+        };
         let mark = div()
             .flex()
             .flex_none()
@@ -201,10 +212,19 @@ impl RenderOnce for Checkbox {
             .border(px(t.checkbox_thickness))
             .rounded(px(t.checkbox_radius))
             .border_color(unchecked_border)
+            .when(self.disabled, |this| this.bg(disabled_colors.surface))
             .when(marked, |this| {
                 this.bg(checked_fill)
-                    .border_color(checked_fill)
-                    .text_color(filled.content)
+                    .border_color(if self.disabled {
+                        t.color_border.hsla()
+                    } else {
+                        checked_fill
+                    })
+                    .text_color(if self.disabled {
+                        disabled_colors.content
+                    } else {
+                        filled.content
+                    })
                     .child(Icon::new(glyph).size(glyph_edge))
             });
 
@@ -237,7 +257,9 @@ impl RenderOnce for Checkbox {
                 this.pl(px(t.checkbox_medium_box + t.spacing_2_5))
             })
             .type_style(t.label_medium.with_weight(500))
-            .text_color(if checked {
+            .text_color(if self.disabled {
+                disabled_colors.content
+            } else if checked {
                 t.color_content.hsla()
             } else {
                 t.color_content_muted.hsla()
@@ -250,7 +272,7 @@ impl RenderOnce for Checkbox {
             .when(visible, |this| this.child(kit::outline(t, t.radius_tiny)));
 
         if self.disabled {
-            row = row.opacity(0.6).cursor_not_allowed();
+            row = row.cursor_not_allowed();
         } else {
             let controlled = self.checked.is_some();
             let handler = self.on_checked_change;
@@ -301,6 +323,7 @@ pub(crate) mod kit {
 
     use crate::foundation::StyledExt;
     use crate::theme::ActiveTheme;
+    use crate::tokens::prelude::*;
     use crate::tokens::shadows;
 
     /// An id for one part of a component.

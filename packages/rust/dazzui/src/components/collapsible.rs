@@ -4,6 +4,7 @@
 //! `dz-disclosure__*` — and an [`Accordion`](crate::Accordion) wears the same
 //! one, so both are drawn by the crate-private helpers here.
 
+use crate::tokens::prelude::*;
 use std::rc::Rc;
 
 use gpui::{

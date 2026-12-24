@@ -3,6 +3,7 @@
 #[allow(dead_code)]
 mod support;
 
+use dazzui::tokens::prelude::*;
 use dazzui::{
     ActiveTheme, Sidebar, SidebarCollapsible, SidebarInset, SidebarProvider, SidebarSide,
     SidebarVariant, Theme,

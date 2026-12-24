@@ -80,7 +80,7 @@ test('paired 20px directional chevron icons exist and match Fluent SVGs', () => 
   ]) {
     const file = path.join(iconsDir, `${name}.svg`)
     assert.ok(fs.existsSync(file), `missing ${name}.svg`)
-    const actual = fs.readFileSync(file, 'utf8')
+    const actual = fs.readFileSync(file, 'utf8').replaceAll('\r\n', '\n')
     const expected =
       glyphSvg(repoRoot, name).replaceAll('currentColor', '#000000') + '\n'
     assert.equal(actual, expected, `${name}.svg matches Fluent source`)

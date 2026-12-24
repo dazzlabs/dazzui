@@ -1,4 +1,5 @@
 //! The shared profiles and color recipes; no platform palette lives here.
+use crate::tokens::prelude::*;
 use crate::{
     ThemeTokens,
     axes::{ControlColors, Size, State, Tint, Variant},
@@ -217,11 +218,33 @@ pub fn paragraph(
 /// and descent before distributing the leading, which matters when a row mixes
 /// UI and monospace faces. Taffy's synthesized bottom baseline cannot do that.
 pub fn baseline(face: TypeStyle) -> f32 {
+    use std::{
+        collections::HashMap,
+        sync::{Mutex, OnceLock},
+    };
+    static CACHE: OnceLock<Mutex<HashMap<(crate::tokens::Face, u32, u32, u16), f32>>> =
+        OnceLock::new();
+    let key = (
+        face.face,
+        face.size.to_bits(),
+        face.line_height.to_bits(),
+        face.weight,
+    );
+    let cache = CACHE.get_or_init(Default::default);
+    if let Some(&cached) = cache.lock().unwrap().get(&key) {
+        return cached;
+    }
     let metrics = nsh_core::element::text_metrics(
         &format!("{} {}px {}", face.weight, face.size, face.face.family()),
         "x",
     );
     let ascent = metrics.ascent.0.round();
     let descent = metrics.descent.0.round();
-    (face.line_height - ascent - descent) / 2.0 + ascent
+    let value = (face.line_height - ascent - descent) / 2.0 + ascent;
+    let mut guard = cache.lock().unwrap();
+    if guard.len() >= 512 {
+        guard.clear();
+    }
+    guard.insert(key, value);
+    value
 }

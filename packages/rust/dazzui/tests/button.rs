@@ -2,6 +2,7 @@
 
 #[allow(dead_code)]
 mod support;
+use dazzui::tokens::prelude::*;
 use support::paint::PaintProbe;
 
 use dazzui::foundation::ControlColors;

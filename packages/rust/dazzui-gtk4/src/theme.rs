@@ -94,83 +94,49 @@ impl Theme {
     /// A resolved ds length in logical pixels, for native layout properties
     /// that cannot read GTK CSS variables (for example FlowBox's row spacing).
     pub fn dimension(self, name: &str) -> Option<f64> {
-        use std::{collections::HashMap, sync::LazyLock};
-        static DIMENSIONS: LazyLock<HashMap<&str, HashMap<&str, f64>>> = LazyLock::new(|| {
-            TOKENS_CSS
-                .split(".dz-theme-")
-                .skip(1)
-                .filter_map(|block| {
-                    let (theme, block) = block.split_once(" {\n")?;
-                    let block = block.split_once("\n}")?.0;
-                    let values = block
-                        .lines()
-                        .filter_map(|line| {
-                            let (key, value) = line.trim().strip_prefix("--")?.split_once(": ")?;
-                            Some((key, value.strip_suffix("px;")?.parse().ok()?))
-                        })
-                        .collect();
-                    Some((theme, values))
-                })
-                .collect()
-        });
-        DIMENSIONS.get(self.0)?.get(name).copied()
+        lookup_dimension(self.0, name)
     }
     /// Resolved ds timing for native event controllers and hover timers.
     pub fn duration(self, name: &str) -> Option<std::time::Duration> {
-        let selector = format!(".dz-theme-{} {{\n", self.0);
-        let block = TOKENS_CSS.split_once(&selector)?.1.split_once("\n}")?.0;
-        let key = format!("--{name}: ");
-        block.lines().find_map(|line| {
-            let ms = line
-                .trim()
-                .strip_prefix(&key)?
-                .strip_suffix("ms;")?
-                .parse()
-                .ok()?;
-            Some(std::time::Duration::from_millis(ms))
-        })
+        lookup_duration_ms(self.0, name).map(std::time::Duration::from_millis)
     }
     /// A resolved ds colour for native text attributes that cannot read CSS.
     pub fn color(self, name: &str) -> Option<gdk::RGBA> {
-        let key = format!("--{name}: ");
-        if self.1 == ThemeVariant::Minimal {
-            let half = if self.is_dark() { "dark" } else { "light" };
-            let variant_selector = format!(".dz-scope.dz-theme-variant-minimal-{half} {{\n");
-            if let Some(rest) = TOKENS_CSS.split_once(&variant_selector) {
-                if let Some(block) = rest.1.split_once("\n}") {
-                    if let Some(found) = block.0.lines().find_map(|line| {
-                        gdk::RGBA::parse(line.trim().strip_prefix(&key)?.strip_suffix(';')?).ok()
-                    }) {
-                        return Some(found);
-                    }
-                }
-            }
-        }
-        let selector = format!(".dz-theme-{} {{\n", self.0);
-        let block = TOKENS_CSS.split_once(&selector)?.1.split_once("\n}")?.0;
-        block.lines().find_map(|line| {
-            gdk::RGBA::parse(line.trim().strip_prefix(&key)?.strip_suffix(';')?).ok()
-        })
+        let rgba = if self.1 == ThemeVariant::Minimal {
+            lookup_minimal_color(self.is_dark(), name).or_else(|| lookup_color(self.0, name))
+        } else {
+            lookup_color(self.0, name)
+        };
+        rgba.map(|[r, g, b, a]| gdk::RGBA::new(r, g, b, a))
     }
     /// A resolved unitless ds value for native layout proportions.
     pub fn number(self, name: &str) -> Option<f64> {
-        let selector = format!(".dz-theme-{} {{\n", self.0);
-        let block = TOKENS_CSS.split_once(&selector)?.1.split_once("\n}")?.0;
-        let key = format!("--{name}: ");
-        block.lines().find_map(|line| {
-            line.trim()
-                .strip_prefix(&key)?
-                .strip_suffix(';')?
-                .parse()
-                .ok()
-        })
+        lookup_number(self.0, name)
+    }
+    /// Resolved cubic-bezier easing parameters for native motion controllers.
+    pub fn easing(self) -> [f64; 4] {
+        lookup_easing(self.0)
     }
     /// Apply a complete palette and metrics to this subtree. Nested themes
     /// reset all tokens, and changing a theme retains the controls' state.
     pub fn apply(self, scope: &impl IsA<gtk::Widget>) {
+        const THEME_DATA_KEY: &str = "dazzui-theme";
         init(&scope.display());
-        for name in THEMES {
-            scope.remove_css_class(&format!("dz-theme-{name}"));
+        let previous = unsafe { scope.data::<Theme>(THEME_DATA_KEY).map(|p| *p.as_ref()) };
+        if previous == Some(self) && scope.has_css_class("dz-scope") {
+            return;
+        }
+        if let Some(prev) = previous {
+            scope.remove_css_class(&format!("dz-theme-{}", prev.0));
+        } else if scope.has_css_class("dz-scope") {
+            for class in scope.css_classes() {
+                if class.starts_with("dz-theme-") {
+                    scope.remove_css_class(&class);
+                }
+            }
+        }
+        unsafe {
+            scope.set_data(THEME_DATA_KEY, self);
         }
         scope.remove_css_class("dz-theme-variant-minimal-light");
         scope.remove_css_class("dz-theme-variant-minimal-dark");
@@ -185,20 +151,27 @@ impl Theme {
         }
     }
     pub fn of(widget: &impl IsA<gtk::Widget>) -> Option<Self> {
+        const THEME_DATA_KEY: &str = "dazzui-theme";
         let mut current = Some(widget.as_ref().clone());
         while let Some(w) = current {
-            if let Some(&name) = THEMES
-                .iter()
-                .find(|n| w.has_css_class(&format!("dz-theme-{n}")))
-            {
-                let variant = if w.has_css_class("dz-theme-variant-minimal-light")
-                    || w.has_css_class("dz-theme-variant-minimal-dark")
-                {
-                    ThemeVariant::Minimal
-                } else {
-                    ThemeVariant::Tinted
-                };
-                return Some(Self(name, variant));
+            if let Some(theme) = unsafe { w.data::<Theme>(THEME_DATA_KEY) } {
+                return Some(unsafe { *theme.as_ref() });
+            }
+            if w.has_css_class("dz-scope") {
+                for class in w.css_classes() {
+                    if let Some(name) = class.strip_prefix("dz-theme-")
+                        && let Ok(theme) = Self::new(name)
+                    {
+                        let variant = if w.has_css_class("dz-theme-variant-minimal-light")
+                            || w.has_css_class("dz-theme-variant-minimal-dark")
+                        {
+                            ThemeVariant::Minimal
+                        } else {
+                            ThemeVariant::Tinted
+                        };
+                        return Some(theme.with_variant(variant));
+                    }
+                }
             }
             current = w.parent();
         }

@@ -7,6 +7,7 @@ import '../foundation/widget_size.dart';
 import '../foundation/widget_tint.dart';
 import '../foundation/widget_variant.dart';
 import '../generated/theme_variables.dart';
+import '../painting/varianted_widget_state_color.dart';
 import '../painting/widget_property.dart';
 import '../theme/theme.dart';
 import '../widgets/button_theme.dart';
@@ -162,17 +163,60 @@ class Button extends StatefulWidget {
 class _ButtonState extends State<Button> {
   @override
   Widget build(BuildContext context) {
-    final ButtonThemeData buttonTheme = ButtonTheme.of(
-      context,
-    ).merge(_ButtonDefaults(context));
+    final ButtonThemeData buttonTheme = ButtonTheme.of(context);
     final ThemeVariables vars = Theme.of(context).vars;
     final ButtonVariant variant = widget.variant ?? ButtonVariant.recessed;
-    final BorderRadius borderRadius = _resolve<BorderRadius>(
-      buttonTheme,
-      const <WidgetState>{},
-      variant,
-      (t) => t.borderRadius!,
-    );
+    final WidgetSize? widgetSize = widget.size is WidgetSize
+        ? widget.size as WidgetSize
+        : null;
+    final ButtonTint resolvedTint = widget.tint ?? ButtonTint.primary;
+    final Color seedColor = buttonTheme.color != null
+        ? buttonTheme.color!.tinted<ColorSwatch<int>>(resolvedTint)
+        : _ramp(vars, resolvedTint);
+    Map<String, dynamic>? lazyExtra;
+    Map<String, dynamic> extraMap() =>
+        lazyExtra ??= <String, dynamic>{'seedColor': seedColor};
+
+    final BorderRadius borderRadius = buttonTheme.borderRadius != null
+        ? buttonTheme.borderRadius!.resolveWith(
+            const <WidgetState>{},
+            tint: widget.tint,
+            size: widgetSize,
+            variant: variant,
+            extra: extraMap(),
+          )
+        : BorderRadius.circular(_radius(vars, widgetSize));
+
+    final WidgetProperty<Color> surfaceProp =
+        buttonTheme.surfaceColor ?? vars.controlColorSurface;
+    final WidgetProperty<Color> contentProp =
+        buttonTheme.contentColor ?? vars.controlColorContent;
+    final WidgetProperty<Color> borderProp =
+        buttonTheme.borderColor ?? vars.controlColorBorder;
+    final double stroke = context.hairlineWidth;
+    final double inset = vars.controlLabelGlyphInset;
+    final double gap = _gap(vars, widget.size);
+    final double iconSize =
+        vars.controlIconSize(widget.size) - vars.controlLabelGlyphShrink;
+    final bool lifted = variant == ButtonVariant.filled && widget.enabled;
+
+    Color resolveColor(WidgetProperty<Color> prop, Set<WidgetState> states) {
+      if (prop is VariantedWidgetStateColor) {
+        return prop.resolveColor(
+          states,
+          tint: widget.tint,
+          variant: variant,
+          seedColor: seedColor,
+        );
+      }
+      return prop.resolveWith(
+        states,
+        tint: widget.tint,
+        size: widgetSize,
+        variant: variant,
+        extra: extraMap(),
+      );
+    }
 
     return Pressable(
       onPressed: widget.onPressed,
@@ -183,19 +227,32 @@ class _ButtonState extends State<Button> {
       onFocusChange: widget.onFocusChange,
       onHover: widget.onHover,
       builder: (context, states) {
-        T resolve<T>(WidgetProperty<T> Function(ButtonThemeData t) get) =>
-            _resolve<T>(buttonTheme, states, variant, get);
-
-        final Size box = resolve<Size>((t) => t.minSize!);
-        final EdgeInsets profile = resolve<EdgeInsets>((t) => t.padding!);
+        final double height = buttonTheme.minSize != null
+            ? buttonTheme.minSize!
+                  .resolveWith(
+                    states,
+                    tint: widget.tint,
+                    size: widgetSize,
+                    variant: variant,
+                    extra: extraMap(),
+                  )
+                  .height
+            : _height(vars, widgetSize);
+        final EdgeInsets profile = buttonTheme.padding != null
+            ? buttonTheme.padding!.resolveWith(
+                states,
+                tint: widget.tint,
+                size: widgetSize,
+                variant: variant,
+                extra: extraMap(),
+              )
+            : _padding(vars, widgetSize);
         // The stroke is reserved on every side, inside the box and outside
         // the profile's padding, where CSS's border sits. Drawn in the
         // foreground it would otherwise take nothing, and every label would
         // stand a stroke closer to the edge than React's does. Directional,
         // so a leading glyph trims the start in either reading order, as the
         // stylesheet's `padding-inline-start` does.
-        final double stroke = context.hairlineWidth;
-        final double inset = vars.controlLabelGlyphInset;
         final EdgeInsetsDirectional padding = EdgeInsetsDirectional.fromSTEB(
           stroke + profile.left - (widget.leading != null ? inset : 0),
           stroke + profile.top,
@@ -203,12 +260,19 @@ class _ButtonState extends State<Button> {
           stroke + profile.bottom,
         );
 
-        final Color surface = resolve<Color>((t) => t.surfaceColor!);
-        final Color content = resolve<Color>((t) => t.contentColor!);
-        final Color border = resolve<Color>((t) => t.borderColor!);
-        final TextStyle labelStyle = resolve<TextStyle>((t) => t.labelStyle!);
-
-        final bool lifted = variant == ButtonVariant.filled && widget.enabled;
+        final Color surface = resolveColor(surfaceProp, states);
+        final Color content = resolveColor(contentProp, states);
+        final Color border = resolveColor(borderProp, states);
+        final TextStyle labelStyle = buttonTheme.labelStyle != null
+            ? buttonTheme.labelStyle!.resolveWith(
+                states,
+                tint: widget.tint,
+                size: widgetSize,
+                variant: variant,
+                extra: extraMap(),
+              )
+            : _labelStyle(vars, widgetSize);
+        final Color shortcutColor = content.withValues(alpha: content.a * 0.7);
 
         // Geometry is instant and only the colours crossfade, the way the
         // stylesheet transitions background-color, border-color and color and
@@ -219,7 +283,7 @@ class _ButtonState extends State<Button> {
           // The height is fixed rather than a minimum, so a taller glyph or a
           // CJK label can never push one button out of line with its
           // neighbours.
-          height: box.height,
+          height: height,
           child: AnimatedContainer(
             duration: vars.motionDuration,
             curve: vars.motionEasing,
@@ -243,13 +307,10 @@ class _ButtonState extends State<Button> {
               minHeight: 0,
               maxHeight: double.infinity,
               fit: OverflowBoxFit.deferToChild,
-              child: AnimatedDefaultTextStyle(
-                duration: vars.motionDuration,
-                curve: vars.motionEasing,
-                // `AnimatedDefaultTextStyle` has no `.merge`, so the merge is
-                // done by hand: the label face is layered onto whatever the
-                // host set above rather than replacing it, which is what lets
-                // a host's font family reach the label at all.
+              child: DefaultTextStyle(
+                // Layer the label face onto whatever the host set above so a
+                // host's font family reaches the label, without allocating a
+                // second AnimationController per button.
                 style: DefaultTextStyle.of(
                   context,
                 ).style.merge(labelStyle.copyWith(color: content)),
@@ -258,18 +319,15 @@ class _ButtonState extends State<Button> {
                 // label-glyph shrink: the profile's is sized to fill a square
                 // button alone, and beside a label it would outweigh it.
                 child: IconTheme(
-                  data: IconTheme.of(context).copyWith(
-                    size:
-                        vars.controlIconSize(widget.size) -
-                        vars.controlLabelGlyphShrink,
-                    color: content,
-                  ),
+                  data: IconTheme.of(
+                    context,
+                  ).copyWith(size: iconSize, color: content),
                   child: Row(
                     mainAxisSize: widget.expand
                         ? MainAxisSize.max
                         : MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: _gap(vars, widget.size),
+                    spacing: gap,
                     children: [
                       ?widget.leading,
                       widget.child,
@@ -277,8 +335,8 @@ class _ButtonState extends State<Button> {
                       // A trailing shortcut is a hint, not part of the label — it
                       // takes the display cut and steps back.
                       if (widget.shortcut != null)
-                        Opacity(
-                          opacity: 0.7,
+                        IconTheme.merge(
+                          data: IconThemeData(color: shortcutColor),
                           child: DefaultTextStyle.merge(
                             style: vars.labelMedium
                                 .inFace(vars.fontDisplay)
@@ -286,7 +344,7 @@ class _ButtonState extends State<Button> {
                                   fontSize: labelStyle.fontSize,
                                   fontWeight: labelStyle.fontWeight,
                                   height: 1,
-                                  color: content,
+                                  color: shortcutColor,
                                 ),
                             child: widget.shortcut!,
                           ),
@@ -302,110 +360,59 @@ class _ButtonState extends State<Button> {
     );
   }
 
-  double _gap(ThemeVariables vars, Size size) {
+  static ColorSwatch<int> _ramp(ThemeVariables vars, ButtonTint tint) =>
+      switch (tint) {
+        ButtonTint.primary => vars.colorPrimary,
+        ButtonTint.neutral => vars.colorNeutral,
+        ButtonTint.info => vars.colorInfo,
+        ButtonTint.success => vars.colorSuccess,
+        ButtonTint.warning => vars.colorWarning,
+        ButtonTint.danger => vars.colorDanger,
+      };
+
+  static double _height(ThemeVariables vars, WidgetSize? size) =>
+      switch (size?.namedSize) {
+        NamedSize.small => vars.controlSmallSize,
+        NamedSize.large => vars.controlLargeSize,
+        null || NamedSize.medium => vars.controlMediumSize,
+      };
+
+  static EdgeInsets _padding(ThemeVariables vars, WidgetSize? size) =>
+      switch (size?.namedSize) {
+        NamedSize.small => EdgeInsets.symmetric(
+          horizontal: vars.controlSmallPaddingInline,
+          vertical: vars.controlSmallPaddingBlock,
+        ),
+        NamedSize.large => EdgeInsets.symmetric(
+          horizontal: vars.controlLargePaddingInline,
+          vertical: vars.controlLargePaddingBlock,
+        ),
+        null || NamedSize.medium => EdgeInsets.symmetric(
+          horizontal: vars.controlMediumPaddingInline,
+          vertical: vars.controlMediumPaddingBlock,
+        ),
+      };
+
+  static double _radius(ThemeVariables vars, WidgetSize? size) =>
+      switch (size?.namedSize) {
+        NamedSize.small => vars.controlSmallRadius,
+        NamedSize.large => vars.controlLargeRadius,
+        null || NamedSize.medium => vars.controlMediumRadius,
+      };
+
+  static TextStyle _labelStyle(ThemeVariables vars, WidgetSize? size) =>
+      switch (size?.namedSize) {
+        NamedSize.small => vars.controlSmallContent,
+        NamedSize.large => vars.controlLargeContent,
+        null || NamedSize.medium => vars.controlMediumContent,
+      };
+
+  static double _gap(ThemeVariables vars, Size size) {
     if (size is! WidgetSize) return vars.controlSmallGap;
     return switch (size.namedSize) {
       NamedSize.small => vars.controlSmallGap,
       NamedSize.medium => vars.controlMediumGap,
       NamedSize.large => vars.controlLargeGap,
     };
-  }
-
-  T _resolve<T>(
-    ButtonThemeData theme,
-    Set<WidgetState> states,
-    ButtonVariant variant,
-    WidgetProperty<T> Function(ButtonThemeData t) get,
-  ) {
-    final Color? seedColor = theme.color?.tinted(
-      widget.tint ?? ButtonTint.primary,
-    );
-    return get(theme).resolveWith(
-      states,
-      tint: widget.tint,
-      size: widget.size is WidgetSize ? widget.size as WidgetSize : null,
-      variant: variant,
-      extra: {
-        'seedColor': seedColor,
-      }..removeWhere((key, value) => value == null),
-    );
-  }
-}
-
-class _ButtonDefaults extends ButtonThemeData {
-  _ButtonDefaults(this.context) : super();
-
-  final BuildContext context;
-  late final ThemeData _theme = Theme.of(context);
-  late final ThemeVariables _vars = _theme.vars;
-
-  @override
-  WidgetProperty<ColorSwatch<int>>? get color {
-    return _vars.controlColor;
-  }
-
-  @override
-  WidgetProperty<Size>? get minSize {
-    return SizedWidgetProperty<Size>(
-      small: Size.square(_vars.controlSmallSize),
-      medium: Size.square(_vars.controlMediumSize),
-      large: Size.square(_vars.controlLargeSize),
-    );
-  }
-
-  @override
-  WidgetProperty<EdgeInsets>? get margin {
-    return WidgetPropertyAll<EdgeInsets>(EdgeInsets.zero);
-  }
-
-  @override
-  WidgetProperty<EdgeInsets>? get padding {
-    return SizedWidgetProperty<EdgeInsets>(
-      small: EdgeInsets.symmetric(
-        horizontal: _vars.controlSmallPaddingInline,
-        vertical: _vars.controlSmallPaddingBlock,
-      ),
-      medium: EdgeInsets.symmetric(
-        horizontal: _vars.controlMediumPaddingInline,
-        vertical: _vars.controlMediumPaddingBlock,
-      ),
-      large: EdgeInsets.symmetric(
-        horizontal: _vars.controlLargePaddingInline,
-        vertical: _vars.controlLargePaddingBlock,
-      ),
-    );
-  }
-
-  @override
-  WidgetProperty<Color>? get surfaceColor {
-    return _vars.controlColorSurface;
-  }
-
-  @override
-  WidgetProperty<Color>? get contentColor {
-    return _vars.controlColorContent;
-  }
-
-  @override
-  WidgetProperty<Color>? get borderColor {
-    return _vars.controlColorBorder;
-  }
-
-  @override
-  WidgetProperty<BorderRadius>? get borderRadius {
-    return SizedWidgetProperty<BorderRadius>(
-      small: BorderRadius.circular(_vars.controlSmallRadius),
-      medium: BorderRadius.circular(_vars.controlMediumRadius),
-      large: BorderRadius.circular(_vars.controlLargeRadius),
-    );
-  }
-
-  @override
-  WidgetProperty<TextStyle>? get labelStyle {
-    return SizedWidgetProperty<TextStyle>(
-      small: _vars.controlSmallContent,
-      medium: _vars.controlMediumContent,
-      large: _vars.controlLargeContent,
-    );
   }
 }

@@ -1,13 +1,10 @@
 import { RenderNode, FrameNode, NodeController, DrawContext, UIContext, LengthMetricsUnit } from '@kit.ArkUI'
 import { drawing } from '@kit.ArkGraphics2D'
-import { image } from '@kit.ImageKit'
 import { DazzTokens } from '../foundation/Tokens'
 
 interface ButtonPaintData {
   width: number
   height: number
-  x: number
-  y: number
   density: number
   corners: number[]
   thickness: number
@@ -19,61 +16,79 @@ interface ButtonPaintData {
   hasFocus: boolean
 }
 
-function padding(data: ButtonPaintData): number {
+function padding(offset: number, thickness: number, density: number): number {
   // Whole physical pixels preserve the anchor's phase when the canvas grows.
-  return Math.ceil((Math.max(0, data.offset) + data.thickness + 2) * data.density) / data.density
+  return Math.ceil((Math.max(0, offset) + thickness + 2) * density) / density
+}
+
+function sameData(a: ButtonPaintData | undefined, b: ButtonPaintData): boolean {
+  if (!a) return false
+  if (
+    a.width !== b.width ||
+    a.height !== b.height ||
+    a.density !== b.density ||
+    a.thickness !== b.thickness ||
+    a.offset !== b.offset ||
+    a.color !== b.color ||
+    a.surface !== b.surface ||
+    a.edge !== b.edge ||
+    a.edgeWidth !== b.edgeWidth ||
+    a.hasFocus !== b.hasFocus ||
+    a.corners.length !== b.corners.length
+  ) {
+    return false
+  }
+  for (let i = 0; i < b.corners.length; i++) {
+    if (a.corners[i] !== b.corners[i]) return false
+  }
+  return true
 }
 
 /** CSS solid outlines fill two nested, CSS-pixel-snapped rounded rectangles.
- * See Blink's paint/contoured_border_geometry.cc and box_border_painter.cc:
- * https://chromium.googlesource.com/chromium/src/+/main/third_party/blink/renderer/core/paint/contoured_border_geometry.cc
+ * Draws directly onto DrawContext.canvas without allocating offscreen bitmaps.
  */
 class ButtonPaintRender extends RenderNode {
   data?: ButtonPaintData
-  private bitmap?: image.PixelMap
-  private raster?: drawing.Canvas
-  clearRaster(): void { this.raster = undefined; this.bitmap?.release(() => {}); this.bitmap = undefined }
   constructor() { super(); this.lengthMetricsUnit = LengthMetricsUnit.PX; this.clipToFrame = false }
   draw(context: DrawContext): void {
     const data = this.data
     if (!data || data.width <= 0 || data.height <= 0) return
     if (!data.hasFocus && data.surface.startsWith('#00') && data.edge.startsWith('#00')) return
-    if (!this.bitmap) {
-      const width = Math.ceil((data.width + 2 * padding(data)) * data.density)
-      const height = Math.ceil((data.height + 2 * padding(data)) * data.density)
-      this.bitmap = image.createPixelMapSync(new ArrayBuffer(width * height * 4), {
-        size: { width, height }, pixelFormat: image.PixelMapFormat.RGBA_8888, alphaType: image.AlphaType.PREMUL, editable: true })
-      this.raster = new drawing.Canvas(this.bitmap)
-      this.paint(this.raster, data)
-    }
-    context.canvas.drawImage(this.bitmap, 0, 0, new drawing.SamplingOptions())
-  }
-  private paint(canvas: drawing.Canvas, data: ButtonPaintData): void {
-    const d = data.density, origin = padding(data) * d
+    const canvas = context.canvas
+    const d = data.density
+    const origin = padding(data.offset, data.thickness, d) * d
     // Match the reference's LayoutUnit grid before its integer CSS-pixel snap.
     const layout = (value: number): number => Math.trunc(value * 64) / 64
-    const x = layout(data.x), y = layout(data.y), width = layout(data.width), height = layout(data.height)
-    const baseWidth = Math.max(0, Math.round(x + width) - Math.round(x))
-    const baseHeight = Math.max(0, Math.round(y + height) - Math.round(y))
+    const width = layout(data.width), height = layout(data.height)
+    const baseWidth = Math.max(0, Math.round(width))
+    const baseHeight = Math.max(0, Math.round(height))
     let scale: number = 1
-    const corners = data.corners.slice(), sums = [corners[0] + corners[1], corners[1] + corners[2], corners[2] + corners[3], corners[3] + corners[0]]
-    sums.forEach((sum: number, index: number) => { if (sum > 0) scale = Math.min(scale, (index % 2 === 0 ? baseWidth : baseHeight) / sum) })
-    const positions: drawing.CornerPos[] = [drawing.CornerPos.TOP_LEFT_POS, drawing.CornerPos.TOP_RIGHT_POS,
-      drawing.CornerPos.BOTTOM_RIGHT_POS, drawing.CornerPos.BOTTOM_LEFT_POS]
+    const c0 = data.corners[0] ?? 0, c1 = data.corners[1] ?? 0, c2 = data.corners[2] ?? 0, c3 = data.corners[3] ?? 0
+    const s0 = c0 + c1, s1 = c1 + c2, s2 = c2 + c3, s3 = c3 + c0
+    if (s0 > 0) scale = Math.min(scale, baseWidth / s0)
+    if (s1 > 0) scale = Math.min(scale, baseHeight / s1)
+    if (s2 > 0) scale = Math.min(scale, baseWidth / s2)
+    if (s3 > 0) scale = Math.min(scale, baseHeight / s3)
+    const uniformCorners = c0 === c1 && c1 === c2 && c2 === c3
+    const hasCorners = c0 > 0 || c1 > 0 || c2 > 0 || c3 > 0
     const rect = (outset: number): drawing.RoundRect => {
-      const left = origin + (Math.round(x - outset) - data.x) * d
-      const top = origin + (Math.round(y - outset) - data.y) * d
-      const right = origin + (Math.round(x + width + outset) - data.x) * d
-      const bottom = origin + (Math.round(y + height + outset) - data.y) * d
-      if (corners.every((value: number): boolean => value === corners[0])) {
-        const radius = corners[0] > 0 ? Math.max(0, corners[0] * scale + outset) * d : 0
+      const left = origin + Math.round(-outset) * d
+      const top = origin + Math.round(-outset) * d
+      const right = origin + Math.round(width + outset) * d
+      const bottom = origin + Math.round(height + outset) * d
+      if (uniformCorners) {
+        const radius = c0 > 0 ? Math.max(0, c0 * scale + outset) * d : 0
         return new drawing.RoundRect({ left, top, right, bottom }, radius, radius)
       }
       const box = new drawing.RoundRect({ left, top, right, bottom }, 0, 0)
-      positions.forEach((position: drawing.CornerPos, index: number) => {
-        const radius = corners[index] > 0 ? Math.max(0, corners[index] * scale + outset) * d : 0
-        box.setCorner(position, radius, radius)
-      })
+      const r0 = c0 > 0 ? Math.max(0, c0 * scale + outset) * d : 0
+      const r1 = c1 > 0 ? Math.max(0, c1 * scale + outset) * d : 0
+      const r2 = c2 > 0 ? Math.max(0, c2 * scale + outset) * d : 0
+      const r3 = c3 > 0 ? Math.max(0, c3 * scale + outset) * d : 0
+      box.setCorner(drawing.CornerPos.TOP_LEFT_POS, r0, r0)
+      box.setCorner(drawing.CornerPos.TOP_RIGHT_POS, r1, r1)
+      box.setCorner(drawing.CornerPos.BOTTOM_RIGHT_POS, r2, r2)
+      box.setCorner(drawing.CornerPos.BOTTOM_LEFT_POS, r3, r3)
       return box
     }
     const brushFor = (ink: string): drawing.Brush => {
@@ -88,7 +103,7 @@ class ButtonPaintRender extends RenderNode {
       canvas.save()
       // Rounded CSS background fill retains its rounded border-box clip.
       // Square boxes do not need that additional antialiased clip.
-      if (corners.some((value: number): boolean => value > 0)) canvas.clipRoundRect(base, drawing.ClipOp.INTERSECT, true)
+      if (hasCorners) canvas.clipRoundRect(base, drawing.ClipOp.INTERSECT, true)
       canvas.attachBrush(brushFor(data.surface)); canvas.drawRoundRect(base); canvas.detachBrush()
       canvas.restore()
     }
@@ -107,9 +122,10 @@ class ButtonPaintController extends NodeController {
   private root?: FrameNode
   private render: ButtonPaintRender = new ButtonPaintRender()
   update(data: ButtonPaintData): void {
-    this.render.clearRaster()
+    if (sameData(this.render.data, data)) return
     this.render.data = data
-    const width = data.width + 2 * padding(data), height = data.height + 2 * padding(data)
+    const pad = padding(data.offset, data.thickness, data.density)
+    const width = data.width + 2 * pad, height = data.height + 2 * pad
     this.render.frame = { x: 0, y: 0, width: width * data.density, height: height * data.density }
     this.root?.commonAttribute.width(width).height(height)
     this.render.invalidate()
@@ -118,14 +134,17 @@ class ButtonPaintController extends NodeController {
     if (!this.root) {
       this.root = new FrameNode(ui)
       const data = this.render.data
-      if (data) this.root.commonAttribute.width(data.width + 2 * padding(data)).height(data.height + 2 * padding(data))
+      if (data) {
+        const pad = padding(data.offset, data.thickness, data.density)
+        this.root.commonAttribute.width(data.width + 2 * pad).height(data.height + 2 * pad)
+      }
       this.root.commonAttribute.hitTestBehavior(HitTestMode.None).touchable(false).focusable(false).accessibilityLevel('no-hide-descendants')
       const node = this.root.getRenderNode()
       if (node) { node.clipToFrame = false; node.appendChild(this.render) }
     }
     return this.root
   }
-  dispose(): void { this.render.dispose(); this.render.clearRaster(); this.root?.dispose(); this.root = undefined }
+  dispose(): void { this.render.dispose(); this.root?.dispose(); this.root = undefined }
 }
 
 /** Passive control paint; layout, input and accessibility stay on the native Button. */
@@ -140,24 +159,36 @@ export struct DazzButtonPaint {
   @Prop @Watch('sync') edgeColor: string = '#00000000'
   @Prop @Watch('sync') edgeWidth: number = 0
   @Prop @Watch('sync') hasFocus: boolean = false
+  @State private pad: number = 0
   private controller: ButtonPaintController = new ButtonPaintController()
-  private modelKey: string = ''
   private dead: boolean = false
-  private layoutChanged: () => void = () => { if (!this.dead) this.sync() }
-  data(): ButtonPaintData {
-    const position = this.getUIContext().getAttachedFrameNodeById(this.anchorID)?.getPositionToWindow()
-    return { width: this.paintWidth, height: this.paintHeight, x: position?.x ?? 0, y: position?.y ?? 0,
-      density: this.getUIContext().vp2px(1), corners: this.corners.slice(), thickness: this.tokens.metric('focus.width'),
-      offset: this.tokens.metric('focus.offset'), color: this.tokens.focus(),
-      surface: this.surfaceColor, edge: this.edgeColor, edgeWidth: this.edgeWidth, hasFocus: this.hasFocus }
+  sync(): void {
+    if (this.dead) return
+    const density = this.getUIContext().vp2px(1)
+    const thickness = this.tokens.metric('focus.width')
+    const offset = this.tokens.metric('focus.offset')
+    const nextPad = padding(offset, thickness, density)
+    if (this.pad !== nextPad) this.pad = nextPad
+    this.controller.update({
+      width: this.paintWidth,
+      height: this.paintHeight,
+      density,
+      corners: [this.corners[0] ?? 0, this.corners[1] ?? 0, this.corners[2] ?? 0, this.corners[3] ?? 0],
+      thickness,
+      offset,
+      color: this.tokens.focus(),
+      surface: this.surfaceColor,
+      edge: this.edgeColor,
+      edgeWidth: this.edgeWidth,
+      hasFocus: this.hasFocus,
+    })
   }
-  sync(): void { if (this.dead) return; const data = this.data(), key = JSON.stringify(data); if (key === this.modelKey) return; this.modelKey = key; this.controller.update(data) }
-  aboutToAppear(): void { this.sync(); this.getUIContext().getUIObserver().on('didLayout', this.layoutChanged) }
-  aboutToDisappear(): void { this.dead = true; this.getUIContext().getUIObserver().off('didLayout', this.layoutChanged); this.controller.dispose() }
+  aboutToAppear(): void { this.sync() }
+  aboutToDisappear(): void { this.dead = true; this.controller.dispose() }
   build() {
     Stack() {
-      NodeContainer(this.controller).width(this.paintWidth + 2 * padding(this.data())).height(this.paintHeight + 2 * padding(this.data()))
-        .position({ x: -padding(this.data()), y: -padding(this.data()) }).clip(false)
+      NodeContainer(this.controller).width(this.paintWidth + 2 * this.pad).height(this.paintHeight + 2 * this.pad)
+        .position({ x: -this.pad, y: -this.pad }).clip(false)
         .hitTestBehavior(HitTestMode.None).touchable(false).focusable(false).accessibilityLevel('no-hide-descendants')
     }.width(this.paintWidth).height(this.paintHeight).clip(false).hitTestBehavior(HitTestMode.None).touchable(false).focusable(false).accessibilityLevel('no-hide-descendants')
   }
