@@ -4618,12 +4618,15 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
 :where(:is(fieldset[data-slot="segmented-control"], div[data-slot="segmented-control"])) {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 2px;
+  padding: var(--segmented-control-inset);
   margin: 0;
-  border: var(--spacing-px) solid var(--color-border);
-  border-radius: calc(var(--control-medium-radius) + 2px);
+  border: 0;
+  border-radius: var(--control-radius, var(--radius-medium));
   background: var(--color-surface-inset);
+}
+
+:where(:is(fieldset[data-slot="segmented-control"], div[data-slot="segmented-control"])[data-size='medium']) {
+  --control-radius: var(--radius-medium);
 }
 
 :where(:is(fieldset[data-slot="segmented-control"], div[data-slot="segmented-control"]) > legend) {
@@ -4640,14 +4643,19 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: calc(var(--control-medium-size) - 4px);
-  padding-inline: var(--spacing-3);
-  border-radius: var(--control-medium-radius);
-  color: var(--color-content-muted);
-  font-family: var(--label-small-font-family);
-  font-size: var(--label-small-font-size);
-  font-weight: var(--label-small-font-weight);
-  line-height: var(--label-small-line-height);
+  height: calc(
+    var(--control-size, var(--control-medium-size)) - 2 *
+      var(--segmented-control-inset)
+  );
+  padding-inline: var(--control-padding-inline, var(--control-medium-padding-inline));
+  border-radius: calc(
+    var(--control-radius, var(--radius-medium)) - var(--segmented-control-inset)
+  );
+  color: var(--color-content-secondary);
+  font-family: var(--font-ui);
+  font-size: var(--control-font-size, var(--control-medium-content-font-size));
+  font-weight: var(--base-font-weight-medium);
+  line-height: 1;
   cursor: pointer;
   user-select: none;
   transition:
