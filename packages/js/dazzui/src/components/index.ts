@@ -158,7 +158,21 @@ export {
   type FontPickerProps,
   type FontChoice,
 } from './font-picker'
-export { Icon, type IconGlyph, type IconProps } from './icon'
+export {
+  DEFAULT_ICONS,
+  Icon,
+  IconProvider,
+  SystemIcon,
+  useIcon,
+  useIcons,
+  type IconGlyph,
+  type IconGlyphProps,
+  type IconProps,
+  type IconProviderProps,
+  type SystemIconName,
+  type SystemIconProps,
+  type SystemIcons,
+} from './icon'
 export { IconButton, type IconButtonProps } from './icon-button'
 export { InputGroup } from './input-group'
 export {

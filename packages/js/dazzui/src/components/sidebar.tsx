@@ -1,5 +1,4 @@
 import { useRender } from '@base-ui/react/use-render'
-import { PanelLeft20Regular } from '@fluentui/react-icons'
 import {
   type ComponentPropsWithoutRef,
   type CSSProperties,
@@ -23,7 +22,7 @@ import {
 import { cx } from '../lib/cx'
 import type { Tint } from '../lib/tint'
 import { Divider, type DividerProps } from './divider'
-import { Icon } from './icon'
+import { Icon, useIcon } from './icon'
 import { IconButton, type IconButtonProps } from './icon-button'
 import { SectionLabel } from './section-label'
 import { Skeleton } from './skeleton'
@@ -466,6 +465,7 @@ export function SidebarTrigger({
   ...props
 }: SidebarTriggerProps) {
   const { open, toggleSidebar } = useSidebar()
+  const panelLeft = useIcon('panelLeft')
 
   return (
     <IconButton
@@ -482,7 +482,7 @@ export function SidebarTrigger({
       }}
       {...props}
     >
-      {children ?? <Icon icon={PanelLeft20Regular} />}
+      {children ?? <Icon icon={panelLeft} />}
     </IconButton>
   )
 }

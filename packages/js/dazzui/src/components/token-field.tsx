@@ -1,5 +1,5 @@
+import { SystemIcon } from './icon'
 import { Combobox as Base } from '@base-ui/react/combobox'
-import { Checkmark12Filled, Dismiss12Regular } from '@fluentui/react-icons'
 import { useState } from 'react'
 import { cx } from '../lib/cx'
 import type { Tint } from '../lib/tint'
@@ -117,7 +117,7 @@ export function TokenField({
                 className="dz-tag__remove"
                 aria-label={'Remove ' + token}
               >
-                <Dismiss12Regular />
+                <SystemIcon name="close" />
               </Base.ChipRemove>
             </Base.Chip>
           ))}
@@ -165,7 +165,7 @@ export function TokenField({
               {(item: string) => (
                 <Base.Item key={item} value={item} className="dz-popup__item">
                   <span aria-hidden className="dz-popup__check">
-                    <Checkmark12Filled />
+                    <SystemIcon name="check" />
                   </span>
                   <span className="dz-popup__label">{item}</span>
                 </Base.Item>

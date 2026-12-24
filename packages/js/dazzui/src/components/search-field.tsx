@@ -1,5 +1,5 @@
+import { SystemIcon } from './icon'
 import { Input } from '@base-ui/react/input'
-import { Dismiss12Regular, Search16Regular } from '@fluentui/react-icons'
 import { type ReactNode, useEffect, useRef } from 'react'
 
 import { cx } from '../lib/cx'
@@ -66,7 +66,11 @@ export function SearchField({
       data-tint={tint}
       className={cx('dz-search-field', className)}
     >
-      <Search16Regular aria-hidden className="dz-search-field__glyph" />
+      <SystemIcon
+        name="search"
+        aria-hidden
+        className="dz-search-field__glyph"
+      />
       <Input
         ref={input}
         type="search"
@@ -91,7 +95,7 @@ export function SearchField({
           className="dz-search-field__clear"
           onClick={() => onValueChange('')}
         >
-          <Dismiss12Regular />
+          <SystemIcon name="close" />
         </button>
       ) : (
         trailingHint

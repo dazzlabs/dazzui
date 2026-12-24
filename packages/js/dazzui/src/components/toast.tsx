@@ -1,5 +1,5 @@
+import { SystemIcon } from './icon'
 import { Toast as Base } from '@base-ui/react/toast'
-import { Dismiss12Regular } from '@fluentui/react-icons'
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 
 import { cx } from '../lib/cx'
@@ -124,7 +124,7 @@ export function Toast({ toast }: ToastProps) {
       ) : null}
       {dismissable ? (
         <Base.Close aria-label={dismissLabel} className="dz-toast__dismiss">
-          <Dismiss12Regular />
+          <SystemIcon name="close" />
         </Base.Close>
       ) : null}
     </Base.Root>

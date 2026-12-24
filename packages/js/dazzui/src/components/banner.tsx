@@ -1,4 +1,4 @@
-import { Dismiss12Regular } from '@fluentui/react-icons'
+import { SystemIcon } from './icon'
 import { useState } from 'react'
 import { cx } from '../lib/cx'
 import { Callout, type CalloutProps } from './callout'
@@ -46,7 +46,7 @@ export function Banner({
                   onDismiss?.()
                 }}
               >
-                <Dismiss12Regular />
+                <SystemIcon name="close" />
               </IconButton>
             )}
           </>

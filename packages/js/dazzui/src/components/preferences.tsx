@@ -1,4 +1,4 @@
-import { ChevronLeft16Regular } from '@fluentui/react-icons'
+import { SystemIcon } from './icon'
 import {
   type ComponentPropsWithoutRef,
   type ReactNode,
@@ -102,7 +102,8 @@ export function PreferenceBackButton({
       className={cx('dz-preference-back', className)}
       {...props}
     >
-      <ChevronLeft16Regular
+      <SystemIcon
+        name="chevronLeft"
         aria-hidden
         className="dz-preference-back__chevron"
       />

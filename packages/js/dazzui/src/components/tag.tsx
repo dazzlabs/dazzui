@@ -1,4 +1,4 @@
-import { Dismiss12Regular } from '@fluentui/react-icons'
+import { SystemIcon } from './icon'
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 
 import { cx } from '../lib/cx'
@@ -102,7 +102,7 @@ export function Tag({
           onClick={onRemove}
           className="dz-tag__remove"
         >
-          <Dismiss12Regular />
+          <SystemIcon name="close" />
         </button>
       ) : null}
     </span>

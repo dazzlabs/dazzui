@@ -1,8 +1,5 @@
+import { SystemIcon } from './icon'
 import { useRef, useState, type ReactNode } from 'react'
-import {
-  CalendarLtr16Regular,
-  ChevronDown12Regular,
-} from '@fluentui/react-icons'
 import { Calendar } from './calendar'
 import { IconButton } from './icon-button'
 import { Popover } from './popover'
@@ -167,7 +164,7 @@ export function DatePicker({
         align="end"
         trigger={
           <IconButton disabled={disabled} label="Choose date" size="small">
-            <CalendarLtr16Regular />
+            <SystemIcon name="calendar" />
           </IconButton>
         }
       >
@@ -249,7 +246,7 @@ export function TimePicker({
         <Menu
           trigger={
             <IconButton disabled={disabled} label="Choose time" size="small">
-              <ChevronDown12Regular />
+              <SystemIcon name="chevronDown" />
             </IconButton>
           }
           items={options.map(n => {

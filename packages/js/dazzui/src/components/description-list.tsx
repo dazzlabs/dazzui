@@ -1,4 +1,4 @@
-import { Checkmark16Regular, Copy16Regular } from '@fluentui/react-icons'
+import { SystemIcon } from './icon'
 import { useEffect, useState, type ComponentPropsWithoutRef } from 'react'
 import { cx } from '../lib/cx'
 import { CODE_COPY_FEEDBACK_MS } from '../generated/runtime'
@@ -37,7 +37,7 @@ function CopyValue({ label, value }: DescriptionItem) {
         }
       }}
     >
-      {tick ? <Checkmark16Regular /> : <Copy16Regular />}
+      {tick ? <SystemIcon name="check" /> : <SystemIcon name="copy" />}
     </IconButton>
   )
 }

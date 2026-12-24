@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { cx } from '../lib/cx'
 import { usePasswordVisibility } from '../lib/password'
-import { Icon } from './icon'
+import { Icon, useIcon } from './icon'
 import { IconButton } from './icon-button'
 import { TextField, type TextFieldProps } from './text-field'
 
@@ -33,11 +33,12 @@ export function PasswordField({
   className,
   ...props
 }: PasswordFieldProps) {
-  const { shown, toggle, glyph } = usePasswordVisibility(
+  const { shown, toggle, iconName } = usePasswordVisibility(
     visible,
     defaultVisible,
     onVisibleChange
   )
+  const glyph = useIcon(iconName)
   const [caps, setCaps] = useState(false)
   return (
     <TextField

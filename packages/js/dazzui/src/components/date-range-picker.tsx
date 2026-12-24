@@ -1,8 +1,5 @@
+import { SystemIcon } from './icon'
 import { Popover as Base } from '@base-ui/react/popover'
-import {
-  CalendarLtr16Regular,
-  ChevronDown12Regular,
-} from '@fluentui/react-icons'
 import { useMemo, useState } from 'react'
 
 import { cx } from '../lib/cx'
@@ -336,7 +333,7 @@ export function DateRangePicker({
         className={cx('dz-select', 'dz-date-range-picker__trigger', className)}
       >
         <span className="dz-date-range-picker__glyph">
-          <CalendarLtr16Regular />
+          <SystemIcon name="calendar" />
         </span>
         <span
           className="dz-select__value"
@@ -345,7 +342,7 @@ export function DateRangePicker({
           {value ? summary(value) : labels.placeholder}
         </span>
         <span className="dz-select__chevron">
-          <ChevronDown12Regular />
+          <SystemIcon name="chevronDown" />
         </span>
       </Base.Trigger>
       <Base.Portal>
@@ -381,7 +378,7 @@ export function DateRangePicker({
                   trigger={
                     <Button size="small" variant="plain" tint="neutral">
                       {labels.presets}
-                      <ChevronDown12Regular />
+                      <SystemIcon name="chevronDown" />
                     </Button>
                   }
                   items={presets.map(preset => ({

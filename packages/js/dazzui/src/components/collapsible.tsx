@@ -1,5 +1,5 @@
+import { SystemIcon } from './icon'
 import { Collapsible as Base } from '@base-ui/react/collapsible'
-import { ChevronRight12Regular } from '@fluentui/react-icons'
 import type { ReactNode } from 'react'
 
 import { cx } from '../lib/cx'
@@ -56,7 +56,7 @@ export function Collapsible({
     >
       <Base.Trigger className="dz-disclosure__trigger">
         <span aria-hidden className="dz-disclosure__chevron">
-          <ChevronRight12Regular />
+          <SystemIcon name="chevronRight" />
         </span>
         {icon ? <span className="dz-disclosure__icon">{icon}</span> : null}
         <span

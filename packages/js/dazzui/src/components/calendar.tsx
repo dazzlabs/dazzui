@@ -1,7 +1,4 @@
-import {
-  ChevronLeft12Regular,
-  ChevronRight12Regular,
-} from '@fluentui/react-icons'
+import { SystemIcon } from './icon'
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 
 import { cx } from '../lib/cx'
@@ -330,7 +327,7 @@ export function Calendar(props: CalendarProps) {
                   label={years ? 'Previous twelve years' : 'Previous year'}
                   onClick={() => setMonth(addMonths(current, -step))}
                 >
-                  <ChevronLeft12Regular />
+                  <SystemIcon name="chevronLeft" />
                 </IconButton>
                 <button
                   type="button"
@@ -343,7 +340,7 @@ export function Calendar(props: CalendarProps) {
                   label={years ? 'Next twelve years' : 'Next year'}
                   onClick={() => setMonth(addMonths(current, step))}
                 >
-                  <ChevronRight12Regular />
+                  <SystemIcon name="chevronRight" />
                 </IconButton>
               </div>
               <div className="dz-calendar__choices">
@@ -386,7 +383,7 @@ export function Calendar(props: CalendarProps) {
                   label="Previous month"
                   onClick={() => setMonth(addMonths(firstMonth, -1))}
                 >
-                  <ChevronLeft12Regular />
+                  <SystemIcon name="chevronLeft" />
                 </IconButton>
               ) : (
                 <span className="dz-calendar__spacer" />
@@ -410,7 +407,7 @@ export function Calendar(props: CalendarProps) {
                   label="Next month"
                   onClick={() => setMonth(addMonths(firstMonth, 1))}
                 >
-                  <ChevronRight12Regular />
+                  <SystemIcon name="chevronRight" />
                 </IconButton>
               ) : (
                 <span className="dz-calendar__spacer" />

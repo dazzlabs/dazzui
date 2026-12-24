@@ -1,5 +1,5 @@
-import { Eye20Regular, EyeOff20Regular } from '@fluentui/react-icons'
 import { useState } from 'react'
+import type { SystemIconName } from '../components/icon'
 
 /** Keep the toggle's accessible action and its glyph in sync with the input. */
 export function usePasswordVisibility(
@@ -9,9 +9,10 @@ export function usePasswordVisibility(
 ) {
   const [local, setLocal] = useState(defaultVisible)
   const shown = visible ?? local
+  const iconName: SystemIconName = shown ? 'eyeOff' : 'eye'
   return {
     shown,
-    glyph: shown ? EyeOff20Regular : Eye20Regular,
+    iconName,
     toggle() {
       if (visible === undefined) setLocal(!shown)
       onChange?.(!shown)

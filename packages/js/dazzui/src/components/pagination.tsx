@@ -1,7 +1,4 @@
-import {
-  ChevronLeft16Regular,
-  ChevronRight12Regular,
-} from '@fluentui/react-icons'
+import { SystemIcon } from './icon'
 import { useState, type ComponentPropsWithoutRef } from 'react'
 import { cx } from '../lib/cx'
 import { Button } from './button'
@@ -53,7 +50,7 @@ export function Pagination({
         disabled={current === 1}
         onClick={() => choose(current - 1)}
       >
-        <ChevronLeft16Regular />
+        <SystemIcon name="chevronLeft" />
       </IconButton>
       {compact ? (
         <span aria-live="polite">
@@ -84,7 +81,7 @@ export function Pagination({
         disabled={current === last}
         onClick={() => choose(current + 1)}
       >
-        <ChevronRight12Regular />
+        <SystemIcon name="chevronRight" />
       </IconButton>
     </nav>
   )

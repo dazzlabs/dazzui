@@ -1,8 +1,10 @@
 /*
  * Colour rides on `currentColor`, so an icon takes the tone of whatever text
- * it sits in and no component has to pass a colour down to it.
+ * it sits in and no component has to pass a colour down to it. Do not set
+ * `fill: currentColor` here: stroke-based icon sets (Lucide, Tabler, Heroicons)
+ * draw with `fill="none" stroke="currentColor"`, and a CSS fill rule overrides
+ * the SVG presentation attribute and turns them into solid blobs.
  */
 .dz-icon {
   flex-shrink: 0;
-  fill: currentColor;
 }

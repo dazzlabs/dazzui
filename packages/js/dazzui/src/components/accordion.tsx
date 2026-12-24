@@ -1,5 +1,5 @@
+import { SystemIcon } from './icon'
 import { Accordion as Base } from '@base-ui/react/accordion'
-import { ChevronRight12Regular } from '@fluentui/react-icons'
 import type { ReactNode } from 'react'
 
 import { cx } from '../lib/cx'
@@ -70,7 +70,7 @@ export function AccordionItem({
       <Base.Header className="dz-accordion__header">
         <Base.Trigger className="dz-disclosure__trigger">
           <span aria-hidden className="dz-disclosure__chevron">
-            <ChevronRight12Regular />
+            <SystemIcon name="chevronRight" />
           </span>
           {icon ? <span className="dz-disclosure__icon">{icon}</span> : null}
           <span

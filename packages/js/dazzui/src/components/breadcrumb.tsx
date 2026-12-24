@@ -1,8 +1,4 @@
 import {
-  ChevronRight12Regular,
-  MoreHorizontalRegular,
-} from '@fluentui/react-icons'
-import {
   Fragment,
   type ReactNode,
   useLayoutEffect,
@@ -11,7 +7,7 @@ import {
 } from 'react'
 import { cx } from '../lib/cx'
 import { Button } from './button'
-import { Icon } from './icon'
+import { Icon, SystemIcon, useIcon } from './icon'
 import { IconButton } from './icon-button'
 import { Menu } from './menu'
 import { TextField } from './text-field'
@@ -78,9 +74,10 @@ export function Breadcrumb({
 
   const divider = (
     <span className="dz-breadcrumb__separator" aria-hidden>
-      {separator ?? <ChevronRight12Regular />}
+      {separator ?? <SystemIcon name="chevronRight" />}
     </span>
   )
+  const moreIcon = useIcon('moreHorizontal')
   function segment(item: BreadcrumbItem, measure = false) {
     return (
       <Button
@@ -150,7 +147,7 @@ export function Breadcrumb({
                 align="start"
                 trigger={
                   <IconButton size="small" label={overflowLabel}>
-                    <Icon icon={MoreHorizontalRegular} />
+                    <Icon icon={moreIcon} />
                   </IconButton>
                 }
                 items={items.slice(1, -1).map(item => ({

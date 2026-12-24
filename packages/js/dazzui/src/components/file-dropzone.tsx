@@ -1,7 +1,6 @@
-import { Dismiss12Regular } from '@fluentui/react-icons'
 import { useRef, useState, type ReactNode } from 'react'
 import { Button } from './button'
-import { Icon, type IconGlyph } from './icon'
+import { Icon, type IconGlyph, SystemIcon } from './icon'
 import { IconButton } from './icon-button'
 import { Progress } from './progress'
 
@@ -156,7 +155,7 @@ export function FileItem({
       </div>
       {onRemove && (
         <IconButton size="small" label={'Remove ' + name} onClick={onRemove}>
-          <Dismiss12Regular />
+          <SystemIcon name="close" />
         </IconButton>
       )}
     </div>

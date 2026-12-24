@@ -1,5 +1,5 @@
+import { SystemIcon } from './icon'
 import { NumberField as Base } from '@base-ui/react/number-field'
-import { ChevronDown12Regular, ChevronUp12Regular } from '@fluentui/react-icons'
 import type { ReactNode } from 'react'
 
 import { cx } from '../lib/cx'
@@ -79,13 +79,13 @@ export function NumberField({
             aria-label="Increase"
             className="dz-number-field__step"
           >
-            <ChevronUp12Regular />
+            <SystemIcon name="chevronUp" />
           </Base.Increment>
           <Base.Decrement
             aria-label="Decrease"
             className="dz-number-field__step"
           >
-            <ChevronDown12Regular />
+            <SystemIcon name="chevronDown" />
           </Base.Decrement>
         </span>
       </Base.Group>

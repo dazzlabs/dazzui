@@ -1,4 +1,4 @@
-import { ChevronDown12Regular } from '@fluentui/react-icons'
+import { SystemIcon } from './icon'
 import type { ComponentPropsWithoutRef } from 'react'
 import { cx } from '../lib/cx'
 import { Button, type ButtonProps } from './button'
@@ -64,7 +64,7 @@ export function SplitButton({
             size={size}
             disabled={disabled || loading || !items.length}
           >
-            <ChevronDown12Regular />
+            <SystemIcon name="chevronDown" />
           </IconButton>
         }
       />

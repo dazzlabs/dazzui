@@ -1,9 +1,8 @@
 import { Toolbar as Base } from '@base-ui/react/toolbar'
-import { MoreHorizontalRegular } from '@fluentui/react-icons'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { cx } from '../lib/cx'
 import { Button } from './button'
-import { Icon } from './icon'
+import { Icon, useIcon } from './icon'
 import { IconButton } from './icon-button'
 import { Menu, type MenuAction } from './menu'
 import { TextField } from './text-field'
@@ -41,6 +40,7 @@ export function Toolbar({
   const [compact, setCompact] = useState(false)
   const vertical = orientation === 'vertical'
   const hasActions = secondary.length > 0
+  const moreIcon = useIcon('moreHorizontal')
 
   useLayoutEffect(() => {
     const bar = root.current,
@@ -95,7 +95,7 @@ export function Toolbar({
                   <Base.Button
                     render={
                       <IconButton label={overflowLabel}>
-                        <Icon icon={MoreHorizontalRegular} />
+                        <Icon icon={moreIcon} />
                       </IconButton>
                     }
                   />

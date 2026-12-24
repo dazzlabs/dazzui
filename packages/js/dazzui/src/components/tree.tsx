@@ -1,4 +1,4 @@
-import { ChevronRight12Regular } from '@fluentui/react-icons'
+import { SystemIcon } from './icon'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import { useId, useCallback, useMemo, useRef, useState } from 'react'
 
@@ -514,7 +514,7 @@ export function TreeSurface<T extends string = string>({
                 setOpen(id, !row.open)
               }}
             >
-              {row.branch ? <ChevronRight12Regular /> : null}
+              {row.branch ? <SystemIcon name="chevronRight" /> : null}
             </span>
             {row.node.icon ? (
               <span aria-hidden className="dz-tree__icon">

@@ -3,9 +3,9 @@ import { cx } from '../lib/cx'
 import type { Tint } from '../lib/tint'
 import { Badge } from './badge'
 import { Button } from './button'
-import { Icon } from './icon'
+import { Icon, SystemIcon, useIcon } from './icon'
 import { IconButton } from './icon-button'
-import { notificationIcons as icons } from './notification-icons'
+import { notificationIconNames as iconNames } from './notification-icons'
 import { Progress } from './progress'
 import { ScrollArea } from './scroll-area'
 import type { ToastAction, ToastOptions } from './toast'
@@ -61,10 +61,11 @@ function Row({ item, clear }: { item: NotificationItem; clear?: () => void }) {
   const tint = active ? 'primary' : (item.tint ?? 'info')
   const unread = !active && item.unread !== false
   const label = typeof title === 'string' ? title : item.id
+  const RowGlyph = useIcon(active ? iconNames.task : iconNames.history[tint])
   return (
     <li className="dz-notifications__row" data-tint={tint}>
       <span role="img" aria-label={item.severity} title={item.severity}>
-        <Icon icon={active ? icons.task : icons.history[tint]} />
+        <Icon icon={RowGlyph} />
       </span>
       <div>
         <div className="dz-notifications__line">
@@ -95,7 +96,7 @@ function Row({ item, clear }: { item: NotificationItem; clear?: () => void }) {
             <span className="dz-notifications__end">
               <span>{item.timestamp}</span>
               <IconButton size="small" label={'Clear ' + label} onClick={clear}>
-                <icons.dismiss />
+                <SystemIcon name={iconNames.dismiss} />
               </IconButton>
             </span>
           )}
@@ -159,7 +160,7 @@ export function NotificationCenter({
             )
           }
         >
-          <icons.read />
+          <SystemIcon name={iconNames.read} />
         </IconButton>
         <IconButton
           label="Clear history"
@@ -167,7 +168,7 @@ export function NotificationCenter({
           disabled={!history.length}
           onClick={() => onItemsChange(tasks)}
         >
-          <icons.clear />
+          <SystemIcon name={iconNames.clear} />
         </IconButton>
       </header>
       {tasks.length > 0 && (

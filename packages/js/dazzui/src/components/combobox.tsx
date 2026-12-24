@@ -1,10 +1,6 @@
+import { SystemIcon } from './icon'
 import { Autocomplete as ABase } from '@base-ui/react/autocomplete'
 import { Combobox as Base } from '@base-ui/react/combobox'
-import {
-  Checkmark12Filled,
-  ChevronDown12Regular,
-  Dismiss12Regular,
-} from '@fluentui/react-icons'
 import type { ReactNode } from 'react'
 
 import { cx } from '../lib/cx'
@@ -119,7 +115,7 @@ export function Combobox<T extends string = string>({
       className="dz-popup__item"
     >
       <span aria-hidden className="dz-popup__check">
-        <Checkmark12Filled />
+        <SystemIcon name="check" />
       </span>
       <span className="dz-popup__label">{item.label}</span>
     </Base.Item>
@@ -151,12 +147,12 @@ export function Combobox<T extends string = string>({
         <span className="dz-combobox__actions">
           {clearable ? (
             <Base.Clear aria-label="Clear" className="dz-combobox__action">
-              <Dismiss12Regular />
+              <SystemIcon name="close" />
             </Base.Clear>
           ) : null}
           <Base.Trigger aria-label="Open" className="dz-combobox__action">
             <Base.Icon>
-              <ChevronDown12Regular />
+              <SystemIcon name="chevronDown" />
             </Base.Icon>
           </Base.Trigger>
         </span>

@@ -16,6 +16,8 @@
   "dependencies": {
     "@dazzlabs/dazzui": "workspace:*",
     "@fluentui/react-icons": "^2.0.339",
+    "@phosphor-icons/react": "^2.1.10",
+    "lucide-react": "^1.96.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
   },

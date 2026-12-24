@@ -1,15 +1,62 @@
-import type { ComponentType, SVGAttributes } from 'react'
+import {
+  createContext,
+  useContext,
+  useMemo,
+  type ComponentType,
+  type ReactNode,
+  type SVGAttributes,
+} from 'react'
 
 import { cx } from '../lib/cx'
+import {
+  DEFAULT_ICONS,
+  type IconGlyph,
+  type IconGlyphProps,
+  type SystemIconName,
+  type SystemIcons,
+} from '../lib/default-icons'
+
+export {
+  DEFAULT_ICONS,
+  type IconGlyph,
+  type IconGlyphProps,
+  type SystemIconName,
+  type SystemIcons,
+}
+
+const IconContext = createContext<SystemIcons>(DEFAULT_ICONS)
+
+export interface IconProviderProps {
+  /** Override all or any subset of DazzUI's built-in chrome icons. */
+  icons?: Partial<SystemIcons>
+  children: ReactNode
+}
 
 /**
- * Any component that renders an `<svg>` — Fluent icons (`SVGAttributes<SVGElement>`)
- * and icon libraries typed against `SVGSVGElement` both satisfy this. The system
- * deliberately does not depend on a specific set: an icon is the one thing a
- * product replaces wholesale, and a design system that hard-codes a set makes
- * that a fork rather than a prop.
+ * Supply host-chosen glyphs for DazzUI's built-in chrome icons (chevrons,
+ * checkmarks, dismiss buttons, search, eye, status glyphs, etc.).
+ *
+ * Nested providers merge with their parent, so an app can install Lucide,
+ * Phosphor, or Fluent globally and still swap an individual glyph locally.
  */
-export type IconGlyph = ComponentType<SVGAttributes<SVGElement>>
+export function IconProvider({ icons, children }: IconProviderProps) {
+  const parent = useContext(IconContext)
+  const merged = useMemo<SystemIcons>(
+    () => (icons ? { ...parent, ...icons } : parent),
+    [parent, icons]
+  )
+  return <IconContext.Provider value={merged}>{children}</IconContext.Provider>
+}
+
+/** Read the full resolved table of built-in chrome icons in the current scope. */
+export function useIcons(): SystemIcons {
+  return useContext(IconContext)
+}
+
+/** Read one built-in chrome icon glyph from the nearest `IconProvider`. */
+export function useIcon(name: SystemIconName): IconGlyph {
+  return useContext(IconContext)[name]
+}
 
 export interface IconProps extends Omit<
   SVGAttributes<SVGElement>,
@@ -25,15 +72,46 @@ export function Icon({
   icon: Glyph,
   size = 'var(--dz-icon-size, var(--icon-medium))',
   className,
+  style,
   ...props
 }: IconProps) {
+  const Component = Glyph as ComponentType<SVGAttributes<SVGElement>>
   return (
-    <Glyph
+    <Component
       aria-hidden
       focusable="false"
       {...props}
       className={cx('dz-icon', className)}
-      style={{ width: size, height: size, ...props.style }}
+      style={{ width: size, height: size, ...style }}
+    />
+  )
+}
+
+export interface SystemIconProps extends Omit<IconProps, 'icon'> {
+  name: SystemIconName
+}
+
+/**
+ * Renders one of DazzUI's semantic chrome icons from the nearest `IconProvider`.
+ * When `size` is omitted, sizing is left to the enclosing component slot's CSS.
+ */
+export function SystemIcon({
+  name,
+  size,
+  className,
+  ...props
+}: SystemIconProps) {
+  const Glyph = useIcon(name)
+  if (size !== undefined) {
+    return <Icon icon={Glyph} size={size} className={className} {...props} />
+  }
+  const Component = Glyph as ComponentType<SVGAttributes<SVGElement>>
+  return (
+    <Component
+      aria-hidden
+      focusable="false"
+      {...props}
+      className={cx('dz-icon', className)}
     />
   )
 }

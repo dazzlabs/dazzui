@@ -21,6 +21,7 @@ import {
 } from '@dazzlabs/dazzui'
 import { type ReactNode, useEffect, useLayoutEffect, useState } from 'react'
 
+import { DEFAULT_ICON_PACK, isIconPack } from '../lib/icons'
 import { useQuery } from '../lib/location'
 import { FAMILY_GROUPS, type Theme } from '../lib/themes'
 import { ThemePreview } from './theme-preview'
@@ -45,6 +46,29 @@ const variants = [
   { value: 'tinted', label: 'Tinted' },
   { value: 'minimal', label: 'Minimal' },
 ]
+
+const iconPacks = [
+  { value: 'lucide', label: 'Lucide' },
+  { value: 'phosphor', label: 'Phosphor' },
+]
+
+function Icons() {
+  const [requested, setIcons] = useQuery('icons')
+  const pack = isIconPack(requested) ? requested : DEFAULT_ICON_PACK
+
+  return (
+    <SidebarGroup>
+      <SidebarGroupLabel>Icons</SidebarGroupLabel>
+      <SegmentedControl
+        aria-label="Icon library"
+        items={iconPacks}
+        value={pack}
+        onValueChange={setIcons}
+        stretch
+      />
+    </SidebarGroup>
+  )
+}
 
 function Variant() {
   const [requested, setVariant] = useQuery('variant')
@@ -178,6 +202,7 @@ export function ThemePanel({
       </SidebarHeader>
       <Variant />
       <Scaling />
+      <Icons />
       <SidebarContent>
         {FAMILY_GROUPS.map(({ title, families }) => (
           <SidebarGroup key={title}>

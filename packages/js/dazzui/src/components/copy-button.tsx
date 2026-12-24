@@ -1,8 +1,7 @@
-import { Checkmark16Regular, Copy16Regular } from '@fluentui/react-icons'
 import { useEffect, useState } from 'react'
 import { CODE_COPY_FEEDBACK_MS } from '../generated/runtime'
 import { Button } from './button'
-import { Icon } from './icon'
+import { Icon, useIcon } from './icon'
 import { IconButton } from './icon-button'
 
 export interface CopyButtonProps {
@@ -38,7 +37,7 @@ export function CopyButton({
   }
   const copied = receipt?.value === value
   const label = copied ? 'Copied' : 'Copy'
-  const Glyph = copied ? Checkmark16Regular : Copy16Regular
+  const Glyph = useIcon(copied ? 'check' : 'copy')
   return showLabel ? (
     <Button disabled={disabled} onClick={copy}>
       <Icon icon={Glyph} />

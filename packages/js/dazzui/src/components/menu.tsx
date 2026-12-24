@@ -1,8 +1,8 @@
+import { SystemIcon } from './icon'
 import { ContextMenu as ContextBase } from '@base-ui/react/context-menu'
 import { Menu as Base } from '@base-ui/react/menu'
 import { Menubar as BaseMenubar } from '@base-ui/react/menubar'
 import { mergeProps } from '@base-ui/react/merge-props'
-import { Checkmark12Filled, ChevronRight12Regular } from '@fluentui/react-icons'
 import { cloneElement, type ReactElement, type ReactNode } from 'react'
 
 import { cx } from '../lib/cx'
@@ -72,7 +72,7 @@ function menuRows(
       <>
         {!reserve ? null : (
           <span aria-hidden className="dz-popup__check">
-            <Checkmark12Filled />
+            <SystemIcon name="check" />
           </span>
         )}
         {item.icon ? <span className="dz-popup__icon">{item.icon}</span> : null}
@@ -82,7 +82,7 @@ function menuRows(
         ) : null}
         {branch ? (
           <span aria-hidden className="dz-popup__chevron">
-            <ChevronRight12Regular />
+            <SystemIcon name="chevronRight" />
           </span>
         ) : null}
       </>

@@ -1,13 +1,8 @@
+import { SystemIcon } from './icon'
 import { useState, useRef, useLayoutEffect } from 'react'
 import { IconButton } from './icon-button'
 import { Input } from '@base-ui/react/input'
 import { Select as Base } from '@base-ui/react/select'
-import {
-  Dismiss12Regular,
-  ChevronDown12Regular,
-  ChevronUpDown16Regular,
-  Checkmark12Filled,
-} from '@fluentui/react-icons'
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 
 import { cx } from '../lib/cx'
@@ -172,7 +167,7 @@ export function TextField({
               input.focus()
             }}
           >
-            <Dismiss12Regular />
+            <SystemIcon name="close" />
           </IconButton>
         ) : null}
         {trailing !== undefined ? (
@@ -299,7 +294,7 @@ export function Select<T extends string = string>({
       className="dz-popup__item"
     >
       <span aria-hidden className="dz-popup__check">
-        <Checkmark12Filled />
+        <SystemIcon name="check" />
       </span>
       <Base.ItemText className="dz-popup__label">{option.label}</Base.ItemText>
     </Base.Item>
@@ -334,8 +329,8 @@ export function Select<T extends string = string>({
           }
         </Base.Value>
         <Base.Icon className="dz-select__chevron">
-          <ChevronDown12Regular />
-          <ChevronUpDown16Regular className="dz-select__pair" />
+          <SystemIcon name="chevronDown" />
+          <SystemIcon name="chevronsUpDown" className="dz-select__pair" />
         </Base.Icon>
       </Base.Trigger>
       <Base.Portal>

@@ -1,10 +1,10 @@
 import { Checkbox as Base } from '@base-ui/react/checkbox'
 import { CheckboxGroup as BaseGroup } from '@base-ui/react/checkbox-group'
-import { Checkmark12Filled, Subtract12Filled } from '@fluentui/react-icons'
 import type { CSSProperties, ReactNode } from 'react'
 
 import { cx } from '../lib/cx'
 import type { Tint } from '../lib/tint'
+import { SystemIcon } from './icon'
 
 export type CheckboxSize = 'small' | 'medium' | 'large'
 
@@ -61,8 +61,8 @@ export function Checkbox({
             on the root — and rendering only the tick is what made a parent
             with two of four children checked claim all four. */}
         <Base.Indicator className="dz-checkbox__mark">
-          <Checkmark12Filled className="dz-checkbox__tick" />
-          <Subtract12Filled className="dz-checkbox__dash" />
+          <SystemIcon name="check" className="dz-checkbox__tick" />
+          <SystemIcon name="minus" className="dz-checkbox__dash" />
         </Base.Indicator>
       </span>
       <span className="dz-checkbox__label">

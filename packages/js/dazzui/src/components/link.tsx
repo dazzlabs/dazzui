@@ -1,4 +1,4 @@
-import { ArrowUpRight12Regular } from '@fluentui/react-icons'
+import { SystemIcon } from './icon'
 import type { ComponentProps } from 'react'
 
 import { cx } from '../lib/cx'
@@ -58,7 +58,7 @@ export function Link({
       {children}
       {external ? (
         <span aria-hidden className="dz-link__external">
-          <ArrowUpRight12Regular />
+          <SystemIcon name="arrowUpRight" />
         </span>
       ) : null}
     </a>

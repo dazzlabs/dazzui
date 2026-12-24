@@ -1,9 +1,4 @@
-import {
-  ChevronRight12Regular,
-  ChevronUp12Regular,
-  ChevronDown12Regular,
-  Dismiss12Regular,
-} from '@fluentui/react-icons'
+import { SystemIcon } from './icon'
 import { useState } from 'react'
 import { Button } from './button'
 import { IconButton } from './icon-button'
@@ -114,9 +109,9 @@ export function FindReplaceBar({
           onClick={() => update({ expanded: !state.expanded })}
         >
           {state.expanded ? (
-            <ChevronDown12Regular />
+            <SystemIcon name="chevronDown" />
           ) : (
-            <ChevronRight12Regular />
+            <SystemIcon name="chevronRight" />
           )}
         </IconButton>
         <TextField
@@ -139,7 +134,7 @@ export function FindReplaceBar({
           disabled={!canAct}
           onClick={() => onAction('previous', state)}
         >
-          <ChevronUp12Regular />
+          <SystemIcon name="chevronUp" />
         </IconButton>
         <IconButton
           label="Next match"
@@ -147,14 +142,14 @@ export function FindReplaceBar({
           disabled={!canAct}
           onClick={() => onAction('next', state)}
         >
-          <ChevronDown12Regular />
+          <SystemIcon name="chevronDown" />
         </IconButton>
         <IconButton
           label="Close"
           size="small"
           onClick={() => onAction('close', state)}
         >
-          <Dismiss12Regular />
+          <SystemIcon name="close" />
         </IconButton>
       </div>
       {state.expanded && (

@@ -1,4 +1,4 @@
-import { Dismiss12Regular } from '@fluentui/react-icons'
+import { SystemIcon } from './icon'
 import { Button } from './button'
 import { IconButton } from './icon-button'
 import { Menu } from './menu'
@@ -106,7 +106,7 @@ export function FilterBar({
                 onFiltersChange(filters.filter(f => f.id !== filter.id))
               }
             >
-              <Dismiss12Regular />
+              <SystemIcon name="close" />
             </IconButton>
           </div>
         )

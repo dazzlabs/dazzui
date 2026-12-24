@@ -1,4 +1,3 @@
-import { DismissRegular, MoreHorizontalRegular } from '@fluentui/react-icons'
 import {
   useLayoutEffect,
   useRef,
@@ -8,7 +7,7 @@ import {
 } from 'react'
 
 import { cx } from '../lib/cx'
-import { Icon, type IconGlyph } from './icon'
+import { Icon, SystemIcon, type IconGlyph } from './icon'
 import { IconButton } from './icon-button'
 import { StatusDot, type StatusTone } from './status-dot'
 import { Menu } from './menu'
@@ -308,10 +307,7 @@ export function Tabs<T extends string = string>({
                   variant="plain"
                   onClick={() => onClose(item.value)}
                 >
-                  <Icon
-                    icon={DismissRegular}
-                    size="var(--tabs-close-icon-size)"
-                  />
+                  <SystemIcon name="close" size="var(--tabs-close-icon-size)" />
                 </IconButton>
               ) : null}
             </span>
@@ -330,7 +326,7 @@ export function Tabs<T extends string = string>({
               tint="neutral"
               variant="plain"
             >
-              <Icon icon={MoreHorizontalRegular} size="var(--tabs-icon-size)" />
+              <SystemIcon name="moreHorizontal" size="var(--tabs-icon-size)" />
             </IconButton>
           }
           items={hidden.map(item => ({

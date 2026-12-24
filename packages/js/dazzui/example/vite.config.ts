@@ -1,6 +1,16 @@
+import { resolve } from 'node:path'
+
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      '@fluentui/react-icons': resolve(
+        import.meta.dirname,
+        'src/lib/example-icons.tsx'
+      ),
+    },
+  },
   css: {
     postcss: {
       plugins: [
