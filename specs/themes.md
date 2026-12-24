@@ -268,6 +268,10 @@ live inline under the `minimal-light` and `minimal-dark` modes in
 every drawn theme. Every desktop toolkit exposes `ThemeVariant` (`tinted` /
 `minimal`) alongside its theme scope without duplicating the theme catalog.
 
+SwiftUI supports two control surface materials independently of theme and
+variant. `standard` is the default. `glass` uses Liquid Glass on macOS 26+
+and falls back to `standard` elsewhere or when Reduce Transparency is enabled.
+
 Flutter has no cascade, so `plugins/flutter.mjs` collapses each theme's mode
 chain into a whole `ThemeVariables` instance — `themeVariablesCobaltLight`,
 `themeVariablesCobaltDark`, `themeVariablesLimeDark` — beside the default

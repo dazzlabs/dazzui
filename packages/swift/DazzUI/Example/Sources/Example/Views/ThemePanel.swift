@@ -104,6 +104,23 @@ struct ThemePanel: View, Equatable {
               value: variant, onValueChange: { variant = $0 },
               size: .small, stretch: true
             )
+            if SurfaceMaterial.isGlassSupported {
+              SectionLabel { Text("Material") }
+                .font(vars.labelTiny.font)
+              SegmentedControl(
+                items: SurfaceMaterial.availableCases.map { item in
+                  SegmentedItem(value: item, label: item.rawValue.capitalized)
+                },
+                value: surfaceMaterial.effective,
+                onValueChange: { surfaceMaterial = $0 },
+                stretch: true
+              )
+              if surfaceMaterial == .glass && !glass {
+                Text("Reduce Transparency is on. Controls use solid colors.")
+                  .font(vars.bodySmall.font)
+                  .foregroundStyle(vars.colorContentSecondary)
+              }
+            }
             SectionLabel { Text("Scaling") }
               .font(vars.labelTiny.font)
             SegmentedControl(
@@ -140,31 +157,6 @@ struct ThemePanel: View, Equatable {
             ) { Text("Use native menus") }
             .padding(.horizontal, vars.spacing4)
             .padding(.bottom, vars.spacing2)
-          #endif
-          #if os(macOS)
-            if SurfaceMaterial.isGlassSupported {
-              DazzUI.Toggle(
-                pressed: surfaceMaterial == .glass, size: .small,
-                accessibilityName: "Use Liquid Glass",
-                action: {
-                  surfaceMaterial = surfaceMaterial == .glass ? .standard : .glass
-                }
-              ) {
-                HStack(spacing: vars.spacing1) {
-                  if glass { Icon(.checkmark16Regular) }
-                  Text("Use Liquid Glass")
-                }
-              }
-              .padding(.horizontal, vars.spacing4)
-              .padding(.bottom, vars.spacing2)
-              if surfaceMaterial == .glass && !glass {
-                Text("Reduce Transparency is on. Controls use solid colors.")
-                  .font(vars.bodySmall.font)
-                  .foregroundStyle(vars.colorContentSecondary)
-                  .padding(.horizontal, vars.spacing4)
-                  .padding(.bottom, vars.spacing2)
-              }
-            }
           #endif
           if let omarchy {
             VStack(alignment: .leading, spacing: vars.spacing2) {

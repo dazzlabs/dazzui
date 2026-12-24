@@ -512,4 +512,17 @@ final class SurfaceMaterialTests: XCTestCase {
       }
     }
   }
+
+  func testSurfaceMaterialAvailability() {
+    XCTAssertEqual(SurfaceMaterial.allCases, [.standard, .glass])
+    XCTAssertEqual(
+      SurfaceMaterial.availableCases,
+      SurfaceMaterial.isGlassSupported ? [.standard, .glass] : [.standard]
+    )
+    XCTAssertEqual(SurfaceMaterial.standard.effective, .standard)
+    XCTAssertEqual(
+      SurfaceMaterial.glass.effective,
+      SurfaceMaterial.isGlassSupported ? .glass : .standard
+    )
+  }
 }

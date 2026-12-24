@@ -8,7 +8,9 @@ import Foundation
 #endif
 
 #if os(WASI)
-func readLocation() -> (page: String?, theme: ThemeChoice?, variant: ThemeVariant) {
+func readLocation() -> (
+  page: String?, theme: ThemeChoice?, variant: ThemeVariant, material: SurfaceMaterial
+) {
   let search = JSObject.global.location.search.string ?? ""
   let query = JSObject.global.URLSearchParams.object!.new(search)
   return resolveLocation { query.get!($0).string }
@@ -16,7 +18,7 @@ func readLocation() -> (page: String?, theme: ThemeChoice?, variant: ThemeVarian
 #else
 func readLocation(
   _ defaults: UserDefaults = .standard
-) -> (page: String?, theme: ThemeChoice?, variant: ThemeVariant) {
+) -> (page: String?, theme: ThemeChoice?, variant: ThemeVariant, material: SurfaceMaterial) {
   func argument(_ name: String) -> String? {
     #if os(Windows) || os(Linux)
       let args = ProcessInfo.processInfo.arguments
@@ -32,14 +34,16 @@ func readLocation(
 
 private func resolveLocation(
   _ argument: (String) -> String?
-) -> (page: String?, theme: ThemeChoice?, variant: ThemeVariant) {
+) -> (page: String?, theme: ThemeChoice?, variant: ThemeVariant, material: SurfaceMaterial) {
   let page = argument("page").flatMap { $0.isEmpty ? nil : $0 }
   let variant = argument("variant").flatMap(ThemeVariant.init(rawValue:)) ?? .tinted
+  let requestedMaterial = argument("material").flatMap(SurfaceMaterial.init(rawValue:)) ?? .standard
+  let material = requestedMaterial.effective
   let id = argument("theme") ?? ""
-  guard let cut = id.lastIndex(of: "-") else { return (page, nil, variant) }
+  guard let cut = id.lastIndex(of: "-") else { return (page, nil, variant, material) }
   let family = String(id[..<cut])
   let mode = String(id[id.index(after: cut)...])
   let known = themeFamilyGroups.contains { $0.families.contains { $0.value == family } }
-  guard known, mode == "light" || mode == "dark" else { return (page, nil, variant) }
-  return (page, ThemeChoice(family: family, dark: mode == "dark"), variant)
+  guard known, mode == "light" || mode == "dark" else { return (page, nil, variant, material) }
+  return (page, ThemeChoice(family: family, dark: mode == "dark"), variant, material)
 }

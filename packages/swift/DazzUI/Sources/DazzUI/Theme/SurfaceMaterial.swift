@@ -27,6 +27,16 @@ public enum SurfaceMaterial: String, CaseIterable, Sendable {
     #endif
   }
 
+  /// Materials available on the current runtime (`glass` is macOS 26+ only).
+  public static var availableCases: [SurfaceMaterial] {
+    isGlassSupported ? [.standard, .glass] : [.standard]
+  }
+
+  /// The material resolved for this runtime without accessibility context.
+  public var effective: SurfaceMaterial {
+    self == .glass && !Self.isGlassSupported ? .standard : self
+  }
+
   internal var usesGlassEffects: Bool {
     self == .glass && Self.isGlassSupported
   }

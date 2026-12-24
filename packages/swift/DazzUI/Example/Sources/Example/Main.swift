@@ -15,10 +15,11 @@ struct ExampleApp: App {
 
   private var surfaceMaterial: SurfaceMaterial {
     #if os(macOS)
-      return ProcessInfo.processInfo.arguments.contains("-glass") ? .glass : .standard
-    #else
-      return .standard
+      if ProcessInfo.processInfo.arguments.contains("-glass") {
+        return SurfaceMaterial.glass.effective
+      }
     #endif
+    return location.material
   }
 
   var body: some SwiftUI.Scene {
