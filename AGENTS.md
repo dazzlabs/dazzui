@@ -114,12 +114,21 @@ of having no `package.json`. A package's own playground is its `example/`
   stories `pnpm codegen` compiles from the React ones. Its own smoke suite
   renders every page in the twelve drawn themes and the overview in the rest. See its
   README for the standalone .NET commands.
-- `packages/swift/DazzUIMobile` (`DazzUIMobile`) — native SwiftUI for
-  mobile. This package uses ds colours and entirely system components; it
-  intentionally does not port React geometry or custom control rendering,
-  and has zero UIKit dependency.
-  `Sources/DazzUIMobile/Generated/` is committed output from ds (including
-  `ThemeVariant` for `tinted` and `minimal`).
+- `packages/swift/DazzUIMobile` (`DazzUIMobile`) — unified cross-platform
+  mobile library in Swift. Uses `ds` colours and entirely native OS components;
+  it intentionally does not port React geometry or custom control rendering,
+  and has zero UIKit or external dependency on Apple platforms.
+  `Sources/DazzUIMobile/Generated/` is committed output from `ds` (including
+  `ThemeVariant` for `tinted` and `minimal`, plus pure-Swift
+  `MobileMaterialColorScheme` and `MobileArkUIColorScheme` tables).
+  `Sources/DazzUIMobile/Unified/` provides the pure-Swift declarative semantic
+  DSL (`DazzMobileDSL.swift`, zero `SwiftUI` import, with embedded Phosphor &
+  Lucide vector paths) and three native renderers:
+  `DazzMobileSwiftUIRenderer.swift` (`#if canImport(SwiftUI)`),
+  `DazzMobileComposeRenderer.swift` (`#if canImport(SwiftCompose)` -> Jetpack
+  Compose Material 3 via `materialColorScheme(isDark:variant:)`), and
+  `DazzMobileArkUIRenderer.swift` (`#if canImport(SwiftArkUI)` -> HarmonyOS
+  ArkUI `WithTheme` via `arkUIColorScheme(isDark:variant:)`).
   `mobileTheme` installs the accent, palette and variant, following the OS
   appearance by default. Icons flow through `IconProvider` / `.icons(_:)` and
   `Icon`, defaulting to embedded Phosphor regular vector paths with zero SF
@@ -128,7 +137,10 @@ of having no `package.json`. A package's own playground is its `example/`
   `swift test` inside the package; `Example/Example.xcodeproj` is the runnable
   iOS component example gallery, generated from `Example/project.yml` and
   authored directly with native SwiftUI controls (not compiled by
-  `pnpm codegen`). Mobile appearance remains native.
+  `pnpm codegen`), and includes `Example/UnifiedGallery.swift` — a
+  single-codebase gallery (`import DazzUIMobile` only, zero `#if os(...)`)
+  compiled verbatim across iOS, Android, and HarmonyOS. Mobile appearance
+  remains native.
 - `packages/kotlin/dazzui-mobile` is an independent Android Gradle library with
   an `example` app. It uses only stock AndroidX Compose Material 3 components
   and ds colors; desktop geometry and React component conformance do not

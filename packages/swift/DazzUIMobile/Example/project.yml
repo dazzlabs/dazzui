@@ -17,6 +17,7 @@ targets:
       - path: ExampleContentView.swift
       - path: ExampleRegistry.swift
       - path: IconPacks.swift
+      - path: UnifiedGallery.swift
       - path: Examples
     dependencies:
       - package: DazzUIMobile

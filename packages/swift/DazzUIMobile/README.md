@@ -88,6 +88,40 @@ For app-owned content, read semantic colours such as
 for swatch colour roles) and apply them with standard SwiftUI modifiers
 (`foregroundStyle`, `background`, `listRowBackground`).
 
+## Unified Cross-Platform API & Native Renderers
+
+`DazzUIMobile` also ships a pure-Swift semantic mobile DSL (`Sources/DazzUIMobile/Unified/`)
+with three native platform renderers that dispatch directly to each OS's stock
+controls using `ds`-generated color schemes (`Palette`, `MobileMaterialColorScheme`,
+and `MobileArkUIColorScheme`):
+
+- `DazzMobileDSL.swift` — pure Swift (zero `SwiftUI` or `Foundation` imports)
+  declarative tree (`DazzMobileNode`, `@DazzMobileBuilder`, `DazzMobileThemeScope`,
+  `DazzMobileTabs`, `DazzMobileScreen`, `DazzMobileList`, `DazzMobileSection`,
+  `DazzMobileListItem`, `DazzMobileButton`, `DazzMobileSwitch`,
+  `DazzMobileCheckbox`, `DazzMobileSlider`, `DazzMobileTextField`,
+  `DazzMobileSearchField`, `DazzMobileSegmented`, `DazzMobileChip`,
+  `DazzMobileBadge`, `DazzMobileProgress`, `DazzMobileCard`, `DazzMobileGrid`,
+  `DazzMobileSheet`, `DazzMobileAlert`, `DazzMobileActionSheet`, and
+  `DazzMobileIcon` with embedded Phosphor and Lucide vector SVG paths).
+- `DazzMobileSwiftUIRenderer.swift` (`#if canImport(SwiftUI)`) — renders
+  `DazzMobileNode` into stock Apple SwiftUI views (`DazzMobileSwiftUIView` /
+  `renderDazzMobileToSwiftUI`) with `.mobileTheme` and pure-SwiftUI `Path`
+  vectors (zero UIKit, zero SF Symbols).
+- `DazzMobileComposeRenderer.swift` (`#if canImport(SwiftCompose)`) — renders
+  `DazzMobileNode` into `SwiftCompose` Material 3 elements
+  (`renderDazzMobileToCompose`) fed directly from
+  `ThemeFamily.materialColorScheme(isDark:variant:)`.
+- `DazzMobileArkUIRenderer.swift` (`#if canImport(SwiftArkUI)`) — renders
+  `DazzMobileNode` into `SwiftArkUI` HarmonyOS ArkUI elements
+  (`renderDazzMobileToArkUI`) fed directly from
+  `ThemeFamily.arkUIColorScheme(isDark:variant:)`.
+
+`Example/UnifiedGallery.swift` is a single-codebase gallery importing only
+`DazzUIMobile` (zero `import SwiftUI`, zero `#if os(...)`) that runs natively
+on iOS (inside `Example.xcodeproj`), Android (via `SwiftCompose` -> Jetpack
+Compose Material 3), and HarmonyOS (via `SwiftArkUI` -> ArkUI `WithTheme`).
+
 ## Generation and validation
 
 `pnpm tokens` at the repository root regenerates the committed `Generated/`

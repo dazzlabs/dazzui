@@ -7,7 +7,7 @@ import DazzUIMobile
 final class ExampleTests: XCTestCase {
   func testRegistryEntriesAndCategoriesAreValid() {
     let entries = MobileExampleRegistry.all
-    XCTAssertEqual(entries.count, 26, "Expected all 26 native component examples")
+    XCTAssertEqual(entries.count, 27, "Expected all 27 native component examples")
     XCTAssertEqual(MobileExampleRegistry.categories.count, 6, "Expected 6 example categories")
 
     let ids = entries.map(\.id)
@@ -145,6 +145,48 @@ final class ExampleTests: XCTestCase {
       XCTAssertGreaterThan(rootImage.width, 0)
       XCTAssertGreaterThan(rootImage.height, 0)
     }
+  }
+
+  func testUnifiedGalleryModelAndSwiftUIRendering() throws {
+    let model = UnifiedGalleryModel()
+    var changeCount = 0
+    model.onChange = { changeCount += 1 }
+
+    // Initial Lime Light Tinted Components tab
+    let initialTree = buildUnifiedGallery(model)
+    XCTAssertGreaterThan(initialTree.flattenedNodes().count, 20)
+    let initialImage = try renderImage(for: DazzMobileSwiftUIView(node: initialTree).frame(width: 390, height: 844))
+    XCTAssertGreaterThan(initialImage.width, 0)
+    XCTAssertGreaterThan(initialImage.height, 0)
+
+    // Exercise state updates
+    model.recordButtonTap("Filled")
+    model.setNotifications(false)
+    model.setAutoSync(true)
+    model.setVolume(0.85)
+    model.toggleChip("Vectors")
+    model.presentSheet()
+    XCTAssertTrue(model.isSheetPresented)
+    model.dismissSheet()
+    model.presentAlert()
+    model.confirmAlert()
+    XCTAssertEqual(model.tapCount, 2)
+    model.presentActionSheet()
+    model.selectActionSheet(1)
+    XCTAssertEqual(model.lastAction, "Action: Share")
+
+    // Switch to Themes tab -> Cobalt + Minimal + Dark + Lucide
+    model.setTab(1)
+    model.setFamily(.cobalt)
+    model.setVariant(.minimal)
+    model.setDark(true)
+    model.setIconPack(.lucide)
+    XCTAssertGreaterThan(changeCount, 10)
+
+    let themedTree = buildUnifiedGallery(model)
+    let themedImage = try renderImage(for: DazzMobileSwiftUIView(node: themedTree).frame(width: 390, height: 844))
+    XCTAssertGreaterThan(themedImage.width, 0)
+    XCTAssertGreaterThan(themedImage.height, 0)
   }
 
   private func renderImage<V: View>(

@@ -1,4 +1,23 @@
 import SwiftUI
+import DazzUIMobile
+
+final class UnifiedGalleryStore: ObservableObject {
+  let model = UnifiedGalleryModel()
+
+  init() {
+    model.onChange = { [weak self] in
+      self?.objectWillChange.send()
+    }
+  }
+}
+
+struct UnifiedGalleryExampleView: View {
+  @StateObject private var store = UnifiedGalleryStore()
+
+  var body: some View {
+    DazzMobileSwiftUIView(node: buildUnifiedGallery(store.model))
+  }
+}
 
 struct MobileExampleEntry: Identifiable {
   let id: String
@@ -280,6 +299,15 @@ enum MobileExampleRegistry {
       icon: .grid
     ) {
       GridAndCardExampleView()
+    },
+    MobileExampleEntry(
+      id: "unified-gallery",
+      name: "Unified Gallery",
+      summary: "Single-codebase cross-platform DazzUIMobile gallery shared with Android and HarmonyOS.",
+      category: "Display",
+      icon: .palette
+    ) {
+      UnifiedGalleryExampleView()
     },
   ]
 

@@ -1,0 +1,708 @@
+#if canImport(SwiftUI)
+import SwiftUI
+
+private struct DazzMobileIconPackKey: EnvironmentKey {
+  static let defaultValue: DazzMobileIconPack = .phosphor
+}
+
+private extension EnvironmentValues {
+  var dazzMobileIconPack: DazzMobileIconPack {
+    get { self[DazzMobileIconPackKey.self] }
+    set { self[DazzMobileIconPackKey.self] = newValue }
+  }
+}
+
+public extension DazzMobileVectorGlyph {
+  /// Convert a `DazzUIMobile` `VectorCommand` array into a cross-platform `DazzMobileVectorGlyph`.
+  static func fromVectorCommands(
+    _ commands: [VectorCommand],
+    viewBox: CGFloat = 256,
+    isStroked: Bool = false,
+    strokeWidth: CGFloat = 0
+  ) -> DazzMobileVectorGlyph {
+    let mapped: [DazzMobilePathCommand] = commands.map { cmd in
+      switch cmd {
+      case .move(let x, let y): return .move(Double(x), Double(y))
+      case .line(let x, let y): return .line(Double(x), Double(y))
+      case .curve(let c1x, let c1y, let c2x, let c2y, let x, let y):
+        return .curve(Double(c1x), Double(c1y), Double(c2x), Double(c2y), Double(x), Double(y))
+      case .close: return .close
+      }
+    }
+    return fromPathCommands(
+      mapped,
+      viewBox: Double(viewBox),
+      isStroked: isStroked,
+      strokeWidth: Double(strokeWidth)
+    )
+  }
+}
+
+/// Renders a cross-platform ``DazzMobileNode`` tree using stock Apple SwiftUI
+/// views themed by `DazzUIMobile`'s `Palette` and `.mobileTheme` (zero UIKit,
+/// zero SF Symbols).
+public func renderDazzMobileToSwiftUI(_ node: DazzMobileNode) -> some View {
+  DazzMobileSwiftUIView(node: node)
+}
+
+/// Pure-SwiftUI renderer view for any ``DazzMobileNode`` tree.
+public struct DazzMobileSwiftUIView: View {
+  public let node: DazzMobileNode
+
+  @Environment(\.mobilePalette) private var palette
+  @Environment(\.dazzMobileIconPack) private var iconPack
+
+  public init(node: DazzMobileNode) {
+    self.node = node
+  }
+
+  public var body: some View {
+    renderNode(node)
+  }
+
+  @ViewBuilder
+  private func renderNode(_ node: DazzMobileNode) -> some View {
+    switch node {
+    case .themeScope(let family, let dark, let variant, let pack, let children):
+      renderStack(children)
+        .mobileTheme(family, colorScheme: dark ? .dark : .light, variant: variant)
+        .environment(\.dazzMobileIconPack, pack)
+        .environment(\.colorScheme, dark ? .dark : .light)
+
+    case .tabs(let selectedIndex, let onSelect, let tabs):
+      let selection = Binding<Int>(
+        get: { selectedIndex },
+        set: { onSelect($0) }
+      )
+      TabView(selection: selection) {
+        ForEach(Array(tabs.enumerated()), id: \.element.id) { index, tab in
+          renderStack(tab.content)
+            .tabItem {
+              Label {
+                Text(tab.title)
+              } icon: {
+                DazzMobileVectorIconView(name: tab.icon, size: 20, pack: iconPack)
+              }
+            }
+            .tag(index)
+        }
+      }
+
+    case .screen(let title, let children):
+      let (contentNodes, modalNodes) = splitModals(children)
+      attachModals(modalNodes, to: NavigationStack {
+        renderStack(contentNodes)
+          .navigationTitle(title)
+          .mobileBackground()
+      })
+
+    case .list(_, let children):
+      let (contentNodes, modalNodes) = splitModals(children)
+      let listView = List {
+        ForEach(Array(contentNodes.enumerated()), id: \.offset) { _, child in
+          renderListChild(child)
+        }
+      }
+      #if os(iOS)
+      .listStyle(.insetGrouped)
+      #endif
+      .mobileBackground()
+      attachModals(modalNodes, to: listView)
+
+    case .section(let header, let footer, let children):
+      let (contentNodes, modalNodes) = splitModals(children)
+      attachModals(modalNodes, to: Section {
+        ForEach(Array(contentNodes.enumerated()), id: \.offset) { _, child in
+          renderNode(child)
+            .listRowBackground(palette.cell)
+        }
+      } header: {
+        if let header {
+          Text(header)
+        }
+      } footer: {
+        if let footer {
+          Text(footer)
+        }
+      })
+
+    case .listItem(let title, let subtitle, let leadingIcon, let trailingText, let trailingBadge, let onTap):
+      let rowContent = HStack(spacing: 12) {
+        if let leadingIcon {
+          DazzMobileVectorIconView(name: leadingIcon, size: 20, pack: iconPack)
+            .foregroundStyle(palette.accentText)
+            .frame(width: 28, height: 28)
+            .background(palette.accentSurface, in: RoundedRectangle(cornerRadius: 7))
+        }
+        VStack(alignment: .leading, spacing: 2) {
+          Text(title)
+            .font(.body.weight(.medium))
+            .foregroundStyle(palette.colorContent)
+          if let subtitle, !subtitle.isEmpty {
+            Text(subtitle)
+              .font(.subheadline)
+              .foregroundStyle(palette.colorContentSecondary)
+          }
+        }
+        Spacer(minLength: 4)
+        if let trailingBadge, !trailingBadge.isEmpty {
+          Text(trailingBadge)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(palette.onAccent)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(palette.accent, in: Capsule())
+        }
+        if let trailingText, !trailingText.isEmpty {
+          Text(trailingText)
+            .font(.subheadline)
+            .foregroundStyle(palette.colorContentSecondary)
+        }
+      }
+      .padding(.vertical, 2)
+
+      if let onTap {
+        Button(action: onTap) {
+          rowContent
+        }
+        .buttonStyle(.plain)
+      } else {
+        rowContent
+      }
+
+    case .column(let spacing, let alignment, let children):
+      let (contentNodes, modalNodes) = splitModals(children)
+      attachModals(modalNodes, to: VStack(alignment: mapAlignment(alignment), spacing: spacing) {
+        ForEach(Array(contentNodes.enumerated()), id: \.offset) { _, child in
+          renderNode(child)
+        }
+      })
+
+    case .row(let spacing, let children):
+      let (contentNodes, modalNodes) = splitModals(children)
+      attachModals(modalNodes, to: HStack(alignment: .center, spacing: spacing) {
+        ForEach(Array(contentNodes.enumerated()), id: \.offset) { _, child in
+          renderNode(child)
+        }
+      })
+
+    case .spacer(let width, let height):
+      if width != nil || height != nil {
+        Color.clear
+          .frame(
+            width: width.map { CGFloat($0) },
+            height: height.map { CGFloat($0) }
+          )
+      } else {
+        Spacer()
+      }
+
+    case .text(let text, let role, let tone, let maxLines):
+      Text(text)
+        .font(mapFont(role))
+        .foregroundStyle(tone.map { colorForTone($0) } ?? defaultTextColor(role))
+        .lineLimit(maxLines)
+
+    case .card(let variant, let selected, let accentColor, let onTap, let children):
+      let (contentNodes, modalNodes) = splitModals(children)
+      let strokeColor: Color = selected
+        ? (accentColor.map(argbToSwiftUIColor) ?? palette.accent)
+        : (variant == .outlined ? palette.separator : .clear)
+      let fillColor: Color = variant == .filled ? palette.colorSurfaceInset : palette.cell
+      let bodyView = VStack(alignment: .leading, spacing: 8) {
+        if let accentColor {
+          HStack(spacing: 6) {
+            Circle()
+              .fill(argbToSwiftUIColor(accentColor))
+              .frame(width: 10, height: 10)
+            Spacer(minLength: 0)
+          }
+        }
+        ForEach(Array(contentNodes.enumerated()), id: \.offset) { _, child in
+          renderNode(child)
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(12)
+      .background(fillColor, in: RoundedRectangle(cornerRadius: 12))
+      .overlay(
+        RoundedRectangle(cornerRadius: 12)
+          .strokeBorder(strokeColor, lineWidth: selected ? 2 : 1)
+      )
+      .shadow(
+        color: variant == .elevated ? Color.black.opacity(0.08) : .clear,
+        radius: variant == .elevated ? 6 : 0,
+        y: variant == .elevated ? 2 : 0
+      )
+
+      if let onTap {
+        attachModals(modalNodes, to: Button(action: onTap) { bodyView }.buttonStyle(.plain))
+      } else {
+        attachModals(modalNodes, to: bodyView)
+      }
+
+    case .divider:
+      Divider()
+
+    case .button(let label, let role, let enabled, let onTap):
+      renderButton(label: label, role: role, enabled: enabled, onTap: onTap)
+
+    case .toggleSwitch(let label, let isOn, let enabled, let onChange):
+      Toggle(
+        label,
+        isOn: Binding(get: { isOn }, set: { onChange($0) })
+      )
+      .disabled(!enabled)
+
+    case .checkbox(let label, let isChecked, let enabled, let onChange):
+      Button {
+        onChange(!isChecked)
+      } label: {
+        HStack(spacing: 10) {
+          ZStack {
+            RoundedRectangle(cornerRadius: 5)
+              .fill(isChecked ? palette.accent : Color.clear)
+              .overlay(
+                RoundedRectangle(cornerRadius: 5)
+                  .strokeBorder(isChecked ? palette.accent : palette.separator, lineWidth: 1.5)
+              )
+              .frame(width: 20, height: 20)
+            if isChecked {
+              DazzMobileVectorIconView(name: .check, size: 13, pack: iconPack)
+                .foregroundStyle(palette.onAccent)
+            }
+          }
+          Text(label)
+            .font(.body)
+            .foregroundStyle(palette.colorContent)
+          Spacer(minLength: 0)
+        }
+      }
+      .buttonStyle(.plain)
+      .disabled(!enabled)
+
+    case .slider(let label, let value, let minVal, let maxVal, let steps, let enabled, let onChange):
+      VStack(alignment: .leading, spacing: 6) {
+        if let label {
+          Text(label)
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(palette.colorContent)
+        }
+        let binding = Binding(get: { value }, set: { onChange($0) })
+        if steps > 0, maxVal > minVal {
+          Slider(value: binding, in: minVal...maxVal, step: (maxVal - minVal) / Double(steps))
+            .disabled(!enabled)
+        } else {
+          Slider(value: binding, in: minVal...max(maxVal, minVal + 0.001))
+            .disabled(!enabled)
+        }
+      }
+
+    case .textField(let label, let value, let placeholder, let isSecure, let errorText, let enabled, let onChange):
+      VStack(alignment: .leading, spacing: 4) {
+        if let label {
+          Text(label)
+            .font(.caption.weight(.medium))
+            .foregroundStyle(palette.colorContentSecondary)
+        }
+        let binding = Binding(get: { value }, set: { onChange($0) })
+        if isSecure {
+          SecureField(placeholder, text: binding)
+            .textFieldStyle(.roundedBorder)
+            .disabled(!enabled)
+        } else {
+          TextField(placeholder, text: binding)
+            .textFieldStyle(.roundedBorder)
+            .disabled(!enabled)
+        }
+        if let errorText, !errorText.isEmpty {
+          Text(errorText)
+            .font(.caption)
+            .foregroundStyle(palette.dangerText)
+        }
+      }
+
+    case .searchField(let query, let placeholder, let enabled, let onQueryChange, let onSubmit):
+      HStack(spacing: 8) {
+        DazzMobileVectorIconView(name: .search, size: 16, pack: iconPack)
+          .foregroundStyle(palette.colorContentSubtle)
+        TextField(
+          placeholder,
+          text: Binding(get: { query }, set: { onQueryChange($0) })
+        )
+        .disabled(!enabled)
+        .onSubmit {
+          onSubmit?(query)
+        }
+        if !query.isEmpty {
+          Button {
+            onQueryChange("")
+          } label: {
+            DazzMobileVectorIconView(name: .close, size: 14, pack: iconPack)
+              .foregroundStyle(palette.colorContentSubtle)
+          }
+          .buttonStyle(.plain)
+        }
+      }
+      .padding(.horizontal, 10)
+      .padding(.vertical, 8)
+      .background(palette.colorSurfaceInset, in: RoundedRectangle(cornerRadius: 10))
+
+    case .segmented(let options, let selectedIndex, let onSelect):
+      Picker(
+        "",
+        selection: Binding(get: { selectedIndex }, set: { onSelect($0) })
+      ) {
+        ForEach(Array(options.enumerated()), id: \.offset) { idx, option in
+          Text(option).tag(idx)
+        }
+      }
+      .pickerStyle(.segmented)
+      .labelsHidden()
+
+    case .chip(let label, let selected, let enabled, let icon, let onTap):
+      Button(action: onTap) {
+        HStack(spacing: 5) {
+          if let icon {
+            DazzMobileVectorIconView(name: icon, size: 14, pack: iconPack)
+          }
+          Text(label)
+            .font(.subheadline.weight(.medium))
+        }
+        .foregroundStyle(selected ? palette.onAccent : palette.colorContent)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(
+          selected ? palette.accent : palette.colorSurfaceInset,
+          in: Capsule()
+        )
+        .overlay(
+          Capsule().strokeBorder(selected ? palette.accent : palette.separator, lineWidth: 1)
+        )
+      }
+      .buttonStyle(.plain)
+      .disabled(!enabled)
+
+    case .badge(let text, let tone, let containerColor, let contentColor):
+      let bg = containerColor.map(argbToSwiftUIColor) ?? palette.fill(for: mapTone(tone))
+      let fg = contentColor.map(argbToSwiftUIColor) ?? palette.onFill(for: mapTone(tone))
+      Text(text)
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(fg)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 4)
+        .background(bg, in: Capsule())
+
+    case .progress(let value, let total, let style, let tone):
+      Group {
+        if let value {
+          if style == .circular {
+            ProgressView(value: min(max(value, 0), total), total: max(total, 0.001))
+              .progressViewStyle(.circular)
+          } else {
+            ProgressView(value: min(max(value, 0), total), total: max(total, 0.001))
+              .progressViewStyle(.linear)
+          }
+        } else {
+          ProgressView()
+        }
+      }
+      .tint(palette.fill(for: mapTone(tone)))
+
+    case .grid(let columns, let spacing, let children):
+      let (contentNodes, modalNodes) = splitModals(children)
+      let gridColumns = Array(
+        repeating: GridItem(.flexible(), spacing: CGFloat(spacing)),
+        count: max(1, columns)
+      )
+      attachModals(modalNodes, to: LazyVGrid(columns: gridColumns, spacing: CGFloat(spacing)) {
+        ForEach(Array(contentNodes.enumerated()), id: \.offset) { _, child in
+          renderNode(child)
+        }
+      })
+
+    case .sheet, .alert, .actionSheet:
+      attachModals([node], to: EmptyView())
+
+    case .icon(let name, let size, let tone, let description):
+      DazzMobileVectorIconView(name: name, size: CGFloat(size), pack: iconPack)
+        .foregroundStyle(tone.map { colorForTone($0) } ?? palette.colorContent)
+        .accessibilityLabel(description ?? name.rawValue)
+
+    case .group(let children):
+      renderStack(children)
+    }
+  }
+
+  @ViewBuilder
+  private func renderListChild(_ child: DazzMobileNode) -> some View {
+    switch child {
+    case .section:
+      renderNode(child)
+    default:
+      renderNode(child)
+        .listRowBackground(palette.cell)
+    }
+  }
+
+  @ViewBuilder
+  private func renderStack(_ children: [DazzMobileNode]) -> some View {
+    let (contentNodes, modalNodes) = splitModals(children)
+    if contentNodes.count == 1, let only = contentNodes.first {
+      attachModals(modalNodes, to: renderNode(only))
+    } else {
+      attachModals(modalNodes, to: VStack(alignment: .leading, spacing: 12) {
+        ForEach(Array(contentNodes.enumerated()), id: \.offset) { _, child in
+          renderNode(child)
+        }
+      })
+    }
+  }
+
+  @ViewBuilder
+  private func renderButton(
+    label: String,
+    role: DazzMobileButtonRole,
+    enabled: Bool,
+    onTap: @escaping () -> Void
+  ) -> some View {
+    switch role {
+    case .filled:
+      Button(label, action: onTap)
+        .buttonStyle(.borderedProminent)
+        .disabled(!enabled)
+    case .tonal:
+      Button(label, action: onTap)
+        .buttonStyle(.bordered)
+        .disabled(!enabled)
+    case .outlined:
+      Button(label, action: onTap)
+        .buttonStyle(.bordered)
+        .disabled(!enabled)
+    case .plain:
+      Button(label, action: onTap)
+        .buttonStyle(.plain)
+        .foregroundStyle(palette.accentText)
+        .disabled(!enabled)
+    case .destructive:
+      Button(label, role: .destructive, action: onTap)
+        .buttonStyle(.bordered)
+        .disabled(!enabled)
+    }
+  }
+
+  private func splitModals(_ nodes: [DazzMobileNode]) -> (content: [DazzMobileNode], modals: [DazzMobileNode]) {
+    var content: [DazzMobileNode] = []
+    var modals: [DazzMobileNode] = []
+    for node in nodes {
+      if node.isModalPresentation {
+        modals.append(node)
+      } else {
+        content.append(node)
+      }
+    }
+    return (content, modals)
+  }
+
+  private func attachModals<V: View>(_ modals: [DazzMobileNode], to base: V) -> AnyView {
+    var current = AnyView(base)
+    for modal in modals {
+      switch modal {
+      case .sheet(let isPresented, _, let title, let detent, let onDismiss, let children):
+        let binding = Binding<Bool>(
+          get: { isPresented },
+          set: { next in if !next { onDismiss() } }
+        )
+        current = AnyView(
+          current.sheet(isPresented: binding, onDismiss: onDismiss) {
+            NavigationStack {
+              VStack(alignment: .leading, spacing: 14) {
+                ForEach(Array(children.enumerated()), id: \.offset) { _, child in
+                  DazzMobileSwiftUIView(node: child)
+                }
+                Spacer(minLength: 0)
+              }
+              .padding(16)
+              .navigationTitle(title ?? "")
+              .mobileBackground()
+            }
+            .presentationDetents([detent == .large ? .large : .medium])
+          }
+        )
+
+      case .alert(
+        let isPresented,
+        _,
+        let title,
+        let message,
+        let confirmLabel,
+        let dismissLabel,
+        let isDestructive,
+        let onConfirm,
+        let onDismiss
+      ):
+        let binding = Binding<Bool>(
+          get: { isPresented },
+          set: { next in if !next { onDismiss() } }
+        )
+        current = AnyView(
+          current.alert(title, isPresented: binding) {
+            if let dismissLabel {
+              Button(dismissLabel, role: .cancel, action: onDismiss)
+            }
+            Button(confirmLabel, role: isDestructive ? .destructive : nil, action: onConfirm)
+          } message: {
+            Text(message)
+          }
+        )
+
+      case .actionSheet(
+        let isPresented,
+        _,
+        let title,
+        let message,
+        let items,
+        let destructiveIndex,
+        let cancelLabel,
+        let onSelect,
+        let onDismiss
+      ):
+        let binding = Binding<Bool>(
+          get: { isPresented },
+          set: { next in if !next { onDismiss() } }
+        )
+        current = AnyView(
+          current.confirmationDialog(
+            title ?? "",
+            isPresented: binding,
+            titleVisibility: (title?.isEmpty == false) ? .visible : .hidden
+          ) {
+            ForEach(Array(items.enumerated()), id: \.offset) { idx, item in
+              Button(
+                item,
+                role: idx == destructiveIndex ? .destructive : nil
+              ) {
+                onSelect(idx)
+              }
+            }
+            Button(cancelLabel, role: .cancel, action: onDismiss)
+          } message: {
+            if !message.isEmpty {
+              Text(message)
+            }
+          }
+        )
+
+      default:
+        break
+      }
+    }
+    return current
+  }
+
+  private func mapAlignment(_ alignment: DazzMobileAlignment) -> HorizontalAlignment {
+    switch alignment {
+    case .leading: return .leading
+    case .center: return .center
+    case .trailing: return .trailing
+    }
+  }
+
+  private func mapFont(_ role: DazzMobileTextRole) -> Font {
+    switch role {
+    case .title: return .title2.weight(.semibold)
+    case .headline: return .headline
+    case .body: return .body
+    case .subheadline: return .subheadline
+    case .caption: return .caption
+    }
+  }
+
+  private func defaultTextColor(_ role: DazzMobileTextRole) -> Color {
+    switch role {
+    case .title, .headline, .body:
+      return palette.colorContent
+    case .subheadline, .caption:
+      return palette.colorContentSecondary
+    }
+  }
+
+  private func mapTone(_ tone: DazzMobileTone) -> MobileTone {
+    switch tone {
+    case .neutral: return .neutral
+    case .accent: return .accent
+    case .info: return .info
+    case .success: return .success
+    case .warning: return .warning
+    case .danger: return .danger
+    }
+  }
+
+  private func colorForTone(_ tone: DazzMobileTone) -> Color {
+    palette.ink(for: mapTone(tone))
+  }
+}
+
+private func argbToSwiftUIColor(_ argb: UInt32) -> Color {
+  let a = Double((argb >> 24) & 0xFF) / 255.0
+  let r = Double((argb >> 16) & 0xFF) / 255.0
+  let g = Double((argb >> 8) & 0xFF) / 255.0
+  let b = Double(argb & 0xFF) / 255.0
+  return Color(.sRGB, red: r, green: g, blue: b, opacity: a)
+}
+
+/// Pure-SwiftUI vector shape rendering ``DazzMobileVectorGlyph`` (zero SF Symbols).
+internal struct DazzMobileVectorShape: Shape {
+  let glyph: DazzMobileVectorGlyph
+
+  func path(in rect: CGRect) -> Path {
+    var path = Path()
+    let viewBox = CGFloat(glyph.viewBox)
+    guard viewBox > 0, rect.width > 0, rect.height > 0 else { return path }
+    let scale = min(rect.width, rect.height) / viewBox
+    let ox = rect.minX + (rect.width - viewBox * scale) / 2
+    let oy = rect.minY + (rect.height - viewBox * scale) / 2
+    @inline(__always) func point(_ x: Double, _ y: Double) -> CGPoint {
+      CGPoint(x: ox + CGFloat(x) * scale, y: oy + CGFloat(y) * scale)
+    }
+    for command in glyph.parsePathCommands() {
+      switch command {
+      case .move(let x, let y):
+        path.move(to: point(x, y))
+      case .line(let x, let y):
+        path.addLine(to: point(x, y))
+      case .curve(let c1x, let c1y, let c2x, let c2y, let x, let y):
+        path.addCurve(
+          to: point(x, y),
+          control1: point(c1x, c1y),
+          control2: point(c2x, c2y)
+        )
+      case .close:
+        path.closeSubpath()
+      }
+    }
+    return path
+  }
+}
+
+private struct DazzMobileVectorIconView: View {
+  let name: DazzMobileIconName
+  let size: CGFloat
+  let pack: DazzMobileIconPack
+
+  var body: some View {
+    let glyph = DazzMobileVectorGlyph.resolve(name, pack: pack)
+    if glyph.isStroked {
+      let scaledStroke = glyph.viewBox > 0
+        ? CGFloat(glyph.strokeWidth) * (size / CGFloat(glyph.viewBox))
+        : CGFloat(glyph.strokeWidth)
+      DazzMobileVectorShape(glyph: glyph)
+        .stroke(style: StrokeStyle(lineWidth: scaledStroke, lineCap: .round, lineJoin: .round))
+        .frame(width: size, height: size)
+    } else {
+      DazzMobileVectorShape(glyph: glyph)
+        .frame(width: size, height: size)
+    }
+  }
+}
+#endif
