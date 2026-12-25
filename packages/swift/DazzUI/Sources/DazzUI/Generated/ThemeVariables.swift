@@ -4,9 +4,18 @@ import SwiftUI
 ///
 /// DO NOT EDIT - This file is auto-generated
 /// Orthogonal theme variant carried alongside every theme family and appearance.
-public enum ThemeVariant: String, CaseIterable, Sendable {
+public enum ThemeVariant: String, CaseIterable, Sendable, Identifiable, Hashable {
   case tinted
   case minimal
+
+  public var id: String { rawValue }
+
+  public var displayName: String {
+    switch self {
+    case .tinted: return "Tinted"
+    case .minimal: return "Minimal"
+    }
+  }
 }
 
 public struct ThemeVariables: Sendable {

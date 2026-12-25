@@ -24,7 +24,7 @@ let package = Package(
   platforms: [.macOS(.v13), .iOS(.v16)],
   products: [
     .library(name: "DazzUI", targets: ["DazzUI"]),
-    .library(name: "DazzMobileUI", targets: ["DazzMobileUI"]),
+    .library(name: "DazzUIMobile", targets: ["DazzUIMobile"]),
   ],
   dependencies: [
     .package(name: "NativeAPI", path: nativeAPIPath),
@@ -42,8 +42,8 @@ let package = Package(
       path: "packages/swift/DazzUI/Sources/DazzUI"
     ),
     .target(
-      name: "DazzMobileUI",
-      path: "packages/swift/DazzMobileUI/Sources/DazzMobileUI"
+      name: "DazzUIMobile",
+      path: "packages/swift/DazzUIMobile/Sources/DazzUIMobile"
     ),
   ]
 )

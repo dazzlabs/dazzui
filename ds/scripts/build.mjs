@@ -154,14 +154,14 @@ const TARGETS = [
     ],
   },
   {
-    package: 'DazzMobileUI',
+    package: 'DazzUIMobile',
     dir: path.join(
       '..',
       'packages',
       'swift',
-      'DazzMobileUI',
+      'DazzUIMobile',
       'Sources',
-      'DazzMobileUI',
+      'DazzUIMobile',
       'Generated'
     ),
     files: [

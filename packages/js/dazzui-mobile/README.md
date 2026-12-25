@@ -1,7 +1,7 @@
 # @dazzlabs/dazzui-mobile
 
 React components drawn as iOS and Android draw theirs, in the DazzUI
-colours. It is the web counterpart of `DazzMobileUI` and `dazzui-mobile`:
+colours. It is the web counterpart of `DazzUIMobile` and `dazzui-mobile`:
 those two hand the OS a ds family and let it draw the controls; this one
 has no OS to hand anything to, so it draws the controls itself — Liquid
 Glass as iOS 27 draws it, Material 3 Expressive as Android does — and

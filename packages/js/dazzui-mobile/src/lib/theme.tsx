@@ -17,9 +17,13 @@ export type Platform = 'ios' | 'android'
 /** `system` follows `prefers-color-scheme`, as the native packages follow the OS. */
 export type Appearance = 'light' | 'dark' | 'system'
 
+/** Orthogonal surface variant carried alongside every theme family and appearance. */
+export type ThemeVariant = 'tinted' | 'minimal'
+
 interface ThemeContextValue {
   family: Family
   appearance: Appearance
+  variant: ThemeVariant
   platform: Platform
   container: RefObject<HTMLDivElement | null>
 }
@@ -36,6 +40,8 @@ export interface MobileThemeProps extends Omit<ComponentProps<'div'>, 'ref'> {
   /** A ds family; the OS picks its light or dark half. */
   family?: Family
   appearance?: Appearance
+  /** `tinted` keeps each family's authored paper; `minimal` uses neutral surfaces. */
+  variant?: ThemeVariant
   /** `auto` reads the user agent once, on mount. */
   platform?: Platform | 'auto'
   /**
@@ -57,6 +63,7 @@ export interface MobileThemeProps extends Omit<ComponentProps<'div'>, 'ref'> {
 export function MobileTheme({
   family,
   appearance,
+  variant,
   platform = 'auto',
   contained = false,
   className,
@@ -75,6 +82,7 @@ export function MobileTheme({
   const value: ThemeContextValue = {
     family: family ?? parent?.family ?? 'lime',
     appearance: appearance ?? parent?.appearance ?? 'system',
+    variant: variant ?? parent?.variant ?? 'tinted',
     platform: platform === 'auto' ? (parent?.platform ?? detected) : platform,
     container,
   }
@@ -89,6 +97,7 @@ export function MobileTheme({
         data-appearance={
           value.appearance === 'system' ? undefined : value.appearance
         }
+        data-variant={value.variant === 'minimal' ? 'minimal' : undefined}
         data-platform={value.platform}
         data-contained={contained ? '' : undefined}
         className={cx('dzm-theme', className)}

@@ -10,7 +10,7 @@ read off the React source; where the two disagree, the React file wins.
 ## Using it
 
 A host depends on it by the repository's URL, pinned to a commit — the root
-`Package.swift` re-exports this package (and `DazzMobileUI`), since SwiftPM
+`Package.swift` re-exports this package (and `DazzUIMobile`), since SwiftPM
 reads a manifest only at a repository's root:
 
 ```swift
@@ -40,7 +40,7 @@ sources, generated tokens, and tree-shaken icons directly from upstream
 `microsoft/fluentui-system-icons`: 53 component stories, 192 preview/example
 scenes and 56 theme values. DazzUI components remain in this repository;
 CrossSwiftUI supplies generic SwiftUI layout, state, drawing, input and
-presentation APIs. `DazzMobileUI` is not exported on Windows.
+presentation APIs. `DazzUIMobile` is not exported on Windows.
 
 Use local checkouts of [crossswift](https://github.com/libnativeapi/crossswift)
 and [nativeapi](https://github.com/libnativeapi/nativeapi). Initialize nativeapi's

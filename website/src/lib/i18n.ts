@@ -316,7 +316,7 @@ const enMessages: SiteMessages = {
         question:
           'Why do mobile packages only take colour instead of desktop geometry?',
         answer:
-          'On mobile, users expect Liquid Glass on iOS, Material 3 Expressive on Android, and native ArkUI idioms on HarmonyOS. DazzMobileUI (SwiftUI), dazzui-mobile (Jetpack Compose), and @dazzlabs/dazzui-mobile (ArkUI) inject DazzUI semantic colours directly into stock OS controls without replacing native behaviour.',
+          'On mobile, users expect Liquid Glass on iOS, Material 3 Expressive on Android, and native ArkUI idioms on HarmonyOS. DazzUIMobile (SwiftUI), dazzui-mobile (Jetpack Compose), and @dazzlabs/dazzui-mobile (ArkUI) inject DazzUI semantic colours directly into stock OS controls without replacing native behaviour.',
       },
       {
         question:
@@ -614,7 +614,7 @@ const zhMessages: SiteMessages = {
       {
         question: '为什么移动端包只接管色彩，而不强行复刻桌面几何？',
         answer:
-          '移动端用户对系统原生质感有强烈预期——iOS 的 Liquid Glass、Android 的 Material 3 Expressive、鸿蒙的 ArkUI。因此 DazzMobileUI、Kotlin Compose 与 ArkTS 移动包仅向系统控件注入 DazzUI 语义色彩，不破坏原生交互。',
+          '移动端用户对系统原生质感有强烈预期——iOS 的 Liquid Glass、Android 的 Material 3 Expressive、鸿蒙的 ArkUI。因此 DazzUIMobile、Kotlin Compose 与 ArkTS 移动包仅向系统控件注入 DazzUI 语义色彩，不破坏原生交互。',
       },
       {
         question: 'React 包的无障碍与复杂交互是如何实现的？',

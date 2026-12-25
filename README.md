@@ -16,7 +16,7 @@ published. Each package carries its own playground in `example/`.
 | `packages/js/dazzui`    | `@dazzlabs/dazzui`            | The React implementation, and the standard the others are held to. Plain CSS over the tokens.               |
 | `packages/dart/dazzui`        | `dazzui`                            | The Flutter implementation.                                                                                 |
 | `packages/swift/DazzUI`       | `DazzUI`                            | The macOS SwiftUI implementation.                                                                           |
-| `packages/swift/DazzMobileUI` | `DazzMobileUI`                      | iOS: system SwiftUI controls with ds colours.                                                               |
+| `packages/swift/DazzUIMobile` | `DazzUIMobile`                      | iOS: system SwiftUI controls with ds colours.                                                               |
 | `packages/csharp/DazzUI`      | `DazzUI`                            | The WinUI 3 implementation. See its [README](packages/csharp/DazzUI/README.md).                              |
 | `packages/kotlin/dazzui-mobile` | `dazzui-mobile`                   | Android: stock Compose Material 3 with ds colours. See its [README](packages/kotlin/dazzui-mobile/README.md). |
 | `packages/arkts/dazzui-mobile` | `@dazzlabs/dazzui-mobile` | HarmonyOS mobile: native ArkUI controls with ds colours. See its [README](packages/arkts/dazzui-mobile/README.md). |

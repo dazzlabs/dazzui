@@ -40,6 +40,7 @@ export function Desk({
               platform={platform}
               family={theme.family}
               appearance={theme.mode}
+              variant={theme.variant}
             >
               <story.Demo key={`${story.id}-${platform}`} />
             </Phone>

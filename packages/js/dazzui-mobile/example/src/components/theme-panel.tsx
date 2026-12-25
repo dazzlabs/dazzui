@@ -16,6 +16,7 @@ import {
   PLATFORMS,
   type Platforms,
   type Theme,
+  VARIANTS,
   useSystemDark,
 } from '../lib/themes'
 import { ThemePreview } from './theme-preview'
@@ -73,6 +74,18 @@ export function ThemePanel({
         />
       </SidebarHeader>
       <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Variant</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SegmentedControl
+              stretch
+              aria-label="Variant"
+              items={VARIANTS}
+              value={theme.variant}
+              onValueChange={variant => setTheme({ ...theme, variant })}
+            />
+          </SidebarGroupContent>
+        </SidebarGroup>
         <SidebarGroup>
           <SidebarGroupLabel>Devices</SidebarGroupLabel>
           <SidebarGroupContent>

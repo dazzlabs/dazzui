@@ -1,7 +1,7 @@
 import { loadOmarchy } from '@dazzlabs/dazzui/omarchy'
 import { loadOmarchy as loadMobileOmarchy } from '@dazzlabs/dazzui-mobile/omarchy'
 import { THEME_FAMILY_META, THEME_GROUPS } from '@dazzlabs/dazzui'
-import type { Family } from '@dazzlabs/dazzui-mobile'
+import type { Family, ThemeVariant } from '@dazzlabs/dazzui-mobile'
 import { useSyncExternalStore } from 'react'
 
 /**
@@ -39,12 +39,22 @@ export const MODES = [
 
 export type Mode = (typeof MODES)[number]['value']
 
+export const VARIANTS = [
+  { value: 'tinted', label: 'Tinted' },
+  { value: 'minimal', label: 'Minimal' },
+] as const
+
 export interface Theme {
   family: Family
   mode: Mode
+  variant: ThemeVariant
 }
 
-export const DEFAULT_THEME: Theme = { family: 'lime', mode: 'system' }
+export const DEFAULT_THEME: Theme = {
+  family: 'lime',
+  mode: 'system',
+  variant: 'tinted',
+}
 
 export const PLATFORMS = [
   { value: 'both', label: 'Both' },
@@ -60,6 +70,10 @@ export function parseFamily(value: string | null): Family {
 
 export function parseMode(value: string | null): Mode {
   return MODES.find(mode => mode.value === value)?.value ?? 'system'
+}
+
+export function parseVariant(value: string | null): ThemeVariant {
+  return VARIANTS.find(variant => variant.value === value)?.value ?? 'tinted'
 }
 
 export function parsePlatforms(value: string | null): Platforms {
@@ -96,6 +110,9 @@ export function applyTheme(
   const id = `${theme.family}-${mode}`
   if (id === 'lime-light') root.removeAttribute('data-theme')
   else root.setAttribute('data-theme', id)
+  if (theme.variant === 'minimal')
+    root.setAttribute('data-theme-variant', 'minimal')
+  else root.removeAttribute('data-theme-variant')
   return Promise.all([
     loadOmarchy(theme.family),
     loadMobileOmarchy(theme.family),

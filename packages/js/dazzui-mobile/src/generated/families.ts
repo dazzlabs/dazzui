@@ -2,7 +2,7 @@
 
 /**
  * The theme families the sheet carries, each in a light and a dark half —
- * the same list `DazzMobileUI` and `dazzui-mobile` hand their hosts.
+ * the same list `DazzUIMobile` and `dazzui-mobile` hand their hosts.
  */
 export const FAMILIES = [
   'lime',

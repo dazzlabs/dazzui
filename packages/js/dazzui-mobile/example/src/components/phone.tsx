@@ -3,6 +3,7 @@ import {
   type Family,
   MobileTheme,
   type Platform,
+  type ThemeVariant,
   ToastProvider,
 } from '@dazzlabs/dazzui-mobile'
 import type { ReactNode } from 'react'
@@ -13,6 +14,7 @@ export interface PhoneProps {
   platform: Platform
   family: Family
   appearance: Appearance
+  variant: ThemeVariant
   children: ReactNode
 }
 
@@ -22,13 +24,20 @@ export interface PhoneProps {
  * the OS draws and the theme installed on the screen inside. The frame is
  * presentation; nothing the kit draws depends on it.
  */
-export function Phone({ platform, family, appearance, children }: PhoneProps) {
+export function Phone({
+  platform,
+  family,
+  appearance,
+  variant,
+  children,
+}: PhoneProps) {
   return (
     <div className="phone" data-platform={platform}>
       <div className="phone__screen">
         <MobileTheme
           family={family}
           appearance={appearance}
+          variant={variant}
           platform={platform}
           contained
           className="phone__theme"

@@ -3,7 +3,7 @@
  * of DazzUI's — every colour is read from `generated/mobile.css`, and every
  * length, face and curve below is the OS's own, transcribed from the Human
  * Interface Guidelines and UIKit's defaults at the Large Dynamic Type size.
- * `DazzMobileUI` gets these from SwiftUI for free; the web has to write
+ * `DazzUIMobile` gets these from SwiftUI for free; the web has to write
  * them down.
  *
  * Glass is one material: a translucent fill of the theme's surface, blurred

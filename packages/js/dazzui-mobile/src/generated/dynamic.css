@@ -2143,3 +2143,131 @@
     --color-accent: #a5a5a5;
   }
 }
+
+[data-family][data-variant='minimal'] {
+  --color-border: #09090b14;
+  --color-border-muted: #71717a;
+  --color-border-strong: #09090b1f;
+  --color-canvas: #f4f4f5;
+  --color-content: #09090b;
+  --color-content-faint: #a1a1aa;
+  --color-content-muted: #5c5c66;
+  --color-content-nav: #52525b;
+  --color-content-secondary: #3f3f46;
+  --color-content-subtle: #6b6b76;
+  --color-surface: #ffffff;
+  --color-surface-chrome: #ffffff;
+  --color-surface-column: #fafafa;
+  --color-surface-grouped: #fafafa;
+  --color-surface-inset: #f4f4f5;
+  --color-surface-muted: #ffffff;
+  --color-surface-overlay: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-subtle: #09090b0f;
+  --color-surface-sunken: #e4e4e7;
+  --m3-background: #f4f4f5;
+  --m3-on-background: #09090b;
+  --m3-surface: #ffffff;
+  --m3-on-surface: #09090b;
+  --m3-surface-variant: #f4f4f5;
+  --m3-on-surface-variant: #5c5c66;
+  --m3-surface-tint: #111c2e;
+  --m3-inverse-surface: #09090b;
+  --m3-inverse-on-surface: #ffffff;
+  --m3-outline: #71717a;
+  --m3-outline-variant: #09090b14;
+  --m3-scrim: #000000;
+  --m3-surface-bright: #ffffff;
+  --m3-surface-container: #ffffff;
+  --m3-surface-container-high: #ffffff;
+  --m3-surface-container-highest: #ffffff;
+  --m3-surface-container-low: #fafafa;
+  --m3-surface-container-lowest: #f4f4f5;
+  --m3-surface-dim: #e4e4e7;
+}
+
+[data-family][data-variant='minimal'][data-appearance='dark'] {
+  --color-border: #ffffff17;
+  --color-border-muted: #fafafa66;
+  --color-border-strong: #ffffff24;
+  --color-canvas: #050507;
+  --color-content: #fafafa;
+  --color-content-faint: #63636e;
+  --color-content-muted: #a1a1aa;
+  --color-content-nav: #a1a1aa;
+  --color-content-secondary: #d4d4d8;
+  --color-content-subtle: #8b8b96;
+  --color-surface: #09090b;
+  --color-surface-chrome: #09090b;
+  --color-surface-column: #0c0c0f;
+  --color-surface-grouped: #111114;
+  --color-surface-inset: #18181b;
+  --color-surface-muted: #0e0e11;
+  --color-surface-overlay: #121215;
+  --color-surface-raised: #3f3f46;
+  --color-surface-subtle: #ffffff12;
+  --color-surface-sunken: #27272a;
+  --m3-background: #050507;
+  --m3-on-background: #fafafa;
+  --m3-surface: #09090b;
+  --m3-on-surface: #fafafa;
+  --m3-surface-variant: #18181b;
+  --m3-on-surface-variant: #d4d4d8;
+  --m3-surface-tint: #3d5470;
+  --m3-inverse-surface: #fafafa;
+  --m3-inverse-on-surface: #09090b;
+  --m3-outline: #fafafa66;
+  --m3-outline-variant: #ffffff17;
+  --m3-scrim: #000000;
+  --m3-surface-bright: #3f3f46;
+  --m3-surface-container: #0e0e11;
+  --m3-surface-container-high: #121215;
+  --m3-surface-container-highest: #3f3f46;
+  --m3-surface-container-low: #0c0c0f;
+  --m3-surface-container-lowest: #050507;
+  --m3-surface-dim: #27272a;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-family][data-variant='minimal']:not([data-appearance='light']) {
+    --color-border: #ffffff17;
+    --color-border-muted: #fafafa66;
+    --color-border-strong: #ffffff24;
+    --color-canvas: #050507;
+    --color-content: #fafafa;
+    --color-content-faint: #63636e;
+    --color-content-muted: #a1a1aa;
+    --color-content-nav: #a1a1aa;
+    --color-content-secondary: #d4d4d8;
+    --color-content-subtle: #8b8b96;
+    --color-surface: #09090b;
+    --color-surface-chrome: #09090b;
+    --color-surface-column: #0c0c0f;
+    --color-surface-grouped: #111114;
+    --color-surface-inset: #18181b;
+    --color-surface-muted: #0e0e11;
+    --color-surface-overlay: #121215;
+    --color-surface-raised: #3f3f46;
+    --color-surface-subtle: #ffffff12;
+    --color-surface-sunken: #27272a;
+    --m3-background: #050507;
+    --m3-on-background: #fafafa;
+    --m3-surface: #09090b;
+    --m3-on-surface: #fafafa;
+    --m3-surface-variant: #18181b;
+    --m3-on-surface-variant: #d4d4d8;
+    --m3-surface-tint: #3d5470;
+    --m3-inverse-surface: #fafafa;
+    --m3-inverse-on-surface: #09090b;
+    --m3-outline: #fafafa66;
+    --m3-outline-variant: #ffffff17;
+    --m3-scrim: #000000;
+    --m3-surface-bright: #3f3f46;
+    --m3-surface-container: #0e0e11;
+    --m3-surface-container-high: #121215;
+    --m3-surface-container-highest: #3f3f46;
+    --m3-surface-container-low: #0c0c0f;
+    --m3-surface-container-lowest: #050507;
+    --m3-surface-dim: #27272a;
+  }
+}

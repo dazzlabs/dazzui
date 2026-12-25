@@ -73,7 +73,11 @@ class SwiftUIPlugin {
         .replace('The complete token set', 'The colour token set') +
         '\npublic extension Palette {\n' +
         '  /// The ds filled action colour, applied through SwiftUI tint.\n' +
-        '  var accent: Color { colorPrimary[nativeTintShade] }\n}\n'
+        '  var accent: Color { colorPrimary[nativeTintShade] }\n\n' +
+        '  /// Applies an orthogonal theme variant using this palette’s light/dark half.\n' +
+        '  func withVariant(_ variant: ThemeVariant) -> Palette {\n' +
+        '    withVariant(variant, colorScheme: isDark ? .dark : .light)\n' +
+        '  }\n}\n'
     )
     const catalog = buildCatalog(this.modeSelectors)
     const families = catalog.families.map(entry => entry.family)
@@ -93,10 +97,15 @@ ${catalog.families.map(entry => `    case .${swiftName(entry.family)}: return "$
     }
   }
 
-  public func palette(for colorScheme: ColorScheme) -> Palette {
+  public func palette(
+    for colorScheme: ColorScheme,
+    variant: ThemeVariant = .tinted
+  ) -> Palette {
+    let base: Palette
     switch self {
-${families.map(family => `    case .${swiftName(family)}: return colorScheme == .dark ? .${swiftName(family)}Dark : .${swiftName(family)}Light`).join('\n')}
+${families.map(family => `    case .${swiftName(family)}: base = colorScheme == .dark ? .${swiftName(family)}Dark : .${swiftName(family)}Light`).join('\n')}
     }
+    return base.withVariant(variant, colorScheme: colorScheme)
   }
 }
 `
@@ -472,7 +481,22 @@ function generateThemeVariablesFile(
 /// The complete token set for one theme.
 ///
 /// ${HEADER.split('\n')[1].replace('// ', '')}
-${systemSizing ? `/// Orthogonal theme variant carried alongside every theme family and appearance.\npublic enum ThemeVariant: String, CaseIterable, Sendable {\n  case tinted\n  case minimal\n}\n\n` : ''}public struct ThemeVariables: ${structConformances} {
+/// Orthogonal theme variant carried alongside every theme family and appearance.
+public enum ThemeVariant: String, CaseIterable, Sendable, Identifiable, Hashable {
+  case tinted
+  case minimal
+
+  public var id: String { rawValue }
+
+  public var displayName: String {
+    switch self {
+    case .tinted: return "Tinted"
+    case .minimal: return "Minimal"
+    }
+  }
+}
+
+public struct ThemeVariables: ${structConformances} {
   /// Reference-counted backing storage so passing and reading \`ThemeVariables\`
   /// through SwiftUI view bodies copies one 8-byte pointer instead of the
   /// entire token table, while preserving value semantics via copy-on-write.
@@ -521,7 +545,7 @@ ${computed
   )
   .join('\n')}
 ${lookup.method}
-${systemSizing ? generateSystemSizing(stored) : ''}${systemSizing ? generateSwiftWithVariant(tokens) : ''}}
+${systemSizing ? generateSystemSizing(stored) : ''}${generateSwiftWithVariant(tokens)}}
 ${generateThemeInstances(tokens, modeSelectors, stored, lookup)}`
 }
 

@@ -10,4 +10,5 @@ export {
   type Appearance,
   type MobileThemeProps,
   type Platform,
+  type ThemeVariant,
 } from './lib/theme'

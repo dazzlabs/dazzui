@@ -211,10 +211,10 @@ export const platformEntries: readonly PlatformEntry[] = [
     id: 'swiftui-mobile',
     category: 'mobile',
     toolkit: 'SwiftUI (iOS)',
-    packageName: 'DazzMobileUI',
+    packageName: 'DazzUIMobile',
     language: 'Swift',
-    path: 'packages/swift/DazzMobileUI',
-    generatedPath: 'Sources/DazzMobileUI/Generated/',
+    path: 'packages/swift/DazzUIMobile',
+    generatedPath: 'Sources/DazzUIMobile/Generated/',
     conformanceTier: 'native-color',
     summary: {
       en: 'Pure system iOS SwiftUI controls and SF Symbols styled with DazzUI colour families.',
@@ -228,7 +228,7 @@ export const platformEntries: readonly PlatformEntry[] = [
       en: 'Native colour-only',
       zh: '原生色彩映射',
     },
-    runCommand: 'cd packages/swift/DazzMobileUI && swift test',
+    runCommand: 'cd packages/swift/DazzUIMobile && swift test',
   },
   {
     id: 'compose-mobile',

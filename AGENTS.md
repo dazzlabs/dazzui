@@ -11,7 +11,7 @@ toolkit. The layout follows [nativeapi](https://github.com/libnativeapi/nativeap
 ```
 ds/                          the design system — the only place a value is decided
 packages/<language>/<name>/  an implementation, named as it is published
-  js/dazzui            swift/DazzUI · swift/DazzMobileUI
+  js/dazzui            swift/DazzUI · swift/DazzUIMobile
   js/dazzui-mobile           csharp/DazzUI · kotlin/dazzui-mobile
   dart/dazzui                rust/dazzui
 tools/                       playground generator, conformance viewer
@@ -40,7 +40,7 @@ of having no `package.json`. A package's own playground is its `example/`
   positioning, the hidden inputs a form needs. This package is what is drawn
   on top.
 - `packages/js/dazzui-mobile` (`@dazzlabs/dazzui-mobile`) — the React
-  mobile implementation: the web counterpart of `DazzMobileUI` and
+  mobile implementation: the web counterpart of `DazzUIMobile` and
   `dazzui-mobile`. Those hand the OS a ds family and let it draw the
   controls; this one has no OS to hand anything to, so it draws them
   itself — Liquid Glass as iOS 27 draws it, Material 3 Expressive as
@@ -114,19 +114,21 @@ of having no `package.json`. A package's own playground is its `example/`
   stories `pnpm codegen` compiles from the React ones. Its own smoke suite
   renders every page in the twelve drawn themes and the overview in the rest. See its
   README for the standalone .NET commands.
-- `packages/swift/DazzMobileUI` (`DazzMobileUI`) — native SwiftUI for
+- `packages/swift/DazzUIMobile` (`DazzUIMobile`) — native SwiftUI for
   mobile. This package uses ds colours and entirely system components; it
-  intentionally does not port React geometry or custom control rendering.
-  `Sources/DazzMobileUI/Generated/` is committed output from ds.
-  `mobileTheme` installs the accent and palette, following the OS appearance
-  by default. Use SwiftUI controls and SF Symbols directly. Run `swift test`
-  inside the package; `Example/Playground.xcodeproj` is the runnable iOS
-  gallery. Open it, select an iPhone or iPad simulator, and run the Playground
-  scheme. Its project configuration is generated from `Example/project.yml`.
-  `Example/GeneratedStories.swift` and `Example/Tests/scenes.json` were
-  generated from the React example's former declarations and are frozen:
-  `pnpm codegen` no longer writes them. Mobile appearance remains native. The Xcode test scheme checks the registry,
-  all-theme rendering and shared non-timed interaction checkpoints.
+  intentionally does not port React geometry or custom control rendering,
+  and has zero UIKit dependency.
+  `Sources/DazzUIMobile/Generated/` is committed output from ds (including
+  `ThemeVariant` for `tinted` and `minimal`).
+  `mobileTheme` installs the accent, palette and variant, following the OS
+  appearance by default. Icons flow through `IconProvider` / `.icons(_:)` and
+  `Icon`, defaulting to embedded Phosphor regular vector paths with zero SF
+  Symbols or UIKit dependency (and live Phosphor/Lucide switching in
+  `Example/`). Run
+  `swift test` inside the package; `Example/Example.xcodeproj` is the runnable
+  iOS component example gallery, generated from `Example/project.yml` and
+  authored directly with native SwiftUI controls (not compiled by
+  `pnpm codegen`). Mobile appearance remains native.
 - `packages/kotlin/dazzui-mobile` is an independent Android Gradle library with
   an `example` app. It uses only stock AndroidX Compose Material 3 components
   and ds colors; desktop geometry and React component conformance do not

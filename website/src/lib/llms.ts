@@ -27,7 +27,7 @@ export function buildGeoTextAssets(): GeoAsset[] {
 - \`packages/js/dazzui-mobile\` (@dazzlabs/dazzui-mobile): React mobile web (iOS Liquid Glass + Android M3 Expressive)
 - \`packages/dart/dazzui\` (dazzui): Flutter desktop without Material
 - \`packages/swift/DazzUI\` (DazzUI): macOS SwiftUI
-- \`packages/swift/DazzMobileUI\` (DazzMobileUI): iOS SwiftUI system controls with ds colours
+- \`packages/swift/DazzUIMobile\` (DazzUIMobile): iOS SwiftUI system controls with ds colours
 - \`packages/csharp/DazzUI\` (DazzUI): WinUI 3 (.NET / C#)
 - \`packages/kotlin/dazzui-mobile\` (dazzui-mobile): Android Jetpack Compose Material 3 with ds colours
 - \`packages/rust/dazzui\` (dazzui): GPUI (Rust)
