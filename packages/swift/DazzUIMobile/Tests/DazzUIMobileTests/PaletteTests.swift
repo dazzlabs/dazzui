@@ -210,4 +210,124 @@ final class PaletteTests: XCTestCase {
     XCTAssertNotEqual(copy, original)
     XCTAssertEqual(original, Palette.cobaltLight)
   }
+
+  func testMaterialColorSchemesCoverAllFamiliesAppearancesAndVariants() {
+    XCTAssertEqual(ThemeFamily.allCases.count, 30)
+
+    for family in ThemeFamily.allCases {
+      let lightTinted = family.materialColorScheme(for: .light, variant: .tinted)
+      let darkTinted = family.materialColorScheme(for: .dark, variant: .tinted)
+      let lightMinimal = family.materialColorScheme(for: .light, variant: .minimal)
+      let darkMinimal = family.materialColorScheme(for: .dark, variant: .minimal)
+
+      XCTAssertEqual(lightTinted, family.materialColorScheme(isDark: false, variant: .tinted))
+      XCTAssertEqual(darkTinted, family.materialColorScheme(isDark: true, variant: .tinted))
+      XCTAssertEqual(lightMinimal, family.materialColorScheme(isDark: false, variant: .minimal))
+      XCTAssertEqual(darkMinimal, family.materialColorScheme(isDark: true, variant: .minimal))
+      XCTAssertEqual(lightTinted, family.materialColorScheme(for: .light))
+      XCTAssertEqual(darkTinted, family.materialColorScheme(isDark: true))
+
+      XCTAssertNotEqual(lightTinted.surface, darkTinted.surface, family.rawValue)
+      XCTAssertNotEqual(lightTinted.onSurface, darkTinted.onSurface, family.rawValue)
+      XCTAssertNotEqual(lightMinimal.surface, darkMinimal.surface, family.rawValue)
+
+      // Minimal keeps family accents while replacing neutral surfaces and ink.
+      XCTAssertEqual(lightMinimal.primary, lightTinted.primary, family.rawValue)
+      XCTAssertEqual(lightMinimal.onPrimary, lightTinted.onPrimary, family.rawValue)
+      XCTAssertEqual(lightMinimal.surfaceTint, lightTinted.primary, family.rawValue)
+      XCTAssertEqual(darkMinimal.primary, darkTinted.primary, family.rawValue)
+      XCTAssertEqual(darkMinimal.onPrimary, darkTinted.onPrimary, family.rawValue)
+      XCTAssertEqual(darkMinimal.surfaceTint, darkTinted.primary, family.rawValue)
+
+      XCTAssertEqual(lightMinimal.surface, 0xFFFF_FFFF, family.rawValue)
+      XCTAssertEqual(lightMinimal.background, 0xFFF4_F4F5, family.rawValue)
+      XCTAssertEqual(lightMinimal.onSurface, 0xFF09_090B, family.rawValue)
+      XCTAssertEqual(darkMinimal.surface, 0xFF09_090B, family.rawValue)
+      XCTAssertEqual(darkMinimal.background, 0xFF05_0507, family.rawValue)
+      XCTAssertEqual(darkMinimal.onSurface, 0xFFFA_FAFA, family.rawValue)
+
+      for scheme in [lightTinted, darkTinted, lightMinimal, darkMinimal] {
+        XCTAssertEqual(scheme.surfaceTint, scheme.primary, family.rawValue)
+        XCTAssertEqual(scheme.onSecondary, scheme.surface, family.rawValue)
+        XCTAssertEqual(scheme.inverseSurface, scheme.onSurface, family.rawValue)
+        XCTAssertEqual(scheme.inverseOnSurface, scheme.surface, family.rawValue)
+        XCTAssertEqual(scheme.scrim, 0xFF00_0000, family.rawValue)
+        XCTAssertEqual(scheme.primary >> 24, 0xFF, family.rawValue)
+        XCTAssertEqual(scheme.surface >> 24, 0xFF, family.rawValue)
+      }
+    }
+
+    XCTAssertNotEqual(
+      ThemeFamily.ember.materialColorScheme(for: .light, variant: .tinted).surface,
+      ThemeFamily.ember.materialColorScheme(for: .light, variant: .minimal).surface
+    )
+    XCTAssertNotEqual(
+      ThemeFamily.cobalt.materialColorScheme(for: .dark, variant: .tinted).surface,
+      ThemeFamily.cobalt.materialColorScheme(for: .dark, variant: .minimal).surface
+    )
+  }
+
+  func testArkUIColorSchemesCoverAllFamiliesAppearancesAndVariants() {
+    XCTAssertEqual(ThemeFamily.allCases.count, 30)
+
+    for family in ThemeFamily.allCases {
+      let lightTinted = family.arkUIColorScheme(for: .light, variant: .tinted)
+      let darkTinted = family.arkUIColorScheme(for: .dark, variant: .tinted)
+      let lightMinimal = family.arkUIColorScheme(for: .light, variant: .minimal)
+      let darkMinimal = family.arkUIColorScheme(for: .dark, variant: .minimal)
+
+      XCTAssertEqual(lightTinted, family.arkUIColorScheme(isDark: false, variant: .tinted))
+      XCTAssertEqual(darkTinted, family.arkUIColorScheme(isDark: true, variant: .tinted))
+      XCTAssertEqual(lightMinimal, family.arkUIColorScheme(isDark: false, variant: .minimal))
+      XCTAssertEqual(darkMinimal, family.arkUIColorScheme(isDark: true, variant: .minimal))
+      XCTAssertEqual(lightTinted, family.arkUIColorScheme(for: .light))
+      XCTAssertEqual(darkTinted, family.arkUIColorScheme(isDark: true))
+
+      XCTAssertNotEqual(lightTinted.backgroundPrimary, darkTinted.backgroundPrimary, family.rawValue)
+      XCTAssertNotEqual(lightTinted.fontPrimary, darkTinted.fontPrimary, family.rawValue)
+      XCTAssertNotEqual(lightMinimal.backgroundPrimary, darkMinimal.backgroundPrimary, family.rawValue)
+
+      // Minimal keeps family brand, emphasis and status fills while neutralizing backgrounds/ink.
+      XCTAssertEqual(lightMinimal.brand, lightTinted.brand, family.rawValue)
+      XCTAssertEqual(lightMinimal.warning, lightTinted.warning, family.rawValue)
+      XCTAssertEqual(lightMinimal.alert, lightTinted.alert, family.rawValue)
+      XCTAssertEqual(lightMinimal.confirm, lightTinted.confirm, family.rawValue)
+      XCTAssertEqual(lightMinimal.fontOnPrimary, lightTinted.fontOnPrimary, family.rawValue)
+      XCTAssertEqual(darkMinimal.brand, darkTinted.brand, family.rawValue)
+      XCTAssertEqual(darkMinimal.warning, darkTinted.warning, family.rawValue)
+      XCTAssertEqual(darkMinimal.alert, darkTinted.alert, family.rawValue)
+      XCTAssertEqual(darkMinimal.confirm, darkTinted.confirm, family.rawValue)
+      XCTAssertEqual(darkMinimal.fontOnPrimary, darkTinted.fontOnPrimary, family.rawValue)
+
+      XCTAssertEqual(lightMinimal.backgroundPrimary, 0xFFFF_FFFF, family.rawValue)
+      XCTAssertEqual(lightMinimal.backgroundSecondary, 0xFFFA_FAFA, family.rawValue)
+      XCTAssertEqual(lightMinimal.fontPrimary, 0xFF09_090B, family.rawValue)
+      XCTAssertEqual(darkMinimal.backgroundPrimary, 0xFF09_090B, family.rawValue)
+      XCTAssertEqual(darkMinimal.backgroundSecondary, 0xFF0C_0C0F, family.rawValue)
+      XCTAssertEqual(darkMinimal.fontPrimary, 0xFFFA_FAFA, family.rawValue)
+
+      for scheme in [lightTinted, darkTinted, lightMinimal, darkMinimal] {
+        XCTAssertEqual(scheme.backgroundEmphasize, scheme.brand, family.rawValue)
+        XCTAssertEqual(scheme.compBackgroundEmphasize, scheme.brand, family.rawValue)
+        XCTAssertEqual(scheme.compBackgroundFocus, scheme.brand, family.rawValue)
+        XCTAssertEqual(scheme.compBackgroundPrimaryContr, scheme.fontOnPrimary, family.rawValue)
+        XCTAssertEqual(scheme.compCommonContraryColor, scheme.fontOnPrimary, family.rawValue)
+        XCTAssertEqual(scheme.compFocusedPrimary, scheme.fontOnPrimary, family.rawValue)
+        XCTAssertEqual(scheme.compFocusedSecondary, scheme.fontOnPrimary, family.rawValue)
+        XCTAssertEqual(scheme.compFocusedTertiary, scheme.fontOnPrimary, family.rawValue)
+        XCTAssertEqual(scheme.compBackgroundPrimaryTran >> 24, 0x00, family.rawValue)
+        XCTAssertEqual(scheme.brand >> 24, 0xFF, family.rawValue)
+        XCTAssertLessThan(scheme.compEmphasizeSecondary >> 24, 0xFF, family.rawValue)
+      }
+    }
+
+    XCTAssertNotEqual(
+      ThemeFamily.ember.arkUIColorScheme(for: .light, variant: .tinted).backgroundPrimary,
+      ThemeFamily.ember.arkUIColorScheme(for: .light, variant: .minimal).backgroundPrimary
+    )
+    XCTAssertNotEqual(
+      ThemeFamily.cobalt.arkUIColorScheme(for: .dark, variant: .tinted).backgroundPrimary,
+      ThemeFamily.cobalt.arkUIColorScheme(for: .dark, variant: .minimal).backgroundPrimary
+    )
+  }
 }

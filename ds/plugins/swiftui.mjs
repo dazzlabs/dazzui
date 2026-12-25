@@ -2,7 +2,14 @@ import { tintLookup } from './tint-lookup.mjs'
 import YAML from 'yaml'
 import { scalingRole } from './scaling.mjs'
 import { buildCatalog } from './catalog.mjs'
-import { resolveMinimalColors } from './variants.mjs'
+import { roles as materialRoles } from './compose.mjs'
+import { mobileColors as arkUIMobileColors } from './harmony-mobile.mjs'
+import { resolveThemes } from './resolve.mjs'
+import {
+  applyMinimalSnapshot,
+  resolveMinimalColors,
+  resolveMinimalOverrides,
+} from './variants.mjs'
 import { collectThemeModes, oklchToSrgb, valueForTheme } from './color-math.mjs'
 
 /**
@@ -65,27 +72,56 @@ class SwiftUIPlugin {
       ...tokens['control.color.filled.surface.normal.shade'],
       id: 'native.tint-shade',
     }
-    outputFile('mobile-swiftui/Colors.swift', generateColorsFile(tokens))
+    outputFile(
+      'mobile-swiftui/Colors.swift',
+      `#if canImport(SwiftUI)\n${generateColorsFile(tokens)}#endif\n`
+    )
     outputFile(
       'mobile-swiftui/Palette.swift',
-      generateThemeVariablesFile(mobileTokens, sources, this.modeSelectors)
+      `#if canImport(SwiftUI)\n${generateThemeVariablesFile(
+        mobileTokens,
+        sources,
+        this.modeSelectors,
+        false,
+        { emitThemeVariant: false }
+      )
         .replaceAll('ThemeVariables', 'Palette')
-        .replace('The complete token set', 'The colour token set') +
-        '\npublic extension Palette {\n' +
+        .replace(
+          'The complete token set',
+          'The colour token set'
+        )}\npublic extension Palette {\n` +
         '  /// The ds filled action colour, applied through SwiftUI tint.\n' +
         '  var accent: Color { colorPrimary[nativeTintShade] }\n\n' +
         '  /// Applies an orthogonal theme variant using this palette’s light/dark half.\n' +
         '  func withVariant(_ variant: ThemeVariant) -> Palette {\n' +
         '    withVariant(variant, colorScheme: isDark ? .dark : .light)\n' +
-        '  }\n}\n'
+        '  }\n}\n#endif\n'
     )
     const catalog = buildCatalog(this.modeSelectors)
     const families = catalog.families.map(entry => entry.family)
     outputFile(
       'mobile-swiftui/ThemeFamily.swift',
-      `import SwiftUI
+      `#if canImport(SwiftUI)
+import SwiftUI
+#endif
 
 ${HEADER}
+
+/// Orthogonal theme variant carried alongside every theme family and appearance.
+public enum ThemeVariant: String, CaseIterable, Sendable, Identifiable, Hashable {
+  case tinted
+  case minimal
+
+  public var id: String { rawValue }
+
+  public var displayName: String {
+    switch self {
+    case .tinted: return "Tinted"
+    case .minimal: return "Minimal"
+    }
+  }
+}
+
 public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable {
 ${families.map(family => `  case ${swiftName(family)}`).join('\n')}
 
@@ -97,6 +133,7 @@ ${catalog.families.map(entry => `    case .${swiftName(entry.family)}: return "$
     }
   }
 
+#if canImport(SwiftUI)
   public func palette(
     for colorScheme: ColorScheme,
     variant: ThemeVariant = .tinted
@@ -107,8 +144,13 @@ ${families.map(family => `    case .${swiftName(family)}: base = colorScheme == 
     }
     return base.withVariant(variant, colorScheme: colorScheme)
   }
+#endif
 }
 `
+    )
+    outputFile(
+      'mobile-swiftui/NativeColorSchemes.swift',
+      generateNativeColorSchemesFile(tokens, this.modeSelectors)
     )
   }
 }
@@ -331,7 +373,8 @@ function generateThemeVariablesFile(
   tokens,
   sources,
   modeSelectors,
-  systemSizing = false
+  systemSizing = false,
+  { emitThemeVariant = true } = {}
 ) {
   const categories = categorizeTokensBySource(tokens, sources)
   const { stored, computed } = buildMembers(categories, tokens)
@@ -476,12 +519,8 @@ function generateThemeVariablesFile(
 
   const structConformances = systemSizing ? 'Sendable' : 'Sendable, Equatable'
 
-  return `${imports}
-
-/// The complete token set for one theme.
-///
-/// ${HEADER.split('\n')[1].replace('// ', '')}
-/// Orthogonal theme variant carried alongside every theme family and appearance.
+  const variantDecl = emitThemeVariant
+    ? `/// Orthogonal theme variant carried alongside every theme family and appearance.
 public enum ThemeVariant: String, CaseIterable, Sendable, Identifiable, Hashable {
   case tinted
   case minimal
@@ -496,7 +535,15 @@ public enum ThemeVariant: String, CaseIterable, Sendable, Identifiable, Hashable
   }
 }
 
-public struct ThemeVariables: ${structConformances} {
+`
+    : ''
+
+  return `${imports}
+
+/// The complete token set for one theme.
+///
+/// ${HEADER.split('\n')[1].replace('// ', '')}
+${variantDecl}public struct ThemeVariables: ${structConformances} {
   /// Reference-counted backing storage so passing and reading \`ThemeVariables\`
   /// through SwiftUI view bodies copies one 8-byte pointer instead of the
   /// entire token table, while preserving value semantics via copy-on-write.
@@ -1392,3 +1439,409 @@ function orderedCategories(categories) {
 
 const escapeSwift = value =>
   String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"')
+
+// MARK: - Mobile Native Color Schemes (Android Material 3 + HarmonyOS ArkUI)
+
+const MATERIAL_ROLES = [
+  'primary',
+  'onPrimary',
+  'primaryContainer',
+  'onPrimaryContainer',
+  'secondary',
+  'onSecondary',
+  'secondaryContainer',
+  'onSecondaryContainer',
+  'tertiary',
+  'onTertiary',
+  'tertiaryContainer',
+  'onTertiaryContainer',
+  'error',
+  'onError',
+  'errorContainer',
+  'onErrorContainer',
+  'background',
+  'onBackground',
+  'surface',
+  'onSurface',
+  'surfaceVariant',
+  'onSurfaceVariant',
+  'surfaceTint',
+  'inverseSurface',
+  'inverseOnSurface',
+  'outline',
+  'outlineVariant',
+  'scrim',
+  'surfaceBright',
+  'surfaceContainer',
+  'surfaceContainerHigh',
+  'surfaceContainerHighest',
+  'surfaceContainerLow',
+  'surfaceContainerLowest',
+  'surfaceDim',
+]
+
+const ARKUI_ROLES = [
+  ['brand', 'brand'],
+  ['warning', 'warning'],
+  ['alert', 'alert'],
+  ['confirm', 'confirm'],
+  ['fontPrimary', 'fontPrimary'],
+  ['fontSecondary', 'fontSecondary'],
+  ['fontTertiary', 'fontTertiary'],
+  ['fontFourth', 'fontFourth'],
+  ['fontEmphasize', 'fontEmphasize'],
+  ['fontOnPrimary', 'fontOnPrimary'],
+  ['fontOnSecondary', 'fontOnSecondary'],
+  ['fontOnTertiary', 'fontOnTertiary'],
+  ['fontOnFourth', 'fontOnFourth'],
+  ['iconPrimary', 'iconPrimary'],
+  ['iconSecondary', 'iconSecondary'],
+  ['iconTertiary', 'iconTertiary'],
+  ['iconFourth', 'iconFourth'],
+  ['iconEmphasize', 'iconEmphasize'],
+  ['iconSubEmphasize', 'iconSubEmphasize'],
+  ['iconOnPrimary', 'iconOnPrimary'],
+  ['iconOnSecondary', 'iconOnSecondary'],
+  ['iconOnTertiary', 'iconOnTertiary'],
+  ['iconOnFourth', 'iconOnFourth'],
+  ['backgroundPrimary', 'backgroundPrimary'],
+  ['backgroundSecondary', 'backgroundSecondary'],
+  ['backgroundTertiary', 'backgroundTertiary'],
+  ['backgroundFourth', 'backgroundFourth'],
+  ['backgroundEmphasize', 'backgroundEmphasize'],
+  ['compForegroundPrimary', 'compForegroundPrimary'],
+  ['compBackgroundPrimary', 'compBackgroundPrimary'],
+  ['compBackgroundPrimaryTran', 'compBackgroundPrimaryTran'],
+  ['compBackgroundPrimaryContr', 'compBackgroundPrimaryContrary'],
+  ['compBackgroundGray', 'compBackgroundGray'],
+  ['compBackgroundSecondary', 'compBackgroundSecondary'],
+  ['compBackgroundTertiary', 'compBackgroundTertiary'],
+  ['compBackgroundEmphasize', 'compBackgroundEmphasize'],
+  ['compBackgroundNeutral', 'compBackgroundNeutral'],
+  ['compEmphasizeSecondary', 'compEmphasizeSecondary'],
+  ['compEmphasizeTertiary', 'compEmphasizeTertiary'],
+  ['compDivider', 'compDivider'],
+  ['compCommonContraryColor', 'compCommonContrary'],
+  ['compBackgroundFocus', 'compBackgroundFocus'],
+  ['compFocusedPrimary', 'compFocusedPrimary'],
+  ['compFocusedSecondary', 'compFocusedSecondary'],
+  ['compFocusedTertiary', 'compFocusedTertiary'],
+]
+
+function rgbaToSwiftUInt32(rgba) {
+  const hex = [rgba[3] ?? 1, rgba[0], rgba[1], rgba[2]]
+    .map(v =>
+      Math.max(0, Math.min(255, Math.round(v * 255)))
+        .toString(16)
+        .padStart(2, '0')
+    )
+    .join('')
+    .toUpperCase()
+  return `0x${hex.slice(0, 4)}_${hex.slice(4)}`
+}
+
+function argbHexToSwiftUInt32(hex) {
+  if (typeof hex !== 'string' || !/^#[\dA-F]{8}$/i.test(hex)) {
+    throw new Error(`Expected #AARRGGBB color string, got ${hex}`)
+  }
+  const raw = hex.slice(1).toUpperCase()
+  return `0x${raw.slice(0, 4)}_${raw.slice(4)}`
+}
+
+function renderColorSchemeStruct(name, doc, fields) {
+  const props = fields.map(field => `  public let ${field}: UInt32`).join('\n')
+  const params = fields.map(field => `    ${field}: UInt32`).join(',\n')
+  const assigns = fields.map(field => `    self.${field} = ${field}`).join('\n')
+  return `${doc}
+public struct ${name}: Sendable, Equatable {
+${props}
+
+  public init(
+${params}
+  ) {
+${assigns}
+  }
+}`
+}
+
+function renderMinimalPartition(structName, fields, families, data) {
+  const helpers = []
+  const minimalCalls = {}
+
+  for (const half of ['light', 'dark']) {
+    const preserved = new Set()
+    const constantMinimal = new Map()
+    const perFamily = []
+
+    for (const field of fields) {
+      const allPreserved = families.every(
+        f => data[f][half].minimal[field] === data[f][half].tinted[field]
+      )
+      if (allPreserved) {
+        preserved.add(field)
+        continue
+      }
+      const first = data[families[0]][half].minimal[field]
+      const allEqual = families.every(
+        f => data[f][half].minimal[field] === first
+      )
+      if (allEqual) {
+        constantMinimal.set(field, first)
+      } else {
+        perFamily.push(field)
+      }
+    }
+
+    const helperName = half === 'dark' ? 'withMinimalDark' : 'withMinimalLight'
+    const paramList = perFamily.map(field => `    ${field}: UInt32`).join(',\n')
+    const initArgs = fields
+      .map(field => {
+        if (preserved.has(field)) return `      ${field}: self.${field}`
+        if (constantMinimal.has(field))
+          return `      ${field}: ${constantMinimal.get(field)}`
+        return `      ${field}: ${field}`
+      })
+      .join(',\n')
+
+    const signature =
+      perFamily.length > 0
+        ? `  internal func ${helperName}(\n${paramList}\n  ) -> ${structName} {`
+        : `  internal func ${helperName}() -> ${structName} {`
+
+    helpers.push(`${signature}
+    ${structName}(
+${initArgs}
+    )
+  }`)
+
+    for (const family of families) {
+      const tintedName = `${swiftName(family)}${half === 'dark' ? 'Dark' : 'Light'}`
+      const min = data[family][half].minimal
+      const callArgs = perFamily
+        .map(field => `      ${field}: ${min[field]}`)
+        .join(',\n')
+      minimalCalls[`${family}-${half}`] =
+        perFamily.length > 0
+          ? `${tintedName}.${helperName}(\n${callArgs}\n    )`
+          : `${tintedName}.${helperName}()`
+
+      // Sanity-check lossless reconstruction for every role.
+      for (const field of fields) {
+        const reconstructed = preserved.has(field)
+          ? data[family][half].tinted[field]
+          : (constantMinimal.get(field) ?? min[field])
+        if (reconstructed !== min[field]) {
+          throw new Error(
+            `Minimal reconstruction mismatch for ${structName}.${family}-${half}.${field}`
+          )
+        }
+      }
+    }
+  }
+
+  return { helpers, minimalCalls }
+}
+
+/**
+ * Generates pure-Swift Material 3 and ArkUI native color schemes (UInt32 ARGB)
+ * for all paired mobile theme families, appearances and orthogonal variants.
+ */
+export function generateNativeColorSchemesFile(tokens, modeSelectors) {
+  const catalog = buildCatalog(modeSelectors)
+  const families = catalog.families.map(entry => entry.family)
+  const themeModesMap = collectThemeModes(modeSelectors)
+  const resolvedThemes = resolveThemes(tokens, modeSelectors)
+  const minimalOverrides = resolveMinimalOverrides(tokens)
+
+  const materialData = {}
+  const arkUIData = {}
+
+  for (const family of families) {
+    materialData[family] = {}
+    arkUIData[family] = {}
+
+    for (const half of ['light', 'dark']) {
+      const themeName = `${family}-${half}`
+      const modes = themeModesMap.get(themeName)
+      if (!modes) throw new Error(`Missing mode chain for ${themeName}`)
+      const isDark = half === 'dark'
+      const minimalMode = isDark ? 'minimal-dark' : 'minimal-light'
+
+      const matTinted = materialRoles(tokens, modes, themeName)
+      const matMinimal = materialRoles(
+        tokens,
+        [...modes, minimalMode],
+        themeName
+      )
+      materialData[family][half] = {
+        tinted: Object.fromEntries(
+          MATERIAL_ROLES.map(role => [role, rgbaToSwiftUInt32(matTinted[role])])
+        ),
+        minimal: Object.fromEntries(
+          MATERIAL_ROLES.map(role => [
+            role,
+            rgbaToSwiftUInt32(matMinimal[role]),
+          ])
+        ),
+      }
+
+      const snapshot = resolvedThemes[themeName]
+      if (!snapshot) throw new Error(`Missing resolved theme for ${themeName}`)
+      const minimalSnapshot = applyMinimalSnapshot(
+        snapshot,
+        isDark,
+        minimalOverrides
+      )
+      const arkTinted = arkUIMobileColors(snapshot)
+      const arkMinimal = arkUIMobileColors(minimalSnapshot)
+      arkUIData[family][half] = {
+        tinted: Object.fromEntries(
+          ARKUI_ROLES.map(([swiftField, sourceKey]) => [
+            swiftField,
+            argbHexToSwiftUInt32(arkTinted[sourceKey]),
+          ])
+        ),
+        minimal: Object.fromEntries(
+          ARKUI_ROLES.map(([swiftField, sourceKey]) => [
+            swiftField,
+            argbHexToSwiftUInt32(arkMinimal[sourceKey]),
+          ])
+        ),
+      }
+    }
+  }
+
+  const arkUIFields = ARKUI_ROLES.map(([swiftField]) => swiftField)
+  const materialMinimal = renderMinimalPartition(
+    'MobileMaterialColorScheme',
+    MATERIAL_ROLES,
+    families,
+    materialData
+  )
+  const arkUIMinimal = renderMinimalPartition(
+    'MobileArkUIColorScheme',
+    arkUIFields,
+    families,
+    arkUIData
+  )
+
+  const renderTintedStatics = (structName, fields, data) =>
+    families
+      .flatMap(family =>
+        ['light', 'dark'].map(half => {
+          const prop = `${swiftName(family)}${half === 'dark' ? 'Dark' : 'Light'}`
+          const args = fields
+            .map(field => `    ${field}: ${data[family][half].tinted[field]}`)
+            .join(',\n')
+          return `  public static let ${prop} = ${structName}(\n${args}\n  )`
+        })
+      )
+      .join('\n\n')
+
+  const renderMinimalStatics = minimalCalls =>
+    families
+      .flatMap(family =>
+        ['light', 'dark'].map(half => {
+          const prop = `${swiftName(family)}${half === 'dark' ? 'Dark' : 'Light'}Minimal`
+          return `  public static let ${prop} = ${minimalCalls[`${family}-${half}`]}`
+        })
+      )
+      .join('\n')
+
+  const renderDispatchSwitch = suffix =>
+    families
+      .map(family => {
+        const name = swiftName(family)
+        return `      case .${name}: return isDark ? .${name}Dark${suffix} : .${name}Light${suffix}`
+      })
+      .join('\n')
+
+  return `#if canImport(SwiftUI)
+import SwiftUI
+#endif
+
+${HEADER}
+
+${renderColorSchemeStruct(
+  'MobileMaterialColorScheme',
+  '/// Material 3 color scheme encoded as pure-Swift `UInt32` ARGB values.\n///\n/// Derived from the same `ds` role mapping as `packages/kotlin/dazzui-mobile`.',
+  MATERIAL_ROLES
+)}
+
+extension MobileMaterialColorScheme {
+${materialMinimal.helpers.join('\n\n')}
+
+${renderTintedStatics('MobileMaterialColorScheme', MATERIAL_ROLES, materialData)}
+
+${renderMinimalStatics(materialMinimal.minimalCalls)}
+}
+
+${renderColorSchemeStruct(
+  'MobileArkUIColorScheme',
+  '/// HarmonyOS ArkUI `CustomColors` scheme encoded as pure-Swift `UInt32` ARGB values.\n///\n/// Derived from the same `ds` role mapping as `packages/arkts/dazzui-mobile`.',
+  arkUIFields
+)}
+
+extension MobileArkUIColorScheme {
+${arkUIMinimal.helpers.join('\n\n')}
+
+${renderTintedStatics('MobileArkUIColorScheme', arkUIFields, arkUIData)}
+
+${renderMinimalStatics(arkUIMinimal.minimalCalls)}
+}
+
+extension ThemeFamily {
+  /// Resolve the Android Material 3 color scheme for this family without requiring SwiftUI.
+  public func materialColorScheme(
+    isDark: Bool,
+    variant: ThemeVariant = .tinted
+  ) -> MobileMaterialColorScheme {
+    switch variant {
+    case .tinted:
+      switch self {
+${renderDispatchSwitch('')}
+      }
+    case .minimal:
+      switch self {
+${renderDispatchSwitch('Minimal')}
+      }
+    }
+  }
+
+  /// Resolve the HarmonyOS ArkUI \`CustomColors\` scheme for this family without requiring SwiftUI.
+  public func arkUIColorScheme(
+    isDark: Bool,
+    variant: ThemeVariant = .tinted
+  ) -> MobileArkUIColorScheme {
+    switch variant {
+    case .tinted:
+      switch self {
+${renderDispatchSwitch('')}
+      }
+    case .minimal:
+      switch self {
+${renderDispatchSwitch('Minimal')}
+      }
+    }
+  }
+
+#if canImport(SwiftUI)
+  /// Resolve the Android Material 3 color scheme for a SwiftUI \`ColorScheme\`.
+  public func materialColorScheme(
+    for colorScheme: ColorScheme,
+    variant: ThemeVariant = .tinted
+  ) -> MobileMaterialColorScheme {
+    materialColorScheme(isDark: colorScheme == .dark, variant: variant)
+  }
+
+  /// Resolve the HarmonyOS ArkUI \`CustomColors\` scheme for a SwiftUI \`ColorScheme\`.
+  public func arkUIColorScheme(
+    for colorScheme: ColorScheme,
+    variant: ThemeVariant = .tinted
+  ) -> MobileArkUIColorScheme {
+    arkUIColorScheme(isDark: colorScheme == .dark, variant: variant)
+  }
+#endif
+}
+`
+}

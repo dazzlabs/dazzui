@@ -1,7 +1,25 @@
+#if canImport(SwiftUI)
 import SwiftUI
+#endif
 
 // Design tokens generated from Terrazzo
 // DO NOT EDIT - This file is auto-generated
+
+/// Orthogonal theme variant carried alongside every theme family and appearance.
+public enum ThemeVariant: String, CaseIterable, Sendable, Identifiable, Hashable {
+  case tinted
+  case minimal
+
+  public var id: String { rawValue }
+
+  public var displayName: String {
+    switch self {
+    case .tinted: return "Tinted"
+    case .minimal: return "Minimal"
+    }
+  }
+}
+
 public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable {
   case lime
   case cobalt
@@ -71,6 +89,7 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable {
     }
   }
 
+#if canImport(SwiftUI)
   public func palette(
     for colorScheme: ColorScheme,
     variant: ThemeVariant = .tinted
@@ -110,4 +129,5 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable {
     }
     return base.withVariant(variant, colorScheme: colorScheme)
   }
+#endif
 }

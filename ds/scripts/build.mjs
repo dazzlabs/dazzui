@@ -168,6 +168,7 @@ const TARGETS = [
       'mobile-swiftui/Colors.swift',
       'mobile-swiftui/Palette.swift',
       'mobile-swiftui/ThemeFamily.swift',
+      'mobile-swiftui/NativeColorSchemes.swift',
     ],
   },
 ]

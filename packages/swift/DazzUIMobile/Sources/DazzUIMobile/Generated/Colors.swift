@@ -1,3 +1,4 @@
+#if canImport(SwiftUI)
 import SwiftUI
 
 /// Primitive color tokens.
@@ -952,3 +953,4 @@ public enum Colors {
   ])
 
 }
+#endif

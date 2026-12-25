@@ -1,23 +1,9 @@
+#if canImport(SwiftUI)
 import SwiftUI
 
 /// The colour token set for one theme.
 ///
 /// DO NOT EDIT - This file is auto-generated
-/// Orthogonal theme variant carried alongside every theme family and appearance.
-public enum ThemeVariant: String, CaseIterable, Sendable, Identifiable, Hashable {
-  case tinted
-  case minimal
-
-  public var id: String { rawValue }
-
-  public var displayName: String {
-    switch self {
-    case .tinted: return "Tinted"
-    case .minimal: return "Minimal"
-    }
-  }
-}
-
 public struct Palette: Sendable, Equatable {
   /// Reference-counted backing storage so passing and reading `Palette`
   /// through SwiftUI view bodies copies one 8-byte pointer instead of the
@@ -2717,3 +2703,4 @@ public extension Palette {
     withVariant(variant, colorScheme: isDark ? .dark : .light)
   }
 }
+#endif

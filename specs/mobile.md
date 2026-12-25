@@ -1,0 +1,207 @@
+# Mobile
+
+How `DazzUIMobile` delivers DazzUI's color system across mobile platforms
+while keeping native controls, typography, geometry, and motion owned by each
+operating system.
+
+## Core contract
+
+Desktop DazzUI draws every control to a shared geometry specification. Mobile
+follows the opposite rule: **only color and chrome icons cross from the design
+system into a mobile app**. Each operating system draws its own controls, type
+ramp, spacing, touch targets, corner radii, materials, haptics, focus and
+accessibility semantics, and state transitions.
+
+Desktop geometry conformance ([Conformance](conformance.md)) and desktop story
+codegen ([Playgrounds](playgrounds.md)) do not apply to mobile packages.
+Mobile apps are verified for color-scheme parity, contrast compliance,
+appearance following, variant switching, and native control behavior on each
+target platform.
+
+## Three-platform native dispatch architecture
+
+`DazzUIMobile` exposes one semantic mobile surface in Swift and dispatches to
+the host operating system's native UI toolkit rather than emulating one
+platform's widgets on another:
+
+| Target OS | Native UI toolkit | Color scheme delivered by `DazzUIMobile` |
+| --- | --- | --- |
+| iOS (and macOS previews/tests) | Native SwiftUI controls (zero UIKit dependency) | `Palette` (`SwiftUI.Color` roles, ramps, `MobileTone`, `.mobileTheme`) |
+| Android | Native Jetpack Compose Material 3 controls via Swift-to-Compose native bindings | `MobileMaterialColorScheme` (35 `UInt32` ARGB Material 3 roles) |
+| HarmonyOS | Native ArkUI controls via Swift-to-ArkUI native bindings | `MobileArkUIColorScheme` (45 `UInt32` ARGB ArkUI `CustomColors` roles) |
+
+The shared token core in `DazzUIMobile` (`ThemeFamily`, `ThemeVariant`,
+`MobileMaterialColorScheme`, `MobileArkUIColorScheme`, and their
+`isDark:variant:` resolvers) is pure Swift with `UInt32` ARGB values and no
+required `SwiftUI` or `Foundation` dependency. Convenience overloads that accept
+`SwiftUI.ColorScheme` or produce `Palette` are guarded behind
+`#if canImport(SwiftUI)`, so the same generated color tables compile cleanly on
+iOS, macOS, Android (`aarch64-unknown-linux-android28`), and HarmonyOS
+(`aarch64-swift-linux-musl`).
+
+## Unified mobile semantic component surface
+
+Applications describe screen intent with platform-neutral semantic roles while
+the active platform backend maps each role to its native control:
+
+- **Actions**: primary/prominent, secondary/bordered, plain, and destructive
+  buttons; pull-down menus and submenus; long-press context menus; links and
+  share triggers.
+- **Inputs**: single-line and secure text fields, multiline text editors,
+  searchable scopes, continuous and stepped sliders, increment steppers, and
+  native date, time, and color pickers.
+- **Selection**: switches and toggles, single-choice pickers (segmented, menu,
+  inline, wheel, and navigation pickers), checkboxes, radio groups, and
+  multi-selection lists.
+- **Navigation**: hierarchical navigation stacks, bottom or floating tab bars,
+  toolbars, and expandable disclosure groups.
+- **Presentation**: modal sheets with native detents, alerts with
+  default/cancel/destructive roles, confirmation action sheets, and anchored
+  popovers.
+- **Display**: grouped lists and forms, cards, semantic badges and status
+  indicators (`MobileTone`: `neutral`, `accent`, `info`, `success`, `warning`,
+  `danger`), linear and circular progress indicators, gauges, dynamic-type text
+  styles paired with the content ink ladder, adaptive grids, and structured
+  empty states.
+
+Across every category, `DazzUIMobile` supplies theme colors, semantic tones,
+and chrome icons. Control heights, paddings, font families, dynamic font
+scaling, scroll physics, ripple or glass highlights, and disabled opacities
+remain native to SwiftUI, Material 3, or ArkUI.
+
+## Color scheme distribution
+
+`ds` ([Tokens](tokens.md), [Themes](themes.md)) is the single source of truth.
+Running `pnpm tokens` compiles all paired theme families into committed sources
+inside each mobile package, so every mobile library builds standalone with no
+runtime dependency on `ds`.
+
+### Theme matrix
+
+Every mobile target receives the full paired theme matrix:
+
+- **30 theme families**: the 6 drawn families (`lime`, `cobalt`, `frost`,
+  `graphite`, `ember`, `nocturne`) plus the 24 synced Omarchy families, each
+  carrying a light and a dark half. Single-appearance imports stay out of the
+  mobile family registry.
+- **Appearance**: follows the OS appearance by default (`system`), with
+  explicit `light` or `dark` local overrides that never mutate host-wide OS
+  policy.
+- **Orthogonal theme variant (`ThemeVariant`)**:
+  - `tinted` (default): keeps each family's authored surfaces, ink ladder, and
+    borders.
+  - `minimal`: replaces neutral surfaces, ink, and borders with neutral light
+    (`#ffffff` surface, `#fafafa` column, `#f4f4f5` inset/canvas) or dark
+    (`#09090b` surface, `#0c0c0f` column, `#0e0e11` card, `#18181b` inset)
+    values while preserving each family's primary accent, `on-accent`, and
+    status ramps.
+
+### Native color role projections
+
+All three mobile projections are derived from the same resolved token graph:
+
+1. **SwiftUI `Palette`**: carries the semantic `color.*` roles, six 11-step
+   `ColorSwatch` ramps, `nativeTintShade`, `accent`, `MobileTone` surface/ink
+   helpers, `ThemeSwatchColors`, and `withVariant(_:colorScheme:)`.
+2. **Material 3 `MobileMaterialColorScheme`**: reuses the exact Material 3 role
+   mapping from `ds/plugins/compose.mjs` (`roles()`), emitting 35 `UInt32` ARGB
+   roles (`primary`, `onPrimary`, `primaryContainer`, `onPrimaryContainer`,
+   `secondary`, `onSecondary`, `secondaryContainer`, `onSecondaryContainer`,
+   `tertiary`, `onTertiary`, `tertiaryContainer`, `onTertiaryContainer`,
+   `error`, `onError`, `errorContainer`, `onErrorContainer`, `background`,
+   `onBackground`, `surface`, `onSurface`, `surfaceVariant`,
+   `onSurfaceVariant`, `surfaceTint`, `inverseSurface`, `inverseOnSurface`,
+   `outline`, `outlineVariant`, `scrim`, `surfaceBright`, `surfaceContainer`,
+   `surfaceContainerHigh`, `surfaceContainerHighest`, `surfaceContainerLow`,
+   `surfaceContainerLowest`, `surfaceDim`). Translucent tinted containers are
+   alpha-composited over the effective surface (family paper in `tinted`,
+   neutral paper in `minimal`), and container labels enforce WCAG AA 4.5:1
+   contrast.
+3. **ArkUI `MobileArkUIColorScheme`**: reuses the exact ArkUI `CustomColors`
+   role mapping from `ds/plugins/harmony-mobile.mjs` (`mobileColors()`),
+   emitting 45 `UInt32` ARGB roles (`brand`, `warning`, `alert`, `confirm`,
+   font roles, icon roles, background roles, and component surface/divider/focus
+   roles). Status fills (`warning`, `alert`, `confirm`) adjust along their ramp
+   when needed to clear WCAG AA 4.5:1 against `fontOnPrimary`, and translucent
+   accent washes preserve recipe alpha in the high byte.
+
+No desktop control metrics, corner radii, spacing scales, typography tables, or
+motion curves are emitted into `DazzUIMobile`.
+
+## Icons (`IconProvider` and vector packs)
+
+`DazzUIMobile` uses a zero-dependency vector icon system with no reliance on
+OS-specific symbol fonts:
+
+- **`SystemIcon`**: the semantic chrome icon vocabulary (`arrowUpRight`,
+  `calendar`, `check`, chevrons, `clear`, `clearAll`, `close`, `copy`,
+  `danger`, `eye`, `eyeOff`, `file`, `folder`, `info`, `minus`,
+  `moreHorizontal`, `neutral`, `panelLeft`, `search`, `success`, `sync`,
+  `warning`).
+- **`IconGlyph`**: renders either a semantic chrome icon, a template image, a
+  filled vector path (`viewBox: 256`), a stroked vector path (`viewBox: 24`,
+  scaled `lineWidth`), or a custom host view.
+- **`VectorCommand`**: pure geometric path primitives (`move`, `line`, `curve`,
+  `close`) that translate directly to native vector renderers across iOS,
+  Android, and HarmonyOS.
+- **`IconProvider` / `.icons(...)`**: installs a full or partial `IconSet` in
+  a subtree; nested scopes merge with their parent so apps can swap an entire
+  icon pack globally and override individual glyphs locally.
+- **Built-in and swappable packs**: defaults to embedded Phosphor Icons
+  (regular weight, filled vector paths) and supports live pack switching (for
+  example, stroked Lucide vector paths) without external packages or asset
+  bundles. Icons inherit ambient foreground color and `@Environment(\.iconSize)`
+  (default 16 pt).
+
+## Boundaries across mobile packages
+
+This repository maintains four mobile packages with distinct host ecosystems
+and zero overlap in ownership:
+
+| Package | Host language / runtime | Native controls | Role |
+| --- | --- | --- | --- |
+| `packages/swift/DazzUIMobile` | Swift (iOS, Android, HarmonyOS) | Dispatches to SwiftUI, Compose Material 3, and ArkUI | Unified cross-platform Swift mobile library carrying `Palette`, `MobileMaterialColorScheme`, `MobileArkUIColorScheme`, and `IconProvider`. |
+| `packages/kotlin/dazzui-mobile` | Kotlin / Gradle (Android) | Stock AndroidX Compose Material 3 | Standalone Kotlin-first Android library (`DazzTheme`, `DazzColorSchemes.kt`); shares the same `ds/plugins/compose.mjs` Material 3 role mapping with `DazzUIMobile`. |
+| `packages/arkts/dazzui-mobile` | ArkTS / Hvigor (HarmonyOS) | Stock ArkUI `WithTheme` | Standalone ArkTS-first HarmonyOS HAR (`DazzMobileTheme`, `DazzThemes.ets`); shares the same `ds/plugins/harmony-mobile.mjs` `CustomColors` mapping with `DazzUIMobile`. |
+| `packages/js/dazzui-mobile` | TypeScript / React (Web) | Draws iOS and Android controls in CSS over Base UI | Web mobile package (`@dazzlabs/dazzui-mobile`) for browsers and interactive galleries where no native mobile OS exists to delegate control drawing to. |
+
+`DazzUIMobile` does not replace `packages/kotlin/dazzui-mobile` or
+`packages/arkts/dazzui-mobile` for native Kotlin or ArkTS host apps, and none
+of the three native packages inherit CSS or desktop geometry from
+`packages/js/dazzui-mobile` or desktop `packages/swift/DazzUI`
+([SwiftUI](swiftui.md)).
+
+## Why not
+
+- **Why not port desktop DazzUI control geometry to mobile?** Mobile platforms
+  enforce strict native ergonomics — touch-target sizes, Dynamic Type / system
+  font scaling, Liquid Glass, Material 3 Expressive motion, and ArkUI
+  accessibility semantics. Re-drawing desktop metrics on mobile degrades native
+  feel without improving brand recognition, whereas coloring native controls
+  with `ds` preserves both brand identity and OS fidelity.
+- **Why not emulate SwiftUI controls on Android and HarmonyOS?** Emulated iOS
+  controls feel foreign on Android and HarmonyOS and drift behind OS releases.
+  Dispatching semantic components to native Compose Material 3 and native ArkUI
+  gives each platform its own controls while keeping Swift application code and
+  `ds` themes unified.
+- **Why not depend on OS symbol fonts for chrome icons?** Relying on SF Symbols
+  locks icons to Apple platforms and breaks cross-platform parity. Embedded
+  `VectorCommand` paths keep chrome icons identical across iOS, Android, and
+  HarmonyOS with zero external dependencies while still letting hosts plug in
+  any icon pack through `IconProvider`.
+- **Why not emit `SwiftUI.Color` in `NativeColorSchemes.swift`?** Android and
+  HarmonyOS Swift toolchains do not ship `SwiftUI`. Representing Material 3 and
+  ArkUI color schemes as pure-Swift `UInt32` ARGB structs lets the exact same
+  generated source compile on all three mobile targets without platform-specific
+  token generators.
+
+## Open questions
+
+- **Kotlin and ArkTS standalone `minimal` variant API**: `DazzUIMobile` and
+  `@dazzlabs/dazzui-mobile` expose `ThemeVariant` (`tinted` / `minimal`) for
+  Material 3 and ArkUI color schemes; whether `packages/kotlin/dazzui-mobile`
+  and `packages/arkts/dazzui-mobile` should also expose a `variant` parameter on
+  `DazzTheme` / `DazzMobileTheme` remains open.
+- **Unified mobile gallery coverage**: how to validate shared semantic scenarios
+  across iOS Simulator, Android emulator, and HarmonyOS emulator without
+  re-introducing desktop pixel-conformance coupling.
