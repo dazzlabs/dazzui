@@ -163,3 +163,18 @@ all drawn and imported theme families, system/light/dark appearance modes,
 both `.tinted` and `.minimal` variants, and a live **Phosphor / Lucide** icon
 pack switcher rendered purely with `DazzUIMobile`'s `Icon` vector system. See
 [Example/README.md](Example/README.md) for CLI build, launch, and test commands.
+
+## Mobile builds with CrossXcodeBuild
+
+`Example/UnifiedGallery.swift` contains the shared model and UI. The iOS example uses SwiftUI.
+`Entry.Android.swift` and `Entry.Harmony.swift` create a new model per session and connect
+state changes to the SwiftCompose and SwiftArkUI renderers. CrossXcodeBuild selects the entry
+by destination. From this package, with the CrossSwift CLI installed, run:
+
+```sh
+crossxcodebuild -project Example/Example.xcodeproj -scheme Example -destination generic/platform=Android build
+crossxcodebuild -project Example/Example.xcodeproj -scheme Example -destination generic/platform=HarmonyOS build
+```
+
+Each renderer imports its own framework and uses unprefixed component names. Run `swift test`
+for the shared Swift tests and build both destinations to exercise the platform renderers.

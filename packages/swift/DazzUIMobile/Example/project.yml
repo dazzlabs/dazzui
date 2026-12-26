@@ -18,6 +18,8 @@ targets:
       - path: ExampleRegistry.swift
       - path: IconPacks.swift
       - path: UnifiedGallery.swift
+      - path: Entry.Android.swift
+      - path: Entry.Harmony.swift
       - path: Examples
     dependencies:
       - package: DazzUIMobile

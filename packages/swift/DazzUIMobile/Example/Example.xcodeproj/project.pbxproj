@@ -17,9 +17,11 @@
 		7E231D99CE41126105E21119 /* DisplayExamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2FA6BFF9AEBBADE89A6ACE7 /* DisplayExamples.swift */; };
 		85832E9EB068A8B91FE8D8CF /* DazzUIMobile in Frameworks */ = {isa = PBXBuildFile; productRef = 10D232644BC830122610D833 /* DazzUIMobile */; };
 		8BF49487362C1CF36DE6C377 /* ExampleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32CB2B3355745569A74FDDFC /* ExampleTests.swift */; };
+		96FF4235B13E963186BD87AB /* Entry.Android.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEEF4224E734607AD99ABA83 /* Entry.Android.swift */; };
 		9FF8F799B423D29C84275500 /* NavigationExamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = B07699B6B285A57B8D0EED36 /* NavigationExamples.swift */; };
 		BA703717E21BFECE112E434F /* ExampleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F04367C1E003B404CCFF552 /* ExampleApp.swift */; };
 		EC3C4BC1BDCA8A4BAF09CD4C /* SelectionExamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0994CB4FEEFC8C122FA7B913 /* SelectionExamples.swift */; };
+		F0CFC891919B10867A5670D3 /* Entry.Harmony.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDC79BFE21EA9020EFA776FA /* Entry.Harmony.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -47,7 +49,9 @@
 		C4BC08631A5B7C1408577369 /* InputsExamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputsExamples.swift; sourceTree = "<group>"; };
 		D2FA6BFF9AEBBADE89A6ACE7 /* DisplayExamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayExamples.swift; sourceTree = "<group>"; };
 		E49484C5AC14E0C34C8997F5 /* ExampleTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ExampleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EDC79BFE21EA9020EFA776FA /* Entry.Harmony.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Entry.Harmony.swift; sourceTree = "<group>"; };
 		F6FE7BF0248FC2FF22A10D63 /* Example.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Example.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FEEF4224E734607AD99ABA83 /* Entry.Android.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Entry.Android.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -90,6 +94,8 @@
 		54E0667A38E60354DB90F776 = {
 			isa = PBXGroup;
 			children = (
+				FEEF4224E734607AD99ABA83 /* Entry.Android.swift */,
+				EDC79BFE21EA9020EFA776FA /* Entry.Harmony.swift */,
 				9F04367C1E003B404CCFF552 /* ExampleApp.swift */,
 				62784FE7FC692AE63CA66121 /* ExampleContentView.swift */,
 				54625EF8C6B5D4C16187FF5B /* ExampleRegistry.swift */,
@@ -199,6 +205,8 @@
 			files = (
 				3EA22D9D5B63464F5F3BC679 /* ActionsExamples.swift in Sources */,
 				7E231D99CE41126105E21119 /* DisplayExamples.swift in Sources */,
+				96FF4235B13E963186BD87AB /* Entry.Android.swift in Sources */,
+				F0CFC891919B10867A5670D3 /* Entry.Harmony.swift in Sources */,
 				BA703717E21BFECE112E434F /* ExampleApp.swift in Sources */,
 				1BB39028F1C8AF7AB1408CBB /* ExampleContentView.swift in Sources */,
 				0DEEA1204098E215FD3EAC33 /* ExampleRegistry.swift in Sources */,

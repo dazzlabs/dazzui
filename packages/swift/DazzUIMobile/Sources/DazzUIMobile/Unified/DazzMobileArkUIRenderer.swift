@@ -93,7 +93,7 @@ private func renderArkUINode(
       insideList: false,
       insideColumn: false
     )
-    return ArkTheme(
+    return Theme(
       darkMode: dark,
       brand: scheme.brand,
       warning: scheme.warning,
@@ -120,10 +120,10 @@ private func renderArkUINode(
     }
 
   case .tabs(let selectedIndex, let onSelect, let tabs):
-    return ArkTabs(index: selectedIndex, barPosition: .end, onChange: onSelect) {
+    return Tabs(index: selectedIndex, barPosition: .end, onChange: onSelect) {
       ArkUIGroup(
         tabs.map { tab in
-          ArkTabContent(
+          TabContent(
             tabLabel: tab.title,
             tabIcon: {
               renderArkUIIcon(tab.icon, size: 22, tone: nil, description: tab.title, context: context)
@@ -137,7 +137,7 @@ private func renderArkUINode(
     }
 
   case .screen(let title, let showBack, let onBack, let largeTitle, let toastMessage, let toastRevision, let children):
-    return ArkNavigation(
+    return Navigation(
       title: title,
       titleMode: largeTitle ? .free : .mini,
       showBack: showBack,
@@ -151,7 +151,7 @@ private func renderArkUINode(
   case .list(let spacing, let children):
     let (contentNodes, modalNodes) = splitArkUIModals(children)
     let listContext = context.withInsideList(true)
-    let listElement = ArkList(
+    let listElement = List(
       space: spacing,
       modifier: .empty.padding(horizontal: 16, vertical: 12)
     ) {
@@ -165,8 +165,8 @@ private func renderArkUINode(
       var groupChildren = contentNodes.map { renderArkUIListChildItem($0, context: context) }
       if let footer, !footer.isEmpty {
         groupChildren.append(
-          ArkListItem {
-            ArkText(
+          ListItem {
+            Text(
               footer,
               fontSize: 12,
               fontColor: context.scheme.fontSecondary,
@@ -175,17 +175,17 @@ private func renderArkUINode(
           }
         )
       }
-      return ArkListItemGroup(header: header, space: 8) {
+      return ListItemGroup(header: header, space: 8) {
         ArkUIGroup(groupChildren)
       }
     }
-    let body = ArkColumn(space: 8, alignItems: .start, modifier: .empty.widthPercent(100)) {
+    let body = Column(space: 8, alignItems: .start, modifier: .empty.widthPercent(100)) {
       if let header, !header.isEmpty {
-        ArkText(header, fontSize: 14, fontWeight: .medium, fontColor: context.scheme.fontEmphasize)
+        Text(header, fontSize: 14, fontWeight: .medium, fontColor: context.scheme.fontEmphasize)
       }
       ArkUIGroup(contentNodes.map { renderArkUINode($0, context: context) })
       if let footer, !footer.isEmpty {
-        ArkText(footer, fontSize: 12, fontColor: context.scheme.fontSecondary)
+        Text(footer, fontSize: 12, fontColor: context.scheme.fontSecondary)
       }
     }
     return wrapArkUIModals(modalNodes, around: body, context: context)
@@ -195,7 +195,7 @@ private func renderArkUINode(
     if let onTap {
       mod = mod.onClick(onTap)
     }
-    return ArkListItem(
+    return ListItem(
       title: title,
       subtitle: subtitle,
       modifier: mod,
@@ -208,7 +208,7 @@ private func renderArkUINode(
       },
       trailing: {
         if let trailingBadge, !trailingBadge.isEmpty {
-          ArkText(
+          Text(
             trailingBadge,
             fontSize: 12,
             fontWeight: .medium,
@@ -219,7 +219,7 @@ private func renderArkUINode(
               .padding(horizontal: 10, vertical: 4)
           )
         } else if let trailingText, !trailingText.isEmpty {
-          ArkText(trailingText, fontSize: 13, fontColor: context.scheme.fontSecondary)
+          Text(trailingText, fontSize: 13, fontColor: context.scheme.fontSecondary)
         } else {
           EmptyArkUIElement()
         }
@@ -228,7 +228,7 @@ private func renderArkUINode(
 
   case .column(let spacing, let alignment, let children):
     let colContext = context.withInsideColumn(true)
-    return ArkColumn(
+    return Column(
       space: spacing,
       alignItems: mapArkUIAlignment(alignment),
       modifier: .empty.widthPercent(100)
@@ -237,7 +237,7 @@ private func renderArkUINode(
     }
 
   case .row(let spacing, let children):
-    return ArkRow(
+    return Row(
       space: spacing,
       alignItems: .center,
       modifier: .empty.widthPercent(100)
@@ -247,16 +247,16 @@ private func renderArkUINode(
 
   case .spacer(let width, let height):
     if let height {
-      return ArkBlank(min: height, modifier: .empty.height(height))
+      return Blank(min: height, modifier: .empty.height(height))
     }
     if let width {
-      return ArkBlank(min: width)
+      return Blank(min: width)
     }
-    return ArkBlank()
+    return Blank()
 
   case .text(let text, let role, let tone, let maxLines):
     let (fontSize, weight, defaultColor) = mapArkUITextRole(role, scheme: context.scheme)
-    return ArkText(
+    return Text(
       text,
       fontSize: fontSize,
       fontWeight: weight,
@@ -265,7 +265,7 @@ private func renderArkUINode(
     )
 
   case .card(let variant, let selected, let accentColor, let onTap, let children):
-    let cardVariant: ArkCardVariant
+    let cardVariant: CardVariant
     switch variant {
     case .elevated: cardVariant = .elevated
     case .filled: cardVariant = .filled
@@ -283,15 +283,15 @@ private func renderArkUINode(
     } else {
       mod = mod.borderRadius(14)
     }
-    return ArkCard(
+    return Card(
       variant: cardVariant,
       cornerRadius: 14,
       onClick: onTap,
       modifier: mod
     ) {
-      ArkColumn(space: 8, alignItems: .start, modifier: .empty.widthPercent(100)) {
+      Column(space: 8, alignItems: .start, modifier: .empty.widthPercent(100)) {
         if let accentColor {
-          ArkRow(modifier: .empty.widthPercent(100).height(4).backgroundColor(accentColor).borderRadius(2)) {
+          Row(modifier: .empty.widthPercent(100).height(4).backgroundColor(accentColor).borderRadius(2)) {
             EmptyArkUIElement()
           }
         }
@@ -300,16 +300,16 @@ private func renderArkUINode(
     }
 
   case .divider:
-    return ArkDivider(vertical: false, strokeWidth: 1, color: context.scheme.compDivider)
+    return Divider(vertical: false, strokeWidth: 1, color: context.scheme.compDivider)
 
   case .button(let label, let role, let enabled, let onTap):
     switch role {
     case .filled:
-      return ArkButton(label, type: .capsule, buttonStyle: .emphasized, enabled: enabled, onClick: onTap)
+      return Button(label, type: .capsule, buttonStyle: .emphasized, enabled: enabled, onClick: onTap)
     case .tonal:
-      return ArkButton(label, type: .capsule, buttonStyle: .normal, enabled: enabled, onClick: onTap)
+      return Button(label, type: .capsule, buttonStyle: .normal, enabled: enabled, onClick: onTap)
     case .outlined:
-      return ArkButton(
+      return Button(
         label,
         type: .capsule,
         buttonStyle: .normal,
@@ -318,9 +318,9 @@ private func renderArkUINode(
         onClick: onTap
       )
     case .plain:
-      return ArkButton(label, type: .capsule, buttonStyle: .textual, enabled: enabled, onClick: onTap)
+      return Button(label, type: .capsule, buttonStyle: .textual, enabled: enabled, onClick: onTap)
     case .destructive:
-      return ArkButton(
+      return Button(
         label,
         type: .capsule,
         buttonStyle: .emphasized,
@@ -331,33 +331,33 @@ private func renderArkUINode(
     }
 
   case .toggleSwitch(let label, let isOn, let enabled, let onChange):
-    return ArkRow(
+    return Row(
       space: 12,
       alignItems: .center,
       modifier: .empty.widthPercent(100).padding(vertical: 4)
     ) {
-      ArkText(label, fontSize: 15, modifier: .empty.weight(1))
-      ArkToggle(isOn: isOn, type: .switch, enabled: enabled, onChange: onChange)
+      Text(label, fontSize: 15, modifier: .empty.weight(1))
+      Toggle(isOn: isOn, type: .switch, enabled: enabled, onChange: onChange)
     }
 
   case .checkbox(let label, let isChecked, let enabled, let onChange):
-    return ArkRow(
+    return Row(
       space: 10,
       alignItems: .center,
       modifier: .empty.widthPercent(100).padding(vertical: 4)
     ) {
-      ArkCheckbox(selected: isChecked, enabled: enabled, onChange: onChange)
-      ArkText(label, fontSize: 15, modifier: .empty.weight(1))
+      Checkbox(selected: isChecked, enabled: enabled, onChange: onChange)
+      Text(label, fontSize: 15, modifier: .empty.weight(1))
     }
 
   case .slider(let label, let value, let minVal, let maxVal, let steps, let enabled, let onChange):
     let span = max(maxVal - minVal, 0.01)
     let stepValue = steps > 0 ? span / Double(steps) : max(span / 100.0, 0.01)
-    return ArkColumn(space: 4, alignItems: .start, modifier: .empty.widthPercent(100)) {
+    return Column(space: 4, alignItems: .start, modifier: .empty.widthPercent(100)) {
       if let label {
-        ArkText(label, fontSize: 14, fontWeight: .medium)
+        Text(label, fontSize: 14, fontWeight: .medium)
       }
-      ArkSlider(
+      Slider(
         value: value,
         min: minVal,
         max: maxVal,
@@ -380,11 +380,11 @@ private func renderArkUINode(
     let onChange,
     let onSubmit
   ):
-    return ArkColumn(space: 4, alignItems: .start, modifier: .empty.widthPercent(100)) {
+    return Column(space: 4, alignItems: .start, modifier: .empty.widthPercent(100)) {
       if let label {
-        ArkText(label, fontSize: 13, fontWeight: .medium, fontColor: context.scheme.fontSecondary)
+        Text(label, fontSize: 13, fontWeight: .medium, fontColor: context.scheme.fontSecondary)
       }
-      ArkTextInput(
+      TextInput(
         text: value,
         placeholder: placeholder.isEmpty ? nil : placeholder,
         errorText: errorText,
@@ -399,7 +399,7 @@ private func renderArkUINode(
     }
 
   case .searchField(let query, let placeholder, let enabled, let onQueryChange, let onSubmit):
-    return ArkSearch(
+    return Search(
       value: query,
       placeholder: placeholder,
       enabled: enabled,
@@ -409,7 +409,7 @@ private func renderArkUINode(
     )
 
   case .segmented(let options, let selectedIndex, let onSelect):
-    return ArkSegmentButton(
+    return SegmentButton(
       options: options,
       selectedIndex: selectedIndex,
       modifier: .empty.widthPercent(100),
@@ -417,11 +417,11 @@ private func renderArkUINode(
     )
 
   case .chip(let label, let selected, let enabled, _, let onTap):
-    return ArkChip(label: label, activated: selected, enabled: enabled, onClick: onTap)
+    return Chip(label: label, activated: selected, enabled: enabled, onClick: onTap)
 
   case .badge(let text, let tone, let containerColor, let contentColor):
     let defaults = context.badgeColors(for: tone)
-    return ArkText(
+    return Text(
       text,
       fontSize: 12,
       fontWeight: .medium,
@@ -436,7 +436,7 @@ private func renderArkUINode(
     let tint = context.toneColor(tone)
     let indicator: any ArkUIElement
     if let value {
-      indicator = ArkProgress(
+      indicator = Progress(
         value: value,
         total: total > 0 ? total : 100.0,
         type: style == .circular ? .ring : .linear,
@@ -444,7 +444,7 @@ private func renderArkUINode(
         modifier: style == .linear ? .empty.widthPercent(100) : .empty.height(36)
       )
     } else {
-      indicator = ArkLoadingProgress(
+      indicator = LoadingProgress(
         color: tint,
         enableLoading: true,
         modifier: .empty.height(36)
@@ -454,13 +454,13 @@ private func renderArkUINode(
       return indicator
     }
     if value == nil || style == .circular {
-      return ArkRow(space: 10, alignItems: .center, modifier: .empty.widthPercent(100)) {
+      return Row(space: 10, alignItems: .center, modifier: .empty.widthPercent(100)) {
         indicator
-        ArkText(label, fontSize: 14, fontColor: context.scheme.fontSecondary)
+        Text(label, fontSize: 14, fontColor: context.scheme.fontSecondary)
       }
     }
-    return ArkColumn(space: 6, alignItems: .start, modifier: .empty.widthPercent(100)) {
-      ArkText(label, fontSize: 14, fontColor: context.scheme.fontSecondary)
+    return Column(space: 6, alignItems: .start, modifier: .empty.widthPercent(100)) {
+      Text(label, fontSize: 14, fontColor: context.scheme.fontSecondary)
       indicator
     }
 
@@ -469,17 +469,17 @@ private func renderArkUINode(
     var rows: [any ArkUIElement] = []
     if let label, !label.isEmpty {
       rows.append(
-        ArkText(label, fontSize: 13, fontWeight: .medium, fontColor: context.scheme.fontSecondary)
+        Text(label, fontSize: 13, fontWeight: .medium, fontColor: context.scheme.fontSecondary)
       )
     }
     for (idx, option) in options.enumerated() {
       rows.append(
-        ArkRow(
+        Row(
           space: 10,
           alignItems: .center,
           modifier: .empty.widthPercent(100).padding(vertical: 4)
         ) {
-          ArkRadio(
+          Radio(
             checked: idx == selectedIndex,
             value: option,
             group: groupName,
@@ -490,21 +490,21 @@ private func renderArkUINode(
               }
             }
           )
-          ArkText(option, fontSize: 15, modifier: .empty.weight(1))
+          Text(option, fontSize: 15, modifier: .empty.weight(1))
         }
       )
     }
-    return ArkColumn(space: 4, alignItems: .start, modifier: .empty.widthPercent(100)) {
+    return Column(space: 4, alignItems: .start, modifier: .empty.widthPercent(100)) {
       ArkUIGroup(rows)
     }
 
   case .select(let label, let options, let selectedIndex, let enabled, _, _, let onSelect):
     let safeIndex = options.isEmpty ? 0 : min(max(selectedIndex, 0), options.count - 1)
-    return ArkColumn(space: 4, alignItems: .start, modifier: .empty.widthPercent(100)) {
+    return Column(space: 4, alignItems: .start, modifier: .empty.widthPercent(100)) {
       if !label.isEmpty {
-        ArkText(label, fontSize: 13, fontWeight: .medium, fontColor: context.scheme.fontSecondary)
+        Text(label, fontSize: 13, fontWeight: .medium, fontColor: context.scheme.fontSecondary)
       }
-      ArkSelect(
+      Select(
         options: options,
         selectedIndex: safeIndex,
         placeholder: label.isEmpty ? nil : label,
@@ -515,16 +515,16 @@ private func renderArkUINode(
     }
 
   case .datePicker(let label, let isoDate, _, let onChange):
-    return ArkColumn(space: 6, alignItems: .start, modifier: .empty.widthPercent(100)) {
+    return Column(space: 6, alignItems: .start, modifier: .empty.widthPercent(100)) {
       if !label.isEmpty {
-        ArkText(
+        Text(
           "\(label): \(isoDate)",
           fontSize: 14,
           fontWeight: .medium,
           fontColor: context.scheme.fontSecondary
         )
       }
-      ArkDatePicker(
+      DatePicker(
         epochSeconds: DazzMobileDateCodec.epochSeconds(fromISODate: isoDate),
         modifier: .empty.widthPercent(100),
         onDateSelected: { epochSeconds in
@@ -534,12 +534,12 @@ private func renderArkUINode(
     }
 
   case .pullToRefresh(let isRefreshing, let onRefresh, let children):
-    return ArkRefresh(isRefreshing: isRefreshing, onRefresh: onRefresh) {
+    return Refresh(isRefreshing: isRefreshing, onRefresh: onRefresh) {
       ArkUIGroup(children.map { renderArkUINode($0, context: context) })
     }
 
   case .swipeRow(let startLabel, let endLabel, let onStart, let onEnd, let children):
-    return ArkSwipeRow(
+    return SwipeRow(
       startLabel: startLabel,
       endLabel: endLabel,
       startColor: context.scheme.brand,
@@ -553,7 +553,7 @@ private func renderArkUINode(
   case .grid(let columns, let spacing, let children):
     let cols = max(1, columns)
     if !context.insideList {
-      return ArkGrid(
+      return Grid(
         columns: cols,
         columnsGap: spacing,
         rowsGap: spacing,
@@ -574,7 +574,7 @@ private func renderArkUINode(
     if !context.insideList {
       let mod = (context.insideColumn ? ArkUIModifier.empty.widthPercent(100).weight(1) : ArkUIModifier.empty.widthPercent(100))
         .padding(horizontal: 16, vertical: 8)
-      return ArkGrid(
+      return Grid(
         columns: fallbackCols,
         columnsGap: spacing,
         rowsGap: spacing,
@@ -591,14 +591,14 @@ private func renderArkUINode(
     return renderNonLazyArkUIGrid(columns: fallbackCols, spacing: spacing, children: children, context: context)
 
   case .sheet(let isPresented, let presentationToken, let title, let detent, let onDismiss, let children):
-    return ArkSheet(
+    return Sheet(
       isPresented: isPresented,
       presentationToken: presentationToken,
       detent: detent == .large ? .large : .medium,
       title: title,
       onDismiss: onDismiss,
       sheetContent: {
-        ArkColumn(space: 12, alignItems: .start, modifier: .empty.widthPercent(100)) {
+        Column(space: 12, alignItems: .start, modifier: .empty.widthPercent(100)) {
           ArkUIGroup(children.map { renderArkUINode($0, context: context.withInsideList(false)) })
         }
       }
@@ -615,7 +615,7 @@ private func renderArkUINode(
     let onConfirm,
     let onDismiss
   ):
-    return ArkAlertDialog(
+    return AlertDialog(
       isPresented: isPresented,
       presentationToken: presentationToken,
       title: title,
@@ -638,7 +638,7 @@ private func renderArkUINode(
     let onSelect,
     let onDismiss
   ):
-    return ArkActionSheet(
+    return ActionSheet(
       isPresented: isPresented,
       presentationToken: presentationToken,
       title: title ?? "Choose Action",
@@ -667,7 +667,7 @@ private func renderArkUIListChild(
   case .listItem, .swipeRow:
     return renderArkUINode(node, context: context)
   default:
-    return ArkListItem {
+    return ListItem {
       renderArkUINode(node, context: context)
     }
   }
@@ -692,14 +692,14 @@ private func wrapArkUIModals(
     switch modal {
     case .sheet(let isPresented, let presentationToken, let title, let detent, let onDismiss, let children):
       let currentWrapped = wrapped
-      wrapped = ArkSheet(
+      wrapped = Sheet(
         isPresented: isPresented,
         presentationToken: presentationToken,
         detent: detent == .large ? .large : .medium,
         title: title,
         onDismiss: onDismiss,
         sheetContent: {
-          ArkColumn(space: 12, alignItems: .start, modifier: .empty.widthPercent(100)) {
+          Column(space: 12, alignItems: .start, modifier: .empty.widthPercent(100)) {
             ArkUIGroup(children.map { renderArkUINode($0, context: context.withInsideList(false)) })
           }
         },
@@ -714,7 +714,7 @@ private func wrapArkUIModals(
   if dialogSiblings.isEmpty {
     return wrapped
   }
-  return ArkStack(alignContent: .topStart, modifier: .empty.widthPercent(100)) {
+  return Stack(alignContent: .topStart, modifier: .empty.widthPercent(100)) {
     wrapped
     ArkUIGroup(dialogSiblings)
   }
@@ -726,12 +726,12 @@ private func renderArkUIIcon(
   tone: DazzMobileTone?,
   description: String?,
   context: ArkUIRenderContext
-) -> ArkVectorIcon {
+) -> VectorIcon {
   let glyph = DazzMobileVectorGlyph.resolve(name, pack: context.iconPack)
   let explicitColor = tone.map { context.toneColor($0) }
   if glyph.isStroked {
     let scaledStroke = glyph.viewBox > 0 ? max(glyph.strokeWidth * (size / glyph.viewBox), 1.5) : 2.0
-    return ArkVectorIcon(
+    return VectorIcon(
       svgPath: glyph.svgPath,
       viewBox: glyph.viewBox,
       size: size,
@@ -743,7 +743,7 @@ private func renderArkUIIcon(
       contentDescription: description
     )
   } else {
-    return ArkVectorIcon(
+    return VectorIcon(
       svgPath: glyph.svgPath,
       viewBox: glyph.viewBox,
       size: size,
@@ -784,29 +784,29 @@ private func renderNonLazyArkUIGrid(
     for cellIndex in idx..<end {
       let cell = children[cellIndex]
       rowCells.append(
-        ArkColumn(alignItems: .start, modifier: .empty.weight(1)) {
+        Column(alignItems: .start, modifier: .empty.weight(1)) {
           renderArkUINode(cell, context: context)
         }
       )
     }
     if end - idx < columns {
       for _ in 0..<(columns - (end - idx)) {
-        rowCells.append(ArkBlank(modifier: .empty.weight(1)))
+        rowCells.append(Blank(modifier: .empty.weight(1)))
       }
     }
     rows.append(
-      ArkRow(space: spacing, alignItems: .top, modifier: .empty.widthPercent(100)) {
+      Row(space: spacing, alignItems: .top, modifier: .empty.widthPercent(100)) {
         ArkUIGroup(rowCells)
       }
     )
     idx = end
   }
-  return ArkColumn(space: spacing, alignItems: .start, modifier: .empty.widthPercent(100)) {
+  return Column(space: spacing, alignItems: .start, modifier: .empty.widthPercent(100)) {
     ArkUIGroup(rows)
   }
 }
 
-private func mapArkUIEnterKeyType(_ action: DazzMobileSubmitAction) -> ArkEnterKeyType {
+private func mapArkUIEnterKeyType(_ action: DazzMobileSubmitAction) -> EnterKeyType {
   switch action {
   case .done: return .done
   case .next: return .next
@@ -815,7 +815,7 @@ private func mapArkUIEnterKeyType(_ action: DazzMobileSubmitAction) -> ArkEnterK
   }
 }
 
-private func mapArkUIAlignment(_ alignment: DazzMobileAlignment) -> ArkHorizontalAlign {
+private func mapArkUIAlignment(_ alignment: DazzMobileAlignment) -> HorizontalAlign {
   switch alignment {
   case .leading: return .start
   case .center: return .center
@@ -826,7 +826,7 @@ private func mapArkUIAlignment(_ alignment: DazzMobileAlignment) -> ArkHorizonta
 private func mapArkUITextRole(
   _ role: DazzMobileTextRole,
   scheme: MobileArkUIColorScheme
-) -> (Double, ArkFontWeight, UInt32?) {
+) -> (Double, FontWeight, UInt32?) {
   switch role {
   case .title: return (22, .bold, scheme.fontPrimary)
   case .headline: return (16, .medium, scheme.fontPrimary)

@@ -252,13 +252,13 @@ final class UnifiedMobileTests: XCTestCase {
   func testAllThemeFamiliesResolveDistinctSchemesForVariantsAndAppearances() {
     for family in ThemeFamily.allCases {
       for variant in ThemeVariant.allCases {
-        let m3Light = family.materialColorScheme(isDark: false, variant: variant)
-        let m3Dark = family.materialColorScheme(isDark: true, variant: variant)
-        XCTAssertNotEqual(m3Light.background, m3Dark.background, "M3 background should differ light vs dark for \(family.rawValue)")
+        let materialLight = family.materialColorScheme(isDark: false, variant: variant)
+        let materialDark = family.materialColorScheme(isDark: true, variant: variant)
+        XCTAssertNotEqual(materialLight.background, materialDark.background, "Material 3 background should differ light vs dark for \(family.rawValue)")
 
-        let arkLight = family.arkUIColorScheme(isDark: false, variant: variant)
-        let arkDark = family.arkUIColorScheme(isDark: true, variant: variant)
-        XCTAssertNotEqual(arkLight.backgroundPrimary, arkDark.backgroundPrimary, "ArkUI background should differ light vs dark for \(family.rawValue)")
+        let arkUILight = family.arkUIColorScheme(isDark: false, variant: variant)
+        let arkUIDark = family.arkUIColorScheme(isDark: true, variant: variant)
+        XCTAssertNotEqual(arkUILight.backgroundPrimary, arkUIDark.backgroundPrimary, "ArkUI background should differ light vs dark for \(family.rawValue)")
       }
     }
   }
