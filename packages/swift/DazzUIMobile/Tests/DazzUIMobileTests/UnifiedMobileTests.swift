@@ -265,6 +265,47 @@ final class UnifiedMobileTests: XCTestCase {
 
   #if canImport(SwiftUI)
   @MainActor
+  func testPickerHandlesEmptyOptionsAndSelectionAfterFiltering() {
+    var selections: [Int] = []
+    let empty = MobilePickerSelection(count: 0, selected: 0) { selections.append($0) }
+    XCTAssertNil(empty.binding.wrappedValue)
+    empty.binding.wrappedValue = 0
+    let picker = MobilePickerSelection(count: 3, selected: 7) { selections.append($0) }
+    XCTAssertEqual(picker.binding.wrappedValue, 2)
+    picker.binding.wrappedValue = nil
+    picker.binding.wrappedValue = -1
+    picker.binding.wrappedValue = 3
+    picker.binding.wrappedValue = 2
+    picker.binding.wrappedValue = 1
+    XCTAssertEqual(selections, [1])
+  }
+
+  @MainActor
+  func testDialogChoiceWinsOverAutomaticBindingResetInEitherOrder() async {
+    var events: [String] = []
+    for resetFirst in [true, false] {
+      let response = MobileDialogResponse()
+      let binding = response.binding(isPresented: true) { events.append("dismiss") }
+      if resetFirst { binding.wrappedValue = false }
+      response.choose { events.append("confirm") }
+      binding.wrappedValue = false
+      response.choose { events.append("cancel") }
+    }
+    // An interactive dismissal has no button callback.
+    let dismissed = expectation(description: "passive dismissal")
+    let next = MobileDialogResponse().binding(isPresented: true) {
+      events.append("dismiss")
+      dismissed.fulfill()
+    }
+    next.wrappedValue = false
+    next.wrappedValue = false
+    await fulfillment(of: [dismissed], timeout: 3)
+    XCTAssertEqual(events, ["confirm", "confirm", "dismiss"])
+  }
+  #endif
+
+  #if canImport(SwiftUI)
+  @MainActor
   func testSwiftUIRendererRendersAllNewSemanticControlsWithoutCrash() {
     let node = DazzMobileThemeScope(family: .cobalt, dark: true, variant: .minimal, iconPack: .lucide) {
       DazzMobileNavigationPage(

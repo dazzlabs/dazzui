@@ -102,6 +102,21 @@ and chrome icons. Control heights, paddings, font families, dynamic font
 scaling, scroll physics, ripple or glass highlights, and disabled opacities
 remain native to SwiftUI, Material 3, or ArkUI.
 
+### SwiftUI interaction rules
+
+- Segmented and menu pickers display the nearest valid index. Empty pickers have
+  no selection and are disabled. Rendering never writes a correction back to
+  the model. Only a changed, in-range choice invokes `onSelect`.
+- A dialog action and SwiftUI resetting its presentation binding can occur
+  during the same turn. Deliver the explicit action once. A passive dismissal
+  calls `onDismiss` once. A sheet uses its binding for user dismissal.
+- On iOS, lists and sheet content allow interactive keyboard dismissal. Sheets
+  use an inline navigation title. Ordinary content scrolls within the chosen
+  detent, while lists, grids and navigation containers own their viewport.
+
+Run `swift test` in `packages/swift/DazzUIMobile` for selection and callback
+ordering tests. Verify presentation and keyboard behavior in the iOS example.
+
 ## Color scheme distribution
 
 `ds` ([Tokens](tokens.md), [Themes](themes.md)) is the single source of truth.

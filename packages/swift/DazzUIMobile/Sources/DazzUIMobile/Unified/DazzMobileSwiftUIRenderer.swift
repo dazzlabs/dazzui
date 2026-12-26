@@ -47,6 +47,40 @@ public extension DazzMobileVectorGlyph {
   }
 }
 
+/// SwiftUI may reset a dialog binding on either side of its button action.
+/// Let the explicit choice win over a passive dismissal in the same turn.
+@MainActor
+final class MobileDialogResponse {
+  private var resolved = false
+
+  func choose(_ action: () -> Void) {
+    guard !resolved else { return }
+    resolved = true
+    action()
+  }
+
+  func binding(isPresented: Bool, onDismiss: @escaping () -> Void) -> Binding<Bool> {
+    Binding(get: { isPresented }, set: { next in
+      guard isPresented, !next, !self.resolved else { return }
+      Task { @MainActor in self.choose(onDismiss) }
+    })
+  }
+}
+
+struct MobilePickerSelection {
+  let index: Int?
+  let binding: Binding<Int?>
+
+  init(count: Int, selected: Int, onSelect: @escaping (Int) -> Void) {
+    let current = count > 0 ? min(max(0, selected), count - 1) : nil
+    index = current
+    binding = Binding(get: { current }, set: { next in
+      guard let next, next >= 0, next < count, next != current else { return }
+      onSelect(next)
+    })
+  }
+}
+
 /// Renders a cross-platform ``DazzMobileNode`` tree using stock Apple SwiftUI
 /// views themed by `DazzUIMobile`'s `Palette` and `.mobileTheme` (zero UIKit,
 /// zero SF Symbols).
@@ -152,6 +186,7 @@ public struct DazzMobileSwiftUIView: View {
       }
       #if os(iOS)
       .listStyle(.insetGrouped)
+      .scrollDismissesKeyboard(.interactively)
       #endif
       .environment(\.dazzMobileInsideList, true)
       .mobileBackground()
@@ -416,15 +451,14 @@ public struct DazzMobileSwiftUIView: View {
       .background(palette.colorSurfaceInset, in: RoundedRectangle(cornerRadius: 10))
 
     case .segmented(let options, let selectedIndex, let onSelect):
-      Picker(
-        "",
-        selection: Binding(get: { selectedIndex }, set: { onSelect($0) })
-      ) {
+      let selection = MobilePickerSelection(count: options.count, selected: selectedIndex, onSelect: onSelect)
+      Picker("", selection: selection.binding) {
         ForEach(Array(options.enumerated()), id: \.offset) { idx, option in
-          Text(option).tag(idx)
+          Text(option).tag(Optional(idx))
         }
       }
       .pickerStyle(.segmented)
+      .disabled(selection.index == nil)
       .labelsHidden()
 
     case .chip(let label, let selected, let enabled, let icon, let onTap):
@@ -527,17 +561,14 @@ public struct DazzMobileSwiftUIView: View {
       }
 
     case .select(let label, let options, let selectedIndex, let enabled, _, _, let onSelect):
-      let safeIndex = options.isEmpty ? 0 : min(max(selectedIndex, 0), options.count - 1)
-      Picker(
-        label,
-        selection: Binding(get: { safeIndex }, set: { onSelect($0) })
-      ) {
+      let selection = MobilePickerSelection(count: options.count, selected: selectedIndex, onSelect: onSelect)
+      Picker(label, selection: selection.binding) {
         ForEach(Array(options.enumerated()), id: \.offset) { idx, option in
-          Text(option).tag(idx)
+          Text(option).tag(Optional(idx))
         }
       }
       .pickerStyle(.menu)
-      .disabled(!enabled)
+      .disabled(!enabled || selection.index == nil)
 
     case .datePicker(let label, let isoDate, let enabled, let onChange):
       let binding = Binding<Date>(
@@ -687,26 +718,42 @@ public struct DazzMobileSwiftUIView: View {
     return (content, modals)
   }
 
+  @ViewBuilder
+  private func sheetContent(_ children: [DazzMobileNode]) -> some View {
+    // Give native scroll containers a bounded viewport inside each detent.
+    let ownsViewport = children.contains { child in
+      switch child {
+      case .list, .grid, .screen, .tabs: return true
+      default: return false
+      }
+    }
+    if ownsViewport {
+      renderStack(children)
+    } else {
+      ScrollView {
+        renderStack(children)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .padding(16)
+      }
+    }
+  }
+
   private func attachModals<V: View>(_ modals: [DazzMobileNode], to base: V) -> AnyView {
     var current = AnyView(base)
     for modal in modals {
       switch modal {
       case .sheet(let isPresented, _, let title, let detent, let onDismiss, let children):
-        let binding = Binding<Bool>(
-          get: { isPresented },
-          set: { next in if !next { onDismiss() } }
-        )
+        let binding = MobileDialogResponse().binding(isPresented: isPresented, onDismiss: onDismiss)
         current = AnyView(
-          current.sheet(isPresented: binding, onDismiss: onDismiss) {
+          current.sheet(isPresented: binding) {
             NavigationStack {
-              VStack(alignment: .leading, spacing: 14) {
-                ForEach(Array(children.enumerated()), id: \.offset) { _, child in
-                  DazzMobileSwiftUIView(node: child)
-                }
-                Spacer(minLength: 0)
-              }
-              .padding(16)
+              sheetContent(children)
+              .environment(\.dazzMobileInsideList, false)
+              .scrollDismissesKeyboard(.interactively)
               .navigationTitle(title ?? "")
+              #if os(iOS)
+              .navigationBarTitleDisplayMode(.inline)
+              #endif
               .mobileBackground()
             }
             .presentationDetents([detent == .large ? .large : .medium])
@@ -724,16 +771,14 @@ public struct DazzMobileSwiftUIView: View {
         let onConfirm,
         let onDismiss
       ):
-        let binding = Binding<Bool>(
-          get: { isPresented },
-          set: { next in if !next { onDismiss() } }
-        )
+        let response = MobileDialogResponse()
+        let binding = response.binding(isPresented: isPresented, onDismiss: onDismiss)
         current = AnyView(
           current.alert(title, isPresented: binding) {
             if let dismissLabel {
-              Button(dismissLabel, role: .cancel, action: onDismiss)
+              Button(dismissLabel, role: .cancel) { response.choose(onDismiss) }
             }
-            Button(confirmLabel, role: isDestructive ? .destructive : nil, action: onConfirm)
+            Button(confirmLabel, role: isDestructive ? .destructive : nil) { response.choose(onConfirm) }
           } message: {
             Text(message)
           }
@@ -750,10 +795,8 @@ public struct DazzMobileSwiftUIView: View {
         let onSelect,
         let onDismiss
       ):
-        let binding = Binding<Bool>(
-          get: { isPresented },
-          set: { next in if !next { onDismiss() } }
-        )
+        let response = MobileDialogResponse()
+        let binding = response.binding(isPresented: isPresented, onDismiss: onDismiss)
         current = AnyView(
           current.confirmationDialog(
             title ?? "",
@@ -765,10 +808,10 @@ public struct DazzMobileSwiftUIView: View {
                 item,
                 role: idx == destructiveIndex ? .destructive : nil
               ) {
-                onSelect(idx)
+                response.choose { onSelect(idx) }
               }
             }
-            Button(cancelLabel, role: .cancel, action: onDismiss)
+            Button(cancelLabel, role: .cancel) { response.choose(onDismiss) }
           } message: {
             if !message.isEmpty {
               Text(message)
