@@ -167,6 +167,7 @@ public struct DazzMobileSwiftUIView: View {
         }
       }
       #if os(iOS)
+      .mobileGroupedList()
       .scrollDismissesKeyboard(.interactively)
       #endif
       .environment(\.dazzMobileInsideList, true)

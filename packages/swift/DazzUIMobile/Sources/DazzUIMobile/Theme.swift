@@ -59,6 +59,24 @@ private struct MobileThemeModifier: ViewModifier {
   }
 }
 
+#if os(iOS)
+private struct MobileGroupedListModifier: ViewModifier {
+  @Environment(\.mobilePalette) private var palette
+  @Environment(\.mobileThemeVariant) private var variant
+
+  func body(content: Content) -> some View {
+    content
+      .listStyle(.insetGrouped)
+      .scrollContentBackground(variant == .tinted ? .hidden : .automatic)
+      .background {
+        if variant == .tinted {
+          palette.grouped.ignoresSafeArea()
+        }
+      }
+  }
+}
+#endif
+
 private struct MobileBackgroundModifier: ViewModifier {
   @Environment(\.mobilePalette) private var palette
 
@@ -95,6 +113,13 @@ public extension View {
   ) -> some View {
     mobileTheme(family, colorScheme: mode.colorScheme, variant: variant)
   }
+
+  #if os(iOS)
+  /// Tint only the list canvas. SwiftUI owns row backgrounds, separators and materials.
+  func mobileGroupedList() -> some View {
+    modifier(MobileGroupedListModifier())
+  }
+  #endif
 
   /// Paint a screen or scrollable container with the active theme's
   /// `colorSurface`, hiding the system scroll background. Useful inside a

@@ -23,6 +23,10 @@ private struct ArkUIRenderContext {
     )
   }
 
+  var surfaces: MobileListSurfaces {
+    MobileListSurfaces(ark: scheme, dark: dark)
+  }
+
   func withInsideList(_ inside: Bool) -> ArkUIRenderContext {
     ArkUIRenderContext(
       family: family,
@@ -72,7 +76,7 @@ private struct ArkUIRenderContext {
 
 /// Renders a cross-platform ``DazzMobileNode`` tree directly into `SwiftArkUI`
 /// native HarmonyOS ArkUI elements fed by `ds`-generated `MobileArkUIColorScheme`
-/// `WithTheme` tokens (zero color guessing).
+/// `WithTheme` roles with separate page and grouped surfaces.
 public func renderDazzMobileToArkUI(_ node: DazzMobileNode) -> any ArkUIElement {
   renderArkUINode(node, context: .default)
 }
@@ -108,10 +112,10 @@ private func renderArkUINode(
       iconSecondary: scheme.iconSecondary,
       iconEmphasize: scheme.iconEmphasize,
       iconOnPrimary: scheme.iconOnPrimary,
-      backgroundPrimary: scheme.backgroundPrimary,
+      backgroundPrimary: nextContext.surfaces.page,
       backgroundSecondary: scheme.backgroundSecondary,
       backgroundTertiary: scheme.backgroundTertiary,
-      compBackgroundPrimary: scheme.compBackgroundPrimary,
+      compBackgroundPrimary: nextContext.surfaces.card,
       compBackgroundSecondary: scheme.compBackgroundSecondary,
       compBackgroundTertiary: scheme.compBackgroundTertiary,
       compDivider: scheme.compDivider
@@ -177,7 +181,14 @@ private func renderArkUINode(
           }
         )
       }
-      return ListItemGroup(header: header, space: 8) {
+      let grouped = contentNodes.needsSectionSurface
+      let rows = grouped && contentNodes.onlyListRows
+      var modifier = ArkUIModifier.empty
+      if grouped {
+        modifier = modifier.backgroundColor(context.surfaces.card).borderRadius(16)
+        if !rows { modifier = modifier.padding(16) }
+      }
+      return ListItemGroup(header: header, space: rows ? 0 : 8, modifier: modifier) {
         ArkUIGroup(groupChildren)
       }
     }

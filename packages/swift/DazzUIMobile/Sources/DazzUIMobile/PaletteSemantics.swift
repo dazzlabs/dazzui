@@ -132,8 +132,21 @@ public extension Palette {
   /// Translucent chrome surface for floating tab bars and navigation bars.
   var floatingChrome: Color { colorSurfaceChrome }
 
-  /// Grouped screen background (`colorSurface`).
-  var grouped: Color { colorSurface }
+  /// Keep the canvas below the native dark grouped row, even for imported
+  /// palettes with a mid-grey background. Generated colours use sRGB.
+  var grouped: Color {
+    guard isDark, let rgba = colorCanvas.cgColor?.components, rgba.count == 4 else {
+      return colorCanvas
+    }
+    let peak = max(rgba[0], rgba[1], rgba[2])
+    let limit: CGFloat = 18 / 255
+    guard peak > limit else { return colorCanvas }
+    let scale = limit / peak
+    return Color(
+      .sRGB, red: Double(rgba[0] * scale), green: Double(rgba[1] * scale),
+      blue: Double(rgba[2] * scale), opacity: Double(rgba[3])
+    )
+  }
 
   /// Grouped list row background (`colorSurfaceMuted`).
   var cell: Color { colorSurfaceMuted }

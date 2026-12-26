@@ -121,7 +121,7 @@ private struct ComponentsTabView: View {
         }
       }
       #if os(iOS)
-      .listStyle(.insetGrouped)
+      .mobileGroupedList()
       #endif
       .navigationTitle("Components")
       .searchable(text: $searchText, prompt: "Search components")

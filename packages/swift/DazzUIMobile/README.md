@@ -39,6 +39,12 @@ to override light or dark, and `variant:` (via ``ThemeVariant``) to choose
 between `.tinted` (family-tinted surfaces) and `.minimal` (neutral surfaces
 with family accents). Place `.mobileTheme` on the scene's root view so
 navigation and presentations inherit it.
+
+On iOS, apply `.mobileGroupedList()` to a `List` for inset groups with system
+row backgrounds and separators. Tinted uses a family canvas behind the
+groups, limiting dark canvas brightness so rows remain distinct. Minimal
+keeps the system list background.
+
 Use the palette for app-owned content such as colour samples and status
 indicators. The optional `.mobileBackground()` modifier explicitly paints a
 custom surface and hides the scroll background. Leave it off standard lists

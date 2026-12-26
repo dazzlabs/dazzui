@@ -12,7 +12,12 @@ private extension NativeNode {
     NativeNode(nodeId: nodeId, kindId: kindId, props: props.map { prop in
       if case .color = prop.value { return NativeProp(propId: prop.propId, value: .color(0)) }
       return prop
-    }, modifiers: modifiers, slots: slots.map {
+    }, modifiers: modifiers.map { modifier in
+      NativeModifierOp(modifierId: modifier.modifierId, args: modifier.args.map { value in
+        if case .color = value { return .color(0) }
+        return value
+      })
+    }, slots: slots.map {
       NativeSlot(slotId: $0.slotId, children: $0.children.map(\.withoutColors))
     }, children: children.map(\.withoutColors))
   }
@@ -36,6 +41,34 @@ private extension NativeNode {
 }
 
 final class RendererParityTests: XCTestCase {
+  private func assertDistinctSurfaces(_ surfaces: MobileListSurfaces) {
+    XCTAssertEqual(surfaces.page >> 24, 255)
+    XCTAssertEqual(surfaces.card >> 24, 255)
+    for shift in [0, 8, 16] {
+      let page = Int((surfaces.page >> shift) & 255)
+      let card = Int((surfaces.card >> shift) & 255)
+      XCTAssertGreaterThanOrEqual(card - page, 8)
+    }
+  }
+
+  func testExplicitCardDoesNotGetAnotherGroupSurface() throws {
+    let tree = DazzMobileList {
+      DazzMobileSection(header: "Profile") {
+        DazzMobileCard {
+          DazzMobileButton("Edit") {}
+        }
+      }
+    }
+    let compose = ComposeSession { renderDazzMobileToCompose(tree) }
+    let material = try XCTUnwrap(compose.render().root)
+    XCTAssertEqual(material.nodes(ComposeKindID.card).count, 1)
+
+    let ark = ArkUISession { renderDazzMobileToArkUI(tree) }
+    let group = try XCTUnwrap(ark.render().root?.nodes(ArkUIKindID.listItemGroup).first)
+    XCTAssertFalse(group.modifiers.contains { $0.modifierId == ArkUIModifierID.backgroundColor })
+    XCTAssertEqual(group.nodes(ArkUIKindID.button).count, 1)
+  }
+
   func testChangingPalettePreservesNativeControlsAndLayout() throws {
     var materialContent: [NativeNode]?
     var harmonyContent: [NativeNode]?
@@ -45,7 +78,9 @@ final class RendererParityTests: XCTestCase {
           let tree = DazzMobileThemeScope(family: family, dark: dark, variant: variant, iconPack: .phosphor) {
             DazzMobileScreen(title: "Settings") {
               DazzMobileList {
-                DazzMobileListItem(title: "Profile", subtitle: "Name", trailingText: "Open")
+                DazzMobileSection {
+                  DazzMobileListItem(title: "Profile", subtitle: "Name", trailingText: "Open")
+                }
                 DazzMobileButton("Continue") {}
                 DazzMobileFlow {
                   DazzMobileChip("Inbox", selected: true) {}
@@ -59,7 +94,13 @@ final class RendererParityTests: XCTestCase {
           let material = try XCTUnwrap(compose.render().root?.nodes(ComposeKindID.theme).first)
           let materialColors = family.materialColorScheme(isDark: dark, variant: variant)
           XCTAssertEqual(material.prop(ComposePropID.primary), .color(materialColors.primary))
-          XCTAssertEqual(material.prop(ComposePropID.surface), .color(materialColors.surface))
+          let materialSurfaces = MobileListSurfaces(material: materialColors, dark: dark)
+          assertDistinctSurfaces(materialSurfaces)
+          XCTAssertEqual(material.prop(ComposePropID.background), .color(materialSurfaces.page))
+          XCTAssertEqual(material.prop(ComposePropID.surface), .color(materialSurfaces.card))
+          XCTAssertEqual(material.prop(ComposePropID.surfaceContainerHighest), .color(materialSurfaces.card))
+          let card = try XCTUnwrap(material.nodes(ComposeKindID.card).first)
+          XCTAssertEqual(card.nodes(ComposeKindID.listItem).count, 1)
           XCTAssertEqual(material.nodes(ComposeKindID.button).count, 1)
           XCTAssertEqual(material.nodes(ComposeKindID.listItem).count, 1)
           XCTAssertEqual(material.nodes(ComposeKindID.flowRow).count, 1)
@@ -75,7 +116,13 @@ final class RendererParityTests: XCTestCase {
           let harmony = try XCTUnwrap(ark.render().root?.nodes(ArkUIKindID.theme).first)
           let arkColors = family.arkUIColorScheme(isDark: dark, variant: variant)
           XCTAssertEqual(harmony.prop(ArkUIPropID.brand), .color(arkColors.brand))
-          XCTAssertEqual(harmony.prop(ArkUIPropID.backgroundPrimary), .color(arkColors.backgroundPrimary))
+          let arkSurfaces = MobileListSurfaces(ark: arkColors, dark: dark)
+          assertDistinctSurfaces(arkSurfaces)
+          XCTAssertEqual(harmony.prop(ArkUIPropID.backgroundPrimary), .color(arkSurfaces.page))
+          XCTAssertEqual(harmony.prop(ArkUIPropID.compBackgroundPrimary), .color(arkSurfaces.card))
+          let group = try XCTUnwrap(harmony.nodes(ArkUIKindID.listItemGroup).first)
+          let fill = group.modifiers.first { $0.modifierId == ArkUIModifierID.backgroundColor }
+          XCTAssertEqual(fill?.args, [.color(arkSurfaces.card)])
           XCTAssertEqual(harmony.nodes(ArkUIKindID.button).count, 1)
           // ArkUI wraps the profile, button, flow and editor in separate ListItems.
           XCTAssertEqual(harmony.nodes(ArkUIKindID.listItem).count, 4)

@@ -72,7 +72,7 @@ private struct ComposeRenderContext {
 
 /// Renders a cross-platform ``DazzMobileNode`` tree directly into `SwiftCompose`
 /// native Jetpack Compose Material 3 elements fed by `ds`-generated
-/// `MobileMaterialColorScheme` tokens (zero color guessing).
+/// `MobileMaterialColorScheme` roles with separate page and grouped surfaces.
 public func renderDazzMobileToCompose(_ node: DazzMobileNode) -> any ComposeElement {
   renderComposeNode(node, context: .default)
 }
@@ -84,6 +84,7 @@ private func renderComposeNode(
   switch node {
   case .themeScope(let family, let dark, let variant, let iconPack, let children):
     let scheme = family.materialColorScheme(isDark: dark, variant: variant)
+    let surfaces = MobileListSurfaces(material: scheme, dark: dark)
     let nextContext = ComposeRenderContext(
       family: family,
       dark: dark,
@@ -111,9 +112,9 @@ private func renderComposeNode(
       onError: scheme.onError,
       errorContainer: scheme.errorContainer,
       onErrorContainer: scheme.onErrorContainer,
-      background: scheme.background,
+      background: surfaces.page,
       onBackground: scheme.onBackground,
-      surface: scheme.surface,
+      surface: surfaces.card,
       onSurface: scheme.onSurface,
       surfaceVariant: scheme.surfaceVariant,
       onSurfaceVariant: scheme.onSurfaceVariant,
@@ -121,7 +122,7 @@ private func renderComposeNode(
       surfaceContainerLow: scheme.surfaceContainerLow,
       surfaceContainer: scheme.surfaceContainer,
       surfaceContainerHigh: scheme.surfaceContainerHigh,
-      surfaceContainerHighest: scheme.surfaceContainerHighest,
+      surfaceContainerHighest: surfaces.card,
       outline: scheme.outline,
       outlineVariant: scheme.outlineVariant,
       modifier: .empty.fillMaxSize()
@@ -266,11 +267,19 @@ private func renderComposeNode(
         )
       )
     }
-    elements.append(
-      Column(verticalSpacing: 8, modifier: .empty.fillMaxWidth()) {
-        ComposeGroup(contentNodes.map { renderComposeNode($0, context: context) })
-      }
-    )
+    let grouped = context.insideScrollable && contentNodes.needsSectionSurface
+    let rows = grouped && contentNodes.onlyListRows
+    let section = Column(
+      verticalSpacing: rows ? 0 : 8,
+      modifier: grouped && !rows ? .empty.fillMaxWidth().padding(16) : .empty.fillMaxWidth()
+    ) {
+      ComposeGroup(contentNodes.map { renderComposeNode($0, context: context) })
+    }
+    if grouped {
+      elements.append(Card(variant: .filled, modifier: .empty.fillMaxWidth()) { section })
+    } else {
+      elements.append(section)
+    }
     if let footer, !footer.isEmpty {
       elements.append(
         Text(

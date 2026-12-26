@@ -111,15 +111,23 @@ role mapping may adapt foreground contrast and surface hierarchy. Icon pack
 selection is independent of the color scheme.
 
 - SwiftUI supplies action tint and publishes the palette for app content.
-  Lists, forms and sheets retain system backgrounds and materials. Use
-  Toggle and Picker for choices, native list rows inside a List and GroupBox
-  for standalone cards. Tab images are templates rendered from the chosen
+  Inset grouped lists keep system row backgrounds and separators. Tinted
+  lists use the family canvas behind the rows and limit its brightness in
+  dark mode. Minimal lists, forms and sheets keep system backgrounds and
+  materials. Use Toggle and Picker for choices, native list rows inside a
+  List and GroupBox for standalone cards. Tab images are templates rendered from the chosen
   vector pack at display scale.
 - Material 3 owns top app bar, navigation label and list item typography.
   Its built-in card variants and button styles own shapes and elevation.
+  Group plain list sections in a filled Card and keep headings outside.
 - ArkUI uses WithTheme colors, system button styles and the platform card
   defaults. Map tonal and outlined actions to the normal style. Selection
   stays visible through a checkmark independently of accent hue.
+  Plain sections draw their component background on the ListItemGroup.
+
+Keep page and group colors distinct in both appearances, including when
+the source palette maps both roles to the same color. Sections containing
+cards, grids, nested lists or swipe rows do not add a second surface.
 
 ### Shared interaction rules
 

@@ -44,6 +44,31 @@ final class PaletteTests: XCTestCase {
     }
   }
 
+  func testGroupedCanvasKeepsDarkRowsDistinctAcrossFamilies() throws {
+    for family in ThemeFamily.allCases {
+      for variant in ThemeVariant.allCases {
+        let light = family.palette(for: .light, variant: variant)
+        XCTAssertEqual(light.grouped, light.colorCanvas)
+        let dark = family.palette(for: .dark, variant: variant)
+        let canvas = try XCTUnwrap(dark.colorCanvas.cgColor?.components)
+        let grouped = try XCTUnwrap(dark.grouped.cgColor?.components)
+        guard canvas.count == 4, grouped.count == 4 else {
+          XCTFail("Expected sRGB canvas for \(family.rawValue)")
+          continue
+        }
+        let peak = try XCTUnwrap(canvas.prefix(3).max())
+        let adjustedPeak = try XCTUnwrap(grouped.prefix(3).max())
+        XCTAssertEqual(adjustedPeak, min(peak, 18 / 255), accuracy: 0.0001, family.rawValue)
+        for channel in 0..<3 {
+          XCTAssertEqual(grouped[channel] * peak, canvas[channel] * adjustedPeak, accuracy: 0.00001)
+        }
+        XCTAssertEqual(grouped[3], canvas[3])
+      }
+    }
+    let lime = ThemeFamily.lime.palette(for: .dark)
+    XCTAssertEqual(lime.grouped, lime.colorCanvas)
+  }
+
   func testLimeChangesItsAccentRampInDarkMode() {
     XCTAssertNotEqual(Palette.limeLight.colorPrimary, Palette.limeDark.colorPrimary)
   }
@@ -128,7 +153,6 @@ final class PaletteTests: XCTestCase {
 
         XCTAssertEqual(palette.separator, palette.colorBorder)
         XCTAssertEqual(palette.hairlineStrong, palette.colorBorderStrong)
-        XCTAssertEqual(palette.grouped, palette.colorSurface)
         XCTAssertEqual(palette.cell, palette.colorSurfaceMuted)
       }
     }
