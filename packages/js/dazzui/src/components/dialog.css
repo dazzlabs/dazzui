@@ -65,11 +65,13 @@
   flex-shrink: 0;
 }
 
-/* Give accents and descenders room inside the ellipsis clip. Borrow the
-   extra leading from the header padding and gap to keep both rows in place. */
+/* Allow glyphs to overhang the line box on all sides. Offset the padding
+   so both grid tracks and the ellipsis width stay unchanged. */
 .dz-dialog__header:is([data-has-leading], [data-has-trailing]) > .dz-dialog__title {
   line-height: var(--body-small-line-height);
-  margin-block: calc((1em - 1lh) / 2);
+  padding: var(--spacing-0-5);
+  margin-inline: calc(-1 * var(--spacing-0-5));
+  margin-block: calc((1em - 1lh) / 2 - var(--spacing-0-5));
 }
 
 .dz-dialog__header[data-has-leading] > .dz-dialog__title {

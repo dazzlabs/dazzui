@@ -592,17 +592,29 @@ test('Ellipsized dialog and preference titles keep accents and descenders', asyn
     // Remove just the clip on the same page. This compares the actual glyphs
     // without depending on a golden image or a particular system font.
     const titles = page.locator('.dz-dialog__title, .dz-preference-row__title')
-    const clipped = await page.screenshot()
-    const override = await page.addStyleTag({
-      content:
-        '.dz-dialog__title, .dz-preference-row__title { overflow: visible !important }',
-    })
-    const visible = await page.screenshot()
-    assert.ok(
-      clipped.equals(visible),
-      `missing title ink at ${deviceScaleFactor}x`
-    )
-    await override.evaluate(el => el.remove())
+    // A leading capital can extend past its advance, even when the system
+    // font on the current runner has no overhang.
+    for (const font of ['inherit', 'Arial, sans-serif']) {
+      const face =
+        font === 'inherit'
+          ? null
+          : await page.addStyleTag({
+              content: `.dz-dialog__title, .dz-preference-row__title { font-family: ${font} !important }`,
+            })
+      await page.evaluate(() => document.fonts.ready)
+      const clipped = await page.screenshot()
+      const override = await page.addStyleTag({
+        content:
+          '.dz-dialog__title, .dz-preference-row__title { overflow: visible !important }',
+      })
+      const visible = await page.screenshot()
+      assert.ok(
+        clipped.equals(visible),
+        `missing title ink for ${font} at ${deviceScaleFactor}x`
+      )
+      await override.evaluate(el => el.remove())
+      if (face) await face.evaluate(el => el.remove())
+    }
 
     const metrics = await titles.evaluateAll(nodes =>
       nodes.map(node => [
