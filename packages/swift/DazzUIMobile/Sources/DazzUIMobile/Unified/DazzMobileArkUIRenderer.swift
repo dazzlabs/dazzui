@@ -2,6 +2,8 @@
 import SwiftArkUI
 
 private struct ArkUIRenderContext {
+  let dark: Bool
+  let variant: ThemeVariant
   let iconPack: DazzMobileIconPack
   let scheme: MobileArkUIColorScheme
   let surfaces: ArkUISurfaces
@@ -9,6 +11,8 @@ private struct ArkUIRenderContext {
   var insideColumn = false
 
   init(family: ThemeFamily, dark: Bool, variant: ThemeVariant, iconPack: DazzMobileIconPack) {
+    self.dark = dark
+    self.variant = variant
     self.iconPack = iconPack
     scheme = family.arkUIColorScheme(isDark: dark, variant: variant)
     surfaces = ArkUISurfaces(scheme: scheme, dark: dark, variant: variant)
@@ -28,6 +32,13 @@ private struct ArkUIRenderContext {
     var copy = self
     copy.insideColumn = inside
     return copy
+  }
+
+  func cardAccent(_ accent: DazzMobileCardAccent) -> UInt32 {
+    switch accent {
+    case .family(let family): return family.arkUIColorScheme(isDark: dark, variant: variant).brand
+    case .tone(let tone): return toneColor(tone)
+    }
   }
 
   func toneColor(_ tone: DazzMobileTone) -> UInt32 {
@@ -127,10 +138,11 @@ private func renderArkUINode(
       ArkUIGroup(children.map { renderArkUINode($0, context: context) })
     }
 
-  case .list(let spacing, let children):
+  case .list(let spacing, let scrollKey, let children):
     let (contentNodes, modalNodes) = splitArkUIModals(children)
     let listContext = context.withInsideList(true)
     let listElement = List(
+      scrollKey: scrollKey,
       space: spacing,
       modifier: .empty.padding(horizontal: 16, vertical: 12)
     ) {
@@ -197,6 +209,8 @@ private func renderArkUINode(
           Text(trailingBadge, fontColor: context.scheme.fontEmphasize)
         } else if let trailingText, !trailingText.isEmpty {
           Text(trailingText, fontColor: context.scheme.fontSecondary)
+        } else if onTap != nil {
+          renderArkUIIcon(.chevronRight, size: 18, tone: .neutral, description: nil, context: context)
         } else {
           EmptyArkUIElement()
         }
@@ -248,7 +262,7 @@ private func renderArkUINode(
       maxLines: maxLines
     )
 
-  case .card(let variant, let selected, let accentColor, let onTap, let children):
+  case .card(let variant, let selected, let accent, let onTap, let children):
     let cardVariant: CardVariant
     switch variant {
     case .elevated: cardVariant = .elevated
@@ -261,11 +275,15 @@ private func renderArkUINode(
       modifier: .empty.widthPercent(100).padding(16)
     ) {
       Column(space: 8, alignItems: .start, modifier: .empty.widthPercent(100)) {
-        if selected {
-          renderArkUIIcon(.check, size: 24, tone: .accent, description: "Selected", context: context)
-        }
-        if let accentColor {
-          Divider(color: accentColor)
+        if let accent {
+          Row(space: 6, alignItems: .center, modifier: .empty.widthPercent(100).height(18)) {
+            Divider(color: context.cardAccent(accent), modifier: .empty.weight(1))
+            if selected {
+              renderArkUIIcon(.check, size: 18, tone: .accent, description: "Selected", context: context)
+            }
+          }
+        } else if selected {
+          renderArkUIIcon(.check, size: 18, tone: .accent, description: "Selected", context: context)
         }
         ArkUIGroup(children.map { renderArkUINode($0, context: context) })
       }
@@ -515,17 +533,19 @@ private func renderArkUINode(
       )
     }
 
-  case .datePicker(let label, let isoDate, let enabled, let onChange):
+  case .datePicker(let label, let isoDate, let compact, let enabled, let onChange):
+    let summary = label.isEmpty ? isoDate : "\(label): \(isoDate)"
     return Column(space: 6, alignItems: .start, modifier: .empty.widthPercent(100)) {
-      if !label.isEmpty {
+      if !compact && !label.isEmpty {
         Text(
-          "\(label): \(isoDate)",
+          summary,
           fontSize: 14,
           fontWeight: .medium,
           fontColor: context.scheme.fontSecondary
         )
       }
       DatePicker(
+        dialogLabel: compact ? summary : nil,
         epochSeconds: DazzMobileDateCodec.epochSeconds(fromISODate: isoDate),
         enabled: enabled,
         modifier: .empty.widthPercent(100),

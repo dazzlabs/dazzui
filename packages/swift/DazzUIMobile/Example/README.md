@@ -42,10 +42,12 @@ device UUID from `xcrun simctl list devices booted`.
 
 ## Contents
 
-- **Catalog** includes search, ten component modules, an interactive
-  inspector, and examples of validation and modal presentation.
+- **Catalog** keeps the search query and list position when returning from
+  a module. The ten modules share a collapsible inspector. On iOS, swipe
+  from the leading edge or tap the system back button to return.
 - **Flows** includes a release form and a queue with loading, empty,
-  error and populated states.
+  error and populated states. Tap Ship Date for the native picker.
+  Select & Date retains the standalone picker example.
 - **Adaptive** shows responsive grids and a choice of column widths.
 - **Themes** switches light and dark appearance, Tinted and Minimal
   surfaces, theme families, and Phosphor and Lucide icons.

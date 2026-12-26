@@ -134,6 +134,7 @@ public final class UnifiedGalleryModel {
   public var toastRevision: Int = 0
 
   // Catalog Inspector state
+  public private(set) var inspectorExpanded = true
   public var inspectorDisabled: Bool = false
   public var inspectorLoading: Bool = false
 
@@ -297,6 +298,12 @@ public final class UnifiedGalleryModel {
     resetTransientState()
     activeCatalogPage = nil
     lastAction = "Back to Catalog"
+    notify()
+  }
+
+  public func setInspectorExpanded(_ expanded: Bool) {
+    guard inspectorExpanded != expanded else { return }
+    inspectorExpanded = expanded
     notify()
   }
 
@@ -720,7 +727,12 @@ public func buildUnifiedGallery(_ model: UnifiedGalleryModel) -> DazzMobileNode 
       selectedIndex: model.selectedTab,
       onSelect: { model.setTab($0) }
     ) {
-      DazzMobileTab(id: "catalog", title: "Catalog", icon: .grid) {
+      DazzMobileTab(
+        id: "catalog", title: "Catalog", icon: .grid,
+        destination: model.activeCatalogPage.map {
+          buildCatalogDetailPage($0, model: model, themeSummary: themeSummary)
+        }
+      ) {
         buildCatalogTab(model, themeSummary: themeSummary)
       }
 
@@ -745,10 +757,6 @@ private func buildCatalogTab(
   _ model: UnifiedGalleryModel,
   themeSummary: String
 ) -> DazzMobileNode {
-  if let activePage = model.activeCatalogPage {
-    return buildCatalogDetailPage(activePage, model: model, themeSummary: themeSummary)
-  }
-
   let categories = ["Actions", "Selection", "Feedback & Ranges", "Inputs & Pickers", "Presentations", "Display"]
   let matchingPages = UnifiedCatalogPage.allCases.filter { page in
     matchesQuery(model.searchQuery, keywords: "\(page.title) \(page.category) \(page.subtitle) \(page.keywords)")
@@ -761,7 +769,7 @@ private func buildCatalogTab(
     toastMessage: model.selectedTab == 0 ? model.toastMessage : nil,
     toastRevision: model.toastRevision
   ) {
-    DazzMobileList(spacing: 14) {
+    DazzMobileList(spacing: 14, scrollKey: "catalog") {
       DazzMobileSearchField(
         query: model.searchQuery,
         placeholder: "Search components",
@@ -809,7 +817,6 @@ private func buildCatalogTab(
                   title: page.title,
                   subtitle: page.subtitle,
                   leadingIcon: page.icon,
-                  trailingText: "Open",
                   onTap: { model.openCatalogPage(page) }
                 )
               }
@@ -841,21 +848,23 @@ private func buildCatalogDetailPage(
     toastRevision: model.toastRevision
   ) {
     DazzMobileList(spacing: 14) {
-      DazzMobileSection(
-        header: "Interactive Inspector",
-        footer: "Toggle control states and live icon pack without leaving this module."
-      ) {
-        DazzMobileSwitch("Disabled", isOn: model.inspectorDisabled) {
-          model.setInspectorDisabled($0)
-        }
-        DazzMobileSwitch("Loading", isOn: model.inspectorLoading) {
-          model.setInspectorLoading($0)
-        }
-        DazzMobileSegmented(
-          options: ["Phosphor", "Lucide"],
-          selectedIndex: model.iconPack == .lucide ? 1 : 0
+      DazzMobileSection {
+        DazzMobileDisclosure(
+          "Interactive Inspector", expanded: model.inspectorExpanded,
+          onChange: model.setInspectorExpanded
         ) {
-          model.setIconPack($0 == 1 ? .lucide : .phosphor)
+          DazzMobileSwitch("Disabled", isOn: model.inspectorDisabled) {
+            model.setInspectorDisabled($0)
+          }
+          DazzMobileSwitch("Loading", isOn: model.inspectorLoading) {
+            model.setInspectorLoading($0)
+          }
+          DazzMobileSegmented(
+            options: ["Phosphor", "Lucide"],
+            selectedIndex: model.iconPack == .lucide ? 1 : 0
+          ) {
+            model.setIconPack($0 == 1 ? .lucide : .phosphor)
+          }
         }
       }
 
@@ -1186,7 +1195,8 @@ private func buildFlowsTab(_ model: UnifiedGalleryModel) -> DazzMobileNode {
 
           DazzMobileDatePicker(
             label: "Ship Date",
-            isoDate: model.releaseDate
+            isoDate: model.releaseDate,
+            compact: true
           ) {
             model.setReleaseDate($0)
           }
@@ -1283,7 +1293,6 @@ private func buildAdaptiveTab(
   _ model: UnifiedGalleryModel,
   themeSummary: String
 ) -> DazzMobileNode {
-  let scheme = model.family.materialColorScheme(isDark: model.isDark, variant: model.variant)
   let cards: [AdaptiveShowcaseCard] = [
     AdaptiveShowcaseCard(title: "Primary", detail: "Action fill & active selection", role: "Accent", icon: .palette, tone: .accent),
     AdaptiveShowcaseCard(title: "Surfaces", detail: "Paper, cell & container hierarchy", role: "Neutral", icon: .folder, tone: .neutral),
@@ -1291,15 +1300,6 @@ private func buildAdaptiveTab(
     AdaptiveShowcaseCard(title: "Notice", detail: "Informational hints & metadata", role: "Info", icon: .info, tone: .info),
     AdaptiveShowcaseCard(title: "Caution", detail: "Attention states & throttles", role: "Warning", icon: .warning, tone: .warning),
     AdaptiveShowcaseCard(title: "Critical", detail: "Validation errors & destructive", role: "Danger", icon: .danger, tone: .danger),
-  ]
-
-  let cardAccents: [UInt32] = [
-    scheme.primary,
-    scheme.secondary,
-    scheme.primaryContainer,
-    scheme.tertiary,
-    scheme.tertiaryContainer,
-    scheme.error,
   ]
 
   return DazzMobileNavigationPage(
@@ -1335,7 +1335,7 @@ private func buildAdaptiveTab(
           DazzMobileCard(
             variant: .outlined,
             selected: isSelected,
-            accentColor: cardAccents[index],
+            accent: .tone(item.tone),
             onTap: { model.selectAdaptiveCard(index, title: item.title) }
           ) {
             DazzMobileRow(spacing: 6) {
@@ -1401,19 +1401,15 @@ private func buildThemesTab(
         DazzMobileGrid(columns: 2, spacing: 10) {
           for candidate in ThemeFamily.drawn {
             let isSelected = candidate == model.family
-            let accentArgb = candidate.materialColorScheme(
-              isDark: model.isDark,
-              variant: model.variant
-            ).primary
             DazzMobileCard(
               variant: .outlined,
               selected: isSelected,
-              accentColor: accentArgb,
+              accent: .family(candidate),
               onTap: { model.setFamily(candidate) }
             ) {
               DazzMobileRow(spacing: 6) {
                 DazzMobileIcon(
-                  isSelected ? .checkCircle : .palette,
+                  .palette,
                   size: 16,
                   tone: isSelected ? .accent : .neutral
                 )

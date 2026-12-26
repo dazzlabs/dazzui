@@ -242,7 +242,7 @@ final class UnifiedMobileTests: XCTestCase {
         onChange("Hello")
         onSubmit?()
       case .select(_, _, _, _, _, _, let onSelect): onSelect(1)
-      case .datePicker(_, _, _, let onChange): onChange("2026-07-04")
+      case .datePicker(_, _, _, _, let onChange): onChange("2026-07-04")
       case .pullToRefresh(_, let onRefresh, _): onRefresh()
       case .swipeRow(let startLabel, let endLabel, let onStart, let onEnd, _):
         XCTAssertEqual(startLabel, "Approve")

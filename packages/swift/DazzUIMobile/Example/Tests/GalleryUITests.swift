@@ -31,6 +31,41 @@ final class GalleryUITests: XCTestCase {
     select("Archive", expecting: "Context: Archive")
   }
 
+  func testInteractiveBackRestoresCatalog() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launch()
+    let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Buttons")).firstMatch
+    XCTAssertTrue(row.waitForExistence(timeout: 10))
+    row.tap()
+    XCTAssertTrue(app.buttons["Filled +1"].waitForExistence(timeout: 5))
+    let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.006, dy: 0.48))
+    let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.48))
+    start.press(forDuration: 0.05, thenDragTo: end)
+    XCTAssertTrue(app.navigationBars["Catalog"].waitForExistence(timeout: 5))
+    XCTAssertTrue(row.waitForExistence(timeout: 5))
+  }
+
+  func testSelectedChipLabelsAndInspector() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launch()
+    let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Segmented & Chips")).firstMatch
+    XCTAssertTrue(app.navigationBars["Catalog"].waitForExistence(timeout: 10))
+    if !row.isHittable { app.swipeUp() }
+    XCTAssertTrue(row.waitForExistence(timeout: 5))
+    row.tap()
+    let inspector = app.buttons["Interactive Inspector"]
+    XCTAssertTrue(inspector.waitForExistence(timeout: 5), app.debugDescription)
+    inspector.tap()
+    XCTAssertFalse(app.switches["Disabled"].exists)
+    for label in ["Native", "Themed"] {
+      let chip = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+      XCTAssertTrue(chip.waitForExistence(timeout: 5), app.debugDescription)
+      XCTAssertGreaterThan(chip.frame.width, chip.frame.height)
+    }
+  }
+
   func testLaunchesSharedCatalog() {
     continueAfterFailure = false
     let app = XCUIApplication()
@@ -46,7 +81,7 @@ final class GalleryUITests: XCTestCase {
     XCTAssertTrue(buttons.waitForExistence(timeout: 5))
     buttons.tap()
     XCTAssertTrue(app.buttons["Filled +1"].waitForExistence(timeout: 5))
-    app.navigationBars.buttons["Back"].tap()
+    app.navigationBars.buttons.firstMatch.tap()
     XCTAssertTrue(app.navigationBars["Catalog"].waitForExistence(timeout: 5))
   }
 }

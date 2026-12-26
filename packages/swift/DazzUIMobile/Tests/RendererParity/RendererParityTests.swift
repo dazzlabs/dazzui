@@ -181,6 +181,23 @@ final class RendererParityTests: XCTestCase {
   }
 
   @MainActor
+  func testListRestorationAndDatePresentation() throws {
+    let list = DazzMobileList(scrollKey: "orders") {
+      DazzMobileDatePicker(label: "Ship", isoDate: "2028-02-29", compact: true) { _ in }
+      DazzMobileDatePicker(label: "Inline", isoDate: "2028-02-29") { _ in }
+    }
+    let compose = ComposeSession { renderDazzMobileToCompose(list) }
+    let ark = ArkUISession { renderDazzMobileToArkUI(list) }
+    let android = try XCTUnwrap(compose.render().root)
+    let harmony = try XCTUnwrap(ark.render().root)
+    XCTAssertEqual(android.prop(ComposePropID.scrollKey), .string("orders"))
+    XCTAssertEqual(harmony.prop(ArkUIPropID.scrollKey), .string("orders"))
+    let expected: [NativeValue?] = [.string("Ship: 2028-02-29"), nil]
+    XCTAssertEqual(android.nodes(ComposeKindID.datePicker).map { $0.prop(ComposePropID.dialogLabel) }, expected)
+    XCTAssertEqual(harmony.nodes(ArkUIKindID.datePicker).map { $0.prop(ArkUIPropID.dialogLabel) }, expected)
+  }
+
+  @MainActor
   func testFilteredSelectionAndDisabledDate() async throws {
     var selected: [Int] = []
     var dates: [String] = []
@@ -382,7 +399,7 @@ final class RendererParityTests: XCTestCase {
       XCTAssertTrue(session.dispatchEvent(NativeHostEvent(sessionEpoch: host.sessionEpoch,
         nodeId: item.nodeId, propId: 0, handlerToken: token)))
       var detail = try update()
-      XCTAssertTrue(detail.contains("Interactive Inspector"), page.title)
+      XCTAssertTrue(detail.contains("Interactive Inspector ▴"), page.title)
       if page == .actions {
         XCTAssertEqual(detail.nodes(link).count, 2)
         let actions = detail.nodes(menu)

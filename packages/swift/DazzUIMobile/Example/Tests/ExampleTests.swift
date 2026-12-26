@@ -59,6 +59,32 @@ final class ExampleTests: XCTestCase {
     XCTAssertEqual(try rows().count, UnifiedCatalogPage.allCases.count)
   }
 
+  func testCatalogRetainsFilteredRootAndInspectorState() throws {
+    let model = UnifiedGalleryModel()
+    model.setSearchQuery("multiline")
+    model.openCatalogPage(.textInput)
+    model.setInspectorDisabled(true)
+    guard case .themeScope(_, _, _, _, let content) = buildUnifiedGallery(model),
+          case .tabs(_, _, let tabs) = content.first,
+          let catalog = tabs.first,
+          case .screen("Catalog", _, _, _, _, _, let children) = catalog.root.first,
+          case .list(_, "catalog", let rows) = children.first,
+          case .searchField("multiline", _, _, _, _) = rows.first else {
+      return XCTFail("The filtered list must remain under the detail page")
+    }
+    let nodes = try XCTUnwrap(catalog.destination).flattenedNodes()
+    let toggle = try XCTUnwrap(nodes.compactMap { node -> ((Bool) -> Void)? in
+      guard case .disclosure("Interactive Inspector", true, _, let change, _) = node else { return nil }
+      return change
+    }.first)
+    toggle(false)
+    XCTAssertFalse(model.inspectorExpanded)
+    XCTAssertTrue(model.inspectorDisabled)
+    model.closeCatalogPage()
+    XCTAssertEqual(model.searchQuery, "multiline")
+    XCTAssertFalse(model.inspectorExpanded)
+  }
+
   func testSwitchingTabsClearsOnlyTransientState() {
     let model = UnifiedGalleryModel()
     model.openCatalogPage(.textInput)

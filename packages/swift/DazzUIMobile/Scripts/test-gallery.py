@@ -79,6 +79,40 @@ class Gallery:
         self.shell(*command, (left + right) // 2, (top + bottom) // 2)
         time.sleep(0.8)
 
+    def back(self):
+        self.guard()
+        if self.android:
+            self.shell("input", "keyevent", "KEYCODE_BACK")
+        else:
+            self.shell("uitest", "uiInput", "keyEvent", "Back")
+        time.sleep(0.9)
+
+    def check_scrolled_return(self):
+        title = "Disclosure & Type"
+        for _ in range(5):
+            controls = self.expect("Adaptive", "Themes")
+            left, bottom, right, _ = map(int, re.findall(r"-?\d+", controls["Adaptive"]["bounds"]))
+            if title in controls:
+                _, top, _, end = map(int, re.findall(r"-?\d+", controls[title]["bounds"]))
+                if 0 < top < end < bottom:
+                    break
+            if not (0 <= left < right and bottom > 0):
+                raise RuntimeError("Invalid tab bounds")
+            x = (left + right) // 2
+            start, stop = int(bottom * 0.84), int(bottom * 0.33)
+            self.guard()
+            if self.android:
+                self.shell("input", "swipe", x, start, x, stop, 440)
+            else:
+                self.shell("uitest", "uiInput", "swipe", x, start, x, stop, 1900)
+            time.sleep(1)
+        else:
+            raise RuntimeError("Could not reach the last Catalog module")
+        self.tap(title)
+        self.expect("Typography")
+        self.back()
+        self.expect(title, "Display")
+
     def run(self):
         if self.android:
             self.shell("am", "start", "-S", "-W", "-n", PACKAGE + "/.MainActivity")
@@ -95,7 +129,17 @@ class Gallery:
         self.tap("Themes")
         self.tap("Catalog")
         self.expect("Choose action", "Menu: Pin")
-        print("PASS: launch, four tabs, action menu and preserved selection")
+        self.tap("Interactive Inspector ▴")
+        folded = self.expect("Interactive Inspector ▾")
+        if "Disabled" in folded or "Loading" in folded:
+            raise RuntimeError("Inspector controls stayed visible after collapse")
+        self.tap("Interactive Inspector ▾")
+        self.expect("Disabled", "Loading")
+        self.back()
+        self.check_scrolled_return()
+        self.tap("Flows")
+        self.expect("Ship Date: 2026-06-20", "Schedule Release")
+        print("PASS: launch, tabs, menu, inspector, scrolled return and compact release date")
 
 
 if __name__ == "__main__":

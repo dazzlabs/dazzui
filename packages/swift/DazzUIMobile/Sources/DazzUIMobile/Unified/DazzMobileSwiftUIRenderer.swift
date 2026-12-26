@@ -87,6 +87,8 @@ public struct DazzMobileSwiftUIView: View {
   public let node: DazzMobileNode
 
   @Environment(\.mobilePalette) private var palette
+  @Environment(\.colorScheme) private var colorScheme
+  @Environment(\.mobileThemeVariant) private var variant
   @Environment(\.dazzMobileIconPack) private var iconPack
   @Environment(\.displayScale) private var displayScale
   @Environment(\.dazzMobileInsideList) private var insideList
@@ -117,7 +119,7 @@ public struct DazzMobileSwiftUIView: View {
       )
       TabView(selection: selection) {
         ForEach(Array(tabs.enumerated()), id: \.element.id) { index, tab in
-          renderStack(tab.content)
+          renderTab(tab)
             .tabItem {
               Text(tab.title)
               tab.icon.tabImage(pack: iconPack, scale: displayScale)
@@ -126,41 +128,10 @@ public struct DazzMobileSwiftUIView: View {
         }
       }
 
-    case .screen(let title, let showBack, let onBack, let largeTitle, let toastMessage, let toastRevision, let children):
-      let (contentNodes, modalNodes) = splitModals(children)
-      let screenBase = NavigationStack {
-        renderStack(contentNodes)
-          .navigationTitle(title)
-          #if os(iOS)
-          .navigationBarTitleDisplayMode(largeTitle ? .large : .inline)
-          #endif
-          .toolbar {
-            if showBack {
-              ToolbarItem(placement: backToolbarPlacement) {
-                Button {
-                  onBack?()
-                } label: {
-                  DazzMobileVectorIconView(name: .chevronLeft, size: 18, pack: iconPack)
-                    .accessibilityLabel("Back")
-                }
-              }
-            }
-          }
-      }
-      .overlay(alignment: .bottom) {
-        if let toastMessage, !toastMessage.isEmpty {
-          Text(toastMessage)
-            .font(.callout)
-            .padding()
-            .background(.regularMaterial, in: Capsule())
-            .padding()
-            .allowsHitTesting(false)
-            .id(toastRevision)
-        }
-      }
-      attachModals(modalNodes, to: screenBase)
+    case .screen:
+      NavigationStack { page(node, nativeBack: false) }
 
-    case .list(_, let children):
+    case .list(_, _, let children):
       let (contentNodes, modalNodes) = splitModals(children)
       let listView = List {
         ForEach(Array(contentNodes.enumerated()), id: \.offset) { _, child in
@@ -208,12 +179,17 @@ public struct DazzMobileSwiftUIView: View {
         Spacer()
         if let trailingText, !trailingText.isEmpty {
           Text(trailingText).foregroundStyle(.secondary)
+        } else if onTap != nil && trailingBadge == nil {
+          DazzMobileVectorIconView(name: .chevronRight, size: 15, pack: iconPack)
+            .foregroundStyle(.tertiary)
+            .accessibilityHidden(true)
         }
       }
       .badge(trailingBadge.map { Text($0) })
 
       if let onTap {
-        Button(action: onTap) { rowContent }
+        Button(action: onTap) { rowContent.contentShape(Rectangle()) }
+          .buttonStyle(.plain)
       } else {
         rowContent
       }
@@ -259,19 +235,25 @@ public struct DazzMobileSwiftUIView: View {
         .foregroundStyle(tone.map { colorForTone($0) } ?? defaultTextColor(role))
         .lineLimit(maxLines)
 
-    case .card(_, let selected, let accentColor, let onTap, let children):
+    case .card(_, let selected, let accent, let onTap, let children):
       let (contentNodes, modalNodes) = splitModals(children)
       let contents = VStack(alignment: .leading) {
-        if let accentColor {
-          Circle().fill(argbToSwiftUIColor(accentColor)).frame(width: 10, height: 10)
+        if accent != nil || selected {
+          HStack {
+            if let accent {
+              Circle().fill(cardAccent(accent)).frame(width: 10, height: 10)
+            }
+            Spacer()
+            if selected {
+              DazzMobileVectorIconView(name: .check, size: 16, pack: iconPack)
+                .accessibilityLabel("Selected")
+                .foregroundStyle(.tint)
+            }
+          }
+          .frame(height: 16)
         }
         ForEach(Array(contentNodes.enumerated()), id: \.offset) { _, child in
           renderNode(child)
-        }
-        if selected {
-          DazzMobileVectorIconView(name: .check, size: 18, pack: iconPack)
-            .accessibilityLabel("Selected")
-            .foregroundStyle(.tint)
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -443,17 +425,17 @@ public struct DazzMobileSwiftUIView: View {
 
     case .chip(let label, let selected, let enabled, let icon, let onTap):
       Toggle(isOn: Binding(get: { selected }, set: { if $0 != selected { onTap() } })) {
-        if let icon {
-          Label {
-            Text(label)
-          } icon: {
+        HStack(spacing: 5) {
+          if let icon {
             DazzMobileVectorIconView(name: icon, size: 14, pack: iconPack)
+              .frame(width: 14, height: 14)
+              .accessibilityHidden(true)
           }
-        } else {
           Text(label)
         }
       }
       .toggleStyle(.button)
+      .fixedSize(horizontal: false, vertical: true)
       .disabled(!enabled)
 
     case .badge(let text, let tone, let containerColor, let contentColor):
@@ -527,7 +509,7 @@ public struct DazzMobileSwiftUIView: View {
       .pickerStyle(.menu)
       .disabled(!enabled || selection.index == nil)
 
-    case .datePicker(let label, let isoDate, let enabled, let onChange):
+    case .datePicker(let label, let isoDate, let compact, let enabled, let onChange):
       let binding = Binding<Date>(
         get: { isoDateToLocalDate(isoDate) },
         set: { date in
@@ -535,8 +517,13 @@ public struct DazzMobileSwiftUIView: View {
           if enabled && next != isoDate { onChange(next) }
         }
       )
-      DatePicker(label, selection: binding, displayedComponents: [.date])
+      let picker = DatePicker(label, selection: binding, displayedComponents: [.date])
         .disabled(!enabled)
+      if compact {
+        picker.datePickerStyle(.compact)
+      } else {
+        picker
+      }
 
     case .pullToRefresh(_, let onRefresh, let children):
       renderStack(children)
@@ -605,6 +592,71 @@ public struct DazzMobileSwiftUIView: View {
 
     case .group(let children):
       renderStack(children)
+    }
+  }
+
+  private func cardAccent(_ accent: DazzMobileCardAccent) -> Color {
+    switch accent {
+    case .family(let family): return family.palette(for: colorScheme, variant: variant).accent
+    case .tone(let tone): return colorForTone(tone)
+    }
+  }
+
+  @ViewBuilder
+  private func renderTab(_ tab: DazzMobileTab) -> some View {
+    if tab.root.count == 1, let root = tab.root.first, case .screen = root {
+      let presented = Binding(
+        get: { tab.destination != nil },
+        set: { visible in
+          if !visible, case .screen(_, _, let back, _, _, _, _) = tab.destination { back?() }
+        }
+      )
+      NavigationStack {
+        page(root, nativeBack: false)
+          .navigationDestination(isPresented: presented) {
+            if let detail = tab.destination {
+              page(detail, nativeBack: true)
+            }
+          }
+      }
+    } else {
+      renderStack(tab.content)
+    }
+  }
+
+  @ViewBuilder
+  private func page(_ screen: DazzMobileNode, nativeBack: Bool) -> some View {
+    if case .screen(let title, let showBack, let onBack, let largeTitle, let message, let revision, let children) = screen {
+      DazzMobileSwiftUIView(node: .group(children))
+        .navigationTitle(title)
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(largeTitle ? .large : .inline)
+        #endif
+        .toolbar {
+          if showBack && !nativeBack {
+            ToolbarItem(placement: backToolbarPlacement) {
+              Button {
+                onBack?()
+              } label: {
+                DazzMobileVectorIconView(name: .chevronLeft, size: 18, pack: iconPack)
+                  .accessibilityLabel("Back")
+              }
+            }
+          }
+        }
+        .overlay(alignment: .bottom) {
+          if let message, !message.isEmpty {
+            Text(message)
+              .font(.callout)
+              .padding()
+              .background(.regularMaterial, in: Capsule())
+              .padding()
+              .allowsHitTesting(false)
+              .id(revision)
+          }
+        }
+    } else {
+      DazzMobileSwiftUIView(node: screen)
     }
   }
 

@@ -310,6 +310,12 @@ public enum DazzMobileTextRole: String, CaseIterable, Equatable, Hashable, Senda
   case caption
 }
 
+/// Resolve swatches in the active renderer so a preview matches the applied theme.
+public enum DazzMobileCardAccent {
+  case family(ThemeFamily)
+  case tone(DazzMobileTone)
+}
+
 /// Semantic card elevation / outline variants.
 public enum DazzMobileCardVariant: String, CaseIterable, Equatable, Hashable, Sendable {
   case elevated
@@ -416,18 +422,25 @@ public struct DazzMobileTab {
   public let id: String
   public let title: String
   public let icon: DazzMobileIconName
-  public let content: [DazzMobileNode]
+  public let root: [DazzMobileNode]
+  /// A detail screen whose onBack action clears the destination in the owning model.
+  public let destination: DazzMobileNode?
+
+  /// Native single-screen hosts render the visible page. SwiftUI retains the root below it.
+  public var content: [DazzMobileNode] { destination.map { [$0] } ?? root }
 
   public init(
     id: String,
     title: String,
     icon: DazzMobileIconName,
+    destination: DazzMobileNode? = nil,
     @DazzMobileBuilder content: () -> [DazzMobileNode]
   ) {
     self.id = id
     self.title = title
     self.icon = icon
-    self.content = content()
+    self.destination = destination
+    self.root = content()
   }
 }
 
@@ -451,7 +464,7 @@ public indirect enum DazzMobileNode {
     children: [DazzMobileNode]
   )
   case tabs(selectedIndex: Int, onSelect: (Int) -> Void, tabs: [DazzMobileTab])
-  case list(spacing: Double, children: [DazzMobileNode])
+  case list(spacing: Double, scrollKey: String? = nil, children: [DazzMobileNode])
   case section(header: String?, footer: String?, children: [DazzMobileNode])
   case listItem(
     title: String,
@@ -474,7 +487,7 @@ public indirect enum DazzMobileNode {
   case card(
     variant: DazzMobileCardVariant,
     selected: Bool,
-    accentColor: UInt32?,
+    accent: DazzMobileCardAccent?,
     onTap: (() -> Void)?,
     children: [DazzMobileNode]
   )
@@ -582,6 +595,7 @@ public indirect enum DazzMobileNode {
   case datePicker(
     label: String,
     isoDate: String,
+    compact: Bool = false,
     enabled: Bool,
     onChange: (String) -> Void
   )
@@ -663,7 +677,7 @@ public extension DazzMobileNode {
     switch self {
     case .themeScope(_, _, _, _, let children),
       .screen(_, _, _, _, _, _, let children),
-      .list(_, let children),
+      .list(_, _, let children),
       .section(_, _, let children),
       .column(_, _, let children),
       .row(_, let children),
@@ -819,11 +833,13 @@ public func DazzMobileTabs(
   .tabs(selectedIndex: selectedIndex, onSelect: onSelect, tabs: tabs())
 }
 
+/// Give each restorable page a stable scrollKey unique within the session.
 public func DazzMobileList(
   spacing: Double = 12,
+  scrollKey: String? = nil,
   @DazzMobileBuilder content: () -> [DazzMobileNode]
 ) -> DazzMobileNode {
-  .list(spacing: spacing, children: content())
+  .list(spacing: spacing, scrollKey: scrollKey, children: content())
 }
 
 public func DazzMobileSection(
@@ -896,14 +912,14 @@ public func DazzMobileText(
 public func DazzMobileCard(
   variant: DazzMobileCardVariant = .outlined,
   selected: Bool = false,
-  accentColor: UInt32? = nil,
+  accent: DazzMobileCardAccent? = nil,
   onTap: (() -> Void)? = nil,
   @DazzMobileBuilder content: () -> [DazzMobileNode]
 ) -> DazzMobileNode {
   .card(
     variant: variant,
     selected: selected,
-    accentColor: accentColor,
+    accent: accent,
     onTap: onTap,
     children: content()
   )
@@ -1190,13 +1206,15 @@ public func DazzMobileSelect(
   )
 }
 
+/// In compact mode, open the system picker from a labelled date instead of embedding it.
 public func DazzMobileDatePicker(
   label: String,
   isoDate: String,
+  compact: Bool = false,
   enabled: Bool = true,
   onChange: @escaping (String) -> Void
 ) -> DazzMobileNode {
-  .datePicker(label: label, isoDate: isoDate, enabled: enabled, onChange: onChange)
+  .datePicker(label: label, isoDate: isoDate, compact: compact, enabled: enabled, onChange: onChange)
 }
 
 public func DazzMobilePullToRefresh(

@@ -2,6 +2,8 @@
 import SwiftCompose
 
 private struct ComposeRenderContext {
+  let dark: Bool
+  let variant: ThemeVariant
   let iconPack: DazzMobileIconPack
   let scheme: MobileMaterialColorScheme
   let surfaces: MaterialSurfaces
@@ -9,6 +11,8 @@ private struct ComposeRenderContext {
   var insideColumn = false
 
   init(family: ThemeFamily, dark: Bool, variant: ThemeVariant, iconPack: DazzMobileIconPack) {
+    self.dark = dark
+    self.variant = variant
     self.iconPack = iconPack
     scheme = family.materialColorScheme(isDark: dark, variant: variant)
     surfaces = MaterialSurfaces(scheme: scheme, dark: dark, variant: variant)
@@ -28,6 +32,13 @@ private struct ComposeRenderContext {
     var copy = self
     copy.insideColumn = inside
     return copy
+  }
+
+  func cardAccent(_ accent: DazzMobileCardAccent) -> UInt32 {
+    switch accent {
+    case .family(let family): return family.materialColorScheme(isDark: dark, variant: variant).primary
+    case .tone(let tone): return toneColor(tone)
+    }
   }
 
   func toneColor(_ tone: DazzMobileTone) -> UInt32 {
@@ -212,10 +223,11 @@ private func renderComposeNode(
       }
     )
 
-  case .list(let spacing, let children):
+  case .list(let spacing, let scrollKey, let children):
     let (contentNodes, modalNodes) = splitComposeModals(children)
     let listContext = context.withScrollable(true)
     let lazyList = LazyColumn(
+      scrollKey: scrollKey,
       verticalSpacing: spacing,
       modifier: .empty.fillMaxSize().padding(horizontal: 16, vertical: 12)
     ) {
@@ -306,6 +318,8 @@ private func renderComposeNode(
           )
         } else if let trailingText, !trailingText.isEmpty {
           Text(trailingText)
+        } else if onTap != nil {
+          renderComposeIcon(.chevronRight, size: 18, tone: .neutral, description: nil, context: context)
         } else {
           EmptyComposeElement()
         }
@@ -354,7 +368,7 @@ private func renderComposeNode(
       maxLines: maxLines
     )
 
-  case .card(let variant, let selected, let accentColor, let onTap, let children):
+  case .card(let variant, let selected, let accent, let onTap, let children):
     let cardVariant: CardVariant
     switch variant {
     case .elevated: cardVariant = .elevated
@@ -370,11 +384,15 @@ private func renderComposeNode(
         verticalSpacing: 8,
         modifier: .empty.fillMaxWidth().padding(16)
       ) {
-        if selected {
-          renderComposeIcon(.check, size: 24, tone: .accent, description: "Selected", context: context)
-        }
-        if let accentColor {
-          HorizontalDivider(color: accentColor)
+        if let accent {
+          Row(horizontalSpacing: 6, verticalAlignment: .centerVertically, modifier: .empty.fillMaxWidth().height(18)) {
+            HorizontalDivider(color: context.cardAccent(accent), modifier: .empty.weight(1))
+            if selected {
+              renderComposeIcon(.check, size: 18, tone: .accent, description: "Selected", context: context)
+            }
+          }
+        } else if selected {
+          renderComposeIcon(.check, size: 18, tone: .accent, description: "Selected", context: context)
         }
         ComposeGroup(children.map { renderComposeNode($0, context: context) })
       }
@@ -660,17 +678,19 @@ private func renderComposeNode(
       }
     }
 
-  case .datePicker(let label, let isoDate, let enabled, let onChange):
+  case .datePicker(let label, let isoDate, let compact, let enabled, let onChange):
+    let summary = label.isEmpty ? isoDate : "\(label): \(isoDate)"
     return Column(verticalSpacing: 6, modifier: .empty.fillMaxWidth()) {
-      if !label.isEmpty {
+      if !compact && !label.isEmpty {
         Text(
-          "\(label): \(isoDate)",
+          summary,
           fontSize: 14,
           fontWeight: .medium,
           color: context.scheme.onSurfaceVariant
         )
       }
       DatePicker(
+        dialogLabel: compact ? summary : nil,
         epochSeconds: DazzMobileDateCodec.epochSeconds(fromISODate: isoDate),
         enabled: enabled,
         modifier: .empty.fillMaxWidth(),
