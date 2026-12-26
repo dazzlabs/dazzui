@@ -397,18 +397,18 @@ public struct DazzMobileSwiftUIView: View {
             .font(.caption.weight(.medium))
             .foregroundStyle(palette.colorContentSecondary)
         }
-        let binding = Binding(get: { value }, set: { onChange($0) })
+        let binding = Binding(get: { value }, set: { if enabled { onChange($0) } })
         if isSecure {
           SecureField(placeholder, text: binding)
             .textFieldStyle(.roundedBorder)
             .submitLabel(mapSubmitLabel(submitAction))
-            .onSubmit { onSubmit?() }
+            .onSubmit { if enabled { onSubmit?() } }
             .disabled(!enabled)
         } else {
           TextField(placeholder, text: binding)
             .textFieldStyle(.roundedBorder)
             .submitLabel(mapSubmitLabel(submitAction))
-            .onSubmit { onSubmit?() }
+            .onSubmit { if enabled { onSubmit?() } }
             .disabled(!enabled)
         }
         if let errorText, !errorText.isEmpty {
@@ -428,11 +428,11 @@ public struct DazzMobileSwiftUIView: View {
           .foregroundStyle(palette.colorContentSubtle)
         TextField(
           placeholder,
-          text: Binding(get: { query }, set: { onQueryChange($0) })
+          text: Binding(get: { query }, set: { if enabled { onQueryChange($0) } })
         )
-        .disabled(!enabled)
+        .submitLabel(.search)
         .onSubmit {
-          onSubmit?(query)
+          if enabled { onSubmit?(query) }
         }
         if !query.isEmpty {
           Button {
@@ -444,6 +444,7 @@ public struct DazzMobileSwiftUIView: View {
           .buttonStyle(.plain)
         }
       }
+      .disabled(!enabled)
       .padding(.horizontal, 10)
       .padding(.vertical, 8)
       .background(palette.colorSurfaceInset, in: RoundedRectangle(cornerRadius: 10))

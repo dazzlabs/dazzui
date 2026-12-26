@@ -107,6 +107,9 @@ remain native to SwiftUI, Material 3, or ArkUI.
 - Tabs, radio groups, segmented controls and menu pickers display the nearest valid index. Empty pickers have
   no selection and are disabled. Rendering never writes a correction back to
   the model. Only a changed, in-range choice invokes `onSelect`.
+- Disabling a text or search field covers editing, submission and the clear
+  button. Late events from an earlier enabled render cannot change the model
+  once the disabled render has been applied.
 - A positive slider `steps` value counts intervals. For four intervals, SwiftUI
   and ArkUI use a quarter of the range as the step. Compose receives three
   interior positions. Zero requests a continuous slider, approximated on

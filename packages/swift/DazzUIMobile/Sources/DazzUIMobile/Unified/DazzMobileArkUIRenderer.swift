@@ -394,9 +394,9 @@ private func renderArkUINode(
         isSecure: isSecure,
         enabled: enabled,
         enterKeyType: mapArkUIEnterKeyType(submitAction),
-        onChange: onChange,
+        onChange: { if enabled { onChange($0) } },
         modifier: .empty.widthPercent(100),
-        onSubmit: onSubmit.map { handler in { _ in handler() } }
+        onSubmit: enabled ? onSubmit.map { handler in { _ in handler() } } : nil
       )
     }
 
@@ -405,9 +405,9 @@ private func renderArkUINode(
       value: query,
       placeholder: placeholder,
       enabled: enabled,
-      onChange: onQueryChange,
+      onChange: { if enabled { onQueryChange($0) } },
       modifier: .empty.widthPercent(100),
-      onSubmit: onSubmit
+      onSubmit: enabled ? onSubmit : nil
     )
 
   case .segmented(let options, let selectedIndex, let onSelect):

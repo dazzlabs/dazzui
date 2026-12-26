@@ -482,9 +482,9 @@ private func renderComposeNode(
       enabled: enabled,
       singleLine: true,
       imeAction: mapComposeImeAction(submitAction),
-      onSubmit: onSubmit.map { handler in { _ in handler() } },
+      onSubmit: enabled ? onSubmit.map { handler in { _ in handler() } } : nil,
       modifier: .empty.fillMaxWidth(),
-      onValueChange: onChange
+      onValueChange: { if enabled { onChange($0) } }
     )
 
   case .searchField(let query, let placeholder, let enabled, let onQueryChange, let onSubmit):
@@ -492,9 +492,9 @@ private func renderComposeNode(
       query: query,
       placeholder: placeholder,
       enabled: enabled,
-      onQueryChange: onQueryChange,
+      onQueryChange: { if enabled { onQueryChange($0) } },
       modifier: .empty.fillMaxWidth(),
-      onSearch: onSubmit
+      onSearch: enabled ? onSubmit : nil
     )
 
   case .segmented(let options, let selectedIndex, let onSelect):

@@ -114,6 +114,37 @@ final class RendererParityTests: XCTestCase {
   }
 
   @MainActor
+  func testDisabledEditorsIgnoreLateEvents() async throws {
+    let tree = DazzMobileNode.column(spacing: 8, alignment: .leading, children: [
+      .textField(label: "Title", value: "标题", placeholder: "", isSecure: false,
+                 errorText: nil, supportingText: nil, enabled: false, submitAction: .done,
+                 onChange: { _ in XCTFail("Disabled edit") }, onSubmit: { XCTFail("Disabled submit") }),
+      .searchField(query: "保留", placeholder: "", enabled: false,
+                   onQueryChange: { _ in XCTFail("Disabled search") },
+                   onSubmit: { _ in XCTFail("Disabled submit") }),
+    ])
+    let image = ImageRenderer(content: renderDazzMobileToSwiftUI(tree).frame(width: 390, height: 200))
+    XCTAssertNotNil(image.cgImage)
+
+    let compose = ComposeSession { renderDazzMobileToCompose(tree) }
+    let android = try XCTUnwrap(compose.render().root)
+    let editor = try XCTUnwrap(android.nodes(ComposeKindID.outlinedTextField).first)
+    let search = try XCTUnwrap(android.nodes(ComposeKindID.searchBar).first)
+    XCTAssertNil(editor.prop(ComposePropID.onSubmit))
+    XCTAssertNil(search.prop(ComposePropID.onSearch))
+    try editor.send(ComposePropID.onValueChange, .string("迟到"), to: compose)
+    try search.send(ComposePropID.onQueryChange, .string(""), to: compose)
+
+    let ark = ArkUISession { renderDazzMobileToArkUI(tree) }
+    let harmony = try XCTUnwrap(ark.render().root)
+    for kind in [ArkUIKindID.textInput, ArkUIKindID.search] {
+      let field = try XCTUnwrap(harmony.nodes(kind).first)
+      XCTAssertNil(field.prop(ArkUIPropID.onSubmit))
+      try field.send(ArkUIPropID.onChange, .string(""), to: ark)
+    }
+  }
+
+  @MainActor
   func testSliderIntervalsAndWriteBack() async throws {
     var values: [Double] = []
     let onChange: (Double) -> Void = { values.append($0) }
