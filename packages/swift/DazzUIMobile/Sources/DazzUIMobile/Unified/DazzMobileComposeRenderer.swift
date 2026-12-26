@@ -2,49 +2,32 @@
 import SwiftCompose
 
 private struct ComposeRenderContext {
-  let family: ThemeFamily
-  let dark: Bool
-  let variant: ThemeVariant
   let iconPack: DazzMobileIconPack
   let scheme: MobileMaterialColorScheme
-  let insideScrollable: Bool
-  let insideColumn: Bool
+  let surfaces: MaterialSurfaces
+  var insideScrollable = false
+  var insideColumn = false
+
+  init(family: ThemeFamily, dark: Bool, variant: ThemeVariant, iconPack: DazzMobileIconPack) {
+    self.iconPack = iconPack
+    scheme = family.materialColorScheme(isDark: dark, variant: variant)
+    surfaces = MaterialSurfaces(scheme: scheme, dark: dark, variant: variant)
+  }
 
   static var `default`: ComposeRenderContext {
-    let scheme = ThemeFamily.lime.materialColorScheme(isDark: false, variant: .tinted)
-    return ComposeRenderContext(
-      family: .lime,
-      dark: false,
-      variant: .tinted,
-      iconPack: .phosphor,
-      scheme: scheme,
-      insideScrollable: false,
-      insideColumn: false
-    )
+    ComposeRenderContext(family: .lime, dark: false, variant: .tinted, iconPack: .phosphor)
   }
 
-  func withScrollable(_ scrollable: Bool) -> ComposeRenderContext {
-    ComposeRenderContext(
-      family: family,
-      dark: dark,
-      variant: variant,
-      iconPack: iconPack,
-      scheme: scheme,
-      insideScrollable: scrollable,
-      insideColumn: insideColumn
-    )
+  func withScrollable(_ inside: Bool) -> ComposeRenderContext {
+    var copy = self
+    copy.insideScrollable = inside
+    return copy
   }
 
-  func withColumn(_ inColumn: Bool) -> ComposeRenderContext {
-    ComposeRenderContext(
-      family: family,
-      dark: dark,
-      variant: variant,
-      iconPack: iconPack,
-      scheme: scheme,
-      insideScrollable: insideScrollable,
-      insideColumn: inColumn
-    )
+  func withColumn(_ inside: Bool) -> ComposeRenderContext {
+    var copy = self
+    copy.insideColumn = inside
+    return copy
   }
 
   func toneColor(_ tone: DazzMobileTone) -> UInt32 {
@@ -83,17 +66,10 @@ private func renderComposeNode(
 ) -> any ComposeElement {
   switch node {
   case .themeScope(let family, let dark, let variant, let iconPack, let children):
-    let scheme = family.materialColorScheme(isDark: dark, variant: variant)
-    let surfaces = MobileListSurfaces(material: scheme, dark: dark)
     let nextContext = ComposeRenderContext(
-      family: family,
-      dark: dark,
-      variant: variant,
-      iconPack: iconPack,
-      scheme: scheme,
-      insideScrollable: false,
-      insideColumn: false
-    )
+      family: family, dark: dark, variant: variant, iconPack: iconPack)
+    let scheme = nextContext.scheme
+    let surfaces = nextContext.surfaces
     return Theme(
       darkTheme: dark,
       primary: scheme.primary,
@@ -112,19 +88,19 @@ private func renderComposeNode(
       onError: scheme.onError,
       errorContainer: scheme.errorContainer,
       onErrorContainer: scheme.onErrorContainer,
-      background: surfaces.page,
+      background: surfaces.surface,
       onBackground: scheme.onBackground,
-      surface: surfaces.card,
+      surface: surfaces.surface,
       onSurface: scheme.onSurface,
-      surfaceVariant: scheme.surfaceVariant,
+      surfaceVariant: surfaces.surfaceVariant,
       onSurfaceVariant: scheme.onSurfaceVariant,
-      surfaceContainerLowest: scheme.surfaceContainerLowest,
-      surfaceContainerLow: scheme.surfaceContainerLow,
-      surfaceContainer: scheme.surfaceContainer,
-      surfaceContainerHigh: scheme.surfaceContainerHigh,
-      surfaceContainerHighest: surfaces.card,
-      outline: scheme.outline,
-      outlineVariant: scheme.outlineVariant,
+      surfaceContainerLowest: surfaces.lowest,
+      surfaceContainerLow: surfaces.low,
+      surfaceContainer: surfaces.container,
+      surfaceContainerHigh: surfaces.high,
+      surfaceContainerHighest: surfaces.highest,
+      outline: surfaces.outline,
+      outlineVariant: surfaces.outlineVariant,
       modifier: .empty.fillMaxSize()
     ) {
       ComposeGroup(children.map { renderComposeNode($0, context: nextContext) })
@@ -276,7 +252,7 @@ private func renderComposeNode(
       ComposeGroup(contentNodes.map { renderComposeNode($0, context: context) })
     }
     if grouped {
-      elements.append(Card(variant: .filled, modifier: .empty.fillMaxWidth()) { section })
+      elements.append(Card(variant: rows ? .outlined : .filled, modifier: .empty.fillMaxWidth()) { section })
     } else {
       elements.append(section)
     }
@@ -554,14 +530,12 @@ private func renderComposeNode(
       indicator = LinearProgressIndicator(
         progress: normalized,
         color: tint,
-        trackColor: context.scheme.surfaceContainerHighest,
         modifier: .empty.fillMaxWidth()
       )
     case .circular:
       indicator = CircularProgressIndicator(
         progress: normalized,
-        color: tint,
-        trackColor: context.scheme.surfaceContainerHighest
+        color: tint
       )
     }
     guard let label, !label.isEmpty else {

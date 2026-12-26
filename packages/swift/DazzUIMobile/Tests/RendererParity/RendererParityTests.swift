@@ -41,13 +41,36 @@ private extension NativeNode {
 }
 
 final class RendererParityTests: XCTestCase {
-  private func assertDistinctSurfaces(_ surfaces: MobileListSurfaces) {
-    XCTAssertEqual(surfaces.page >> 24, 255)
-    XCTAssertEqual(surfaces.card >> 24, 255)
-    for shift in [0, 8, 16] {
-      let page = Int((surfaces.page >> shift) & 255)
-      let card = Int((surfaces.card >> shift) & 255)
-      XCTAssertGreaterThanOrEqual(card - page, 8)
+  /// Measure the native theme output independently of the palette calculation.
+  private func assertLevels(
+    _ node: NativeNode, _ roles: [(UInt16, Int)], variant: ThemeVariant
+  ) {
+    for (role, level) in roles {
+      guard case let .color(value) = node.prop(role) else {
+        XCTFail("Missing colour role \(role)")
+        continue
+      }
+      let channels = [16, 8, 0].map { Int((value >> $0) & 255) }
+      XCTAssertEqual(value >> 24, 255)
+      XCTAssertEqual(Double(channels.reduce(0, +)) / 3, Double(level), accuracy: 1)
+      if variant == .minimal {
+        XCTAssertEqual(channels, [level, level, level])
+      }
+    }
+  }
+
+  func testTintedSurfacesKeepTheFamilyTintAndMinimalUsesNeutralLevels() {
+    for dark in [false, true] {
+      let material = ThemeFamily.lime.materialColorScheme(isDark: dark, variant: .tinted)
+      let ark = ThemeFamily.lime.arkUIColorScheme(isDark: dark, variant: .tinted)
+      let tinted = MaterialSurfaces(scheme: material, dark: dark, variant: .tinted)
+      let neutral = MaterialSurfaces(scheme: material, dark: dark, variant: .minimal)
+      XCTAssertNotEqual(tinted.surface, neutral.surface)
+      XCTAssertNotEqual(tinted.highest, neutral.highest)
+      let tintedArk = ArkUISurfaces(scheme: ark, dark: dark, variant: .tinted)
+      let neutralArk = ArkUISurfaces(scheme: ark, dark: dark, variant: .minimal)
+      XCTAssertNotEqual(tintedArk.page, neutralArk.page)
+      XCTAssertNotEqual(tintedArk.componentSecondary, neutralArk.componentSecondary)
     }
   }
 
@@ -94,12 +117,21 @@ final class RendererParityTests: XCTestCase {
           let material = try XCTUnwrap(compose.render().root?.nodes(ComposeKindID.theme).first)
           let materialColors = family.materialColorScheme(isDark: dark, variant: variant)
           XCTAssertEqual(material.prop(ComposePropID.primary), .color(materialColors.primary))
-          let materialSurfaces = MobileListSurfaces(material: materialColors, dark: dark)
-          assertDistinctSurfaces(materialSurfaces)
-          XCTAssertEqual(material.prop(ComposePropID.background), .color(materialSurfaces.page))
-          XCTAssertEqual(material.prop(ComposePropID.surface), .color(materialSurfaces.card))
-          XCTAssertEqual(material.prop(ComposePropID.surfaceContainerHighest), .color(materialSurfaces.card))
+          XCTAssertEqual(material.prop(ComposePropID.onPrimary), .color(materialColors.onPrimary))
+          XCTAssertEqual(material.prop(ComposePropID.background), material.prop(ComposePropID.surface))
+          assertLevels(material, [
+            (ComposePropID.surface, dark ? 19 : 250),
+            (ComposePropID.surfaceContainerLowest, dark ? 14 : 255),
+            (ComposePropID.surfaceContainerLow, dark ? 27 : 244),
+            (ComposePropID.surfaceContainer, dark ? 32 : 238),
+            (ComposePropID.surfaceContainerHigh, dark ? 42 : 232),
+            (ComposePropID.surfaceContainerHighest, dark ? 53 : 227),
+            (ComposePropID.surfaceVariant, dark ? 71 : 226),
+            (ComposePropID.outline, dark ? 145 : 119),
+            (ComposePropID.outlineVariant, dark ? 71 : 198),
+          ], variant: variant)
           let card = try XCTUnwrap(material.nodes(ComposeKindID.card).first)
+          XCTAssertEqual(card.prop(ComposePropID.variant), .enumCode(SwiftCompose.CardVariant.outlined.rawValue))
           XCTAssertEqual(card.nodes(ComposeKindID.listItem).count, 1)
           XCTAssertEqual(material.nodes(ComposeKindID.button).count, 1)
           XCTAssertEqual(material.nodes(ComposeKindID.listItem).count, 1)
@@ -116,13 +148,20 @@ final class RendererParityTests: XCTestCase {
           let harmony = try XCTUnwrap(ark.render().root?.nodes(ArkUIKindID.theme).first)
           let arkColors = family.arkUIColorScheme(isDark: dark, variant: variant)
           XCTAssertEqual(harmony.prop(ArkUIPropID.brand), .color(arkColors.brand))
-          let arkSurfaces = MobileListSurfaces(ark: arkColors, dark: dark)
-          assertDistinctSurfaces(arkSurfaces)
-          XCTAssertEqual(harmony.prop(ArkUIPropID.backgroundPrimary), .color(arkSurfaces.page))
-          XCTAssertEqual(harmony.prop(ArkUIPropID.compBackgroundPrimary), .color(arkSurfaces.card))
+          XCTAssertEqual(harmony.prop(ArkUIPropID.fontOnPrimary), .color(arkColors.fontOnPrimary))
+          assertLevels(harmony, [
+            (ArkUIPropID.backgroundPrimary, dark ? 15 : 244),
+            (ArkUIPropID.backgroundSecondary, dark ? 25 : 235),
+            (ArkUIPropID.backgroundTertiary, dark ? 36 : 224),
+            (ArkUIPropID.compBackgroundPrimary, dark ? 32 : 255),
+            (ArkUIPropID.compBackgroundSecondary, dark ? 22 : 232),
+            (ArkUIPropID.compBackgroundTertiary, dark ? 48 : 219),
+          ], variant: variant)
+          let divider: UInt32 = dark ? 0x38FF_FFFF : 0x2400_0000 | (arkColors.fontPrimary & 0x00FF_FFFF)
+          XCTAssertEqual(harmony.prop(ArkUIPropID.compDivider), .color(divider))
           let group = try XCTUnwrap(harmony.nodes(ArkUIKindID.listItemGroup).first)
           let fill = group.modifiers.first { $0.modifierId == ArkUIModifierID.backgroundColor }
-          XCTAssertEqual(fill?.args, [.color(arkSurfaces.card)])
+          XCTAssertEqual(fill?.args.first, harmony.prop(ArkUIPropID.compBackgroundPrimary))
           XCTAssertEqual(harmony.nodes(ArkUIKindID.button).count, 1)
           // ArkUI wraps the profile, button, flow and editor in separate ListItems.
           XCTAssertEqual(harmony.nodes(ArkUIKindID.listItem).count, 4)

@@ -2,53 +2,32 @@
 import SwiftArkUI
 
 private struct ArkUIRenderContext {
-  let family: ThemeFamily
-  let dark: Bool
-  let variant: ThemeVariant
   let iconPack: DazzMobileIconPack
   let scheme: MobileArkUIColorScheme
-  let insideList: Bool
-  let insideColumn: Bool
+  let surfaces: ArkUISurfaces
+  var insideList = false
+  var insideColumn = false
 
-  static var `default`: ArkUIRenderContext {
-    let scheme = ThemeFamily.lime.arkUIColorScheme(isDark: false, variant: .tinted)
-    return ArkUIRenderContext(
-      family: .lime,
-      dark: false,
-      variant: .tinted,
-      iconPack: .phosphor,
-      scheme: scheme,
-      insideList: false,
-      insideColumn: false
-    )
+  init(family: ThemeFamily, dark: Bool, variant: ThemeVariant, iconPack: DazzMobileIconPack) {
+    self.iconPack = iconPack
+    scheme = family.arkUIColorScheme(isDark: dark, variant: variant)
+    surfaces = ArkUISurfaces(scheme: scheme, dark: dark, variant: variant)
   }
 
-  var surfaces: MobileListSurfaces {
-    MobileListSurfaces(ark: scheme, dark: dark)
+  static var `default`: ArkUIRenderContext {
+    ArkUIRenderContext(family: .lime, dark: false, variant: .tinted, iconPack: .phosphor)
   }
 
   func withInsideList(_ inside: Bool) -> ArkUIRenderContext {
-    ArkUIRenderContext(
-      family: family,
-      dark: dark,
-      variant: variant,
-      iconPack: iconPack,
-      scheme: scheme,
-      insideList: inside,
-      insideColumn: insideColumn
-    )
+    var copy = self
+    copy.insideList = inside
+    return copy
   }
 
   func withInsideColumn(_ inside: Bool) -> ArkUIRenderContext {
-    ArkUIRenderContext(
-      family: family,
-      dark: dark,
-      variant: variant,
-      iconPack: iconPack,
-      scheme: scheme,
-      insideList: insideList,
-      insideColumn: inside
-    )
+    var copy = self
+    copy.insideColumn = inside
+    return copy
   }
 
   func toneColor(_ tone: DazzMobileTone) -> UInt32 {
@@ -64,7 +43,7 @@ private struct ArkUIRenderContext {
 
   func badgeColors(for tone: DazzMobileTone) -> (container: UInt32, content: UInt32) {
     switch tone {
-    case .neutral: return (scheme.compBackgroundSecondary, scheme.fontPrimary)
+    case .neutral: return (surfaces.componentSecondary, scheme.fontPrimary)
     case .accent: return (scheme.brand, scheme.fontOnPrimary)
     case .info: return (scheme.brand, scheme.fontOnPrimary)
     case .success: return (scheme.confirm, scheme.fontOnPrimary)
@@ -87,16 +66,10 @@ private func renderArkUINode(
 ) -> any ArkUIElement {
   switch node {
   case .themeScope(let family, let dark, let variant, let iconPack, let children):
-    let scheme = family.arkUIColorScheme(isDark: dark, variant: variant)
     let nextContext = ArkUIRenderContext(
-      family: family,
-      dark: dark,
-      variant: variant,
-      iconPack: iconPack,
-      scheme: scheme,
-      insideList: false,
-      insideColumn: false
-    )
+      family: family, dark: dark, variant: variant, iconPack: iconPack)
+    let scheme = nextContext.scheme
+    let surfaces = nextContext.surfaces
     return Theme(
       darkMode: dark,
       brand: scheme.brand,
@@ -112,13 +85,13 @@ private func renderArkUINode(
       iconSecondary: scheme.iconSecondary,
       iconEmphasize: scheme.iconEmphasize,
       iconOnPrimary: scheme.iconOnPrimary,
-      backgroundPrimary: nextContext.surfaces.page,
-      backgroundSecondary: scheme.backgroundSecondary,
-      backgroundTertiary: scheme.backgroundTertiary,
-      compBackgroundPrimary: nextContext.surfaces.card,
-      compBackgroundSecondary: scheme.compBackgroundSecondary,
-      compBackgroundTertiary: scheme.compBackgroundTertiary,
-      compDivider: scheme.compDivider
+      backgroundPrimary: surfaces.page,
+      backgroundSecondary: surfaces.secondary,
+      backgroundTertiary: surfaces.tertiary,
+      compBackgroundPrimary: surfaces.card,
+      compBackgroundSecondary: surfaces.componentSecondary,
+      compBackgroundTertiary: surfaces.componentTertiary,
+      compDivider: surfaces.divider
     ) {
       ArkUIGroup(children.map { renderArkUINode($0, context: nextContext) })
     }

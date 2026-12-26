@@ -119,15 +119,25 @@ selection is independent of the color scheme.
   vector pack at display scale.
 - Material 3 owns top app bar, navigation label and list item typography.
   Its built-in card variants and button styles own shapes and elevation.
-  Group plain list sections in a filled Card and keep headings outside.
+  Follow SwiftComposeGallery with matching background and surface colours.
+  From lowest to highest, containers darken in light mode and brighten in
+  dark mode. Use outlined cards for list rows and filled cards for groups
+  of controls. Keep headings outside. Let Material supply progress tracks.
 - ArkUI uses WithTheme colors, system button styles and the platform card
   defaults. Map tonal and outlined actions to the normal style. Selection
   stays visible through a checkmark independently of accent hue.
-  Plain sections draw their component background on the ListItemGroup.
+  Follow SwiftArkUIGallery with separate three-level page and component
+  backgrounds. Plain sections draw the primary component background on
+  the ListItemGroup. Dividers use translucent primary ink in light mode
+  and translucent white in dark mode.
 
-Keep page and group colors distinct in both appearances, including when
-the source palette maps both roles to the same color. Sections containing
-cards, grids, nested lists or swipe rows do not add a second surface.
+For each native role, use the rounded mean of the sRGB channels across
+the four Gallery presets for that appearance. Tinted centres the family
+canvas colour on this value, capping the difference between the highest
+and lowest channel at the largest spread in those presets. Minimal uses
+the same levels in neutral grey. Preserve the family action and foreground
+colours in both variants. Sections containing cards, grids, nested lists
+or swipe rows do not add a second surface.
 
 ### Shared interaction rules
 
