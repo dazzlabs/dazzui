@@ -2,6 +2,21 @@
 
 Guidance for coding agents working in this repository.
 
+## Default change scope
+
+By default, limit implementation changes to the design system (`ds/`),
+React (`packages/js/dazzui/`) and desktop SwiftUI (`packages/swift/DazzUI/`).
+Change other implementations, including HTML, mobile variants and other
+desktop toolkits, only when the user explicitly asks to modify them.
+A request to inspect, compare or test another implementation leaves it
+read-only.
+
+Apply the same scope to platform-specific generators, generated files,
+examples and tests. If a command such as `pnpm tokens` or `pnpm codegen`
+would write outside this scope, target the relevant packages or run it in
+an isolated copy and bring back only the in-scope outputs. Preserve existing
+work in other packages.
+
 ## What this is
 
 The DazzUI design system: one token source and an implementation per UI
