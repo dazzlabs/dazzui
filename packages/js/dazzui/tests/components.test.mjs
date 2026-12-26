@@ -653,7 +653,7 @@ test('Markdown reading columns leave code, tables and compact Markdown unchanged
   const browser = await launchBrowser()
   if (!browser) return t.skip('No Chromium executable available')
   t.after(() => browser.close())
-  const { Markdown } = await import('../dist/extras.js')
+  const { Markdown } = await import('../dist/index.js')
   const { renderToStaticMarkup } = requireFromExample('react-dom/server')
   const source = [
     '# Title',

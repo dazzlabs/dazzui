@@ -11,7 +11,9 @@ const requireFromExample = createRequire(
 )
 
 test('Markdown parses and renders full CommonMark + GFM subset safely', async () => {
-  const { Markdown } = await import('../dist/extras.js')
+  const { Markdown } = await import('../dist/index.js')
+  const extras = await import('../dist/extras.js')
+  assert.equal(extras.Markdown, Markdown)
   const { renderToStaticMarkup } = requireFromExample('react-dom/server')
 
   const source = [
@@ -89,7 +91,7 @@ test('Markdown parses and renders full CommonMark + GFM subset safely', async ()
 })
 
 test('Markdown supports compact density, breaks mode, and raw HTML safety', async () => {
-  const { Markdown } = await import('../dist/extras.js')
+  const { Markdown } = await import('../dist/index.js')
   const { renderToStaticMarkup } = requireFromExample('react-dom/server')
 
   const html = renderToStaticMarkup(

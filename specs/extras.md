@@ -16,34 +16,9 @@ from the core conformance suite.
 
 ## Markdown
 
-Render a read-only CommonMark + GFM document with zero external parser or
-highlighter dependencies.
-
-Blocks: ATX headings (`#`–`######`), Setext headings (`===` / `---`), paragraphs
-(joining soft-wrapped lines and respecting hard breaks), fenced code blocks
-(`` ``` `` and `~~~`, tolerant of unclosed streaming fences, rendered with
-`CodeBlock` and copy enabled by default), indented code blocks (4 spaces or
-tab), nested blockquotes and GitHub Alerts (`[!NOTE]`, `[!TIP]`,
-`[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`), nested unordered, ordered and task
-lists (read-only checkboxes), GFM pipe tables (delimiter rows with one or more
-dashes per column, column alignment, escaped pipes, horizontal scrolling when
-wider than the container, plus pipe-bordered headerless rows for compatibility),
-thematic breaks, and GFM footnotes (`[^id]` and `[^id]: ...`).
-
-Inlines: strong, emphasis, combined strong emphasis, strikethrough, single- and
-multi-backtick inline code, inline and reference-style links, angle-bracket and
-GFM bare URL/email autolinks, inline and reference-style images, backslash
-punctuation escapes, common named and numeric HTML entities, and `<br>` line
-breaks. Other raw HTML stays plain text.
-
-Security: only `http`, `https` and `mailto` URLs become interactive links
-(opening via the host browser/OS or an optional `onOpenLink` callback), and
-only `http` and `https` URLs load remote images (falling back to alt text on
-failure); other schemes degrade to plain text.
-
-Layout: preserve opt-in `reading` long-form measure (wide code blocks and
-tables stay full width), and provide a `compact` density for embedded surfaces
-without dropping code copy buttons unless `copyableCode` is disabled.
+`Markdown` is now a first-class core component in `@dazzlabs/dazzui` and
+`DazzUI` (see `specs/components.md`). `@dazzlabs/dazzui/extras` re-exports
+`Markdown` for compatibility, while its styles ship with `components.css`.
 
 ## DiffViewer
 

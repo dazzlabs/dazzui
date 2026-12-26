@@ -1,4 +1,5 @@
-import { Markdown, DiffViewer, Timeline, Stat } from '@dazzlabs/dazzui/extras'
+import { Markdown } from '@dazzlabs/dazzui'
+import { DiffViewer, Timeline, Stat } from '@dazzlabs/dazzui/extras'
 import '@dazzlabs/dazzui/extras.css'
 import type { Story } from '../lib/story'
 export const portable = false

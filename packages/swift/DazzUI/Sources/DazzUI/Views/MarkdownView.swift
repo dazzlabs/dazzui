@@ -1,4 +1,3 @@
-import DazzUI
 import SwiftUI
 
 /// A read-only CommonMark + GFM Markdown renderer.

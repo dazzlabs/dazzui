@@ -116,6 +116,24 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   for paragraphs. Preserve the source string, including existing spaces.
   Leave controls and literal code alone. Markdown keeps code and tables
   full width. In HTML put wide blocks next to the prose element.
+- **Markdown in React and SwiftUI.** `Markdown` is a first-class read-only
+  CommonMark + GFM component with zero external parser or highlighter
+  dependencies. Blocks cover ATX (`#`–`######`) and Setext headings, paragraphs
+  (joining soft-wrapped lines, with optional `breaks` to treat single newlines
+  as hard breaks), fenced (`` ``` `` / `~~~`, tolerant of unclosed streaming
+  fences, rendered with `CodeBlock` and copy enabled by default) and indented
+  code blocks, nested blockquotes and GitHub Alerts (`[!NOTE]`, `[!TIP]`,
+  `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`), nested unordered/ordered/task
+  lists, GFM pipe tables (1+ dash delimiters, column alignments, escaped pipes,
+  horizontal scrolling on overflow, plus pipe-bordered headerless rows),
+  thematic breaks, and footnotes (`[^id]`). Inlines cover strong, emphasis,
+  strikethrough, multi-backtick inline code, inline and reference links,
+  angle-bracket and GFM bare URL/email autolinks, inline and reference images,
+  backslash escapes, common HTML entities, and `<br>` breaks; other raw HTML
+  stays literal text. Only `http`, `https` and `mailto` links activate, and
+  only `http`/`https` images load (falling back to alt text on error). Support
+  `reading` long-form measure and `compact` density without dropping code copy
+  buttons unless `copyableCode` is disabled.
 - One folder-level file pair per component: `src/components/<name>.tsx` and
   `<name>.css`, both listed in their registries (`components/index.ts`,
   `styles/components.css`).

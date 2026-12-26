@@ -188,6 +188,19 @@ export {
   ListView,
   type ListViewProps,
 } from './list-view'
+export { Markdown, type MarkdownProps } from './markdown'
+export {
+  parseMarkdown,
+  safeImageUrl,
+  safeLinkUrl,
+  type MarkdownAlertKind,
+  type MarkdownBlock,
+  type MarkdownDocument,
+  type MarkdownFootnote,
+  type MarkdownInline,
+  type MarkdownListItem,
+  type MarkdownTableAlignment,
+} from './markdown-parser'
 export {
   ContextMenu,
   type ContextMenuProps,

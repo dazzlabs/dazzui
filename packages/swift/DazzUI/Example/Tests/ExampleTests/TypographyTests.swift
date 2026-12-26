@@ -2,7 +2,6 @@ import SwiftUI
 import XCTest
 
 @testable import DazzUI
-@testable import DazzUIExtras
 
 @MainActor
 final class TypographyTests: XCTestCase {
