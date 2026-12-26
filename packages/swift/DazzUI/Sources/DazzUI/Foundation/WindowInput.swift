@@ -18,8 +18,19 @@ struct WindowInput: DynamicProperty {
 }
 
 extension SwiftUI.View {
+  @ViewBuilder
   func resizeCursor(horizontal: Bool, active: Bool) -> some SwiftUI.View {
-    modifier(ResizeCursor(horizontal: horizontal, active: active))
+    #if os(macOS)
+      if #available(macOS 15.0, *) {
+        // Keep the cursor region on the handle. Two adjacent sidebars must
+        // never save and restore one another's window-wide resize cursor.
+        pointerStyle(horizontal ? .columnResize : .rowResize)
+      } else {
+        modifier(ResizeCursor(horizontal: horizontal, active: active))
+      }
+    #else
+      modifier(ResizeCursor(horizontal: horizontal, active: active))
+    #endif
   }
 }
 
