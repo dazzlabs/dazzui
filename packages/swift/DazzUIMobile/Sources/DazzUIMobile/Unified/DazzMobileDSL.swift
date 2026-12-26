@@ -1223,3 +1223,49 @@ public func DazzMobileIcon(
 ) -> DazzMobileNode {
   .icon(name: name, size: size, tone: tone, description: description)
 }
+
+/// Resolve selections at render time without mutating the caller's model.
+struct MobilePickerSelection {
+  let index: Int?
+  let select: (Int) -> Void
+
+  init(count: Int, selected: Int, enabled: Bool = true, onSelect: @escaping (Int) -> Void) {
+    let current = count > 0 ? min(max(0, selected), count - 1) : nil
+    index = current
+    select = { next in
+      guard enabled, next >= 0, next < count, next != current else { return }
+      onSelect(next)
+    }
+  }
+}
+
+/// The DSL counts intervals. Compose counts positions between the endpoints.
+struct MobileSliderScale {
+  let lower: Double
+  let upper: Double
+  let intervals: Int
+  let value: Double
+  let enabled: Bool
+  let change: (Double) -> Void
+
+  var step: Double { (upper - lower) / Double(intervals > 0 ? intervals : 100) }
+
+  init(value: Double, min lower: Double, max upper: Double, steps: Int, enabled: Bool,
+       onChange: @escaping (Double) -> Void) {
+    self.lower = lower
+    self.upper = upper > lower ? upper : lower + 1
+    self.enabled = enabled && upper > lower
+    intervals = max(0, steps)
+    let current = min(max(value, lower), self.upper)
+    self.value = current
+    change = { next in
+      guard enabled, upper > lower, next.isFinite else { return }
+      var result = min(max(next, lower), upper)
+      if steps > 0 {
+        let step = (upper - lower) / Double(steps)
+        result = min(upper, lower + ((result - lower) / step).rounded() * step)
+      }
+      if result != current { onChange(result) }
+    }
+  }
+}

@@ -5,6 +5,25 @@ import SwiftUI
 #endif
 
 final class UnifiedMobileTests: XCTestCase {
+  func testDisabledChoicesAndSliderBounds() {
+    let disabled = MobilePickerSelection(count: 2, selected: -1, enabled: false) { _ in XCTFail() }
+    XCTAssertEqual(disabled.index, 0)
+    disabled.select(1)
+    let empty = MobilePickerSelection(count: 0, selected: 0) { _ in XCTFail() }
+    XCTAssertNil(empty.index)
+    empty.select(0)
+    let collapsed = MobileSliderScale(value: 5, min: 10, max: 10, steps: 2, enabled: true) { _ in XCTFail() }
+    XCTAssertFalse(collapsed.enabled)
+    XCTAssertEqual(collapsed.value, 10)
+    collapsed.change(11)
+    var values: [Double] = []
+    let scale = MobileSliderScale(value: 10, min: 10, max: 20, steps: 2, enabled: true) {
+      values.append($0)
+    }
+    for next in [Double.nan, 0, 14.999, 25] { scale.change(next) }
+    XCTAssertEqual(values, [15, 20])
+  }
+
   func testDSLTreeBuildsAndFlattensAllSemanticNodes() {
     var tapped = false
     var switched = false

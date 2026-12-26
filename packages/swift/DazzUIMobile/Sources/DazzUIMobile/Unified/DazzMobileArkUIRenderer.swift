@@ -120,7 +120,9 @@ private func renderArkUINode(
     }
 
   case .tabs(let selectedIndex, let onSelect, let tabs):
-    return Tabs(index: selectedIndex, barPosition: .end, onChange: onSelect) {
+    let choice = MobilePickerSelection(
+      count: tabs.count, selected: selectedIndex, onSelect: onSelect)
+    return Tabs(index: choice.index ?? 0, barPosition: .end, onChange: choice.select) {
       ArkUIGroup(
         tabs.map { tab in
           TabContent(
@@ -351,20 +353,20 @@ private func renderArkUINode(
     }
 
   case .slider(let label, let value, let minVal, let maxVal, let steps, let enabled, let onChange):
-    let span = max(maxVal - minVal, 0.01)
-    let stepValue = steps > 0 ? span / Double(steps) : max(span / 100.0, 0.01)
+    let scale = MobileSliderScale(value: value, min: minVal, max: maxVal, steps: steps,
+      enabled: enabled, onChange: onChange)
     return Column(space: 4, alignItems: .start, modifier: .empty.widthPercent(100)) {
       if let label {
         Text(label, fontSize: 14, fontWeight: .medium)
       }
       Slider(
-        value: value,
-        min: minVal,
-        max: maxVal,
-        step: stepValue,
-        enabled: enabled,
+        value: scale.value,
+        min: scale.lower,
+        max: scale.upper,
+        step: scale.step,
+        enabled: scale.enabled,
         modifier: .empty.widthPercent(100),
-        onChange: onChange
+        onChange: scale.change
       )
     }
 
@@ -409,11 +411,13 @@ private func renderArkUINode(
     )
 
   case .segmented(let options, let selectedIndex, let onSelect):
+    let choice = MobilePickerSelection(
+      count: options.count, selected: selectedIndex, onSelect: onSelect)
     return SegmentButton(
       options: options,
-      selectedIndex: selectedIndex,
+      selectedIndex: choice.index ?? 0,
       modifier: .empty.widthPercent(100),
-      onSelect: onSelect
+      onSelect: choice.select
     )
 
   case .chip(let label, let selected, let enabled, _, let onTap):
@@ -465,6 +469,8 @@ private func renderArkUINode(
     }
 
   case .radioGroup(let label, let options, let selectedIndex, let enabled, let onSelect):
+    let choice = MobilePickerSelection(
+      count: options.count, selected: selectedIndex, enabled: enabled, onSelect: onSelect)
     let groupName = label ?? options.joined(separator: "_")
     var rows: [any ArkUIElement] = []
     if let label, !label.isEmpty {
@@ -480,13 +486,13 @@ private func renderArkUINode(
           modifier: .empty.widthPercent(100).padding(vertical: 4)
         ) {
           Radio(
-            checked: idx == selectedIndex,
+            checked: idx == choice.index,
             value: option,
             group: groupName,
             enabled: enabled,
             onChange: { isChecked in
               if isChecked {
-                onSelect(idx)
+                choice.select(idx)
               }
             }
           )
@@ -499,7 +505,9 @@ private func renderArkUINode(
     }
 
   case .select(let label, let options, let selectedIndex, let enabled, _, _, let onSelect):
-    let safeIndex = options.isEmpty ? 0 : min(max(selectedIndex, 0), options.count - 1)
+    let choice = MobilePickerSelection(
+      count: options.count, selected: selectedIndex, enabled: enabled, onSelect: onSelect)
+    let safeIndex = choice.index ?? 0
     return Column(space: 4, alignItems: .start, modifier: .empty.widthPercent(100)) {
       if !label.isEmpty {
         Text(label, fontSize: 13, fontWeight: .medium, fontColor: context.scheme.fontSecondary)
@@ -508,13 +516,13 @@ private func renderArkUINode(
         options: options,
         selectedIndex: safeIndex,
         placeholder: label.isEmpty ? nil : label,
-        enabled: enabled,
+        enabled: enabled && !options.isEmpty,
         modifier: .empty.widthPercent(100),
-        onSelect: onSelect
+        onSelect: choice.select
       )
     }
 
-  case .datePicker(let label, let isoDate, _, let onChange):
+  case .datePicker(let label, let isoDate, let enabled, let onChange):
     return Column(space: 6, alignItems: .start, modifier: .empty.widthPercent(100)) {
       if !label.isEmpty {
         Text(
@@ -526,9 +534,11 @@ private func renderArkUINode(
       }
       DatePicker(
         epochSeconds: DazzMobileDateCodec.epochSeconds(fromISODate: isoDate),
+        enabled: enabled,
         modifier: .empty.widthPercent(100),
         onDateSelected: { epochSeconds in
-          onChange(DazzMobileDateCodec.isoDate(fromEpochSeconds: epochSeconds))
+          let next = DazzMobileDateCodec.isoDate(fromEpochSeconds: epochSeconds)
+          if enabled && next != isoDate { onChange(next) }
         }
       )
     }

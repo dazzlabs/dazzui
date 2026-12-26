@@ -40,6 +40,22 @@ jobs:
       - name: Run DazzUIMobile SwiftPM tests
         working-directory: packages/swift/DazzUIMobile
         run: swift test
+      - name: Check out the native renderer contracts
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: crossswift/crossswift
+          ref: 2525c28f906c6b49d7803041734f7af88f8edd85
+          path: .native-contracts
+          persist-credentials: false
+          sparse-checkout: |
+            Sources/CrossUIBridge
+            Sources/SwiftCompose/Runtime
+            Sources/SwiftCompose/Generated
+            Sources/SwiftArkUI/Runtime
+            Sources/SwiftArkUI/Generated
+      - name: Test SwiftUI, SwiftCompose and SwiftArkUI renderers together
+        working-directory: packages/swift/DazzUIMobile
+        run: bash Scripts/test-renderers.sh "$GITHUB_WORKSPACE/.native-contracts"
       - name: Build DazzUIMobile iOS Example
         run: >-
           xcodebuild

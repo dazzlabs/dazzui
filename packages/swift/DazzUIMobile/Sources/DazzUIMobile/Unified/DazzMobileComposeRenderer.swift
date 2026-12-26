@@ -130,7 +130,9 @@ private func renderComposeNode(
     }
 
   case .tabs(let selectedIndex, let onSelect, let tabs):
-    let clampedIndex = tabs.isEmpty ? 0 : min(max(selectedIndex, 0), tabs.count - 1)
+    let choice = MobilePickerSelection(
+      count: tabs.count, selected: selectedIndex, onSelect: onSelect)
+    let clampedIndex = choice.index ?? 0
     let activeTab = tabs.isEmpty ? nil : tabs[clampedIndex]
     let topTitle: String
     let showBack: Bool
@@ -196,7 +198,7 @@ private func renderComposeNode(
             tabs.enumerated().map { idx, tab in
               NavigationBarItem(
                 selected: idx == clampedIndex,
-                onClick: { onSelect(idx) },
+                onClick: { choice.select(idx) },
                 icon: {
                   renderComposeIcon(tab.icon, size: 22, tone: nil, description: tab.title, context: context)
                 },
@@ -439,18 +441,20 @@ private func renderComposeNode(
     }
 
   case .slider(let label, let value, let minVal, let maxVal, let steps, let enabled, let onChange):
+    let scale = MobileSliderScale(value: value, min: minVal, max: maxVal, steps: steps,
+      enabled: enabled, onChange: onChange)
     return Column(verticalSpacing: 4, modifier: .empty.fillMaxWidth()) {
       if let label {
         Text(label, fontSize: 14, fontWeight: .medium)
       }
       Slider(
-        value: value,
-        min: minVal,
-        max: maxVal,
-        steps: steps,
-        enabled: enabled,
+        value: scale.value,
+        min: scale.lower,
+        max: scale.upper,
+        steps: max(0, scale.intervals - 1),
+        enabled: scale.enabled,
         modifier: .empty.fillMaxWidth(),
-        onValueChange: onChange
+        onValueChange: scale.change
       )
     }
 
@@ -494,13 +498,15 @@ private func renderComposeNode(
     )
 
   case .segmented(let options, let selectedIndex, let onSelect):
+    let choice = MobilePickerSelection(
+      count: options.count, selected: selectedIndex, onSelect: onSelect)
     return SingleChoiceSegmentedButtonRow(modifier: .empty.fillMaxWidth()) {
       ComposeGroup(
         options.enumerated().map { idx, option in
           SegmentedButton(
-            selected: idx == selectedIndex,
+            selected: idx == choice.index,
             label: option,
-            onClick: { onSelect(idx) }
+            onClick: { choice.select(idx) }
           )
         }
       )
@@ -567,6 +573,8 @@ private func renderComposeNode(
     }
 
   case .radioGroup(let label, let options, let selectedIndex, let enabled, let onSelect):
+    let choice = MobilePickerSelection(
+      count: options.count, selected: selectedIndex, enabled: enabled, onSelect: onSelect)
     var rows: [any ComposeElement] = []
     if let label, !label.isEmpty {
       rows.append(
@@ -581,7 +589,7 @@ private func renderComposeNode(
     for (idx, option) in options.enumerated() {
       var rowMod = ComposeModifier.empty.fillMaxWidth().padding(vertical: 2)
       if enabled {
-        rowMod = rowMod.clickable { onSelect(idx) }
+        rowMod = rowMod.clickable { choice.select(idx) }
       }
       rows.append(
         Row(
@@ -590,9 +598,9 @@ private func renderComposeNode(
           modifier: rowMod
         ) {
           RadioButton(
-            selected: idx == selectedIndex,
+            selected: idx == choice.index,
             enabled: enabled,
-            onClick: { onSelect(idx) }
+            onClick: { choice.select(idx) }
           )
           Text(option, fontSize: 15, modifier: .empty.weight(1))
         }
@@ -611,17 +619,19 @@ private func renderComposeNode(
     let onExpandedChange,
     let onSelect
   ):
-    let safeIndex = options.isEmpty ? 0 : min(max(selectedIndex, 0), options.count - 1)
+    let choice = MobilePickerSelection(
+      count: options.count, selected: selectedIndex, enabled: enabled, onSelect: onSelect)
+    let safeIndex = choice.index ?? 0
     let currentValue = options.isEmpty ? label : options[safeIndex]
     return Column(verticalSpacing: 4, modifier: .empty.fillMaxWidth()) {
       if !label.isEmpty {
         Text(label, fontSize: 13, fontWeight: .medium, color: context.scheme.onSurfaceVariant)
       }
       DropdownMenu(
-        expanded: isExpanded,
+        expanded: enabled && !options.isEmpty && isExpanded,
         items: options,
         onSelect: { idx in
-          onSelect(idx)
+          choice.select(idx)
           onExpandedChange?(false)
         },
         onDismiss: {
@@ -632,19 +642,20 @@ private func renderComposeNode(
         Button(
           currentValue,
           variant: .outlined,
-          enabled: enabled,
+          enabled: enabled && !options.isEmpty,
           modifier: .empty.fillMaxWidth()
         ) {
+          guard enabled, !options.isEmpty else { return }
           if let onExpandedChange {
             onExpandedChange(!isExpanded)
-          } else if !options.isEmpty {
-            onSelect((safeIndex + 1) % options.count)
+          } else {
+            choice.select((safeIndex + 1) % options.count)
           }
         }
       }
     }
 
-  case .datePicker(let label, let isoDate, _, let onChange):
+  case .datePicker(let label, let isoDate, let enabled, let onChange):
     return Column(verticalSpacing: 6, modifier: .empty.fillMaxWidth()) {
       if !label.isEmpty {
         Text(
@@ -656,9 +667,11 @@ private func renderComposeNode(
       }
       DatePicker(
         epochSeconds: DazzMobileDateCodec.epochSeconds(fromISODate: isoDate),
+        enabled: enabled,
         modifier: .empty.fillMaxWidth(),
         onDateSelected: { epochSeconds in
-          onChange(DazzMobileDateCodec.isoDate(fromEpochSeconds: epochSeconds))
+          let next = DazzMobileDateCodec.isoDate(fromEpochSeconds: epochSeconds)
+          if enabled && next != isoDate { onChange(next) }
         }
       )
     }

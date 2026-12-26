@@ -102,11 +102,21 @@ and chrome icons. Control heights, paddings, font families, dynamic font
 scaling, scroll physics, ripple or glass highlights, and disabled opacities
 remain native to SwiftUI, Material 3, or ArkUI.
 
-### SwiftUI interaction rules
+### Shared interaction rules
 
-- Segmented and menu pickers display the nearest valid index. Empty pickers have
+- Tabs, radio groups, segmented controls and menu pickers display the nearest valid index. Empty pickers have
   no selection and are disabled. Rendering never writes a correction back to
   the model. Only a changed, in-range choice invokes `onSelect`.
+- A positive slider `steps` value counts intervals. For four intervals, SwiftUI
+  and ArkUI use a quarter of the range as the step. Compose receives three
+  interior positions. Zero requests a continuous slider, approximated on
+  ArkUI with 100 intervals. Empty or inverted ranges disable input.
+- Date pickers use ISO calendar dates. Both bridge renderers pass UTC calendar
+  days and the enabled state through to their hosts. Disabled controls and
+  unchanged dates produce no model update.
+
+### SwiftUI presentations
+
 - A dialog action and SwiftUI resetting its presentation binding can occur
   during the same turn. Deliver the explicit action once. A passive dismissal
   calls `onDismiss` once. A sheet uses its binding for user dismissal.
@@ -116,6 +126,20 @@ remain native to SwiftUI, Material 3, or ArkUI.
 
 Run `swift test` in `packages/swift/DazzUIMobile` for selection and callback
 ordering tests. Verify presentation and keyboard behavior in the iOS example.
+
+### Renderer parity checks
+
+From `packages/swift/DazzUIMobile` on macOS, run
+`bash Scripts/test-renderers.sh /path/to/crossswift`. Swift Mobile CI pins
+the tested CrossSwift revision. The script builds the real Swift renderers
+in an isolated temporary Swift package with the bridge and generated APIs.
+It exercises shared selection and slider rules, SwiftUI image rendering,
+and native node properties and callback dispatch for both bridge renderers.
+The published package has no additional dependencies.
+
+Check the same Toggles & Radio example on each device. Change icon pack and
+toggle Auto-Sync. Check that the group selection and switch persist when the
+page updates. OS input methods and native presentation need device checks.
 
 ## Color scheme distribution
 
@@ -250,6 +274,3 @@ of the three native packages inherit CSS or desktop geometry from
   Material 3 and ArkUI color schemes; whether `packages/kotlin/dazzui-mobile`
   and `packages/arkts/dazzui-mobile` should also expose a `variant` parameter on
   `DazzTheme` / `DazzMobileTheme` remains open.
-- **Unified mobile gallery coverage**: how to validate shared semantic scenarios
-  across iOS Simulator, Android emulator, and HarmonyOS emulator without
-  re-introducing desktop pixel-conformance coupling.

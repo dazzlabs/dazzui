@@ -67,16 +67,10 @@ final class MobileDialogResponse {
   }
 }
 
-struct MobilePickerSelection {
-  let index: Int?
-  let binding: Binding<Int?>
-
-  init(count: Int, selected: Int, onSelect: @escaping (Int) -> Void) {
-    let current = count > 0 ? min(max(0, selected), count - 1) : nil
-    index = current
-    binding = Binding(get: { current }, set: { next in
-      guard let next, next >= 0, next < count, next != current else { return }
-      onSelect(next)
+extension MobilePickerSelection {
+  var binding: Binding<Int?> {
+    Binding(get: { index }, set: { next in
+      if let next { select(next) }
     })
   }
 }
@@ -114,9 +108,11 @@ public struct DazzMobileSwiftUIView: View {
         .environment(\.colorScheme, dark ? .dark : .light)
 
     case .tabs(let selectedIndex, let onSelect, let tabs):
+      let choice = MobilePickerSelection(
+        count: tabs.count, selected: selectedIndex, onSelect: onSelect)
       let selection = Binding<Int>(
-        get: { selectedIndex },
-        set: { onSelect($0) }
+        get: { choice.index ?? 0 },
+        set: choice.select
       )
       TabView(selection: selection) {
         ForEach(Array(tabs.enumerated()), id: \.element.id) { index, tab in
@@ -365,19 +361,21 @@ public struct DazzMobileSwiftUIView: View {
       .disabled(!enabled)
 
     case .slider(let label, let value, let minVal, let maxVal, let steps, let enabled, let onChange):
+      let scale = MobileSliderScale(value: value, min: minVal, max: maxVal, steps: steps,
+        enabled: enabled, onChange: onChange)
       VStack(alignment: .leading, spacing: 6) {
         if let label {
           Text(label)
             .font(.subheadline.weight(.medium))
             .foregroundStyle(palette.colorContent)
         }
-        let binding = Binding(get: { value }, set: { onChange($0) })
-        if steps > 0, maxVal > minVal {
-          Slider(value: binding, in: minVal...maxVal, step: (maxVal - minVal) / Double(steps))
-            .disabled(!enabled)
+        let binding = Binding(get: { scale.value }, set: scale.change)
+        if scale.intervals > 0 {
+          Slider(value: binding, in: scale.lower...scale.upper, step: scale.step)
+            .disabled(!scale.enabled)
         } else {
-          Slider(value: binding, in: minVal...max(maxVal, minVal + 0.001))
-            .disabled(!enabled)
+          Slider(value: binding, in: scale.lower...scale.upper)
+            .disabled(!scale.enabled)
         }
       }
 
@@ -526,6 +524,8 @@ public struct DazzMobileSwiftUIView: View {
       }
 
     case .radioGroup(let label, let options, let selectedIndex, let enabled, let onSelect):
+      let choice = MobilePickerSelection(
+        count: options.count, selected: selectedIndex, enabled: enabled, onSelect: onSelect)
       VStack(alignment: .leading, spacing: 8) {
         if let label, !label.isEmpty {
           Text(label)
@@ -533,9 +533,9 @@ public struct DazzMobileSwiftUIView: View {
             .foregroundStyle(palette.colorContentSecondary)
         }
         ForEach(Array(options.enumerated()), id: \.offset) { idx, option in
-          let isSelected = idx == selectedIndex
+          let isSelected = idx == choice.index
           Button {
-            onSelect(idx)
+            choice.select(idx)
           } label: {
             HStack(spacing: 10) {
               ZStack {
@@ -561,7 +561,7 @@ public struct DazzMobileSwiftUIView: View {
       }
 
     case .select(let label, let options, let selectedIndex, let enabled, _, _, let onSelect):
-      let selection = MobilePickerSelection(count: options.count, selected: selectedIndex, onSelect: onSelect)
+      let selection = MobilePickerSelection(count: options.count, selected: selectedIndex, enabled: enabled, onSelect: onSelect)
       Picker(label, selection: selection.binding) {
         ForEach(Array(options.enumerated()), id: \.offset) { idx, option in
           Text(option).tag(Optional(idx))
@@ -573,7 +573,10 @@ public struct DazzMobileSwiftUIView: View {
     case .datePicker(let label, let isoDate, let enabled, let onChange):
       let binding = Binding<Date>(
         get: { isoDateToLocalDate(isoDate) },
-        set: { onChange(localDateToISODate($0)) }
+        set: { date in
+          let next = localDateToISODate(date)
+          if enabled && next != isoDate { onChange(next) }
+        }
       )
       DatePicker(label, selection: binding, displayedComponents: [.date])
         .disabled(!enabled)
