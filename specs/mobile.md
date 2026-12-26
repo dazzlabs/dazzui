@@ -39,6 +39,11 @@ required `SwiftUI` or `Foundation` dependency. Convenience overloads that accept
 iOS, macOS, Android (`aarch64-unknown-linux-android28`), and HarmonyOS
 (`aarch64-swift-linux-musl`).
 
+The three example apps launch `buildUnifiedGallery` from
+`packages/swift/DazzUIMobile/Example/UnifiedGallery.swift`. Keep the tab
+order, catalog entries, search and interactions in this shared source.
+Each host owns its renderer and creates one model per window or session.
+
 ## Unified mobile semantic component surface
 
 Applications describe screen intent with platform-neutral semantic roles while

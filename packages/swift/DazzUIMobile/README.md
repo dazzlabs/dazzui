@@ -153,9 +153,8 @@ deliberately owned by the OS.
 
 ## Example
 
-`Example/Example.xcodeproj` is a runnable pure-SwiftUI iPhone and iPad gallery
-app authored directly with native SwiftUI controls (no code generator and zero
-UIKit), already linked to this local package. From the repository root:
+`Example/Example.xcodeproj` runs the shared Unified Gallery on iPhone and
+iPad through the SwiftUI renderer. Open it from the repository root.
 
 ```sh
 open packages/swift/DazzUIMobile/Example/Example.xcodeproj
@@ -164,12 +163,10 @@ open packages/swift/DazzUIMobile/Example/Example.xcodeproj
 Select the **Example** scheme and an iPhone or iPad simulator, then press
 **⌘R**. No package setup or signing team is needed for the simulator.
 
-The interactive gallery covers 26 native SwiftUI component examples across six
-categories (Actions, Inputs, Selection, Navigation, Presentation, Display),
-all drawn and imported theme families, system/light/dark appearance modes,
-both `.tinted` and `.minimal` variants, and a live **Phosphor / Lucide** icon
-pack switcher rendered purely with `DazzUIMobile`'s `Icon` vector system. See
-[Example/README.md](Example/README.md) for CLI build, launch, and test commands.
+All three platforms open **Catalog**, **Flows**, **Adaptive** and **Themes**.
+They share the same seven component modules, search results, release form,
+queue, adaptive grid and theme controls. See [Example/README.md](Example/README.md)
+for build, launch and test commands.
 
 ## Mobile builds with CrossXcodeBuild
 

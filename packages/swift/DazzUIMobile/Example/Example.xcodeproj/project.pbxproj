@@ -7,24 +7,23 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		05EDA90FE9CA70C0864E96E7 /* IconPacks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EACC6F5A4703F993AAD9A08 /* IconPacks.swift */; };
-		0DEEA1204098E215FD3EAC33 /* ExampleRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54625EF8C6B5D4C16187FF5B /* ExampleRegistry.swift */; };
-		1BB39028F1C8AF7AB1408CBB /* ExampleContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62784FE7FC692AE63CA66121 /* ExampleContentView.swift */; };
 		28F4DA9846D953B4CA0AD6D7 /* UnifiedGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C093D32F1379E4F1F38D030 /* UnifiedGallery.swift */; };
-		2DB86885DC627D2959826EE9 /* InputsExamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4BC08631A5B7C1408577369 /* InputsExamples.swift */; };
-		3EA22D9D5B63464F5F3BC679 /* ActionsExamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 656C8030C93F584F262EA6D7 /* ActionsExamples.swift */; };
-		60FB26008198EFCF295F58EA /* PresentationExamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = C24F0BAD1506497D9C7AA370 /* PresentationExamples.swift */; };
-		7E231D99CE41126105E21119 /* DisplayExamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2FA6BFF9AEBBADE89A6ACE7 /* DisplayExamples.swift */; };
 		85832E9EB068A8B91FE8D8CF /* DazzUIMobile in Frameworks */ = {isa = PBXBuildFile; productRef = 10D232644BC830122610D833 /* DazzUIMobile */; };
 		8BF49487362C1CF36DE6C377 /* ExampleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32CB2B3355745569A74FDDFC /* ExampleTests.swift */; };
 		96FF4235B13E963186BD87AB /* Entry.Android.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEEF4224E734607AD99ABA83 /* Entry.Android.swift */; };
-		9FF8F799B423D29C84275500 /* NavigationExamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = B07699B6B285A57B8D0EED36 /* NavigationExamples.swift */; };
 		BA703717E21BFECE112E434F /* ExampleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F04367C1E003B404CCFF552 /* ExampleApp.swift */; };
-		EC3C4BC1BDCA8A4BAF09CD4C /* SelectionExamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0994CB4FEEFC8C122FA7B913 /* SelectionExamples.swift */; };
+		E63B87DDAF91FC429D7A608C /* GalleryUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FCC51E75B5157654C79E117 /* GalleryUITests.swift */; };
 		F0CFC891919B10867A5670D3 /* Entry.Harmony.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDC79BFE21EA9020EFA776FA /* Entry.Harmony.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		7795C5B0D5F6E0D7982C35C3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CA8E1E974698BC95958F017F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9878B5EABC7D83477291BAFC;
+			remoteInfo = Example;
+		};
 		89BB18C761616FF50DD11165 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = CA8E1E974698BC95958F017F /* Project object */;
@@ -35,19 +34,12 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		0994CB4FEEFC8C122FA7B913 /* SelectionExamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionExamples.swift; sourceTree = "<group>"; };
 		15DEFC914D957F01169D4366 /* DazzUIMobile */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DazzUIMobile; path = ..; sourceTree = SOURCE_ROOT; };
 		1C093D32F1379E4F1F38D030 /* UnifiedGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedGallery.swift; sourceTree = "<group>"; };
+		1FCC51E75B5157654C79E117 /* GalleryUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryUITests.swift; sourceTree = "<group>"; };
 		32CB2B3355745569A74FDDFC /* ExampleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExampleTests.swift; sourceTree = "<group>"; };
-		54625EF8C6B5D4C16187FF5B /* ExampleRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExampleRegistry.swift; sourceTree = "<group>"; };
-		62784FE7FC692AE63CA66121 /* ExampleContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExampleContentView.swift; sourceTree = "<group>"; };
-		656C8030C93F584F262EA6D7 /* ActionsExamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionsExamples.swift; sourceTree = "<group>"; };
-		7EACC6F5A4703F993AAD9A08 /* IconPacks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconPacks.swift; sourceTree = "<group>"; };
 		9F04367C1E003B404CCFF552 /* ExampleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExampleApp.swift; sourceTree = "<group>"; };
-		B07699B6B285A57B8D0EED36 /* NavigationExamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationExamples.swift; sourceTree = "<group>"; };
-		C24F0BAD1506497D9C7AA370 /* PresentationExamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresentationExamples.swift; sourceTree = "<group>"; };
-		C4BC08631A5B7C1408577369 /* InputsExamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputsExamples.swift; sourceTree = "<group>"; };
-		D2FA6BFF9AEBBADE89A6ACE7 /* DisplayExamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayExamples.swift; sourceTree = "<group>"; };
+		DB8AF10921D9A9942D795588 /* GalleryUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GalleryUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		E49484C5AC14E0C34C8997F5 /* ExampleTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ExampleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		EDC79BFE21EA9020EFA776FA /* Entry.Harmony.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Entry.Harmony.swift; sourceTree = "<group>"; };
 		F6FE7BF0248FC2FF22A10D63 /* Example.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Example.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -78,6 +70,7 @@
 			isa = PBXGroup;
 			children = (
 				32CB2B3355745569A74FDDFC /* ExampleTests.swift */,
+				1FCC51E75B5157654C79E117 /* GalleryUITests.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -87,6 +80,7 @@
 			children = (
 				F6FE7BF0248FC2FF22A10D63 /* Example.app */,
 				E49484C5AC14E0C34C8997F5 /* ExampleTests.xctest */,
+				DB8AF10921D9A9942D795588 /* GalleryUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -97,28 +91,11 @@
 				FEEF4224E734607AD99ABA83 /* Entry.Android.swift */,
 				EDC79BFE21EA9020EFA776FA /* Entry.Harmony.swift */,
 				9F04367C1E003B404CCFF552 /* ExampleApp.swift */,
-				62784FE7FC692AE63CA66121 /* ExampleContentView.swift */,
-				54625EF8C6B5D4C16187FF5B /* ExampleRegistry.swift */,
-				7EACC6F5A4703F993AAD9A08 /* IconPacks.swift */,
 				1C093D32F1379E4F1F38D030 /* UnifiedGallery.swift */,
-				AD82851F6021D775438E12C3 /* Examples */,
 				12B9A666C278AB8CB5B6FA33 /* Packages */,
 				279B48795A9CAD2104D07D02 /* Tests */,
 				3031F8ABC084F8D43CC56342 /* Products */,
 			);
-			sourceTree = "<group>";
-		};
-		AD82851F6021D775438E12C3 /* Examples */ = {
-			isa = PBXGroup;
-			children = (
-				656C8030C93F584F262EA6D7 /* ActionsExamples.swift */,
-				D2FA6BFF9AEBBADE89A6ACE7 /* DisplayExamples.swift */,
-				C4BC08631A5B7C1408577369 /* InputsExamples.swift */,
-				B07699B6B285A57B8D0EED36 /* NavigationExamples.swift */,
-				C24F0BAD1506497D9C7AA370 /* PresentationExamples.swift */,
-				0994CB4FEEFC8C122FA7B913 /* SelectionExamples.swift */,
-			);
-			path = Examples;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -141,6 +118,24 @@
 			productName = ExampleTests;
 			productReference = E49484C5AC14E0C34C8997F5 /* ExampleTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		3E3A5268021A7BAD283516CE /* GalleryUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7863187250D1FDEC790B298D /* Build configuration list for PBXNativeTarget "GalleryUITests" */;
+			buildPhases = (
+				F45A6CDE2DF415F869523D7B /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F7E19297B23ED9EC6BB1ACAC /* PBXTargetDependency */,
+			);
+			name = GalleryUITests;
+			packageProductDependencies = (
+			);
+			productName = GalleryUITests;
+			productReference = DB8AF10921D9A9942D795588 /* GalleryUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 		9878B5EABC7D83477291BAFC /* Example */ = {
 			isa = PBXNativeTarget;
@@ -170,6 +165,9 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					3E3A5268021A7BAD283516CE = {
+						TestTargetID = 9878B5EABC7D83477291BAFC;
+					};
 					9878B5EABC7D83477291BAFC = {
 						ProvisioningStyle = Automatic;
 					};
@@ -194,6 +192,7 @@
 			targets = (
 				9878B5EABC7D83477291BAFC /* Example */,
 				3591DD4F91C09DA5DF92CC1F /* ExampleTests */,
+				3E3A5268021A7BAD283516CE /* GalleryUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -203,18 +202,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				3EA22D9D5B63464F5F3BC679 /* ActionsExamples.swift in Sources */,
-				7E231D99CE41126105E21119 /* DisplayExamples.swift in Sources */,
 				96FF4235B13E963186BD87AB /* Entry.Android.swift in Sources */,
 				F0CFC891919B10867A5670D3 /* Entry.Harmony.swift in Sources */,
 				BA703717E21BFECE112E434F /* ExampleApp.swift in Sources */,
-				1BB39028F1C8AF7AB1408CBB /* ExampleContentView.swift in Sources */,
-				0DEEA1204098E215FD3EAC33 /* ExampleRegistry.swift in Sources */,
-				05EDA90FE9CA70C0864E96E7 /* IconPacks.swift in Sources */,
-				2DB86885DC627D2959826EE9 /* InputsExamples.swift in Sources */,
-				9FF8F799B423D29C84275500 /* NavigationExamples.swift in Sources */,
-				60FB26008198EFCF295F58EA /* PresentationExamples.swift in Sources */,
-				EC3C4BC1BDCA8A4BAF09CD4C /* SelectionExamples.swift in Sources */,
 				28F4DA9846D953B4CA0AD6D7 /* UnifiedGallery.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -227,6 +217,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F45A6CDE2DF415F869523D7B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E63B87DDAF91FC429D7A608C /* GalleryUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -234,6 +232,11 @@
 			isa = PBXTargetDependency;
 			target = 9878B5EABC7D83477291BAFC /* Example */;
 			targetProxy = 89BB18C761616FF50DD11165 /* PBXContainerItemProxy */;
+		};
+		F7E19297B23ED9EC6BB1ACAC /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9878B5EABC7D83477291BAFC /* Example */;
+			targetProxy = 7795C5B0D5F6E0D7982C35C3 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -378,6 +381,40 @@
 			};
 			name = Release;
 		};
+		CF098FB378F83C080F527995 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.dazzlabs.dazzui.mobile.example.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Example;
+			};
+			name = Debug;
+		};
+		EAFE80E24772A72C1BC79081 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.dazzlabs.dazzui.mobile.example.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Example;
+			};
+			name = Release;
+		};
 		F92DAFD0CD6CB829E820A349 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -458,6 +495,15 @@
 			buildConfigurations = (
 				F92DAFD0CD6CB829E820A349 /* Debug */,
 				398A5AFCD69E760DF19875AD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7863187250D1FDEC790B298D /* Build configuration list for PBXNativeTarget "GalleryUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CF098FB378F83C080F527995 /* Debug */,
+				EAFE80E24772A72C1BC79081 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

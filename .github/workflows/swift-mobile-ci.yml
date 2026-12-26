@@ -56,11 +56,11 @@ jobs:
       - name: Test SwiftUI, SwiftCompose and SwiftArkUI renderers together
         working-directory: packages/swift/DazzUIMobile
         run: bash Scripts/test-renderers.sh "$GITHUB_WORKSPACE/.native-contracts"
-      - name: Build DazzUIMobile iOS Example
-        run: >-
-          xcodebuild
-          -project packages/swift/DazzUIMobile/Example/Example.xcodeproj
-          -scheme Example
-          -destination 'generic/platform=iOS Simulator'
-          CODE_SIGNING_ALLOWED=NO
-          build
+      - name: Test DazzUIMobile iOS Example and launch the shared gallery
+        working-directory: packages/swift/DazzUIMobile/Example
+        run: |
+          device=$(xcrun simctl list devices available --json | jq -er '
+            [.devices[] | .[] | select(.name | startswith("iPhone"))][0].udid')
+          xcodebuild -project Example.xcodeproj -scheme Example \
+            -destination "platform=iOS Simulator,id=$device" \
+            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test

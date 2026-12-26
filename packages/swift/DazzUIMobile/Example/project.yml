@@ -14,13 +14,9 @@ targets:
     platform: iOS
     sources:
       - path: ExampleApp.swift
-      - path: ExampleContentView.swift
-      - path: ExampleRegistry.swift
-      - path: IconPacks.swift
       - path: UnifiedGallery.swift
       - path: Entry.Android.swift
       - path: Entry.Harmony.swift
-      - path: Examples
     dependencies:
       - package: DazzUIMobile
     settings:
@@ -50,6 +46,18 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/DazzUIMobileExample.app/DazzUIMobileExample"
         BUNDLE_LOADER: "$(TEST_HOST)"
+  GalleryUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Tests/GalleryUITests.swift
+    dependencies:
+      - target: Example
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.dazzlabs.dazzui.mobile.example.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Example
 schemes:
   Example:
     build:
@@ -60,3 +68,4 @@ schemes:
     test:
       targets:
         - ExampleTests
+        - GalleryUITests
