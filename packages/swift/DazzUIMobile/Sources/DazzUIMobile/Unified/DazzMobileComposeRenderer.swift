@@ -8,6 +8,7 @@ private struct ComposeRenderContext {
   let iconPack: DazzMobileIconPack
   let scheme: MobileMaterialColorScheme
   let insideScrollable: Bool
+  let insideColumn: Bool
 
   static var `default`: ComposeRenderContext {
     let scheme = ThemeFamily.lime.materialColorScheme(isDark: false, variant: .tinted)
@@ -17,7 +18,8 @@ private struct ComposeRenderContext {
       variant: .tinted,
       iconPack: .phosphor,
       scheme: scheme,
-      insideScrollable: false
+      insideScrollable: false,
+      insideColumn: false
     )
   }
 
@@ -28,7 +30,20 @@ private struct ComposeRenderContext {
       variant: variant,
       iconPack: iconPack,
       scheme: scheme,
-      insideScrollable: scrollable
+      insideScrollable: scrollable,
+      insideColumn: insideColumn
+    )
+  }
+
+  func withColumn(_ inColumn: Bool) -> ComposeRenderContext {
+    ComposeRenderContext(
+      family: family,
+      dark: dark,
+      variant: variant,
+      iconPack: iconPack,
+      scheme: scheme,
+      insideScrollable: insideScrollable,
+      insideColumn: inColumn
     )
   }
 
@@ -75,7 +90,8 @@ private func renderComposeNode(
       variant: variant,
       iconPack: iconPack,
       scheme: scheme,
-      insideScrollable: false
+      insideScrollable: false,
+      insideColumn: false
     )
     return M3Theme(
       darkTheme: dark,
@@ -117,23 +133,58 @@ private func renderComposeNode(
     let clampedIndex = tabs.isEmpty ? 0 : min(max(selectedIndex, 0), tabs.count - 1)
     let activeTab = tabs.isEmpty ? nil : tabs[clampedIndex]
     let topTitle: String
+    let showBack: Bool
+    let onBack: (() -> Void)?
+    let largeTitle: Bool
+    let toastMessage: String?
+    let toastRevision: Int
     let bodyNodes: [DazzMobileNode]
     if let tab = activeTab {
-      if tab.content.count == 1, case .screen(let title, let screenChildren) = tab.content[0] {
+      if tab.content.count == 1,
+        case .screen(
+          let title,
+          let screenShowBack,
+          let screenOnBack,
+          let screenLargeTitle,
+          let screenToastMessage,
+          let screenToastRevision,
+          let screenChildren
+        ) = tab.content[0]
+      {
         topTitle = title
+        showBack = screenShowBack
+        onBack = screenOnBack
+        largeTitle = screenLargeTitle
+        toastMessage = screenToastMessage
+        toastRevision = screenToastRevision
         bodyNodes = screenChildren
       } else {
         topTitle = tab.title
+        showBack = false
+        onBack = nil
+        largeTitle = true
+        toastMessage = nil
+        toastRevision = 0
         bodyNodes = tab.content
       }
     } else {
       topTitle = ""
+      showBack = false
+      onBack = nil
+      largeTitle = true
+      toastMessage = nil
+      toastRevision = 0
       bodyNodes = []
     }
     return M3Scaffold(
+      snackbarMessage: toastMessage,
+      snackbarRevision: toastRevision,
       modifier: .empty.fillMaxSize(),
       topBar: {
         M3TopAppBar(
+          style: largeTitle ? .large : .small,
+          showBack: showBack,
+          onBack: onBack,
           title: {
             M3Text(topTitle, fontSize: 20, fontWeight: .semiBold)
           }
@@ -162,11 +213,16 @@ private func renderComposeNode(
       }
     )
 
-  case .screen(let title, let children):
+  case .screen(let title, let showBack, let onBack, let largeTitle, let toastMessage, let toastRevision, let children):
     return M3Scaffold(
+      snackbarMessage: toastMessage,
+      snackbarRevision: toastRevision,
       modifier: .empty.fillMaxSize(),
       topBar: {
         M3TopAppBar(
+          style: largeTitle ? .large : .small,
+          showBack: showBack,
+          onBack: onBack,
           title: {
             M3Text(title, fontSize: 20, fontWeight: .semiBold)
           }
@@ -270,12 +326,13 @@ private func renderComposeNode(
     )
 
   case .column(let spacing, let alignment, let children):
+    let colContext = context.withColumn(true)
     return M3Column(
       verticalSpacing: spacing,
       horizontalAlignment: mapComposeAlignment(alignment),
       modifier: .empty.fillMaxWidth()
     ) {
-      ComposeGroup(children.map { renderComposeNode($0, context: context) })
+      ComposeGroup(children.map { renderComposeNode($0, context: colContext) })
     }
 
   case .row(let spacing, let children):
@@ -397,16 +454,31 @@ private func renderComposeNode(
       )
     }
 
-  case .textField(let label, let value, let placeholder, let isSecure, let errorText, let enabled, let onChange):
+  case .textField(
+    let label,
+    let value,
+    let placeholder,
+    let isSecure,
+    let errorText,
+    let supportingText,
+    let enabled,
+    let submitAction,
+    let onChange,
+    let onSubmit
+  ):
+    let hasError = errorText != nil && !(errorText?.isEmpty ?? true)
     return M3OutlinedTextField(
       value: value,
       label: label,
       placeholder: placeholder.isEmpty ? nil : placeholder,
-      supportingText: errorText,
-      isError: errorText != nil,
+      supportingText: supportingText,
+      errorText: errorText,
+      isError: hasError,
       isSecure: isSecure,
       enabled: enabled,
       singleLine: true,
+      imeAction: mapComposeImeAction(submitAction),
+      onSubmit: onSubmit.map { handler in { _ in handler() } },
       modifier: .empty.fillMaxWidth(),
       onValueChange: onChange
     )
@@ -457,23 +529,162 @@ private func renderComposeNode(
       contentColor: contentColor ?? defaults.content
     )
 
-  case .progress(let value, let total, let style, let tone):
+  case .progress(let value, let total, let label, let style, let tone):
     let normalized = value.map { total > 0 ? min(max($0 / total, 0), 1) : 0 }
     let tint = context.toneColor(tone)
+    let indicator: any ComposeElement
     switch style {
     case .linear:
-      return M3LinearProgressIndicator(
+      indicator = M3LinearProgressIndicator(
         progress: normalized,
         color: tint,
         trackColor: context.scheme.surfaceContainerHighest,
         modifier: .empty.fillMaxWidth()
       )
     case .circular:
-      return M3CircularProgressIndicator(
+      indicator = M3CircularProgressIndicator(
         progress: normalized,
         color: tint,
         trackColor: context.scheme.surfaceContainerHighest
       )
+    }
+    guard let label, !label.isEmpty else {
+      return indicator
+    }
+    if style == .circular {
+      return M3Row(
+        horizontalSpacing: 10,
+        verticalAlignment: .centerVertically,
+        modifier: .empty.fillMaxWidth()
+      ) {
+        indicator
+        M3Text(label, fontSize: 14, color: context.scheme.onSurfaceVariant)
+      }
+    }
+    return M3Column(verticalSpacing: 6, modifier: .empty.fillMaxWidth()) {
+      M3Text(label, fontSize: 14, color: context.scheme.onSurfaceVariant)
+      indicator
+    }
+
+  case .radioGroup(let label, let options, let selectedIndex, let enabled, let onSelect):
+    var rows: [any ComposeElement] = []
+    if let label, !label.isEmpty {
+      rows.append(
+        M3Text(
+          label,
+          fontSize: 13,
+          fontWeight: .medium,
+          color: context.scheme.onSurfaceVariant
+        )
+      )
+    }
+    for (idx, option) in options.enumerated() {
+      var rowMod = ComposeModifier.empty.fillMaxWidth().padding(vertical: 2)
+      if enabled {
+        rowMod = rowMod.clickable { onSelect(idx) }
+      }
+      rows.append(
+        M3Row(
+          horizontalSpacing: 8,
+          verticalAlignment: .centerVertically,
+          modifier: rowMod
+        ) {
+          M3RadioButton(
+            selected: idx == selectedIndex,
+            enabled: enabled,
+            onClick: { onSelect(idx) }
+          )
+          M3Text(option, fontSize: 15, modifier: .empty.weight(1))
+        }
+      )
+    }
+    return M3Column(verticalSpacing: 4, modifier: .empty.fillMaxWidth()) {
+      ComposeGroup(rows)
+    }
+
+  case .select(
+    let label,
+    let options,
+    let selectedIndex,
+    let enabled,
+    let isExpanded,
+    let onExpandedChange,
+    let onSelect
+  ):
+    let safeIndex = options.isEmpty ? 0 : min(max(selectedIndex, 0), options.count - 1)
+    let currentValue = options.isEmpty ? label : options[safeIndex]
+    return M3Column(verticalSpacing: 4, modifier: .empty.fillMaxWidth()) {
+      if !label.isEmpty {
+        M3Text(label, fontSize: 13, fontWeight: .medium, color: context.scheme.onSurfaceVariant)
+      }
+      M3DropdownMenu(
+        expanded: isExpanded,
+        items: options,
+        onSelect: { idx in
+          onSelect(idx)
+          onExpandedChange?(false)
+        },
+        onDismiss: {
+          onExpandedChange?(false)
+        },
+        modifier: .empty.fillMaxWidth()
+      ) {
+        M3Button(
+          currentValue,
+          variant: .outlined,
+          enabled: enabled,
+          modifier: .empty.fillMaxWidth()
+        ) {
+          if let onExpandedChange {
+            onExpandedChange(!isExpanded)
+          } else if !options.isEmpty {
+            onSelect((safeIndex + 1) % options.count)
+          }
+        }
+      }
+    }
+
+  case .datePicker(let label, let isoDate, _, let onChange):
+    return M3Column(verticalSpacing: 6, modifier: .empty.fillMaxWidth()) {
+      if !label.isEmpty {
+        M3Text(
+          "\(label): \(isoDate)",
+          fontSize: 14,
+          fontWeight: .medium,
+          color: context.scheme.onSurfaceVariant
+        )
+      }
+      M3DatePicker(
+        epochSeconds: DazzMobileDateCodec.epochSeconds(fromISODate: isoDate),
+        modifier: .empty.fillMaxWidth(),
+        onDateSelected: { epochSeconds in
+          onChange(DazzMobileDateCodec.isoDate(fromEpochSeconds: epochSeconds))
+        }
+      )
+    }
+
+  case .pullToRefresh(let isRefreshing, let onRefresh, let children):
+    return M3PullToRefreshBox(
+      isRefreshing: isRefreshing,
+      onRefresh: onRefresh,
+      modifier: .empty.fillMaxSize()
+    ) {
+      ComposeGroup(children.map { renderComposeNode($0, context: context) })
+    }
+
+  case .swipeRow(let startLabel, let endLabel, let onStart, let onEnd, let children):
+    return M3SwipeToDismissBox(
+      enableStart: startLabel != nil || onStart != nil,
+      enableEnd: endLabel != nil || onEnd != nil,
+      startLabel: startLabel,
+      endLabel: endLabel,
+      startColor: context.scheme.primaryContainer,
+      endColor: context.scheme.errorContainer,
+      onDismissStart: onStart,
+      onDismissEnd: onEnd,
+      modifier: .empty.fillMaxWidth()
+    ) {
+      ComposeGroup(children.map { renderComposeNode($0, context: context) })
     }
 
   case .grid(let columns, let spacing, let children):
@@ -483,41 +694,30 @@ private func renderComposeNode(
         columns: cols,
         horizontalSpacing: spacing,
         verticalSpacing: spacing,
-        modifier: .empty.fillMaxSize()
+        modifier: context.insideColumn ? .empty.fillMaxWidth().weight(1) : .empty.fillMaxSize()
       ) {
         ComposeGroup(children.map { renderComposeNode($0, context: context.withScrollable(true)) })
       }
     }
-    // Inside a vertically scrollable M3LazyColumn, emit a non-lazy multi-column grid
-    // of M3Row items to avoid Compose infinite-height nested-scrolling exceptions.
-    var rows: [any ComposeElement] = []
-    var idx = 0
-    while idx < children.count {
-      let end = min(idx + cols, children.count)
-      var rowCells: [any ComposeElement] = []
-      for cellIndex in idx..<end {
-        let cell = children[cellIndex]
-        rowCells.append(
-          M3Box(modifier: .empty.weight(1)) {
-            renderComposeNode(cell, context: context)
-          }
-        )
+    return renderNonLazyComposeGrid(columns: cols, spacing: spacing, children: children, context: context)
+
+  case .adaptiveGrid(let minColumnWidth, let spacing, let children):
+    let minWidth = max(44.0, minColumnWidth)
+    let fallbackCols = max(1, Int(360.0 / minWidth))
+    if !context.insideScrollable {
+      let mod = (context.insideColumn ? ComposeModifier.empty.fillMaxWidth().weight(1) : ComposeModifier.empty.fillMaxSize())
+        .padding(horizontal: 16, vertical: 8)
+      return M3LazyVerticalGrid(
+        columns: fallbackCols,
+        horizontalSpacing: spacing,
+        verticalSpacing: spacing,
+        minColumnWidth: minWidth,
+        modifier: mod
+      ) {
+        ComposeGroup(children.map { renderComposeNode($0, context: context.withScrollable(true)) })
       }
-      if end - idx < cols {
-        for _ in 0..<(cols - (end - idx)) {
-          rowCells.append(M3Spacer(modifier: .empty.weight(1)))
-        }
-      }
-      rows.append(
-        M3Row(horizontalSpacing: spacing, modifier: .empty.fillMaxWidth()) {
-          ComposeGroup(rowCells)
-        }
-      )
-      idx = end
     }
-    return M3Column(verticalSpacing: spacing, modifier: .empty.fillMaxWidth()) {
-      ComposeGroup(rows)
-    }
+    return renderNonLazyComposeGrid(columns: fallbackCols, spacing: spacing, children: children, context: context)
 
   case .sheet(let isPresented, let presentationToken, let title, _, let onDismiss, let children):
     return M3ModalBottomSheet(
@@ -633,6 +833,51 @@ private func splitComposeModals(_ nodes: [DazzMobileNode]) -> ([DazzMobileNode],
     }
   }
   return (content, modals)
+}
+
+private func renderNonLazyComposeGrid(
+  columns: Int,
+  spacing: Double,
+  children: [DazzMobileNode],
+  context: ComposeRenderContext
+) -> any ComposeElement {
+  var rows: [any ComposeElement] = []
+  var idx = 0
+  while idx < children.count {
+    let end = min(idx + columns, children.count)
+    var rowCells: [any ComposeElement] = []
+    for cellIndex in idx..<end {
+      let cell = children[cellIndex]
+      rowCells.append(
+        M3Box(modifier: .empty.weight(1)) {
+          renderComposeNode(cell, context: context)
+        }
+      )
+    }
+    if end - idx < columns {
+      for _ in 0..<(columns - (end - idx)) {
+        rowCells.append(M3Spacer(modifier: .empty.weight(1)))
+      }
+    }
+    rows.append(
+      M3Row(horizontalSpacing: spacing, modifier: .empty.fillMaxWidth()) {
+        ComposeGroup(rowCells)
+      }
+    )
+    idx = end
+  }
+  return M3Column(verticalSpacing: spacing, modifier: .empty.fillMaxWidth()) {
+    ComposeGroup(rows)
+  }
+}
+
+private func mapComposeImeAction(_ action: DazzMobileSubmitAction) -> M3ImeAction {
+  switch action {
+  case .done: return .done
+  case .next: return .next
+  case .search: return .search
+  case .send: return .send
+  }
 }
 
 private func mapComposeAlignment(_ alignment: DazzMobileAlignment) -> M3HorizontalAlignment {

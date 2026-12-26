@@ -97,13 +97,18 @@ and `MobileArkUIColorScheme`):
 
 - `DazzMobileDSL.swift` — pure Swift (zero `SwiftUI` or `Foundation` imports)
   declarative tree (`DazzMobileNode`, `@DazzMobileBuilder`, `DazzMobileThemeScope`,
-  `DazzMobileTabs`, `DazzMobileScreen`, `DazzMobileList`, `DazzMobileSection`,
-  `DazzMobileListItem`, `DazzMobileButton`, `DazzMobileSwitch`,
-  `DazzMobileCheckbox`, `DazzMobileSlider`, `DazzMobileTextField`,
-  `DazzMobileSearchField`, `DazzMobileSegmented`, `DazzMobileChip`,
-  `DazzMobileBadge`, `DazzMobileProgress`, `DazzMobileCard`, `DazzMobileGrid`,
-  `DazzMobileSheet`, `DazzMobileAlert`, `DazzMobileActionSheet`, and
-  `DazzMobileIcon` with embedded Phosphor and Lucide vector SVG paths).
+  `DazzMobileTabs`, `DazzMobileNavigationPage` / `DazzMobileScreen` with back
+  navigation, title mode, and native toast/snackbar support, `DazzMobileList`,
+  `DazzMobileSection`, `DazzMobileListItem`, `DazzMobilePullToRefresh`,
+  `DazzMobileSwipeRow`, `DazzMobileButton`, `DazzMobileSwitch`,
+  `DazzMobileCheckbox`, `DazzMobileRadioGroup`, `DazzMobileSlider`,
+  `DazzMobileTextInput` / `DazzMobileTextField` with validation and IME submit,
+  `DazzMobileSearchField`, `DazzMobileSelect`, `DazzMobileDatePicker`,
+  `DazzMobileSegmented`, `DazzMobileChip`, `DazzMobileBadge`,
+  `DazzMobileProgress`, `DazzMobileCard`, `DazzMobileGrid`,
+  `DazzMobileAdaptiveGrid`, `DazzMobileSheet`, `DazzMobileAlert`,
+  `DazzMobileActionSheet`, and `DazzMobileIcon` with embedded Phosphor and
+  Lucide vector SVG paths).
 - `DazzMobileSwiftUIRenderer.swift` (`#if canImport(SwiftUI)`) — renders
   `DazzMobileNode` into stock Apple SwiftUI views (`DazzMobileSwiftUIView` /
   `renderDazzMobileToSwiftUI`) with `.mobileTheme` and pure-SwiftUI `Path`

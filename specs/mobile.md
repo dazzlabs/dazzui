@@ -47,22 +47,55 @@ the active platform backend maps each role to its native control:
 - **Actions**: primary/prominent, secondary/bordered, plain, and destructive
   buttons; pull-down menus and submenus; long-press context menus; links and
   share triggers.
-- **Inputs**: single-line and secure text fields, multiline text editors,
-  searchable scopes, continuous and stepped sliders, increment steppers, and
-  native date, time, and color pickers.
-- **Selection**: switches and toggles, single-choice pickers (segmented, menu,
-  inline, wheel, and navigation pickers), checkboxes, radio groups, and
-  multi-selection lists.
-- **Navigation**: hierarchical navigation stacks, bottom or floating tab bars,
-  toolbars, and expandable disclosure groups.
+- **Inputs**: single-line and secure text fields with inline validation
+  (`errorText`, `supportingText`), IME return/submit actions (`done`, `next`,
+  `search`, `send`) and submit callbacks; searchable scopes; continuous and
+  stepped range sliders; increment steppers; and native ISO-8601 date, time,
+  and color pickers.
+- **Selection**: switches and toggles, single-choice pickers (segmented, menu
+  select, inline, wheel, and navigation pickers), checkboxes, filter chips,
+  single-choice radio groups, and multi-selection lists.
+- **Navigation & Feedback**: hierarchical navigation pages with large/inline
+  title modes, explicit back-bar navigation (`showBack`, `onBack`), and native
+  transient toast/snackbar overlays (`toastMessage`, `toastRevision`); bottom
+  or floating tab bars; pull-to-refresh containers; row swipe actions (leading
+  and trailing); toolbars; and expandable disclosure groups.
 - **Presentation**: modal sheets with native detents, alerts with
   default/cancel/destructive roles, confirmation action sheets, and anchored
   popovers.
 - **Display**: grouped lists and forms, cards, semantic badges and status
   indicators (`MobileTone`: `neutral`, `accent`, `info`, `success`, `warning`,
-  `danger`), linear and circular progress indicators, gauges, dynamic-type text
-  styles paired with the content ink ladder, adaptive grids, and structured
-  empty states.
+  `danger`), labelled determinate linear and indeterminate circular progress
+  indicators, gauges, dynamic-type text styles paired with the content ink
+  ladder, fixed and responsive adaptive grids (`minColumnWidth`), and
+  structured empty states.
+
+### Unified declarative DSL node set
+
+`DazzUIMobile` exposes these semantic roles as a pure-Swift declarative tree
+(`DazzMobileNode`, `@DazzMobileBuilder`, zero `SwiftUI` or `Foundation`
+imports) rendered natively by SwiftUI (`DazzMobileSwiftUIRenderer`), Compose
+Material 3 (`DazzMobileComposeRenderer`), and ArkUI (`DazzMobileArkUIRenderer`):
+
+- **Scoping & navigation**: `DazzMobileThemeScope`, `DazzMobileTabs` /
+  `DazzMobileTab`, `DazzMobileNavigationPage` / `DazzMobileScreen` (supporting
+  `showBack`, `onBack`, `largeTitle`, `toastMessage`, `toastRevision`).
+- **Layout & containers**: `DazzMobileList`, `DazzMobileSection`,
+  `DazzMobileListItem`, `DazzMobilePullToRefresh`, `DazzMobileSwipeRow`,
+  `DazzMobileColumn`, `DazzMobileRow`, `DazzMobileSpacer`, `DazzMobileCard`,
+  `DazzMobileGrid`, `DazzMobileAdaptiveGrid` (`minColumnWidth`),
+  `DazzMobileDivider`.
+- **Controls & inputs**: `DazzMobileButton`, `DazzMobileSwitch`,
+  `DazzMobileCheckbox`, `DazzMobileRadioGroup`, `DazzMobileSlider` (including
+  `ClosedRange<Double>`), `DazzMobileTextInput` / `DazzMobileTextField`
+  (`errorText`, `supportingText`, `submitAction`, `onSubmit`),
+  `DazzMobileSearchField`, `DazzMobileSelect`, `DazzMobileDatePicker` (ISO
+  `YYYY-MM-DD` backed by pure-Swift `DazzMobileDateCodec`),
+  `DazzMobileSegmented`, `DazzMobileChip`.
+- **Display & presentation**: `DazzMobileText`, `DazzMobileBadge`,
+  `DazzMobileProgress` (determinate linear when `value != nil`, indeterminate
+  spinner when `value == nil`, with optional `label`), `DazzMobileIcon`,
+  `DazzMobileSheet`, `DazzMobileAlert`, `DazzMobileActionSheet`.
 
 Across every category, `DazzUIMobile` supplies theme colors, semantic tones,
 and chrome icons. Control heights, paddings, font families, dynamic font

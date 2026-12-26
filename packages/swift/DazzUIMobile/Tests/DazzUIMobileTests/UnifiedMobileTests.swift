@@ -11,8 +11,16 @@ final class UnifiedMobileTests: XCTestCase {
     var checked = false
     var sliderVal = 0.25
     var textVal = ""
+    var submitted = false
     var queryVal = ""
     var selectedSegment = 0
+    var selectedRadio = 0
+    var selectedMenu = 0
+    var selectedDate = "2026-06-15"
+    var refreshed = false
+    var swipeStart = false
+    var swipeEnd = false
+    var wentBack = false
     var selectedTab = 0
 
     let tree = DazzMobileThemeScope(
@@ -23,46 +31,91 @@ final class UnifiedMobileTests: XCTestCase {
     ) {
       DazzMobileTabs(selectedIndex: selectedTab, onSelect: { selectedTab = $0 }) {
         DazzMobileTab(id: "main", title: "Main", icon: .grid) {
-          DazzMobileScreen(title: "Main") {
-            DazzMobileList {
-              DazzMobileSearchField(query: queryVal, onQueryChange: { queryVal = $0 })
-              DazzMobileSection(header: "Controls") {
-                DazzMobileButton("Tap", role: .filled) { tapped = true }
-                DazzMobileSwitch("Alerts", isOn: switched) { switched = $0 }
-                DazzMobileCheckbox("Agree", isChecked: checked) { checked = $0 }
-                DazzMobileSlider("Level", value: sliderVal) { sliderVal = $0 }
-                DazzMobileTextField("Note", value: textVal) { textVal = $0 }
-                DazzMobileSegmented(options: ["A", "B"], selectedIndex: selectedSegment) {
-                  selectedSegment = $0
+          DazzMobileNavigationPage(
+            title: "Main",
+            showBack: true,
+            onBack: { wentBack = true },
+            largeTitle: false,
+            toastMessage: "Saved",
+            toastRevision: 2
+          ) {
+            DazzMobilePullToRefresh(isRefreshing: false, onRefresh: { refreshed = true }) {
+              DazzMobileList {
+                DazzMobileSearchField(query: queryVal, onQueryChange: { queryVal = $0 })
+                DazzMobileSection(header: "Controls") {
+                  DazzMobileButton("Tap", role: .filled) { tapped = true }
+                  DazzMobileSwitch("Alerts", isOn: switched) { switched = $0 }
+                  DazzMobileCheckbox("Agree", isChecked: checked) { checked = $0 }
+                  DazzMobileRadioGroup("Cadence", options: ["Fast", "Slow"], selectedIndex: selectedRadio) {
+                    selectedRadio = $0
+                  }
+                  DazzMobileSlider(value: sliderVal, range: 0...1, label: "Level") { sliderVal = $0 }
+                  DazzMobileTextInput(
+                    "Note",
+                    value: textVal,
+                    placeholder: "Enter note",
+                    errorText: "Required",
+                    supportingText: "Min 4 chars",
+                    submitAction: .send,
+                    onSubmit: { submitted = true }
+                  ) {
+                    textVal = $0
+                  }
+                  DazzMobileSelect(
+                    label: "Channel",
+                    options: ["Production", "Beta"],
+                    selectedIndex: selectedMenu
+                  ) {
+                    selectedMenu = $0
+                  }
+                  DazzMobileDatePicker(label: "Ship Date", isoDate: selectedDate) {
+                    selectedDate = $0
+                  }
+                  DazzMobileSegmented(options: ["A", "B"], selectedIndex: selectedSegment) {
+                    selectedSegment = $0
+                  }
+                  DazzMobileChip("Filter", selected: true, icon: .check) {}
+                  DazzMobileBadge("New", tone: .accent)
+                  DazzMobileProgress(value: 0.5, label: "Uploading")
+                  DazzMobileProgress(value: nil, label: "Syncing")
+                  DazzMobileSwipeRow(
+                    startLabel: "Approve",
+                    endLabel: "Archive",
+                    onStart: { swipeStart = true },
+                    onEnd: { swipeEnd = true }
+                  ) {
+                    DazzMobileListItem(title: "Row", subtitle: "Detail", leadingIcon: .star)
+                  }
+                  DazzMobileDivider()
                 }
-                DazzMobileChip("Filter", selected: true, icon: .check) {}
-                DazzMobileBadge("New", tone: .accent)
-                DazzMobileProgress(value: 0.5)
-                DazzMobileListItem(title: "Row", subtitle: "Detail", leadingIcon: .star)
-                DazzMobileDivider()
-              }
-              DazzMobileGrid(columns: 2) {
-                DazzMobileCard(selected: true) {
-                  DazzMobileText("Card", role: .headline)
+                DazzMobileGrid(columns: 2) {
+                  DazzMobileCard(selected: true) {
+                    DazzMobileText("Card", role: .headline)
+                  }
                 }
+                DazzMobileAdaptiveGrid(minColumnWidth: 160, spacing: 12) {
+                  DazzMobileCard(variant: .filled) {
+                    DazzMobileText("Adaptive", role: .headline)
+                  }
+                }
+                DazzMobileSheet(isPresented: false, onDismiss: {}) {
+                  DazzMobileText("Sheet body")
+                }
+                DazzMobileAlert(
+                  isPresented: false,
+                  title: "Alert",
+                  message: "Message",
+                  onConfirm: {},
+                  onDismiss: {}
+                )
+                DazzMobileActionSheet(
+                  isPresented: false,
+                  title: "Actions",
+                  items: ["One", "Two"],
+                  onSelect: { _ in },
+                  onDismiss: {}
+                )
               }
-              DazzMobileSheet(isPresented: false, onDismiss: {}) {
-                DazzMobileText("Sheet body")
-              }
-              DazzMobileAlert(
-                isPresented: false,
-                title: "Alert",
-                message: "Message",
-                onConfirm: {},
-                onDismiss: {}
-              )
-              DazzMobileActionSheet(
-                isPresented: false,
-                title: "Actions",
-                items: ["One", "Two"],
-                onSelect: { _ in },
-                onDismiss: {}
-              )
             }
           }
         }
@@ -70,7 +123,7 @@ final class UnifiedMobileTests: XCTestCase {
     }
 
     let nodes = tree.flattenedNodes()
-    XCTAssertGreaterThanOrEqual(nodes.count, 20)
+    XCTAssertGreaterThanOrEqual(nodes.count, 30)
 
     if case .themeScope(let family, let dark, let variant, let pack, _) = tree {
       XCTAssertEqual(family, .cobalt)
@@ -81,14 +134,52 @@ final class UnifiedMobileTests: XCTestCase {
       XCTFail("Expected root node to be .themeScope")
     }
 
+    var foundAdaptiveGrid = false
+    var foundLinearProgress = false
+    var foundSpinnerProgress = false
+
     // Trigger handlers discovered in the tree to prove callbacks are wired cleanly.
     for node in nodes {
       switch node {
+      case .screen(_, let showBack, let onBack, let largeTitle, let toastMessage, let toastRevision, _):
+        XCTAssertTrue(showBack)
+        XCTAssertFalse(largeTitle)
+        XCTAssertEqual(toastMessage, "Saved")
+        XCTAssertEqual(toastRevision, 2)
+        onBack?()
       case .button(_, _, _, let onTap): onTap()
       case .toggleSwitch(_, _, _, let onChange): onChange(true)
       case .checkbox(_, _, _, let onChange): onChange(true)
+      case .radioGroup(_, _, _, _, let onSelect): onSelect(1)
       case .slider(_, _, _, _, _, _, let onChange): onChange(0.8)
-      case .textField(_, _, _, _, _, _, let onChange): onChange("Hello")
+      case .textField(_, _, _, _, let err, let sup, _, let action, let onChange, let onSubmit):
+        XCTAssertEqual(err, "Required")
+        XCTAssertEqual(sup, "Min 4 chars")
+        XCTAssertEqual(action, .send)
+        onChange("Hello")
+        onSubmit?()
+      case .select(_, _, _, _, _, _, let onSelect): onSelect(1)
+      case .datePicker(_, _, _, let onChange): onChange("2026-07-04")
+      case .pullToRefresh(_, let onRefresh, _): onRefresh()
+      case .swipeRow(let startLabel, let endLabel, let onStart, let onEnd, _):
+        XCTAssertEqual(startLabel, "Approve")
+        XCTAssertEqual(endLabel, "Archive")
+        onStart?()
+        onEnd?()
+      case .adaptiveGrid(let minCol, let spacing, _):
+        XCTAssertEqual(minCol, 160)
+        XCTAssertEqual(spacing, 12)
+        foundAdaptiveGrid = true
+      case .progress(let value, _, let label, let style, _):
+        if value != nil {
+          XCTAssertEqual(style, .linear)
+          XCTAssertEqual(label, "Uploading")
+          foundLinearProgress = true
+        } else {
+          XCTAssertEqual(style, .circular)
+          XCTAssertEqual(label, "Syncing")
+          foundSpinnerProgress = true
+        }
       case .searchField(_, _, _, let onQuery, _): onQuery("btn")
       case .segmented(_, _, let onSelect): onSelect(1)
       case .tabs(_, let onSelect, _): onSelect(0)
@@ -96,14 +187,35 @@ final class UnifiedMobileTests: XCTestCase {
       }
     }
 
+    XCTAssertTrue(wentBack)
     XCTAssertTrue(tapped)
     XCTAssertTrue(switched)
     XCTAssertTrue(checked)
+    XCTAssertEqual(selectedRadio, 1)
     XCTAssertEqual(sliderVal, 0.8, accuracy: 0.001)
     XCTAssertEqual(textVal, "Hello")
+    XCTAssertTrue(submitted)
+    XCTAssertEqual(selectedMenu, 1)
+    XCTAssertEqual(selectedDate, "2026-07-04")
+    XCTAssertTrue(refreshed)
+    XCTAssertTrue(swipeStart)
+    XCTAssertTrue(swipeEnd)
+    XCTAssertTrue(foundAdaptiveGrid)
+    XCTAssertTrue(foundLinearProgress)
+    XCTAssertTrue(foundSpinnerProgress)
     XCTAssertEqual(queryVal, "btn")
     XCTAssertEqual(selectedSegment, 1)
     XCTAssertEqual(selectedTab, 0)
+  }
+
+  func testPureSwiftDateCodecRoundTripsLeapYearsAndEpoch() {
+    let samples = ["1970-01-01", "2000-02-29", "2024-02-29", "2026-06-15", "2030-12-31"]
+    for iso in samples {
+      let epoch = DazzMobileDateCodec.epochSeconds(fromISODate: iso)
+      let roundTripped = DazzMobileDateCodec.isoDate(fromEpochSeconds: epoch)
+      XCTAssertEqual(roundTripped, iso, "Expected exact ISO round-trip for \(iso)")
+    }
+    XCTAssertEqual(DazzMobileDateCodec.epochSeconds(fromISODate: "1970-01-01"), 0.0, accuracy: 0.001)
   }
 
   func testVectorIconsResolveDistinctPhosphorAndLucidePaths() {
@@ -153,15 +265,46 @@ final class UnifiedMobileTests: XCTestCase {
 
   #if canImport(SwiftUI)
   @MainActor
-  func testSwiftUIRendererRendersUnifiedTreeWithoutCrash() {
+  func testSwiftUIRendererRendersAllNewSemanticControlsWithoutCrash() {
     let node = DazzMobileThemeScope(family: .cobalt, dark: true, variant: .minimal, iconPack: .lucide) {
-      DazzMobileScreen(title: "Preview") {
-        DazzMobileColumn {
-          DazzMobileText("Unified Mobile", role: .title)
-          DazzMobileIcon(.palette, size: 20, tone: .accent)
-          DazzMobileButton("Continue", role: .filled) {}
-          DazzMobileBadge("Live", tone: .success)
-          DazzMobileProgress(value: 0.6)
+      DazzMobileNavigationPage(
+        title: "Preview",
+        showBack: true,
+        onBack: {},
+        largeTitle: false,
+        toastMessage: "Release scheduled",
+        toastRevision: 1
+      ) {
+        DazzMobilePullToRefresh(isRefreshing: false, onRefresh: {}) {
+          DazzMobileColumn(spacing: 10) {
+            DazzMobileText("Unified Mobile", role: .title)
+            DazzMobileIcon(.calendar, size: 20, tone: .accent)
+            DazzMobileTextInput(
+              "Release",
+              value: "v2.6",
+              errorText: "Check version",
+              supportingText: "SemVer required",
+              submitAction: .send,
+              onSubmit: {}
+            ) { _ in }
+            DazzMobileSlider(value: 0.6, range: 0...1, label: "Gain") { _ in }
+            DazzMobileProgress(value: 0.6, label: "Determinate")
+            DazzMobileProgress(value: nil, label: "Indeterminate")
+            DazzMobileRadioGroup("Cadence", options: ["Immediate", "Daily"], selectedIndex: 0) { _ in }
+            DazzMobileSelect(label: "Channel", options: ["Prod", "Beta"], selectedIndex: 0) { _ in }
+            DazzMobileDatePicker(label: "Ship Date", isoDate: "2026-06-15") { _ in }
+            DazzMobileSwipeRow(startLabel: "Approve", endLabel: "Archive", onStart: {}, onEnd: {}) {
+              DazzMobileListItem(title: "v2.6.0", subtitle: "Ready", leadingIcon: .checkCircle)
+            }
+            DazzMobileAdaptiveGrid(minColumnWidth: 160, spacing: 10) {
+              DazzMobileCard(variant: .filled) {
+                DazzMobileText("Cell 1", role: .headline)
+              }
+              DazzMobileCard(variant: .outlined) {
+                DazzMobileText("Cell 2", role: .headline)
+              }
+            }
+          }
         }
       }
     }

@@ -5,10 +5,19 @@ private struct DazzMobileIconPackKey: EnvironmentKey {
   static let defaultValue: DazzMobileIconPack = .phosphor
 }
 
+private struct DazzMobileInsideListKey: EnvironmentKey {
+  static let defaultValue: Bool = false
+}
+
 private extension EnvironmentValues {
   var dazzMobileIconPack: DazzMobileIconPack {
     get { self[DazzMobileIconPackKey.self] }
     set { self[DazzMobileIconPackKey.self] = newValue }
+  }
+
+  var dazzMobileInsideList: Bool {
+    get { self[DazzMobileInsideListKey.self] }
+    set { self[DazzMobileInsideListKey.self] = newValue }
   }
 }
 
@@ -51,6 +60,7 @@ public struct DazzMobileSwiftUIView: View {
 
   @Environment(\.mobilePalette) private var palette
   @Environment(\.dazzMobileIconPack) private var iconPack
+  @Environment(\.dazzMobileInsideList) private var insideList
 
   public init(node: DazzMobileNode) {
     self.node = node
@@ -88,13 +98,50 @@ public struct DazzMobileSwiftUIView: View {
         }
       }
 
-    case .screen(let title, let children):
+    case .screen(let title, let showBack, let onBack, let largeTitle, let toastMessage, let toastRevision, let children):
       let (contentNodes, modalNodes) = splitModals(children)
-      attachModals(modalNodes, to: NavigationStack {
+      let screenBase = NavigationStack {
         renderStack(contentNodes)
           .navigationTitle(title)
+          #if os(iOS)
+          .navigationBarTitleDisplayMode(largeTitle ? .large : .inline)
+          #endif
+          .toolbar {
+            if showBack {
+              ToolbarItem(placement: backToolbarPlacement) {
+                Button {
+                  onBack?()
+                } label: {
+                  HStack(spacing: 4) {
+                    DazzMobileVectorIconView(name: .chevronLeft, size: 16, pack: iconPack)
+                    Text("Back")
+                  }
+                }
+              }
+            }
+          }
           .mobileBackground()
-      })
+      }
+      .overlay(alignment: .bottom) {
+        if let toastMessage, !toastMessage.isEmpty {
+          HStack(spacing: 8) {
+            DazzMobileVectorIconView(name: .info, size: 15, pack: iconPack)
+              .foregroundStyle(palette.onAccent)
+            Text(toastMessage)
+              .font(.subheadline.weight(.medium))
+              .foregroundStyle(palette.onAccent)
+              .lineLimit(2)
+          }
+          .padding(.horizontal, 14)
+          .padding(.vertical, 10)
+          .background(palette.accent, in: Capsule())
+          .shadow(color: Color.black.opacity(0.16), radius: 8, y: 3)
+          .padding(.horizontal, 16)
+          .padding(.bottom, 12)
+          .id(toastRevision)
+        }
+      }
+      attachModals(modalNodes, to: screenBase)
 
     case .list(_, let children):
       let (contentNodes, modalNodes) = splitModals(children)
@@ -106,6 +153,7 @@ public struct DazzMobileSwiftUIView: View {
       #if os(iOS)
       .listStyle(.insetGrouped)
       #endif
+      .environment(\.dazzMobileInsideList, true)
       .mobileBackground()
       attachModals(modalNodes, to: listView)
 
@@ -298,7 +346,18 @@ public struct DazzMobileSwiftUIView: View {
         }
       }
 
-    case .textField(let label, let value, let placeholder, let isSecure, let errorText, let enabled, let onChange):
+    case .textField(
+      let label,
+      let value,
+      let placeholder,
+      let isSecure,
+      let errorText,
+      let supportingText,
+      let enabled,
+      let submitAction,
+      let onChange,
+      let onSubmit
+    ):
       VStack(alignment: .leading, spacing: 4) {
         if let label {
           Text(label)
@@ -309,16 +368,24 @@ public struct DazzMobileSwiftUIView: View {
         if isSecure {
           SecureField(placeholder, text: binding)
             .textFieldStyle(.roundedBorder)
+            .submitLabel(mapSubmitLabel(submitAction))
+            .onSubmit { onSubmit?() }
             .disabled(!enabled)
         } else {
           TextField(placeholder, text: binding)
             .textFieldStyle(.roundedBorder)
+            .submitLabel(mapSubmitLabel(submitAction))
+            .onSubmit { onSubmit?() }
             .disabled(!enabled)
         }
         if let errorText, !errorText.isEmpty {
           Text(errorText)
             .font(.caption)
             .foregroundStyle(palette.dangerText)
+        } else if let supportingText, !supportingText.isEmpty {
+          Text(supportingText)
+            .font(.caption)
+            .foregroundStyle(palette.colorContentSecondary)
         }
       }
 
@@ -393,21 +460,117 @@ public struct DazzMobileSwiftUIView: View {
         .padding(.vertical, 4)
         .background(bg, in: Capsule())
 
-    case .progress(let value, let total, let style, let tone):
-      Group {
-        if let value {
+    case .progress(let value, let total, let label, let style, let tone):
+      let progressTint = palette.fill(for: mapTone(tone))
+      if let value {
+        VStack(alignment: .leading, spacing: 6) {
+          if let label, !label.isEmpty {
+            Text(label)
+              .font(.subheadline)
+              .foregroundStyle(palette.colorContentSecondary)
+          }
           if style == .circular {
             ProgressView(value: min(max(value, 0), total), total: max(total, 0.001))
               .progressViewStyle(.circular)
+              .tint(progressTint)
           } else {
             ProgressView(value: min(max(value, 0), total), total: max(total, 0.001))
               .progressViewStyle(.linear)
+              .tint(progressTint)
           }
-        } else {
+        }
+      } else {
+        HStack(spacing: 10) {
           ProgressView()
+            .tint(progressTint)
+          if let label, !label.isEmpty {
+            Text(label)
+              .font(.subheadline)
+              .foregroundStyle(palette.colorContentSecondary)
+          }
         }
       }
-      .tint(palette.fill(for: mapTone(tone)))
+
+    case .radioGroup(let label, let options, let selectedIndex, let enabled, let onSelect):
+      VStack(alignment: .leading, spacing: 8) {
+        if let label, !label.isEmpty {
+          Text(label)
+            .font(.caption.weight(.medium))
+            .foregroundStyle(palette.colorContentSecondary)
+        }
+        ForEach(Array(options.enumerated()), id: \.offset) { idx, option in
+          let isSelected = idx == selectedIndex
+          Button {
+            onSelect(idx)
+          } label: {
+            HStack(spacing: 10) {
+              ZStack {
+                Circle()
+                  .strokeBorder(isSelected ? palette.accent : palette.separator, lineWidth: 2)
+                  .frame(width: 20, height: 20)
+                if isSelected {
+                  Circle()
+                    .fill(palette.accent)
+                    .frame(width: 10, height: 10)
+                }
+              }
+              Text(option)
+                .font(.body)
+                .foregroundStyle(palette.colorContent)
+              Spacer(minLength: 0)
+            }
+            .padding(.vertical, 2)
+          }
+          .buttonStyle(.plain)
+          .disabled(!enabled)
+        }
+      }
+
+    case .select(let label, let options, let selectedIndex, let enabled, _, _, let onSelect):
+      let safeIndex = options.isEmpty ? 0 : min(max(selectedIndex, 0), options.count - 1)
+      Picker(
+        label,
+        selection: Binding(get: { safeIndex }, set: { onSelect($0) })
+      ) {
+        ForEach(Array(options.enumerated()), id: \.offset) { idx, option in
+          Text(option).tag(idx)
+        }
+      }
+      .pickerStyle(.menu)
+      .disabled(!enabled)
+
+    case .datePicker(let label, let isoDate, let enabled, let onChange):
+      let binding = Binding<Date>(
+        get: { isoDateToLocalDate(isoDate) },
+        set: { onChange(localDateToISODate($0)) }
+      )
+      DatePicker(label, selection: binding, displayedComponents: [.date])
+        .disabled(!enabled)
+
+    case .pullToRefresh(_, let onRefresh, let children):
+      renderStack(children)
+        .refreshable {
+          onRefresh()
+        }
+
+    case .swipeRow(let startLabel, let endLabel, let onStart, let onEnd, let children):
+      renderStack(children)
+        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+          if startLabel != nil || onStart != nil {
+            Button(startLabel ?? "Action") {
+              onStart?()
+            }
+            .tint(palette.accent)
+          }
+        }
+        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+          if endLabel != nil || onEnd != nil {
+            Button(endLabel ?? "Delete", role: .destructive) {
+              onEnd?()
+            }
+            .tint(palette.danger)
+          }
+        }
 
     case .grid(let columns, let spacing, let children):
       let (contentNodes, modalNodes) = splitModals(children)
@@ -420,6 +583,26 @@ public struct DazzMobileSwiftUIView: View {
           renderNode(child)
         }
       })
+
+    case .adaptiveGrid(let minColumnWidth, let spacing, let children):
+      let (contentNodes, modalNodes) = splitModals(children)
+      let gridColumns = [
+        GridItem(.adaptive(minimum: CGFloat(max(44, minColumnWidth))), spacing: CGFloat(spacing)),
+      ]
+      let gridView = LazyVGrid(columns: gridColumns, spacing: CGFloat(spacing)) {
+        ForEach(Array(contentNodes.enumerated()), id: \.offset) { _, child in
+          renderNode(child)
+        }
+      }
+      if insideList {
+        attachModals(modalNodes, to: gridView)
+      } else {
+        attachModals(modalNodes, to: ScrollView {
+          gridView
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+        })
+      }
 
     case .sheet, .alert, .actionSheet:
       attachModals([node], to: EmptyView())
@@ -600,6 +783,23 @@ public struct DazzMobileSwiftUIView: View {
     return current
   }
 
+  private var backToolbarPlacement: ToolbarItemPlacement {
+    #if os(iOS)
+    return .navigationBarLeading
+    #else
+    return .navigation
+    #endif
+  }
+
+  private func mapSubmitLabel(_ action: DazzMobileSubmitAction) -> SubmitLabel {
+    switch action {
+    case .done: return .done
+    case .next: return .next
+    case .search: return .search
+    case .send: return .send
+    }
+  }
+
   private func mapAlignment(_ alignment: DazzMobileAlignment) -> HorizontalAlignment {
     switch alignment {
     case .leading: return .leading
@@ -641,6 +841,35 @@ public struct DazzMobileSwiftUIView: View {
   private func colorForTone(_ tone: DazzMobileTone) -> Color {
     palette.ink(for: mapTone(tone))
   }
+}
+
+private func isoDateToLocalDate(_ isoDate: String) -> Date {
+  let parts = isoDate.split(separator: "-")
+  guard parts.count == 3,
+    let year = Int(parts[0]),
+    let month = Int(parts[1]),
+    let day = Int(parts[2])
+  else {
+    return Date(timeIntervalSince1970: DazzMobileDateCodec.defaultEpochSeconds)
+  }
+  var comps = DateComponents()
+  comps.year = year
+  comps.month = month
+  comps.day = day
+  comps.hour = 12
+  return Calendar(identifier: .gregorian).date(from: comps)
+    ?? Date(timeIntervalSince1970: DazzMobileDateCodec.epochSeconds(fromISODate: isoDate))
+}
+
+private func localDateToISODate(_ date: Date) -> String {
+  let comps = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: date)
+  let year = comps.year ?? 2026
+  let month = comps.month ?? 6
+  let day = comps.day ?? 15
+  let y = year < 1000 ? String(format: "%04d", max(0, year)) : "\(year)"
+  let m = month < 10 ? "0\(month)" : "\(month)"
+  let d = day < 10 ? "0\(day)" : "\(day)"
+  return "\(y)-\(m)-\(d)"
 }
 
 private func argbToSwiftUIColor(_ argb: UInt32) -> Color {

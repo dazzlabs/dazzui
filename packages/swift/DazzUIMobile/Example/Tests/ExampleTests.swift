@@ -152,18 +152,36 @@ final class ExampleTests: XCTestCase {
     var changeCount = 0
     model.onChange = { changeCount += 1 }
 
-    // Initial Lime Light Tinted Components tab
+    // Tab 0: Catalog root
     let initialTree = buildUnifiedGallery(model)
     XCTAssertGreaterThan(initialTree.flattenedNodes().count, 20)
     let initialImage = try renderImage(for: DazzMobileSwiftUIView(node: initialTree).frame(width: 390, height: 844))
     XCTAssertGreaterThan(initialImage.width, 0)
     XCTAssertGreaterThan(initialImage.height, 0)
 
-    // Exercise state updates
+    // Catalog detail pages with Inspector states
+    for page in UnifiedCatalogPage.allCases {
+      model.openCatalogPage(page)
+      let detailTree = buildUnifiedGallery(model)
+      let detailImage = try renderImage(for: DazzMobileSwiftUIView(node: detailTree).frame(width: 390, height: 844))
+      XCTAssertGreaterThan(detailImage.width, 0, "Invalid width for catalog page \(page.rawValue)")
+      XCTAssertGreaterThan(detailImage.height, 0, "Invalid height for catalog page \(page.rawValue)")
+    }
+    model.setInspectorDisabled(true)
+    model.setInspectorLoading(true)
+    model.setInspectorDisabled(false)
+    model.setInspectorLoading(false)
+    model.closeCatalogPage()
+    XCTAssertNil(model.activeCatalogPage)
+
+    // Exercise interactive controls & modal flows
     model.recordButtonTap("Filled")
     model.setNotifications(false)
     model.setAutoSync(true)
     model.setVolume(0.85)
+    model.setRadioIndex(2)
+    model.setRegionIndex(1)
+    model.setCatalogDate("2026-07-01")
     model.toggleChip("Vectors")
     model.presentSheet()
     XCTAssertTrue(model.isSheetPresented)
@@ -175,13 +193,54 @@ final class ExampleTests: XCTestCase {
     model.selectActionSheet(1)
     XCTAssertEqual(model.lastAction, "Action: Share")
 
-    // Switch to Themes tab -> Cobalt + Minimal + Dark + Lucide
+    // Tab 1: Flows (Validated release form + interactive queue state machine)
     model.setTab(1)
+    XCTAssertFalse(model.submitReleaseForm())
+    XCTAssertNotNil(model.releaseNameError)
+    XCTAssertNotNil(model.releaseEmailError)
+
+    model.setReleaseName("v2.6.0 Unified")
+    model.setReleaseOwnerEmail("team@dazzlabs.dev")
+    model.setReleaseChannel(1)
+    model.setReleaseDate("2026-08-01")
+    XCTAssertTrue(model.submitReleaseForm())
+    XCTAssertEqual(model.queueItems.first?.title, "v2.6.0 Unified")
+    XCTAssertGreaterThan(model.toastRevision, 0)
+
+    if let firstId = model.queueItems.first?.id {
+      model.approveQueueItem(id: firstId)
+      XCTAssertEqual(model.queueItems.first?.status, "Approved")
+      model.archiveQueueItem(id: firstId)
+    }
+    model.refreshQueue()
+    XCTAssertEqual(model.refreshCount, 1)
+
+    for state in UnifiedQueueState.allCases {
+      model.setQueueState(state)
+      let flowsTree = buildUnifiedGallery(model)
+      let flowsImage = try renderImage(for: DazzMobileSwiftUIView(node: flowsTree).frame(width: 390, height: 844))
+      XCTAssertGreaterThan(flowsImage.width, 0)
+      XCTAssertGreaterThan(flowsImage.height, 0)
+    }
+
+    // Tab 2: Adaptive (density 120 / 160 / 220 + live token strip)
+    model.setTab(2)
+    for densityIndex in 0...2 {
+      model.setAdaptiveDensity(densityIndex)
+      let adaptiveTree = buildUnifiedGallery(model)
+      let adaptiveImage = try renderImage(for: DazzMobileSwiftUIView(node: adaptiveTree).frame(width: 390, height: 844))
+      XCTAssertGreaterThan(adaptiveImage.width, 0)
+      XCTAssertGreaterThan(adaptiveImage.height, 0)
+    }
+    XCTAssertEqual(model.adaptiveMinColumnWidth, 220)
+
+    // Tab 3: Themes -> Cobalt + Minimal + Dark + Lucide
+    model.setTab(3)
     model.setFamily(.cobalt)
     model.setVariant(.minimal)
     model.setDark(true)
     model.setIconPack(.lucide)
-    XCTAssertGreaterThan(changeCount, 10)
+    XCTAssertGreaterThan(changeCount, 20)
 
     let themedTree = buildUnifiedGallery(model)
     let themedImage = try renderImage(for: DazzMobileSwiftUIView(node: themedTree).frame(width: 390, height: 844))

@@ -57,6 +57,10 @@ public enum DazzMobileIconName: String, CaseIterable, Hashable, Sendable {
   case success
   case close
   case chevronRight
+  case chevronLeft
+  case calendar
+  case checklist
+  case list
   case star
   case tag
   case sun
@@ -204,6 +208,14 @@ private func phosphorSVGPath(for name: DazzMobileIconName) -> String {
     return "M 205.66 194.34 C 208.786 197.466 208.786 202.534 205.66 205.66 C 202.534 208.786 197.466 208.786 194.34 205.66 L 128 139.31 L 61.66 205.66 C 58.534 208.786 53.466 208.786 50.34 205.66 C 47.214 202.534 47.214 197.466 50.34 194.34 L 116.69 128 L 50.34 61.66 C 47.214 58.534 47.214 53.466 50.34 50.34 C 53.466 47.214 58.534 47.214 61.66 50.34 L 128 116.69 L 194.34 50.34 C 197.466 47.214 202.534 47.214 205.66 50.34 C 208.786 53.466 208.786 58.534 205.66 61.66 L 139.31 128 Z"
   case .chevronRight:
     return "M 181.66 133.66 L 101.66 213.66 C 98.534 216.786 93.466 216.786 90.34 213.66 C 87.214 210.534 87.214 205.466 90.34 202.34 L 164.69 128 L 90.34 53.66 C 87.214 50.534 87.214 45.466 90.34 42.34 C 93.466 39.214 98.534 39.214 101.66 42.34 L 181.66 122.34 C 183.162 123.841 184.006 125.877 184.006 128 C 184.006 130.123 183.162 132.159 181.66 133.66 Z"
+  case .chevronLeft:
+    return "M 165.66 202.34 C 168.786 205.466 168.786 210.534 165.66 213.66 C 162.534 216.786 157.466 216.786 154.34 213.66 L 74.34 133.66 C 72.838 132.159 71.994 130.123 71.994 128 C 71.994 125.877 72.838 123.841 74.34 122.34 L 154.34 42.34 C 157.466 39.214 162.534 39.214 165.66 42.34 C 168.786 45.466 168.786 50.534 165.66 53.66 L 91.31 128 Z"
+  case .calendar:
+    return "M 208 32 L 184 32 L 184 24 C 184 19.582 180.418 16 176 16 C 171.582 16 168 19.582 168 24 L 168 32 L 88 32 L 88 24 C 88 19.582 84.418 16 80 16 C 75.582 16 72 19.582 72 24 L 72 32 L 48 32 C 39.163 32 32 39.163 32 48 L 32 208 C 32 216.837 39.163 224 48 224 L 208 224 C 216.837 224 224 216.837 224 208 L 224 48 C 224 39.163 216.837 32 208 32 Z M 72 48 L 72 56 C 72 60.418 75.582 64 80 64 C 84.418 64 88 60.418 88 56 L 88 48 L 168 48 L 168 56 C 168 60.418 171.582 64 176 64 C 180.418 64 184 60.418 184 56 L 184 48 L 208 48 L 208 80 L 48 80 L 48 48 Z M 208 208 L 48 208 L 48 96 L 208 96 L 208 208 Z"
+  case .checklist:
+    return "M 224 48 L 224 208 C 224 216.837 216.837 224 208 224 L 136 224 C 131.582 224 128 220.418 128 216 C 128 211.582 131.582 208 136 208 L 208 208 L 208 48 L 48 48 L 48 144 C 48 148.418 44.418 152 40 152 C 35.582 152 32 148.418 32 144 L 32 48 C 32 39.163 39.163 32 48 32 L 208 32 C 216.837 32 224 39.163 224 48 Z M 125.66 154.34 C 124.159 152.838 122.123 151.994 120 151.994 C 117.877 151.994 115.841 152.838 114.34 154.34 L 64 204.69 L 45.66 186.34 C 42.534 183.214 37.466 183.214 34.34 186.34 C 31.214 189.466 31.214 194.534 34.34 197.66 L 58.34 221.66 C 59.841 223.162 61.877 224.006 64 224.006 C 66.123 224.006 68.159 223.162 69.66 221.66 L 125.66 165.66 C 127.162 164.159 128.006 162.123 128.006 160 C 128.006 157.877 127.162 155.841 125.66 154.34 Z"
+  case .list:
+    return "M 80 64 C 80 59.582 83.582 56 88 56 L 216 56 C 220.418 56 224 59.582 224 64 C 224 68.418 220.418 72 216 72 L 88 72 C 83.582 72 80 68.418 80 64 Z M 216 120 L 88 120 C 83.582 120 80 123.582 80 128 C 80 132.418 83.582 136 88 136 L 216 136 C 220.418 136 224 132.418 224 128 C 224 123.582 220.418 120 216 120 Z M 216 184 L 88 184 C 83.582 184 80 187.582 80 192 C 80 196.418 83.582 200 88 200 L 216 200 C 220.418 200 224 196.418 224 192 C 224 187.582 220.418 184 216 184 Z M 44 52 C 37.373 52 32 57.373 32 64 C 32 70.627 37.373 76 44 76 C 50.627 76 56 70.627 56 64 C 56 57.373 50.627 52 44 52 Z M 44 116 C 37.373 116 32 121.373 32 128 C 32 134.627 37.373 140 44 140 C 50.627 140 56 134.627 56 128 C 56 121.373 50.627 116 44 116 Z M 44 180 C 37.373 180 32 185.373 32 192 C 32 198.627 37.373 204 44 204 C 50.627 204 56 198.627 56 192 C 56 185.373 50.627 180 44 180 Z"
   case .star:
     return "M 239.18 97.26 C 237.135 90.973 231.51 86.531 224.92 86 L 165.92 81.24 L 143.14 26.15 C 140.62 20.01 134.641 16.001 128.005 16.001 C 121.369 16.001 115.39 20.01 112.87 26.15 L 90.11 81.23 L 31.08 86 C 24.48 86.558 18.855 91.01 16.819 97.309 C 14.783 103.609 16.737 110.506 21.77 114.78 L 66.71 153.67 L 53.15 211.79 C 51.637 218.234 54.113 224.962 59.439 228.885 C 64.764 232.809 71.933 233.173 77.63 229.81 L 128 198.71 L 178.37 229.81 C 184.067 233.173 191.236 232.809 196.561 228.885 C 201.887 224.962 204.363 218.234 202.85 211.79 L 189.29 153.67 L 234.23 114.78 C 239.257 110.503 241.213 103.575 239.18 97.26 Z M 177.26 142.85 C 173.443 146.153 171.756 151.31 172.9 156.22 L 186.6 215.05 L 136.12 183.86 C 131.14 180.78 124.86 180.78 119.88 183.86 L 69.4 215.05 L 83.1 156.22 C 84.244 151.31 82.557 146.153 78.74 142.85 L 33.41 103.63 L 92.95 98.81 C 97.997 98.404 102.419 95.21 104.35 90.53 L 128 33.36 L 151.65 90.53 C 153.581 95.21 158.003 98.404 163.05 98.81 L 222.59 103.63 Z"
   case .tag:
@@ -247,6 +259,14 @@ private func lucideSVGPath(for name: DazzMobileIconName) -> String {
     return "M 18 6 L 6 18 M 6 6 L 18 18"
   case .chevronRight:
     return "M 9 18 L 15 12 L 9 6"
+  case .chevronLeft:
+    return "M 15 18 L 9 12 L 15 6"
+  case .calendar:
+    return "M 8 2 L 8 5 M 16 2 L 16 5 M 5 3 L 19 3 C 20.105 3 21 3.895 21 5 L 21 19 C 21 20.105 20.105 21 19 21 L 5 21 C 3.895 21 3 20.105 3 19 L 3 5 C 3 3.895 3.895 3 5 3 Z M 3 9 L 21 9"
+  case .checklist:
+    return "M 13 5 L 21 5 M 13 12 L 21 12 M 13 19 L 21 19 M 3 17 L 5 19 L 9 15 M 3 7 L 5 9 L 9 5"
+  case .list:
+    return "M 3 5 L 3.01 5 M 3 12 L 3.01 12 M 3 19 L 3.01 19 M 8 5 L 21 5 M 8 12 L 21 12 M 8 19 L 21 19"
   case .star:
     return "M 11.525 2.295 C 11.614 2.114 11.798 2 12 2 C 12.202 2 12.386 2.114 12.475 2.295 L 14.785 6.974 C 15.093 7.599 15.69 8.033 16.38 8.134 L 21.546 8.89 C 21.746 8.919 21.912 9.059 21.974 9.251 C 22.036 9.442 21.984 9.653 21.84 9.794 L 18.104 13.432 C 17.603 13.919 17.375 14.622 17.493 15.31 L 18.375 20.45 C 18.41 20.65 18.329 20.852 18.165 20.971 C 18.001 21.09 17.783 21.105 17.604 21.01 L 12.986 18.582 C 12.368 18.257 11.631 18.257 11.013 18.582 L 6.396 21.01 C 6.217 21.105 6 21.089 5.836 20.97 C 5.673 20.851 5.591 20.649 5.626 20.45 L 6.507 15.311 C 6.625 14.622 6.397 13.919 5.896 13.432 L 2.16 9.795 C 2.014 9.654 1.962 9.443 2.024 9.25 C 2.087 9.058 2.253 8.917 2.454 8.889 L 7.619 8.134 C 8.31 8.034 8.907 7.6 9.216 6.974 Z"
   case .tag:
@@ -316,6 +336,81 @@ public enum DazzMobileSheetDetent: String, CaseIterable, Equatable, Hashable, Se
   case large
 }
 
+/// Keyboard return / IME action for single-line text inputs.
+public enum DazzMobileSubmitAction: String, CaseIterable, Equatable, Hashable, Sendable {
+  case done
+  case next
+  case search
+  case send
+}
+
+/// Pure-Swift ISO-8601 (`YYYY-MM-DD`) <-> Unix epoch seconds conversion with zero Foundation dependency.
+public enum DazzMobileDateCodec {
+  /// Default fallback date (`2026-06-15`) in Unix epoch seconds (UTC midnight).
+  public static let defaultEpochSeconds: Double = Double(daysFromCivil(year: 2026, month: 6, day: 15)) * 86_400.0
+
+  /// Parse an ISO `YYYY-MM-DD` date string into UTC midnight Unix epoch seconds.
+  public static func epochSeconds(fromISODate isoDate: String) -> Double {
+    let parts = isoDate.split(separator: "-")
+    guard parts.count == 3,
+      let year = Int(parts[0]),
+      let month = Int(parts[1]),
+      let day = Int(parts[2]),
+      (1...12).contains(month),
+      (1...31).contains(day)
+    else {
+      return defaultEpochSeconds
+    }
+    return Double(daysFromCivil(year: year, month: month, day: day)) * 86_400.0
+  }
+
+  /// Format Unix epoch seconds into a UTC ISO `YYYY-MM-DD` string.
+  public static func isoDate(fromEpochSeconds epochSeconds: Double) -> String {
+    let wholeDays: Int
+    if epochSeconds >= 0 {
+      wholeDays = Int(epochSeconds / 86_400.0)
+    } else {
+      let truncated = Int(epochSeconds / 86_400.0)
+      wholeDays = (Double(truncated) * 86_400.0 == epochSeconds) ? truncated : truncated - 1
+    }
+    let (year, month, day) = civilFromDays(wholeDays)
+    return "\(pad4(year))-\(pad2(month))-\(pad2(day))"
+  }
+
+  private static func daysFromCivil(year: Int, month: Int, day: Int) -> Int {
+    let y = year - (month <= 2 ? 1 : 0)
+    let era = (y >= 0 ? y : y - 399) / 400
+    let yoe = y - era * 400
+    let doy = (153 * (month + (month > 2 ? -3 : 9)) + 2) / 5 + day - 1
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+    return era * 146_097 + doe - 719_468
+  }
+
+  private static func civilFromDays(_ daysSinceEpoch: Int) -> (year: Int, month: Int, day: Int) {
+    let z = daysSinceEpoch + 719_468
+    let era = (z >= 0 ? z : z - 146_096) / 146_097
+    let doe = z - era * 146_097
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365
+    let y = yoe + era * 400
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100)
+    let mp = (5 * doy + 2) / 153
+    let d = doy - (153 * mp + 2) / 5 + 1
+    let m = mp + (mp < 10 ? 3 : -9)
+    return (y + (m <= 2 ? 1 : 0), m, d)
+  }
+
+  private static func pad2(_ value: Int) -> String {
+    value < 10 ? "0\(value)" : "\(value)"
+  }
+
+  private static func pad4(_ value: Int) -> String {
+    if value >= 1000 { return "\(value)" }
+    if value >= 100 { return "0\(value)" }
+    if value >= 10 { return "00\(value)" }
+    return "000\(max(0, value))"
+  }
+}
+
 /// A single tab destination inside ``DazzMobileTabs``.
 public struct DazzMobileTab {
   public let id: String
@@ -346,7 +441,15 @@ public indirect enum DazzMobileNode {
     iconPack: DazzMobileIconPack,
     children: [DazzMobileNode]
   )
-  case screen(title: String, children: [DazzMobileNode])
+  case screen(
+    title: String,
+    showBack: Bool,
+    onBack: (() -> Void)?,
+    largeTitle: Bool,
+    toastMessage: String?,
+    toastRevision: Int,
+    children: [DazzMobileNode]
+  )
   case tabs(selectedIndex: Int, onSelect: (Int) -> Void, tabs: [DazzMobileTab])
   case list(spacing: Double, children: [DazzMobileNode])
   case section(header: String?, footer: String?, children: [DazzMobileNode])
@@ -408,8 +511,11 @@ public indirect enum DazzMobileNode {
     placeholder: String,
     isSecure: Bool,
     errorText: String?,
+    supportingText: String?,
     enabled: Bool,
-    onChange: (String) -> Void
+    submitAction: DazzMobileSubmitAction,
+    onChange: (String) -> Void,
+    onSubmit: (() -> Void)?
   )
   case searchField(
     query: String,
@@ -439,11 +545,51 @@ public indirect enum DazzMobileNode {
   case progress(
     value: Double?,
     total: Double,
+    label: String?,
     style: DazzMobileProgressStyle,
     tone: DazzMobileTone
   )
+  case radioGroup(
+    label: String?,
+    options: [String],
+    selectedIndex: Int,
+    enabled: Bool,
+    onSelect: (Int) -> Void
+  )
+  case select(
+    label: String,
+    options: [String],
+    selectedIndex: Int,
+    enabled: Bool,
+    isExpanded: Bool,
+    onExpandedChange: ((Bool) -> Void)?,
+    onSelect: (Int) -> Void
+  )
+  case datePicker(
+    label: String,
+    isoDate: String,
+    enabled: Bool,
+    onChange: (String) -> Void
+  )
+  case pullToRefresh(
+    isRefreshing: Bool,
+    onRefresh: () -> Void,
+    children: [DazzMobileNode]
+  )
+  case swipeRow(
+    startLabel: String?,
+    endLabel: String?,
+    onStart: (() -> Void)?,
+    onEnd: (() -> Void)?,
+    children: [DazzMobileNode]
+  )
   case grid(
     columns: Int,
+    spacing: Double,
+    children: [DazzMobileNode]
+  )
+  case adaptiveGrid(
+    minColumnWidth: Double,
     spacing: Double,
     children: [DazzMobileNode]
   )
@@ -502,13 +648,16 @@ public extension DazzMobileNode {
     var result: [DazzMobileNode] = [self]
     switch self {
     case .themeScope(_, _, _, _, let children),
-      .screen(_, let children),
+      .screen(_, _, _, _, _, _, let children),
       .list(_, let children),
       .section(_, _, let children),
       .column(_, _, let children),
       .row(_, let children),
       .card(_, _, _, _, let children),
       .grid(_, _, let children),
+      .adaptiveGrid(_, _, let children),
+      .pullToRefresh(_, _, let children),
+      .swipeRow(_, _, _, _, let children),
       .sheet(_, _, _, _, _, let children),
       .group(let children):
       for child in children {
@@ -608,9 +757,42 @@ public func DazzMobileThemeScope(
 
 public func DazzMobileScreen(
   title: String,
+  showBack: Bool = false,
+  onBack: (() -> Void)? = nil,
+  largeTitle: Bool = true,
+  toastMessage: String? = nil,
+  toastRevision: Int = 0,
   @DazzMobileBuilder content: () -> [DazzMobileNode]
 ) -> DazzMobileNode {
-  .screen(title: title, children: content())
+  .screen(
+    title: title,
+    showBack: showBack,
+    onBack: onBack,
+    largeTitle: largeTitle,
+    toastMessage: toastMessage,
+    toastRevision: toastRevision,
+    children: content()
+  )
+}
+
+public func DazzMobileNavigationPage(
+  title: String,
+  showBack: Bool = false,
+  onBack: (() -> Void)? = nil,
+  largeTitle: Bool = true,
+  toastMessage: String? = nil,
+  toastRevision: Int = 0,
+  @DazzMobileBuilder content: () -> [DazzMobileNode]
+) -> DazzMobileNode {
+  .screen(
+    title: title,
+    showBack: showBack,
+    onBack: onBack,
+    largeTitle: largeTitle,
+    toastMessage: toastMessage,
+    toastRevision: toastRevision,
+    children: content()
+  )
 }
 
 public func DazzMobileTabs(
@@ -752,13 +934,35 @@ public func DazzMobileSlider(
   )
 }
 
+public func DazzMobileSlider(
+  value: Double,
+  range: ClosedRange<Double>,
+  label: String? = nil,
+  steps: Int = 0,
+  enabled: Bool = true,
+  onChange: @escaping (Double) -> Void
+) -> DazzMobileNode {
+  .slider(
+    label: label,
+    value: value,
+    min: range.lowerBound,
+    max: range.upperBound,
+    steps: steps,
+    enabled: enabled,
+    onChange: onChange
+  )
+}
+
 public func DazzMobileTextField(
   _ label: String? = nil,
   value: String,
   placeholder: String = "",
   isSecure: Bool = false,
   errorText: String? = nil,
+  supportingText: String? = nil,
   enabled: Bool = true,
+  submitAction: DazzMobileSubmitAction = .done,
+  onSubmit: (() -> Void)? = nil,
   onChange: @escaping (String) -> Void
 ) -> DazzMobileNode {
   .textField(
@@ -767,8 +971,37 @@ public func DazzMobileTextField(
     placeholder: placeholder,
     isSecure: isSecure,
     errorText: errorText,
+    supportingText: supportingText,
     enabled: enabled,
-    onChange: onChange
+    submitAction: submitAction,
+    onChange: onChange,
+    onSubmit: onSubmit
+  )
+}
+
+public func DazzMobileTextInput(
+  _ label: String? = nil,
+  value: String,
+  placeholder: String = "",
+  isSecure: Bool = false,
+  errorText: String? = nil,
+  supportingText: String? = nil,
+  enabled: Bool = true,
+  submitAction: DazzMobileSubmitAction = .done,
+  onSubmit: (() -> Void)? = nil,
+  onChange: @escaping (String) -> Void
+) -> DazzMobileNode {
+  .textField(
+    label: label,
+    value: value,
+    placeholder: placeholder,
+    isSecure: isSecure,
+    errorText: errorText,
+    supportingText: supportingText,
+    enabled: enabled,
+    submitAction: submitAction,
+    onChange: onChange,
+    onSubmit: onSubmit
   )
 }
 
@@ -823,10 +1056,81 @@ public func DazzMobileBadge(
 public func DazzMobileProgress(
   value: Double? = nil,
   total: Double = 1.0,
-  style: DazzMobileProgressStyle = .linear,
+  label: String? = nil,
+  style: DazzMobileProgressStyle? = nil,
   tone: DazzMobileTone = .accent
 ) -> DazzMobileNode {
-  .progress(value: value, total: total, style: style, tone: tone)
+  let resolvedStyle = style ?? (value == nil ? .circular : .linear)
+  return .progress(value: value, total: total, label: label, style: resolvedStyle, tone: tone)
+}
+
+public func DazzMobileRadioGroup(
+  _ label: String? = nil,
+  options: [String],
+  selectedIndex: Int,
+  enabled: Bool = true,
+  onSelect: @escaping (Int) -> Void
+) -> DazzMobileNode {
+  .radioGroup(
+    label: label,
+    options: options,
+    selectedIndex: selectedIndex,
+    enabled: enabled,
+    onSelect: onSelect
+  )
+}
+
+public func DazzMobileSelect(
+  label: String,
+  options: [String],
+  selectedIndex: Int,
+  enabled: Bool = true,
+  isExpanded: Bool = false,
+  onExpandedChange: ((Bool) -> Void)? = nil,
+  onSelect: @escaping (Int) -> Void
+) -> DazzMobileNode {
+  .select(
+    label: label,
+    options: options,
+    selectedIndex: selectedIndex,
+    enabled: enabled,
+    isExpanded: isExpanded,
+    onExpandedChange: onExpandedChange,
+    onSelect: onSelect
+  )
+}
+
+public func DazzMobileDatePicker(
+  label: String,
+  isoDate: String,
+  enabled: Bool = true,
+  onChange: @escaping (String) -> Void
+) -> DazzMobileNode {
+  .datePicker(label: label, isoDate: isoDate, enabled: enabled, onChange: onChange)
+}
+
+public func DazzMobilePullToRefresh(
+  isRefreshing: Bool,
+  onRefresh: @escaping () -> Void,
+  @DazzMobileBuilder content: () -> [DazzMobileNode]
+) -> DazzMobileNode {
+  .pullToRefresh(isRefreshing: isRefreshing, onRefresh: onRefresh, children: content())
+}
+
+public func DazzMobileSwipeRow(
+  startLabel: String? = nil,
+  endLabel: String? = nil,
+  onStart: (() -> Void)? = nil,
+  onEnd: (() -> Void)? = nil,
+  @DazzMobileBuilder content: () -> [DazzMobileNode]
+) -> DazzMobileNode {
+  .swipeRow(
+    startLabel: startLabel,
+    endLabel: endLabel,
+    onStart: onStart,
+    onEnd: onEnd,
+    children: content()
+  )
 }
 
 public func DazzMobileGrid(
@@ -835,6 +1139,14 @@ public func DazzMobileGrid(
   @DazzMobileBuilder content: () -> [DazzMobileNode]
 ) -> DazzMobileNode {
   .grid(columns: columns, spacing: spacing, children: content())
+}
+
+public func DazzMobileAdaptiveGrid(
+  minColumnWidth: Double = 160,
+  spacing: Double = 12,
+  @DazzMobileBuilder content: () -> [DazzMobileNode]
+) -> DazzMobileNode {
+  .adaptiveGrid(minColumnWidth: minColumnWidth, spacing: spacing, children: content())
 }
 
 public func DazzMobileSheet(
