@@ -188,7 +188,7 @@ private func renderComposeNode(
           showBack: showBack,
           onBack: onBack,
           title: {
-            Text(topTitle, fontSize: 20, fontWeight: .semiBold)
+            Text(topTitle)
           }
         )
       },
@@ -203,7 +203,7 @@ private func renderComposeNode(
                   renderComposeIcon(tab.icon, size: 22, tone: nil, description: tab.title, context: context)
                 },
                 label: {
-                  Text(tab.title, fontSize: 12)
+                  Text(tab.title)
                 }
               )
             }
@@ -226,7 +226,7 @@ private func renderComposeNode(
           showBack: showBack,
           onBack: onBack,
           title: {
-            Text(title, fontSize: 20, fontWeight: .semiBold)
+            Text(title)
           }
         )
       },
@@ -296,18 +296,18 @@ private func renderComposeNode(
     return ListItem(
       modifier: mod,
       headlineContent: {
-        Text(title, fontSize: 16, fontWeight: .medium)
+        Text(title)
       },
       supportingContent: {
         if let subtitle, !subtitle.isEmpty {
-          Text(subtitle, fontSize: 13, color: context.scheme.onSurfaceVariant)
+          Text(subtitle)
         } else {
           EmptyComposeElement()
         }
       },
       leadingContent: {
         if let leadingIcon {
-          renderComposeIcon(leadingIcon, size: 22, tone: .accent, description: nil, context: context)
+          renderComposeIcon(leadingIcon, size: 24, tone: .accent, description: nil, context: context)
         } else {
           EmptyComposeElement()
         }
@@ -320,7 +320,7 @@ private func renderComposeNode(
             contentColor: context.scheme.onPrimary
           )
         } else if let trailingText, !trailingText.isEmpty {
-          Text(trailingText, fontSize: 13, color: context.scheme.onSurfaceVariant)
+          Text(trailingText)
         } else {
           EmptyComposeElement()
         }
@@ -369,40 +369,27 @@ private func renderComposeNode(
     case .filled: cardVariant = .filled
     case .outlined: cardVariant = .outlined
     }
-    var cardMod = ComposeModifier.empty.fillMaxWidth()
-    if selected {
-      cardMod = cardMod.border(
-        width: 2,
-        color: accentColor ?? context.scheme.primary,
-        cornerRadius: 12
-      )
-    }
     return Card(
       variant: cardVariant,
       onClick: onTap,
-      modifier: cardMod
+      modifier: .empty.fillMaxWidth()
     ) {
       Column(
         verticalSpacing: 8,
-        modifier: .empty.fillMaxWidth().padding(14)
+        modifier: .empty.fillMaxWidth().padding(16)
       ) {
+        if selected {
+          renderComposeIcon(.check, size: 24, tone: .accent, description: "Selected", context: context)
+        }
         if let accentColor {
-          Box(
-            modifier: .empty
-              .fillMaxWidth()
-              .clipRounded(4)
-              .background(accentColor)
-              .padding(vertical: 3)
-          ) {
-            Spacer(height: 2)
-          }
+          HorizontalDivider(color: accentColor)
         }
         ComposeGroup(children.map { renderComposeNode($0, context: context) })
       }
     }
 
   case .divider:
-    return HorizontalDivider(color: context.scheme.outlineVariant)
+    return HorizontalDivider()
 
   case .button(let label, let role, let enabled, let onTap):
     switch role {
@@ -416,7 +403,7 @@ private func renderComposeNode(
       return Button(label, variant: .text, enabled: enabled, onClick: onTap)
     case .destructive:
       return Button(variant: .outlined, enabled: enabled, onClick: onTap) {
-        Text(label, fontWeight: .semiBold, color: context.scheme.error)
+        Text(label, color: context.scheme.error)
       }
     }
 
@@ -426,7 +413,7 @@ private func renderComposeNode(
       verticalAlignment: .centerVertically,
       modifier: .empty.fillMaxWidth().padding(vertical: 4)
     ) {
-      Text(label, fontSize: 15, modifier: .empty.weight(1))
+      Text(label, modifier: .empty.weight(1))
       Switch(checked: isOn, enabled: enabled, onCheckedChange: onChange)
     }
 
@@ -437,7 +424,7 @@ private func renderComposeNode(
       modifier: .empty.fillMaxWidth().padding(vertical: 2)
     ) {
       Checkbox(checked: isChecked, enabled: enabled, onCheckedChange: onChange)
-      Text(label, fontSize: 15, modifier: .empty.weight(1))
+      Text(label, modifier: .empty.weight(1))
     }
 
   case .slider(let label, let value, let minVal, let maxVal, let steps, let enabled, let onChange):
@@ -445,7 +432,7 @@ private func renderComposeNode(
       enabled: enabled, onChange: onChange)
     return Column(verticalSpacing: 4, modifier: .empty.fillMaxWidth()) {
       if let label {
-        Text(label, fontSize: 14, fontWeight: .medium)
+        Text(label)
       }
       Slider(
         value: scale.value,
@@ -564,11 +551,11 @@ private func renderComposeNode(
         modifier: .empty.fillMaxWidth()
       ) {
         indicator
-        Text(label, fontSize: 14, color: context.scheme.onSurfaceVariant)
+        Text(label, color: context.scheme.onSurfaceVariant)
       }
     }
     return Column(verticalSpacing: 6, modifier: .empty.fillMaxWidth()) {
-      Text(label, fontSize: 14, color: context.scheme.onSurfaceVariant)
+      Text(label, color: context.scheme.onSurfaceVariant)
       indicator
     }
 
@@ -602,7 +589,7 @@ private func renderComposeNode(
             enabled: enabled,
             onClick: { choice.select(idx) }
           )
-          Text(option, fontSize: 15, modifier: .empty.weight(1))
+          Text(option, modifier: .empty.weight(1))
         }
       )
     }
@@ -625,7 +612,7 @@ private func renderComposeNode(
     let currentValue = options.isEmpty ? label : options[safeIndex]
     return Column(verticalSpacing: 4, modifier: .empty.fillMaxWidth()) {
       if !label.isEmpty {
-        Text(label, fontSize: 13, fontWeight: .medium, color: context.scheme.onSurfaceVariant)
+        Text(label, color: context.scheme.onSurfaceVariant)
       }
       DropdownMenu(
         expanded: enabled && !options.isEmpty && isExpanded,
@@ -740,7 +727,7 @@ private func renderComposeNode(
     ) {
       Column(verticalSpacing: 12, modifier: .empty.fillMaxWidth().padding(20)) {
         if let title, !title.isEmpty {
-          Text(title, fontSize: 18, fontWeight: .semiBold)
+          Text(title)
         }
         ComposeGroup(children.map { renderComposeNode($0, context: context.withScrollable(false)) })
       }

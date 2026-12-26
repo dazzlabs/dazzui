@@ -3,6 +3,28 @@ import SwiftUI
 @testable import DazzUIMobile
 
 final class PaletteTests: XCTestCase {
+  @MainActor
+  func testTabTemplatesAndNativeControlSizing() async throws {
+    for pack in DazzMobileIconPack.allCases {
+      let template = try XCTUnwrap(DazzMobileIconName.grid.tabImage(pack: pack, scale: 2))
+      XCTAssertEqual(ImageRenderer(content: template).cgImage?.width, 24)
+    }
+    var reference: CGSize?
+    for family in ThemeFamily.drawn {
+      for variant in ThemeVariant.allCases {
+        let controls = VStack {
+          Toggle("Sync", isOn: .constant(true))
+          Button("Save") {}.buttonStyle(.borderedProminent)
+        }
+        let image = try XCTUnwrap(ImageRenderer(content:
+          controls.mobileTheme(family, mode: .light, variant: variant)).cgImage)
+        let size = CGSize(width: image.width, height: image.height)
+        if let reference { XCTAssertEqual(size, reference) }
+        reference = size
+      }
+    }
+  }
+
   func testEveryFamilyHasLightAndDarkPalettes() {
     for family in ThemeFamily.allCases {
       let light = family.palette(for: .light)

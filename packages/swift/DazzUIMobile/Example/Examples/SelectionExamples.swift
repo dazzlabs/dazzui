@@ -21,7 +21,6 @@ struct ToggleExampleView: View {
       Section("Switch Style") {
         Toggle("Notifications", isOn: $notificationsEnabled)
           .toggleStyle(.switch)
-          .listRowBackground(palette.cell)
 
         Toggle(isOn: $autoSyncEnabled) {
           Label {
@@ -38,7 +37,6 @@ struct ToggleExampleView: View {
           }
         }
         .toggleStyle(.switch)
-        .listRowBackground(palette.cell)
       }
 
       Section("Button Style & ControlGroup") {
@@ -67,14 +65,12 @@ struct ToggleExampleView: View {
             .background(palette.colorSurfaceInset, in: RoundedRectangle(cornerRadius: 8))
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
       }
 
       Section("Mixed-State Group") {
         #if os(iOS) || os(macOS)
         Toggle("Enable All Channels", sources: $channels, isOn: \.isEnabled)
           .font(.subheadline.weight(.semibold))
-          .listRowBackground(palette.cell)
         #else
         Toggle(
           "Enable All Channels",
@@ -88,7 +84,6 @@ struct ToggleExampleView: View {
           )
         )
         .font(.subheadline.weight(.semibold))
-        .listRowBackground(palette.cell)
         #endif
 
         ForEach($channels) { $channel in
@@ -96,38 +91,31 @@ struct ToggleExampleView: View {
             ExampleLabel(channel.title, icon: channel.icon)
               .foregroundStyle(palette.colorContent)
           }
-          .listRowBackground(palette.cell)
         }
       }
 
       Section("Semantic Tints") {
         Toggle("Success Tint", isOn: $successToggle)
           .tint(palette.success)
-          .listRowBackground(palette.cell)
 
         Toggle("Warning Tint", isOn: $warningToggle)
           .tint(palette.warn)
-          .listRowBackground(palette.cell)
 
         Toggle("Danger Tint", isOn: $dangerToggle)
           .tint(palette.danger)
-          .listRowBackground(palette.cell)
       }
 
       Section("Disabled States") {
         Toggle("Disabled (On)", isOn: .constant(true))
           .disabled(true)
-          .listRowBackground(palette.cell)
 
         Toggle("Disabled (Off)", isOn: .constant(false))
           .disabled(true)
-          .listRowBackground(palette.cell)
       }
     }
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
   }
 }
 
@@ -166,10 +154,8 @@ struct PickerExampleView: View {
           }
         }
         .pickerStyle(.segmented)
-        .listRowBackground(palette.cell)
 
         LabeledContent("Active Spacing", value: density.summary)
-          .listRowBackground(palette.cell)
       }
 
       Section("Menu Style") {
@@ -179,7 +165,6 @@ struct PickerExampleView: View {
           }
         }
         .pickerStyle(.menu)
-        .listRowBackground(palette.cell)
 
         HStack {
           Picker(selection: $priority) {
@@ -198,7 +183,6 @@ struct PickerExampleView: View {
             .padding(.vertical, 3)
             .background(palette.surface(for: priority.tone), in: Capsule())
         }
-        .listRowBackground(palette.cell)
       }
 
       Section("Inline Style") {
@@ -208,7 +192,6 @@ struct PickerExampleView: View {
           }
         }
         .pickerStyle(.inline)
-        .listRowBackground(palette.cell)
       }
 
       #if os(iOS)
@@ -219,7 +202,6 @@ struct PickerExampleView: View {
           }
         }
         .pickerStyle(.navigationLink)
-        .listRowBackground(palette.cell)
 
         Picker("Wheel Interval", selection: $wheelSelection) {
           ForEach(PickerInterval.allCases) { item in
@@ -228,7 +210,6 @@ struct PickerExampleView: View {
         }
         .pickerStyle(.wheel)
         .frame(height: 120)
-        .listRowBackground(palette.cell)
       }
       #endif
 
@@ -240,7 +221,6 @@ struct PickerExampleView: View {
         }
         .pickerStyle(.segmented)
         .disabled(true)
-        .listRowBackground(palette.cell)
 
         Picker("Disabled Menu", selection: .constant(PickerInterval.fifteenMinutes)) {
           ForEach(PickerInterval.allCases) { item in
@@ -249,13 +229,11 @@ struct PickerExampleView: View {
         }
         .pickerStyle(.menu)
         .disabled(true)
-        .listRowBackground(palette.cell)
       }
     }
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
   }
 }
 
@@ -404,7 +382,6 @@ struct MultiSelectionExampleView: View {
           .font(.caption.weight(.semibold))
           .disabled(selectedRowIds.isEmpty)
         }
-        .listRowBackground(palette.cell)
 
         ForEach(MultiSelectRowOption.all) { option in
           let isSelected = selectedRowIds.contains(option.id)
@@ -433,7 +410,6 @@ struct MultiSelectionExampleView: View {
             .contentShape(Rectangle())
           }
           .buttonStyle(.plain)
-          .listRowBackground(isSelected ? palette.accentSurface : palette.cell)
         }
       }
 
@@ -453,17 +429,14 @@ struct MultiSelectionExampleView: View {
           }
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
 
         LabeledContent("Active Tags", value: activeTagSummary)
-          .listRowBackground(palette.cell)
       }
 
       Section("Hierarchical Group Selection") {
         #if os(iOS) || os(macOS)
         Toggle("All Scopes", sources: $categories, isOn: \.isSelected)
           .font(.subheadline.weight(.semibold))
-          .listRowBackground(palette.cell)
         #else
         Toggle(
           "All Scopes",
@@ -477,7 +450,6 @@ struct MultiSelectionExampleView: View {
           )
         )
         .font(.subheadline.weight(.semibold))
-        .listRowBackground(palette.cell)
         #endif
 
         ForEach($categories) { $category in
@@ -493,7 +465,6 @@ struct MultiSelectionExampleView: View {
                 )
             }
           }
-          .listRowBackground(palette.cell)
         }
       }
 
@@ -505,13 +476,11 @@ struct MultiSelectionExampleView: View {
             .foregroundStyle(palette.colorContentSubtle)
         }
         .disabled(true)
-        .listRowBackground(palette.cell)
       }
     }
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
   }
 
   private var activeTagSummary: String {

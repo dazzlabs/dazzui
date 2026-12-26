@@ -45,7 +45,6 @@ struct SheetExampleView: View {
         } label: {
           ExampleLabel("Present Medium Sheet", icon: .sheetMedium)
         }
-        .listRowBackground(palette.cell)
 
         Button {
           selectedDetent = .large
@@ -53,10 +52,8 @@ struct SheetExampleView: View {
         } label: {
           ExampleLabel("Present Large Sheet", icon: .sheetLarge)
         }
-        .listRowBackground(palette.cell)
 
         Toggle("Show Drag Indicator", isOn: $showDragIndicator)
-          .listRowBackground(palette.cell)
       } header: {
         Text("Presentation Detents")
       } footer: {
@@ -87,7 +84,6 @@ struct SheetExampleView: View {
                 .foregroundStyle(palette.colorContentSubtle)
             }
           }
-          .listRowBackground(palette.cell)
         }
       } header: {
         Text("Item-Driven Sheet")
@@ -95,14 +91,12 @@ struct SheetExampleView: View {
 
       Section {
         LabeledContent("Saved Note", value: savedNote)
-          .listRowBackground(palette.cell)
 
         Button {
           showGuardedSheet = true
         } label: {
           ExampleLabel("Open Editor with Dismiss Guard", icon: .lockDocument)
         }
-        .listRowBackground(palette.cell)
       } header: {
         Text("Interactive Dismiss Disabled")
       } footer: {
@@ -112,7 +106,6 @@ struct SheetExampleView: View {
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
     .sheet(isPresented: $showDetentSheet) {
       DetentSheetContent(
         selectedDetent: $selectedDetent,
@@ -191,10 +184,8 @@ private struct DetentSheetContent: View {
             .buttonStyle(.borderedProminent)
             .disabled(selectedDetent == .large)
           }
-          .listRowBackground(palette.cell)
 
           LabeledContent("Drag Indicator", value: showDragIndicator ? "Visible" : "Hidden")
-            .listRowBackground(palette.cell)
         } header: {
           Text("Active Detent")
         }
@@ -215,7 +206,6 @@ private struct DetentSheetContent: View {
                 .padding(.vertical, 3)
                 .background(palette.surface(for: tone), in: Capsule())
             }
-            .listRowBackground(palette.cell)
           }
         } header: {
           Text("Theme Inheritance")
@@ -225,7 +215,6 @@ private struct DetentSheetContent: View {
       .listStyle(.insetGrouped)
       .navigationBarTitleDisplayMode(.inline)
       #endif
-      .mobileBackground()
       .navigationTitle("Sheet Detents")
       .toolbar {
         ToolbarItem(placement: .confirmationAction) {
@@ -266,7 +255,6 @@ private struct ItemDetailSheetContent: View {
         .padding(.top, 8)
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .mobileBackground()
       .navigationTitle(item.title)
       #if os(iOS)
       .navigationBarTitleDisplayMode(.inline)
@@ -295,7 +283,6 @@ private struct GuardedEditorSheet: View {
       List {
         Section {
           TextField("Note", text: $draftNote)
-            .listRowBackground(palette.cell)
         } header: {
           Text("Edit Note")
         } footer: {
@@ -310,7 +297,6 @@ private struct GuardedEditorSheet: View {
       .listStyle(.insetGrouped)
       .navigationBarTitleDisplayMode(.inline)
       #endif
-      .mobileBackground()
       .navigationTitle("Dismiss Guard")
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -362,7 +348,6 @@ struct AlertExampleView: View {
             .font(.subheadline)
             .foregroundStyle(palette.colorContent)
         }
-        .listRowBackground(palette.cell)
       } header: {
         Text("Last Result")
       }
@@ -371,12 +356,10 @@ struct AlertExampleView: View {
         Button("Informational Alert") {
           showInfoAlert = true
         }
-        .listRowBackground(palette.cell)
 
         Button("Two-Button Confirmation") {
           showConfirmAlert = true
         }
-        .listRowBackground(palette.cell)
       } header: {
         Text("Standard Alerts")
       }
@@ -385,31 +368,26 @@ struct AlertExampleView: View {
         Button("Destructive Action Alert", role: .destructive) {
           showDestructiveAlert = true
         }
-        .listRowBackground(palette.cell)
 
         Button("Three-Button Choice Alert") {
           showThreeButtonAlert = true
         }
-        .listRowBackground(palette.cell)
       } header: {
         Text("Destructive & Multi-Button")
       }
 
       Section {
         LabeledContent("Current Name", value: itemName)
-          .listRowBackground(palette.cell)
 
         Button("Rename with TextField") {
           draftName = itemName
           showRenameAlert = true
         }
-        .listRowBackground(palette.cell)
 
         Button("Verify with SecureField") {
           passcode = ""
           showSecureAlert = true
         }
-        .listRowBackground(palette.cell)
       } header: {
         Text("Text Input Alerts")
       }
@@ -417,7 +395,6 @@ struct AlertExampleView: View {
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
     .alert("Synchronization Complete", isPresented: $showInfoAlert) {
       Button("OK", role: .cancel) {
         lastResult = "Acknowledged informational alert"
@@ -526,7 +503,6 @@ struct ConfirmationDialogExampleView: View {
             .font(.subheadline)
             .foregroundStyle(palette.colorContent)
         }
-        .listRowBackground(palette.cell)
       } header: {
         Text("Last Selection")
       }
@@ -559,7 +535,6 @@ struct ConfirmationDialogExampleView: View {
         } message: {
           Text("Select an operation to run on the current item.")
         }
-        .listRowBackground(palette.cell)
 
         Button("Destructive Confirmation", role: .destructive) {
           showDestructiveDialog = true
@@ -580,7 +555,6 @@ struct ConfirmationDialogExampleView: View {
         } message: {
           Text("Drafts deleted from this list cannot be recovered.")
         }
-        .listRowBackground(palette.cell)
       } header: {
         Text("Action Sheets")
       }
@@ -592,7 +566,6 @@ struct ConfirmationDialogExampleView: View {
           }
         }
         .pickerStyle(.segmented)
-        .listRowBackground(palette.cell)
 
         Button("Preview Title Visibility") {
           showVisibilityDialog = true
@@ -612,7 +585,6 @@ struct ConfirmationDialogExampleView: View {
           }
           Button("Cancel", role: .cancel) {}
         }
-        .listRowBackground(palette.cell)
       } header: {
         Text("Title Visibility")
       }
@@ -638,7 +610,6 @@ struct ConfirmationDialogExampleView: View {
                 .foregroundStyle(palette.colorContentSubtle)
             }
           }
-          .listRowBackground(palette.cell)
         }
 
         if rows.count < DialogSampleRow.defaults.count {
@@ -649,7 +620,6 @@ struct ConfirmationDialogExampleView: View {
             lastAction = "Restored sample rows"
             lastTone = .success
           }
-          .listRowBackground(palette.cell)
         }
       } header: {
         Text("Presenting Data Context")
@@ -660,7 +630,6 @@ struct ConfirmationDialogExampleView: View {
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
     .confirmationDialog(
       activeRow?.title ?? "Row Actions",
       isPresented: Binding(
@@ -766,7 +735,6 @@ struct PopoverExampleView: View {
           .background(palette.colorSurface)
           .modifier(CompactPopoverModifier())
         }
-        .listRowBackground(palette.cell)
 
         HStack {
           Button {
@@ -812,7 +780,6 @@ struct PopoverExampleView: View {
             .padding(.vertical, 3)
             .background(palette.accentSurface, in: Capsule())
         }
-        .listRowBackground(palette.cell)
       } header: {
         Text("Anchored Popovers")
       }
@@ -824,7 +791,6 @@ struct PopoverExampleView: View {
           }
         }
         .pickerStyle(.segmented)
-        .listRowBackground(palette.cell)
 
         HStack {
           Spacer()
@@ -851,7 +817,6 @@ struct PopoverExampleView: View {
           Spacer()
         }
         .padding(.vertical, 8)
-        .listRowBackground(palette.cell)
       } header: {
         Text("Preferred Arrow Edge")
       }
@@ -912,7 +877,6 @@ struct PopoverExampleView: View {
           }
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
       } header: {
         Text("Tone Inspector Popovers")
       } footer: {
@@ -922,7 +886,6 @@ struct PopoverExampleView: View {
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
   }
 }
 

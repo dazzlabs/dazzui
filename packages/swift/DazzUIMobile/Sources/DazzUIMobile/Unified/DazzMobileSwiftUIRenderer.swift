@@ -88,6 +88,7 @@ public struct DazzMobileSwiftUIView: View {
 
   @Environment(\.mobilePalette) private var palette
   @Environment(\.dazzMobileIconPack) private var iconPack
+  @Environment(\.displayScale) private var displayScale
   @Environment(\.dazzMobileInsideList) private var insideList
 
   public init(node: DazzMobileNode) {
@@ -102,7 +103,7 @@ public struct DazzMobileSwiftUIView: View {
   private func renderNode(_ node: DazzMobileNode) -> some View {
     switch node {
     case .themeScope(let family, let dark, let variant, let pack, let children):
-      renderStack(children)
+      DazzMobileSwiftUIView(node: .group(children))
         .mobileTheme(family, colorScheme: dark ? .dark : .light, variant: variant)
         .environment(\.dazzMobileIconPack, pack)
         .environment(\.colorScheme, dark ? .dark : .light)
@@ -118,11 +119,8 @@ public struct DazzMobileSwiftUIView: View {
         ForEach(Array(tabs.enumerated()), id: \.element.id) { index, tab in
           renderStack(tab.content)
             .tabItem {
-              Label {
-                Text(tab.title)
-              } icon: {
-                DazzMobileVectorIconView(name: tab.icon, size: 20, pack: iconPack)
-              }
+              Text(tab.title)
+              tab.icon.tabImage(pack: iconPack, scale: displayScale)
             }
             .tag(index)
         }
@@ -142,33 +140,21 @@ public struct DazzMobileSwiftUIView: View {
                 Button {
                   onBack?()
                 } label: {
-                  HStack(spacing: 4) {
-                    DazzMobileVectorIconView(name: .chevronLeft, size: 16, pack: iconPack)
-                    Text("Back")
-                  }
+                  DazzMobileVectorIconView(name: .chevronLeft, size: 18, pack: iconPack)
+                    .accessibilityLabel("Back")
                 }
               }
             }
           }
-          .mobileBackground()
       }
       .overlay(alignment: .bottom) {
         if let toastMessage, !toastMessage.isEmpty {
-          HStack(spacing: 8) {
-            DazzMobileVectorIconView(name: .info, size: 15, pack: iconPack)
-              .foregroundStyle(palette.onAccent)
-            Text(toastMessage)
-              .font(.subheadline.weight(.medium))
-              .foregroundStyle(palette.onAccent)
-              .lineLimit(2)
-          }
-          .padding(.horizontal, 14)
-          .padding(.vertical, 10)
-          .background(palette.accent, in: Capsule())
-          .shadow(color: Color.black.opacity(0.16), radius: 8, y: 3)
-          .padding(.horizontal, 16)
-          .padding(.bottom, 12)
-          .id(toastRevision)
+          Text(toastMessage)
+            .font(.callout)
+            .padding()
+            .background(.regularMaterial, in: Capsule())
+            .padding()
+            .id(toastRevision)
         }
       }
       attachModals(modalNodes, to: screenBase)
@@ -177,15 +163,13 @@ public struct DazzMobileSwiftUIView: View {
       let (contentNodes, modalNodes) = splitModals(children)
       let listView = List {
         ForEach(Array(contentNodes.enumerated()), id: \.offset) { _, child in
-          renderListChild(child)
+          DazzMobileSwiftUIView(node: child)
         }
       }
       #if os(iOS)
-      .listStyle(.insetGrouped)
       .scrollDismissesKeyboard(.interactively)
       #endif
       .environment(\.dazzMobileInsideList, true)
-      .mobileBackground()
       attachModals(modalNodes, to: listView)
 
     case .section(let header, let footer, let children):
@@ -193,7 +177,6 @@ public struct DazzMobileSwiftUIView: View {
       attachModals(modalNodes, to: Section {
         ForEach(Array(contentNodes.enumerated()), id: \.offset) { _, child in
           renderNode(child)
-            .listRowBackground(palette.cell)
         }
       } header: {
         if let header {
@@ -206,45 +189,29 @@ public struct DazzMobileSwiftUIView: View {
       })
 
     case .listItem(let title, let subtitle, let leadingIcon, let trailingText, let trailingBadge, let onTap):
-      let rowContent = HStack(spacing: 12) {
+      let rowContent = HStack {
         if let leadingIcon {
           DazzMobileVectorIconView(name: leadingIcon, size: 20, pack: iconPack)
-            .foregroundStyle(palette.accentText)
-            .frame(width: 28, height: 28)
-            .background(palette.accentSurface, in: RoundedRectangle(cornerRadius: 7))
+            .foregroundStyle(.tint)
         }
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading) {
           Text(title)
-            .font(.body.weight(.medium))
-            .foregroundStyle(palette.colorContent)
+            .foregroundStyle(.primary)
           if let subtitle, !subtitle.isEmpty {
             Text(subtitle)
               .font(.subheadline)
-              .foregroundStyle(palette.colorContentSecondary)
+              .foregroundStyle(.secondary)
           }
         }
-        Spacer(minLength: 4)
-        if let trailingBadge, !trailingBadge.isEmpty {
-          Text(trailingBadge)
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(palette.onAccent)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(palette.accent, in: Capsule())
-        }
+        Spacer()
         if let trailingText, !trailingText.isEmpty {
-          Text(trailingText)
-            .font(.subheadline)
-            .foregroundStyle(palette.colorContentSecondary)
+          Text(trailingText).foregroundStyle(.secondary)
         }
       }
-      .padding(.vertical, 2)
+      .badge(trailingBadge.map { Text($0) })
 
       if let onTap {
-        Button(action: onTap) {
-          rowContent
-        }
-        .buttonStyle(.plain)
+        Button(action: onTap) { rowContent }
       } else {
         rowContent
       }
@@ -282,43 +249,23 @@ public struct DazzMobileSwiftUIView: View {
         .foregroundStyle(tone.map { colorForTone($0) } ?? defaultTextColor(role))
         .lineLimit(maxLines)
 
-    case .card(let variant, let selected, let accentColor, let onTap, let children):
+    case .card(_, let selected, let accentColor, let onTap, let children):
       let (contentNodes, modalNodes) = splitModals(children)
-      let strokeColor: Color = selected
-        ? (accentColor.map(argbToSwiftUIColor) ?? palette.accent)
-        : (variant == .outlined ? palette.separator : .clear)
-      let fillColor: Color = variant == .filled ? palette.colorSurfaceInset : palette.cell
-      let bodyView = VStack(alignment: .leading, spacing: 8) {
+      let contents = VStack(alignment: .leading) {
         if let accentColor {
-          HStack(spacing: 6) {
-            Circle()
-              .fill(argbToSwiftUIColor(accentColor))
-              .frame(width: 10, height: 10)
-            Spacer(minLength: 0)
-          }
+          Circle().fill(argbToSwiftUIColor(accentColor)).frame(width: 10, height: 10)
         }
         ForEach(Array(contentNodes.enumerated()), id: \.offset) { _, child in
           renderNode(child)
         }
+        if selected {
+          DazzMobileVectorIconView(name: .check, size: 18, pack: iconPack)
+            .accessibilityLabel("Selected")
+            .foregroundStyle(.tint)
+        }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(12)
-      .background(fillColor, in: RoundedRectangle(cornerRadius: 12))
-      .overlay(
-        RoundedRectangle(cornerRadius: 12)
-          .strokeBorder(strokeColor, lineWidth: selected ? 2 : 1)
-      )
-      .shadow(
-        color: variant == .elevated ? Color.black.opacity(0.08) : .clear,
-        radius: variant == .elevated ? 6 : 0,
-        y: variant == .elevated ? 2 : 0
-      )
-
-      if let onTap {
-        attachModals(modalNodes, to: Button(action: onTap) { bodyView }.buttonStyle(.plain))
-      } else {
-        attachModals(modalNodes, to: bodyView)
-      }
+      attachModals(modalNodes, to: nativeCard(contents, onTap: onTap))
 
     case .divider:
       Divider()
@@ -334,31 +281,11 @@ public struct DazzMobileSwiftUIView: View {
       .disabled(!enabled)
 
     case .checkbox(let label, let isChecked, let enabled, let onChange):
-      Button {
-        onChange(!isChecked)
-      } label: {
-        HStack(spacing: 10) {
-          ZStack {
-            RoundedRectangle(cornerRadius: 5)
-              .fill(isChecked ? palette.accent : Color.clear)
-              .overlay(
-                RoundedRectangle(cornerRadius: 5)
-                  .strokeBorder(isChecked ? palette.accent : palette.separator, lineWidth: 1.5)
-              )
-              .frame(width: 20, height: 20)
-            if isChecked {
-              DazzMobileVectorIconView(name: .check, size: 13, pack: iconPack)
-                .foregroundStyle(palette.onAccent)
-            }
-          }
-          Text(label)
-            .font(.body)
-            .foregroundStyle(palette.colorContent)
-          Spacer(minLength: 0)
-        }
-      }
-      .buttonStyle(.plain)
-      .disabled(!enabled)
+      Toggle(label, isOn: Binding(get: { isChecked }, set: onChange))
+        #if os(macOS)
+        .toggleStyle(.checkbox)
+        #endif
+        .disabled(!enabled)
 
     case .slider(let label, let value, let minVal, let maxVal, let steps, let enabled, let onChange):
       let scale = MobileSliderScale(value: value, min: minVal, max: maxVal, steps: steps,
@@ -423,31 +350,19 @@ public struct DazzMobileSwiftUIView: View {
       }
 
     case .searchField(let query, let placeholder, let enabled, let onQueryChange, let onSubmit):
-      HStack(spacing: 8) {
-        DazzMobileVectorIconView(name: .search, size: 16, pack: iconPack)
-          .foregroundStyle(palette.colorContentSubtle)
-        TextField(
-          placeholder,
-          text: Binding(get: { query }, set: { if enabled { onQueryChange($0) } })
-        )
-        .submitLabel(.search)
-        .onSubmit {
-          if enabled { onSubmit?(query) }
-        }
+      HStack {
+        TextField(placeholder, text: Binding(get: { query }, set: { if enabled { onQueryChange($0) } }))
+          .textFieldStyle(.roundedBorder)
+          .submitLabel(.search)
+          .onSubmit { if enabled { onSubmit?(query) } }
         if !query.isEmpty {
-          Button {
-            onQueryChange("")
-          } label: {
-            DazzMobileVectorIconView(name: .close, size: 14, pack: iconPack)
-              .foregroundStyle(palette.colorContentSubtle)
+          Button { onQueryChange("") } label: {
+            DazzMobileVectorIconView(name: .close, size: 18, pack: iconPack).accessibilityLabel("Clear search")
           }
-          .buttonStyle(.plain)
+          .buttonStyle(.borderless)
         }
       }
       .disabled(!enabled)
-      .padding(.horizontal, 10)
-      .padding(.vertical, 8)
-      .background(palette.colorSurfaceInset, in: RoundedRectangle(cornerRadius: 10))
 
     case .segmented(let options, let selectedIndex, let onSelect):
       let selection = MobilePickerSelection(count: options.count, selected: selectedIndex, onSelect: onSelect)
@@ -461,26 +376,18 @@ public struct DazzMobileSwiftUIView: View {
       .labelsHidden()
 
     case .chip(let label, let selected, let enabled, let icon, let onTap):
-      Button(action: onTap) {
-        HStack(spacing: 5) {
-          if let icon {
+      Toggle(isOn: Binding(get: { selected }, set: { if $0 != selected { onTap() } })) {
+        if let icon {
+          Label {
+            Text(label)
+          } icon: {
             DazzMobileVectorIconView(name: icon, size: 14, pack: iconPack)
           }
+        } else {
           Text(label)
-            .font(.subheadline.weight(.medium))
         }
-        .foregroundStyle(selected ? palette.onAccent : palette.colorContent)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .background(
-          selected ? palette.accent : palette.colorSurfaceInset,
-          in: Capsule()
-        )
-        .overlay(
-          Capsule().strokeBorder(selected ? palette.accent : palette.separator, lineWidth: 1)
-        )
       }
-      .buttonStyle(.plain)
+      .toggleStyle(.button)
       .disabled(!enabled)
 
     case .badge(let text, let tone, let containerColor, let contentColor):
@@ -527,39 +434,17 @@ public struct DazzMobileSwiftUIView: View {
     case .radioGroup(let label, let options, let selectedIndex, let enabled, let onSelect):
       let choice = MobilePickerSelection(
         count: options.count, selected: selectedIndex, enabled: enabled, onSelect: onSelect)
-      VStack(alignment: .leading, spacing: 8) {
-        if let label, !label.isEmpty {
-          Text(label)
-            .font(.caption.weight(.medium))
-            .foregroundStyle(palette.colorContentSecondary)
-        }
+      Picker(label ?? "", selection: choice.binding) {
         ForEach(Array(options.enumerated()), id: \.offset) { idx, option in
-          let isSelected = idx == choice.index
-          Button {
-            choice.select(idx)
-          } label: {
-            HStack(spacing: 10) {
-              ZStack {
-                Circle()
-                  .strokeBorder(isSelected ? palette.accent : palette.separator, lineWidth: 2)
-                  .frame(width: 20, height: 20)
-                if isSelected {
-                  Circle()
-                    .fill(palette.accent)
-                    .frame(width: 10, height: 10)
-                }
-              }
-              Text(option)
-                .font(.body)
-                .foregroundStyle(palette.colorContent)
-              Spacer(minLength: 0)
-            }
-            .padding(.vertical, 2)
-          }
-          .buttonStyle(.plain)
-          .disabled(!enabled)
+          Text(option).tag(Optional(idx))
         }
       }
+      #if os(macOS)
+      .pickerStyle(.radioGroup)
+      #else
+      .pickerStyle(.inline)
+      #endif
+      .disabled(!enabled || choice.index == nil)
 
     case .select(let label, let options, let selectedIndex, let enabled, _, _, let onSelect):
       let selection = MobilePickerSelection(count: options.count, selected: selectedIndex, enabled: enabled, onSelect: onSelect)
@@ -653,13 +538,16 @@ public struct DazzMobileSwiftUIView: View {
   }
 
   @ViewBuilder
-  private func renderListChild(_ child: DazzMobileNode) -> some View {
-    switch child {
-    case .section:
-      renderNode(child)
-    default:
-      renderNode(child)
-        .listRowBackground(palette.cell)
+  private func nativeCard<Content: View>(_ content: Content, onTap: (() -> Void)?) -> some View {
+    if let onTap {
+      Button(action: onTap) {
+        if insideList { content } else { GroupBox { content } }
+      }
+      .buttonStyle(.plain)
+    } else if insideList {
+      content
+    } else {
+      GroupBox { content }
     }
   }
 
@@ -699,8 +587,7 @@ public struct DazzMobileSwiftUIView: View {
         .disabled(!enabled)
     case .plain:
       Button(label, action: onTap)
-        .buttonStyle(.plain)
-        .foregroundStyle(palette.accentText)
+        .buttonStyle(.borderless)
         .disabled(!enabled)
     case .destructive:
       Button(label, role: .destructive, action: onTap)
@@ -758,8 +645,7 @@ public struct DazzMobileSwiftUIView: View {
               #if os(iOS)
               .navigationBarTitleDisplayMode(.inline)
               #endif
-              .mobileBackground()
-            }
+                }
             .presentationDetents([detent == .large ? .large : .medium])
           }
         )
@@ -958,6 +844,20 @@ internal struct DazzMobileVectorShape: Shape {
       }
     }
     return path
+  }
+}
+
+public extension DazzMobileIconName {
+  /// Native tab bars require an Image. Resolve the selected vector pack at
+  /// display scale, then leave selection colors and placement to SwiftUI.
+  @MainActor
+  func tabImage(pack: DazzMobileIconPack, scale: CGFloat) -> Image? {
+    let renderer = ImageRenderer(content:
+      DazzMobileVectorIconView(name: self, size: 24, pack: pack).foregroundStyle(.black))
+    renderer.scale = scale
+    return renderer.cgImage.map {
+      Image(decorative: $0, scale: scale).renderingMode(.template)
+    }
   }
 }
 

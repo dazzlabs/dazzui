@@ -6,6 +6,17 @@ import SwiftArkUI
 @testable import DazzUIMobile
 
 private extension NativeNode {
+  // Preserve every control, style, child order and modifier. Color roles
+  // such as secondary label ink may legitimately change inside a row.
+  var withoutColors: NativeNode {
+    NativeNode(nodeId: nodeId, kindId: kindId, props: props.map { prop in
+      if case .color = prop.value { return NativeProp(propId: prop.propId, value: .color(0)) }
+      return prop
+    }, modifiers: modifiers, slots: slots.map {
+      NativeSlot(slotId: $0.slotId, children: $0.children.map(\.withoutColors))
+    }, children: children.map(\.withoutColors))
+  }
+
   func prop(_ id: UInt16) -> NativeValue? {
     props.first { $0.propId == id }?.value
   }
@@ -25,6 +36,50 @@ private extension NativeNode {
 }
 
 final class RendererParityTests: XCTestCase {
+  func testChangingPalettePreservesNativeControlsAndLayout() throws {
+    var materialContent: [NativeNode]?
+    var harmonyContent: [NativeNode]?
+    for family in ThemeFamily.allCases {
+      for dark in [false, true] {
+        for variant in ThemeVariant.allCases {
+          let tree = DazzMobileThemeScope(family: family, dark: dark, variant: variant, iconPack: .phosphor) {
+            DazzMobileScreen(title: "Settings") {
+              DazzMobileList {
+                DazzMobileListItem(title: "Profile", subtitle: "Name", trailingText: "Open")
+                DazzMobileButton("Continue") {}
+              }
+            }
+          }
+          let compose = ComposeSession { renderDazzMobileToCompose(tree) }
+          let material = try XCTUnwrap(compose.render().root?.nodes(ComposeKindID.theme).first)
+          let materialColors = family.materialColorScheme(isDark: dark, variant: variant)
+          XCTAssertEqual(material.prop(ComposePropID.primary), .color(materialColors.primary))
+          XCTAssertEqual(material.prop(ComposePropID.surface), .color(materialColors.surface))
+          XCTAssertEqual(material.nodes(ComposeKindID.button).count, 1)
+          XCTAssertEqual(material.nodes(ComposeKindID.listItem).count, 1)
+          for label in material.nodes(ComposeKindID.text) {
+            XCTAssertNil(label.prop(ComposePropID.fontSize))
+            XCTAssertNil(label.prop(ComposePropID.fontWeight))
+          }
+          if let materialContent { XCTAssertEqual(material.children, materialContent) }
+          materialContent = material.children
+
+          let ark = ArkUISession { renderDazzMobileToArkUI(tree) }
+          let harmony = try XCTUnwrap(ark.render().root?.nodes(ArkUIKindID.theme).first)
+          let arkColors = family.arkUIColorScheme(isDark: dark, variant: variant)
+          XCTAssertEqual(harmony.prop(ArkUIPropID.brand), .color(arkColors.brand))
+          XCTAssertEqual(harmony.prop(ArkUIPropID.backgroundPrimary), .color(arkColors.backgroundPrimary))
+          XCTAssertEqual(harmony.nodes(ArkUIKindID.button).count, 1)
+          // ArkUI requires a ListItem container around the button too.
+          XCTAssertEqual(harmony.nodes(ArkUIKindID.listItem).count, 2)
+          let controls = harmony.children.map(\.withoutColors)
+          if let harmonyContent { XCTAssertEqual(controls, harmonyContent) }
+          harmonyContent = controls
+        }
+      }
+    }
+  }
+
   @MainActor
   func testFilteredSelectionAndDisabledDate() async throws {
     var selected: [Int] = []

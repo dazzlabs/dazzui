@@ -67,7 +67,6 @@ struct ListAndFormExampleView: View {
             }
             .tint(palette.danger)
           }
-          .listRowBackground(palette.cell)
         }
 
         if items.count < SwipeListItem.defaults.count {
@@ -76,7 +75,6 @@ struct ListAndFormExampleView: View {
               items = SwipeListItem.defaults
             }
           }
-          .listRowBackground(palette.cell)
         }
       } header: {
         Text("Swipe Actions")
@@ -91,32 +89,25 @@ struct ListAndFormExampleView: View {
         } label: {
           ExampleLabel("Status", icon: .checkCircle)
         }
-        .listRowBackground(palette.cell)
 
         LabeledContent("Version", value: "2.4.0")
-          .listRowBackground(palette.cell)
 
         ExampleLabel("Unread Updates", icon: .tray)
           .badge(7)
-          .listRowBackground(palette.cell)
       } header: {
         Text("Labeled Rows & Badges")
       }
 
       Section {
         LabeledContent("Profile", value: formName)
-          .listRowBackground(palette.cell)
         LabeledContent("Alerts", value: formNotifications ? "On" : "Off")
-          .listRowBackground(palette.cell)
         LabeledContent("Refresh Interval", value: "\(formInterval) min")
-          .listRowBackground(palette.cell)
 
         Button {
           showFormSheet = true
         } label: {
           ExampleLabel("Edit in Native Form", icon: .list)
         }
-        .listRowBackground(palette.cell)
       } header: {
         Text("Grouped Form")
       }
@@ -124,7 +115,6 @@ struct ListAndFormExampleView: View {
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
     .sheet(isPresented: $showFormSheet) {
       NativeFormSheet(
         name: $formName,
@@ -201,17 +191,13 @@ private struct NativeFormSheet: View {
       Form {
         Section("Identity") {
           TextField("Profile Name", text: $name)
-            .listRowBackground(palette.cell)
         }
 
         Section("Preferences") {
           Toggle("Enable Notifications", isOn: $notifications)
-            .listRowBackground(palette.cell)
           Stepper("Refresh: \(interval) min", value: $interval, in: 5...60, step: 5)
-            .listRowBackground(palette.cell)
         }
       }
-      .mobileBackground()
       .navigationTitle("Native Form")
       #if os(iOS)
       .navigationBarTitleDisplayMode(.inline)
@@ -286,14 +272,12 @@ struct ProgressAndGaugeExampleView: View {
           }
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
       } header: {
         Text("Determinate Progress")
       }
 
       Section {
         Toggle("Show Activity Indicators", isOn: $isLoading)
-          .listRowBackground(palette.cell)
 
         if isLoading {
           HStack(spacing: 20) {
@@ -327,11 +311,9 @@ struct ProgressAndGaugeExampleView: View {
               .font(.caption)
           }
           .padding(.vertical, 6)
-          .listRowBackground(palette.cell)
         } else {
           ExampleLabel("Idle — no background work active", icon: .checkCircleFilled)
             .foregroundStyle(palette.successText)
-            .listRowBackground(palette.cell)
         }
       } header: {
         Text("Indeterminate Activity")
@@ -407,7 +389,6 @@ struct ProgressAndGaugeExampleView: View {
           Slider(value: $gaugeValue, in: 0...1)
         }
         .padding(.vertical, 6)
-        .listRowBackground(palette.cell)
       } header: {
         Text("Native Gauges")
       }
@@ -415,7 +396,6 @@ struct ProgressAndGaugeExampleView: View {
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
   }
 
   private var gaugeToneColor: Color {
@@ -472,7 +452,6 @@ struct TypographyExampleView: View {
           }
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
 
         Picker("Design", selection: $designChoice) {
           ForEach(FontDesignChoice.allCases) { item in
@@ -480,17 +459,14 @@ struct TypographyExampleView: View {
           }
         }
         .pickerStyle(.segmented)
-        .listRowBackground(palette.cell)
 
         Picker("Weight", selection: $weightChoice) {
           ForEach(FontWeightChoice.allCases) { item in
             Text(item.label).tag(item)
           }
         }
-        .listRowBackground(palette.cell)
 
         Toggle("Monospaced Digits", isOn: $useMonospacedDigits)
-          .listRowBackground(palette.cell)
       } header: {
         Text("Interactive Specimen")
       }
@@ -506,7 +482,6 @@ struct TypographyExampleView: View {
               .foregroundStyle(palette.colorContentSubtle)
           }
           .padding(.vertical, 2)
-          .listRowBackground(palette.cell)
         }
       } header: {
         Text("Text Style Ramp")
@@ -531,7 +506,6 @@ struct TypographyExampleView: View {
         }
         .font(.subheadline)
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
       } header: {
         Text("Content Hierarchy")
       }
@@ -539,7 +513,6 @@ struct TypographyExampleView: View {
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
   }
 }
 
@@ -604,7 +577,6 @@ struct BadgeAndStatusExampleView: View {
     List {
       Section {
         Toggle("Show Tone Icons", isOn: $showIcons)
-          .listRowBackground(palette.cell)
 
         ForEach(MobileTone.allCases, id: \.self) { tone in
           HStack(spacing: 10) {
@@ -642,7 +614,6 @@ struct BadgeAndStatusExampleView: View {
 
             Spacer(minLength: 0)
           }
-          .listRowBackground(palette.cell)
         }
       } header: {
         Text("Semantic Tone Badges")
@@ -655,7 +626,6 @@ struct BadgeAndStatusExampleView: View {
           }
         }
         .pickerStyle(.segmented)
-        .listRowBackground(palette.cell)
 
         HStack(spacing: 12) {
           Circle()
@@ -672,7 +642,6 @@ struct BadgeAndStatusExampleView: View {
           Spacer()
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
       } header: {
         Text("Status Indicators")
       }
@@ -680,14 +649,11 @@ struct BadgeAndStatusExampleView: View {
       Section {
         ExampleLabel("Unread Messages", icon: .mailBadge)
           .badge(unreadCount)
-          .listRowBackground(palette.cell)
 
         ExampleLabel("Preview Channel", icon: .sparkles)
           .badge("Beta")
-          .listRowBackground(palette.cell)
 
         Stepper("Unread Count: \(unreadCount)", value: $unreadCount, in: 0...99)
-          .listRowBackground(palette.cell)
       } header: {
         Text("Native List Badges")
       }
@@ -695,7 +661,6 @@ struct BadgeAndStatusExampleView: View {
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
   }
 
   private func icon(for tone: MobileTone) -> ExampleIcon {
@@ -757,10 +722,8 @@ struct EmptyStateExampleView: View {
           }
         }
         .pickerStyle(.segmented)
-        .listRowBackground(palette.cell)
 
         Toggle("Show Primary Action", isOn: $showAction)
-          .listRowBackground(palette.cell)
 
         AdaptiveEmptyStatePreview(
           title: preset.title,
@@ -772,11 +735,9 @@ struct EmptyStateExampleView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
-        .listRowBackground(palette.cell)
 
         if actionCount > 0 {
           LabeledContent("Action Triggered", value: "\(actionCount)x")
-            .listRowBackground(palette.cell)
         }
       } header: {
         Text("Content Unavailable")
@@ -806,19 +767,16 @@ struct EmptyStateExampleView: View {
           }
           .frame(maxWidth: .infinity)
           .padding(.vertical, 16)
-          .listRowBackground(palette.cell)
         } else {
           ForEach(inlineItems, id: \.self) { item in
             ExampleLabel(item, icon: .pinFilled)
               .foregroundStyle(palette.colorContent)
-              .listRowBackground(palette.cell)
           }
           Button("Clear Items", role: .destructive) {
             withAnimation {
               inlineItems.removeAll()
             }
           }
-          .listRowBackground(palette.cell)
         }
       } header: {
         Text("Inline Empty / Populated Toggle")
@@ -827,7 +785,6 @@ struct EmptyStateExampleView: View {
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
   }
 }
 
@@ -1103,7 +1060,6 @@ struct GridAndCardExampleView: View {
       }
       .padding(16)
     }
-    .mobileBackground()
   }
 
   @ViewBuilder

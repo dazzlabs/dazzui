@@ -32,7 +32,6 @@ struct NavigationExampleView: View {
           }
         }
         .disabled(!linksEnabled)
-        .listRowBackground(palette.cell)
 
         NavigationLink {
           NavigationToolbarDetail()
@@ -51,7 +50,6 @@ struct NavigationExampleView: View {
           }
         }
         .disabled(!linksEnabled)
-        .listRowBackground(palette.cell)
 
         NavigationLink {
           NavigationBoundStateDetail(
@@ -84,7 +82,6 @@ struct NavigationExampleView: View {
           }
         }
         .disabled(!linksEnabled)
-        .listRowBackground(palette.cell)
       } header: {
         Text("Push Navigation")
       } footer: {
@@ -116,7 +113,6 @@ struct NavigationExampleView: View {
           }
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
       } header: {
         Text("Programmatic NavigationPath")
       }
@@ -129,7 +125,6 @@ struct NavigationExampleView: View {
         }
         .badge(inboxBadge)
         .disabled(!linksEnabled)
-        .listRowBackground(palette.cell)
 
         NavigationLink {
           NavigationBadgeDestination(title: "Releases", count: 1)
@@ -138,13 +133,10 @@ struct NavigationExampleView: View {
         }
         .badge("New")
         .disabled(!linksEnabled)
-        .listRowBackground(palette.cell)
 
         Stepper("Updates Badge: \(inboxBadge)", value: $inboxBadge, in: 0...25)
-          .listRowBackground(palette.cell)
 
         Toggle("Enable Navigation Links", isOn: $linksEnabled)
-          .listRowBackground(palette.cell)
       } header: {
         Text("Navigation Rows & Badges")
       }
@@ -152,7 +144,6 @@ struct NavigationExampleView: View {
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
     .sheet(isPresented: $showProgrammaticStack) {
       ProgrammaticNavigationStackSheet(initialDepth: initialStackDepth)
     }
@@ -175,7 +166,6 @@ private struct NavigationLevelOneDetail: View {
             .foregroundStyle(palette.colorContentSecondary)
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
 
         if depth < 4 {
           NavigationLink {
@@ -183,11 +173,9 @@ private struct NavigationLevelOneDetail: View {
           } label: {
             ExampleLabel("Push to Depth \(depth + 1)", icon: .chevronRightCircle)
           }
-          .listRowBackground(palette.cell)
         } else {
           ExampleLabel("Reached sample depth limit", icon: .badgeCheck)
             .foregroundStyle(palette.successText)
-            .listRowBackground(palette.cell)
         }
       } header: {
         Text("Hierarchy")
@@ -197,7 +185,6 @@ private struct NavigationLevelOneDetail: View {
     .listStyle(.insetGrouped)
     .navigationBarTitleDisplayMode(.inline)
     #endif
-    .mobileBackground()
     .navigationTitle("Depth \(depth)")
   }
 }
@@ -217,7 +204,6 @@ private struct NavigationToolbarDetail: View {
           Text(isPinned ? "Yes" : "No")
             .foregroundStyle(isPinned ? palette.accentText : palette.colorContentSecondary)
         }
-        .listRowBackground(palette.cell)
 
         HStack {
           Text("Bookmarked")
@@ -225,7 +211,6 @@ private struct NavigationToolbarDetail: View {
           Text(isBookmarked ? "Yes" : "No")
             .foregroundStyle(isBookmarked ? palette.successText : palette.colorContentSecondary)
         }
-        .listRowBackground(palette.cell)
 
         HStack {
           Text("Toolbar Actions Triggered")
@@ -234,7 +219,6 @@ private struct NavigationToolbarDetail: View {
             .monospacedDigit()
             .foregroundStyle(palette.colorContentSecondary)
         }
-        .listRowBackground(palette.cell)
       } header: {
         Text("Toolbar State")
       }
@@ -243,7 +227,6 @@ private struct NavigationToolbarDetail: View {
     .listStyle(.insetGrouped)
     .navigationBarTitleDisplayMode(.inline)
     #endif
-    .mobileBackground()
     .navigationTitle("Toolbar Detail")
     .toolbar {
       ToolbarItemGroup(placement: .primaryAction) {
@@ -274,9 +257,7 @@ private struct NavigationBoundStateDetail: View {
     List {
       Section {
         Stepper("Counter: \(counter)", value: $counter, in: 0...99)
-          .listRowBackground(palette.cell)
         TextField("Note", text: $note)
-          .listRowBackground(palette.cell)
       } header: {
         Text("Synced with Parent")
       } footer: {
@@ -287,7 +268,6 @@ private struct NavigationBoundStateDetail: View {
     .listStyle(.insetGrouped)
     .navigationBarTitleDisplayMode(.inline)
     #endif
-    .mobileBackground()
     .navigationTitle("Bound State")
   }
 }
@@ -301,16 +281,13 @@ private struct NavigationBadgeDestination: View {
     List {
       Section {
         LabeledContent("Destination", value: title)
-          .listRowBackground(palette.cell)
         LabeledContent("Badge Count", value: "\(count)")
-          .listRowBackground(palette.cell)
       }
     }
     #if os(iOS)
     .listStyle(.insetGrouped)
     .navigationBarTitleDisplayMode(.inline)
     #endif
-    .mobileBackground()
     .navigationTitle(title)
   }
 }
@@ -329,21 +306,18 @@ private struct ProgrammaticNavigationStackSheet: View {
           Text("Current depth: \(path.count)")
             .font(.subheadline.weight(.medium))
             .foregroundStyle(palette.colorContent)
-            .listRowBackground(palette.cell)
 
           Button {
             path.append(1)
           } label: {
             ExampleLabel("Push Step 1", icon: .arrowRight)
           }
-          .listRowBackground(palette.cell)
 
           Button {
             path = [1, 2, 3]
           } label: {
             ExampleLabel("Push Steps 1 -> 2 -> 3", icon: .forward)
           }
-          .listRowBackground(palette.cell)
         } header: {
           Text("Stack Root")
         }
@@ -351,7 +325,6 @@ private struct ProgrammaticNavigationStackSheet: View {
       #if os(iOS)
       .listStyle(.insetGrouped)
       #endif
-      .mobileBackground()
       .navigationTitle("Path Root")
       .toolbar {
         ToolbarItem(placement: .confirmationAction) {
@@ -362,9 +335,7 @@ private struct ProgrammaticNavigationStackSheet: View {
         List {
           Section {
             LabeledContent("Step", value: "\(step)")
-              .listRowBackground(palette.cell)
             LabeledContent("Trail", value: path.map(String.init).joined(separator: " / "))
-              .listRowBackground(palette.cell)
           }
 
           Section {
@@ -373,28 +344,24 @@ private struct ProgrammaticNavigationStackSheet: View {
             } label: {
               ExampleLabel("Push Step \(step + 1)", icon: .plusCircle)
             }
-            .listRowBackground(palette.cell)
 
             Button {
               if !path.isEmpty { path.removeLast() }
             } label: {
               ExampleLabel("Pop One Level", icon: .undo)
             }
-            .listRowBackground(palette.cell)
 
             Button(role: .destructive) {
               path.removeAll()
             } label: {
               ExampleLabel("Pop to Root", icon: .skipBack)
             }
-            .listRowBackground(palette.cell)
           }
         }
         #if os(iOS)
         .listStyle(.insetGrouped)
         .navigationBarTitleDisplayMode(.inline)
         #endif
-        .mobileBackground()
         .navigationTitle("Step \(step)")
         .toolbar {
           ToolbarItem(placement: .confirmationAction) {
@@ -489,7 +456,6 @@ struct TabViewExampleView: View {
             .strokeBorder(palette.separator, lineWidth: 1)
         )
         .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
-        .listRowBackground(palette.cell)
       } header: {
         Text("Interactive TabView")
       }
@@ -501,20 +467,16 @@ struct TabViewExampleView: View {
           }
         }
         .pickerStyle(.segmented)
-        .listRowBackground(palette.cell)
 
         Stepper("Activity Badge: \(activityBadge)", value: $activityBadge, in: 0...99)
-          .listRowBackground(palette.cell)
 
         Toggle("Show \"New\" Badge", isOn: $showNewBadge)
-          .listRowBackground(palette.cell)
 
         Button("Reset Tab State") {
           selectedTab = .overview
           activityBadge = 3
           showNewBadge = true
         }
-        .listRowBackground(palette.cell)
       } header: {
         Text("Selection & Badges")
       }
@@ -597,7 +559,6 @@ struct TabViewExampleView: View {
           .font(.caption.weight(.medium))
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
       } header: {
         Text("Paged Carousel")
       }
@@ -605,7 +566,6 @@ struct TabViewExampleView: View {
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
   }
 }
 
@@ -727,7 +687,6 @@ struct DisclosureExampleView: View {
           }
           .buttonStyle(.bordered)
         }
-        .listRowBackground(palette.cell)
 
         DisclosureGroup(isExpanded: $isGeneralExpanded) {
           Toggle("Auto Sync", isOn: $autoSync)
@@ -736,7 +695,6 @@ struct DisclosureExampleView: View {
           ExampleLabel("General Options", icon: .settings)
             .foregroundStyle(palette.colorContent)
         }
-        .listRowBackground(palette.cell)
 
         DisclosureGroup(isExpanded: $isDisplayExpanded) {
           Toggle("Compact Rows", isOn: $compactDensity)
@@ -747,7 +705,6 @@ struct DisclosureExampleView: View {
           ExampleLabel("Display Preferences", icon: .textSize)
             .foregroundStyle(palette.colorContent)
         }
-        .listRowBackground(palette.cell)
 
         DisclosureGroup(isExpanded: $isAdvancedExpanded) {
           Toggle("Diagnostic Logging", isOn: $telemetryEnabled)
@@ -758,7 +715,6 @@ struct DisclosureExampleView: View {
           ExampleLabel("Advanced", icon: .wrench)
             .foregroundStyle(palette.colorContent)
         }
-        .listRowBackground(palette.cell)
       } header: {
         Text("Disclosure Groups")
       }
@@ -778,7 +734,6 @@ struct DisclosureExampleView: View {
             TokenSwatchRow(name: "Danger", color: palette.danger)
           }
         }
-        .listRowBackground(palette.cell)
       } header: {
         Text("Nested Disclosure")
       }
@@ -789,11 +744,9 @@ struct DisclosureExampleView: View {
           ExampleLabel(item.title, icon: item.icon)
             .foregroundStyle(palette.colorContent)
         }
-        .listRowBackground(palette.cell)
         #else
         ForEach(outlineTree) { item in
           DisclosureOutlineNodeRow(item: item)
-            .listRowBackground(palette.cell)
         }
         #endif
       } header: {
@@ -803,7 +756,6 @@ struct DisclosureExampleView: View {
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
   }
 }
 

@@ -55,13 +55,6 @@ private struct MobileThemeModifier: ViewModifier {
       .environment(\.mobilePalette, palette)
       .environment(\.mobileThemeVariant, variant)
       .tint(palette.accent)
-      .foregroundStyle(
-        palette.colorContent,
-        palette.colorContentSecondary,
-        palette.colorContentSubtle
-      )
-      .background(palette.colorSurface.ignoresSafeArea())
-      .scrollContentBackground(.hidden)
       .preferredColorScheme(colorScheme)
   }
 }

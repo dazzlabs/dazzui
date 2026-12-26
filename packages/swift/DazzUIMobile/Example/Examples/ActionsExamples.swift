@@ -38,7 +38,6 @@ struct ButtonExampleView: View {
             .font(.caption.weight(.semibold))
           }
         }
-        .listRowBackground(palette.cell)
       }
 
       Section("Styles") {
@@ -61,7 +60,6 @@ struct ButtonExampleView: View {
           }
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
       }
 
       Section("Roles & Semantic Tints") {
@@ -92,7 +90,6 @@ struct ButtonExampleView: View {
           }
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
       }
 
       Section("Control Sizes & Border Shapes") {
@@ -102,7 +99,6 @@ struct ButtonExampleView: View {
           }
         }
         .pickerStyle(.segmented)
-        .listRowBackground(palette.cell)
 
         VStack(alignment: .leading, spacing: 12) {
           HStack(spacing: 10) {
@@ -140,7 +136,6 @@ struct ButtonExampleView: View {
           }
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
       }
 
       Section("Icons, Groups & Stateful Actions") {
@@ -171,7 +166,6 @@ struct ButtonExampleView: View {
           .buttonStyle(.borderedProminent)
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
 
         ControlGroup {
           Button {
@@ -196,7 +190,6 @@ struct ButtonExampleView: View {
             ExampleLabel("Next", icon: .forward)
           }
         }
-        .listRowBackground(palette.cell)
       }
 
       Section("Disabled States") {
@@ -214,13 +207,11 @@ struct ButtonExampleView: View {
             .disabled(true)
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
       }
     }
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
   }
 
   private func record(_ action: String) {
@@ -272,14 +263,11 @@ struct MenuExampleView: View {
     List {
       Section("Current State") {
         LabeledContent("Last Action", value: lastAction)
-          .listRowBackground(palette.cell)
         LabeledContent(
           "Sort Order",
           value: "\(selectedSort.title) (\(sortAscending ? "Ascending" : "Descending"))"
         )
-        .listRowBackground(palette.cell)
         LabeledContent("Export Format", value: selectedExportFormat.title)
-          .listRowBackground(palette.cell)
       }
 
       Section("Standard Menus") {
@@ -326,7 +314,6 @@ struct MenuExampleView: View {
           .buttonStyle(.borderedProminent)
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
       }
 
       Section("Nested Submenus & Pickers") {
@@ -365,7 +352,6 @@ struct MenuExampleView: View {
               .foregroundStyle(palette.colorContentSubtle)
           }
         }
-        .listRowBackground(palette.cell)
       }
 
       Section("ControlGroup & Menu Order") {
@@ -419,7 +405,6 @@ struct MenuExampleView: View {
           #endif
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
       }
 
       Section("Disabled State") {
@@ -430,13 +415,11 @@ struct MenuExampleView: View {
         }
         .buttonStyle(.bordered)
         .disabled(true)
-        .listRowBackground(palette.cell)
       }
     }
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
   }
 }
 
@@ -518,7 +501,6 @@ struct ContextMenuExampleView: View {
             .font(.caption.weight(.semibold))
           }
         }
-        .listRowBackground(palette.cell)
       }
 
       Section("Interactive Cards") {
@@ -535,7 +517,6 @@ struct ContextMenuExampleView: View {
               contextMenuActions(for: item)
             }
             #endif
-            .listRowBackground(palette.cell)
         }
       }
 
@@ -569,14 +550,12 @@ struct ContextMenuExampleView: View {
           .contextMenu {
             contextMenuActions(for: item)
           }
-          .listRowBackground(palette.cell)
         }
       }
     }
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
   }
 
   private func cardView(for item: ContextMenuSampleItem) -> some View {
@@ -775,12 +754,10 @@ struct LinkAndShareExampleView: View {
     List {
       Section("Links") {
         Link("Swift.org", destination: swiftURL)
-          .listRowBackground(palette.cell)
 
         Link(destination: swiftUIURL) {
           ExampleLabel("SwiftUI Documentation", icon: .book)
         }
-        .listRowBackground(palette.cell)
 
         HStack(spacing: 10) {
           Link(destination: swiftURL) {
@@ -794,19 +771,15 @@ struct LinkAndShareExampleView: View {
           .buttonStyle(.bordered)
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
 
         Link("Disabled Link", destination: swiftURL)
           .disabled(true)
-          .listRowBackground(palette.cell)
       }
 
       Section("ShareLink") {
         TextField("Message to share", text: $shareNote)
-          .listRowBackground(palette.cell)
 
         Toggle("Include Subject", isOn: $includeSubject)
-          .listRowBackground(palette.cell)
 
         HStack(spacing: 10) {
           #if os(iOS) || os(macOS)
@@ -838,11 +811,9 @@ struct LinkAndShareExampleView: View {
           .buttonStyle(.bordered)
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
 
         ShareLink("Disabled Share", item: swiftURL)
           .disabled(true)
-          .listRowBackground(palette.cell)
       }
 
       Section("Grouped Actions") {
@@ -864,12 +835,10 @@ struct LinkAndShareExampleView: View {
             )
           }
         }
-        .listRowBackground(palette.cell)
       }
     }
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
   }
 }

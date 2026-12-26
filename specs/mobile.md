@@ -102,6 +102,24 @@ and chrome icons. Control heights, paddings, font families, dynamic font
 scaling, scroll physics, ripple or glass highlights, and disabled opacities
 remain native to SwiftUI, Material 3, or ArkUI.
 
+### Native appearance
+
+A theme change selects colors. Keep the controls, their layout, system type
+and motion stable when switching family, appearance or variant. Per-platform
+role mapping may adapt foreground contrast and surface hierarchy. Icon pack
+selection is independent of the color scheme.
+
+- SwiftUI supplies action tint and publishes the palette for app content.
+  Lists, forms and sheets retain system backgrounds and materials. Use
+  Toggle and Picker for choices, native list rows inside a List and GroupBox
+  for standalone cards. Tab images are templates rendered from the chosen
+  vector pack at display scale.
+- Material 3 owns top app bar, navigation label and list item typography.
+  Its built-in card variants and button styles own shapes and elevation.
+- ArkUI uses WithTheme colors, system button styles and the platform card
+  defaults. Map tonal and outlined actions to the normal style. Selection
+  stays visible through a checkmark independently of accent hue.
+
 ### Shared interaction rules
 
 - Tabs, radio groups, segmented controls and menu pickers display the nearest valid index. Empty pickers have

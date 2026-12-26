@@ -26,11 +26,10 @@ struct ContentView: View {
 }
 ```
 
-`mobileTheme` applies the ds action colour through SwiftUI's `.tint`, paints
-the theme's `colorSurface` ground and `colorContent` ink ladder, hides default
-scroll backgrounds, and publishes the active palette as
-`@Environment(\.mobilePalette)` and variant as
-`@Environment(\.mobileThemeVariant)`.
+`mobileTheme` applies the selected action colour through SwiftUI's `.tint`
+and publishes the palette and variant through `@Environment(\.mobilePalette)`
+and `@Environment(\.mobileThemeVariant)`. SwiftUI chooses the foreground
+hierarchy, materials, list backgrounds and control geometry.
 
 Cobalt (`.cobalt`), Lime (`.lime`), Frost (`.frost`), Graphite (`.graphite`),
 Ember (`.ember`), and Nocturne (`.nocturne`) each have light and dark palettes,
@@ -39,10 +38,11 @@ appearance by default; pass `colorScheme:` or `mode:` (via ``AppearanceMode``)
 to override light or dark, and `variant:` (via ``ThemeVariant``) to choose
 between `.tinted` (family-tinted surfaces) and `.minimal` (neutral surfaces
 with family accents). Place `.mobileTheme` on the scene's root view so
-navigation and presentations inherit it. Inside a `NavigationStack` or sheet,
-apply `.mobileBackground()` to paint the inner screen with `palette.grouped`
-(`palette.colorSurface`) and `.listRowBackground(palette.cell)`
-(`palette.colorSurfaceMuted`) for grouped rows.
+navigation and presentations inherit it.
+Use the palette for app-owned content such as colour samples and status
+indicators. The optional `.mobileBackground()` modifier explicitly paints a
+custom surface and hides the scroll background. Leave it off standard lists
+and forms to retain the platform appearance.
 
 Buttons, toggles, pickers, lists, forms, navigation, menus and sheets are
 pure SwiftUI components. Use their native styles, roles and accessibility APIs.

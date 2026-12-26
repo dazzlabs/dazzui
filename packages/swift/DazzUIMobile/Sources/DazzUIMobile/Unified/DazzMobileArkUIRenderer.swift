@@ -210,18 +210,9 @@ private func renderArkUINode(
       },
       trailing: {
         if let trailingBadge, !trailingBadge.isEmpty {
-          Text(
-            trailingBadge,
-            fontSize: 12,
-            fontWeight: .medium,
-            fontColor: context.scheme.fontOnPrimary,
-            modifier: .empty
-              .backgroundColor(context.scheme.brand)
-              .borderRadius(999)
-              .padding(horizontal: 10, vertical: 4)
-          )
+          Text(trailingBadge, fontColor: context.scheme.fontEmphasize)
         } else if let trailingText, !trailingText.isEmpty {
-          Text(trailingText, fontSize: 13, fontColor: context.scheme.fontSecondary)
+          Text(trailingText, fontColor: context.scheme.fontSecondary)
         } else {
           EmptyArkUIElement()
         }
@@ -273,58 +264,38 @@ private func renderArkUINode(
     case .filled: cardVariant = .filled
     case .outlined: cardVariant = .outlined
     }
-    var mod = ArkUIModifier.empty.widthPercent(100).padding(14)
-    if selected {
-      mod = mod
-        .border(width: 2, color: accentColor ?? context.scheme.brand)
-        .borderRadius(14)
-    } else if variant == .outlined {
-      mod = mod
-        .border(width: 1, color: context.scheme.compDivider)
-        .borderRadius(14)
-    } else {
-      mod = mod.borderRadius(14)
-    }
     return Card(
       variant: cardVariant,
-      cornerRadius: 14,
       onClick: onTap,
-      modifier: mod
+      modifier: .empty.widthPercent(100).padding(16)
     ) {
       Column(space: 8, alignItems: .start, modifier: .empty.widthPercent(100)) {
+        if selected {
+          renderArkUIIcon(.check, size: 24, tone: .accent, description: "Selected", context: context)
+        }
         if let accentColor {
-          Row(modifier: .empty.widthPercent(100).height(4).backgroundColor(accentColor).borderRadius(2)) {
-            EmptyArkUIElement()
-          }
+          Divider(color: accentColor)
         }
         ArkUIGroup(children.map { renderArkUINode($0, context: context) })
       }
     }
 
   case .divider:
-    return Divider(vertical: false, strokeWidth: 1, color: context.scheme.compDivider)
+    return Divider()
 
   case .button(let label, let role, let enabled, let onTap):
     switch role {
     case .filled:
-      return Button(label, type: .capsule, buttonStyle: .emphasized, enabled: enabled, onClick: onTap)
+      return Button(label, buttonStyle: .emphasized, enabled: enabled, onClick: onTap)
     case .tonal:
-      return Button(label, type: .capsule, buttonStyle: .normal, enabled: enabled, onClick: onTap)
+      return Button(label, buttonStyle: .normal, enabled: enabled, onClick: onTap)
     case .outlined:
-      return Button(
-        label,
-        type: .capsule,
-        buttonStyle: .normal,
-        enabled: enabled,
-        modifier: .empty.border(width: 1, color: context.scheme.compDivider),
-        onClick: onTap
-      )
+      return Button(label, buttonStyle: .normal, enabled: enabled, onClick: onTap)
     case .plain:
-      return Button(label, type: .capsule, buttonStyle: .textual, enabled: enabled, onClick: onTap)
+      return Button(label, buttonStyle: .textual, enabled: enabled, onClick: onTap)
     case .destructive:
       return Button(
         label,
-        type: .capsule,
         buttonStyle: .emphasized,
         enabled: enabled,
         modifier: .empty.backgroundColor(context.scheme.alert),
@@ -338,7 +309,7 @@ private func renderArkUINode(
       alignItems: .center,
       modifier: .empty.widthPercent(100).padding(vertical: 4)
     ) {
-      Text(label, fontSize: 15, modifier: .empty.weight(1))
+      Text(label, modifier: .empty.weight(1))
       Toggle(isOn: isOn, type: .switch, enabled: enabled, onChange: onChange)
     }
 
@@ -349,7 +320,7 @@ private func renderArkUINode(
       modifier: .empty.widthPercent(100).padding(vertical: 4)
     ) {
       Checkbox(selected: isChecked, enabled: enabled, onChange: onChange)
-      Text(label, fontSize: 15, modifier: .empty.weight(1))
+      Text(label, modifier: .empty.weight(1))
     }
 
   case .slider(let label, let value, let minVal, let maxVal, let steps, let enabled, let onChange):
@@ -357,7 +328,7 @@ private func renderArkUINode(
       enabled: enabled, onChange: onChange)
     return Column(space: 4, alignItems: .start, modifier: .empty.widthPercent(100)) {
       if let label {
-        Text(label, fontSize: 14, fontWeight: .medium)
+        Text(label)
       }
       Slider(
         value: scale.value,
@@ -496,7 +467,7 @@ private func renderArkUINode(
               }
             }
           )
-          Text(option, fontSize: 15, modifier: .empty.weight(1))
+          Text(option, modifier: .empty.weight(1))
         }
       )
     }

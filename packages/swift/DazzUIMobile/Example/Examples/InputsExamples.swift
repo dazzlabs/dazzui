@@ -39,13 +39,11 @@ struct TextFieldExampleView: View {
         TextField("Display Name", text: $displayName)
           .submitLabel(.done)
           .onSubmit { submittedMessage = "Submitted display name: \(displayName)" }
-          .listRowBackground(palette.cell)
 
         TextField("Rounded border style", text: $roundedInput)
           .textFieldStyle(.roundedBorder)
           .submitLabel(.send)
           .onSubmit { submittedMessage = "Submitted rounded input: \(roundedInput)" }
-          .listRowBackground(palette.cell)
 
         HStack {
           Text(submittedMessage)
@@ -57,7 +55,6 @@ struct TextFieldExampleView: View {
             .monospacedDigit()
             .foregroundStyle(palette.accentText)
         }
-        .listRowBackground(palette.cell)
       }
 
       Section("Formatted & Validated Input") {
@@ -72,7 +69,6 @@ struct TextFieldExampleView: View {
           ExampleIconView(emailLooksValid ? .checkCircleFilled : .alertCircle, size: 18)
             .foregroundStyle(emailLooksValid ? palette.successText : palette.warnText)
         }
-        .listRowBackground(palette.cell)
 
         LabeledContent("Numeric Value") {
           TextField("Amount", value: $amount, formatter: Self.amountFormatter)
@@ -81,7 +77,6 @@ struct TextFieldExampleView: View {
             .keyboardType(.decimalPad)
             #endif
         }
-        .listRowBackground(palette.cell)
       }
 
       Section("Secure Input") {
@@ -107,10 +102,8 @@ struct TextFieldExampleView: View {
           .buttonStyle(.plain)
           .accessibilityLabel(showPassword ? "Hide password" : "Show password")
         }
-        .listRowBackground(palette.cell)
 
         SecureField("Confirm Password", text: $confirmPassword)
-          .listRowBackground(palette.cell)
 
         HStack(spacing: 6) {
           ExampleIconView(passwordsMatch ? .shieldCheck : .shieldX, size: 14)
@@ -118,13 +111,11 @@ struct TextFieldExampleView: View {
         }
         .font(.caption.weight(.medium))
         .foregroundStyle(passwordsMatch ? palette.successText : palette.dangerText)
-        .listRowBackground(palette.cell)
       }
 
       Section("Multiline Input") {
         TextField("Expanding Note", text: $expandingNote, axis: .vertical)
           .lineLimit(3...6)
-          .listRowBackground(palette.cell)
 
         VStack(alignment: .leading, spacing: 6) {
           Text("TextEditor")
@@ -140,21 +131,17 @@ struct TextFieldExampleView: View {
             )
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
       }
 
       Section("Disabled States") {
         TextField("Disabled Field", text: .constant("Read-only text value"))
           .disabled(true)
-          .listRowBackground(palette.cell)
 
         SecureField("Disabled Secure Field", text: .constant("secret-value"))
           .disabled(true)
-          .listRowBackground(palette.cell)
       }
     }
     .formStyle(.grouped)
-    .mobileBackground()
   }
 }
 
@@ -190,7 +177,6 @@ struct SearchExampleView: View {
           }
         }
         .pickerStyle(.segmented)
-        .listRowBackground(palette.cell)
 
         ScrollView(.horizontal, showsIndicators: false) {
           HStack(spacing: 8) {
@@ -211,7 +197,6 @@ struct SearchExampleView: View {
           }
           .padding(.vertical, 2)
         }
-        .listRowBackground(palette.cell)
 
         if !trimmedQuery.isEmpty || scope != .all {
           HStack {
@@ -227,7 +212,6 @@ struct SearchExampleView: View {
             .buttonStyle(.borderless)
             .font(.caption.weight(.semibold))
           }
-          .listRowBackground(palette.cell)
         }
       }
 
@@ -246,7 +230,6 @@ struct SearchExampleView: View {
           }
           .frame(maxWidth: .infinity)
           .padding(.vertical, 20)
-          .listRowBackground(palette.cell)
         } else {
           ForEach(filteredItems) { item in
             HStack(spacing: 12) {
@@ -273,7 +256,6 @@ struct SearchExampleView: View {
                 .padding(.vertical, 3)
                 .background(palette.surface(for: item.tone), in: Capsule())
             }
-            .listRowBackground(palette.cell)
           }
         }
       } header: {
@@ -297,7 +279,6 @@ struct SearchExampleView: View {
     #else
     .searchable(text: $query, prompt: "Search controls, tokens, or symbols")
     #endif
-    .mobileBackground()
   }
 }
 
@@ -382,7 +363,6 @@ struct SliderExampleView: View {
           )
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
       }
 
       Section("Stepped Slider") {
@@ -423,7 +403,6 @@ struct SliderExampleView: View {
           }
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
       }
 
       Section("Labeled & Semantic Tints") {
@@ -469,7 +448,6 @@ struct SliderExampleView: View {
           }
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
       }
 
       Section("Disabled State") {
@@ -479,13 +457,11 @@ struct SliderExampleView: View {
             .disabled(true)
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
       }
     }
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
   }
 }
 
@@ -520,7 +496,6 @@ struct StepperExampleView: View {
               .foregroundStyle(palette.accentText)
           }
         }
-        .listRowBackground(palette.cell)
       }
 
       Section("Custom Step Interval") {
@@ -535,7 +510,6 @@ struct StepperExampleView: View {
               .foregroundStyle(palette.colorContentSecondary)
           }
         }
-        .listRowBackground(palette.cell)
       }
 
       Section("Custom Increment & Decrement") {
@@ -559,31 +533,26 @@ struct StepperExampleView: View {
         } onDecrement: {
           qualityIndex = max(qualityIndex - 1, 0)
         }
-        .listRowBackground(palette.cell)
       }
 
       Section("Live Typography Preview") {
         Stepper("Text Size: \(sampleFontSize) pt", value: $sampleFontSize, in: 12...28, step: 2)
           .monospacedDigit()
-          .listRowBackground(palette.cell)
 
         Text("The quick brown fox jumps over the lazy dog.")
           .font(.system(size: CGFloat(sampleFontSize)))
           .foregroundStyle(palette.colorContent)
           .padding(.vertical, 4)
-          .listRowBackground(palette.cell)
       }
 
       Section("Disabled State") {
         Stepper("Locked Counter: 4", value: .constant(4), in: 0...10)
           .disabled(true)
-          .listRowBackground(palette.cell)
       }
     }
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
   }
 }
 
@@ -613,15 +582,12 @@ struct DatePickerExampleView: View {
       Section("Compact Pickers") {
         DatePicker("Date & Time", selection: $eventDate)
           .datePickerStyle(.compact)
-          .listRowBackground(palette.cell)
 
         DatePicker("Date Only", selection: $birthday, displayedComponents: .date)
           .datePickerStyle(.compact)
-          .listRowBackground(palette.cell)
 
         DatePicker("Time Only", selection: $reminderTime, displayedComponents: .hourAndMinute)
           .datePickerStyle(.compact)
-          .listRowBackground(palette.cell)
       }
 
       Section("Constrained Range (Next 30 Days)") {
@@ -632,19 +598,16 @@ struct DatePickerExampleView: View {
           displayedComponents: [.date, .hourAndMinute]
         )
         .datePickerStyle(.compact)
-        .listRowBackground(palette.cell)
 
         LabeledContent(
           "Selected",
           value: boundedDate.formatted(date: .abbreviated, time: .shortened)
         )
-        .listRowBackground(palette.cell)
       }
 
       Section("Graphical Style") {
         DatePicker("Calendar", selection: $graphicalDate, displayedComponents: .date)
           .datePickerStyle(.graphical)
-          .listRowBackground(palette.cell)
       }
 
       #if os(iOS)
@@ -653,29 +616,24 @@ struct DatePickerExampleView: View {
           .datePickerStyle(.wheel)
           .labelsHidden()
           .frame(maxWidth: .infinity)
-          .listRowBackground(palette.cell)
       }
 
       Section("Multi-Date Selection (iOS)") {
         MultiDatePicker("Select Dates", selection: $selectedDates)
-          .listRowBackground(palette.cell)
 
         LabeledContent("Selected Days", value: "\(selectedDates.count)")
           .monospacedDigit()
-          .listRowBackground(palette.cell)
       }
       #endif
 
       Section("Disabled State") {
         DatePicker("Locked Date", selection: .constant(Date()), displayedComponents: .date)
           .disabled(true)
-          .listRowBackground(palette.cell)
       }
     }
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
   }
 }
 
@@ -719,7 +677,6 @@ struct ColorPickerExampleView: View {
           }
         }
         .padding(.vertical, 4)
-        .listRowBackground(palette.cell)
 
         Button {
           accentSample = palette.accent
@@ -727,15 +684,12 @@ struct ColorPickerExampleView: View {
         } label: {
           ExampleLabel("Match Active Theme Accent", icon: .eyedropper)
         }
-        .listRowBackground(palette.cell)
       }
 
       Section("Opacity Modes") {
         ColorPicker("Opaque Colour", selection: $opaqueColor, supportsOpacity: false)
-          .listRowBackground(palette.cell)
 
         ColorPicker("Colour with Opacity", selection: $translucentColor, supportsOpacity: true)
-          .listRowBackground(palette.cell)
       }
 
       Section("Custom Labels") {
@@ -743,7 +697,6 @@ struct ColorPickerExampleView: View {
           ExampleLabel("Primary Swatch", icon: .palette)
             .foregroundStyle(palette.colorContent)
         }
-        .listRowBackground(palette.cell)
 
         ColorPicker(selection: $highlightSample, supportsOpacity: true) {
           VStack(alignment: .leading, spacing: 2) {
@@ -754,18 +707,15 @@ struct ColorPickerExampleView: View {
               .foregroundStyle(palette.colorContentSecondary)
           }
         }
-        .listRowBackground(palette.cell)
       }
 
       Section("Disabled State") {
         ColorPicker("Locked Colour", selection: .constant(.gray), supportsOpacity: false)
           .disabled(true)
-          .listRowBackground(palette.cell)
       }
     }
     #if os(iOS)
     .listStyle(.insetGrouped)
     #endif
-    .mobileBackground()
   }
 }
