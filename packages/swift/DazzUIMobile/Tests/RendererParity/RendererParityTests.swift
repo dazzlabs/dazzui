@@ -26,6 +26,11 @@ private extension NativeNode {
     props.first { $0.propId == id }?.value
   }
 
+  func contains(_ text: String) -> Bool {
+    props.contains { $0.value == .string(text) }
+      || (slots.flatMap(\.children) + children).contains { $0.contains(text) }
+  }
+
   func nodes(_ kind: UInt16) -> [NativeNode] {
     let nested = slots.flatMap(\.children) + children
     return (kindId == kind ? [self] : []) + nested.flatMap { $0.nodes(kind) }
@@ -344,6 +349,69 @@ final class RendererParityTests: XCTestCase {
   }
 
   @MainActor
+  func testAndroidGalleryEntryAndNavigation() throws {
+    try exerciseGallery(makeComposeSession(), row: ComposeKindID.listItem, click: ComposeModifierID.clickable,
+      navigation: ComposeKindID.topAppBar, back: ComposePropID.onBack,
+      menu: ComposeKindID.actionMenu, select: ComposePropID.onSelect, link: ComposeKindID.webLink)
+  }
+
+  func testHarmonyGalleryEntryAndNavigation() throws {
+    try exerciseGallery(makeArkUISession(), row: ArkUIKindID.listItem, click: ArkUIModifierID.onClick,
+      navigation: ArkUIKindID.navigation, back: ArkUIPropID.onBack,
+      menu: ArkUIKindID.actionMenu, select: ArkUIPropID.onSelect, link: ArkUIKindID.webLink)
+  }
+
+  private func exerciseGallery(
+    _ session: any SessionBinding, row: UInt16, click: UInt16, navigation: UInt16, back: UInt16,
+    menu: UInt16, select: UInt16, link: UInt16
+  ) throws {
+    let host = NativeHeadlessHost(hostSchema: session.schema)
+    try session.validateHandshake(hostSchema: session.schema)
+    func update() throws -> NativeNode {
+      try host.applyBatchJSON(session.encodeBatchJSON(session.render()))
+      XCTAssertTrue(host.root == session.currentRoot)
+      return try XCTUnwrap(host.root)
+    }
+    var catalog = try update()
+    XCTAssertTrue(catalog.contains("10 Modules"))
+    for page in UnifiedCatalogPage.allCases {
+      let item = try XCTUnwrap(catalog.nodes(row).first { $0.contains(page.title) }, page.title)
+      guard case .handler(let token) = item.modifiers.first(where: { $0.modifierId == click })?.args.first else {
+        return XCTFail("No tap handler for \(page.title)")
+      }
+      XCTAssertTrue(session.dispatchEvent(NativeHostEvent(sessionEpoch: host.sessionEpoch,
+        nodeId: item.nodeId, propId: 0, handlerToken: token)))
+      var detail = try update()
+      XCTAssertTrue(detail.contains("Interactive Inspector"), page.title)
+      if page == .actions {
+        XCTAssertEqual(detail.nodes(link).count, 2)
+        let actions = detail.nodes(menu)
+        XCTAssertEqual(actions.count, 2)
+        try XCTUnwrap(actions.last).send(select, .int(1), to: session)
+        detail = try update()
+        XCTAssertTrue(detail.contains("Context: Duplicate"))
+      }
+      try XCTUnwrap(detail.nodes(navigation).first).send(back, nil, to: session)
+      catalog = try update()
+      XCTAssertTrue(catalog.contains("10 Modules"))
+      XCTAssertFalse(catalog.contains("Context: Duplicate"))
+    }
+  }
+
+  func testNativeRGBChannelWriteBack() throws {
+    var changes: [UInt32] = []
+    let node = DazzMobileColorPicker("Sample", color: 0xFF102030) { changes.append($0) }
+    let compose = ComposeSession { renderDazzMobileToCompose(node) }
+    let android = try XCTUnwrap(compose.render().root?.nodes(ComposeKindID.slider))
+    XCTAssertEqual(android.count, 3)
+    try XCTUnwrap(android.first).send(ComposePropID.onValueChange, .double(255), to: compose)
+    let ark = ArkUISession { renderDazzMobileToArkUI(node) }
+    let harmony = try XCTUnwrap(ark.render().root?.nodes(ArkUIKindID.slider))
+    XCTAssertEqual(harmony.count, 3)
+    try XCTUnwrap(harmony.last).send(ArkUIPropID.onChange, .double(0), to: ark)
+    XCTAssertEqual(changes, [0xFFFF2030, 0xFF102000])
+  }
+
   func testSliderIntervalsAndWriteBack() async throws {
     var values: [Double] = []
     let onChange: (Double) -> Void = { values.append($0) }

@@ -154,6 +154,7 @@ public struct DazzMobileSwiftUIView: View {
             .padding()
             .background(.regularMaterial, in: Capsule())
             .padding()
+            .allowsHitTesting(false)
             .id(toastRevision)
         }
       }
@@ -281,6 +282,55 @@ public struct DazzMobileSwiftUIView: View {
 
     case .button(let label, let role, let enabled, let onTap):
       renderButton(label: label, role: role, enabled: enabled, onTap: onTap)
+
+    case .actionMenu(let label, let items, let contextual, let enabled, let onSelect):
+      let actions = ForEach(items.indices, id: \.self) { index in
+        Button(items[index]) { onSelect(index) }
+      }
+      let menu = Menu {
+        actions
+      } label: {
+        Text(label)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .contentShape(Rectangle())
+      }
+      .buttonStyle(.borderless)
+      .disabled(!enabled)
+      if contextual {
+        menu.contextMenu { if enabled { actions } }
+      } else {
+        menu
+      }
+
+    case .infoPopover(let label, let message, let enabled):
+      MobileInfoPopover(label: label, message: message).disabled(!enabled)
+
+    case .webLink(let label, let url, let share, let enabled):
+      if let link = URL(string: url), link.scheme == "https", let host = link.host, !host.isEmpty {
+        if share {
+          ShareLink(label, item: link).disabled(!enabled)
+        } else {
+          Link(label, destination: link).disabled(!enabled)
+        }
+      } else {
+        Text(label).foregroundStyle(.secondary)
+      }
+
+    case .stepper(let label, let value, let range, let enabled, let onChange):
+      Stepper("\(label): \(value)", value: Binding(get: { value }, set: onChange), in: range)
+        .disabled(!enabled)
+
+    case .colorPicker(let label, let color, let enabled, let onChange):
+      ColorPicker(label, selection: Binding(get: { mobileCGColor(color) }, set: { next in
+        if let rgb = mobileSRGB(next) { onChange(rgb) }
+      }), supportsOpacity: false)
+      .disabled(!enabled)
+
+    case .disclosure(let label, let expanded, let enabled, let onChange, let children):
+      DisclosureGroup(label, isExpanded: Binding(get: { expanded }, set: onChange)) {
+        renderStack(children)
+      }
+      .disabled(!enabled)
 
     case .toggleSwitch(let label, let isOn, let enabled, let onChange):
       Toggle(
@@ -426,9 +476,14 @@ public struct DazzMobileSwiftUIView: View {
               .foregroundStyle(palette.colorContentSecondary)
           }
           if style == .circular {
-            ProgressView(value: min(max(value, 0), total), total: max(total, 0.001))
-              .progressViewStyle(.circular)
-              .tint(progressTint)
+            let fraction = total > 0 ? min(max(value / total, 0), 1) : 0
+            Gauge(value: fraction) {
+              Text(label ?? "Progress")
+            } currentValueLabel: {
+              Text(fraction, format: .percent.precision(.fractionLength(0)))
+            }
+            .gaugeStyle(.accessoryCircular)
+            .tint(progressTint)
           } else {
             ProgressView(value: min(max(value, 0), total), total: max(total, 0.001))
               .progressViewStyle(.linear)
@@ -821,12 +876,45 @@ private func localDateToISODate(_ date: Date) -> String {
   return "\(y)-\(m)-\(d)"
 }
 
+private struct MobileInfoPopover: View {
+  let label: String
+  let message: String
+  @State private var presented = false
+
+  var body: some View {
+    Button(label) { presented.toggle() }
+      .popover(isPresented: $presented) {
+        let content = Text(message).padding().frame(maxWidth: 300)
+        #if os(iOS)
+        if #available(iOS 16.4, *) {
+          content.presentationCompactAdaptation(.popover)
+        } else {
+          content.presentationDetents([.medium])
+        }
+        #else
+        content
+        #endif
+      }
+  }
+}
+
+private func mobileSRGB(_ source: CGColor) -> UInt32? {
+  guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+        let values = source.converted(to: space, intent: .defaultIntent, options: nil)?.components,
+        values.count >= 3 else { return nil }
+  return values.prefix(3).reduce(UInt32(0xFF)) { rgb, channel in
+    (rgb << 8) | UInt32(UInt8(clamping: Int((channel * 255).rounded())))
+  }
+}
+
 private func argbToSwiftUIColor(_ argb: UInt32) -> Color {
-  let a = Double((argb >> 24) & 0xFF) / 255.0
-  let r = Double((argb >> 16) & 0xFF) / 255.0
-  let g = Double((argb >> 8) & 0xFF) / 255.0
-  let b = Double(argb & 0xFF) / 255.0
-  return Color(.sRGB, red: r, green: g, blue: b, opacity: a)
+  Color(cgColor: mobileCGColor(argb))
+}
+
+private func mobileCGColor(_ argb: UInt32) -> CGColor {
+  CGColor(srgbRed: CGFloat((argb >> 16) & 255) / 255,
+    green: CGFloat((argb >> 8) & 255) / 255, blue: CGFloat(argb & 255) / 255,
+    alpha: CGFloat(argb >> 24) / 255)
 }
 
 /// Pure-SwiftUI vector shape rendering ``DazzMobileVectorGlyph`` (zero SF Symbols).

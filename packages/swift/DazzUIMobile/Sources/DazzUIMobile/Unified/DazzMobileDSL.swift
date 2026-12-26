@@ -485,6 +485,12 @@ public indirect enum DazzMobileNode {
     enabled: Bool,
     onTap: () -> Void
   )
+  case actionMenu(label: String, items: [String], contextual: Bool, enabled: Bool, onSelect: (Int) -> Void)
+  case infoPopover(label: String, message: String, enabled: Bool)
+  case webLink(label: String, url: String, share: Bool, enabled: Bool)
+  case stepper(label: String, value: Int, range: ClosedRange<Int>, enabled: Bool, onChange: (Int) -> Void)
+  case colorPicker(label: String, color: UInt32, enabled: Bool, onChange: (UInt32) -> Void)
+  case disclosure(label: String, expanded: Bool, enabled: Bool, onChange: (Bool) -> Void, children: [DazzMobileNode])
   case toggleSwitch(
     label: String,
     isOn: Bool,
@@ -667,6 +673,7 @@ public extension DazzMobileNode {
       .adaptiveGrid(_, _, let children),
       .pullToRefresh(_, _, let children),
       .swipeRow(_, _, _, _, let children),
+      .disclosure(_, _, _, _, let children),
       .sheet(_, _, _, _, _, let children),
       .group(let children):
       for child in children {
@@ -913,6 +920,58 @@ public func DazzMobileButton(
   onTap: @escaping () -> Void
 ) -> DazzMobileNode {
   .button(label: label, role: role, enabled: enabled, onTap: onTap)
+}
+
+public func DazzMobileActionMenu(
+  _ label: String, items: [String], contextual: Bool = false, enabled: Bool = true,
+  onSelect: @escaping (Int) -> Void
+) -> DazzMobileNode {
+  .actionMenu(label: label, items: items, contextual: contextual, enabled: enabled && !items.isEmpty) { index in
+    if enabled && items.indices.contains(index) { onSelect(index) }
+  }
+}
+
+public func DazzMobileInfoPopover(
+  _ label: String, message: String, enabled: Bool = true
+) -> DazzMobileNode {
+  .infoPopover(label: label, message: message, enabled: enabled)
+}
+
+/// Open an HTTPS URL or offer it to the system share sheet.
+public func DazzMobileWebLink(
+  _ label: String, url: String, share: Bool = false, enabled: Bool = true
+) -> DazzMobileNode {
+  .webLink(label: label, url: url, share: share, enabled: enabled)
+}
+
+public func DazzMobileStepper(
+  _ label: String, value: Int, in range: ClosedRange<Int>, enabled: Bool = true,
+  onChange: @escaping (Int) -> Void
+) -> DazzMobileNode {
+  let current = min(max(value, range.lowerBound), range.upperBound)
+  return .stepper(label: label, value: current, range: range, enabled: enabled) { next in
+    if enabled && next != current && range.contains(next) { onChange(next) }
+  }
+}
+
+/// Opaque sRGB, stored as 0xFFRRGGBB.
+public func DazzMobileColorPicker(
+  _ label: String, color: UInt32, enabled: Bool = true, onChange: @escaping (UInt32) -> Void
+) -> DazzMobileNode {
+  let opaque = color | 0xFF000000
+  return .colorPicker(label: label, color: opaque, enabled: enabled) { next in
+    let rgb = next | 0xFF000000
+    if enabled && rgb != opaque { onChange(rgb) }
+  }
+}
+
+public func DazzMobileDisclosure(
+  _ label: String, expanded: Bool, enabled: Bool = true, onChange: @escaping (Bool) -> Void,
+  @DazzMobileBuilder content: () -> [DazzMobileNode]
+) -> DazzMobileNode {
+  .disclosure(label: label, expanded: expanded, enabled: enabled, onChange: { next in
+    if enabled && next != expanded { onChange(next) }
+  }, children: content())
 }
 
 public func DazzMobileSwitch(

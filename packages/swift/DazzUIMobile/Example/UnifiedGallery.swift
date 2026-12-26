@@ -3,6 +3,9 @@ import DazzUIMobile
 /// Catalog detail destination pushed from the Catalog tab directory.
 public enum UnifiedCatalogPage: String, CaseIterable, Equatable, Hashable, Sendable {
   case buttons
+  case actions
+  case adjustments
+  case disclosure
   case selection
   case sliderProgress
   case segmentedChips
@@ -12,6 +15,9 @@ public enum UnifiedCatalogPage: String, CaseIterable, Equatable, Hashable, Senda
 
   public var title: String {
     switch self {
+    case .actions: return "Menus & Links"
+    case .adjustments: return "Stepper & Color"
+    case .disclosure: return "Disclosure & Type"
     case .buttons: return "Buttons"
     case .selection: return "Toggles & Radio"
     case .sliderProgress: return "Slider & Progress"
@@ -24,7 +30,9 @@ public enum UnifiedCatalogPage: String, CaseIterable, Equatable, Hashable, Senda
 
   public var category: String {
     switch self {
-    case .buttons: return "Actions"
+    case .buttons, .actions: return "Actions"
+    case .adjustments: return "Inputs & Pickers"
+    case .disclosure: return "Display"
     case .selection, .segmentedChips: return "Selection"
     case .sliderProgress: return "Feedback & Ranges"
     case .selectDate, .textInput: return "Inputs & Pickers"
@@ -34,6 +42,9 @@ public enum UnifiedCatalogPage: String, CaseIterable, Equatable, Hashable, Senda
 
   public var subtitle: String {
     switch self {
+    case .actions: return "Action menus, context menus, links and system sharing"
+    case .adjustments: return "Bounded steps and an RGB color picker"
+    case .disclosure: return "Expandable content and native typography"
     case .buttons: return "Filled, tonal, outlined, plain, and destructive roles"
     case .selection: return "Switches, checkboxes, and single-choice radio groups"
     case .sliderProgress: return "Range slider, determinate linear bar, and spinner"
@@ -46,6 +57,9 @@ public enum UnifiedCatalogPage: String, CaseIterable, Equatable, Hashable, Senda
 
   public var icon: DazzMobileIconName {
     switch self {
+    case .actions: return .list
+    case .adjustments: return .palette
+    case .disclosure: return .info
     case .buttons: return .star
     case .selection: return .checkCircle
     case .sliderProgress: return .sliders
@@ -58,13 +72,16 @@ public enum UnifiedCatalogPage: String, CaseIterable, Equatable, Hashable, Senda
 
   public var keywords: String {
     switch self {
+    case .actions: return "menu context long press share url web link"
+    case .adjustments: return "stepper counter increment decrement color picker rgb"
+    case .disclosure: return "disclosure typography expand collapse text style"
     case .buttons: return "buttons actions filled tonal outlined plain destructive tap counter"
     case .selection: return "switches toggle checkbox radio group selection cadence"
-    case .sliderProgress: return "slider range progress determinate indeterminate spinner bar"
+    case .sliderProgress: return "gauge slider range progress determinate indeterminate spinner bar"
     case .segmentedChips: return "segmented control chips filter multi choice"
     case .selectDate: return "select dropdown menu picker date calendar iso"
     case .textInput: return "text input field multiline notes editor focus secure password validation error supporting ime submit"
-    case .presentations: return "sheet modal alert dialog action sheet confirmation"
+    case .presentations: return "popover popup sheet modal alert dialog action sheet confirmation"
     }
   }
 }
@@ -122,6 +139,9 @@ public final class UnifiedGalleryModel {
 
   // Catalog interactive controls state
   public var searchQuery: String = ""
+  public private(set) var quantity = 2
+  public private(set) var sampleColor: UInt32 = 0xFF496EDB
+  public private(set) var showsTextStyles = false
   public var tapCount: Int = 0
   public var lastAction: String = "Ready"
   public var notificationsEnabled: Bool = true
@@ -247,15 +267,26 @@ public final class UnifiedGalleryModel {
     notify()
   }
 
+  private func resetTransientState() {
+    editingDetails = false
+    isRegionSelectExpanded = false
+    isChannelSelectExpanded = false
+    isSheetPresented = false
+    isAlertPresented = false
+    isActionSheetPresented = false
+    toastMessage = nil
+  }
+
   public func setTab(_ index: Int) {
     let clamped = min(max(index, 0), 3)
     guard selectedTab != clamped else { return }
+    resetTransientState()
     selectedTab = clamped
-    editingDetails = false
     notify()
   }
 
   public func openCatalogPage(_ page: UnifiedCatalogPage) {
+    resetTransientState()
     activeCatalogPage = page
     lastAction = "Opened \(page.title)"
     notify()
@@ -263,8 +294,8 @@ public final class UnifiedGalleryModel {
 
   public func closeCatalogPage() {
     guard activeCatalogPage != nil else { return }
+    resetTransientState()
     activeCatalogPage = nil
-    editingDetails = false
     lastAction = "Back to Catalog"
     notify()
   }
@@ -272,7 +303,7 @@ public final class UnifiedGalleryModel {
   public func setInspectorDisabled(_ disabled: Bool) {
     guard inspectorDisabled != disabled else { return }
     inspectorDisabled = disabled
-    if disabled { editingDetails = false }
+    if disabled { resetTransientState() }
     lastAction = disabled ? "Inspector: Disabled" : "Inspector: Enabled"
     notify()
   }
@@ -405,6 +436,26 @@ public final class UnifiedGalleryModel {
     notify()
   }
 
+  public static let quantityRange = 1...10
+
+  public func setQuantity(_ value: Int) {
+    guard Self.quantityRange.contains(value), quantity != value else { return }
+    quantity = value
+    notify()
+  }
+
+  public func setSampleColor(_ color: UInt32) {
+    guard sampleColor != color else { return }
+    sampleColor = color
+    notify()
+  }
+
+  public func setShowsTextStyles(_ expanded: Bool) {
+    guard showsTextStyles != expanded else { return }
+    showsTextStyles = expanded
+    notify()
+  }
+
   public func setDetails(_ value: String) {
     guard details != value else { return }
     details = value
@@ -460,6 +511,7 @@ public final class UnifiedGalleryModel {
   }
 
   public func confirmAlert() {
+    guard isAlertPresented else { return }
     isAlertPresented = false
     tapCount += 1
     showToast("Alert confirmed")
@@ -480,10 +532,10 @@ public final class UnifiedGalleryModel {
   }
 
   public func selectActionSheet(_ index: Int) {
-    isActionSheetPresented = false
     let choices = ["Duplicate", "Share", "Delete"]
-    let chosen = (index >= 0 && index < choices.count) ? choices[index] : "Item \(index)"
-    showToast("Action: \(chosen)")
+    guard isActionSheetPresented, choices.indices.contains(index) else { return }
+    isActionSheetPresented = false
+    showToast("Action: \(choices[index])")
   }
 
   public func dismissActionSheet() {
@@ -697,7 +749,7 @@ private func buildCatalogTab(
     return buildCatalogDetailPage(activePage, model: model, themeSummary: themeSummary)
   }
 
-  let categories = ["Actions", "Selection", "Feedback & Ranges", "Inputs & Pickers", "Presentations"]
+  let categories = ["Actions", "Selection", "Feedback & Ranges", "Inputs & Pickers", "Presentations", "Display"]
   let matchingPages = UnifiedCatalogPage.allCases.filter { page in
     matchesQuery(model.searchQuery, keywords: "\(page.title) \(page.category) \(page.subtitle) \(page.keywords)")
   }
@@ -706,7 +758,7 @@ private func buildCatalogTab(
     title: "Catalog",
     showBack: false,
     largeTitle: true,
-    toastMessage: model.toastMessage,
+    toastMessage: model.selectedTab == 0 ? model.toastMessage : nil,
     toastRevision: model.toastRevision
   ) {
     DazzMobileList(spacing: 14) {
@@ -785,7 +837,7 @@ private func buildCatalogDetailPage(
     showBack: true,
     onBack: { model.closeCatalogPage() },
     largeTitle: false,
-    toastMessage: model.toastMessage,
+    toastMessage: model.selectedTab == 0 ? model.toastMessage : nil,
     toastRevision: model.toastRevision
   ) {
     DazzMobileList(spacing: 14) {
@@ -819,7 +871,7 @@ private func buildCatalogDetailPage(
           header: "Button Roles",
           footer: "Taps: \(model.tapCount) · \(model.lastAction)"
         ) {
-          DazzMobileRow(spacing: 8) {
+          DazzMobileFlow {
             DazzMobileButton("Filled +1", role: .filled, enabled: enabled) {
               model.recordButtonTap("Filled")
             }
@@ -829,14 +881,49 @@ private func buildCatalogDetailPage(
             DazzMobileButton("Outlined", role: .outlined, enabled: enabled) {
               model.recordButtonTap("Outlined")
             }
-          }
-          DazzMobileRow(spacing: 8) {
             DazzMobileButton("Plain", role: .plain, enabled: enabled) {
               model.recordButtonTap("Plain")
             }
             DazzMobileButton("Reset", role: .destructive, enabled: enabled) {
               model.resetCounter()
             }
+          }
+        }
+
+      case .actions:
+        DazzMobileSection(header: "Actions", footer: model.lastAction) {
+          let items = ["Pin", "Duplicate", "Archive"]
+          DazzMobileActionMenu("Choose action", items: items, enabled: enabled) { index in
+            model.showToast("Menu: \(items[index])")
+          }
+          DazzMobileActionMenu("Long press for actions", items: items, contextual: true, enabled: enabled) { index in
+            model.showToast("Context: \(items[index])")
+          }
+        }
+        DazzMobileSection(header: "Links & Share", footer: "github.com/dazzlabs/dazzui") {
+          let url = "https://github.com/dazzlabs/dazzui"
+          DazzMobileWebLink("Open DazzUI", url: url, enabled: enabled)
+          DazzMobileWebLink("Share DazzUI", url: url, share: true, enabled: enabled)
+        }
+
+      case .adjustments:
+        DazzMobileSection(header: "Stepper") {
+          DazzMobileStepper("Quantity", value: model.quantity, in: UnifiedGalleryModel.quantityRange,
+            enabled: enabled, onChange: model.setQuantity)
+        }
+        DazzMobileSection(header: "Color Picker", footer: "This sample leaves your theme unchanged.") {
+          DazzMobileColorPicker("Sample", color: model.sampleColor, enabled: enabled, onChange: model.setSampleColor)
+        }
+
+      case .disclosure:
+        DazzMobileSection(header: "Typography") {
+          DazzMobileDisclosure("Text styles", expanded: model.showsTextStyles, enabled: enabled,
+            onChange: model.setShowsTextStyles) {
+            DazzMobileText("Title", role: .title)
+            DazzMobileText("Headline", role: .headline)
+            DazzMobileText("Subheadline", role: .subheadline)
+            DazzMobileText("Body", role: .body)
+            DazzMobileText("Caption", role: .caption)
           }
         }
 
@@ -881,6 +968,11 @@ private func buildCatalogDetailPage(
             style: .linear,
             tone: .accent
           )
+        }
+
+        DazzMobileSection(header: "Gauge") {
+          DazzMobileProgress(value: model.volume, total: 1,
+            label: "Volume \(Int(model.volume * 100))%", style: .circular, tone: .accent)
         }
 
         DazzMobileSection(header: "Indeterminate Spinner") {
@@ -976,16 +1068,17 @@ private func buildCatalogDetailPage(
         }
 
       case .presentations:
+        DazzMobileSection(header: "Popover") {
+          DazzMobileInfoPopover("Show tip", message: "Tap outside this tip to dismiss it.", enabled: enabled)
+        }
         DazzMobileSection(header: "Native Modals") {
-          DazzMobileRow(spacing: 8) {
+          DazzMobileFlow {
             DazzMobileButton("Open Sheet", role: .filled, enabled: enabled) {
               model.presentSheet()
             }
             DazzMobileButton("Open Alert", role: .tonal, enabled: enabled) {
               model.presentAlert()
             }
-          }
-          DazzMobileRow(spacing: 8) {
             DazzMobileButton("Action Sheet", role: .outlined, enabled: enabled) {
               model.presentActionSheet()
             }
@@ -1046,7 +1139,7 @@ private func buildFlowsTab(_ model: UnifiedGalleryModel) -> DazzMobileNode {
     title: "Flows",
     showBack: false,
     largeTitle: true,
-    toastMessage: model.toastMessage,
+    toastMessage: model.selectedTab == 1 ? model.toastMessage : nil,
     toastRevision: model.toastRevision
   ) {
     DazzMobilePullToRefresh(
@@ -1213,7 +1306,7 @@ private func buildAdaptiveTab(
     title: "Adaptive",
     showBack: false,
     largeTitle: true,
-    toastMessage: model.toastMessage,
+    toastMessage: model.selectedTab == 2 ? model.toastMessage : nil,
     toastRevision: model.toastRevision
   ) {
     DazzMobileColumn(spacing: 12) {
@@ -1230,13 +1323,7 @@ private func buildAdaptiveTab(
           model.setAdaptiveDensity($0)
         }
         DazzMobileText(themeSummary, role: .caption)
-        DazzMobileRow(spacing: 6) {
-          DazzMobileBadge("Accent", tone: .accent)
-          DazzMobileBadge("Info", tone: .info)
-          DazzMobileBadge("Success", tone: .success)
-          DazzMobileBadge("Warning", tone: .warning)
-          DazzMobileBadge("Danger", tone: .danger)
-        }
+        statusBadges()
       }
 
       DazzMobileAdaptiveGrid(
@@ -1274,7 +1361,7 @@ private func buildThemesTab(
     title: "Themes",
     showBack: false,
     largeTitle: true,
-    toastMessage: model.toastMessage,
+    toastMessage: model.selectedTab == 3 ? model.toastMessage : nil,
     toastRevision: model.toastRevision
   ) {
     DazzMobileList(spacing: 14) {
@@ -1349,15 +1436,19 @@ private func buildThemesTab(
             "Icon pack: \(model.iconPack.displayName)",
             role: .subheadline
           )
-          DazzMobileRow(spacing: 8) {
-            DazzMobileBadge("Accent", tone: .accent)
-            DazzMobileBadge("Info", tone: .info)
-            DazzMobileBadge("Success", tone: .success)
-            DazzMobileBadge("Warning", tone: .warning)
-            DazzMobileBadge("Danger", tone: .danger)
-          }
+          statusBadges()
         }
       }
     }
+  }
+}
+
+private func statusBadges() -> DazzMobileNode {
+  DazzMobileFlow(horizontalSpacing: 6, verticalSpacing: 6) {
+    DazzMobileBadge("Accent", tone: .accent)
+    DazzMobileBadge("Info", tone: .info)
+    DazzMobileBadge("Success", tone: .success)
+    DazzMobileBadge("Warning", tone: .warning)
+    DazzMobileBadge("Danger", tone: .danger)
   }
 }

@@ -383,6 +383,27 @@ private func renderComposeNode(
   case .divider:
     return HorizontalDivider()
 
+  case .actionMenu(let label, let items, let contextual, let enabled, let onSelect):
+    return ActionMenu(label: label, items: items, contextual: contextual, enabled: enabled, onSelect: onSelect)
+
+  case .infoPopover(let label, let message, let enabled):
+    return InfoPopover(label: label, message: message, enabled: enabled)
+
+  case .webLink(let label, let url, let share, let enabled):
+    return WebLink(label: label, url: url, share: share, enabled: enabled)
+
+  case .stepper(let label, let value, let range, let enabled, let onChange):
+    return renderComposeNode(mobileStepperLayout(label, value: value, range: range,
+      enabled: enabled, onChange: onChange), context: context)
+
+  case .colorPicker(let label, let color, let enabled, let onChange):
+    return renderComposeNode(mobileColorLayout(label, color: color,
+      enabled: enabled, onChange: onChange), context: context)
+
+  case .disclosure(let label, let expanded, let enabled, let onChange, let children):
+    return renderComposeNode(mobileDisclosureLayout(label, expanded: expanded,
+      enabled: enabled, onChange: onChange, children: children), context: context)
+
   case .button(let label, let role, let enabled, let onTap):
     switch role {
     case .filled:

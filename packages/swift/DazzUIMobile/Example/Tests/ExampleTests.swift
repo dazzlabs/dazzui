@@ -38,8 +38,8 @@ final class ExampleTests: XCTestCase {
       }
     }
     XCTAssertEqual(try rows().map(\.title), [
-      "Buttons", "Toggles & Radio", "Segmented & Chips", "Slider & Progress",
-      "Select & Date", "Text Input", "Sheets & Dialogs",
+      "Buttons", "Menus & Links", "Toggles & Radio", "Segmented & Chips", "Slider & Progress",
+      "Stepper & Color", "Select & Date", "Text Input", "Sheets & Dialogs", "Disclosure & Type",
     ])
     let search = try XCTUnwrap(catalog().compactMap { node -> ((String) -> Void)? in
       guard case .searchField(_, _, _, let change, _) = node else { return nil }
@@ -57,6 +57,65 @@ final class ExampleTests: XCTestCase {
     XCTAssertEqual(try rows().map(\.title), ["Text Input"])
     search("")
     XCTAssertEqual(try rows().count, UnifiedCatalogPage.allCases.count)
+  }
+
+  func testSwitchingTabsClearsOnlyTransientState() {
+    let model = UnifiedGalleryModel()
+    model.openCatalogPage(.textInput)
+    model.setDetails("Keep this text")
+    model.setEditingDetails(true)
+    model.setRegionSelectExpanded(true)
+    model.presentAlert()
+    model.showToast("Saved")
+    let messages = buildUnifiedGallery(model).flattenedNodes().compactMap { node -> String? in
+      guard case .screen(_, _, _, _, let message, _, _) = node else { return nil }
+      return message
+    }
+    XCTAssertEqual(messages, ["Saved"])
+    model.setTab(1)
+    XCTAssertFalse(model.editingDetails)
+    XCTAssertFalse(model.isRegionSelectExpanded)
+    XCTAssertFalse(model.isAlertPresented)
+    XCTAssertNil(model.toastMessage)
+    model.confirmAlert()
+    XCTAssertEqual(model.tapCount, 0)
+    model.setChannelSelectExpanded(true)
+    model.setTab(0)
+    XCTAssertFalse(model.isChannelSelectExpanded)
+    XCTAssertEqual(model.activeCatalogPage, .textInput)
+    XCTAssertEqual(model.details, "Keep this text")
+    model.presentSheet()
+    model.closeCatalogPage()
+    XCTAssertFalse(model.isSheetPresented)
+    model.openCatalogPage(.presentations)
+    model.presentActionSheet()
+    model.setInspectorDisabled(true)
+    model.selectActionSheet(0)
+    XCTAssertNil(model.toastMessage)
+    XCTAssertFalse(model.isActionSheetPresented)
+  }
+
+  func testCatalogControlStateSurvivesNavigation() throws {
+    let model = UnifiedGalleryModel()
+    model.openCatalogPage(.adjustments)
+    for node in buildUnifiedGallery(model).flattenedNodes() {
+      switch node {
+      case .stepper(_, _, _, _, let change): change(4)
+      case .colorPicker(_, _, _, let change): change(0xFF228855)
+      default: break
+      }
+    }
+    model.closeCatalogPage()
+    model.openCatalogPage(.disclosure)
+    for node in buildUnifiedGallery(model).flattenedNodes() {
+      if case .disclosure(_, _, _, let change, _) = node { change(true) }
+    }
+    model.setTab(2)
+    model.setTab(0)
+    XCTAssertTrue(model.showsTextStyles)
+    XCTAssertEqual(model.quantity, 4)
+    XCTAssertEqual(model.sampleColor, 0xFF228855)
+    XCTAssertEqual(model.family, .lime)
   }
 
   func testSharedThemesAndIconPacks() {

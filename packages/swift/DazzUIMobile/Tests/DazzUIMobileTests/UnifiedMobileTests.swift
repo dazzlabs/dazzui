@@ -5,6 +5,39 @@ import SwiftUI
 #endif
 
 final class UnifiedMobileTests: XCTestCase {
+  func testMenuAndStepperRejectInvalidChanges() {
+    var received: [Int] = []
+    for enabled in [false, true] {
+      let menu = DazzMobileActionMenu("Edit", items: ["Pin", "Archive"], enabled: enabled) { received.append($0) }
+      let stepper = DazzMobileStepper("Count", value: 20, in: 1...4, enabled: enabled) { received.append($0) }
+      guard case .actionMenu(_, _, _, _, let select) = menu,
+            case .stepper(_, let value, _, _, let change) = stepper else { return XCTFail() }
+      XCTAssertEqual(value, 4)
+      for index in [-1, 1, 2] { select(index) }
+      for next in [0, 3, 4, 5] { change(next) }
+    }
+    XCTAssertEqual(received, [1, 3])
+  }
+
+  func testColorAndDisclosureRespectDisabledState() {
+    var colors: [UInt32] = []
+    var expansion: [Bool] = []
+    for enabled in [false, true] {
+      let picker = DazzMobileColorPicker("Sample", color: 0x102030, enabled: enabled) { colors.append($0) }
+      let disclosure = DazzMobileDisclosure("Type", expanded: false, enabled: enabled,
+        onChange: { expansion.append($0) }) { DazzMobileText("Body") }
+      guard case .colorPicker(_, let color, _, let pick) = picker,
+            case .disclosure(_, _, _, let expand, _) = disclosure else { return XCTFail() }
+      XCTAssertEqual(color, 0xFF102030)
+      pick(0x10102030)
+      pick(0xAA112233)
+      expand(false)
+      expand(true)
+    }
+    XCTAssertEqual(colors, [0xFF112233])
+    XCTAssertEqual(expansion, [true])
+  }
+
   func testFlowKeepsOrderAndClampsSpacing() {
     let flow = DazzMobileFlow(horizontalSpacing: -4, verticalSpacing: 6) {
       DazzMobileText("First")

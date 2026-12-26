@@ -164,7 +164,7 @@ Select the **Example** scheme and an iPhone or iPad simulator, then press
 **⌘R**. No package setup or signing team is needed for the simulator.
 
 All three platforms open **Catalog**, **Flows**, **Adaptive** and **Themes**.
-They share the same seven component modules, search results, release form,
+They share the same ten component modules, search results, release form,
 queue, adaptive grid and theme controls. See [Example/README.md](Example/README.md)
 for build, launch and test commands.
 

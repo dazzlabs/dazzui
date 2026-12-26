@@ -42,7 +42,7 @@ device UUID from `xcrun simctl list devices booted`.
 
 ## Contents
 
-- **Catalog** includes search, seven component modules, an interactive
+- **Catalog** includes search, ten component modules, an interactive
   inspector, and examples of validation and modal presentation.
 - **Flows** includes a release form and a queue with loading, empty,
   error and populated states.
@@ -54,17 +54,58 @@ Add screens and interactions to `UnifiedGallery.swift`. Keep the host
 entry points (`ExampleApp.swift`, `Entry.Android.swift`, and
 `Entry.Harmony.swift`) focused on session lifetime and rendering.
 
+### Component coverage
+
+The 26 former iOS examples map to the shared surfaces below. Each host
+renders the same values and actions using its own controls.
+
+| Example topics | Shared location |
+| --- | --- |
+| Buttons | Catalog → Buttons |
+| Menus, Context Menus, Links & Share | Catalog → Menus & Links |
+| Text Fields | Catalog → Text Input |
+| Search | Catalog search field |
+| Sliders, Progress & Gauges | Catalog → Slider & Progress |
+| Steppers, Color Pickers | Catalog → Stepper & Color |
+| Date Pickers, Pickers | Catalog → Select & Date |
+| Toggles | Catalog → Toggles & Radio |
+| Multi-Selection | Catalog → Segmented & Chips |
+| Navigation, Tab View | Catalog detail pages and the four tabs |
+| Disclosure, Typography | Catalog → Disclosure & Type |
+| Sheets, Alerts, Confirmation Dialogs, Popovers | Catalog → Sheets & Dialogs |
+| Lists & Forms, Empty States | Flows and Catalog search results |
+| Badges & Status, Grids & Cards | Adaptive |
+
+The color sample uses an opaque sRGB value. SwiftUI presents the system
+color picker. Compose and ArkUI expose each RGB channel on a native slider.
+Changing the sample does not modify the gallery theme. The link opens
+the DazzUI repository and sharing opens the system chooser.
+
 ## Tests
 
 Use an iPhone simulator UUID from `xcrun simctl list devices available` to
-run the unit tests and the launch test. The launch test checks that the app
-opens the shared Catalog, displays all four tabs and returns from Buttons.
+run unit and UI tests. These check launch, all four tabs, navigation back
+from Buttons and both tap and long-press menu selection.
 
 ```sh
 xcodebuild -project Example.xcodeproj -scheme Example \
   -destination 'platform=iOS Simulator,id=<UUID>' \
   -derivedDataPath .build/xcode -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test
 ```
+
+From the package root, run these checks against a matching CrossSwift checkout
+and installed builds. The Python tests start a fresh app session on the
+specified device, confirm window ownership and use the accessibility tree
+to find each target. They leave the system share chooser closed.
+
+```sh
+bash Scripts/test-renderers.sh /path/to/crossswift
+python3 Scripts/test-gallery.py android --device <adb-serial>
+python3 Scripts/test-gallery.py harmony --device <hdc-target>
+```
+
+The renderer suite loads both application entry points, opens all ten
+modules and verifies that native event updates match the shared tree.
 
 ## Project configuration
 

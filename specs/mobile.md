@@ -89,8 +89,10 @@ Material 3 (`DazzMobileComposeRenderer`), and ArkUI (`DazzMobileArkUIRenderer`):
   `DazzMobileListItem`, `DazzMobilePullToRefresh`, `DazzMobileSwipeRow`,
   `DazzMobileColumn`, `DazzMobileRow`, `DazzMobileFlow`, `DazzMobileSpacer`, `DazzMobileCard`,
   `DazzMobileGrid`, `DazzMobileAdaptiveGrid` (`minColumnWidth`),
-  `DazzMobileDivider`.
-- **Controls & inputs**: `DazzMobileButton`, `DazzMobileSwitch`,
+  `DazzMobileDivider`, `DazzMobileDisclosure`.
+- **Controls & inputs**: `DazzMobileButton`, `DazzMobileActionMenu`,
+  `DazzMobileWebLink` (open or share HTTPS), `DazzMobileStepper`,
+  `DazzMobileColorPicker` (opaque sRGB), `DazzMobileSwitch`,
   `DazzMobileCheckbox`, `DazzMobileRadioGroup`, `DazzMobileSlider` (including
   `ClosedRange<Double>`), `DazzMobileTextInput` / `DazzMobileTextField`
   (`errorText`, `supportingText`, `submitAction`, `onSubmit`),
@@ -101,7 +103,7 @@ Material 3 (`DazzMobileComposeRenderer`), and ArkUI (`DazzMobileArkUIRenderer`):
 - **Display & presentation**: `DazzMobileText`, `DazzMobileBadge`,
   `DazzMobileProgress` (determinate linear when `value != nil`, indeterminate
   spinner when `value == nil`, with optional `label`), `DazzMobileIcon`,
-  `DazzMobileSheet`, `DazzMobileAlert`, `DazzMobileActionSheet`.
+  `DazzMobileSheet`, `DazzMobileAlert`, `DazzMobileActionSheet`, `DazzMobileInfoPopover`.
 
 Across every category, `DazzUIMobile` supplies theme colors, semantic tones,
 and chrome icons. Control heights, paddings, font families, dynamic font

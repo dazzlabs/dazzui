@@ -9,6 +9,7 @@ trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/Sources" "$work/Tests"
 cp -R Sources/DazzUIMobile "$work/Sources/"
 cp -R Tests/RendererParity "$work/Tests/"
+cp Example/{Entry.Android,Entry.Harmony,UnifiedGallery}.swift "$work/Tests/RendererParity/"
 cp -R "$crossswift/Sources/CrossUIBridge" "$work/Sources/"
 for framework in SwiftCompose SwiftArkUI; do
   mkdir "$work/Sources/$framework"
