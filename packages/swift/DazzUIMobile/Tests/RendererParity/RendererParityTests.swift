@@ -47,6 +47,11 @@ final class RendererParityTests: XCTestCase {
               DazzMobileList {
                 DazzMobileListItem(title: "Profile", subtitle: "Name", trailingText: "Open")
                 DazzMobileButton("Continue") {}
+                DazzMobileFlow {
+                  DazzMobileChip("Inbox", selected: true) {}
+                  DazzMobileChip("Archive", selected: false) {}
+                }
+                DazzMobileTextEditor("Notes", value: "Hello") { _ in }
               }
             }
           }
@@ -57,6 +62,8 @@ final class RendererParityTests: XCTestCase {
           XCTAssertEqual(material.prop(ComposePropID.surface), .color(materialColors.surface))
           XCTAssertEqual(material.nodes(ComposeKindID.button).count, 1)
           XCTAssertEqual(material.nodes(ComposeKindID.listItem).count, 1)
+          XCTAssertEqual(material.nodes(ComposeKindID.flowRow).count, 1)
+          XCTAssertEqual(material.nodes(ComposeKindID.textField).count, 1)
           for label in material.nodes(ComposeKindID.text) {
             XCTAssertNil(label.prop(ComposePropID.fontSize))
             XCTAssertNil(label.prop(ComposePropID.fontWeight))
@@ -70,8 +77,10 @@ final class RendererParityTests: XCTestCase {
           XCTAssertEqual(harmony.prop(ArkUIPropID.brand), .color(arkColors.brand))
           XCTAssertEqual(harmony.prop(ArkUIPropID.backgroundPrimary), .color(arkColors.backgroundPrimary))
           XCTAssertEqual(harmony.nodes(ArkUIKindID.button).count, 1)
-          // ArkUI requires a ListItem container around the button too.
-          XCTAssertEqual(harmony.nodes(ArkUIKindID.listItem).count, 2)
+          // ArkUI wraps the profile, button, flow and editor in separate ListItems.
+          XCTAssertEqual(harmony.nodes(ArkUIKindID.listItem).count, 4)
+          XCTAssertEqual(harmony.nodes(ArkUIKindID.flex).count, 1)
+          XCTAssertEqual(harmony.nodes(ArkUIKindID.textArea).count, 1)
           let controls = harmony.children.map(\.withoutColors)
           if let harmonyContent { XCTAssertEqual(controls, harmonyContent) }
           harmonyContent = controls
@@ -169,11 +178,58 @@ final class RendererParityTests: XCTestCase {
   }
 
   @MainActor
+  func testMultilineEditorAndFlow() async throws {
+    var events: [String] = []
+    let tree = DazzMobileColumn {
+      DazzMobileTextEditor("Notes", value: "一\n二", onFocusChange: { events.append(String($0)) }) {
+        events.append($0)
+      }
+      DazzMobileFlow(horizontalSpacing: 7, verticalSpacing: 5) {
+        DazzMobileChip("A", selected: false) {}
+        DazzMobileChip("B", selected: true) {}
+      }
+    }
+    let image = ImageRenderer(content: renderDazzMobileToSwiftUI(tree).frame(width: 220, height: 300))
+    XCTAssertNotNil(image.cgImage)
+    XCTAssertTrue(events.isEmpty)
+
+    let compose = ComposeSession { renderDazzMobileToCompose(tree) }
+    let android = try XCTUnwrap(compose.render().root)
+    let flow = try XCTUnwrap(android.nodes(ComposeKindID.flowRow).first)
+    XCTAssertEqual(flow.prop(ComposePropID.horizontalSpacing), .double(7))
+    XCTAssertEqual(flow.prop(ComposePropID.verticalSpacing), .double(5))
+    XCTAssertEqual(flow.nodes(ComposeKindID.filterChip).count, 2)
+    let field = try XCTUnwrap(android.nodes(ComposeKindID.textField).first)
+    XCTAssertEqual(field.prop(ComposePropID.value), .string("一\n二"))
+    try field.send(ComposePropID.onFocusChange, .bool(true), to: compose)
+    try field.send(ComposePropID.onValueChange, .string("一\n二\n三"), to: compose)
+    try field.send(ComposePropID.onFocusChange, .bool(false), to: compose)
+    XCTAssertEqual(events, ["true", "一\n二\n三", "false"])
+
+    events.removeAll()
+    let ark = ArkUISession { renderDazzMobileToArkUI(tree) }
+    let harmony = try XCTUnwrap(ark.render().root)
+    let flex = try XCTUnwrap(harmony.nodes(ArkUIKindID.flex).first)
+    XCTAssertEqual(flex.prop(ArkUIPropID.wrap), .bool(true))
+    XCTAssertEqual(flex.prop(ArkUIPropID.mainSpace), .double(7))
+    XCTAssertEqual(flex.prop(ArkUIPropID.crossSpace), .double(5))
+    XCTAssertEqual(flex.nodes(ArkUIKindID.chip).count, 2)
+    let area = try XCTUnwrap(harmony.nodes(ArkUIKindID.textArea).first)
+    XCTAssertEqual(area.prop(ArkUIPropID.text), .string("一\n二"))
+    try area.send(ArkUIPropID.onFocusChange, .bool(true), to: ark)
+    try area.send(ArkUIPropID.onChange, .string("一\n二\n三"), to: ark)
+    try area.send(ArkUIPropID.onFocusChange, .bool(false), to: ark)
+    XCTAssertEqual(events, ["true", "一\n二\n三", "false"])
+  }
+
+  @MainActor
   func testDisabledEditorsIgnoreLateEvents() async throws {
     let tree = DazzMobileNode.column(spacing: 8, alignment: .leading, children: [
       .textField(label: "Title", value: "标题", placeholder: "", isSecure: false,
                  errorText: nil, supportingText: nil, enabled: false, submitAction: .done,
                  onChange: { _ in XCTFail("Disabled edit") }, onSubmit: { XCTFail("Disabled submit") }),
+      .textEditor(label: "Notes", value: "", enabled: false, onFocusChange: nil,
+                  onChange: { _ in XCTFail("Disabled multiline edit") }),
       .searchField(query: "保留", placeholder: "", enabled: false,
                    onQueryChange: { _ in XCTFail("Disabled search") },
                    onSubmit: { _ in XCTFail("Disabled submit") }),
@@ -187,12 +243,14 @@ final class RendererParityTests: XCTestCase {
     let search = try XCTUnwrap(android.nodes(ComposeKindID.searchBar).first)
     XCTAssertNil(editor.prop(ComposePropID.onSubmit))
     XCTAssertNil(search.prop(ComposePropID.onSearch))
+    let notes = try XCTUnwrap(android.nodes(ComposeKindID.textField).first)
+    try notes.send(ComposePropID.onValueChange, .string("迟到"), to: compose)
     try editor.send(ComposePropID.onValueChange, .string("迟到"), to: compose)
     try search.send(ComposePropID.onQueryChange, .string(""), to: compose)
 
     let ark = ArkUISession { renderDazzMobileToArkUI(tree) }
     let harmony = try XCTUnwrap(ark.render().root)
-    for kind in [ArkUIKindID.textInput, ArkUIKindID.search] {
+    for kind in [ArkUIKindID.textInput, ArkUIKindID.textArea, ArkUIKindID.search] {
       let field = try XCTUnwrap(harmony.nodes(kind).first)
       XCTAssertNil(field.prop(ArkUIPropID.onSubmit))
       try field.send(ArkUIPropID.onChange, .string(""), to: ark)

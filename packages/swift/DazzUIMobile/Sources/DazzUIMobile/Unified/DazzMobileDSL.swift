@@ -463,6 +463,7 @@ public indirect enum DazzMobileNode {
   )
   case column(spacing: Double, alignment: DazzMobileAlignment, children: [DazzMobileNode])
   case row(spacing: Double, children: [DazzMobileNode])
+  case flow(horizontalSpacing: Double, verticalSpacing: Double, children: [DazzMobileNode])
   case spacer(width: Double?, height: Double?)
   case text(
     text: String,
@@ -504,6 +505,13 @@ public indirect enum DazzMobileNode {
     steps: Int,
     enabled: Bool,
     onChange: (Double) -> Void
+  )
+  case textEditor(
+    label: String,
+    value: String,
+    enabled: Bool,
+    onFocusChange: ((Bool) -> Void)?,
+    onChange: (String) -> Void
   )
   case textField(
     label: String?,
@@ -653,6 +661,7 @@ public extension DazzMobileNode {
       .section(_, _, let children),
       .column(_, _, let children),
       .row(_, let children),
+      .flow(_, _, let children),
       .card(_, _, _, _, let children),
       .grid(_, _, let children),
       .adaptiveGrid(_, _, let children),
@@ -851,6 +860,16 @@ public func DazzMobileRow(
   .row(spacing: spacing, children: content())
 }
 
+/// Places children in source order, wrapping onto a new line when space runs out.
+public func DazzMobileFlow(
+  horizontalSpacing: Double = 8,
+  verticalSpacing: Double = 8,
+  @DazzMobileBuilder content: () -> [DazzMobileNode]
+) -> DazzMobileNode {
+  .flow(horizontalSpacing: max(0, horizontalSpacing),
+        verticalSpacing: max(0, verticalSpacing), children: content())
+}
+
 public func DazzMobileSpacer(
   width: Double? = nil,
   height: Double? = nil
@@ -951,6 +970,18 @@ public func DazzMobileSlider(
     enabled: enabled,
     onChange: onChange
   )
+}
+
+/// A native multiline editor. Return inserts a newline and focus changes are separate events.
+public func DazzMobileTextEditor(
+  _ label: String,
+  value: String,
+  enabled: Bool = true,
+  onFocusChange: ((Bool) -> Void)? = nil,
+  onChange: @escaping (String) -> Void
+) -> DazzMobileNode {
+  .textEditor(label: label, value: value, enabled: enabled,
+              onFocusChange: onFocusChange, onChange: onChange)
 }
 
 public func DazzMobileTextField(

@@ -346,6 +346,13 @@ private func renderComposeNode(
       ComposeGroup(children.map { renderComposeNode($0, context: context) })
     }
 
+  case .flow(let horizontal, let vertical, let children):
+    return FlowRow(
+      horizontalSpacing: horizontal, verticalSpacing: vertical, modifier: .empty.fillMaxWidth()
+    ) {
+      ComposeGroup(children.map { renderComposeNode($0, context: context) })
+    }
+
   case .spacer(let width, let height):
     if width == nil && height == nil {
       return Spacer(modifier: .empty.weight(1))
@@ -444,6 +451,13 @@ private func renderComposeNode(
         onValueChange: scale.change
       )
     }
+
+  case .textEditor(let label, let value, let enabled, let focus, let onChange):
+    return TextField(
+      value: value, label: label, enabled: enabled, minLines: 3, maxLines: 6,
+      onFocusChange: focus, modifier: .empty.fillMaxWidth(),
+      onValueChange: { if enabled { onChange($0) } }
+    )
 
   case .textField(
     let label,

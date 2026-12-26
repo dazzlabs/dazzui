@@ -238,6 +238,13 @@ private func renderArkUINode(
       ArkUIGroup(children.map { renderArkUINode($0, context: context) })
     }
 
+  case .flow(let horizontal, let vertical, let children):
+    return Flex(
+      wrap: true, mainSpace: horizontal, crossSpace: vertical, modifier: .empty.widthPercent(100)
+    ) {
+      ArkUIGroup(children.map { renderArkUINode($0, context: context) })
+    }
+
   case .spacer(let width, let height):
     if let height {
       return Blank(min: height, modifier: .empty.height(height))
@@ -338,6 +345,16 @@ private func renderArkUINode(
         enabled: scale.enabled,
         modifier: .empty.widthPercent(100),
         onChange: scale.change
+      )
+    }
+
+  case .textEditor(let label, let value, let enabled, let focus, let onChange):
+    return Column(space: 4, alignItems: .start, modifier: .empty.widthPercent(100)) {
+      Text(label)
+      TextArea(
+        text: value, enabled: enabled, maxLines: 6, onFocusChange: focus,
+        modifier: .empty.widthPercent(100).height(120),
+        onChange: { if enabled { onChange($0) } }
       )
     }
 

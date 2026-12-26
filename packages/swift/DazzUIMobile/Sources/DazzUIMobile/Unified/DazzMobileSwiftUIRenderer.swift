@@ -232,6 +232,14 @@ public struct DazzMobileSwiftUIView: View {
         }
       })
 
+    case .flow(let horizontal, let vertical, let children):
+      let (contentNodes, modalNodes) = splitModals(children)
+      attachModals(modalNodes, to: MobileFlowLayout(horizontal: horizontal, vertical: vertical) {
+        ForEach(Array(contentNodes.enumerated()), id: \.offset) { _, child in
+          renderNode(child)
+        }
+      })
+
     case .spacer(let width, let height):
       if width != nil || height != nil {
         Color.clear
@@ -305,6 +313,13 @@ public struct DazzMobileSwiftUIView: View {
             .disabled(!scale.enabled)
         }
       }
+
+    case .textEditor(let label, let value, let enabled, let focus, let onChange):
+      MobileTextEditor(
+        label: label, text: Binding(get: { value }, set: { if enabled { onChange($0) } }),
+        onFocusChange: focus
+      )
+      .disabled(!enabled)
 
     case .textField(
       let label,
@@ -858,6 +873,78 @@ public extension DazzMobileIconName {
     return renderer.cgImage.map {
       Image(decorative: $0, scale: scale).renderingMode(.template)
     }
+  }
+}
+
+private struct MobileTextEditor: View {
+  let label: String
+  @Binding var text: String
+  let onFocusChange: ((Bool) -> Void)?
+  @FocusState private var focused: Bool
+  @State private var reportedFocus = false
+  @ScaledMetric private var editorHeight = 120.0
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(label).font(.caption).foregroundStyle(.secondary)
+      TextEditor(text: $text)
+        .frame(height: editorHeight)
+        .accessibilityLabel(label)
+        .focused($focused)
+        .task(id: focused) { reportFocus(focused) }
+        .onDisappear { reportFocus(false) }
+    }
+  }
+
+  private func reportFocus(_ value: Bool) {
+    guard value != reportedFocus else { return }
+    reportedFocus = value
+    onFocusChange?(value)
+  }
+}
+
+struct MobileFlowLayout: Layout {
+  let horizontal: CGFloat
+  let vertical: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    arrange(width: proposal.width, subviews: subviews)
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    _ = arrange(width: bounds.width, subviews: subviews) { view, point, size in
+      view.place(at: CGPoint(x: bounds.minX + point.x, y: bounds.minY + point.y),
+                 anchor: .topLeading, proposal: ProposedViewSize(size))
+    }
+  }
+
+  private func arrange(
+    width: CGFloat?, subviews: Subviews,
+    place: ((LayoutSubview, CGPoint, CGSize) -> Void)? = nil
+  ) -> CGSize {
+    let limit = width ?? .infinity
+    var x: CGFloat = 0
+    var y: CGFloat = 0
+    var lineHeight: CGFloat = 0
+    var usedWidth: CGFloat = 0
+    for view in subviews {
+      var size = view.sizeThatFits(.unspecified)
+      if size.width > limit {
+        size = view.sizeThatFits(ProposedViewSize(width: limit, height: nil))
+      }
+      if x > 0 && x + size.width > limit {
+        x = 0
+        y += lineHeight + vertical
+        lineHeight = 0
+      }
+      place?(view, CGPoint(x: x, y: y), size)
+      usedWidth = max(usedWidth, x + size.width)
+      x += size.width + horizontal
+      lineHeight = max(lineHeight, size.height)
+    }
+    return CGSize(width: usedWidth, height: y + lineHeight)
   }
 }
 

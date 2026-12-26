@@ -82,13 +82,14 @@ Material 3 (`DazzMobileComposeRenderer`), and ArkUI (`DazzMobileArkUIRenderer`):
   `showBack`, `onBack`, `largeTitle`, `toastMessage`, `toastRevision`).
 - **Layout & containers**: `DazzMobileList`, `DazzMobileSection`,
   `DazzMobileListItem`, `DazzMobilePullToRefresh`, `DazzMobileSwipeRow`,
-  `DazzMobileColumn`, `DazzMobileRow`, `DazzMobileSpacer`, `DazzMobileCard`,
+  `DazzMobileColumn`, `DazzMobileRow`, `DazzMobileFlow`, `DazzMobileSpacer`, `DazzMobileCard`,
   `DazzMobileGrid`, `DazzMobileAdaptiveGrid` (`minColumnWidth`),
   `DazzMobileDivider`.
 - **Controls & inputs**: `DazzMobileButton`, `DazzMobileSwitch`,
   `DazzMobileCheckbox`, `DazzMobileRadioGroup`, `DazzMobileSlider` (including
   `ClosedRange<Double>`), `DazzMobileTextInput` / `DazzMobileTextField`
   (`errorText`, `supportingText`, `submitAction`, `onSubmit`),
+  `DazzMobileTextEditor` (multiline input, `onFocusChange`),
   `DazzMobileSearchField`, `DazzMobileSelect`, `DazzMobileDatePicker` (ISO
   `YYYY-MM-DD` backed by pure-Swift `DazzMobileDateCodec`),
   `DazzMobileSegmented`, `DazzMobileChip`.

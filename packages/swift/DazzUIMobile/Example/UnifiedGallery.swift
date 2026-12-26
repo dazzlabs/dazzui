@@ -39,7 +39,7 @@ public enum UnifiedCatalogPage: String, CaseIterable, Equatable, Hashable, Senda
     case .sliderProgress: return "Range slider, determinate linear bar, and spinner"
     case .segmentedChips: return "Segmented control and multi-select filter chips"
     case .selectDate: return "Native menu select and calendar date picker"
-    case .textInput: return "Validated input, supporting text, and IME submit"
+    case .textInput: return "Multiline notes, validation and IME submit"
     case .presentations: return "Modal bottom sheets, alerts, and action sheets"
     }
   }
@@ -63,7 +63,7 @@ public enum UnifiedCatalogPage: String, CaseIterable, Equatable, Hashable, Senda
     case .sliderProgress: return "slider range progress determinate indeterminate spinner bar"
     case .segmentedChips: return "segmented control chips filter multi choice"
     case .selectDate: return "select dropdown menu picker date calendar iso"
-    case .textInput: return "text input field secure password validation error supporting ime submit"
+    case .textInput: return "text input field multiline notes editor focus secure password validation error supporting ime submit"
     case .presentations: return "sheet modal alert dialog action sheet confirmation"
     }
   }
@@ -133,6 +133,8 @@ public final class UnifiedGalleryModel {
   public var isRegionSelectExpanded: Bool = false
   public var selectedChips: Set<String> = ["Native", "Themed"]
   public var selectedSegment: Int = 0
+  public private(set) var details = ""
+  public private(set) var editingDetails = false
   public var noteText: String = ""
   public var secretTokenText: String = ""
   public var catalogDate: String = "2026-06-15"
@@ -249,6 +251,7 @@ public final class UnifiedGalleryModel {
     let clamped = min(max(index, 0), 3)
     guard selectedTab != clamped else { return }
     selectedTab = clamped
+    editingDetails = false
     notify()
   }
 
@@ -261,6 +264,7 @@ public final class UnifiedGalleryModel {
   public func closeCatalogPage() {
     guard activeCatalogPage != nil else { return }
     activeCatalogPage = nil
+    editingDetails = false
     lastAction = "Back to Catalog"
     notify()
   }
@@ -268,6 +272,7 @@ public final class UnifiedGalleryModel {
   public func setInspectorDisabled(_ disabled: Bool) {
     guard inspectorDisabled != disabled else { return }
     inspectorDisabled = disabled
+    if disabled { editingDetails = false }
     lastAction = disabled ? "Inspector: Disabled" : "Inspector: Enabled"
     notify()
   }
@@ -397,6 +402,18 @@ public final class UnifiedGalleryModel {
     selectedSegment = clamped
     let names = ["All", "Active", "Pinned"]
     lastAction = "Filter: \(names[clamped])"
+    notify()
+  }
+
+  public func setDetails(_ value: String) {
+    guard details != value else { return }
+    details = value
+    notify()
+  }
+
+  public func setEditingDetails(_ focused: Bool) {
+    guard editingDetails != focused else { return }
+    editingDetails = focused
     notify()
   }
 
@@ -758,7 +775,7 @@ private func buildCatalogDetailPage(
   themeSummary: String
 ) -> DazzMobileNode {
   let enabled = !model.inspectorDisabled
-  let chipNames = ["Native", "Themed", "Vectors"]
+  let chipNames = ["Native", "Themed", "Vectors", "Dynamic type", "Accessibility"]
   let segmentOptions = ["All", "Active", "Pinned"]
   let cadenceOptions = ["Immediate", "Hourly Digest", "Daily Summary"]
   let regionOptions = ["San Francisco", "London", "Tokyo", "Singapore"]
@@ -882,7 +899,7 @@ private func buildCatalogDetailPage(
           ) {
             model.setSegment($0)
           }
-          DazzMobileRow(spacing: 8) {
+          DazzMobileFlow {
             for chipLabel in chipNames {
               DazzMobileChip(
                 chipLabel,
@@ -918,6 +935,16 @@ private func buildCatalogDetailPage(
         }
 
       case .textInput:
+        DazzMobileSection(header: "Multiline Notes") {
+          DazzMobileTextEditor(
+            "Details", value: model.details, enabled: enabled,
+            onFocusChange: { model.setEditingDetails($0) }
+          ) { model.setDetails($0) }
+          DazzMobileText(
+            "\(model.editingDetails ? "Editing" : "Notes") · \(model.details.count) characters",
+            role: .caption
+          )
+        }
         DazzMobileSection(header: "Validated Text Input") {
           DazzMobileTextInput(
             "Quick Note",

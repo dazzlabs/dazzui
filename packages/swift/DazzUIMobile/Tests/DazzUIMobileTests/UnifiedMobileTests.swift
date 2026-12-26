@@ -5,6 +5,37 @@ import SwiftUI
 #endif
 
 final class UnifiedMobileTests: XCTestCase {
+  func testFlowKeepsOrderAndClampsSpacing() {
+    let flow = DazzMobileFlow(horizontalSpacing: -4, verticalSpacing: 6) {
+      DazzMobileText("First")
+      DazzMobileText("Second")
+    }
+    let flattened = flow.flattenedNodes()
+    guard case .flow(let horizontal, let vertical, _) = flow, flattened.count == 3,
+          case .text(let first, _, _, _) = flattened[1],
+          case .text(let last, _, _, _) = flattened[2] else {
+      return XCTFail("Missing flow or child")
+    }
+    XCTAssertEqual(horizontal, 0)
+    XCTAssertEqual(vertical, 6)
+    XCTAssertEqual([first, last], ["First", "Second"])
+  }
+
+  #if canImport(SwiftUI)
+  @MainActor
+  func testFlowWrapsOnlyWhenNeeded() async throws {
+    func height(_ width: CGFloat) throws -> Int {
+      let content = MobileFlowLayout(horizontal: 6, vertical: 4) {
+        Color.red.frame(width: 40, height: 10)
+        Color.blue.frame(width: 40, height: 15)
+      }.frame(width: width)
+      return try XCTUnwrap(ImageRenderer(content: content).cgImage).height
+    }
+    XCTAssertEqual(try height(86), 15)
+    XCTAssertEqual(try height(85), 29)
+  }
+  #endif
+
   func testDisabledChoicesAndSliderBounds() {
     let disabled = MobilePickerSelection(count: 2, selected: -1, enabled: false) { _ in XCTFail() }
     XCTAssertEqual(disabled.index, 0)

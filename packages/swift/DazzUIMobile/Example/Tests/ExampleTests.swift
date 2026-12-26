@@ -147,6 +147,17 @@ final class ExampleTests: XCTestCase {
     }
   }
 
+  func testClosingEditorPreservesNotesAndClearsFocus() {
+    let model = UnifiedGalleryModel()
+    model.openCatalogPage(.textInput)
+    model.setDetails("One\nTwo")
+    model.setEditingDetails(true)
+    model.closeCatalogPage()
+    model.openCatalogPage(.textInput)
+    XCTAssertEqual(model.details, "One\nTwo")
+    XCTAssertFalse(model.editingDetails)
+  }
+
   func testUnifiedGalleryModelAndSwiftUIRendering() throws {
     let model = UnifiedGalleryModel()
     var changeCount = 0
