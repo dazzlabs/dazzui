@@ -86,5 +86,33 @@ export default {
         </div>
       ),
     })),
+    {
+      title: 'Rich GFM Markdown',
+      Demo: () => (
+        <div style={{ width: 460 }}>
+          <Markdown
+            source={[
+              '## Release Overview',
+              '',
+              'Supports **bold *nested italic***, ~~strikethrough~~, `inline code`, [reference links][docs], bare https://dazzui.dev, entities (&mdash; &amp; &#x2713;), and footnotes[^1].',
+              '',
+              '> [!TIP]',
+              '> Nested lists and alerts render with theme semantics.',
+              '',
+              '1. First item with<br>explicit break',
+              '   - Nested bullet',
+              '2. Second item',
+              '',
+              '| Column | Align | Right |',
+              '|-|:-:|---:|',
+              '| Alpha | Center | 42 |',
+              '',
+              '[docs]: https://dazzui.dev "DazzUI Docs"',
+              '[^1]: Zero external parser dependencies.',
+            ].join('\n')}
+          />
+        </div>
+      ),
+    },
   ],
 } satisfies Story

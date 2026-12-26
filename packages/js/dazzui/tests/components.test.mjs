@@ -694,7 +694,7 @@ test('Markdown reading columns leave code, tables and compact Markdown unchanged
           width: style('p').width,
           size: style('p').fontSize,
           spacing: style('p').textAutospace,
-          wrap: style('h2').textWrapStyle,
+          wrap: style('h1').textWrapStyle,
           code: style('code').fontSize,
           wide: ['table', '.dz-code-block'].every(
             sel => el.querySelector(sel).offsetWidth === el.offsetWidth

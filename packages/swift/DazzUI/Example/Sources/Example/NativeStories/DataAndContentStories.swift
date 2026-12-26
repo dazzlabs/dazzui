@@ -48,6 +48,30 @@ extension NativeStories {
         Stat("Workers", value: "16", change: 0, samples: [16, 16, 16, 16])
           .frame(width: 220)
       },
+      GalleryExample(title: "Rich GFM Markdown") {
+        Markdown(
+          [
+            "## Release Overview",
+            "",
+            "Supports **bold *nested italic***, ~~strikethrough~~, `inline code`, [reference links][docs], bare https://dazzui.dev, entities (&mdash; &amp; &#x2713;), and footnotes[^1].",
+            "",
+            "> [!TIP]",
+            "> Nested lists and alerts render with theme semantics.",
+            "",
+            "1. First item with<br>explicit break",
+            "   - Nested bullet",
+            "2. Second item",
+            "",
+            "| Column | Align | Right |",
+            "|-|:-:|---:|",
+            "| Alpha | Center | 42 |",
+            "",
+            "[docs]: https://dazzui.dev \"DazzUI Docs\"",
+            "[^1]: Zero external parser dependencies.",
+          ].joined(separator: "\n")
+        )
+        .frame(maxWidth: 460)
+      },
     ]
   )
 
