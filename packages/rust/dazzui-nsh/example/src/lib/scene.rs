@@ -1,6 +1,6 @@
 mod extended;
-use dazzui_nsh::tokens::prelude::*;
 use super::state::{Context, print, truthy};
+use dazzui_nsh::tokens::prelude::*;
 use dazzui_nsh::{CardVariant, SelectItem, SelectValue, SliderValue, prelude::*};
 use nsh_core::element::AnyElement;
 use serde::Deserialize;
@@ -256,7 +256,9 @@ fn render_inner(v: Value, cx: Context, id: &str) -> AnyElement {
                 .items_center()
                 .style_with(move |s| {
                     let t = theme.tokens();
-                    let s = s.style_when(strong(), |s| s.font_weight(t.label_medium.with_weight(700).font_weight()));
+                    let s = s.style_when(strong(), |s| {
+                        s.font_weight(t.label_medium.with_weight(700).font_weight())
+                    });
                     if tinted {
                         s.text_color(tint().ramp(t).shade(500).hsla())
                     } else if tone().as_ref() == "secondary" {

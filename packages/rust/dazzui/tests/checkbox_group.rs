@@ -148,7 +148,9 @@ fn states(view: &Entity<Harness>, cx: &VisualTestContext) -> Vec<&'static str> {
                 surface.bounds.top() >= row.bounds.top()
                     && surface.bounds.bottom() <= row.bounds.bottom()
                     && surface.bounds.size.width == px(16.)
-                    && surface.style.background.is_some()
+                    // Disabled boxes always have a fill. Only a check or dash
+                    // sets the glyph color on the box itself.
+                    && surface.style.text.color.is_some()
             });
             if checked {
                 "true"

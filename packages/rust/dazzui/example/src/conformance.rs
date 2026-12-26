@@ -390,7 +390,8 @@ async fn collect(
             tokens.focus_ring = dazzui::tokens::Paint::Color(dazzui::tokens::Color(0xff00ffff), 1.);
             let mut minimal = *entry.minimal;
             minimal.color_content = dazzui::tokens::Color::TRANSPARENT;
-            minimal.focus_ring = dazzui::tokens::Paint::Color(dazzui::tokens::Color(0xff00ffff), 1.);
+            minimal.focus_ring =
+                dazzui::tokens::Paint::Color(dazzui::tokens::Color(0xff00ffff), 1.);
             Box::leak(Box::new(dazzui::tokens::ThemeEntry {
                 name: entry.name,
                 dark: entry.dark,

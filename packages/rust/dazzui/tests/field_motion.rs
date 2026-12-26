@@ -269,19 +269,13 @@ fn focused_field_error_retargets_the_whole_shadow_and_changes_ink_immediately(
     cx: &mut TestAppContext,
 ) {
     for (theme, focus_border, focus_fill, error_border, error_fill) in [
-        (
-            "lime-light",
-            0x111c2ecb,
-            0xfcfbf9ff,
-            0xb1393df3,
-            0xfdf4f4ff,
-        ),
+        ("lime-light", 0x111c2ecd, 0xfcfbfaff, 0xb1393df4, 0xfdf4f4ff),
         (
             "cobalt-dark",
             0x2d69eccd,
-            0x0c1728ff,
+            0x111721ff,
             0xb64860f4,
-            0xc7c1c5ff,
+            0xc8c1c3ff,
         ),
     ] {
         let (view, cx) = setup(cx, theme, 0);

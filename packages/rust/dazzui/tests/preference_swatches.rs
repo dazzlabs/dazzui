@@ -202,7 +202,12 @@ fn previews_keep_own_colours_but_empty_and_unknown_theme_names_inherit_metrics(
     cx: &mut TestAppContext,
 ) {
     let (view, cx) = setup(cx);
-    for host in ["lime-light", "graphite-light", "cobalt-dark", "omarchy-nord-dark"] {
+    for host in [
+        "lime-light",
+        "graphite-light",
+        "cobalt-dark",
+        "omarchy-nord-dark",
+    ] {
         cx.update(|_, cx| Theme::set(host, cx));
         cx.run_until_parked();
         let painted = paint(&view, cx);

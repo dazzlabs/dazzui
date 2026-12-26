@@ -335,11 +335,7 @@ impl Theme {
     /// The theme variant in force where this is read.
     pub fn variant(cx: &App) -> ThemeVariant {
         match cx.try_global::<Theme>() {
-            Some(theme) => theme
-                .stack
-                .last()
-                .map(|(_, v)| *v)
-                .unwrap_or(theme.variant),
+            Some(theme) => theme.stack.last().map(|(_, v)| *v).unwrap_or(theme.variant),
             None => ThemeVariant::Tinted,
         }
     }
@@ -416,7 +412,9 @@ impl Themed {
             Theme::set_entry(&THEMES[0], cx);
         }
         let resolved_variant = variant.unwrap_or_else(|| Theme::variant(cx));
-        cx.global_mut::<Theme>().stack.push((entry, resolved_variant));
+        cx.global_mut::<Theme>()
+            .stack
+            .push((entry, resolved_variant));
         let result = f(cx);
         cx.global_mut::<Theme>().stack.pop();
         result

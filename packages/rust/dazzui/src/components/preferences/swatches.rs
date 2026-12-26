@@ -1,10 +1,10 @@
 //! A run of native buttons, each drawing a miniature window in its own
 //! palette. Only selection and focus use the surrounding preference theme.
 use super::*;
-use crate::{Appearance, Theme};
 use crate::components::checkbox::kit;
 use crate::components::tooltip::Tooltip;
 use crate::foundation::press::ButtonPress;
+use crate::{Appearance, Theme};
 use gpui::{BoxShadow, Component, SharedString, point, relative};
 
 /// A value and accessible label, optionally previewed in a different theme.

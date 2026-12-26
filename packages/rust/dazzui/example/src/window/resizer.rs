@@ -2,8 +2,8 @@
 //! can be taken hold of without aiming, and draws nothing until the pointer
 //! is on it — the rule is already there, drawn by the column.
 
-use dazzui::tokens::prelude::*;
 use dazzui::ActiveTheme;
+use dazzui::tokens::prelude::*;
 use gpui::{
     App, ElementId, InteractiveElement, IntoElement, MouseButton, MouseDownEvent, ParentElement,
     RenderOnce, Styled, Window, div, px,

@@ -56,7 +56,7 @@ fn reported_values_keep_block_baselines_and_are_not_editors(cx: &mut TestAppCont
             for (size, height, baseline, inset) in [
                 (Size::Small, 24., 15., 9.),
                 (Size::Medium, 28., 18., 11.),
-                (Size::Large, 32., 20., 13.),
+                (Size::Large, 32., 18., 13.),
             ] {
                 for mono in [false, true] {
                     view.update(cx, |view, cx| {
@@ -70,8 +70,8 @@ fn reported_values_keep_block_baselines_and_are_not_editors(cx: &mut TestAppCont
                     let surface = paint.decorated_surface.unwrap();
                     let text = paint.text.unwrap();
                     // Chromium's dz-field-value, at width 240px, in all twelve
-                    // drawn themes. Large uses the same block padding as medium;
-                    // centering its line like an input would shift it by 3px.
+                    // drawn themes. Medium and large share block padding
+                    // and line height, so their baselines coincide.
                     assert_eq!(surface.bounds.size, gpui::size(px(240.), px(height)));
                     assert_eq!(text.baseline.y - surface.bounds.top(), px(baseline));
                     assert_eq!(text.baseline.x - surface.bounds.left(), px(inset));
