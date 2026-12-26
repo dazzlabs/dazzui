@@ -201,7 +201,7 @@ outputs.set(`${gtk}/stories/mod.rs`, gtk4.storiesIndexRust(stories))
 outputs.set(`${gtk}/lib/themes.rs`, gtk4.themesRust(themes))
 const gtkIcons = 'packages/rust/dazzui-gtk4/src/generated/icons'
 const glyphs = gpui.glyphSvgs(root, stories)
-for (const name of gpui.kitGlyphNames(root))
+for (const name of gpui.kitGlyphNames)
   glyphs.set(name, gpui.glyphSvg(root, name))
 const ark = 'packages/arkts/dazzui'
 const arkExample = `${ark}/example/entry/src/main/ets/generated`

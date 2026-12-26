@@ -323,16 +323,35 @@ function importedGlyphs(dir) {
   return [...names].sort()
 }
 
-/** The glyphs the kit's own components import, read off their sources. */
-export const kitGlyphNames = root =>
-  importedGlyphs(path.join(root, 'packages/js/dazzui/src/components'))
+// Native kits reference these Fluent assets directly. React's IconProvider
+// can change its defaults without changing those native resource names.
+export const kitGlyphNames = [
+  'ArrowUpRight12Regular',
+  'CalendarLtr16Regular',
+  'Checkmark12Filled',
+  'Checkmark16Regular',
+  'ChevronDown12Regular',
+  'ChevronLeft12Regular',
+  'ChevronLeft16Regular',
+  'ChevronRight12Regular',
+  'ChevronUp12Regular',
+  'ChevronUpDown16Regular',
+  'Copy16Regular',
+  'Dismiss12Regular',
+  'DismissCircle12Filled',
+  'DismissRegular',
+  'MoreHorizontalRegular',
+  'PanelLeft20Regular',
+  'Search16Regular',
+  'Subtract12Filled',
+]
 
 /**
  * The kit's glyphs, embedded: a path constant per glyph for a component to
  * draw, and the table `dazzui::Assets` serves them from.
  */
-export function kitGlyphsRs(root, names = kitGlyphNames(root)) {
-  return `${header}//! The Fluent glyphs the kit's components draw, as React imports them.
+export function kitGlyphsRs(root, names = kitGlyphNames) {
+  return `${header}//! The Fluent glyphs used by the native components.
 
 ${names.map(name => `pub const ${constant(name)}: &str = "dazzui/${name}.svg";`).join('\n')}
 

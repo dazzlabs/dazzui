@@ -207,7 +207,7 @@ export function outputs(root, stories, themes) {
     ) + '\n'
   )
   const icons = glyphSvgs(root, stories)
-  for (const name of kitGlyphNames(root)) icons.set(name, glyphSvg(root, name))
+  for (const name of kitGlyphNames) icons.set(name, glyphSvg(root, name))
   files.set(
     `${base}/src/generated/glyphs.rs`,
     `// Generated from React's Fluent icons by tools/codegen. Do not edit.\npub const GLYPHS: &[(&str, &str)] = &[\n${[

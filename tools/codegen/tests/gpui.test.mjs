@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
-import { readReactStories, unsupported, storyRs } from '../gpui.mjs'
+import {
+  kitGlyphsRs,
+  readReactStories,
+  unsupported,
+  storyRs,
+} from '../gpui.mjs'
 import { scenesJson } from '../scenes.mjs'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
@@ -191,4 +197,25 @@ test('GPUI keeps NumberField modifiers and controlled nullable values in its exa
   assert.equal(committed.props.allowOutOfRange, true)
   assert.ok(committed.props.onValueCommitted.$do.length)
   assert.deepEqual(unsupported([story]), [])
+})
+
+test('native glyphs cover every Fluent constant used by GPUI components', () => {
+  const components = new URL(
+    '../../../packages/rust/dazzui/src/components/',
+    import.meta.url
+  )
+  const generated = kitGlyphsRs(root)
+  const referenced = new Set()
+  for (const file of readdirSync(components, { recursive: true })) {
+    if (!file.endsWith('.rs')) continue
+    const source = readFileSync(new URL(file, components), 'utf8')
+    for (const match of source.matchAll(/\bglyphs::([A-Z][A-Z_0-9]*)/g))
+      referenced.add(match[1])
+  }
+  assert.ok(referenced.has('CHECKMARK_12_FILLED'))
+  for (const name of referenced)
+    assert.ok(
+      generated.includes(`pub const ${name}:`),
+      `Missing native glyph ${name}`
+    )
 })
