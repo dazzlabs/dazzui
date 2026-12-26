@@ -94,6 +94,7 @@
 .dz-tabs__count {
   font-size: var(--caption-small-font-size);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 /*

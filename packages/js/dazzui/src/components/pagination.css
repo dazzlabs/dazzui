@@ -8,6 +8,7 @@
   color: var(--color-content-secondary);
   font: var(--body-small-font-size)/var(--body-small-line-height) var(--font-ui);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
   white-space: nowrap;
 }
 

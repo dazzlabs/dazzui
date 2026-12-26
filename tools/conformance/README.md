@@ -105,3 +105,66 @@ lost updates. `--out <directory>` chooses a separate run; set
 `pnpm --filter @dazzlabs/dazzui-conformance test:collect` exercises real React
 screenshots, scoped updates and capture-failure recovery. It uses the example's
 Playwright browser; `DAZZUI_CHROMIUM_EXECUTABLE` can select an installed Chrome.
+
+## Desktop typography
+
+The Typography gallery story uses toolkit-specific APIs. Its dedicated
+collector shares the text and row geometry in [typography.json](typography.json)
+without changing the portable scene contract or screenshot history.
+
+Run from the workspace root with dependencies installed. The full run uses
+macOS, a logged-in desktop, Arial, Chromium (Playwright), Xcode, Flutter with
+macOS enabled, Cargo and GTK 4.16+. Native windows can briefly appear.
+
+```sh
+pnpm typography:test
+pnpm typography:test --platforms html,react,swiftui --out /tmp/typography
+pnpm typography:test --platforms flutter --strict-digits
+pnpm typography:test --strict-digits
+```
+
+Each run prints its fresh output directory. It contains the resolved fixture,
+the original two-column sheets, separate `*-default.png` and `*-arial.png`
+crops, platform measurements where available, and `results.json`. Use the
+same OS version, font collection and display scale for comparisons. SwiftUI
+runs design and system sizing separately. Its tests also exercise Arial
+at three scales on text and headings. GTK uses the pill count's CSS on
+a body label. The Flutter test runs in the macOS
+embedder to use its native font collection. The Rust examples draw through
+GPUI, NSH and GTK4. The HTML case inherits the body style and uses a table
+for tabular digits. React uses its exported Text component.
+
+- Bounds are [left, top, width, height] in logical units relative to each
+  sample. The pixel reader compares identical painted lines of Agypqj so
+  the common ascent cancels. The expected pitch is 20, with one device
+  pixel of rounding tolerance. Empty samples, row collisions, a missing
+  colour emoji, broken unit wrapping and out-of-bounds filenames fail.
+- The vertical bar after each clock or amount marks the end of the run.
+  The pairs are `11:11` / `00:00` and `1,111.11` / `2,408.00`.
+  Inspect `shift` and `amountShift` for each column in `results.json`. Any movement
+  beyond one device pixel is reported in `differences`. `--strict-digits`
+  also fails the command on those differences, including in the Arial
+  control. The unmarked clock is measured separately on Flutter and in
+  the SwiftUI component tests. A successful collection alone does not
+  certify stable digits.
+- Flutter draws both clocks with the same `tabularSpan` used in date
+  summaries. The macOS system face uses the theme's code stack for
+  ASCII digits only. Arial stays in Arial. In `flutter.json`,
+  `clock-tabular-0` and `clock-tabular-1` are the unmarked advances.
+  The raw `clock-<family>-<kern>` pairs are diagnostic controls.
+  The integration test also checks repeated digits 0–9, the pill,
+  summary, calendar days and selected times to 0.01 logical pixels.
+  `flutter-widgets.png` shows the two pill and summary pairs.
+- Chromium records used fonts via CDP and GTK records Pango runs.
+  SwiftUI saves a separate Core Text shaping probe. GPUI records the
+  families selected before platform shaping. Flutter compares sample
+  pixels against named fonts, which may themselves fall back. NSH
+  provides a backing-store image only. A requested family alone cannot
+  identify the final glyph provider.
+
+WinUI and ArkUI use their own device harnesses. On Windows set
+`DAZZUI_SMOKE_SUITES=system-sizing` and run
+`pnpm winui3:test`. On the installed HarmonyOS desktop gallery run
+`node tools/harmony/gallery-test.mjs --checks font-metrics`.
+Both record native geometry and screenshots. Device-specific results are
+separate from the macOS matrix.

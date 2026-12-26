@@ -152,9 +152,8 @@
               }
             } else {
               ZStack(alignment: .trailing) {
-                Text(item.timestamp).font(v.captionSmall.font).monospacedDigit().foregroundStyle(
-                  v.colorContentSubtle
-                ).opacity(showClear ? 0 : 1)
+                PlatformTypography.tabularText(item.timestamp, face: v.captionSmall)
+                  .foregroundStyle(v.colorContentSubtle).opacity(showClear ? 0 : 1)
                 IconButton(
                   label: "Clear " + item.title, icon: .close, size: .small, action: clear
                 )
@@ -170,7 +169,7 @@
             let percent = min(100, max(0, value))
             HStack(spacing: v.spacing25) {
               Progress(value: percent, size: .small, tint: .primary).accessibilityLabel(item.title)
-              Text("\(Int(percent.rounded()))%").font(v.captionSmall.font).monospacedDigit()
+              PlatformTypography.tabularText("\(Int(percent.rounded()))%", face: v.captionSmall)
                 .foregroundStyle(v.colorContentSecondary).fixedSize().accessibilityHidden(true)
             }.padding(.top, v.spacing1)
           }

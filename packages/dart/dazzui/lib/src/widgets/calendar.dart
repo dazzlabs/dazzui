@@ -4,6 +4,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../foundation/font_face.dart';
 import '../foundation/widget_size.dart';
 import '../foundation/widget_tint.dart';
 import '../foundation/widget_variant.dart';
@@ -524,13 +525,11 @@ class _CalendarState extends State<Calendar> {
         else if (widget.navigation)
           spacer,
         Expanded(
-          child: Text(
-            widget.strings.monthTitle(current),
+          child: Text.rich(
+            vars.labelMedium
+                .copyWith(color: vars.colorContent)
+                .tabularSpan(widget.strings.monthTitle(current), vars.fontCode),
             textAlign: TextAlign.center,
-            style: vars.labelMedium.copyWith(
-              color: vars.colorContent,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
           ),
         ),
         if (widget.navigation && index == widget.months - 1)
@@ -712,7 +711,6 @@ class _CalendarState extends State<Calendar> {
         final TextStyle face = vars.labelMedium.copyWith(
           height: 1,
           color: content,
-          fontFeatures: const [FontFeature.tabularFigures()],
           // Today is a weight heavier, and a picked day the selection's
           // weight — the half of a selection that survives on a monochrome
           // theme.
@@ -739,7 +737,7 @@ class _CalendarState extends State<Calendar> {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              Text('${day.day}', style: face),
+              Text('${day.day}', style: face.tabularDigits(vars.fontCode)),
               // Today's dot, in whatever ink the recipe gave the label, so
               // today is never lost under a selection.
               if (isToday)

@@ -52,6 +52,51 @@
   font-weight: var(--label-medium-font-weight);
 }
 
+/* Reserve the middle column for prose, letting data and code span the page. */
+.dz-markdown[data-width=reading] {
+  --dz-reading-width: calc(var(--reading-zeros) * 1ch);
+  grid-template-columns: minmax(0, 1fr) min(100%, var(--dz-reading-width)) minmax(0, 1fr);
+  gap: var(--spacing-3) 0;
+  font-size: var(--body-large-font-size);
+}
+
+.dz-markdown[data-width=reading]:lang(zh) {
+  --dz-reading-width: calc(var(--reading-ideographs) * 1em);
+}
+
+@supports (width: 1ic) {
+  .dz-markdown[data-width=reading]:lang(zh) {
+    --dz-reading-width: calc(var(--reading-ideographs) * 1ic);
+  }
+}
+
+.dz-markdown[data-width=reading]>:is(h2,p,blockquote,label) {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.dz-markdown[data-width=reading]>:is(table,.dz-code-block) {
+  grid-column: 1 / -1;
+  min-width: 0;
+  font-size: var(--body-medium-font-size);
+}
+
+.dz-markdown[data-width=reading]>h2 {
+  font-size: var(--title-large-font-size);
+  font-weight: var(--title-large-font-weight);
+  line-height: var(--title-large-line-height);
+  text-wrap: balance;
+}
+
+.dz-markdown[data-width=reading]>:is(p,blockquote,label) {
+  line-height: var(--reading-leading);
+  text-wrap: pretty;
+}
+
+.dz-markdown[data-width=reading]>:is(p,blockquote,label):lang(zh) {
+  text-autospace: normal;
+}
+
 .dz-diff,.dz-stat {
   background: var(--color-surface);
   border: var(--stroke-hairline) solid var(--color-border);
@@ -147,12 +192,14 @@
   color: var(--color-content-muted);
   font-weight: var(--body-small-font-weight);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 .dz-stat {
   padding: var(--spacing-3);
   border-radius: var(--radius-large);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 .dz-stat>div {

@@ -87,6 +87,7 @@
   font-size: var(--caption-small-font-size);
   line-height: var(--caption-small-line-height);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
   color: var(--color-content-subtle);
 }
 

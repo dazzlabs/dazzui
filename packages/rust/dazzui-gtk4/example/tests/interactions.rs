@@ -3553,6 +3553,158 @@ fn menu_interactions(window: &gtk::Window) {
     drop(row);
     settle();
 }
+fn clipboard_interactions(window: &gtk::Window, require_x11: bool) {
+    let listing = code_block(
+        "one\n two\n\n",
+        None,
+        None,
+        None,
+        CodeBlockOptions {
+            line_numbers: true,
+            copyable: true,
+            ..Default::default()
+        },
+    );
+    window.set_child(Some(&listing));
+    settle();
+    let text = find(&listing, "dz-code-pre")
+        .downcast::<gtk::Label>()
+        .unwrap();
+    let gutter = find(&listing, "dz-code-gutter")
+        .downcast::<gtk::Label>()
+        .unwrap();
+    assert_eq!(text.text(), "one\n two");
+    assert_eq!(gutter.text(), "1\n2");
+    assert!(text.is_selectable() && !gutter.is_selectable());
+    let source = code_block_source(&listing);
+    source.set_label("updated\nsource\nthird\n");
+    assert_eq!(source.text(), "updated\nsource\nthird");
+    assert_eq!(gutter.text(), "1\n2\n3");
+    assert_eq!(
+        source, text,
+        "source updates retain the selectable native label"
+    );
+    // A private Xvfb display starts empty. Otherwise retain a local provider
+    // exactly; an external clipboard is left untouched by the test suite.
+    let clipboard = window.clipboard();
+    let previous = clipboard.content();
+    let backend = gtk::prelude::WidgetExt::display(window).type_().name();
+    let formats = clipboard.formats();
+    let empty_linux = matches!(backend, "GdkX11Display" | "GdkWaylandDisplay")
+        && formats.types().is_empty()
+        && formats.mime_types().is_empty();
+    if require_x11 {
+        assert!(
+            backend == "GdkX11Display" && empty_linux && previous.is_none(),
+            "DAZZUI_CLIPBOARD_ONLY requires a fresh Xvfb display with an empty clipboard (backend: {backend})"
+        );
+    }
+    if previous.is_some() || empty_linux {
+        struct Restore(gtk::gdk::Clipboard, Option<gtk::gdk::ContentProvider>);
+        impl Drop for Restore {
+            fn drop(&mut self) {
+                let _ = self.0.set_content(self.1.as_ref());
+            }
+        }
+        let restore = Restore(clipboard.clone(), previous.clone());
+        let read_text = || {
+            gtk::glib::MainContext::default()
+                .block_on(clipboard.read_text_future())
+                .unwrap()
+        };
+        let copy = find(&listing, "dz-code-copy")
+            .downcast::<gtk::Button>()
+            .unwrap();
+        copy.emit_clicked();
+        assert_eq!(
+            read_text().as_deref(),
+            Some("updated\nsource\nthird"),
+            "copy excludes the gutter and trailing newlines"
+        );
+        assert_eq!(copy.tooltip_text().as_deref(), Some("Copied"));
+        for _ in 0..5 {
+            settle();
+        }
+        source.set_label("更新\n  λ()\n\n");
+        copy.emit_clicked();
+        assert_eq!(
+            read_text().as_deref(),
+            Some("更新\n  λ()"),
+            "copy during feedback uses the latest source and preserves indentation"
+        );
+        for _ in 0..12 {
+            settle();
+        }
+        assert_eq!(
+            copy.tooltip_text().as_deref(),
+            Some("Copy"),
+            "a repeated copy does not extend the initial feedback lifetime"
+        );
+        copy.emit_clicked();
+        window.set_child(None::<&gtk::Widget>);
+        assert_eq!(copy.tooltip_text().as_deref(), Some("Copy"));
+        for _ in 0..17 {
+            settle();
+        }
+        assert_eq!(
+            copy.tooltip_text().as_deref(),
+            Some("Copy"),
+            "unmapping cancels feedback timers"
+        );
+        let otp = otp_field(OtpOptions {
+            length: 6,
+            ..Default::default()
+        })
+        .unwrap();
+        window.set_child(Some(&otp));
+        settle();
+        otp.focus_cell(0);
+        clipboard.set_text(" 12x 3456 ");
+        let first = otp.cells()[0]
+            .delegate()
+            .unwrap()
+            .dynamic_cast::<gtk::Text>()
+            .unwrap();
+        first.emit_by_name::<()>("paste-clipboard", &[]);
+        settle();
+        assert_eq!(
+            otp.value(),
+            "123456",
+            "native clipboard paste distributes normalized text"
+        );
+        let last = otp.cells()[5]
+            .delegate()
+            .unwrap()
+            .dynamic_cast::<gtk::Text>()
+            .unwrap();
+        assert_eq!(otp.cells()[5].selection_bounds(), Some((0, 1)));
+        last.emit_by_name::<()>("cut-clipboard", &[]);
+        settle();
+        assert_eq!(otp.value(), "12345");
+        assert_eq!(read_text().as_deref(), Some("6"));
+        last.emit_by_name::<()>("paste-clipboard", &[]);
+        settle();
+        assert_eq!(
+            otp.value(),
+            "123456",
+            "paste the cut digit back at the last cell"
+        );
+
+        otp.set_read_only(true);
+        clipboard.set_text("987654");
+        first.emit_by_name::<()>("paste-clipboard", &[]);
+        settle();
+        assert_eq!(otp.value(), "123456", "read-only OTP rejects native paste");
+        assert_eq!(read_text().as_deref(), Some("987654"));
+
+        drop(restore);
+        assert_eq!(clipboard.content(), previous, "restore clipboard ownership");
+        println!("Clipboard payload, OTP paste/cut and copy feedback lifecycle passed");
+    } else {
+        println!("Clipboard interaction deferred: run under an empty Xvfb clipboard");
+    }
+}
+
 fn main() {
     gtk::init().expect("GTK display required");
     gtk::Settings::default()
@@ -3566,6 +3718,11 @@ fn main() {
     Theme::new("cobalt-light").unwrap().apply(&window);
     window.present();
     settle();
+    if std::env::var_os("DAZZUI_CLIPBOARD_ONLY").is_some() {
+        clipboard_interactions(&window, true);
+        window.destroy();
+        return;
+    }
     toast_interactions(&window);
     if std::env::var_os("DAZZUI_TOAST_ONLY").is_some() {
         window.destroy();
@@ -3773,126 +3930,7 @@ fn main() {
         "inline code retains native keyboard selection"
     );
 
-    let listing = code_block(
-        "one\n two\n\n",
-        None,
-        None,
-        None,
-        CodeBlockOptions {
-            line_numbers: true,
-            copyable: true,
-            ..Default::default()
-        },
-    );
-    window.set_child(Some(&listing));
-    settle();
-    let text = find(&listing, "dz-code-pre")
-        .downcast::<gtk::Label>()
-        .unwrap();
-    let gutter = find(&listing, "dz-code-gutter")
-        .downcast::<gtk::Label>()
-        .unwrap();
-    assert_eq!(text.text(), "one\n two");
-    assert_eq!(gutter.text(), "1\n2");
-    assert!(text.is_selectable() && !gutter.is_selectable());
-    let source = code_block_source(&listing);
-    source.set_label("updated\nsource\nthird\n");
-    assert_eq!(source.text(), "updated\nsource\nthird");
-    assert_eq!(gutter.text(), "1\n2\n3");
-    assert_eq!(
-        source, text,
-        "source updates retain the selectable native label"
-    );
-    // A private Xvfb display starts empty. Otherwise retain a local provider
-    // exactly; an external clipboard is left untouched by the test suite.
-    let clipboard = window.clipboard();
-    let previous = clipboard.content();
-    let empty_linux = ["GdkX11Display", "GdkWaylandDisplay"]
-        .contains(&gtk::prelude::WidgetExt::display(&window).type_().name())
-        && clipboard.formats().to_str().is_empty();
-    if previous.is_some() || empty_linux {
-        struct Restore(gtk::gdk::Clipboard, Option<gtk::gdk::ContentProvider>);
-        impl Drop for Restore {
-            fn drop(&mut self) {
-                let _ = self.0.set_content(self.1.as_ref());
-            }
-        }
-        let _restore = Restore(clipboard.clone(), previous);
-        let copy = find(&listing, "dz-code-copy")
-            .downcast::<gtk::Button>()
-            .unwrap();
-        copy.emit_clicked();
-        let actual = gtk::glib::MainContext::default()
-            .block_on(clipboard.read_text_future())
-            .unwrap();
-        assert!(
-            actual.as_deref() == Some("updated\nsource\nthird"),
-            "copy excludes the gutter and trailing newlines"
-        );
-        assert_eq!(copy.tooltip_text().as_deref(), Some("Copied"));
-        for _ in 0..5 {
-            settle();
-        }
-        copy.emit_clicked();
-        for _ in 0..12 {
-            settle();
-        }
-        assert_eq!(
-            copy.tooltip_text().as_deref(),
-            Some("Copy"),
-            "a repeated copy does not extend the initial feedback lifetime"
-        );
-        copy.emit_clicked();
-        window.set_child(None::<&gtk::Widget>);
-        assert_eq!(copy.tooltip_text().as_deref(), Some("Copy"));
-        for _ in 0..17 {
-            settle();
-        }
-        assert_eq!(
-            copy.tooltip_text().as_deref(),
-            Some("Copy"),
-            "unmapping cancels feedback timers"
-        );
-        let otp = otp_field(OtpOptions {
-            length: 6,
-            ..Default::default()
-        })
-        .unwrap();
-        window.set_child(Some(&otp));
-        settle();
-        otp.focus_cell(0);
-        clipboard.set_text(" 12x 3456 ");
-        let first = otp.cells()[0]
-            .delegate()
-            .unwrap()
-            .dynamic_cast::<gtk::Text>()
-            .unwrap();
-        first.emit_by_name::<()>("paste-clipboard", &[]);
-        settle();
-        assert_eq!(
-            otp.value(),
-            "123456",
-            "native clipboard paste distributes normalized text"
-        );
-        let last = otp.cells()[5]
-            .delegate()
-            .unwrap()
-            .dynamic_cast::<gtk::Text>()
-            .unwrap();
-        last.emit_by_name::<()>("cut-clipboard", &[]);
-        settle();
-        assert_eq!(otp.value(), "12345");
-        assert_eq!(
-            gtk::glib::MainContext::default()
-                .block_on(clipboard.read_text_future())
-                .unwrap()
-                .as_deref(),
-            Some("6")
-        );
-        println!("Clipboard payload, OTP paste/cut and copy feedback lifecycle passed");
-    } else {
-        println!("Clipboard interaction deferred: run under an empty Xvfb clipboard");
-    }
+    clipboard_interactions(&window, false);
     let wrapped: dazzui_gtk4_example::support::story::Scene = serde_json::from_value(serde_json::json!({
         "id":"wrapped", "title":"Wrapped listing", "gaps":[], "state":{"source":"a_very_long_identifier_".repeat(10)},
         "content":{"$el":"Col","props":{"width":"12rem"},"children":[

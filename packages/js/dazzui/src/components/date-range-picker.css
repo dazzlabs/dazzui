@@ -38,7 +38,14 @@
   min-width: 0;
   padding: 0;
   overflow: visible;
+}
+
+.dz-date-range-picker__trigger .dz-select__value:not([data-placeholder]),
+.dz-date-range-picker__time .dz-select__value,
+.dz-date-range-picker__date,
+.dz-date-range-picker__summary {
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 /* Months -------------------------------------------------------------------- */

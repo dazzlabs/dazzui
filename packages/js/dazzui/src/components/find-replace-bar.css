@@ -35,6 +35,7 @@
   font-size: var(--body-small-font-size);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 .dz-find-replace-bar [role="status"]:empty {

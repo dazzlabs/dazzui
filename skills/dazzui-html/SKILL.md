@@ -70,7 +70,7 @@ description: 用 @dazzlabs/dazzui-html 生成或检查 DazzUI 风格的纯 HTML 
 - **报告与审计**参考 `assets/report.html`：用 `cover`（`cover-content` + `cover-art`）、`toc`、`section` / `section-header` 组织章节；指标区用 `stat-group` + `stat` + `trend`（改善类下降可配 `data-direction="down" data-tint="success"`）+ `sparkline`。
 - **静态图表**使用 `bar-chart`、`line-chart`、`donut-chart` 或通用 `chart` 包裹 `<figcaption>`、内联 `<svg viewBox="..." role="img" aria-label="...">` 与 `legend`。环形图使用 `pathLength="100"`，`stroke-dasharray` 为份额与补数，`stroke-dashoffset` 为前置累计份额的负数。核对数值与总计，缺失数据用 `empty-state`，不编造数据。
 - **对比、排行与清单**：用 `comparison`、`ranking`、`check-list`、`key-value`、`callout`、`footnotes`（带返回锚点）。宽表务必用 `<div data-slot="table" data-striped="true">` 与可聚焦的 `table-scroll-container` 包裹原生 `<table>`，数值列加 `data-align="end"`。
-- **技术文档**参考 `assets/article.html`：长文放入 `prose`（可加 `data-width="reading"`），多行代码用 `code-block`（`data-lines="true"` 时每行用 `<span>` 包裹），里程碑用 `timeline`，流程用 `steps`（当前步标 `aria-current="step"`）。打印分页在 `prose` 直接子项加 `data-break="before | after | avoid"`。
+- **技术文档**参考 `assets/article.html`：长文在 `prose` 本身加 `data-width="reading"`，按正文语言设置或继承 `lang`（中文约 40 字，其他语言 65ch）。中文段落自动混排留白，路径用 `code` 标记。宽表、图示与代码块放在阅读栏外，多行代码用 `code-block`（`data-lines="true"` 时每行用 `<span>` 包裹），里程碑用 `timeline`，流程用 `steps`（当前步标 `aria-current="step"`）。打印分页在 `prose` 直接子项加 `data-break="before | after | avoid"`。
 
 ## 表单、设置页与零 JS 浮层
 

@@ -107,6 +107,15 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   semantics independently of size. Both support semantic tones, single-line
   truncation (takes precedence), a line clamp and tabular figures. SwiftUI
   uses Typography.Text and Typography.Heading to avoid shadowing SwiftUI.Text.
+- **Long-form reading is opt-in.** Use `data-width="reading"` on HTML
+  `prose`, `<Markdown source={text} reading lang="zh-CN" />` in React,
+  or `Markdown(text, reading: .chinese)` in SwiftUI. HTML and React inherit
+  the document language. Chinese prose uses a 40-ideograph column and
+  mixed-script spacing. Other web languages and SwiftUI `.latin` use the
+  width of 65 zeros. Use body-large and the unitless `reading.leading`
+  for paragraphs. Preserve the source string, including existing spaces.
+  Leave controls and literal code alone. Markdown keeps code and tables
+  full width. In HTML put wide blocks next to the prose element.
 - One folder-level file pair per component: `src/components/<name>.tsx` and
   `<name>.css`, both listed in their registries (`components/index.ts`,
   `styles/components.css`).

@@ -2,7 +2,16 @@ import type { ReactNode } from 'react'
 import { CodeBlock } from './components/code'
 
 /** Read-only block subset. Never interpret raw HTML or fetch remote resources. */
-export function Markdown({ source }: { source: string }) {
+export function Markdown({
+  source,
+  reading = false,
+  lang,
+}: {
+  source: string
+  /** Long-form typography. Set lang here or inherit it from the document. */
+  reading?: boolean
+  lang?: string
+}) {
   const lines = source.replaceAll('\r\n', '\n').split('\n')
   const blocks: ReactNode[] = []
   for (let i = 0; i < lines.length; i++) {
@@ -66,7 +75,15 @@ export function Markdown({ source }: { source: string }) {
       )
     } else if (line) blocks.push(<p key={key}>{line}</p>)
   }
-  return <article className="dz-markdown">{blocks}</article>
+  return (
+    <article
+      className="dz-markdown"
+      data-width={reading ? 'reading' : undefined}
+      lang={lang}
+    >
+      {blocks}
+    </article>
+  )
 }
 
 export interface DiffRow {

@@ -138,6 +138,7 @@
   font-family: var(--font-code);
   font-size: var(--label-tiny-font-size);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
   line-height: 1;
 }
 

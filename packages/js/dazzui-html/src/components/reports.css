@@ -144,6 +144,7 @@
   @type headline-medium;
   color: var(--color-content);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 :slot(trend) {
@@ -153,6 +154,7 @@
   @type label-tiny;
   color: var(--color-content-muted);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 :slot(trend)[data-tint] {
@@ -255,6 +257,7 @@
   padding: var(--spacing-2-5) var(--spacing-3-5);
   border-bottom: var(--spacing-px) solid var(--color-border);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 :slot(ranking) > li:last-child {

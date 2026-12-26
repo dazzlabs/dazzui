@@ -26,3 +26,15 @@ preferences:
   description-leading:
     $type: number
     $value: 1.7
+
+# Reading measures are counts of glyph advances, independent of the layout scale.
+reading:
+  leading:
+    $type: number
+    $value: 1.6
+  ideographs:
+    $type: number
+    $value: 40
+  zeros:
+    $type: number
+    $value: 65

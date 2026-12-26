@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../foundation/font_face.dart';
 import '../foundation/widget_tint.dart';
 import '../generated/theme_variables.dart';
 import '../theme/theme.dart';
@@ -151,14 +152,15 @@ class _Pill<T> extends StatelessWidget {
                 if (item.count != null)
                   Text(
                     '${item.count}',
-                    style: vars.labelTiny.copyWith(
-                      height: 1,
-                      fontWeight: selected
-                          ? FontWeight.w700
-                          : vars.labelTiny.fontWeight,
-                      color: content,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
+                    style: vars.labelTiny
+                        .copyWith(
+                          height: 1,
+                          fontWeight: selected
+                              ? FontWeight.w700
+                              : vars.labelTiny.fontWeight,
+                          color: content,
+                        )
+                        .tabularDigits(vars.fontCode),
                   ),
               ],
             ),

@@ -52,12 +52,12 @@ pub fn baseline(face: Face, size: f32, line_height: f32, window: &gpui::Window) 
 pub trait StyledExt: Styled + Sized {
     /// OpenType's equal-advance figures, matching CSS `tabular-nums`.
     fn tabular_nums(mut self) -> Self {
-        self.text_style()
-            .get_or_insert_with(Default::default)
-            .font_features = Some(gpui::FontFeatures(std::sync::Arc::new(vec![(
-            "tnum".into(),
-            1,
-        )])));
+        // Some faces (Arial) tighten adjacent ones even with tabular advances.
+        let style = self.text_style().get_or_insert_with(Default::default);
+        let features = style.font_features.get_or_insert_with(Default::default);
+        let tags = std::sync::Arc::make_mut(&mut features.0);
+        tags.retain(|(tag, _)| !matches!(tag.as_str(), "tnum" | "pnum" | "kern"));
+        tags.extend([("tnum".into(), 1), ("kern".into(), 0)]);
         self
     }
 
@@ -118,4 +118,27 @@ pub fn fade(color: Hsla, alpha: f32) -> Hsla {
         a: color.a * alpha,
         ..color
     }
+}
+
+#[test]
+fn tabular_nums_preserves_other_features_and_overrides_kerning_once() {
+    let mut label = gpui::div();
+    let style = label.text_style().get_or_insert_with(Default::default);
+    style.font_features = Some(gpui::FontFeatures(std::sync::Arc::new(vec![
+        ("calt".into(), 0),
+        ("pnum".into(), 1),
+        ("kern".into(), 1),
+    ])));
+    let mut label = label.tabular_nums().tabular_nums();
+    let features = label
+        .text_style()
+        .as_ref()
+        .unwrap()
+        .font_features
+        .as_ref()
+        .unwrap();
+    assert_eq!(
+        features.tag_value_list(),
+        &[("calt".into(), 0), ("tnum".into(), 1), ("kern".into(), 0)]
+    );
 }

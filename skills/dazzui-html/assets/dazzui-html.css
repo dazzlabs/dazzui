@@ -522,6 +522,9 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   --radius-none: 0;
   --radius-small: 9999px;
   --radius-tiny: var(--base-corner-xs);
+  --reading-ideographs: 40;
+  --reading-leading: 1.6;
+  --reading-zeros: 65;
   --search-field-input-width: 8.5rem;
   --segmented-control-inset: 0.1875rem;
   --shadow-2xl: 0 20px 40px 0 #111c2e21;
@@ -2947,6 +2950,10 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   font-size: 0.92em;
 }
 
+:where(pre > code) {
+  font-size: inherit;
+}
+
 :where(svg) {
   max-width: 100%;
 }:where(:is(article[data-slot="prose"], section[data-slot="prose"], div[data-slot="prose"], main[data-slot="prose"])) {
@@ -2960,8 +2967,21 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
 }
 
 :where(:is(article[data-slot="prose"], section[data-slot="prose"], div[data-slot="prose"], main[data-slot="prose"])[data-width='reading']) {
-  max-width: 46rem;
+  font-size: var(--body-large-font-size);
+  line-height: var(--reading-leading);
+  width: 100%;
+  max-width: calc(var(--reading-zeros) * 1ch);
   margin-inline: auto;
+}
+
+:where(:is(article[data-slot="prose"], section[data-slot="prose"], div[data-slot="prose"], main[data-slot="prose"])[data-width='reading']:lang(zh)) {
+  max-width: calc(var(--reading-ideographs) * 1em);
+}
+
+@supports (width: 1ic) {
+  :where(:is(article[data-slot="prose"], section[data-slot="prose"], div[data-slot="prose"], main[data-slot="prose"])[data-width='reading']:lang(zh)) {
+    max-width: calc(var(--reading-ideographs) * 1ic);
+  }
 }
 
 :where(:is(article[data-slot="prose"], section[data-slot="prose"], div[data-slot="prose"], main[data-slot="prose"]) > * + *:not([data-slot], [data-slot="prose"] [data-slot] *)) {
@@ -3004,8 +3024,29 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   margin-block-start: var(--spacing-4);
 }
 
-:where(:is(article[data-slot="prose"], section[data-slot="prose"], div[data-slot="prose"], main[data-slot="prose"]) :is(h1, h2, h3, h4):first-child:not([data-slot], [data-slot="prose"] [data-slot] *)) {
+:where(:is(article[data-slot="prose"], section[data-slot="prose"], div[data-slot="prose"], main[data-slot="prose"]) h5:not([data-slot], [data-slot="prose"] [data-slot] *)) {
+  font-family: var(--title-small-font-family);
+  font-size: var(--title-small-font-size);
+  font-weight: var(--title-small-font-weight);
+  line-height: var(--title-small-line-height);
+  margin-block-start: var(--spacing-4);
+}
+
+:where(:is(article[data-slot="prose"], section[data-slot="prose"], div[data-slot="prose"], main[data-slot="prose"]) h6:not([data-slot], [data-slot="prose"] [data-slot] *)) {
+  font-family: var(--body-medium-font-family);
+  font-size: var(--body-medium-font-size);
+  font-weight: var(--body-medium-font-weight);
+  line-height: var(--body-medium-line-height);
+  font-weight: var(--base-font-weight-medium);
+  margin-block-start: var(--spacing-4);
+}
+
+:where(:is(article[data-slot="prose"], section[data-slot="prose"], div[data-slot="prose"], main[data-slot="prose"]) :is(h1, h2, h3, h4, h5, h6):first-child:not([data-slot], [data-slot="prose"] [data-slot] *)) {
   margin-block-start: 0;
+}
+
+:where(:is(article[data-slot="prose"], section[data-slot="prose"], div[data-slot="prose"], main[data-slot="prose"]) :is(h5, h6) + p:not([data-slot], [data-slot="prose"] [data-slot] *)) {
+  margin-block-start: var(--spacing-1-5);
 }
 
 :where(:is(article[data-slot="prose"], section[data-slot="prose"], div[data-slot="prose"], main[data-slot="prose"]) p:not([data-slot], [data-slot="prose"] [data-slot] *)) {
@@ -3130,12 +3171,50 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   border: var(--spacing-px) solid var(--color-border);
   border-radius: var(--radius-medium);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
   break-inside: avoid;
 }
 
 :where(:is(article[data-slot="prose"], section[data-slot="prose"], div[data-slot="prose"], main[data-slot="prose"]) [data-slot='math'] > math) {
   min-width: max-content;
   margin-inline: auto;
+}
+
+/* Reading is opt-in on prose. A reading container alone can hold dense UI. */
+:where(:is(article[data-slot="prose"], section[data-slot="prose"], div[data-slot="prose"], main[data-slot="prose"])[data-width='reading'] h4:not([data-slot], [data-slot="prose"] [data-slot] *)) {
+  font-family: var(--title-large-font-family);
+  font-size: var(--title-large-font-size);
+  font-weight: var(--title-large-font-weight);
+  line-height: var(--title-large-line-height);
+}
+
+:where(:is(article[data-slot="prose"], section[data-slot="prose"], div[data-slot="prose"], main[data-slot="prose"])[data-width='reading'] :is(h5, h6):not([data-slot], [data-slot="prose"] [data-slot] *)) {
+  font-size: var(--body-large-font-size);
+  line-height: var(--title-medium-line-height);
+}
+
+:where(:is(article[data-slot="prose"], section[data-slot="prose"], div[data-slot="prose"], main[data-slot="prose"])[data-width='reading'] :is(h1, h2, h3, h4, h5, h6):not([data-slot], [data-slot="prose"] [data-slot] *)) {
+  text-wrap: balance;
+}
+
+:where(:is(article[data-slot="prose"], section[data-slot="prose"], div[data-slot="prose"], main[data-slot="prose"])[data-width='reading'] :is(h1, h2):lang(zh):not([data-slot], [data-slot="prose"] [data-slot] *)) {
+  letter-spacing: normal;
+}
+
+:where(:is(article[data-slot="prose"], section[data-slot="prose"], div[data-slot="prose"], main[data-slot="prose"])[data-width='reading'] :is(p, li, blockquote):not([data-slot], [data-slot="prose"] [data-slot] *)) {
+  line-height: var(--reading-leading);
+  text-wrap: pretty;
+  text-autospace: no-autospace;
+}
+
+:where(:is(article[data-slot="prose"], section[data-slot="prose"], div[data-slot="prose"], main[data-slot="prose"])[data-width='reading'] :is(p, li, blockquote):lang(zh):not([data-slot], [data-slot="prose"] [data-slot] *)) {
+  text-autospace: normal;
+}
+
+/* Stop inherited paragraph shaping at literal runs and embedded controls. */
+:where(:is(article[data-slot="prose"], section[data-slot="prose"], div[data-slot="prose"], main[data-slot="prose"])[data-width='reading'] :is(code, kbd, pre, samp, input, select, textarea, button, table, [data-slot], [lang]:not(:lang(zh)))) {
+  text-autospace: no-autospace;
+  text-wrap-style: auto;
 }:where(:is(main[data-slot="container"], div[data-slot="container"], section[data-slot="container"], article[data-slot="container"])) {
   max-width: 72rem;
   margin-inline: auto;
@@ -4383,6 +4462,7 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   color: var(--color-content-secondary);
   font: var(--body-small-font-size)/var(--body-small-line-height) var(--font-ui);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
   white-space: nowrap;
 }
 
@@ -5012,6 +5092,7 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   font-weight: var(--label-small-font-weight);
   line-height: var(--label-small-line-height);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 :where(:is(div[data-slot="progress-circle"], span[data-slot="progress-circle"]) > svg) {
@@ -5094,6 +5175,7 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   width: 100%;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
   font-family: var(--body-small-font-family);
   font-size: var(--body-small-font-size);
   font-weight: var(--body-small-font-weight);
@@ -5206,6 +5288,7 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   margin: 0;
   color: var(--color-content);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 :where(:is(ul[data-slot="check-list"])) {
@@ -5430,6 +5513,7 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   line-height: var(--body-small-line-height);
   color: var(--color-content-muted);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 :where(:is(footer[data-slot="status-bar"], div[data-slot="status-bar"]) > span) {
@@ -5582,6 +5666,7 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   font-weight: var(--label-small-font-weight);
   line-height: var(--label-small-line-height);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 :where(:is(nav[data-slot="pagination"]) a[aria-current='page']) {
@@ -6113,6 +6198,7 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   line-height: var(--headline-medium-line-height);
   color: var(--color-content);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 :where(:is(small[data-slot="trend"], span[data-slot="trend"])) {
@@ -6125,6 +6211,7 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   line-height: var(--label-tiny-line-height);
   color: var(--color-content-muted);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 :where(:is(small[data-slot="trend"], span[data-slot="trend"])[data-tint]) {
@@ -6233,6 +6320,7 @@ Scoped to [data-dazzui]; exclude subtrees with [data-dazzui-ignore]. *//* ------
   padding: var(--spacing-2-5) var(--spacing-3-5);
   border-bottom: var(--spacing-px) solid var(--color-border);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 :where(:is(ol[data-slot="ranking"]) > li:last-child) {

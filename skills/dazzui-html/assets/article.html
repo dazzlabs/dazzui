@@ -30,7 +30,7 @@
           <li><span>3</span>Open offline</li>
         </ol>
 
-        <article data-slot="prose">
+        <article data-slot="prose" data-width="reading">
           <h2>Scoping &amp; Isolation</h2>
           <p>
             Every token and component selector is scoped to
@@ -44,20 +44,22 @@
             platform needs belongs in <code>ds</code>.
             <cite>— DazzUI Architecture Spec</cite>
           </blockquote>
+        </article>
 
-          <figure data-slot="code-block" data-lines="true">
-            <figcaption>snippet.html</figcaption>
-            <pre
-              tabindex="0"
-              aria-label="Minimal DazzUI HTML snippet"
-            ><code><span>&lt;div data-dazzui data-theme="cobalt-dark"&gt;</span>
+        <figure data-slot="code-block" data-lines="true">
+          <figcaption>snippet.html</figcaption>
+          <pre
+            tabindex="0"
+            aria-label="Minimal DazzUI HTML snippet"
+          ><code><span>&lt;div data-dazzui data-theme="cobalt-dark"&gt;</span>
 <span>  &lt;article data-slot="card"&gt;</span>
 <span>    &lt;h3 data-slot="card-title"&gt;Release Ready&lt;/h3&gt;</span>
 <span>    &lt;button type="button" data-variant="filled" data-tint="primary"&gt;Ship&lt;/button&gt;</span>
 <span>  &lt;/article&gt;</span>
 <span>&lt;/div&gt;</span></code></pre>
-          </figure>
+        </figure>
 
+        <section data-slot="prose">
           <h2>Release Timeline</h2>
           <ol data-slot="timeline">
             <li>
@@ -77,7 +79,7 @@
               </p>
             </li>
           </ol>
-        </article>
+        </section>
       </div>
     </main>
   </body>

@@ -295,7 +295,7 @@ function scopeAuthorSelector(slots, selector) {
   const pseudo = pseudoMatch ? pseudoMatch[0] : ''
   const core = pseudo ? selector.slice(0, -pseudo.length) : selector
 
-  const isContent = /^:content\s/.test(core)
+  const isContent = /^:content(?=\s|\[)/.test(core)
   const plain = isContent
     ? core.replace(':content', ':slot(prose)') +
       ':not([data-slot], [data-slot="prose"] [data-slot] *)'

@@ -1,6 +1,7 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/widgets.dart';
 
+import '../foundation/font_face.dart';
 import '../foundation/widget_size.dart';
 import '../foundation/widget_tint.dart';
 import '../generated/theme_variables.dart';
@@ -465,7 +466,6 @@ class _DateRangePickerState extends State<DateRangePicker> {
       fontWeight: vars.bodySmall.fontWeight,
       height: 1,
       color: ink,
-      fontFeatures: const [FontFeature.tabularFigures()],
     );
 
     return AnimatedContainer(
@@ -602,7 +602,6 @@ class _DateRangePickerState extends State<DateRangePicker> {
                       strings: widget.strings,
                       style: vars.labelTiny.copyWith(
                         color: vars.colorContentSecondary,
-                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ),
@@ -649,7 +648,6 @@ class _DateRangePickerState extends State<DateRangePicker> {
       fontWeight: FontWeight.w500,
       height: 1,
       color: vars.colorContent,
-      fontFeatures: const [FontFeature.tabularFigures()],
     );
     final ToggleTint chipTint = ToggleTint.values.byName(widget.tint.name);
 
@@ -666,7 +664,11 @@ class _DateRangePickerState extends State<DateRangePicker> {
           Row(
             spacing: vars.spacing2,
             children: [
-              Expanded(child: Text(widget.strings.day(at), style: date)),
+              Expanded(
+                child: Text.rich(
+                  date.tabularSpan(widget.strings.day(at), vars.fontCode),
+                ),
+              ),
               // Tight on both axes, so the row's intrinsic height — which
               // the rule beside the months needs — is read off the box
               // rather than asked of the select's own layout.
@@ -676,6 +678,7 @@ class _DateRangePickerState extends State<DateRangePicker> {
                 child: Select<String>(
                   size: WidgetSize.small,
                   options: _times(at),
+                  tabular: true,
                   value: _clock(at),
                   onChanged: _draft.allDay ? null : onTime,
                 ),
@@ -781,26 +784,28 @@ class _Summary extends StatelessWidget {
 
     TextSpan sep(String glyph) => TextSpan(text: ' $glyph ', style: faint);
 
+    TextSpan date(String text) => style.tabularSpan(text, vars.fontCode);
+
     final List<InlineSpan> spans = value.allDay
         ? (oneDay
               ? [
-                  TextSpan(text: startDay),
+                  date(startDay),
                   sep('·'),
                   TextSpan(text: strings.allDay),
                 ]
-              : [TextSpan(text: startDay), sep('→'), TextSpan(text: endDay)])
+              : [date(startDay), sep('→'), date(endDay)])
         : (oneDay
               ? [
-                  TextSpan(text: startDay),
+                  date(startDay),
                   sep('·'),
-                  TextSpan(text: _clock(value.start)),
+                  date(_clock(value.start)),
                   sep('→'),
-                  TextSpan(text: _clock(value.end)),
+                  date(_clock(value.end)),
                 ]
               : [
-                  TextSpan(text: '$startDay ${_clock(value.start)}'),
+                  date('$startDay ${_clock(value.start)}'),
                   sep('→'),
-                  TextSpan(text: '$endDay ${_clock(value.end)}'),
+                  date('$endDay ${_clock(value.end)}'),
                 ]);
 
     return Text.rich(

@@ -9,6 +9,7 @@
 .dz-date-picker input,.dz-date-picker__period {
   font: inherit;
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
   color: inherit;
   background: none;
   outline: none;

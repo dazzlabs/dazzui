@@ -41,6 +41,7 @@
 
 .dz-typography[data-tabular] {
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 .dz-typography[data-truncate] {

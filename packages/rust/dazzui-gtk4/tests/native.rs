@@ -97,6 +97,93 @@ fn tag_label_updates() {
     }
     window.destroy();
 }
+fn check_tabular_digits() {
+    let window = gtk::Window::new();
+    let count = label("1111", "body-medium");
+    count.add_css_class("dz-pill-tab-count");
+    let attrs = gtk::pango::AttrList::new();
+    attrs.insert(gtk::pango::AttrString::new_family("Arial"));
+    count.set_attributes(Some(&attrs));
+    Theme::default().apply(&window);
+    window.set_child(Some(&count));
+    window.present();
+    drain();
+    let width = |text: &str| {
+        count.set_text(text);
+        count.layout().size().0
+    };
+    assert!(width("1111") > 0);
+    assert_eq!(width("1111"), width("8888"));
+    assert_eq!(width("11:11"), width("00:00"));
+    window.destroy();
+}
+
+// The control grows with the profile, but all three profiles use icon.medium.
+// Only a glyph sharing a button with a label gets the size and inset trims.
+fn check_button_icons(
+    theme: Theme,
+    size: Size,
+    (lead, trail): &(gtk::Button, gtk::Button),
+    only: &gtk::Button,
+) {
+    let name = theme.name();
+    let dimension = |key: &str| theme.dimension(key).unwrap() as f32;
+    let profile = |key: &str| dimension(&format!("control-{}-{key}", size.name()));
+    let icon = profile("icon-size");
+    assert_eq!(
+        icon,
+        dimension("icon-medium"),
+        "{name} {size:?} icon binding"
+    );
+    let labelled = icon - dimension("control-label-glyph-shrink");
+    for (button, leading) in [(lead, true), (trail, false)] {
+        let content = button.child().unwrap();
+        let first = content
+            .first_child()
+            .unwrap()
+            .compute_bounds(&content)
+            .unwrap();
+        let last = content
+            .last_child()
+            .unwrap()
+            .compute_bounds(&content)
+            .unwrap();
+        let glyph = if leading { first } else { last };
+        let side = if leading { "leading" } else { "trailing" };
+        assert_eq!(
+            (glyph.width(), glyph.height()),
+            (labelled, labelled),
+            "{name} {size:?} {side} glyph"
+        );
+        assert_eq!(
+            last.x() - first.x() - first.width(),
+            profile("gap"),
+            "{name} {size:?} {side} gap"
+        );
+        let outer = button.compute_bounds(button).unwrap();
+        let inner = content.compute_bounds(button).unwrap();
+        let left = inner.x() - outer.x();
+        let right = outer.x() + outer.width() - inner.x() - inner.width();
+        assert_eq!(
+            if leading { right - left } else { left - right },
+            dimension("control-label-glyph-inset"),
+            "{name} {size:?} {side} inset"
+        );
+    }
+    let glyph = only.child().unwrap().compute_bounds(only).unwrap();
+    assert_eq!(
+        (glyph.width(), glyph.height()),
+        (icon, icon),
+        "{name} {size:?} standalone glyph"
+    );
+    let button = only.compute_bounds(only).unwrap();
+    assert_eq!(
+        (button.width(), button.height()),
+        (profile("size"), profile("size")),
+        "{name} {size:?} square icon button"
+    );
+}
+
 fn main() {
     // GTK must run on the process main thread (including on macOS).
     gtk::init().expect("GTK display required; on Linux run under xvfb-run");
@@ -118,6 +205,7 @@ fn main() {
         errors.borrow()
     );
     assert!(Theme::new("missing").is_err());
+    check_tabular_digits();
     let window = gtk::Window::new();
     let root = box_(gtk::Orientation::Vertical, "4");
     let badges = [Size::Small, Size::Medium, Size::Large].map(|size| {
@@ -207,34 +295,31 @@ fn main() {
     root.append(&full_width);
     let glyph_row = box_(gtk::Orientation::Horizontal, "2");
     root.append(&glyph_row);
-    let glyphed: Vec<_> = sizes
-        .into_iter()
-        .map(|s| {
-            let (lead, trail) = (
-                glyph_button(
-                    "Add",
-                    Some("list-add-symbolic"),
-                    None,
-                    Variant::Normal,
-                    Tint::Neutral,
-                    s,
-                ),
-                glyph_button(
-                    "Next",
-                    None,
-                    Some("go-next-symbolic"),
-                    Variant::Normal,
-                    Tint::Neutral,
-                    s,
-                ),
-            );
-            for b in [&lead, &trail] {
-                b.set_valign(gtk::Align::Start);
-                glyph_row.append(b);
-            }
-            (lead, trail)
-        })
-        .collect();
+    let glyphed = sizes.map(|s| {
+        let (lead, trail) = (
+            glyph_button(
+                "Add",
+                Some("list-add-symbolic"),
+                None,
+                Variant::Normal,
+                Tint::Neutral,
+                s,
+            ),
+            glyph_button(
+                "Next",
+                None,
+                Some("go-next-symbolic"),
+                Variant::Normal,
+                Tint::Neutral,
+                s,
+            ),
+        );
+        for b in [&lead, &trail] {
+            b.set_valign(gtk::Align::Start);
+            glyph_row.append(b);
+        }
+        (lead, trail)
+    });
     let segment_row = box_(gtk::Orientation::Horizontal, "2");
     root.append(&segment_row);
     let labelled = glyph_segmented_control(
@@ -253,18 +338,15 @@ fn main() {
         0,
         true,
     );
-    let icon_buttons: Vec<_> = [Size::Small, Size::Large]
-        .into_iter()
-        .map(|s| {
-            icon_button(
-                "list-add-symbolic",
-                "Add",
-                Variant::Normal,
-                Tint::Neutral,
-                s,
-            )
-        })
-        .collect();
+    let icon_buttons = sizes.map(|size| {
+        icon_button(
+            "list-add-symbolic",
+            "Add",
+            Variant::Normal,
+            Tint::Neutral,
+            size,
+        )
+    });
     segment_row.append(&labelled);
     segment_row.append(&bare);
     for b in &icon_buttons {
@@ -397,6 +479,9 @@ fn main() {
         theme.apply(&window);
         window.present();
         drain();
+        for ((size, pair), only) in sizes.into_iter().zip(&glyphed).zip(&icon_buttons) {
+            check_button_icons(theme, size, pair, only);
+        }
         for (size, badge) in &badges {
             let font = theme
                 .dimension(if *size == Size::Large {
@@ -743,50 +828,11 @@ fn main() {
     }
     Theme::default().apply(&window);
     drain();
-    println!(
-        "Cobalt button heights: {:?}",
-        buttons
-            .iter()
-            .map(|b| b.compute_bounds(&root).unwrap().height() as i32)
-            .collect::<Vec<_>>()
-    );
     for (b, expected) in buttons.iter().zip([24, 28, 32]) {
         assert_eq!(
             b.compute_bounds(&root).unwrap().height() as i32,
             expected,
             "control profile height"
-        );
-    }
-    // A glyph beside a label: shrunk 2px under the profile icon, the profile
-    // gap from the label, and its end padded 2px less (Cobalt).
-    for ((lead, trail), (icon, gap)) in glyphed.iter().zip([(14, 4), (14, 6), (18, 6)]) {
-        let content = |b: &gtk::Button| b.child().unwrap().downcast::<gtk::Box>().unwrap();
-        let (lc, tc) = (content(lead), content(trail));
-        let glyph = lc.first_child().unwrap();
-        let text = glyph.next_sibling().unwrap();
-        let g = glyph.compute_bounds(&lc).unwrap();
-        let t = text.compute_bounds(&lc).unwrap();
-        assert_eq!(g.width() as i32, icon, "glyph size");
-        assert_eq!((t.x() - g.x() - g.width()) as i32, gap, "glyph gap");
-        // Border-box insets of the content, start and end, against the row.
-        let insets = |b: &gtk::Button, c: &gtk::Box| {
-            let (b, c) = (
-                b.compute_bounds(&glyph_row).unwrap(),
-                c.compute_bounds(&glyph_row).unwrap(),
-            );
-            (c.x() - b.x(), b.x() + b.width() - c.x() - c.width())
-        };
-        let (lead_start, lead_end) = insets(lead, &lc);
-        let (trail_start, trail_end) = insets(trail, &tc);
-        assert_eq!(
-            (lead_end - lead_start).round() as i32,
-            2,
-            "leading glyph inset"
-        );
-        assert_eq!(
-            (trail_start - trail_end).round() as i32,
-            2,
-            "trailing glyph inset"
         );
     }
     // A segment's glyph beside its label is drawn as Button draws one: 2px
@@ -813,13 +859,6 @@ fn main() {
         "icon-only segment draws its glyph alone"
     );
     assert_eq!(only.width(), 16, "icon-only segment glyph size");
-    for (b, expected) in icon_buttons.iter().zip([16, 20]) {
-        assert_eq!(
-            b.child().unwrap().width(),
-            expected,
-            "icon-button glyph size"
-        );
-    }
     check.set_inconsistent(true);
     assert!(check.is_inconsistent());
     field.set_dazz_invalid(true);

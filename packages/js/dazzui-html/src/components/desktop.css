@@ -188,6 +188,7 @@
   @type body-small;
   color: var(--color-content-muted);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 :slot(status-bar) > span {
@@ -328,6 +329,7 @@
   text-decoration: none;
   @type label-small;
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 :slot(pagination) a[aria-current='page'] {

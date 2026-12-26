@@ -70,6 +70,7 @@
    not a label wearing a badge. */
 .dz-pill-tabs__count {
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 .dz-pill-tabs__tab {

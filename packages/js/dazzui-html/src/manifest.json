@@ -31,7 +31,7 @@
         }
       },
       "example": "<article data-slot=\"prose\" data-width=\"reading\"><h1>Architecture Notes</h1><p>One token source across platforms.</p></article>",
-      "behavior": "Semantic typography for headings, paragraphs, lists, quotes, code, tables, figures, details, MathML, footnotes and print breaks.",
+      "behavior": "Semantic typography for headings, paragraphs, lists, quotes, code, tables, figures, details, MathML, footnotes and print breaks. Reading mode uses body-large at 1.6 leading, 65ch or 40ic for lang=zh, with automatic Chinese mixed-script spacing. Place wide tables and figures outside the reading prose.",
       "capability": "static"
     },
     "container": {

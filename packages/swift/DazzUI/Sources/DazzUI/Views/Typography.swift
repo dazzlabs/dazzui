@@ -41,9 +41,11 @@
           case .medium: heading ? v.headlineMedium : v.bodyMedium
           case .large: heading ? v.headlineLarge : v.bodyLarge
           }
-        SwiftUI.Text(content).font(digits ? face.font.monospacedDigit() : face.font)
+        (digits
+          ? PlatformTypography.tabularText(content, face: face)
+          : SwiftUI.Text(content).font(face.font))
           .foregroundStyle(tone.color(v)).lineLimit(lines)
-          .frame(minHeight: face.lineHeight)
+          .proseLineBox(face)
           .accessibilityAddTraits(heading ? .isHeader : [])
       }
     }

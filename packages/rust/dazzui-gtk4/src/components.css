@@ -268,7 +268,6 @@ button.dz-preference-row:focus-visible { outline: var(--focus-width) solid var(-
 
 /* Free-standing filter pills, sized to their labels rather than a track. */
 .dz-pill-tab-content { border-spacing: var(--spacing-1-5); }
-.dz-pill-tab-count { font-feature-settings: 'tnum'; }
 .dz-pill-tab {
   min-width: 0;
   min-height: var(--control-small-size);
@@ -603,7 +602,7 @@ button.dz-preference-row:focus-visible { outline: var(--focus-width) solid var(-
 .dz-sidebar-menu-button.dz-variant-plain:hover:not(:disabled) { background: var(--recipe-plain-surface-hovered); color: var(--recipe-plain-content-hovered); }
 .dz-sidebar-menu-button.dz-active:disabled, .dz-sidebar-menu-button:disabled { background: none; box-shadow: none; color: var(--recipe-normal-content-disabled); }
 .dz-sidebar-menu-button:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
-.dz-sidebar-badge { min-height: var(--spacing-5); min-width: calc(var(--spacing-5) - 2 * var(--spacing-1)); padding: 0 var(--spacing-1); margin-right: var(--spacing-1); border-radius: var(--radius-small); color: var(--color-content-nav); font-family: var(--caption-small-font-family); font-size: var(--caption-small-font-size); font-weight: var(--label-medium-font-weight); font-feature-settings: 'tnum'; }
+.dz-sidebar-badge { min-height: var(--spacing-5); min-width: calc(var(--spacing-5) - 2 * var(--spacing-1)); padding: 0 var(--spacing-1); margin-right: var(--spacing-1); border-radius: var(--radius-small); color: var(--color-content-nav); font-family: var(--caption-small-font-family); font-size: var(--caption-small-font-size); font-weight: var(--label-medium-font-weight); }
 .dz-sidebar-badge:dir(rtl) { margin-right: 0; margin-left: var(--spacing-1); }
 .dz-sidebar-menu-item.dz-hovered > .dz-sidebar-badge { color: var(--color-content); }
 .dz-sidebar-menu-item.dz-active.dz-variant-filled > .dz-sidebar-badge { color: var(--recipe-filled-content-normal); }
@@ -624,10 +623,10 @@ button.dz-preference-row:focus-visible { outline: var(--focus-width) solid var(-
 .dz-calendar-month { border-spacing: var(--spacing-1); }
 .dz-calendar-head { border-spacing: var(--spacing-1); }
 .dz-calendar-spacer { min-width: var(--control-medium-size); min-height: var(--control-medium-size); }
-.dz-calendar-title { font-family: var(--label-medium-font-family); font-size: var(--label-medium-font-size); font-weight: var(--label-medium-font-weight); line-height: var(--label-medium-line-height); font-feature-settings: 'tnum'; }
+.dz-calendar-title { font-family: var(--label-medium-font-family); font-size: var(--label-medium-font-size); font-weight: var(--label-medium-font-weight); line-height: var(--label-medium-line-height); }
 .dz-calendar-weekdays, .dz-calendar-row, .dz-calendar-grid { border-spacing: var(--calendar-cell-gap); }
 .dz-calendar-weekday { min-width: var(--dz-calendar-cell); min-height: var(--spacing-5); color: var(--color-content-subtle); font-family: var(--caption-small-font-family); font-size: var(--caption-small-font-size); font-weight: var(--label-tiny-font-weight); line-height: var(--caption-small-font-size); }
-.dz-calendar-day { min-width: var(--dz-calendar-cell); min-height: var(--dz-calendar-cell); margin: 0; padding: 0; border: 0; border-radius: var(--radius-small); background-image: none; background-color: var(--control-surface-normal); color: var(--control-content-normal); box-shadow: none; text-shadow: none; outline: none; font-family: var(--font-ui); font-size: var(--label-medium-font-size); font-weight: 500; line-height: var(--label-medium-font-size); font-feature-settings: 'tnum'; transition: background-color var(--motion-duration) var(--motion-easing), color var(--motion-duration) var(--motion-easing); }
+.dz-calendar-day { min-width: var(--dz-calendar-cell); min-height: var(--dz-calendar-cell); margin: 0; padding: 0; border: 0; border-radius: var(--radius-small); background-image: none; background-color: var(--control-surface-normal); color: var(--control-content-normal); box-shadow: none; text-shadow: none; outline: none; font-family: var(--font-ui); font-size: var(--label-medium-font-size); font-weight: 500; line-height: var(--label-medium-font-size); transition: background-color var(--motion-duration) var(--motion-easing), color var(--motion-duration) var(--motion-easing); }
 .dz-calendar-day label { min-width: 0; min-height: 0; margin: 0; padding: 0; font: inherit; color: inherit; line-height: var(--label-medium-font-size); }
 .dz-calendar-day:hover:not(.dz-unavailable) { background-color: var(--control-surface-hovered); color: var(--control-content-hovered); }
 .dz-calendar-day:active:not(.dz-unavailable) { background-color: var(--control-surface-pressed); color: var(--control-content-pressed); }
@@ -660,9 +659,6 @@ button.dz-preference-row:focus-visible { outline: var(--focus-width) solid var(-
 .dz-date-range-trigger > .dz-range-trigger-content label.dz-range-placeholder { color: var(--color-content-muted); }
 .dz-range-sep, .dz-date-range-trigger > .dz-range-trigger-content label.dz-range-sep { margin: 0 var(--spacing-1); color: var(--color-content-faint); }
 .dz-range-popup > contents { min-width: 0; padding: 0; }
-.dz-range-panel { font-feature-settings: 'tnum'; }
-/* Browser buttons reset numeric variants even inside the tabular panel. */
-.dz-range-panel button { font-feature-settings: normal; }
 .dz-range-months { padding: var(--spacing-1) var(--spacing-2) var(--spacing-2); }
 .dz-range-side { min-width: calc(var(--date-range-picker-side-width) - 2 * var(--spacing-3) - var(--stroke-hairline)); padding: var(--spacing-2) var(--spacing-3) var(--spacing-3); border-left: var(--stroke-hairline) solid var(--color-border); }
 .dz-range-side:dir(rtl) { border-left: 0; border-right: var(--stroke-hairline) solid var(--color-border); }
@@ -677,3 +673,11 @@ button.dz-preference-row:focus-visible { outline: var(--focus-width) solid var(-
 .dz-range-footer-summary label.dz-range-sep { color: var(--color-content-faint); }
 .dz-preference-text > .dz-type-label-medium { font-weight: 500; }
 .dz-option-card-title { font-family: var(--font-display); font-weight: 700; }
+
+/* Tabular glyphs alone still allow pair kerning between adjacent ones. */
+.dz-pill-tab-count, .dz-slider-reading, .dz-otp-cell,
+.dz-sidebar-badge, .dz-calendar-title, .dz-calendar-day, .dz-calendar-day label,
+.dz-range-trigger-content label:not(.dz-range-placeholder), .dz-range-time label,
+.dz-range-date, .dz-range-footer-summary label {
+  font-feature-settings: 'tnum', 'kern' 0;
+}

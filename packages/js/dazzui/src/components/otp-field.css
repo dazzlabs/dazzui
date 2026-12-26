@@ -26,6 +26,7 @@
   font-family: var(--font-code);
   font-size: var(--control-font-size);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
   line-height: var(--control-line-height);
   transition:
     border-color var(--motion-duration) var(--motion-easing),

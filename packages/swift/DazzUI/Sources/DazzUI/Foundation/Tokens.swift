@@ -233,6 +233,18 @@ public struct TypeStyle: Sendable, Equatable {
     return (lineHeight - metrics.ascent - metrics.descent) / 2 + metrics.ascent
   }
 
+  fileprivate var proseHeight: CGFloat {
+    // At display sizes the native line fragment tracks SwiftUI more closely.
+    // In the smaller optical sizes SwiftUI rounds the baseline to the nearest
+    // point but still reserves the full descent (e.g. 19pt tall at 15pt).
+    if size > 20 {
+      let height = PlatformTypography.measure("Ag", face: self).height
+      if height > 0 { return height }
+    }
+    let metrics = cachedMetrics
+    return metrics.naturalLineHeight + metrics.ascent.rounded() - metrics.ascent.rounded(.up)
+  }
+
   private var cachedMetrics: CachedTypeMetrics {
     let familyKey = family.first ?? "-apple-system"
     let sizeKey = Int((size * 100).rounded())
@@ -349,6 +361,13 @@ extension View {
 }
 
 public extension View {
+  /// A line box for standalone multiline text, including clamped titles.
+  package func proseLineBox(_ style: TypeStyle, lineHeight: CGFloat? = nil) -> some View {
+    let interval = lineHeight ?? style.lineHeight
+    let leading = max(0, interval - style.proseHeight)
+    return lineSpacing(leading).padding(.vertical, leading / 2).frame(minHeight: interval)
+  }
+
   /// Sets text in `style`'s line box, as CSS does: lines `lineHeight` apart,
   /// and half the leading above the first and below the last, so one line is
   /// `lineHeight` tall rather than the face's own height. For a run of text;

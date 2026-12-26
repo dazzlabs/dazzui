@@ -6,8 +6,21 @@
 }
 
 :slot(prose)[data-width='reading'] {
-  max-width: 46rem;
+  font-size: var(--body-large-font-size);
+  line-height: var(--reading-leading);
+  width: 100%;
+  max-width: calc(var(--reading-zeros) * 1ch);
   margin-inline: auto;
+}
+
+:slot(prose)[data-width='reading']:lang(zh) {
+  max-width: calc(var(--reading-ideographs) * 1em);
+}
+
+@supports (width: 1ic) {
+  :slot(prose)[data-width='reading']:lang(zh) {
+    max-width: calc(var(--reading-ideographs) * 1ic);
+  }
 }
 
 :content > * + * {
@@ -38,8 +51,23 @@
   margin-block-start: var(--spacing-4);
 }
 
-:content :is(h1, h2, h3, h4):first-child {
+:content h5 {
+  @type title-small;
+  margin-block-start: var(--spacing-4);
+}
+
+:content h6 {
+  @type body-medium;
+  font-weight: var(--base-font-weight-medium);
+  margin-block-start: var(--spacing-4);
+}
+
+:content :is(h1, h2, h3, h4, h5, h6):first-child {
   margin-block-start: 0;
+}
+
+:content :is(h5, h6) + p {
+  margin-block-start: var(--spacing-1-5);
 }
 
 :content p {
@@ -152,10 +180,45 @@
   border: var(--spacing-px) solid var(--color-border);
   border-radius: var(--radius-medium);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
   break-inside: avoid;
 }
 
 :slot(prose) [data-slot='math'] > math {
   min-width: max-content;
   margin-inline: auto;
+}
+
+/* Reading is opt-in on prose. A reading container alone can hold dense UI. */
+:content[data-width='reading'] h4 {
+  @type title-large;
+}
+
+:content[data-width='reading'] :is(h5, h6) {
+  font-size: var(--body-large-font-size);
+  line-height: var(--title-medium-line-height);
+}
+
+:content[data-width='reading'] :is(h1, h2, h3, h4, h5, h6) {
+  text-wrap: balance;
+}
+
+:content[data-width='reading'] :is(h1, h2):lang(zh) {
+  letter-spacing: normal;
+}
+
+:content[data-width='reading'] :is(p, li, blockquote) {
+  line-height: var(--reading-leading);
+  text-wrap: pretty;
+  text-autospace: no-autospace;
+}
+
+:content[data-width='reading'] :is(p, li, blockquote):lang(zh) {
+  text-autospace: normal;
+}
+
+/* Stop inherited paragraph shaping at literal runs and embedded controls. */
+:slot(prose)[data-width='reading'] :is(code, kbd, pre, samp, input, select, textarea, button, table, [data-slot], [lang]:not(:lang(zh))) {
+  text-autospace: no-autospace;
+  text-wrap-style: auto;
 }

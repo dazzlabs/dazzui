@@ -1,0 +1,19 @@
+[
+  { "id": "latin", "text": "Agypqj" },
+  { "id": "han", "text": "同步导出设置" },
+  { "id": "marks", "text": "Đặng Ứng dụng" },
+  { "id": "emoji", "text": "编辑器 Emoji 😄" },
+  { "id": "accent", "text": "Café ÉÅç ŷ" },
+  { "id": "folder", "text": "保存图片至文件夹" },
+  { "id": "punctuation", "text": "「草稿中的 gyp 与中文标点。」" },
+  { "id": "mixed", "text": "导出PNG图片" },
+  { "id": "shapes", "text": "Il1 rn m 01:24" },
+  { "id": "ones", "text": "11:11│", "tabular": true },
+  { "id": "zeros", "text": "00:00│", "tabular": true },
+  { "id": "two", "text": "Agypqj\nAgypqj", "lines": 2 },
+  { "id": "three", "text": "Agypqj\nAgypqj\nAgypqj", "lines": 3 },
+  { "id": "file", "text": "2026-12-26_同步导出设置_very-long-file-name-with-accents-ÉÅç.png", "width": 156, "limit": 1 },
+  { "id": "unit", "text": "Storage 128\u00a0GB", "width": 81, "lines": 2 },
+  { "id": "amountOnes", "text": "1,111.11│", "tabular": true },
+  { "id": "amountMixed", "text": "2,408.00│", "tabular": true }
+]

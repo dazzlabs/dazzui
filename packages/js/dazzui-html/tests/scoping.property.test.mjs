@@ -413,3 +413,240 @@ test('BP3 browser isolation: nested light/dark themes, [data-dazzui-ignore], and
 
   assert.deepEqual(result, [])
 })
+
+test('Prose headings and code keep their intended sizes across drawn themes', async t => {
+  const browser = await launchBrowser()
+  if (!browser) return t.skip('No Chromium executable available')
+  t.after(() => browser.close())
+  const page = await browser.newPage()
+  const { min } = compile()
+  await page.setContent(`<!doctype html><style>${min}</style>
+    <body data-dazzui>
+      <article data-slot="prose">
+        <h5>Import</h5><p>Use <code>sync</code></p>
+        <h6>Local files</h6><p>Notes</p>
+        <pre><code>sync</code></pre>
+        <figure data-slot="code-block" data-lines="true">
+          <pre><code><span>sync</span></code></pre>
+        </figure>
+      </article>
+      <article data-slot="prose"><h6>Files</h6><h5>Logs</h5></article>
+      <figure data-slot="code-block"><pre><code>sync</code></pre></figure>
+    </body>`)
+
+  await t.test(
+    'H5 and H6 use readable faces and group with their paragraphs',
+    async () => {
+      for (const theme of DRAWN_THEMES) {
+        const { headings, gaps } = await page.evaluate(theme => {
+          document.body.dataset.theme = theme
+          const headings = [...document.querySelectorAll('h5, h6')].map(el => {
+            const s = getComputedStyle(el)
+            return [s.fontSize, s.lineHeight, s.fontWeight, s.marginBlockStart]
+          })
+          const gaps = [...document.querySelectorAll('article > p')].map(
+            el => getComputedStyle(el).marginBlockStart
+          )
+          return { headings, gaps }
+        }, theme)
+        assert.deepEqual(
+          headings,
+          [
+            ['13px', '20px', '600', '0px'],
+            ['13px', '20px', '500', '16px'],
+            ['13px', '20px', '500', '0px'],
+            ['13px', '20px', '600', '16px'],
+          ],
+          theme
+        )
+        assert.deepEqual(gaps, ['6px', '6px'], theme)
+      }
+    }
+  )
+
+  await t.test(
+    'Only inline code shrinks, including next to numbered blocks',
+    async () => {
+      for (const theme of DRAWN_THEMES) {
+        const sizes = await page.evaluate(theme => {
+          document.body.dataset.theme = theme
+          return [...document.querySelectorAll('code, code > span')].map(el => {
+            const s = getComputedStyle(el)
+            return el.closest('pre') ? [s.fontSize, s.lineHeight] : [s.fontSize]
+          })
+        }, theme)
+        assert.deepEqual(
+          sizes,
+          [
+            ['11.96px'],
+            ['12px', '18px'],
+            ['12px', '18.6px'],
+            ['12px', '18.6px'],
+            ['12px', '18.6px'],
+          ],
+          theme
+        )
+      }
+    }
+  )
+})
+
+test('Reading prose follows the language and keeps compact components isolated', async t => {
+  const browser = await launchBrowser()
+  if (!browser) return t.skip('No Chromium executable available')
+  t.after(() => browser.close())
+  const page = await browser.newPage()
+  const { min } = compile()
+  const mixed = '已导出3个PNG文件'
+  await page.setContent(`<!doctype html><html lang="zh-CN"><style>${min}</style>
+    <body data-dazzui><main data-slot="container" data-width="reading">
+      <article data-slot="prose" data-width="reading">
+        <h2>标题</h2><h4>选项</h4><h5>本机</h5><h6>同步</h6>
+        <p id="mixed">${mixed}</p>
+        <p><code>${mixed}</code> <kbd>A</kbd> <button>导出3个</button> <input></p>
+        <p lang="en">Random text</p>
+        <ul><li>列表 <span lang="en">File3</span></li></ul><blockquote>引文</blockquote>
+        <figure data-slot="code-block"><pre><code>export文件</code></pre></figure>
+        <div data-slot="card"><p>Card</p></div>
+        <p>${'a'.repeat(128)}</p>
+      </article>
+      <article data-slot="prose" data-width="reading" lang="en"><h2>Title</h2></article>
+      <article data-slot="prose"><p>${mixed}</p></article>
+      <div data-slot="table"><table><tbody><tr><td>文件</td><td>128 GB</td></tr></tbody></table></div>
+    </main></body></html>`)
+
+  await t.test(
+    '40ic and 65ch scale with the selected font and fit narrow panes',
+    async () => {
+      for (const root of [16, 20]) {
+        for (const width of [1280, 768, 390, 320]) {
+          await page.setViewportSize({ width, height: 800 })
+          const result = await page.evaluate(root => {
+            document.documentElement.style.fontSize = root + 'px'
+            const measures = [
+              ...document.querySelectorAll('article[data-width]'),
+            ].map((a, i) => {
+              const ruler = document.createElement('div')
+              ruler.style.width = i ? '65ch' : '40ic'
+              ruler.style.position = 'fixed'
+              a.append(ruler)
+              const expected = Math.min(
+                ruler.getBoundingClientRect().width,
+                innerWidth - 3 * root
+              )
+              ruler.remove()
+              return [
+                getComputedStyle(a).fontSize,
+                a.getBoundingClientRect().width - expected,
+              ]
+            })
+            return [document.body.scrollWidth, ...measures]
+          }, root)
+          const expected = [(15 * root) / 16 + 'px', 0]
+          assert.deepEqual(result, [width, expected, expected])
+        }
+      }
+    }
+  )
+
+  await t.test(
+    'Only reading text gets new line breaks and mixed-script spacing',
+    async () => {
+      await page.setViewportSize({ width: 1280, height: 800 })
+      const layout = await page.evaluate(() => {
+        const root = document.documentElement
+        const width = selector =>
+          document.querySelector(selector).getBoundingClientRect().width
+        const wide = width('table') > width('article')
+        root.style.zoom = '200%'
+        const overflow = root.scrollWidth - innerWidth
+        root.style.removeProperty('zoom')
+        return { wide, overflow }
+      })
+      assert.deepEqual(layout, { wide: true, overflow: 0 })
+      const values = await page.evaluate(themes => {
+        document.documentElement.style.fontSize = '16px'
+        const style = sel => getComputedStyle(document.querySelector(sel))
+        const el = document.querySelector('#mixed')
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        const normal = range.getBoundingClientRect().width
+        el.style.textAutospace = 'no-autospace'
+        const compact = range.getBoundingClientRect().width
+        el.style.removeProperty('text-autospace')
+        return {
+          text: el.textContent,
+          spaced: normal > compact,
+          wrap: [style('h2').textWrapStyle, style('#mixed').textWrapStyle],
+          tracking: [
+            style('h2').letterSpacing,
+            style('article[lang=en] h2').letterSpacing,
+          ],
+          sizes: [
+            'h4',
+            'h5',
+            'h6',
+            'pre code',
+            'button',
+            'article:last-of-type p',
+          ].map(s => style(s).fontSize),
+          isolated: [
+            'code',
+            'kbd',
+            'button',
+            'input',
+            'pre code',
+            'p[lang=en]',
+            'li span[lang=en]',
+            '[data-slot=card] p',
+            'article:last-of-type p',
+          ].every(s => style(s).textAutospace === 'no-autospace'),
+          themes: themes.map(theme => {
+            document.body.dataset.theme = theme
+            return ['#mixed', 'li', 'blockquote'].every(
+              sel => style(sel).lineHeight === '24px'
+            )
+          }),
+        }
+      }, DRAWN_THEMES)
+      assert.deepEqual(values, {
+        text: mixed,
+        spaced: true,
+        wrap: ['balance', 'pretty'],
+        tracking: ['normal', '-0.36px'],
+        sizes: ['17px', '15px', '15px', '12px', '13px', '13px'],
+        isolated: true,
+        themes: DRAWN_THEMES.map(() => true),
+      })
+    }
+  )
+})
+
+test('table figures stay aligned in Arial without disabling prose kerning', async t => {
+  const browser = await launchBrowser()
+  if (!browser) return t.skip('No Chromium executable available')
+  t.after(() => browser.close())
+  const page = await browser.newPage()
+  const { min } = compile()
+  await page.setContent(`<!doctype html><style>${min}</style>
+    <body data-dazzui><p>AV</p>
+      <table style="font-family:Arial"><tbody><tr><td>11:11</td><td>00:00</td>
+      <td>1,111.11</td><td>2,408.00</td></tr></tbody></table></body>`)
+  assert.notEqual(
+    await page.locator('p').evaluate(p => getComputedStyle(p).fontKerning),
+    'none'
+  )
+  const widths = await page.locator('td').evaluateAll(cells =>
+    cells.map(cell => {
+      const range = document.createRange()
+      range.selectNodeContents(cell)
+      return [
+        getComputedStyle(cell).fontKerning,
+        range.getBoundingClientRect().width,
+      ]
+    })
+  )
+  assert.ok(widths.every(([kern, width]) => kern === 'none' && width > 0))
+  assert.deepEqual(widths[0], widths[1])
+  assert.deepEqual(widths[2], widths[3])
+})

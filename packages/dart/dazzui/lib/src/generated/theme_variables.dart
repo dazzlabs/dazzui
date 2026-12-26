@@ -302,6 +302,9 @@ class ThemeVariables {
     this.optionCardDescriptionLeading = 1.5,
     this.formFieldHintLeading = 1.6,
     this.preferencesDescriptionLeading = 1.7,
+    this.readingLeading = 1.6,
+    this.readingIdeographs = 40,
+    this.readingZeros = 65,
     this.toastMessageLineHeight = 1.4,
     this.toastNoticeDuration = const Duration(microseconds: 5000000),
     this.toastActionDuration = const Duration(microseconds: 8000000),
@@ -990,6 +993,9 @@ class ThemeVariables {
   final double optionCardDescriptionLeading;
   final double formFieldHintLeading;
   final double preferencesDescriptionLeading;
+  final double readingLeading;
+  final int readingIdeographs;
+  final int readingZeros;
 
   // Toast
   final double toastMessageLineHeight;
@@ -1736,6 +1742,9 @@ class ThemeVariables {
     double? optionCardDescriptionLeading,
     double? formFieldHintLeading,
     double? preferencesDescriptionLeading,
+    double? readingLeading,
+    int? readingIdeographs,
+    int? readingZeros,
     double? toastMessageLineHeight,
     Duration? toastNoticeDuration,
     Duration? toastActionDuration,
@@ -2026,6 +2035,9 @@ class ThemeVariables {
       formFieldHintLeading: formFieldHintLeading ?? this.formFieldHintLeading,
       preferencesDescriptionLeading:
           preferencesDescriptionLeading ?? this.preferencesDescriptionLeading,
+      readingLeading: readingLeading ?? this.readingLeading,
+      readingIdeographs: readingIdeographs ?? this.readingIdeographs,
+      readingZeros: readingZeros ?? this.readingZeros,
       toastMessageLineHeight:
           toastMessageLineHeight ?? this.toastMessageLineHeight,
       toastNoticeDuration: toastNoticeDuration ?? this.toastNoticeDuration,

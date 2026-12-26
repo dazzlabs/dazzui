@@ -26,12 +26,48 @@ internal static class SystemSizingTests
         await SmokeTest.CaptureAsync(shell);
     }
 
+    private static async Task CaptureTypography(Shell shell, Theme theme, string output, List<string> log)
+    {
+        var panel = new StackPanel { Spacing = 6, HorizontalAlignment = HorizontalAlignment.Left };
+        TextBlock Sample(string value)
+        {
+            var block = theme.Text(value);
+            block.HorizontalAlignment = HorizontalAlignment.Left;
+            block.TextWrapping = TextWrapping.NoWrap;
+            panel.Children.Add(block);
+            return block;
+        }
+
+        var two = Sample("Agypqj\nAgypqj");
+        var three = Sample("Agypqj\nAgypqj\nAgypqj");
+        Sample("同步导出设置 · Đặng Ứng dụng · Café ÉÅç ŷ");
+        Sample("导出PNG图片 · 编辑器 Emoji 😄 · 128\u00a0GB");
+        var ones = Sample("11:11");
+        var zeros = Sample("00:00");
+        foreach (var clock in new[] { ones, zeros })
+            Microsoft.UI.Xaml.Documents.Typography.SetNumeralAlignment(clock, FontNumeralAlignment.Tabular);
+        shell.ShowFixture(new ThemeScope { Theme = theme, Content = panel });
+        await Settle(shell);
+        var density = panel.XamlRoot.RasterizationScale;
+        var pitch = three.ActualHeight - two.ActualHeight;
+        var shift = Math.Abs(zeros.ActualWidth - ones.ActualWidth);
+        await SmokeTest.SaveAsync(panel, output, $"typography-{theme.Sizing}.png");
+        log.Add($"{theme.Sizing}: font={two.FontFamily.Source}, size={two.FontSize}, density={density}, line={pitch}, clock={shift}");
+        Check(two.ActualHeight > 0 && Math.Abs(pitch - two.LineHeight) * density <= 1.01,
+            $"{theme.Sizing} line interval {pitch} differs from {two.LineHeight}.");
+        Check(ones.ActualWidth > 0 && shift * density <= 1.01,
+            $"{theme.Sizing} tabular clock moved by {shift}.");
+    }
+
     internal static async Task RunAsync(Shell shell, string output)
     {
         File.WriteAllText(Path.Combine(output, "progress.txt"), "System typography and control sizing at 100%, 150%, 225%");
         var log = new List<string>();
         try
         {
+            SystemStyle.SetTextScaleForTest(1.0);
+            foreach (var mode in new[] { ThemeSizing.Design, ThemeSizing.System })
+                await CaptureTypography(shell, new Theme("cobalt-light", mode), output, log);
             foreach (var name in new[] { "cobalt-light", "cobalt-dark", "omarchy-nord-light", "ember-dark" })
             {
                 var design = new Theme(name);

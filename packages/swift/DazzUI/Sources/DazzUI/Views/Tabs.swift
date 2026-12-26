@@ -514,10 +514,8 @@ private struct TabsTab<Value: Hashable>: View {
         }
       }
       if let count = item.count {
-        Text("\(count)")
-          .font(vars.captionSmall.font)
+        PlatformTypography.tabularText("\(count)", face: vars.captionSmall)
           .fontWeight(vars.labelMedium.weight)
-          .monospacedDigit()
           .foregroundStyle(vars.colorContentSubtle)
       }
     }

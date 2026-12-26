@@ -119,6 +119,7 @@
   gap: var(--spacing-2);
   @type label-small;
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 :slot(progress-circle) > svg {
@@ -192,6 +193,7 @@
   width: 100%;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
   @type body-small;
 }
 
@@ -292,6 +294,7 @@
   margin: 0;
   color: var(--color-content);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 :slot(check-list) {

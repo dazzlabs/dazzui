@@ -513,7 +513,11 @@ impl CoreTextEngine {
                 unsafe { kCTForegroundColorAttributeName },
                 cg_color(style.color).as_ref(),
             );
-            if style.letter_spacing != Points::ZERO {
+            // An explicit zero disables Core Text pair kerning. Leaving the
+            // attribute absent lets Arial tighten 11 even with tnum enabled.
+            if style.letter_spacing != Points::ZERO
+                || style.font_variant.has(nsh_core::FontVariant::TABULAR_NUMS)
+            {
                 let kern = CFNumber::new_cgfloat(style.letter_spacing.0 as CGFloat);
                 set(range, unsafe { kCTKernAttributeName }, kern.as_ref());
             }

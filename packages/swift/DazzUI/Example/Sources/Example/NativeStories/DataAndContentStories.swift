@@ -231,6 +231,19 @@ extension NativeStories {
         GalleryExample(title: "Tabular numbers") {
           Typography.Text("01:34:27 • 12,480", tabularNums: true)
         },
+        GalleryExample(title: "Mixed scripts and accents") {
+          VStack(alignment: .leading, spacing: 4) {
+            Typography.Text("Agypqj · Đặng Ứng dụng · Café ÉÅç ŷ")
+            Typography.Text("同步导出设置 · 导出PNG图片 · 编辑器 Emoji 😄")
+            Typography.Text("Il1 rn m 01:24 · 128\u{a0}GB")
+          }
+        },
+        GalleryExample(title: "Three baselines") {
+          Typography.Text("Agypqj\nAgypqj\nAgypqj")
+        },
+        GalleryExample(title: "Tabular alignment") {
+          Typography.Text("11:11│\n00:00│", tabularNums: true)
+        },
         GalleryExample(title: "Truncate") {
           Typography.Text(syncMessage, truncate: true).frame(width: 160, alignment: .leading)
         },

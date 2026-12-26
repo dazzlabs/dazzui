@@ -12,9 +12,17 @@ public struct Markdown: View {
     case task(String, Bool)
     case table([[String]])
   }
+  /// Opt into a long-form measure. Code and tables retain the full available width.
+  public enum Reading: Sendable { case chinese, latin }
+  private let reading: Reading?
   private let blocks: [Block]
 
   public init(_ source: String) {
+    self.init(source, reading: nil)
+  }
+
+  public init(_ source: String, reading: Reading?) {
+    self.reading = reading
     var result: [Block] = []
     var lines = source.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
       .map(String.init)[...]
@@ -60,17 +68,29 @@ public struct Markdown: View {
   }
   public var body: some View {
     let v = theme.vars
-    VStack(alignment: .leading, spacing: v.spacing2) {
+    let width = reading.map { PlatformTypography.readingWidth(v, ideographic: $0 == .chinese) }
+    VStack(alignment: .leading, spacing: reading == nil ? v.spacing2 : v.spacing3) {
       ForEach(blocks.indices, id: \.self) { index in
         switch blocks[index] {
-        case .heading(let text): Text(text).font(v.titleMedium.font)
-        case .paragraph(let text): Text(text)
+        case .heading(let text):
+          if let width {
+            BalancedHeading {
+              Text(text).font(v.titleLarge.font).proseLineBox(v.titleLarge)
+            }
+            .accessibilityAddTraits(.isHeader)
+            .readingColumn(width)
+          } else {
+            Text(text).font(v.titleMedium.font)
+          }
+        case .paragraph(let text):
+          paragraph(text, v).readingColumn(width)
         case .quote(let text):
-          Text(text).foregroundStyle(v.colorContentMuted)
+          paragraph(text, v).foregroundStyle(v.colorContentMuted)
             .padding(.leading, v.spacing3).padding(.vertical, v.spacing1)
             .overlay(alignment: .leading) {
               Rectangle().fill(v.colorBorderStrong).frame(width: v.spacing05)
             }
+            .readingColumn(width)
         case .code(let language, let text):
           CodeBlock(code: text, language: language.isEmpty ? nil : language, wrap: true)
         case .task(let text, let done):
@@ -78,8 +98,9 @@ public struct Markdown: View {
             Image(systemName: done ? "checkmark.square.fill" : "square")
               .foregroundStyle(done ? v.colorPrimary[600] : v.colorContentMuted)
               .accessibilityLabel(done ? "Complete" : "Incomplete")
-            Text(text)
+            paragraph(text, v)
           }
+          .readingColumn(width)
         case .table(let rows):
           VStack(spacing: 0) {
             ForEach(rows.indices, id: \.self) { r in
@@ -98,6 +119,19 @@ public struct Markdown: View {
     .font(v.bodyMedium.font).foregroundStyle(v.colorContent)
     .frame(maxWidth: .infinity, alignment: .leading)
     .textSelection(.enabled)
+  }
+
+  @ViewBuilder
+  private func paragraph(_ text: String, _ v: ThemeVariables) -> some View {
+    if reading != nil {
+      let face = v.bodyLarge
+      // Native shaping already spaces adjacent Han and Latin runs. Keep one
+      // verbatim run for selection and avoid applying the spacing twice.
+      Text(verbatim: text).font(face.font)
+        .proseLineBox(face, lineHeight: face.size * v.readingLeading)
+    } else {
+      Text(text)
+    }
   }
 }
 
@@ -200,8 +234,8 @@ public struct Timeline: View {
                 .bottom, i == items.count - 1 ? v.spacing4 : 0)
             Circle().fill(v.ramp(item.tint)[600]).frame(width: v.spacing2, height: v.spacing2)
           }
-          Text(item.time).font(v.bodySmall.font).monospacedDigit().foregroundStyle(
-            v.colorContentMuted)
+          PlatformTypography.tabularText(item.time, face: v.bodySmall)
+            .foregroundStyle(v.colorContentMuted)
           Text(item.title).font(v.labelMedium.font).foregroundStyle(v.colorContent)
         }
         .frame(maxWidth: .infinity, minHeight: v.spacing8, alignment: .leading)
@@ -265,11 +299,11 @@ public struct Stat: View {
     VStack(alignment: .leading, spacing: v.spacing2) {
       Text(label).font(v.labelSmall.font).foregroundStyle(v.colorContentMuted)
       HStack {
-        Text(value).font(v.headlineSmall.font).foregroundStyle(v.colorContent)
+        PlatformTypography.tabularText(value, face: v.headlineSmall).foregroundStyle(v.colorContent)
         Spacer()
-        Text((change == 0 ? "" : change > 0 ? "↑ " : "↓ ") + abs(change).formatted() + "%")
-          .font(v.labelSmall.font).foregroundStyle(v.ramp(tint)[700])
-      }.monospacedDigit()
+        let delta = (change == 0 ? "" : change > 0 ? "↑ " : "↓ ") + abs(change).formatted() + "%"
+        PlatformTypography.tabularText(delta, face: v.labelSmall).foregroundStyle(v.ramp(tint)[700])
+      }
       if !samples.isEmpty { Sparkline(samples, tint: tint) }
     }
     .padding(v.spacing3).background(shape.fill(v.colorSurface)).overlay(

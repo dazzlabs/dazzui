@@ -1,6 +1,7 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/widgets.dart';
 
+import '../foundation/font_face.dart';
 import '../foundation/native_menu.dart';
 import '../foundation/widget_size.dart';
 import '../generated/theme_variables.dart';
@@ -64,6 +65,7 @@ class Select<T> extends StatefulWidget {
     this.value,
     this.onChanged,
     this.placeholder = 'Choose…',
+    this.tabular = false,
     this.size = WidgetSize.medium,
     this.state = TextFieldState.normal,
     this.tint = TextFieldTint.primary,
@@ -82,6 +84,9 @@ class Select<T> extends StatefulWidget {
   final ValueChanged<T?>? onChanged;
 
   final String placeholder;
+
+  /// Keep digits aligned when the selected value changes, e.g. a clock.
+  final bool tabular;
 
   final WidgetSize size;
 
@@ -240,8 +245,17 @@ class _SelectState<T> extends State<Select<T>> with NativeMenuOwner<Select<T>> {
   /// canvas, a conformance probe — finds first; leaving one at the ambient body
   /// size would say the select is set in a face it never chose.
   Widget _value(ThemeVariables vars, SelectOption<T>? chosen) {
+    final style = _valueStyle(vars);
+    Widget label(String text, {TextOverflow? overflow}) => widget.tabular
+        ? Text.rich(
+            style.tabularSpan(text, vars.fontCode),
+            maxLines: 1,
+            overflow: overflow,
+          )
+        : Text(text, maxLines: 1, overflow: overflow);
+
     return DefaultTextStyle.merge(
-      style: _valueStyle(vars),
+      style: style,
       child: Stack(
         alignment: AlignmentDirectional.centerStart,
         children: [
@@ -251,11 +265,10 @@ class _SelectState<T> extends State<Select<T>> with NativeMenuOwner<Select<T>> {
               maintainSize: true,
               maintainAnimation: true,
               maintainState: true,
-              child: Text(option.label, maxLines: 1),
+              child: label(option.label),
             ),
-          Text(
+          label(
             chosen?.label ?? widget.placeholder,
-            maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ],

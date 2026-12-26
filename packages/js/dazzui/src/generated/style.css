@@ -1049,6 +1049,9 @@
   --radius-none: 0;
   --radius-small: 9999px;
   --radius-tiny: var(--base-corner-xs);
+  --reading-ideographs: 40;
+  --reading-leading: 1.6;
+  --reading-zeros: 65;
   --search-field-input-width: 8.5rem;
   --segmented-control-inset: 0.1875rem;
   --shadow-2xl: 0 20px 40px 0 #111c2e21;

@@ -2288,7 +2288,26 @@ await check('font-metrics', async () => {
     path.join(directory, 'native-font-metrics.json'),
     JSON.stringify(report, null, 2)
   )
+  const remote = '/data/local/tmp/dazzui-font-metrics.png'
+  shell('uitest', 'screenCap', '-p', remote)
+  command(
+    'file',
+    'recv',
+    remote,
+    path.join(directory, 'native-font-metrics.png')
+  )
   assert.equal(report.measurements.length, 11)
+  const [ones, zeros, two, three, mixed] = report.typography
+  assert.ok(report.typography.every(row => row.width > 0 && row.height > 0))
+  assert.ok(
+    Math.abs(ones.width - zeros.width) * report.density <= 1.01,
+    'Tabular clock moved by more than one physical pixel'
+  )
+  assert.ok(
+    Math.abs(three.height - two.height - ones.height) * report.density <= 1.01,
+    'Multiline text lost its single-line interval'
+  )
+  assert.ok(mixed.height >= three.height - 1 / report.density)
   console.log(JSON.stringify(report.measurements))
 })
 

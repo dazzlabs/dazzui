@@ -24,6 +24,16 @@ use `xvfb-run -a env G_DEBUG=fatal-warnings cargo test --workspace`. GTK runs
 on the main process thread; the native test binaries deliberately do not use
 the threaded Rust test harness.
 
+To run just the CodeBlock and OTP clipboard checks, use a fresh Xvfb display
+with X11 support and `xauth` installed. This mode fails if the backend is
+not X11 or the clipboard is occupied. The full suite skips clipboard writes
+when another application owns the clipboard.
+
+```sh
+xvfb-run -a env GDK_BACKEND=x11 GTK_A11Y=none DAZZUI_CLIPBOARD_ONLY=1 \
+  cargo test --locked -p dazzui-gtk4-example --test interactions
+```
+
 ```rust,no_run
 use dazzui_gtk4::{gtk, prelude::*, *};
 

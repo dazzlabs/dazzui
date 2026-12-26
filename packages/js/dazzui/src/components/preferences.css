@@ -243,6 +243,8 @@
  * stops standing in for the pad the moment there is more than one line.
  */
 .dz-preference-row__text {
+  /* Use the available space so a final glyph can overhang its advance. */
+  flex-grow: 1;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-1);
@@ -262,7 +264,9 @@
   font-family: var(--font-ui);
   font-size: var(--label-medium-font-size);
   font-weight: var(--base-font-weight-medium);
-  line-height: var(--label-medium-line-height);
+  /* Extend the ellipsis clip into the existing padding and subtitle gap. */
+  line-height: var(--body-small-line-height);
+  margin-block: calc((1em - 1lh) / 2);
 }
 
 .dz-preference-row__subtitle {
@@ -341,6 +345,7 @@
       }
 
       > .dz-preference-row__text > .dz-preference-row__title {
+        margin-block: 0;
         font-size: var(--body-medium-font-size);
         font-weight: var(--body-medium-font-weight);
         line-height: var(--body-medium-line-height);
@@ -411,7 +416,7 @@
 }
 
 .dz-preference-row:has(.dz-preference-themes) .dz-preference-row__text {
-  flex-shrink: 0;
+  flex: none;
 }
 
 .dz-preference-themes__swatch {

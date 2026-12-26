@@ -97,12 +97,7 @@ fn axis(w: &impl IsA<gtk::Widget>, prefix: &str, names: &[&str], chosen: &str) {
 /// Styling axes update the drawing without replacing the widget or its state.
 pub trait DazzWidgetExt: IsA<gtk::Widget> {
     fn set_dazz_size(&self, size: Size) {
-        axis(
-            self,
-            "size",
-            &["small", "medium", "large"],
-            size.name(),
-        );
+        axis(self, "size", &["small", "medium", "large"], size.name());
     }
     fn set_dazz_tint(&self, tint: Tint) {
         axis(

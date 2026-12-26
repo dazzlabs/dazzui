@@ -305,6 +305,8 @@ struct FontMetricsSpecimen {
   @Consume('dazzui.theme') tokens: DazzTokens
   @State report: string = ''
   private timer: number = -1
+  private typography: string[] = ['11:11', '00:00', 'Agypqj\nAgypqj', 'Agypqj\nAgypqj\nAgypqj',
+    '同步导出设置 · Đặng Ứng dụng\n编辑器 Emoji 😄 · 导出PNG图片\nCafé ÉÅç ŷ · 128\u00a0GB']
   samples: FontMetricSample[] = [
     { text: 'Gamma', role: 'labelMedium', weight: 500, tabular: false },
     { text: 'Gamma', role: 'labelMedium', weight: 700, tabular: false },
@@ -338,7 +340,10 @@ struct FontMetricsSpecimen {
       const systemFamily = context.resourceManager.getStringSync($r('sys.string.ohos_id_text_font_family_regular').id)
       this.report = JSON.stringify({ density: ui.vp2px(1), systemFamily, fontId: context.config.fontId ?? '',
         fontScale: context.config.fontSizeScale ?? 1, fontWeightScale: context.config.fontWeightScale ?? 1,
-        config, names, faces, measurements })
+        config, names, faces, measurements, typography: this.typography.map((text: string, i: number): TypographyBox => {
+          const rect = ui.getComponentUtils().getRectangleById('typography-' + String(i))
+          return { text, width: ui.px2vp(rect.size.width), height: ui.px2vp(rect.size.height) }
+        }) })
     })
   }
   build() {
@@ -351,11 +356,20 @@ struct FontMetricsSpecimen {
             .fontFeature(sample.tabular ? '"tnum" on' : 'normal').maxLines(1)
         }
       }, (_sample: FontMetricSample, index: number): string => String(index))
+      Row({ space: 18 }) {
+        ForEach(this.typography, (sample: string, index: number) => {
+          Text(sample).id('typography-' + String(index))
+            .fontSize(this.tokens.fontSize(this.tokens.type('bodyMedium').size))
+            .lineHeight(this.tokens.fontSize(this.tokens.type('bodyMedium').leading))
+            .fontFeature(index < 2 ? '"tnum" on' : 'normal')
+        }, (sample: string): string => sample)
+      }
       Text(this.report).id('font-metrics-report').fontSize(10).maxLines(5)
     }.alignItems(HorizontalAlign.Start).margin(64)
   }
 }
 
+interface TypographyBox { text: string; width: number; height: number }
 interface FontMetricSample { text: string; role: string; weight: number; tabular: boolean }
 interface FontMetricResult { text: string; size: number; weight: number; tabular: boolean; measured: number; actual: number }
 

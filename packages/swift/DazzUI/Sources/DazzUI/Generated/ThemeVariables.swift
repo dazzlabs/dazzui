@@ -193,6 +193,9 @@ public struct ThemeVariables: Sendable {
     var optionCardDescriptionLeading: CGFloat
     var formFieldHintLeading: CGFloat
     var preferencesDescriptionLeading: CGFloat
+    var readingLeading: CGFloat
+    var readingIdeographs: Int
+    var readingZeros: Int
     var toastMessageLineHeight: CGFloat
     var toastNoticeDuration: Double
     var toastActionDuration: Double
@@ -436,6 +439,9 @@ public struct ThemeVariables: Sendable {
       optionCardDescriptionLeading: CGFloat,
       formFieldHintLeading: CGFloat,
       preferencesDescriptionLeading: CGFloat,
+      readingLeading: CGFloat,
+      readingIdeographs: Int,
+      readingZeros: Int,
       toastMessageLineHeight: CGFloat,
       toastNoticeDuration: Double,
       toastActionDuration: Double,
@@ -638,6 +644,9 @@ public struct ThemeVariables: Sendable {
       self.optionCardDescriptionLeading = optionCardDescriptionLeading
       self.formFieldHintLeading = formFieldHintLeading
       self.preferencesDescriptionLeading = preferencesDescriptionLeading
+      self.readingLeading = readingLeading
+      self.readingIdeographs = readingIdeographs
+      self.readingZeros = readingZeros
       self.toastMessageLineHeight = toastMessageLineHeight
       self.toastNoticeDuration = toastNoticeDuration
       self.toastActionDuration = toastActionDuration
@@ -843,6 +852,9 @@ public struct ThemeVariables: Sendable {
         optionCardDescriptionLeading: optionCardDescriptionLeading,
         formFieldHintLeading: formFieldHintLeading,
         preferencesDescriptionLeading: preferencesDescriptionLeading,
+        readingLeading: readingLeading,
+        readingIdeographs: readingIdeographs,
+        readingZeros: readingZeros,
         toastMessageLineHeight: toastMessageLineHeight,
         toastNoticeDuration: toastNoticeDuration,
         toastActionDuration: toastActionDuration,
@@ -1083,6 +1095,9 @@ public struct ThemeVariables: Sendable {
     optionCardDescriptionLeading: CGFloat = 1.5,
     formFieldHintLeading: CGFloat = 1.6,
     preferencesDescriptionLeading: CGFloat = 1.7,
+    readingLeading: CGFloat = 1.6,
+    readingIdeographs: Int = 40,
+    readingZeros: Int = 65,
     toastMessageLineHeight: CGFloat = 1.4,
     toastNoticeDuration: Double = 5.0,
     toastActionDuration: Double = 8.0,
@@ -1321,6 +1336,9 @@ public struct ThemeVariables: Sendable {
       optionCardDescriptionLeading: optionCardDescriptionLeading,
       formFieldHintLeading: formFieldHintLeading,
       preferencesDescriptionLeading: preferencesDescriptionLeading,
+      readingLeading: readingLeading,
+      readingIdeographs: readingIdeographs,
+      readingZeros: readingZeros,
       toastMessageLineHeight: toastMessageLineHeight,
       toastNoticeDuration: toastNoticeDuration,
       toastActionDuration: toastActionDuration,
@@ -2546,6 +2564,27 @@ public struct ThemeVariables: Sendable {
       storage.preferencesDescriptionLeading = newValue
     }
   }
+  public var readingLeading: CGFloat {
+    get { storage.readingLeading }
+    set {
+      ensureUnique()
+      storage.readingLeading = newValue
+    }
+  }
+  public var readingIdeographs: Int {
+    get { storage.readingIdeographs }
+    set {
+      ensureUnique()
+      storage.readingIdeographs = newValue
+    }
+  }
+  public var readingZeros: Int {
+    get { storage.readingZeros }
+    set {
+      ensureUnique()
+      storage.readingZeros = newValue
+    }
+  }
   public var toastMessageLineHeight: CGFloat {
     get { storage.toastMessageLineHeight }
     set {
@@ -3340,6 +3379,9 @@ public struct ThemeVariables: Sendable {
       optionCardDescriptionLeading: optionCardDescriptionLeading,
       formFieldHintLeading: formFieldHintLeading,
       preferencesDescriptionLeading: preferencesDescriptionLeading,
+      readingLeading: readingLeading,
+      readingIdeographs: readingIdeographs,
+      readingZeros: readingZeros,
       toastMessageLineHeight: toastMessageLineHeight,
       toastNoticeDuration: toastNoticeDuration,
       toastActionDuration: toastActionDuration,

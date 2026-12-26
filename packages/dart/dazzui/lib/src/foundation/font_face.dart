@@ -84,4 +84,40 @@ extension FontFaceTextStyle on TextStyle {
       fontFamilyFallback: face.fallback,
     );
   }
+
+  /// Style for a run of digits. Even with tnum, Arial kerns adjacent ones.
+  /// The macOS embedder also leaves SF Pro's 1 and 7 proportional, so use
+  /// the theme's complete code stack (SF Mono may need its Menlo fallback).
+  TextStyle tabularDigits(FontFace code) {
+    final useCode =
+        !kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.macOS &&
+        (fontFamily == null || fontFamily!.startsWith('SF Pro'));
+    return (useCode ? inFace(code) : this).copyWith(
+      fontFeatures: [
+        for (final feature in fontFeatures ?? const <FontFeature>[])
+          if (feature.feature != 'tnum' &&
+              feature.feature != 'pnum' &&
+              feature.feature != 'kern')
+            feature,
+        const FontFeature.tabularFigures(),
+        const FontFeature.disable('kern'),
+      ],
+    );
+  }
+
+  /// Give only ASCII digit runs fixed advances. Month names, punctuation,
+  /// separators and localized labels retain the original face and kerning.
+  TextSpan tabularSpan(String text, FontFace code) {
+    final digits = tabularDigits(code);
+    return TextSpan(
+      style: this,
+      children: [
+        for (final run in _runs.allMatches(text))
+          TextSpan(text: run[0], style: run[1] == null ? null : digits),
+      ],
+    );
+  }
+
+  static final _runs = RegExp(r'([0-9]+)|[^0-9]+');
 }

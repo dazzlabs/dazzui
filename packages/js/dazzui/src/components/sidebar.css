@@ -768,6 +768,7 @@
   font-size: var(--caption-small-font-size);
   font-weight: var(--label-medium-font-weight);
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
   pointer-events: none;
   user-select: none;
   transition:

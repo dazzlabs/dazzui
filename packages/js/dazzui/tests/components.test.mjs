@@ -4,7 +4,17 @@ import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import test from 'node:test'
 
-import { computeTreeCheckCounts, DRAWN_THEME_FAMILIES } from '../dist/index.js'
+import { Dialog as BaseDialog } from '@base-ui/react/dialog'
+import { createElement as h } from 'react'
+import {
+  computeTreeCheckCounts,
+  DialogHeader,
+  DRAWN_THEME_FAMILIES,
+  Heading,
+  PreferenceRow,
+  PreferenceSection,
+  Text,
+} from '../dist/index.js'
 
 const pkgRoot = resolve(import.meta.dirname, '..')
 const requireFromExample = createRequire(
@@ -543,4 +553,215 @@ test('Chromium regression tests for D3 (checked submenu), D4 (danger contrast), 
     return [...window.regFixture.sidebarEvents]
   })
   assert.deepEqual(keyEvents, [false])
+})
+
+test('Ellipsized dialog and preference titles keep accents and descenders', async t => {
+  const browser = await launchBrowser()
+  if (!browser) return t.skip('No Chromium executable available')
+  t.after(() => browser.close())
+
+  const { renderToStaticMarkup } = requireFromExample('react-dom/server')
+  const props = {
+    title: 'Agypqj  Café ÉÅç ŷ  Đặng Ứng dụng  导出PNG',
+    subtitle: 'Subtitle',
+  }
+  const icon = h('i', { style: { width: 20, height: 20 } })
+  const dialog = side =>
+    h(BaseDialog.Root, null, h(DialogHeader, { ...props, [side]: icon }))
+  const markup = renderToStaticMarkup(
+    h(
+      'main',
+      null,
+      dialog('leading'),
+      dialog('trailing'),
+      h(PreferenceRow, { title: 'Café ÉÅç ŷ', subtitle: 'Files' }),
+      h(PreferenceSection, { variant: 'grouped' }, h(PreferenceRow, props))
+    )
+  )
+
+  for (const deviceScaleFactor of [1, 2]) {
+    const page = await browser.newPage({
+      viewport: { width: 540, height: 260 },
+      deviceScaleFactor,
+    })
+    await page.setContent(`<!doctype html><html lang="zh-CN" data-theme="cobalt-light">
+      <body style="margin:0">${markup}</body></html>`)
+    for (const file of ['src/generated/style.css', 'dist/components.css']) {
+      await page.addStyleTag({ path: resolve(pkgRoot, file) })
+    }
+    // Remove just the clip on the same page. This compares the actual glyphs
+    // without depending on a golden image or a particular system font.
+    const titles = page.locator('.dz-dialog__title, .dz-preference-row__title')
+    const clipped = await page.screenshot()
+    const override = await page.addStyleTag({
+      content:
+        '.dz-dialog__title, .dz-preference-row__title { overflow: visible !important }',
+    })
+    const visible = await page.screenshot()
+    assert.ok(
+      clipped.equals(visible),
+      `missing title ink at ${deviceScaleFactor}x`
+    )
+    await override.evaluate(el => el.remove())
+
+    const metrics = await titles.evaluateAll(nodes =>
+      nodes.map(node => [
+        getComputedStyle(node).lineHeight,
+        node.closest('.dz-dialog__header, .dz-preference-row').offsetHeight,
+      ])
+    )
+    assert.deepEqual(metrics.slice(0, 3), [
+      ['18px', 56],
+      ['18px', 56],
+      ['18px', 43],
+    ])
+    assert.equal(metrics[3][0], '20px')
+
+    await titles.evaluateAll(nodes => {
+      for (const el of nodes) el.textContent = 'Long project name '.repeat(8)
+    })
+    await page.setViewportSize({ width: 180, height: 260 })
+    const truncated = await titles.evaluateAll(nodes =>
+      nodes.every(el => {
+        const s = getComputedStyle(el)
+        return (
+          el.scrollWidth > el.clientWidth &&
+          s.overflow === 'hidden' &&
+          s.textOverflow === 'ellipsis' &&
+          s.whiteSpace === 'nowrap'
+        )
+      })
+    )
+    assert.ok(truncated, 'narrow titles should still ellipsize')
+    await page.close()
+  }
+})
+
+test('Markdown reading columns leave code, tables and compact Markdown unchanged', async t => {
+  const browser = await launchBrowser()
+  if (!browser) return t.skip('No Chromium executable available')
+  t.after(() => browser.close())
+  const { Markdown } = await import('../dist/extras.js')
+  const { renderToStaticMarkup } = requireFromExample('react-dom/server')
+  const source = [
+    '# Title',
+    '已导出3个PNG文件',
+    '> Quote',
+    '- [ ] Task',
+    '|Key|Value|',
+    '|A|B|',
+    '```',
+    'sync文件',
+    '```',
+  ].join('\n')
+  const page = await browser.newPage()
+  const render = props =>
+    renderToStaticMarkup(h(Markdown, { source, ...props }))
+  await page.setContent(`<!doctype html><html lang="zh-CN"><body>
+    ${render({})}${render({ reading: true })}${render({ reading: true, lang: 'en' })}</body></html>`)
+  for (const file of [
+    'src/generated/style.css',
+    'dist/components.css',
+    'src/extras.css',
+  ]) {
+    await page.addStyleTag({ path: resolve(pkgRoot, file) })
+  }
+  const [normal, zh, en] = await page
+    .locator('.dz-markdown')
+    .evaluateAll(articles =>
+      articles.map(el => {
+        const style = sel => getComputedStyle(el.querySelector(sel))
+        const ruler = document.createElement('span')
+        ruler.style.position = 'absolute'
+        ruler.style.width = el.matches(':lang(zh)') ? '40ic' : '65ch'
+        el.append(ruler)
+        const expectedWidth = getComputedStyle(ruler).width
+        ruler.remove()
+        return {
+          expectedWidth,
+          width: style('p').width,
+          size: style('p').fontSize,
+          spacing: style('p').textAutospace,
+          wrap: style('h2').textWrapStyle,
+          code: style('code').fontSize,
+          wide: ['table', '.dz-code-block'].every(
+            sel => el.querySelector(sel).offsetWidth === el.offsetWidth
+          ),
+          leading: ['p', 'blockquote', 'label'].map(
+            sel => style(sel).lineHeight
+          ),
+        }
+      })
+    )
+  assert.equal(normal.size, '13px')
+  assert.equal(normal.spacing, 'no-autospace')
+  assert.equal(zh.spacing, 'normal')
+  assert.equal(en.spacing, 'no-autospace')
+  for (const reading of [zh, en]) {
+    assert.equal(reading.width, reading.expectedWidth)
+    assert.equal(reading.size, '15px')
+    assert.deepEqual(reading.leading, ['24px', '24px', '24px'])
+    assert.equal(reading.wrap, 'balance')
+    assert.equal(reading.code, normal.code)
+    assert.ok(reading.wide)
+  }
+  await page.setViewportSize({ width: 320, height: 800 })
+  assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth))
+})
+
+test('tabular text, headings and date values keep Arial pair advances', async t => {
+  const browser = await launchBrowser()
+  if (!browser) return t.skip('No Chromium executable available')
+  t.after(() => browser.close())
+  const page = await browser.newPage()
+  const { renderToStaticMarkup } = requireFromExample('react-dom/server')
+  const style = { fontFamily: 'Arial' }
+  const markup = renderToStaticMarkup(
+    h(
+      'main',
+      null,
+      h(Text, { style }, 'AV'),
+      h(Text, { style, tabularNums: true }, '11:11'),
+      h(Heading, { style, tabularNums: true }, '11:11'),
+      h(
+        'button',
+        { className: 'dz-date-range-picker__trigger' },
+        h('span', { className: 'dz-select__value', style }, '11:11')
+      ),
+      h('span', { className: 'dz-pill-tabs__count', style }, '1111')
+    )
+  )
+  await page.setContent('<!doctype html>' + markup)
+  for (const file of ['src/generated/style.css', 'dist/components.css'])
+    await page.addStyleTag({ path: resolve(pkgRoot, file) })
+  const [plain, ...numeric] = await page
+    .locator('main span, main h2')
+    .evaluateAll(nodes =>
+      nodes.map(node => {
+        const width = text => {
+          node.textContent = text
+          const range = document.createRange()
+          range.selectNodeContents(node)
+          return range.getBoundingClientRect().width
+        }
+        const css = getComputedStyle(node)
+        return [
+          css.fontKerning,
+          css.fontVariantNumeric,
+          width('11:11'),
+          width('00:00'),
+          width('1,111.11'),
+          width('2,408.00'),
+        ]
+      })
+    )
+  assert.notEqual(plain[0], 'none')
+  assert.equal(numeric.length, 4)
+  for (const [kern, figures, ones, zeros, amount, other] of numeric) {
+    assert.equal(kern, 'none')
+    assert.equal(figures, 'tabular-nums')
+    assert.ok(ones > 0)
+    assert.equal(ones, zeros)
+    assert.equal(amount, other)
+  }
 })

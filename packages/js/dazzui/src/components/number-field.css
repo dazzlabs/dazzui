@@ -27,6 +27,7 @@
   font: inherit;
   /* Figures that do not reflow the row as the stepper runs. */
   font-variant-numeric: tabular-nums;
+  font-kerning: none;
 }
 
 .dz-number-field__input::placeholder {
