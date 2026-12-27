@@ -6,10 +6,11 @@ func arkUIVectorIcon(
   size: Double,
   tone: MobileTone?,
   description: String?,
-  context: ArkUIRenderContext
+  context: ArkUIRenderContext,
+  tint: UInt32? = nil
 ) -> SwiftArkUI.VectorIcon {
   let glyph = MobileVectorGlyph.resolve(name, pack: context.iconPack)
-  let explicitColor = tone.map { context.toneColor($0) }
+  let explicitColor = tint ?? tone.map { context.toneColor($0) }
   if glyph.isStroked {
     let scaledStroke = glyph.viewBox > 0 ? max(glyph.strokeWidth * (size / glyph.viewBox), 1.5) : 2.0
     return SwiftArkUI.VectorIcon(

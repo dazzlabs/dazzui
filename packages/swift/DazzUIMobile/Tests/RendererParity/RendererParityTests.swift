@@ -552,6 +552,126 @@ final class RendererParityTests: XCTestCase {
       tabClick: ComposePropID.onClick
     )
   }
+
+  func testAvatarInitialsIconAndBadgeOverlay() throws {
+    let session = ComposeSession {
+      DazzUIMobile.VStack {
+        DazzUIMobile.Avatar(
+          name: "Alice Chen",
+          size: .large,
+          shape: .circle,
+          tone: .accent,
+          badge: AvatarBadge(icon: .check, tone: .success, accessibilityLabel: "Trusted")
+        )
+        DazzUIMobile.Avatar(
+          name: "Office Node",
+          icon: .grid,
+          size: .small,
+          shape: .rounded,
+          tone: .warning,
+          badge: AvatarBadge(tone: .danger)
+        )
+      }.mobileTheme(.cobalt, isDark: false)
+    }
+    defer { session.close() }
+    let root = try XCTUnwrap(session.render().root)
+    XCTAssertTrue(root.contains("AC"))
+    let icons = root.nodes(ComposeKindID.vectorIcon)
+    XCTAssertEqual(icons.count, 2)
+    XCTAssertEqual(icons.first?.prop(ComposePropID.contentDescription), .string("Trusted"))
+    XCTAssertEqual(icons.last?.prop(ComposePropID.contentDescription), .string("Office Node"))
+    let bordered = root.nodes(ComposeKindID.box).filter { box in
+      box.modifiers.contains { $0.modifierId == ComposeModifierID.border }
+    }
+    XCTAssertEqual(bordered.count, 2)
+    let clips = root.nodes(ComposeKindID.box).compactMap { box -> Double? in
+      guard let op = box.modifiers.first(where: { $0.modifierId == ComposeModifierID.clipRounded }),
+            case .double(let radius) = op.args.first else { return nil }
+      return radius
+    }
+    XCTAssertTrue(clips.contains(28))
+    XCTAssertTrue(clips.contains(8))
+  }
+
+  func testIconButtonVariantsAndUnreadBadge() throws {
+    var taps = 0
+    let session = ComposeSession {
+      DazzUIMobile.HStack {
+        DazzUIMobile.IconButton(.bell, accessibilityLabel: "Alerts", variant: .borderless, tone: .neutral, badgeCount: 120) {
+          taps += 1
+        }
+        DazzUIMobile.IconButton(.sync, accessibilityLabel: "Sync", variant: .tinted, tone: .info, badgeCount: 0) {}
+        DazzUIMobile.IconButton(.check, accessibilityLabel: "Approve", variant: .circular, tone: .success) {}
+        DazzUIMobile.IconButton(.close, accessibilityLabel: "Close", variant: .circular, tone: .neutral) {}
+          .disabled(true)
+      }.mobileTheme(.lime, isDark: false)
+    }
+    defer { session.close() }
+    let root = try XCTUnwrap(session.render().root)
+    let buttons = root.nodes(ComposeKindID.iconButton)
+    XCTAssertEqual(buttons.count, 4)
+    XCTAssertEqual(buttons[0].prop(ComposePropID.variant), .enumCode(SwiftCompose.IconButtonVariant.standard.rawValue))
+    XCTAssertEqual(buttons[1].prop(ComposePropID.variant), .enumCode(SwiftCompose.IconButtonVariant.tonal.rawValue))
+    XCTAssertEqual(buttons[2].prop(ComposePropID.variant), .enumCode(SwiftCompose.IconButtonVariant.filled.rawValue))
+    XCTAssertEqual(buttons[3].prop(ComposePropID.variant), .enumCode(SwiftCompose.IconButtonVariant.outlined.rawValue))
+    XCTAssertEqual(buttons[3].prop(ComposePropID.enabled), .bool(false))
+    let badges = root.nodes(ComposeKindID.badge)
+    XCTAssertEqual(badges.count, 1)
+    XCTAssertEqual(badges.first?.prop(ComposePropID.text), .string("99+"))
+    try buttons[0].send(ComposePropID.onClick, nil, to: session)
+    XCTAssertEqual(taps, 1)
+  }
+
+  func testBadgeVariantsAndLeadingIcon() throws {
+    let session = ComposeSession {
+      DazzUIMobile.HStack {
+        DazzUIMobile.Badge("Tinted", tone: .accent, variant: .tinted)
+        DazzUIMobile.Badge("Filled", tone: .success, variant: .filled)
+        DazzUIMobile.Badge("Outlined", tone: .warning, variant: .outlined)
+        DazzUIMobile.Badge("Trusted", tone: .success, icon: .check, variant: .tinted)
+      }.mobileTheme(.cobalt, isDark: false)
+    }
+    defer { session.close() }
+    let root = try XCTUnwrap(session.render().root)
+    let nativeBadges = root.nodes(ComposeKindID.badge)
+    XCTAssertEqual(nativeBadges.count, 2)
+    XCTAssertEqual(nativeBadges[0].prop(ComposePropID.text), .string("Tinted"))
+    XCTAssertEqual(nativeBadges[1].prop(ComposePropID.text), .string("Filled"))
+    XCTAssertNotEqual(
+      nativeBadges[0].prop(ComposePropID.containerColor),
+      nativeBadges[1].prop(ComposePropID.containerColor)
+    )
+    let outlined = root.nodes(ComposeKindID.row).last { $0.contains("Outlined") }
+    XCTAssertNotNil(outlined?.modifiers.first { $0.modifierId == ComposeModifierID.border })
+    XCTAssertFalse(outlined?.modifiers.contains { $0.modifierId == ComposeModifierID.background } ?? true)
+    let withIcon = try XCTUnwrap(root.nodes(ComposeKindID.row).last { $0.contains("Trusted") })
+    XCTAssertEqual(withIcon.nodes(ComposeKindID.vectorIcon).count, 1)
+  }
+
+  func testButtonFullWidthAndShapeOptions() throws {
+    let session = ComposeSession {
+      DazzUIMobile.VStack {
+        DazzUIMobile.Button("Capsule CTA") {}
+          .mobileButtonStyle(.filled, fullWidth: true, shape: .capsule)
+        DazzUIMobile.Button("Rounded") {}
+          .mobileButtonStyle(.tonal, fullWidth: false, shape: .rounded)
+      }
+    }
+    defer { session.close() }
+    let root = try XCTUnwrap(session.render().root)
+    let buttons = root.nodes(ComposeKindID.button)
+    XCTAssertEqual(buttons.count, 2)
+    XCTAssertTrue(buttons[0].modifiers.contains { $0.modifierId == ComposeModifierID.fillMaxWidth })
+    XCTAssertEqual(
+      buttons[0].modifiers.first { $0.modifierId == ComposeModifierID.clipRounded }?.args.first,
+      .double(999)
+    )
+    XCTAssertFalse(buttons[1].modifiers.contains { $0.modifierId == ComposeModifierID.fillMaxWidth })
+    XCTAssertEqual(
+      buttons[1].modifiers.first { $0.modifierId == ComposeModifierID.clipRounded }?.args.first,
+      .double(12)
+    )
+  }
   #endif
 
   #if DAZZ_PROBE_ARKUI
@@ -910,6 +1030,135 @@ final class RendererParityTests: XCTestCase {
       disclosure: ArkUIKindID.row,
       tabItem: ArkUIKindID.tabs,
       tabClick: ArkUIPropID.onChange
+    )
+  }
+
+  func testAvatarInitialsIconAndBadgeOverlay() throws {
+    let session = ArkUISession {
+      DazzUIMobile.VStack {
+        DazzUIMobile.Avatar(
+          name: "Alice Chen",
+          size: .large,
+          shape: .circle,
+          tone: .accent,
+          badge: AvatarBadge(icon: .check, tone: .success, accessibilityLabel: "Trusted")
+        )
+        DazzUIMobile.Avatar(
+          name: "Office Node",
+          icon: .grid,
+          size: .small,
+          shape: .rounded,
+          tone: .warning,
+          badge: AvatarBadge(tone: .danger)
+        )
+      }.mobileTheme(.cobalt, isDark: false)
+    }
+    defer { session.close() }
+    let root = try XCTUnwrap(session.render().root)
+    XCTAssertTrue(root.contains("AC"))
+    let icons = root.nodes(ArkUIKindID.vectorIcon)
+    XCTAssertEqual(icons.count, 2)
+    XCTAssertEqual(icons.first?.prop(ArkUIPropID.contentDescription), .string("Trusted"))
+    XCTAssertEqual(icons.last?.prop(ArkUIPropID.contentDescription), .string("Office Node"))
+    let bordered = root.nodes(ArkUIKindID.stack).filter { stack in
+      stack.modifiers.contains { $0.modifierId == ArkUIModifierID.border }
+    }
+    XCTAssertEqual(bordered.count, 2)
+    let radii = root.nodes(ArkUIKindID.stack).compactMap { stack -> Double? in
+      guard let op = stack.modifiers.first(where: { $0.modifierId == ArkUIModifierID.borderRadius }),
+            case .double(let radius) = op.args.first else { return nil }
+      return radius
+    }
+    XCTAssertTrue(radii.contains(28))
+    XCTAssertTrue(radii.contains(8))
+  }
+
+  func testIconButtonVariantsAndUnreadBadge() throws {
+    var taps = 0
+    let session = ArkUISession {
+      DazzUIMobile.HStack {
+        DazzUIMobile.IconButton(.bell, accessibilityLabel: "Alerts", variant: .borderless, tone: .neutral, badgeCount: 120) {
+          taps += 1
+        }
+        DazzUIMobile.IconButton(.sync, accessibilityLabel: "Sync", variant: .tinted, tone: .info, badgeCount: 0) {}
+        DazzUIMobile.IconButton(.check, accessibilityLabel: "Approve", variant: .circular, tone: .success) {}
+        DazzUIMobile.IconButton(.close, accessibilityLabel: "Close", variant: .circular, tone: .neutral) {}
+          .disabled(true)
+      }.mobileTheme(.lime, isDark: false)
+    }
+    defer { session.close() }
+    let root = try XCTUnwrap(session.render().root)
+    let buttons = root.nodes(ArkUIKindID.iconButton)
+    XCTAssertEqual(buttons.count, 4)
+    XCTAssertEqual(buttons[0].prop(ArkUIPropID.buttonStyle), .enumCode(SwiftArkUI.ButtonStyle.textual.rawValue))
+    XCTAssertEqual(buttons[1].prop(ArkUIPropID.buttonStyle), .enumCode(SwiftArkUI.ButtonStyle.normal.rawValue))
+    XCTAssertEqual(buttons[2].prop(ArkUIPropID.buttonStyle), .enumCode(SwiftArkUI.ButtonStyle.emphasized.rawValue))
+    XCTAssertEqual(buttons[3].prop(ArkUIPropID.buttonStyle), .enumCode(SwiftArkUI.ButtonStyle.normal.rawValue))
+    XCTAssertEqual(buttons[3].prop(ArkUIPropID.enabled), .bool(false))
+    XCTAssertTrue(buttons[3].modifiers.contains { $0.modifierId == ArkUIModifierID.opacity })
+    let badges = root.nodes(ArkUIKindID.badge)
+    XCTAssertEqual(badges.count, 1)
+    XCTAssertEqual(badges.first?.prop(ArkUIPropID.count), .int(120))
+    XCTAssertEqual(badges.first?.prop(ArkUIPropID.maxCount), .int(99))
+    XCTAssertEqual(badges.first?.prop(ArkUIPropID.position), .enumCode(SwiftArkUI.BadgePosition.rightTop.rawValue))
+    try buttons[0].send(ArkUIPropID.onClick, nil, to: session)
+    XCTAssertEqual(taps, 1)
+  }
+
+  func testBadgeVariantsAndLeadingIcon() throws {
+    let scheme = ThemeFamily.cobalt.arkUIColorScheme(isDark: false)
+    let session = ArkUISession {
+      DazzUIMobile.HStack {
+        DazzUIMobile.Badge("Tinted", tone: .accent, variant: .tinted)
+        DazzUIMobile.Badge("Filled", tone: .accent, variant: .filled)
+        DazzUIMobile.Badge("Outlined", tone: .warning, variant: .outlined)
+        DazzUIMobile.Badge("Trusted", tone: .success, icon: .check, variant: .tinted)
+      }.mobileTheme(.cobalt, isDark: false)
+    }
+    defer { session.close() }
+    let root = try XCTUnwrap(session.render().root)
+    let tinted = try XCTUnwrap(root.nodes(ArkUIKindID.text).first { $0.contains("Tinted") })
+    let filled = try XCTUnwrap(root.nodes(ArkUIKindID.text).first { $0.contains("Filled") })
+    let outlined = try XCTUnwrap(root.nodes(ArkUIKindID.text).first { $0.contains("Outlined") })
+    XCTAssertEqual(
+      tinted.modifiers.first { $0.modifierId == ArkUIModifierID.backgroundColor }?.args.first,
+      .color(scheme.compEmphasizeSecondary)
+    )
+    XCTAssertEqual(tinted.prop(ArkUIPropID.fontColor), .color(scheme.fontEmphasize))
+    XCTAssertEqual(
+      filled.modifiers.first { $0.modifierId == ArkUIModifierID.backgroundColor }?.args.first,
+      .color(scheme.brand)
+    )
+    XCTAssertEqual(filled.prop(ArkUIPropID.fontColor), .color(scheme.fontOnPrimary))
+    XCTAssertNotNil(outlined.modifiers.first { $0.modifierId == ArkUIModifierID.border })
+    XCTAssertFalse(outlined.modifiers.contains { $0.modifierId == ArkUIModifierID.backgroundColor })
+    let withIcon = try XCTUnwrap(root.nodes(ArkUIKindID.row).last { $0.contains("Trusted") })
+    XCTAssertEqual(withIcon.nodes(ArkUIKindID.vectorIcon).count, 1)
+  }
+
+  func testButtonFullWidthAndShapeOptions() throws {
+    let session = ArkUISession {
+      DazzUIMobile.VStack {
+        DazzUIMobile.Button("Capsule CTA") {}
+          .mobileButtonStyle(.filled, fullWidth: true, shape: .capsule)
+        DazzUIMobile.Button("Rounded") {}
+          .mobileButtonStyle(.tonal, fullWidth: false, shape: .rounded)
+      }
+    }
+    defer { session.close() }
+    let root = try XCTUnwrap(session.render().root)
+    let buttons = root.nodes(ArkUIKindID.button)
+    XCTAssertEqual(buttons.count, 2)
+    XCTAssertEqual(buttons[0].prop(ArkUIPropID.type), .enumCode(SwiftArkUI.ButtonType.capsule.rawValue))
+    XCTAssertEqual(
+      buttons[0].modifiers.first { $0.modifierId == ArkUIModifierID.widthPercent }?.args.first,
+      .double(100)
+    )
+    XCTAssertEqual(buttons[1].prop(ArkUIPropID.type), .enumCode(SwiftArkUI.ButtonType.normal.rawValue))
+    XCTAssertFalse(buttons[1].modifiers.contains { $0.modifierId == ArkUIModifierID.widthPercent })
+    XCTAssertEqual(
+      buttons[1].modifiers.first { $0.modifierId == ArkUIModifierID.borderRadius }?.args.first,
+      .double(12)
     )
   }
   #endif

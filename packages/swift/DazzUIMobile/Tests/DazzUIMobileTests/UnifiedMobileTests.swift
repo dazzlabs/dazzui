@@ -106,6 +106,37 @@ final class UnifiedMobileTests: XCTestCase {
     }
   }
 
+  func testAvatarInitialsAndMetrics() {
+    XCTAssertEqual(Avatar.initials(of: "Alice Chen"), "AC")
+    XCTAssertEqual(Avatar.initials(of: "MacBook Pro Studio"), "MS")
+    XCTAssertEqual(Avatar.initials(of: "Alice"), "A")
+    XCTAssertEqual(Avatar.initials(of: "   "), "")
+    XCTAssertEqual(Avatar.initials(of: "李明"), "李")
+
+    XCTAssertEqual(AvatarSize.small.cornerRadius(for: .circle), 16)
+    XCTAssertEqual(AvatarSize.small.cornerRadius(for: .rounded), 8)
+    XCTAssertEqual(AvatarSize.medium.cornerRadius(for: .circle), 20)
+    XCTAssertEqual(AvatarSize.medium.cornerRadius(for: .rounded), 10)
+    XCTAssertEqual(AvatarSize.large.cornerRadius(for: .circle), 28)
+    XCTAssertEqual(AvatarSize.large.cornerRadius(for: .rounded), 14)
+
+    let badge = AvatarBadge(icon: .check, tone: .success, accessibilityLabel: "Trusted")
+    let avatar = Avatar(name: "Alice Chen", size: .large, shape: .rounded, tone: .info, badge: badge)
+    XCTAssertEqual(avatar.content, .initials("AC"))
+    XCTAssertEqual(avatar.badge?.icon, .check)
+    XCTAssertEqual(avatar.badge?.tone, .success)
+  }
+
+  func testIconButtonFormattedBadgeCount() {
+    XCTAssertNil(IconButton.formattedBadgeCount(nil))
+    XCTAssertNil(IconButton.formattedBadgeCount(0))
+    XCTAssertNil(IconButton.formattedBadgeCount(-3))
+    XCTAssertEqual(IconButton.formattedBadgeCount(1), "1")
+    XCTAssertEqual(IconButton.formattedBadgeCount(99), "99")
+    XCTAssertEqual(IconButton.formattedBadgeCount(100), "99+")
+    XCTAssertEqual(IconButton.formattedBadgeCount(250), "99+")
+  }
+
   #if canImport(SwiftUI)
   @MainActor
   func testAppleExportsUseNativeSwiftUITypes() {
@@ -257,6 +288,75 @@ final class UnifiedMobileTests: XCTestCase {
     themed.scale = 1.0
     themed.proposedSize = ProposedViewSize(width: 390, height: 844)
     XCTAssertNotNil(themed.cgImage)
+  }
+
+  @MainActor
+  func testAvatarIconButtonBadgeAndCTAButtonRenderAcrossThemes() {
+    let sample = VStack(alignment: .leading, spacing: 12) {
+      HStack(spacing: 12) {
+        Avatar(
+          name: "Alice Chen",
+          size: .small,
+          shape: .circle,
+          tone: .accent,
+          badge: AvatarBadge(tone: .success, accessibilityLabel: "Online")
+        )
+        Avatar(
+          name: "MacBook Pro",
+          icon: .grid,
+          size: .medium,
+          shape: .rounded,
+          tone: .info,
+          badge: AvatarBadge(icon: .check, tone: .success, accessibilityLabel: "Trusted")
+        )
+        Avatar(
+          name: "Office Node",
+          image: nil,
+          fallbackIcon: .warning,
+          size: .large,
+          shape: .circle,
+          tone: .warning,
+          badge: AvatarBadge(icon: .danger, tone: .danger, accessibilityLabel: "Alert")
+        )
+      }
+      HStack(spacing: 12) {
+        IconButton(.bell, accessibilityLabel: "Notifications", variant: .borderless, tone: .neutral, badgeCount: 3) {}
+        IconButton(.sync, accessibilityLabel: "Sync", variant: .tinted, tone: .accent, badgeCount: 120) {}
+        IconButton(.check, accessibilityLabel: "Approve", variant: .circular, tone: .success) {}
+        IconButton(.close, accessibilityLabel: "Dismiss", variant: .circular, tone: .neutral) {}
+          .disabled(true)
+      }
+      HStack(spacing: 8) {
+        Badge("Trusted", tone: .success, icon: .check, variant: .filled)
+        Badge("Pending", tone: .warning, icon: .warning, variant: .tinted)
+        Badge("Verify", tone: .info, icon: .info, variant: .outlined)
+        Badge("Accent", tone: .accent)
+      }
+      Button("Continue") {}
+        .mobileButtonStyle(.filled, fullWidth: true, shape: .capsule)
+      Button("Review Details") {}
+        .mobileButtonStyle(.tonal, fullWidth: true, shape: .rounded)
+      Button("Cancel") {}
+        .mobileButtonStyle(.outlined, fullWidth: true, shape: .capsule)
+      Button("Delete", role: .destructive) {}
+        .mobileButtonStyle(.filled, fullWidth: true, shape: .rounded)
+    }
+
+    let unthemed = ImageRenderer(content: sample.frame(width: 390, height: 420))
+    unthemed.scale = 1.0
+    unthemed.proposedSize = ProposedViewSize(width: 390, height: 420)
+    XCTAssertNotNil(unthemed.cgImage)
+
+    for isDark in [false, true] {
+      let themed = ImageRenderer(
+        content: sample
+          .mobileTheme(.cobalt, isDark: isDark, variant: .tinted, iconPack: isDark ? .lucide : .phosphor)
+          .frame(width: 390, height: 420)
+      )
+      themed.scale = 1.0
+      themed.proposedSize = ProposedViewSize(width: 390, height: 420)
+      XCTAssertNotNil(themed.cgImage)
+    }
   }
 
   func testVectorCommandConversionBridge() {

@@ -5,9 +5,19 @@ extension Button: View {
   public var body: some View {
     let context = ComposeRenderContext.current
     let enabled = context.isEnabled
-    let variant = composeVariant(for: context.buttonStyle ?? .filled)
+    let style = context.buttonStyle ?? .filled
+    let variant = composeVariant(for: style)
+    let modifier = buttonModifier(
+      fullWidth: context.buttonFullWidth,
+      shape: context.buttonShape
+    )
     if role == .destructive {
-      SwiftCompose.Button(variant: .outlined, enabled: enabled, onClick: action) {
+      SwiftCompose.Button(
+        variant: .outlined,
+        enabled: enabled,
+        onClick: action,
+        modifier: modifier
+      ) {
         if let title {
           SwiftCompose.Text(title, color: enabled ? context.scheme.error : nil)
         } else {
@@ -15,12 +25,36 @@ extension Button: View {
         }
       }
     } else if let title {
-      SwiftCompose.Button(title, variant: variant, enabled: enabled, onClick: action)
+      SwiftCompose.Button(
+        title,
+        variant: variant,
+        enabled: enabled,
+        modifier: modifier,
+        onClick: action
+      )
     } else {
-      SwiftCompose.Button(variant: variant, enabled: enabled, onClick: action) {
+      SwiftCompose.Button(
+        variant: variant,
+        enabled: enabled,
+        onClick: action,
+        modifier: modifier
+      ) {
         label
       }
     }
+  }
+
+  private func buttonModifier(
+    fullWidth: Bool,
+    shape: MobileButtonShape
+  ) -> ComposeModifier {
+    var modifier = ComposeModifier.empty
+    if fullWidth {
+      modifier = modifier.fillMaxWidth()
+    }
+    let radius: Double = shape == .capsule ? 999 : 12
+    modifier = modifier.clipRounded(radius)
+    return modifier
   }
 
   private func composeVariant(for style: MobileButtonStyle) -> SwiftCompose.ButtonVariant {
@@ -35,19 +69,29 @@ extension Button: View {
 
 private struct ComposeButtonStyleScope<Content: View>: View {
   let style: MobileButtonStyle
+  let fullWidth: Bool
+  let shape: MobileButtonShape
   let content: Content
 
   var body: some View {
-    ComposeScoped({ $0.buttonStyle = style }) {
+    ComposeScoped({
+      $0.buttonStyle = style
+      $0.buttonFullWidth = fullWidth
+      $0.buttonShape = shape
+    }) {
       content
     }
   }
 }
 
 public extension View {
-  /// Apply a cross-platform semantic button style on Compose.
-  func mobileButtonStyle(_ style: MobileButtonStyle) -> some View {
-    ComposeButtonStyleScope(style: style, content: self)
+  /// Apply a cross-platform semantic button style, width mode, and corner shape on Compose.
+  func mobileButtonStyle(
+    _ style: MobileButtonStyle,
+    fullWidth: Bool = false,
+    shape: MobileButtonShape = .capsule
+  ) -> some View {
+    ComposeButtonStyleScope(style: style, fullWidth: fullWidth, shape: shape, content: self)
   }
 }
 #endif
