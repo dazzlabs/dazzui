@@ -12,7 +12,7 @@ extension ListRow: View {
       leading: {
         if let leadingIcon {
           SwiftArkUI.Row(
-            modifier: .empty.padding(8).backgroundColor(context.accent.brandSoft).borderRadius(10)
+            modifier: .empty.padding(8).backgroundColor(context.scheme.compEmphasizeSecondary).borderRadius(10)
           ) {
             arkUIVectorIcon(leadingIcon, size: 20, tone: .accent, description: nil, context: context)
           }
@@ -22,7 +22,7 @@ extension ListRow: View {
       },
       trailing: {
         if let trailingBadge, !trailingBadge.isEmpty {
-          SwiftArkUI.Text(trailingBadge, fontColor: context.accent.action)
+          SwiftArkUI.Text(trailingBadge, fontColor: context.scheme.fontEmphasize)
         } else if let trailingText, !trailingText.isEmpty {
           SwiftArkUI.Text(trailingText, fontColor: context.scheme.fontSecondary)
         } else if onTap != nil {

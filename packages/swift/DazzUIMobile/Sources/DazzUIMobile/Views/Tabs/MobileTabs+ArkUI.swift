@@ -18,7 +18,7 @@ extension MobileTabs: View {
             tabIcon: {
               SwiftArkUI.Row(
                 modifier: .empty.padding(horizontal: 10, vertical: 2)
-                  .backgroundColor(choice.index == index ? context.accent.brandSoft : 0)
+                  .backgroundColor(choice.index == index ? context.scheme.compEmphasizeSecondary : 0)
                   .borderRadius(12)
               ) {
                 arkUIVectorIcon(tab.icon, size: 22, tone: nil, description: tab.title, context: context)

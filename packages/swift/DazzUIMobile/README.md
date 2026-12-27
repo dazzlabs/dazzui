@@ -83,10 +83,11 @@ For migrating from the legacy `DazzMobileNode` / `Unified/` API, see
 
 Cobalt (`.cobalt`), Lime (`.lime`), Frost (`.frost`), Graphite (`.graphite`),
 Ember (`.ember`), and Nocturne (`.nocturne`) each have light and dark palettes,
-alongside imported Omarchy theme families. The six Gallery families provide
-platform-specific surfaces for Tinted and neutral surfaces for Minimal.
-Both variants keep the family action colour. Light Lime darkens the accent
-for legibility on light backgrounds.
+alongside imported Omarchy theme families. On iOS and HarmonyOS, Tinted
+uses the desktop Gallery's paper, ink and action colours. Minimal swaps in the
+desktop neutral backgrounds, text and borders. Both variants keep the
+family action colours. Lime pairs ink with yellow-green text in light
+mode and reverses the pair in dark mode.
 
 ### Android system colours
 
@@ -134,8 +135,14 @@ node Scripts/material-palettes.mjs "$tools"
 node Scripts/material-palettes.mjs "$tools" --check
 ```
 
-ArkUI separates page and component
-backgrounds and uses a soft brand colour for list icons and selected tabs.
+### iOS and HarmonyOS
+
+Both platforms use the desktop Gallery's page surface. When that surface
+matches the card fill, the grouped page uses the desktop column colour.
+Standalone cards use the raised surface in light mode and the muted
+surface in dark mode. Theme swatches show the action colour, its
+foreground and the grouped page. ArkUI uses a translucent brand
+background for list icons and selected tabs.
 In the example, open Themes to compare swatches and preview a native sheet.
 
 On Apple platforms, `.mobileTheme` applies the selected action colour through
@@ -146,9 +153,9 @@ Existing overloads (`mobileTheme(_:colorScheme:variant:)` and
 `mobileTheme(_:isDark:variant:iconPack:)` modifier.
 
 On iOS, `.mobileGroupedList()` uses inset grouped lists with system row
-backgrounds and separators (tinting only the canvas in `.tinted` and keeping
-system backgrounds in `.minimal`). `.mobileBackground()` paints a custom
-surface and hides the scroll background when explicitly desired.
+backgrounds and separators over the grouped page for the active variant.
+`.mobileBackground()` paints a custom surface and hides the scroll background
+when explicitly desired.
 
 ## Icons
 

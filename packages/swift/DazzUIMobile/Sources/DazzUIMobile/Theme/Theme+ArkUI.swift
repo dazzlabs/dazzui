@@ -11,8 +11,6 @@ struct ArkUIRenderContext: Sendable {
   let variant: ThemeVariant
   let iconPack: MobileIconPack
   let scheme: MobileArkUIColorScheme
-  let accent: MobileAccent
-  let surfaces: ArkUISurfaces
   var isEnabled: Bool
   var insideList: Bool
   var insideColumn: Bool
@@ -33,8 +31,6 @@ struct ArkUIRenderContext: Sendable {
     self.variant = variant
     self.iconPack = iconPack
     self.scheme = family.arkUIColorScheme(isDark: isDark, variant: variant)
-    self.accent = MobileAccent(family, dark: isDark)
-    self.surfaces = .resolve(family, dark: isDark, variant: variant)
     self.isEnabled = isEnabled
     self.insideList = insideList
     self.insideColumn = insideColumn
@@ -42,7 +38,7 @@ struct ArkUIRenderContext: Sendable {
   }
 
   var divider: UInt32 {
-    isDark ? 0x38FF_FFFF : 0x2400_0000 | (scheme.fontPrimary & 0x00FF_FFFF)
+    scheme.compDivider
   }
 
   static let `default` = ArkUIRenderContext()
@@ -50,7 +46,7 @@ struct ArkUIRenderContext: Sendable {
   func cardAccent(_ accent: CardAccent) -> UInt32 {
     switch accent {
     case .family(let family):
-      return MobileAccent(family, dark: isDark).action
+      return family.arkUIColorScheme(isDark: isDark, variant: variant).brand
     case .tone(let tone):
       return toneColor(tone)
     }
@@ -59,19 +55,25 @@ struct ArkUIRenderContext: Sendable {
   func toneColor(_ tone: MobileTone) -> UInt32 {
     switch tone {
     case .neutral: return scheme.fontSecondary
-    case .accent: return accent.action
-    case .info: return accent.action
+    case .accent, .info: return scheme.brand
     case .success: return scheme.confirm
     case .warning: return scheme.warning
     case .danger: return scheme.alert
     }
   }
 
+  func textColor(_ tone: MobileTone) -> UInt32 {
+    switch tone {
+    case .accent, .info: return scheme.fontEmphasize
+    default: return toneColor(tone)
+    }
+  }
+
   func badgeColors(for tone: MobileTone) -> (container: UInt32, content: UInt32) {
     let status = MobileStatusColors(dark: isDark)
     switch tone {
-    case .neutral: return (surfaces.componentSecondary, scheme.fontPrimary)
-    case .accent: return (accent.action, accent.onAction)
+    case .neutral: return (scheme.compBackgroundSecondary, scheme.fontPrimary)
+    case .accent: return (scheme.brand, scheme.fontOnPrimary)
     case .info: return status.info
     case .success: return status.success
     case .warning: return status.warning
@@ -130,30 +132,28 @@ private struct ArkUIThemeScope<Content: View>: View {
       buttonStyle: inherited.buttonStyle
     )
     let scheme = next.scheme
-    let surfaces = next.surfaces
-    let accent = next.accent
     ArkUIScoped(context: next) {
       SwiftArkUI.Theme(
         darkMode: isDark,
-        brand: accent.action,
+        brand: scheme.brand,
         warning: scheme.warning,
         alert: scheme.alert,
         confirm: scheme.confirm,
         fontPrimary: scheme.fontPrimary,
         fontSecondary: scheme.fontSecondary,
         fontTertiary: scheme.fontTertiary,
-        fontEmphasize: accent.action,
-        fontOnPrimary: accent.onAction,
+        fontEmphasize: scheme.fontEmphasize,
+        fontOnPrimary: scheme.fontOnPrimary,
         iconPrimary: scheme.iconPrimary,
         iconSecondary: scheme.iconSecondary,
-        iconEmphasize: accent.action,
-        iconOnPrimary: accent.onAction,
-        backgroundPrimary: surfaces.page,
-        backgroundSecondary: surfaces.secondary,
-        backgroundTertiary: surfaces.tertiary,
-        compBackgroundPrimary: surfaces.card,
-        compBackgroundSecondary: surfaces.componentSecondary,
-        compBackgroundTertiary: surfaces.componentTertiary,
+        iconEmphasize: scheme.iconEmphasize,
+        iconOnPrimary: scheme.iconOnPrimary,
+        backgroundPrimary: scheme.page(dark: isDark),
+        backgroundSecondary: scheme.backgroundSecondary,
+        backgroundTertiary: scheme.compBackgroundSecondary,
+        compBackgroundPrimary: scheme.card(dark: isDark),
+        compBackgroundSecondary: scheme.compBackgroundSecondary,
+        compBackgroundTertiary: scheme.compBackgroundGray,
         compDivider: next.divider
       ) {
         content

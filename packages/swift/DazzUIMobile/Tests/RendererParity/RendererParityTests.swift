@@ -106,7 +106,8 @@ final class RendererParityTests: XCTestCase {
       for variant in ThemeVariant.allCases {
         for family in ThemeFamily.allCases {
           let m = MaterialPalette.resolve(family, dark: dark, variant: variant).surfaces
-          let h = ArkUISurfaces.resolve(family, dark: dark, variant: variant)
+          let h = family.arkUIColorScheme(isDark: dark, variant: variant)
+          let page = h.page(dark: dark)
           let levels = [
             m.surfaceContainerLowest, m.surface, m.surfaceContainerLow,
             m.surfaceContainer, m.surfaceContainerHigh, m.surfaceContainerHighest,
@@ -116,10 +117,9 @@ final class RendererParityTests: XCTestCase {
             XCTAssertTrue(dark ? a < b : a > b, family.rawValue)
           }
           XCTAssertNotEqual(m.secondaryContainer, m.surfaceContainer)
-          XCTAssertGreaterThan(luminance(h.card), luminance(h.page))
-          XCTAssertNotEqual(h.componentSecondary, h.page)
+          XCTAssertGreaterThan(luminance(h.card(dark: dark)), luminance(page), family.rawValue)
           if variant == .minimal {
-            for value in [m.surface, m.secondaryContainer, m.surfaceContainerHighest, h.page, h.card, h.componentSecondary] {
+            for value in [m.surface, m.secondaryContainer, m.surfaceContainerHighest] {
               XCTAssertEqual(value & 0x00FF_FFFF, (value & 0xFF) * 0x010101)
             }
           }
@@ -132,13 +132,17 @@ final class RendererParityTests: XCTestCase {
     for dark in [false, true] {
       for variant in ThemeVariant.allCases {
         let palettes = ThemeFamily.drawn.map { MaterialPalette.resolve($0, dark: dark, variant: variant) }
-        let pages = ThemeFamily.drawn.map { ArkUISurfaces.resolve($0, dark: dark, variant: variant) }
+        let schemes = ThemeFamily.drawn.map { $0.arkUIColorScheme(isDark: dark, variant: variant) }
+        let pages = schemes.map { $0.page(dark: dark) }
+        let cards = schemes.map { $0.card(dark: dark) }
         let expected = variant == .tinted ? ThemeFamily.drawn.count : 1
         XCTAssertEqual(Set(palettes.map { $0.accent.primary }).count, ThemeFamily.drawn.count)
         // SPRITZ may quantize two similar hues to the same individual neutral role.
         XCTAssertEqual(Set(palettes.map(\.surfaces)).count, expected)
-        XCTAssertEqual(Set(pages.map { $0.page }).count, expected)
-        XCTAssertEqual(Set(pages.map { $0.componentSecondary }).count, expected)
+        XCTAssertEqual(Set(pages).count, expected)
+        if variant == .minimal {
+          XCTAssertEqual(Set(cards).count, 1)
+        }
       }
     }
   }
@@ -613,18 +617,19 @@ final class RendererParityTests: XCTestCase {
           }
           let harmony = try XCTUnwrap(ark.render().root?.nodes(ArkUIKindID.theme).first)
           let arkColors = family.arkUIColorScheme(isDark: dark, variant: variant)
-          let colors = ArkUISurfaces.resolve(family, dark: dark, variant: variant)
-          let accent = MobileAccent(family, dark: dark)
-          XCTAssertEqual(harmony.prop(ArkUIPropID.brand), .color(accent.action))
-          XCTAssertEqual(harmony.prop(ArkUIPropID.fontOnPrimary), .color(accent.onAction))
-          XCTAssertEqual(harmony.prop(ArkUIPropID.backgroundPrimary), .color(colors.page))
-          XCTAssertEqual(harmony.prop(ArkUIPropID.backgroundSecondary), .color(colors.secondary))
-          XCTAssertEqual(harmony.prop(ArkUIPropID.backgroundTertiary), .color(colors.tertiary))
-          XCTAssertEqual(harmony.prop(ArkUIPropID.compBackgroundPrimary), .color(colors.card))
-          XCTAssertEqual(harmony.prop(ArkUIPropID.compBackgroundSecondary), .color(colors.componentSecondary))
-          XCTAssertEqual(harmony.prop(ArkUIPropID.compBackgroundTertiary), .color(colors.componentTertiary))
-          let divider: UInt32 = dark ? 0x38FF_FFFF : 0x2400_0000 | (arkColors.fontPrimary & 0x00FF_FFFF)
-          XCTAssertEqual(harmony.prop(ArkUIPropID.compDivider), .color(divider))
+          let page = arkColors.page(dark: dark)
+          let card = dark ? arkColors.compBackgroundTertiary : arkColors.compBackgroundPrimary
+          XCTAssertEqual(harmony.prop(ArkUIPropID.brand), .color(arkColors.brand))
+          XCTAssertEqual(harmony.prop(ArkUIPropID.fontOnPrimary), .color(arkColors.fontOnPrimary))
+          XCTAssertEqual(harmony.prop(ArkUIPropID.fontEmphasize), .color(arkColors.fontEmphasize))
+          XCTAssertEqual(harmony.prop(ArkUIPropID.iconEmphasize), .color(arkColors.iconEmphasize))
+          XCTAssertEqual(harmony.prop(ArkUIPropID.backgroundPrimary), .color(page))
+          XCTAssertEqual(harmony.prop(ArkUIPropID.backgroundSecondary), .color(arkColors.backgroundSecondary))
+          XCTAssertEqual(harmony.prop(ArkUIPropID.backgroundTertiary), .color(arkColors.compBackgroundSecondary))
+          XCTAssertEqual(harmony.prop(ArkUIPropID.compBackgroundPrimary), .color(card))
+          XCTAssertEqual(harmony.prop(ArkUIPropID.compBackgroundSecondary), .color(arkColors.compBackgroundSecondary))
+          XCTAssertEqual(harmony.prop(ArkUIPropID.compBackgroundTertiary), .color(arkColors.compBackgroundGray))
+          XCTAssertEqual(harmony.prop(ArkUIPropID.compDivider), .color(arkColors.compDivider))
           let group = try XCTUnwrap(harmony.nodes(ArkUIKindID.listItemGroup).first)
           let fill = group.modifiers.first { $0.modifierId == ArkUIModifierID.backgroundColor }
           XCTAssertEqual(fill?.args.first, harmony.prop(ArkUIPropID.compBackgroundPrimary))

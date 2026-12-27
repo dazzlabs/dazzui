@@ -16,6 +16,7 @@ private struct CardBody<Content: SwiftUI.View>: SwiftUI.View {
 
   @Environment(\.mobilePalette) private var palette
   @Environment(\.colorScheme) private var colorScheme
+  @Environment(\.mobileThemeVariant) private var themeVariant
   @Environment(\.mobileIconPack) private var iconPack
   @Environment(\.mobileInsideList) private var insideList
 
@@ -25,10 +26,10 @@ private struct CardBody<Content: SwiftUI.View>: SwiftUI.View {
         SwiftUI.HStack {
           if let accent {
             if case .family(let family) = accent {
-              let colors = MobileAccent(family, dark: colorScheme == .dark)
-              Circle().fill(Color(argb: colors.action)).frame(width: 16, height: 16)
-              Circle().fill(Color(argb: colors.container)).frame(width: 16, height: 16)
-              Circle().fill(Color(argb: colors.brandSoft)).frame(width: 16, height: 16)
+              let colors = family.swatchColors(for: colorScheme, variant: themeVariant)
+              swatch(colors.accent)
+              swatch(colors.onAccent)
+              swatch(colors.canvas)
             } else if case .tone(let tone) = accent {
               Circle().fill(palette.ink(for: tone)).frame(width: 10, height: 10)
             }
@@ -54,6 +55,12 @@ private struct CardBody<Content: SwiftUI.View>: SwiftUI.View {
     }
   }
 
+  private func swatch(_ color: Color) -> some SwiftUI.View {
+    Circle().fill(color)
+      .overlay(Circle().strokeBorder(palette.separator, lineWidth: 1))
+      .frame(width: 16, height: 16)
+  }
+
   @SwiftUI.ViewBuilder
   private func surface(_ inner: some SwiftUI.View) -> some SwiftUI.View {
     if insideList {
@@ -61,7 +68,7 @@ private struct CardBody<Content: SwiftUI.View>: SwiftUI.View {
     } else {
       #if os(iOS)
       let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
-      let fill = colorScheme == .dark ? Color(argb: 0xFF1C_1C1E) : .white
+      let fill = palette.cardBackground
       inner
         .padding()
         .background(fill, in: shape)

@@ -7,7 +7,7 @@ extension SwipeRow: View {
     SwiftArkUI.SwipeRow(
       startLabel: startLabel,
       endLabel: endLabel,
-      startColor: context.accent.action,
+      startColor: context.scheme.brand,
       endColor: context.scheme.alert,
       onStartAction: onStart,
       onEndAction: onEnd

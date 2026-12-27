@@ -57,12 +57,12 @@ extension Button: View {
       switch style {
       case .filled:
         modifier = modifier
-          .backgroundColor(context.accent.action)
+          .backgroundColor(context.scheme.brand)
           .borderRadius(999)
           .padding(horizontal: 16, vertical: 10)
       case .tonal:
         modifier = modifier
-          .backgroundColor(context.surfaces.componentSecondary)
+          .backgroundColor(context.scheme.compBackgroundSecondary)
           .borderRadius(999)
           .padding(horizontal: 16, vertical: 10)
       case .outlined:

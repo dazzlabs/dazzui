@@ -21,6 +21,7 @@ private struct ListRowBody: SwiftUI.View {
   let trailingText: String?
   let trailingBadge: String?
   let onTap: (() -> Void)?
+  @Environment(\.mobilePalette) private var palette
   @Environment(\.mobileIconPack) private var iconPack
 
   @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 22
@@ -28,11 +29,11 @@ private struct ListRowBody: SwiftUI.View {
   private var labels: some SwiftUI.View {
     SwiftUI.VStack(alignment: .leading, spacing: 2) {
       SwiftUI.Text(title)
-        .foregroundStyle(.primary)
+        .foregroundStyle(palette.colorContent)
       if let subtitle, !subtitle.isEmpty {
         SwiftUI.Text(subtitle)
           .font(.subheadline)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(palette.colorContentSecondary)
       }
     }
   }
@@ -52,7 +53,7 @@ private struct ListRowBody: SwiftUI.View {
       }
       SwiftUI.Spacer()
       if let trailingText, !trailingText.isEmpty {
-        SwiftUI.Text(trailingText).foregroundStyle(.secondary)
+        SwiftUI.Text(trailingText).foregroundStyle(palette.colorContentSecondary)
       } else if onTap != nil && trailingBadge == nil {
         MobileVectorIconView(name: .chevronRight, size: 15, pack: iconPack)
           .foregroundStyle(.tertiary)

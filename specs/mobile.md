@@ -128,11 +128,13 @@ selection is independent of the color scheme.
   summary for nonblank queries so the keyboard leaves room for matches.
   Clearing the query restores the summary and all categories.
 - SwiftUI supplies action tint and publishes the palette for app content.
-  Inset grouped lists keep system row backgrounds and separators. Tinted
-  lists use a family-specific grouped background for each appearance. Minimal lists keep system backgrounds and materials. Standalone
-  iOS cards use the grouped page and row colors, with a tint stroke for
-  selection. Tab images use the chosen vector pack at display scale and
-  share the action tint. Use Label to align list icons and
+  Inset grouped lists keep system row backgrounds and separators over
+  the desktop Gallery surface. Use the desktop column colour if the
+  surface matches the card fill. Standalone iOS cards use the raised
+  surface in light mode and the muted surface in dark mode, with a tint
+  stroke for selection. Themed filled buttons use the on-accent foreground.
+  Tab images use the chosen vector pack at display scale and share the
+  action tint. Use Label to align list icons and
   separators. Grouped form rows use plain text fields without a second
   border. Standalone inputs keep their rounded border.
 - Material 3 owns top app bar, navigation label and list item typography.
@@ -152,11 +154,12 @@ selection is independent of the color scheme.
   defaults. Map tonal and outlined actions to the normal style. Selection
   stays visible through a checkmark independently of accent hue.
   Follow SwiftArkUIGallery with separate three-level page and component
-  backgrounds. Plain sections draw the primary component background on
-  the ListItemGroup with the title and footer outside its card. Dividers
-  use translucent primary ink in light mode and translucent white in dark
-  mode. Use a soft brand background for list icons and the selected tab
-  icon. Keep all tab labels and icon sizes stable.
+  backgrounds. Use the same page colour and standalone card roles as iOS.
+  Plain sections draw the primary component background on the ListItemGroup
+  with the title and footer outside its card. Use the generated divider,
+  emphasis text and translucent brand colours for separators, highlighted
+  labels and icon backgrounds.
+  Keep all tab labels and icon sizes stable.
 
 On Android, the Gallery follows system appearance by default. When the
 host supplies dynamic Material colours, use its light and dark roles

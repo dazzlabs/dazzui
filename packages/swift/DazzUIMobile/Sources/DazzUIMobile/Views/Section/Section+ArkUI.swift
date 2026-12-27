@@ -42,7 +42,7 @@ private struct ArkUISectionElement: ArkUIElement {
 
       var modifier = ArkUIModifier.empty
       if grouped {
-        modifier = modifier.backgroundColor(context.surfaces.card).borderRadius(16)
+        modifier = modifier.backgroundColor(context.scheme.card(dark: context.isDark)).borderRadius(16)
         if !onlyListRows { modifier = modifier.padding(16) }
       }
       var props: [NativeProp] = [
@@ -76,7 +76,7 @@ private struct ArkUISectionElement: ArkUIElement {
           header,
           fontSize: 14,
           fontWeight: .medium,
-          fontColor: context.accent.action
+          fontColor: context.scheme.fontEmphasize
         )
       }
       content

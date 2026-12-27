@@ -17,11 +17,10 @@ extension Card: View {
             modifier: .empty.widthPercent(100).height(18)
           ) {
             if case .family(let family) = accent {
-              let colors = MobileAccent(family, dark: context.isDark)
-              let surface = ArkUISurfaces.resolve(family, dark: context.isDark, variant: context.variant)
-              swatch(colors.action)
-              swatch(colors.brandSoft)
-              swatch(surface.componentTertiary)
+              let colors = family.arkUIColorScheme(isDark: context.isDark, variant: context.variant)
+              swatch(colors.brand)
+              swatch(colors.fontOnPrimary)
+              swatch(colors.page(dark: context.isDark))
               SwiftArkUI.Row(modifier: .empty.weight(1)) {}
             } else {
               SwiftArkUI.Divider(
@@ -42,7 +41,10 @@ extension Card: View {
   }
 
   private func swatch(_ color: UInt32) -> SwiftArkUI.Row {
-    SwiftArkUI.Row(modifier: .empty.width(16).height(16).backgroundColor(color).borderRadius(8)) {}
+    SwiftArkUI.Row(
+      modifier: .empty.width(16).height(16).backgroundColor(color)
+        .border(width: 1, color: ArkUIRenderContext.current.divider).borderRadius(8)
+    ) {}
   }
 
   private var mappedVariant: SwiftArkUI.CardVariant {

@@ -10,13 +10,13 @@ extension Text: View {
         content,
         fontSize: fontSize,
         fontWeight: weight,
-        fontColor: tone.map { context.toneColor($0) } ?? defaultColor,
+        fontColor: tone.map { context.textColor($0) } ?? defaultColor,
         maxLines: maxLines
       )
     } else {
       SwiftArkUI.Text(
         content,
-        fontColor: tone.map { context.toneColor($0) },
+        fontColor: tone.map { context.textColor($0) },
         maxLines: maxLines
       )
     }

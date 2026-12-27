@@ -44,19 +44,56 @@ final class PaletteTests: XCTestCase {
     }
   }
 
-  func testGroupedCanvasSeparatesNativeRowsAndPreservesFamilyTint() throws {
-    for appearance in [ColorScheme.light, .dark] {
+  func testDefaultPaletteTracksAppearanceUntilOverridden() {
+    var environment = EnvironmentValues()
+    environment.colorScheme = .light
+    XCTAssertNil(environment.mobileButtonForeground)
+    XCTAssertEqual(environment.mobilePalette, .limeLight)
+    environment.colorScheme = .dark
+    XCTAssertEqual(environment.mobilePalette, .limeDark)
+
+    environment.mobilePalette = .cobaltDark
+    environment.colorScheme = .light
+    XCTAssertEqual(environment.mobilePalette, .cobaltDark)
+    XCTAssertEqual(environment.mobileButtonForeground, Palette.cobaltDark.onAccent)
+  }
+
+  func testDesktopRolesAcrossAppleAndHarmony() {
+    for dark in [false, true] {
+      let appearance: ColorScheme = dark ? .dark : .light
       for variant in ThemeVariant.allCases {
-        let palettes = ThemeFamily.drawn.map { $0.mobilePalette(for: appearance, variant: variant) }
-        XCTAssertEqual(Set(palettes.map { $0.grouped }).count, variant == .tinted ? 6 : 1)
-        for p in palettes {
-          let channels = try XCTUnwrap(p.grouped.cgColor?.components)
-          XCTAssertEqual(channels.count, 4)
-          let mean = channels.prefix(3).reduce(0, +) / 3
-          XCTAssertLessThan(mean, appearance == .dark ? 0.07 : 0.97)
-          if appearance == .light { XCTAssertGreaterThan(mean, 0.9) }
+        for family in ThemeFamily.drawn {
+          let apple = family.palette(for: appearance, variant: variant)
+          let ark = family.arkUIColorScheme(isDark: dark, variant: variant)
+          let card = dark ? apple.colorSurfaceMuted : apple.colorSurfaceRaised
+          let page = card == apple.colorSurface ? apple.colorSurfaceColumn : apple.colorSurface
+          XCTAssertEqual(apple.grouped, page)
+          XCTAssertEqual(apple.swatchColors.canvas, page)
+          XCTAssertEqual(apple.cardBackground, card)
+          XCTAssertEqual(Color(argb: ark.page(dark: dark)), page)
+          XCTAssertEqual(Color(argb: ark.card(dark: dark)), card)
+          XCTAssertNotEqual(card, page)
+          XCTAssertEqual(Color(argb: ark.fontPrimary), apple.colorContent)
+          XCTAssertEqual(Color(argb: ark.iconSubEmphasize), apple.accentText)
+          XCTAssertEqual(Color(argb: ark.brand), apple.accent)
+          XCTAssertEqual(Color(argb: ark.fontOnPrimary), apple.onAccent)
+          XCTAssertEqual(Color(argb: ark.compDivider), apple.separator)
+          XCTAssertEqual(family.swatchColors(for: appearance, variant: variant), apple.swatchColors)
         }
       }
+    }
+  }
+
+  func testLimeUsesInkAndAcidInBothVariants() {
+    XCTAssertEqual(Palette.limeLight.grouped, Color(argb: 0xFFFB_FAF8))
+    XCTAssertEqual(Palette.limeDark.grouped, Color(argb: 0xFF0F_141A))
+    for variant in ThemeVariant.allCases {
+      let light = ThemeFamily.lime.swatchColors(for: .light, variant: variant)
+      let dark = ThemeFamily.lime.swatchColors(for: .dark, variant: variant)
+      XCTAssertEqual(light.accent, Color(argb: 0xFF11_1C2E))
+      XCTAssertEqual(light.onAccent, Color(argb: 0xFFD6_FF3F))
+      XCTAssertEqual(dark.accent, light.onAccent)
+      XCTAssertEqual(dark.onAccent, light.accent)
     }
   }
 
@@ -67,6 +104,15 @@ final class PaletteTests: XCTestCase {
         return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
       }
       return linear(16) * 0.2126 + linear(8) * 0.7152 + linear(0) * 0.0722
+    }
+    func over(_ overlay: UInt32, _ background: UInt32) -> UInt32 {
+      let alpha = overlay >> 24
+      return [16, 8, 0].reduce(UInt32(0xFF00_0000)) { result, shift in
+        let fg = (overlay >> shift) & 255
+        let bg = (background >> shift) & 255
+        let channel = (fg * alpha + bg * (255 - alpha) + 127) / 255
+        return result | (channel << shift)
+      }
     }
     func check(_ bg: UInt32, _ fg: UInt32, _ name: String, minimum: Double = 4.5) {
       let a = luminance(bg) + 0.05
@@ -79,15 +125,11 @@ final class PaletteTests: XCTestCase {
         check(pair.container, pair.content, "Badge")
       }
       for family in ThemeFamily.drawn {
-        let accent = MobileAccent(family, dark: dark)
-        check(accent.action, accent.onAction, family.rawValue)
-        check(accent.brandSoft, accent.action, family.rawValue, minimum: 3)
-        check(accent.container, accent.onContainer, family.rawValue)
         for variant in ThemeVariant.allCases {
           let palette = MaterialPalette.resolve(family, dark: dark, variant: variant)
           let m = palette.surfaces
           let ink = palette.accent
-          let h = ArkUISurfaces.resolve(family, dark: dark, variant: variant)
+          let h = family.arkUIColorScheme(isDark: dark, variant: variant)
           check(m.secondaryContainer, m.onSecondaryContainer, family.rawValue)
           check(ink.primary, ink.onPrimary, family.rawValue)
           check(ink.primaryContainer, ink.onPrimaryContainer, family.rawValue)
@@ -98,12 +140,15 @@ final class PaletteTests: XCTestCase {
             check(background, m.onSurfaceVariant, family.rawValue)
             check(background, ink.primary, family.rawValue)
           }
-          check(h.card, accent.action, family.rawValue)
-          check(h.page, accent.action, family.rawValue)
-          let grouped = family.groupedBackground(dark: dark, variant: variant)
-          let apple = family.mobilePalette(for: dark ? .dark : .light, variant: variant)
-          XCTAssertEqual(apple.accent, Color(argb: accent.action), family.rawValue)
-          check(grouped, accent.action, family.rawValue)
+          check(h.brand, h.fontOnPrimary, family.rawValue)
+          check(h.card(dark: dark), h.brand, family.rawValue)
+          for background in [h.card(dark: dark), h.page(dark: dark)] {
+            check(background, h.fontEmphasize, family.rawValue)
+            check(background, h.iconSubEmphasize, family.rawValue)
+            let soft = over(h.compEmphasizeSecondary, background)
+            check(soft, h.brand, family.rawValue, minimum: 3)
+            check(background, h.fontPrimary, family.rawValue)
+          }
         }
       }
     }
@@ -254,7 +299,7 @@ final class PaletteTests: XCTestCase {
       let lightSwatch = family.swatchColors(for: .light)
       let darkSwatch = family.swatchColors(for: .dark)
       XCTAssertNotEqual(lightSwatch, darkSwatch, family.rawValue)
-      XCTAssertEqual(lightSwatch.accent, family.mobilePalette(for: .light, variant: .tinted).accent)
+      XCTAssertEqual(lightSwatch.accent, family.palette(for: .light, variant: .tinted).accent)
       XCTAssertEqual(
         family.swatchColors(for: .system, systemColorScheme: .dark),
         darkSwatch

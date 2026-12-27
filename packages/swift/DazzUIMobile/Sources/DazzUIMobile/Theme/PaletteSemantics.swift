@@ -123,8 +123,12 @@ public extension Palette {
   /// Translucent chrome surface for floating tab bars and navigation bars.
   var floatingChrome: Color { colorSurfaceChrome }
 
-  /// The theme's grouped canvas, separate from SwiftUI's system row material.
-  var grouped: Color { colorSurfaceGrouped }
+  /// Match desktop paper, using the column colour when cards share its fill.
+  var grouped: Color {
+    colorSurface == cardBackground ? colorSurfaceColumn : colorSurface
+  }
+
+  var cardBackground: Color { isDark ? colorSurfaceMuted : colorSurfaceRaised }
 
   /// Grouped list row background (`colorSurfaceMuted`).
   var cell: Color { colorSurfaceMuted }
@@ -190,7 +194,7 @@ public extension Palette {
   /// Swatch colour roles derived from this palette.
   var swatchColors: ThemeSwatchColors {
     ThemeSwatchColors(
-      canvas: colorCanvas,
+      canvas: grouped,
       surface: colorSurface,
       inset: colorSurfaceInset,
       border: colorBorderStrong,
@@ -198,35 +202,6 @@ public extension Palette {
       accent: accent,
       onAccent: colorOnAccent
     )
-  }
-}
-
-extension ThemeFamily {
-  func mobilePalette(for appearance: ColorScheme, variant: ThemeVariant) -> Palette {
-    var result = palette(for: appearance, variant: variant)
-    let dark = appearance == .dark
-    result.colorSurfaceGrouped = Color(argb: groupedBackground(dark: dark, variant: variant))
-    if self == .lime && !dark {
-      let lime = MobileAccent(self, dark: dark)
-      var shades = result.colorPrimary.shades
-      shades[result.nativeTintShade] = Color(argb: lime.action)
-      result.colorPrimary = ColorSwatch(shades)
-      result.colorOnAccent = Color(argb: lime.onAction)
-    }
-    return result
-  }
-
-  // SwiftUI owns the row material. Only the exposed grouped canvas is tinted.
-  func groupedBackground(dark: Bool, variant: ThemeVariant) -> UInt32 {
-    switch variant == .tinted ? self : nil {
-    case .lime: return dark ? 0xFF0A0E06 : 0xFFF1F4E9
-    case .cobalt: return dark ? 0xFF070C14 : 0xFFEDF2FA
-    case .frost: return dark ? 0xFF050F10 : 0xFFEBF4F3
-    case .graphite: return dark ? 0xFF0B0B0E : 0xFFF1F1F5
-    case .ember: return dark ? 0xFF130B08 : 0xFFFAF0EA
-    case .nocturne: return dark ? 0xFF0C0914 : 0xFFF5F2FA
-    default: return dark ? 0xFF000000 : 0xFFF2F2F7
-    }
   }
 }
 
@@ -246,7 +221,7 @@ public extension ThemeFamily {
     for colorScheme: ColorScheme,
     variant: ThemeVariant = .tinted
   ) -> ThemeSwatchColors {
-    mobilePalette(for: colorScheme, variant: variant).swatchColors
+    palette(for: colorScheme, variant: variant).swatchColors
   }
 
   /// Swatch colour roles for this family under an ``AppearanceMode``.

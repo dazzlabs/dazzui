@@ -2,7 +2,7 @@
 import SwiftUI
 
 private struct MobilePaletteKey: EnvironmentKey {
-  static let defaultValue = Palette.limeLight
+  static let defaultValue: Palette? = nil
 }
 
 private struct MobileThemeVariantKey: EnvironmentKey {
@@ -18,9 +18,11 @@ private struct MobileInsideListKey: EnvironmentKey {
 }
 
 public extension EnvironmentValues {
-  /// The ds palette installed by `mobileTheme`. Controls remain system views.
+  /// The palette installed by `mobileTheme`, defaulting to Lime in the current appearance.
   var mobilePalette: Palette {
-    get { self[MobilePaletteKey.self] }
+    get {
+      self[MobilePaletteKey.self] ?? ThemeFamily.lime.palette(for: colorScheme, variant: mobileThemeVariant)
+    }
     set { self[MobilePaletteKey.self] = newValue }
   }
 
@@ -38,6 +40,9 @@ public extension EnvironmentValues {
 }
 
 extension EnvironmentValues {
+  // Without a themed fill, SwiftUI owns both the tint and its foreground.
+  var mobileButtonForeground: Color? { self[MobilePaletteKey.self]?.onAccent }
+
   var mobileInsideList: Bool {
     get { self[MobileInsideListKey.self] }
     set { self[MobileInsideListKey.self] = newValue }
@@ -53,7 +58,7 @@ private struct MobileThemeModifier: ViewModifier {
 
   func body(content: Content) -> some View {
     let resolvedScheme = colorScheme ?? systemColorScheme
-    let palette = family.mobilePalette(for: resolvedScheme, variant: variant)
+    let palette = family.palette(for: resolvedScheme, variant: variant)
     let themed = content
       .environment(\.mobilePalette, palette)
       .environment(\.mobileThemeVariant, variant)
@@ -72,18 +77,13 @@ private struct MobileThemeModifier: ViewModifier {
 #if os(iOS)
 private struct MobileGroupedListModifier: ViewModifier {
   @Environment(\.mobilePalette) private var palette
-  @Environment(\.mobileThemeVariant) private var variant
 
   func body(content: Content) -> some View {
     content
       .listStyle(.insetGrouped)
-      .scrollContentBackground(variant == .tinted ? .hidden : .automatic)
+      .scrollContentBackground(.hidden)
       .scrollDismissesKeyboard(.interactively)
-      .background {
-        if variant == .tinted {
-          palette.grouped.ignoresSafeArea()
-        }
-      }
+      .background(palette.grouped.ignoresSafeArea())
       .environment(\.mobileInsideList, true)
   }
 }
