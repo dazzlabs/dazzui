@@ -2,14 +2,13 @@
 import SwiftArkUI
 
 func arkUIVectorIcon(
-  _ name: MobileIconName,
+  _ glyph: MobileVectorGlyph,
   size: Double,
   tone: MobileTone?,
   description: String?,
   context: ArkUIRenderContext,
   tint: UInt32? = nil
 ) -> SwiftArkUI.VectorIcon {
-  let glyph = MobileVectorGlyph.resolve(name, pack: context.iconPack)
   let explicitColor = tint ?? tone.map { context.toneColor($0) }
   if glyph.isStroked {
     let scaledStroke = glyph.viewBox > 0 ? max(glyph.strokeWidth * (size / glyph.viewBox), 1.5) : 2.0
@@ -39,10 +38,28 @@ func arkUIVectorIcon(
   }
 }
 
+func arkUIVectorIcon(
+  _ name: MobileIconName,
+  size: Double,
+  tone: MobileTone?,
+  description: String?,
+  context: ArkUIRenderContext,
+  tint: UInt32? = nil
+) -> SwiftArkUI.VectorIcon {
+  arkUIVectorIcon(
+    MobileVectorGlyph.resolve(name, pack: context.iconPack),
+    size: size,
+    tone: tone,
+    description: description,
+    context: context,
+    tint: tint
+  )
+}
+
 extension MobileIcon: View {
   public var body: some View {
     arkUIVectorIcon(
-      name,
+      resolvedGlyph(pack: ArkUIRenderContext.current.iconPack),
       size: size,
       tone: tone,
       description: description,

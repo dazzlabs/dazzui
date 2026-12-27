@@ -91,6 +91,34 @@ private struct ToggleProbeRoot: DazzUIMobile.View {
   }
 }
 
+private let testFilledCustomGlyph = MobileVectorGlyph.fromPathCommands(
+  [.move(12, 2), .line(22, 12), .line(12, 22), .line(2, 12), .close],
+  viewBox: 24,
+  isStroked: false
+)
+
+private let testStrokedCustomGlyph = MobileVectorGlyph.fromPathCommands(
+  [.move(3, 12), .line(9, 18), .line(21, 6)],
+  viewBox: 24,
+  isStroked: true,
+  strokeWidth: 2
+)
+
+private struct IconParityProbeRoot: DazzUIMobile.View {
+  let pack: MobileIconPack
+
+  var body: some DazzUIMobile.View {
+    VStack {
+      ForEach(Array(MobileIconName.allCases.enumerated()), id: \.offset) { _, name in
+        MobileIcon(name, size: 20, tone: .neutral, description: name.rawValue)
+      }
+      MobileIcon(glyph: testFilledCustomGlyph, size: 28, tone: .accent, description: "CustomFilled")
+      MobileIcon(glyph: testStrokedCustomGlyph, size: 24, tone: nil, description: "CustomStroked")
+    }
+    .mobileTheme(.cobalt, isDark: false, variant: .tinted, iconPack: pack)
+  }
+}
+
 final class RendererParityTests: XCTestCase {
   func testNativePaletteHierarchy() {
     // Compare perceived lightness. Adding RGB channels reverses the order
@@ -2052,5 +2080,81 @@ final class RendererParityTests: XCTestCase {
     let flows = try update()
     XCTAssertTrue(flows.contains("Ship Date: 2026-06-20"))
     XCTAssertTrue(flows.contains("Schedule Release"))
+  }
+
+  func testCustomGlyphAndExpandedIconsRenderAcrossBackends() throws {
+    #if DAZZ_PROBE_COMPOSE
+    let vectorKind = ComposeKindID.vectorIcon
+    let payloadProp = ComposePropID.vectorPayload
+    let sizeProp = ComposePropID.size
+    let descriptionProp = ComposePropID.contentDescription
+    let expectedAccent = ComposeRenderContext(family: .cobalt, isDark: false, variant: .tinted).toneColor(.accent)
+    #else
+    let vectorKind = ArkUIKindID.vectorIcon
+    let payloadProp = ArkUIPropID.vectorPayload
+    let sizeProp = ArkUIPropID.size
+    let descriptionProp = ArkUIPropID.contentDescription
+    let expectedAccent = ArkUIRenderContext(family: .cobalt, isDark: false, variant: .tinted).toneColor(.accent)
+    #endif
+
+    for pack in MobileIconPack.allCases {
+      #if DAZZ_PROBE_COMPOSE
+      let session = ComposeSession { IconParityProbeRoot(pack: pack) }
+      #else
+      let session = ArkUISession { IconParityProbeRoot(pack: pack) }
+      #endif
+      let host = NativeHeadlessHost(hostSchema: session.schema)
+      try host.applyBatchJSON(session.encodeBatchJSON(session.render()))
+      let root = try XCTUnwrap(host.root)
+      let nodes = root.nodes(vectorKind)
+      XCTAssertEqual(nodes.count, MobileIconName.allCases.count + 2, pack.rawValue)
+
+      for (index, name) in MobileIconName.allCases.enumerated() {
+        let expected = MobileVectorGlyph.resolve(name, pack: pack)
+        let node = nodes[index]
+        XCTAssertEqual(node.prop(descriptionProp), .string(name.rawValue))
+        guard case .vector(let payload)? = node.prop(payloadProp) else {
+          return XCTFail("Missing vector payload for \(name.rawValue)")
+        }
+        XCTAssertEqual(payload.viewBoxWidth, expected.viewBox)
+        XCTAssertEqual(payload.layers.first?.svgPath, expected.svgPath)
+        if expected.isStroked {
+          XCTAssertNil(payload.layers.first?.fillColor)
+          XCTAssertFalse(payload.layers.first?.fillCurrentContent ?? true)
+          XCTAssertNotNil(payload.layers.first?.strokeColor)
+        } else {
+          XCTAssertNotNil(payload.layers.first?.fillColor)
+          XCTAssertNil(payload.layers.first?.strokeColor)
+        }
+      }
+
+      let filledNode = nodes[MobileIconName.allCases.count]
+      XCTAssertEqual(filledNode.prop(sizeProp), .double(28))
+      XCTAssertEqual(filledNode.prop(descriptionProp), .string("CustomFilled"))
+      guard case .vector(let filledPayload)? = filledNode.prop(payloadProp),
+            let filledLayer = filledPayload.layers.first else {
+        return XCTFail("Missing filled custom glyph payload")
+      }
+      XCTAssertEqual(filledPayload.viewBoxWidth, 24)
+      XCTAssertEqual(filledLayer.svgPath, testFilledCustomGlyph.svgPath)
+      XCTAssertEqual(filledLayer.fillColor, expectedAccent)
+      XCTAssertFalse(filledLayer.fillCurrentContent)
+      XCTAssertNil(filledLayer.strokeColor)
+
+      let strokedNode = nodes[MobileIconName.allCases.count + 1]
+      XCTAssertEqual(strokedNode.prop(sizeProp), .double(24))
+      XCTAssertEqual(strokedNode.prop(descriptionProp), .string("CustomStroked"))
+      guard case .vector(let strokedPayload)? = strokedNode.prop(payloadProp),
+            let strokedLayer = strokedPayload.layers.first else {
+        return XCTFail("Missing stroked custom glyph payload")
+      }
+      XCTAssertEqual(strokedPayload.viewBoxWidth, 24)
+      XCTAssertEqual(strokedLayer.svgPath, testStrokedCustomGlyph.svgPath)
+      XCTAssertNil(strokedLayer.fillColor)
+      XCTAssertFalse(strokedLayer.fillCurrentContent)
+      XCTAssertNil(strokedLayer.strokeColor)
+      XCTAssertTrue(strokedLayer.strokeCurrentContent)
+      XCTAssertEqual(strokedLayer.strokeWidth, 2)
+    }
   }
 }

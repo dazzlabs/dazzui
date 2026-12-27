@@ -62,12 +62,20 @@ internal struct MobileVectorShape: Shape {
 }
 
 internal struct MobileVectorIconView: SwiftUI.View {
-  let name: MobileIconName
+  let glyph: MobileVectorGlyph
   let size: CGFloat
-  let pack: MobileIconPack
+
+  init(glyph: MobileVectorGlyph, size: CGFloat) {
+    self.glyph = glyph
+    self.size = size
+  }
+
+  init(name: MobileIconName, size: CGFloat, pack: MobileIconPack) {
+    self.glyph = MobileVectorGlyph.resolve(name, pack: pack)
+    self.size = size
+  }
 
   var body: some SwiftUI.View {
-    let glyph = MobileVectorGlyph.resolve(name, pack: pack)
     if glyph.isStroked {
       let scaledStroke = glyph.viewBox > 0
         ? CGFloat(glyph.strokeWidth) * (size / CGFloat(glyph.viewBox))
@@ -152,12 +160,13 @@ public extension MobileIconName {
 
 extension MobileIcon: SwiftUI.View {
   public var body: some SwiftUI.View {
-    MobileIconBody(name: name, size: size, tone: tone, description: description)
+    MobileIconBody(name: name, glyph: glyph, size: size, tone: tone, description: description)
   }
 }
 
 private struct MobileIconBody: SwiftUI.View {
-  let name: MobileIconName
+  let name: MobileIconName?
+  let glyph: MobileVectorGlyph?
   let size: Double
   let tone: MobileTone?
   let description: String?
@@ -166,9 +175,15 @@ private struct MobileIconBody: SwiftUI.View {
   @Environment(\.mobileIconPack) private var iconPack
 
   var body: some SwiftUI.View {
-    MobileVectorIconView(name: name, size: CGFloat(size), pack: iconPack)
+    let resolved = glyph ?? name.map { MobileVectorGlyph.resolve($0, pack: iconPack) }
+      ?? MobileVectorGlyph(svgPath: "")
+    let icon = MobileVectorIconView(glyph: resolved, size: CGFloat(size))
       .foregroundStyle(tone.map { palette.ink(for: $0) } ?? palette.colorContent)
-      .accessibilityLabel(description ?? name.rawValue)
+    if let label = description ?? name?.rawValue {
+      icon.accessibilityLabel(label)
+    } else {
+      icon.accessibilityHidden(true)
+    }
   }
 }
 #endif

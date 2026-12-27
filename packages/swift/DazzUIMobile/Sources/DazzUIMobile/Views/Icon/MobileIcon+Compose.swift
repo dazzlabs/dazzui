@@ -2,14 +2,13 @@
 import SwiftCompose
 
 func composeVectorIcon(
-  _ name: MobileIconName,
+  _ glyph: MobileVectorGlyph,
   size: Double,
   tone: MobileTone?,
   description: String?,
   context: ComposeRenderContext,
   tint: UInt32? = nil
 ) -> SwiftCompose.VectorIcon {
-  let glyph = MobileVectorGlyph.resolve(name, pack: context.iconPack)
   let explicitColor = tint ?? tone.map { context.toneColor($0) }
   if glyph.isStroked {
     return SwiftCompose.VectorIcon(
@@ -38,10 +37,28 @@ func composeVectorIcon(
   }
 }
 
+func composeVectorIcon(
+  _ name: MobileIconName,
+  size: Double,
+  tone: MobileTone?,
+  description: String?,
+  context: ComposeRenderContext,
+  tint: UInt32? = nil
+) -> SwiftCompose.VectorIcon {
+  composeVectorIcon(
+    MobileVectorGlyph.resolve(name, pack: context.iconPack),
+    size: size,
+    tone: tone,
+    description: description,
+    context: context,
+    tint: tint
+  )
+}
+
 extension MobileIcon: View {
   public var body: some View {
     composeVectorIcon(
-      name,
+      resolvedGlyph(pack: ComposeRenderContext.current.iconPack),
       size: size,
       tone: tone,
       description: description,
