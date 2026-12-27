@@ -5,28 +5,28 @@ public enum IconButtonVariant: String, CaseIterable, Equatable, Hashable, Sendab
   case tinted
 }
 
-/// Icon-only button displaying a semantic ``MobileIconName`` with an optional
+/// Icon-only button displaying a semantic ``IconName`` with an optional
 /// unread count badge indicator.
 public struct IconButton {
-  public let icon: MobileIconName
+  public let icon: IconName
   public let accessibilityLabel: String
   public let variant: IconButtonVariant
-  public let tone: MobileTone
+  public let tone: Tone
   public let size: Double
   public let iconSize: Double
   public let badgeCount: Int?
-  public let badgeTone: MobileTone
+  public let badgeTone: Tone
   public let action: () -> Void
 
   public init(
-    _ icon: MobileIconName,
+    _ icon: IconName,
     accessibilityLabel: String,
     variant: IconButtonVariant = .borderless,
-    tone: MobileTone = .neutral,
+    tone: Tone = .neutral,
     size: Double = 40,
     iconSize: Double = 20,
     badgeCount: Int? = nil,
-    badgeTone: MobileTone = .danger,
+    badgeTone: Tone = .danger,
     action: @escaping () -> Void
   ) {
     self.icon = icon

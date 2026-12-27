@@ -1,7 +1,7 @@
 #if DAZZ_PROBE_COMPOSE || (canImport(SwiftCompose) && !canImport(SwiftUI))
 import SwiftCompose
 
-extension MobileTabs: View {
+extension Tabs: View {
   public var body: some View {
     let context = ComposeRenderContext.current
     let choice = MobilePickerSelection(count: tabs.count, selected: selection) { selection = $0 }

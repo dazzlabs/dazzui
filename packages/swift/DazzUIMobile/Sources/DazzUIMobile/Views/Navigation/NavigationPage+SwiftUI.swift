@@ -30,8 +30,8 @@ internal struct MobilePageChrome<Content: SwiftUI.View>: SwiftUI.View {
   let largeTitle: Bool
   let toastMessage: String?
   let toastRevision: Int
-  let toastTone: MobileTone
-  let toastIcon: MobileIconName?
+  let toastTone: Tone
+  let toastIcon: IconName?
   var trailing: AnyView? = nil
   let content: () -> Content
 

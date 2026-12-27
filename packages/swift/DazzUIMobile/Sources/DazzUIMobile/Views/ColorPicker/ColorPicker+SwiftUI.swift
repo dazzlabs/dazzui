@@ -1,7 +1,7 @@
 #if !DAZZ_PROBE_COMPOSE && !DAZZ_PROBE_ARKUI && canImport(SwiftUI)
 import SwiftUI
 
-extension MobileColorPicker: SwiftUI.View {
+extension ColorPicker: SwiftUI.View {
   public var body: some SwiftUI.View {
     let opaque = Self.normalizedOpaque(selection)
     let binding = SwiftUI.Binding<CGColor>(

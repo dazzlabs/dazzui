@@ -1,7 +1,7 @@
 #if DAZZ_PROBE_ARKUI || (canImport(SwiftArkUI) && !canImport(SwiftUI))
 import SwiftArkUI
 
-extension MobileDatePicker: View {
+extension DatePicker: View {
   public var body: some View {
     let context = ArkUIRenderContext.current
     let enabled = context.isEnabled
@@ -17,11 +17,11 @@ extension MobileDatePicker: View {
       }
       SwiftArkUI.DatePicker(
         dialogLabel: compact ? summary : nil,
-        epochSeconds: MobileDateCodec.epochSeconds(fromISODate: isoDate),
+        epochSeconds: DateCodec.epochSeconds(fromISODate: isoDate),
         enabled: enabled,
         modifier: .empty.widthPercent(100),
         onDateSelected: { epochSeconds in
-          let next = MobileDateCodec.isoDate(fromEpochSeconds: epochSeconds)
+          let next = DateCodec.isoDate(fromEpochSeconds: epochSeconds)
           if enabled && next != isoDate { isoDate = next }
         }
       )

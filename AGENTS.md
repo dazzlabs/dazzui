@@ -140,7 +140,7 @@ of having no `package.json`. A package's own playground is its `example/`
   `Sources/DazzUIMobile/Theme/` owns theme modifiers and surfaces, with
   `Sources/DazzUIMobile/Theme/Generated/` holding committed output from `ds`
   (including `ThemeVariant` for `tinted` and `minimal`, plus pure-Swift
-  `MobileMaterialColorScheme` and `MobileArkUIColorScheme` tables).
+  `MaterialColorScheme` and `ArkUIColorScheme` tables).
   `Sources/DazzUIMobile/Views/<Type>/` organizes each component's public API
   alongside platform adaptations (`+SwiftUI`, `+Compose`, `+ArkUI`), directly
   aliasing native `SwiftUI` types on Apple platforms wherever APIs match
@@ -150,9 +150,9 @@ of having no `package.json`. A package's own playground is its `example/`
   (popovers, Android dropdown menus, Apple text-editor focus, toast dismissal)
   is owned by each control.
   `mobileTheme` installs the accent, palette and variant, following the OS
-  appearance by default. Icons flow through `IconProvider` / `.icons(_:)` and
-  `Icon` (plus cross-platform `MobileIcon` with embedded Phosphor and Lucide
-  vector paths and zero SF Symbols or UIKit dependency). Run
+  appearance by default. Icons flow through the unified `Icon` view (embedded
+  Phosphor and Lucide vector paths, zero SF Symbols or UIKit dependency, plus
+  SwiftUI `IconProvider` / `.icons(_:)` chrome overrides). Run
   `swift test` inside the package and `bash Scripts/test-renderers.sh <crossswift>`
   to verify Compose and ArkUI backends in separate isolated packages;
   `Example/Example.xcodeproj` is the runnable iOS component example gallery,

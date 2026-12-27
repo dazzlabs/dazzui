@@ -1,17 +1,18 @@
-#if DAZZ_PROBE_COMPOSE || (canImport(SwiftCompose) && !canImport(SwiftUI))
-import SwiftCompose
+#if DAZZ_PROBE_ARKUI || (canImport(SwiftArkUI) && !canImport(SwiftUI))
+import SwiftArkUI
 
-func composeVectorIcon(
-  _ glyph: MobileVectorGlyph,
+func arkUIVectorIcon(
+  _ glyph: VectorGlyph,
   size: Double,
-  tone: MobileTone?,
+  tone: Tone?,
   description: String?,
-  context: ComposeRenderContext,
+  context: ArkUIRenderContext,
   tint: UInt32? = nil
-) -> SwiftCompose.VectorIcon {
+) -> SwiftArkUI.VectorIcon {
   let explicitColor = tint ?? tone.map { context.toneColor($0) }
   if glyph.isStroked {
-    return SwiftCompose.VectorIcon(
+    let scaledStroke = glyph.viewBox > 0 ? max(glyph.strokeWidth * (size / glyph.viewBox), 1.5) : 2.0
+    return SwiftArkUI.VectorIcon(
       svgPath: glyph.svgPath,
       viewBox: glyph.viewBox,
       size: size,
@@ -19,11 +20,11 @@ func composeVectorIcon(
       fillCurrentContent: false,
       strokeColor: explicitColor,
       strokeCurrentContent: explicitColor == nil,
-      strokeWidth: glyph.strokeWidth,
+      strokeWidth: scaledStroke,
       contentDescription: description
     )
   } else {
-    return SwiftCompose.VectorIcon(
+    return SwiftArkUI.VectorIcon(
       svgPath: glyph.svgPath,
       viewBox: glyph.viewBox,
       size: size,
@@ -37,16 +38,16 @@ func composeVectorIcon(
   }
 }
 
-func composeVectorIcon(
-  _ name: MobileIconName,
+func arkUIVectorIcon(
+  _ name: IconName,
   size: Double,
-  tone: MobileTone?,
+  tone: Tone?,
   description: String?,
-  context: ComposeRenderContext,
+  context: ArkUIRenderContext,
   tint: UInt32? = nil
-) -> SwiftCompose.VectorIcon {
-  composeVectorIcon(
-    MobileVectorGlyph.resolve(name, pack: context.iconPack),
+) -> SwiftArkUI.VectorIcon {
+  arkUIVectorIcon(
+    VectorGlyph.resolve(name, pack: context.iconPack),
     size: size,
     tone: tone,
     description: description,
@@ -55,14 +56,14 @@ func composeVectorIcon(
   )
 }
 
-extension MobileIcon: View {
+extension Icon: View {
   public var body: some View {
-    composeVectorIcon(
-      resolvedGlyph(pack: ComposeRenderContext.current.iconPack),
+    arkUIVectorIcon(
+      resolvedGlyph(pack: ArkUIRenderContext.current.iconPack),
       size: size,
       tone: tone,
       description: description,
-      context: ComposeRenderContext.current
+      context: ArkUIRenderContext.current
     )
   }
 }

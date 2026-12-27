@@ -7,7 +7,7 @@ import SwiftUI
 final class FeedbackTests: XCTestCase {
   func testFeedbackDefaultsAndActionProperties() {
     var tapped = false
-    let action = MobileFeedbackAction("Retry", role: .destructive) { tapped = true }
+    let action = FeedbackAction("Retry", role: .destructive) { tapped = true }
     XCTAssertEqual(action.title, "Retry")
     XCTAssertEqual(action.role, .destructive)
     action.action()
@@ -66,7 +66,7 @@ final class FeedbackTests: XCTestCase {
   @MainActor
   func testBannerAndCalloutRenderAllTonesInLightAndDark() {
     for isDark in [false, true] {
-      for tone in MobileTone.allCases {
+      for tone in Tone.allCases {
         let content = VStack(spacing: 12) {
           Banner(
             "Status notice for \(tone.rawValue).",
@@ -93,7 +93,7 @@ final class FeedbackTests: XCTestCase {
 
   @MainActor
   func testToastAndNavigationContainersRenderTonesAndIcons() {
-    for tone in MobileTone.allCases {
+    for tone in Tone.allCases {
       let toast = Toast(
         "Message for \(tone.rawValue)",
         tone: tone,
@@ -119,7 +119,7 @@ final class FeedbackTests: XCTestCase {
     }
     XCTAssertNotNil(render(page.mobileTheme(.ember, isDark: false)))
 
-    let detail = MobileTabDestination(
+    let detail = TabDestination(
       id: "detail",
       title: "Detail",
       toastMessage: "Plain update",
@@ -131,7 +131,7 @@ final class FeedbackTests: XCTestCase {
     XCTAssertEqual(detail.toastTone, .neutral)
     XCTAssertNil(detail.toastIcon)
 
-    let tab = MobileTab(
+    let tab = Tab(
       id: "inbox",
       title: "Inbox",
       icon: .list,
@@ -167,9 +167,9 @@ final class FeedbackTests: XCTestCase {
     for family in ThemeFamily.drawn {
       for scheme in [ColorScheme.light, .dark] {
         let palette = family.palette(for: scheme)
-        let surfaces = MobileTone.allCases.map { palette.surface(for: $0) }
-        let hairlines = MobileTone.allCases.map { palette.hairline(for: $0) }
-        let inks = MobileTone.allCases.map { palette.ink(for: $0) }
+        let surfaces = Tone.allCases.map { palette.surface(for: $0) }
+        let hairlines = Tone.allCases.map { palette.hairline(for: $0) }
+        let inks = Tone.allCases.map { palette.ink(for: $0) }
         XCTAssertEqual(surfaces.count, 6)
         XCTAssertEqual(hairlines.count, 6)
         XCTAssertEqual(inks.count, 6)

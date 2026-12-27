@@ -1,5 +1,5 @@
 /// Semantic typography roles mapped to Dynamic Type, Material 3, and ArkUI scales.
-public enum MobileTextStyle: String, CaseIterable, Equatable, Hashable, Sendable {
+public enum TextStyle: String, CaseIterable, Equatable, Hashable, Sendable {
   case title
   case headline
   case body
@@ -10,8 +10,8 @@ public enum MobileTextStyle: String, CaseIterable, Equatable, Hashable, Sendable
 #if DAZZ_PROBE_COMPOSE || DAZZ_PROBE_ARKUI || !canImport(SwiftUI)
 public struct Text {
   let content: String
-  var style: MobileTextStyle?
-  var tone: MobileTone?
+  var style: TextStyle?
+  var tone: Tone?
   var maxLines: Int?
 
   public init(_ content: String) {
@@ -21,13 +21,13 @@ public struct Text {
     self.maxLines = nil
   }
 
-  public func mobileStyle(_ style: MobileTextStyle) -> Text {
+  public func mobileStyle(_ style: TextStyle) -> Text {
     var copy = self
     copy.style = style
     return copy
   }
 
-  public func mobileTone(_ tone: MobileTone?) -> Text {
+  public func mobileTone(_ tone: Tone?) -> Text {
     var copy = self
     copy.tone = tone
     return copy

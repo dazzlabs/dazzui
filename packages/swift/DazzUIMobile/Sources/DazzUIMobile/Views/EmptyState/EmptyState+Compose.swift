@@ -63,7 +63,7 @@ extension EmptyState: View {
   }
 
   private func actionButton(
-    _ action: MobileFeedbackAction,
+    _ action: FeedbackAction,
     variant: SwiftCompose.ButtonVariant,
     context: ComposeRenderContext
   ) -> SwiftCompose.Button {

@@ -89,18 +89,18 @@ public enum AvatarShape: String, CaseIterable, Equatable, Hashable, Sendable {
 /// Cross-platform primary or fallback content rendered inside an ``Avatar``.
 public enum AvatarContent: Equatable, Hashable, Sendable {
   case initials(String)
-  case icon(MobileIconName)
+  case icon(IconName)
 }
 
 /// Optional bottom-trailing status dot or icon badge overlaid on an ``Avatar``.
 public struct AvatarBadge: Equatable, Hashable, Sendable {
-  public let icon: MobileIconName?
-  public let tone: MobileTone
+  public let icon: IconName?
+  public let tone: Tone
   public let accessibilityLabel: String?
 
   public init(
-    icon: MobileIconName? = nil,
-    tone: MobileTone = .success,
+    icon: IconName? = nil,
+    tone: Tone = .success,
     accessibilityLabel: String? = nil
   ) {
     self.icon = icon
@@ -116,7 +116,7 @@ public struct Avatar {
   public let content: AvatarContent
   public let size: AvatarSize
   public let shape: AvatarShape
-  public let tone: MobileTone
+  public let tone: Tone
   public let badge: AvatarBadge?
   #if !DAZZ_PROBE_COMPOSE && !DAZZ_PROBE_ARKUI && canImport(SwiftUI)
   let image: SwiftUI.Image?
@@ -126,7 +126,7 @@ public struct Avatar {
     name: String,
     size: AvatarSize = .medium,
     shape: AvatarShape = .circle,
-    tone: MobileTone = .accent,
+    tone: Tone = .accent,
     badge: AvatarBadge? = nil
   ) {
     self.name = name
@@ -142,10 +142,10 @@ public struct Avatar {
 
   public init(
     name: String,
-    icon: MobileIconName,
+    icon: IconName,
     size: AvatarSize = .medium,
     shape: AvatarShape = .circle,
-    tone: MobileTone = .accent,
+    tone: Tone = .accent,
     badge: AvatarBadge? = nil
   ) {
     self.name = name
@@ -164,7 +164,7 @@ public struct Avatar {
     content: AvatarContent,
     size: AvatarSize = .medium,
     shape: AvatarShape = .circle,
-    tone: MobileTone = .accent,
+    tone: Tone = .accent,
     badge: AvatarBadge? = nil
   ) {
     self.name = name
@@ -183,10 +183,10 @@ public struct Avatar {
   public init(
     name: String,
     image: SwiftUI.Image?,
-    fallbackIcon: MobileIconName? = nil,
+    fallbackIcon: IconName? = nil,
     size: AvatarSize = .medium,
     shape: AvatarShape = .circle,
-    tone: MobileTone = .accent,
+    tone: Tone = .accent,
     badge: AvatarBadge? = nil
   ) {
     self.name = name

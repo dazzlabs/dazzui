@@ -8,7 +8,7 @@ import SwiftUI
 /// Material 3 color scheme encoded as pure-Swift `UInt32` ARGB values.
 ///
 /// Derived from the same `ds` role mapping as `packages/kotlin/dazzui-mobile`.
-public struct MobileMaterialColorScheme: Sendable, Equatable {
+public struct MaterialColorScheme: Sendable, Equatable {
   public let primary: UInt32
   public let onPrimary: UInt32
   public let primaryContainer: UInt32
@@ -120,7 +120,7 @@ public struct MobileMaterialColorScheme: Sendable, Equatable {
   }
 }
 
-extension MobileMaterialColorScheme {
+extension MaterialColorScheme {
   internal func withMinimalLight(
     primaryContainer: UInt32,
     onPrimaryContainer: UInt32,
@@ -128,8 +128,8 @@ extension MobileMaterialColorScheme {
     tertiaryContainer: UInt32,
     onTertiaryContainer: UInt32,
     onErrorContainer: UInt32
-  ) -> MobileMaterialColorScheme {
-    MobileMaterialColorScheme(
+  ) -> MaterialColorScheme {
+    MaterialColorScheme(
       primary: self.primary,
       onPrimary: self.onPrimary,
       primaryContainer: primaryContainer,
@@ -171,8 +171,8 @@ extension MobileMaterialColorScheme {
   internal func withMinimalDark(
     primaryContainer: UInt32,
     tertiaryContainer: UInt32
-  ) -> MobileMaterialColorScheme {
-    MobileMaterialColorScheme(
+  ) -> MaterialColorScheme {
+    MaterialColorScheme(
       primary: self.primary,
       onPrimary: self.onPrimary,
       primaryContainer: primaryContainer,
@@ -211,7 +211,7 @@ extension MobileMaterialColorScheme {
     )
   }
 
-  public static let limeLight = MobileMaterialColorScheme(
+  public static let limeLight = MaterialColorScheme(
     primary: 0xFF11_1C2E,
     onPrimary: 0xFFD6_FF3F,
     primaryContainer: 0xFFDF_DFE0,
@@ -249,7 +249,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFE6_E5E0
   )
 
-  public static let limeDark = MobileMaterialColorScheme(
+  public static let limeDark = MaterialColorScheme(
     primary: 0xFFD6_FF3F,
     onPrimary: 0xFF11_1C2E,
     primaryContainer: 0xFF24_2E1C,
@@ -287,7 +287,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF20_272F
   )
 
-  public static let cobaltLight = MobileMaterialColorScheme(
+  public static let cobaltLight = MaterialColorScheme(
     primary: 0xFF25_63EB,
     onPrimary: 0xFFFF_FFFF,
     primaryContainer: 0xFFE5_ECFD,
@@ -325,7 +325,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFE2_E8F0
   )
 
-  public static let cobaltDark = MobileMaterialColorScheme(
+  public static let cobaltDark = MaterialColorScheme(
     primary: 0xFF50_A2FF,
     onPrimary: 0xFF06_1D3B,
     primaryContainer: 0xFF12_1E37,
@@ -363,7 +363,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF29_3543
   )
 
-  public static let frostLight = MobileMaterialColorScheme(
+  public static let frostLight = MaterialColorScheme(
     primary: 0xFF08_7976,
     onPrimary: 0xFFFF_FFFF,
     primaryContainer: 0xFFE1_EFEF,
@@ -401,7 +401,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFE2_E9EB
   )
 
-  public static let frostDark = MobileMaterialColorScheme(
+  public static let frostDark = MaterialColorScheme(
     primary: 0xFF15_9891,
     onPrimary: 0xFF04_171D,
     primaryContainer: 0xFF0F_2123,
@@ -439,7 +439,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF29_3238
   )
 
-  public static let graphiteLight = MobileMaterialColorScheme(
+  public static let graphiteLight = MaterialColorScheme(
     primary: 0xFF3F_3F46,
     onPrimary: 0xFFFA_FAFA,
     primaryContainer: 0xFFE8_E8E9,
@@ -477,7 +477,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFE7_E7EA
   )
 
-  public static let graphiteDark = MobileMaterialColorScheme(
+  public static let graphiteDark = MaterialColorScheme(
     primary: 0xFFED_EDF0,
     onPrimary: 0xFF13_1316,
     primaryContainer: 0xFF27_2729,
@@ -515,7 +515,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF27_272A
   )
 
-  public static let emberLight = MobileMaterialColorScheme(
+  public static let emberLight = MaterialColorScheme(
     primary: 0xFFB2_4D23,
     onPrimary: 0xFFFF_FAF3,
     primaryContainer: 0xFFF6_E9E1,
@@ -553,7 +553,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFEB_E6DD
   )
 
-  public static let emberDark = MobileMaterialColorScheme(
+  public static let emberDark = MaterialColorScheme(
     primary: 0xFFE5_7D4B,
     onPrimary: 0xFF24_1206,
     primaryContainer: 0xFF2D_1F17,
@@ -591,7 +591,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF2C_2822
   )
 
-  public static let nocturneLight = MobileMaterialColorScheme(
+  public static let nocturneLight = MaterialColorScheme(
     primary: 0xFF6F_60C6,
     onPrimary: 0xFFFF_FFFF,
     primaryContainer: 0xFFF0_EEF9,
@@ -629,7 +629,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFE7_E7ED
   )
 
-  public static let nocturneDark = MobileMaterialColorScheme(
+  public static let nocturneDark = MaterialColorScheme(
     primary: 0xFF91_84D9,
     onPrimary: 0xFF16_1826,
     primaryContainer: 0xFF24_2336,
@@ -667,7 +667,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF30_3138
   )
 
-  public static let omarchyTokyoNightLight = MobileMaterialColorScheme(
+  public static let omarchyTokyoNightLight = MaterialColorScheme(
     primary: 0xFF4C_6499,
     onPrimary: 0xFFEC_EEF6,
     primaryContainer: 0xFFD9_DDEB,
@@ -705,7 +705,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFCF_D0D9
   )
 
-  public static let omarchyTokyoNightDark = MobileMaterialColorScheme(
+  public static let omarchyTokyoNightDark = MaterialColorScheme(
     primary: 0xFF7A_A2F7,
     onPrimary: 0xFF1A_1B26,
     primaryContainer: 0xFF22_283B,
@@ -743,7 +743,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF2E_303E
   )
 
-  public static let omarchyAndurilBluechipLight = MobileMaterialColorScheme(
+  public static let omarchyAndurilBluechipLight = MaterialColorScheme(
     primary: 0xFF26_4C9E,
     onPrimary: 0xFFF6_F6F4,
     primaryContainer: 0xFFDD_E2EA,
@@ -781,7 +781,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFD8_D8D7
   )
 
-  public static let omarchyAndurilBluechipDark = MobileMaterialColorScheme(
+  public static let omarchyAndurilBluechipDark = MaterialColorScheme(
     primary: 0xFF3D_7BFF,
     onPrimary: 0xFF0A_0B0C,
     primaryContainer: 0xFF0D_1626,
@@ -819,7 +819,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF21_2222
   )
 
-  public static let omarchyCatppuccinLight = MobileMaterialColorScheme(
+  public static let omarchyCatppuccinLight = MaterialColorScheme(
     primary: 0xFF55_709B,
     onPrimary: 0xFFF4_F6FD,
     primaryContainer: 0xFFE1_E6F1,
@@ -857,7 +857,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFD6_D8E0
   )
 
-  public static let omarchyCatppuccinDark = MobileMaterialColorScheme(
+  public static let omarchyCatppuccinDark = MaterialColorScheme(
     primary: 0xFF89_B4FA,
     onPrimary: 0xFF1E_1E2E,
     primaryContainer: 0xFF27_2C42,
@@ -895,7 +895,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF32_3445
   )
 
-  public static let omarchyCatppuccinLatteLight = MobileMaterialColorScheme(
+  public static let omarchyCatppuccinLatteLight = MaterialColorScheme(
     primary: 0xFF1E_66F5,
     onPrimary: 0xFFEF_F1F5,
     primaryContainer: 0xFFD6_E0F5,
@@ -933,7 +933,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFD0_D3DB
   )
 
-  public static let omarchyCatppuccinLatteDark = MobileMaterialColorScheme(
+  public static let omarchyCatppuccinLatteDark = MaterialColorScheme(
     primary: 0xFF74_A0F9,
     onPrimary: 0xFF22_242F,
     primaryContainer: 0xFF28_2F43,
@@ -971,7 +971,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF38_3A44
   )
 
-  public static let omarchyEtherealLight = MobileMaterialColorScheme(
+  public static let omarchyEtherealLight = MaterialColorScheme(
     primary: 0xFF4E_5187,
     onPrimary: 0xFFFF_F4ED,
     primaryContainer: 0xFFEA_E0E1,
@@ -1009,7 +1009,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFDF_D6D3
   )
 
-  public static let omarchyEtherealDark = MobileMaterialColorScheme(
+  public static let omarchyEtherealDark = MaterialColorScheme(
     primary: 0xFF7D_82D9,
     onPrimary: 0xFF06_0B1E,
     primaryContainer: 0xFF12_1631,
@@ -1047,7 +1047,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF22_212E
   )
 
-  public static let omarchyEverforestLight = MobileMaterialColorScheme(
+  public static let omarchyEverforestLight = MaterialColorScheme(
     primary: 0xFF4F_746F,
     onPrimary: 0xFFF5_F2EC,
     primaryContainer: 0xFFE1_E3DD,
@@ -1085,7 +1085,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFD6_D4D0
   )
 
-  public static let omarchyEverforestDark = MobileMaterialColorScheme(
+  public static let omarchyEverforestDark = MaterialColorScheme(
     primary: 0xFF7F_BBB3,
     onPrimary: 0xFF2D_353B,
     primaryContainer: 0xFF33_4146,
@@ -1123,7 +1123,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF47_4C4C
   )
 
-  public static let omarchyFlexokiLightLight = MobileMaterialColorScheme(
+  public static let omarchyFlexokiLightLight = MaterialColorScheme(
     primary: 0xFF20_5EA6,
     onPrimary: 0xFFFF_FCF0,
     primaryContainer: 0xFFE4_E9E7,
@@ -1161,7 +1161,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFE0_DED3
   )
 
-  public static let omarchyFlexokiLightDark = MobileMaterialColorScheme(
+  public static let omarchyFlexokiLightDark = MaterialColorScheme(
     primary: 0xFF75_9BC8,
     onPrimary: 0xFF07_0707,
     primaryContainer: 0xFF11_161B,
@@ -1199,7 +1199,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF20_201E
   )
 
-  public static let omarchyGruvboxLight = MobileMaterialColorScheme(
+  public static let omarchyGruvboxLight = MaterialColorScheme(
     primary: 0xFF4E_6C65,
     onPrimary: 0xFFF6_F1E8,
     primaryContainer: 0xFFE2_E1D8,
@@ -1237,7 +1237,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFD8_D3CC
   )
 
-  public static let omarchyGruvboxDark = MobileMaterialColorScheme(
+  public static let omarchyGruvboxDark = MaterialColorScheme(
     primary: 0xFF7D_AEA3,
     onPrimary: 0xFF28_2828,
     primaryContainer: 0xFF2F_3433,
@@ -1275,7 +1275,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF41_3E38
   )
 
-  public static let omarchyHackermanLight = MobileMaterialColorScheme(
+  public static let omarchyHackermanLight = MaterialColorScheme(
     primary: 0xFF51_9C61,
     onPrimary: 0xFFF8_FDFF,
     primaryContainer: 0xFFE4_F1EC,
@@ -1313,7 +1313,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFDA_DEE2
   )
 
-  public static let omarchyHackermanDark = MobileMaterialColorScheme(
+  public static let omarchyHackermanDark = MaterialColorScheme(
     primary: 0xFF82_FB9C,
     onPrimary: 0xFF0B_0C16,
     primaryContainer: 0xFF14_2321,
@@ -1351,7 +1351,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF1F_232C
   )
 
-  public static let omarchyJadeHorseLight = MobileMaterialColorScheme(
+  public static let omarchyJadeHorseLight = MaterialColorScheme(
     primary: 0xFF56_7E6E,
     onPrimary: 0xFFF8_FBF9,
     primaryContainer: 0xFFE5_ECE8,
@@ -1389,7 +1389,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFD8_DDDB
   )
 
-  public static let omarchyJadeHorseDark = MobileMaterialColorScheme(
+  public static let omarchyJadeHorseDark = MaterialColorScheme(
     primary: 0xFF8B_CBB1,
     onPrimary: 0xFF14_2620,
     primaryContainer: 0xFF1E_352D,
@@ -1427,7 +1427,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF2A_3C35
   )
 
-  public static let omarchyKanagawaLight = MobileMaterialColorScheme(
+  public static let omarchyKanagawaLight = MaterialColorScheme(
     primary: 0xFF88_8573,
     onPrimary: 0xFFF7_F6F0,
     primaryContainer: 0xFFEA_E8E1,
@@ -1465,7 +1465,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFD8_D8D4
   )
 
-  public static let omarchyKanagawaDark = MobileMaterialColorScheme(
+  public static let omarchyKanagawaDark = MaterialColorScheme(
     primary: 0xFFDC_D7BA,
     onPrimary: 0xFF1F_1F28,
     primaryContainer: 0xFF31_3035,
@@ -1503,7 +1503,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF35_3539
   )
 
-  public static let omarchyLastHorizonLight = MobileMaterialColorScheme(
+  public static let omarchyLastHorizonLight = MaterialColorScheme(
     primary: 0xFF70_5E59,
     onPrimary: 0xFFFE_FEFE,
     primaryContainer: 0xFFED_EBEA,
@@ -1541,7 +1541,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFE0_DFE0
   )
 
-  public static let omarchyLastHorizonDark = MobileMaterialColorScheme(
+  public static let omarchyLastHorizonDark = MaterialColorScheme(
     primary: 0xFFB5_9790,
     onPrimary: 0xFF0C_0B0C,
     primaryContainer: 0xFF1D_1818,
@@ -1579,7 +1579,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF22_2222
   )
 
-  public static let omarchyLumonLight = MobileMaterialColorScheme(
+  public static let omarchyLumonLight = MaterialColorScheme(
     primary: 0xFF56_7D92,
     onPrimary: 0xFFF6_F9FB,
     primaryContainer: 0xFFE3_EAEE,
@@ -1617,7 +1617,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFD7_DBDE
   )
 
-  public static let omarchyLumonDark = MobileMaterialColorScheme(
+  public static let omarchyLumonDark = MaterialColorScheme(
     primary: 0xFF8B_C9EB,
     onPrimary: 0xFF16_242D,
     primaryContainer: 0xFF20_333F,
@@ -1655,7 +1655,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF2C_3A43
   )
 
-  public static let omarchyLupineLight = MobileMaterialColorScheme(
+  public static let omarchyLupineLight = MaterialColorScheme(
     primary: 0xFF32_64EB,
     onPrimary: 0xFFFA_FAFA,
     primaryContainer: 0xFFE2_E8F8,
@@ -1693,7 +1693,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFDC_DCDC
   )
 
-  public static let omarchyLupineDark = MobileMaterialColorScheme(
+  public static let omarchyLupineDark = MaterialColorScheme(
     primary: 0xFF80_9FF3,
     onPrimary: 0xFF0F_0F0F,
     primaryContainer: 0xFF19_1D27,
@@ -1731,7 +1731,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF25_2525
   )
 
-  public static let omarchyMatteBlackLight = MobileMaterialColorScheme(
+  public static let omarchyMatteBlackLight = MaterialColorScheme(
     primary: 0xFF8F_5808,
     onPrimary: 0xFFF1_F1F1,
     primaryContainer: 0xFFE5_DFD5,
@@ -1769,7 +1769,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFD3_D3D3
   )
 
-  public static let omarchyMatteBlackDark = MobileMaterialColorScheme(
+  public static let omarchyMatteBlackDark = MaterialColorScheme(
     primary: 0xFFE6_8E0D,
     onPrimary: 0xFF12_1212,
     primaryContainer: 0xFF26_1E14,
@@ -1807,7 +1807,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF27_2727
   )
 
-  public static let omarchyMiasmaLight = MobileMaterialColorScheme(
+  public static let omarchyMiasmaLight = MaterialColorScheme(
     primary: 0xFF4A_512F,
     onPrimary: 0xFFF2_F2EE,
     primaryContainer: 0xFFDE_DFD7,
@@ -1845,7 +1845,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFD4_D4D1
   )
 
-  public static let omarchyMiasmaDark = MobileMaterialColorScheme(
+  public static let omarchyMiasmaDark = MaterialColorScheme(
     primary: 0xFF78_824B,
     onPrimary: 0xFF22_2222,
     primaryContainer: 0xFF2A_2B25,
@@ -1883,7 +1883,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF38_3835
   )
 
-  public static let omarchyNordLight = MobileMaterialColorScheme(
+  public static let omarchyNordLight = MaterialColorScheme(
     primary: 0xFF50_6478,
     onPrimary: 0xFFF6_F8FA,
     primaryContainer: 0xFFE2_E6EA,
@@ -1921,7 +1921,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFD7_DADE
   )
 
-  public static let omarchyNordDark = MobileMaterialColorScheme(
+  public static let omarchyNordDark = MaterialColorScheme(
     primary: 0xFF81_A1C1,
     onPrimary: 0xFF2E_3440,
     primaryContainer: 0xFF35_3E4C,
@@ -1959,7 +1959,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF45_4B56
   )
 
-  public static let omarchyRetro82Light = MobileMaterialColorScheme(
+  public static let omarchyRetro82Light = MaterialColorScheme(
     primary: 0xFF9B_6940,
     onPrimary: 0xFFFD_F7ED,
     primaryContainer: 0xFFF1_E6D8,
@@ -1997,7 +1997,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFDC_D9D4
   )
 
-  public static let omarchyRetro82Dark = MobileMaterialColorScheme(
+  public static let omarchyRetro82Dark = MaterialColorScheme(
     primary: 0xFFFA_A968,
     onPrimary: 0xFF05_182E,
     primaryContainer: 0xFF1E_2531,
@@ -2035,7 +2035,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF1F_2E3C
   )
 
-  public static let omarchyRistrettoLight = MobileMaterialColorScheme(
+  public static let omarchyRistrettoLight = MaterialColorScheme(
     primary: 0xFF97_5745,
     onPrimary: 0xFFFA_F7F7,
     primaryContainer: 0xFFEE_E4E2,
@@ -2073,7 +2073,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFDC_D9D9
   )
 
-  public static let omarchyRistrettoDark = MobileMaterialColorScheme(
+  public static let omarchyRistrettoDark = MaterialColorScheme(
     primary: 0xFFF3_8D70,
     onPrimary: 0xFF2C_2525,
     primaryContainer: 0xFF40_2E2A,
@@ -2111,7 +2111,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF42_3B3B
   )
 
-  public static let omarchyRosePineLight = MobileMaterialColorScheme(
+  public static let omarchyRosePineLight = MaterialColorScheme(
     primary: 0xFF56_949F,
     onPrimary: 0xFFFA_F4ED,
     primaryContainer: 0xFFE6_E8E4,
@@ -2149,7 +2149,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFDB_D5D7
   )
 
-  public static let omarchyRosePineDark = MobileMaterialColorScheme(
+  public static let omarchyRosePineDark = MaterialColorScheme(
     primary: 0xFF96_BDC3,
     onPrimary: 0xFF27_2536,
     primaryContainer: 0xFF30_3343,
@@ -2187,7 +2187,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF3D_3B4A
   )
 
-  public static let omarchySolitudeLight = MobileMaterialColorScheme(
+  public static let omarchySolitudeLight = MaterialColorScheme(
     primary: 0xFF4B_5053,
     onPrimary: 0xFFF3_F4F4,
     primaryContainer: 0xFFDF_E0E1,
@@ -2225,7 +2225,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFD5_D6D7
   )
 
-  public static let omarchySolitudeDark = MobileMaterialColorScheme(
+  public static let omarchySolitudeDark = MaterialColorScheme(
     primary: 0xFF79_8186,
     onPrimary: 0xFF10_1315,
     primaryContainer: 0xFF1A_1E20,
@@ -2263,7 +2263,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF25_2829
   )
 
-  public static let omarchyStarshipLight = MobileMaterialColorScheme(
+  public static let omarchyStarshipLight = MaterialColorScheme(
     primary: 0xFF9E_6306,
     onPrimary: 0xFFFD_FDFD,
     primaryContainer: 0xFFF2_EBDF,
@@ -2301,7 +2301,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFDE_DEDF
   )
 
-  public static let omarchyStarshipDark = MobileMaterialColorScheme(
+  public static let omarchyStarshipDark = MaterialColorScheme(
     primary: 0xFFFF_9F0A,
     onPrimary: 0xFF1C_1C1E,
     primaryContainer: 0xFF31_281E,
@@ -2339,7 +2339,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF31_3133
   )
 
-  public static let omarchyVantablackLight = MobileMaterialColorScheme(
+  public static let omarchyVantablackLight = MaterialColorScheme(
     primary: 0xFF57_5757,
     onPrimary: 0xFFFF_FFFF,
     primaryContainer: 0xFFEB_EBEB,
@@ -2377,7 +2377,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFE0_E0E0
   )
 
-  public static let omarchyVantablackDark = MobileMaterialColorScheme(
+  public static let omarchyVantablackDark = MaterialColorScheme(
     primary: 0xFF8D_8D8D,
     onPrimary: 0xFF00_0000,
     primaryContainer: 0xFF0E_0E0E,
@@ -2415,7 +2415,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFF1C_1C1C
   )
 
-  public static let omarchyWhiteLight = MobileMaterialColorScheme(
+  public static let omarchyWhiteLight = MaterialColorScheme(
     primary: 0xFF6E_6E6E,
     onPrimary: 0xFFFF_FFFF,
     primaryContainer: 0xFFEE_EEEE,
@@ -2453,7 +2453,7 @@ extension MobileMaterialColorScheme {
     surfaceDim: 0xFFE0_E0E0
   )
 
-  public static let omarchyWhiteDark = MobileMaterialColorScheme(
+  public static let omarchyWhiteDark = MaterialColorScheme(
     primary: 0xFFA5_A5A5,
     onPrimary: 0xFF00_0000,
     primaryContainer: 0xFF10_1010,
@@ -2856,7 +2856,7 @@ extension MobileMaterialColorScheme {
 /// HarmonyOS ArkUI `CustomColors` scheme encoded as pure-Swift `UInt32` ARGB values.
 ///
 /// Derived from the same `ds` role mapping as `packages/arkts/dazzui-mobile`.
-public struct MobileArkUIColorScheme: Sendable, Equatable {
+public struct ArkUIColorScheme: Sendable, Equatable {
   public let brand: UInt32
   public let warning: UInt32
   public let alert: UInt32
@@ -2998,9 +2998,9 @@ public struct MobileArkUIColorScheme: Sendable, Equatable {
   }
 }
 
-extension MobileArkUIColorScheme {
-  internal func withMinimalLight() -> MobileArkUIColorScheme {
-    MobileArkUIColorScheme(
+extension ArkUIColorScheme {
+  internal func withMinimalLight() -> ArkUIColorScheme {
+    ArkUIColorScheme(
       brand: self.brand,
       warning: self.warning,
       alert: self.alert,
@@ -3049,8 +3049,8 @@ extension MobileArkUIColorScheme {
     )
   }
 
-  internal func withMinimalDark() -> MobileArkUIColorScheme {
-    MobileArkUIColorScheme(
+  internal func withMinimalDark() -> ArkUIColorScheme {
+    ArkUIColorScheme(
       brand: self.brand,
       warning: self.warning,
       alert: self.alert,
@@ -3099,7 +3099,7 @@ extension MobileArkUIColorScheme {
     )
   }
 
-  public static let limeLight = MobileArkUIColorScheme(
+  public static let limeLight = ArkUIColorScheme(
     brand: 0xFF11_1C2E,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -3147,7 +3147,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFD6_FF3F
   )
 
-  public static let limeDark = MobileArkUIColorScheme(
+  public static let limeDark = ArkUIColorScheme(
     brand: 0xFFD6_FF3F,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -3195,7 +3195,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF11_1C2E
   )
 
-  public static let cobaltLight = MobileArkUIColorScheme(
+  public static let cobaltLight = ArkUIColorScheme(
     brand: 0xFF25_63EB,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -3243,7 +3243,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFFF_FFFF
   )
 
-  public static let cobaltDark = MobileArkUIColorScheme(
+  public static let cobaltDark = ArkUIColorScheme(
     brand: 0xFF50_A2FF,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -3291,7 +3291,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF06_1D3B
   )
 
-  public static let frostLight = MobileArkUIColorScheme(
+  public static let frostLight = ArkUIColorScheme(
     brand: 0xFF08_7976,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -3339,7 +3339,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFFF_FFFF
   )
 
-  public static let frostDark = MobileArkUIColorScheme(
+  public static let frostDark = ArkUIColorScheme(
     brand: 0xFF15_9891,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -3387,7 +3387,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF04_171D
   )
 
-  public static let graphiteLight = MobileArkUIColorScheme(
+  public static let graphiteLight = ArkUIColorScheme(
     brand: 0xFF3F_3F46,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -3435,7 +3435,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFFA_FAFA
   )
 
-  public static let graphiteDark = MobileArkUIColorScheme(
+  public static let graphiteDark = ArkUIColorScheme(
     brand: 0xFFED_EDF0,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -3483,7 +3483,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF13_1316
   )
 
-  public static let emberLight = MobileArkUIColorScheme(
+  public static let emberLight = ArkUIColorScheme(
     brand: 0xFFB2_4D23,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -3531,7 +3531,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFFF_FAF3
   )
 
-  public static let emberDark = MobileArkUIColorScheme(
+  public static let emberDark = ArkUIColorScheme(
     brand: 0xFFE5_7D4B,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -3579,7 +3579,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF24_1206
   )
 
-  public static let nocturneLight = MobileArkUIColorScheme(
+  public static let nocturneLight = ArkUIColorScheme(
     brand: 0xFF6F_60C6,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -3627,7 +3627,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFFF_FFFF
   )
 
-  public static let nocturneDark = MobileArkUIColorScheme(
+  public static let nocturneDark = ArkUIColorScheme(
     brand: 0xFF91_84D9,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -3675,7 +3675,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF16_1826
   )
 
-  public static let omarchyTokyoNightLight = MobileArkUIColorScheme(
+  public static let omarchyTokyoNightLight = ArkUIColorScheme(
     brand: 0xFF4C_6499,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -3723,7 +3723,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFEC_EEF6
   )
 
-  public static let omarchyTokyoNightDark = MobileArkUIColorScheme(
+  public static let omarchyTokyoNightDark = ArkUIColorScheme(
     brand: 0xFF7A_A2F7,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -3771,7 +3771,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF1A_1B26
   )
 
-  public static let omarchyAndurilBluechipLight = MobileArkUIColorScheme(
+  public static let omarchyAndurilBluechipLight = ArkUIColorScheme(
     brand: 0xFF26_4C9E,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -3819,7 +3819,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFF6_F6F4
   )
 
-  public static let omarchyAndurilBluechipDark = MobileArkUIColorScheme(
+  public static let omarchyAndurilBluechipDark = ArkUIColorScheme(
     brand: 0xFF3D_7BFF,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -3867,7 +3867,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF0A_0B0C
   )
 
-  public static let omarchyCatppuccinLight = MobileArkUIColorScheme(
+  public static let omarchyCatppuccinLight = ArkUIColorScheme(
     brand: 0xFF55_709B,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -3915,7 +3915,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFF4_F6FD
   )
 
-  public static let omarchyCatppuccinDark = MobileArkUIColorScheme(
+  public static let omarchyCatppuccinDark = ArkUIColorScheme(
     brand: 0xFF89_B4FA,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -3963,7 +3963,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF1E_1E2E
   )
 
-  public static let omarchyCatppuccinLatteLight = MobileArkUIColorScheme(
+  public static let omarchyCatppuccinLatteLight = ArkUIColorScheme(
     brand: 0xFF1E_66F5,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -4011,7 +4011,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFEF_F1F5
   )
 
-  public static let omarchyCatppuccinLatteDark = MobileArkUIColorScheme(
+  public static let omarchyCatppuccinLatteDark = ArkUIColorScheme(
     brand: 0xFF74_A0F9,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -4059,7 +4059,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF22_242F
   )
 
-  public static let omarchyEtherealLight = MobileArkUIColorScheme(
+  public static let omarchyEtherealLight = ArkUIColorScheme(
     brand: 0xFF4E_5187,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -4107,7 +4107,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFFF_F4ED
   )
 
-  public static let omarchyEtherealDark = MobileArkUIColorScheme(
+  public static let omarchyEtherealDark = ArkUIColorScheme(
     brand: 0xFF7D_82D9,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -4155,7 +4155,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF06_0B1E
   )
 
-  public static let omarchyEverforestLight = MobileArkUIColorScheme(
+  public static let omarchyEverforestLight = ArkUIColorScheme(
     brand: 0xFF4F_746F,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -4203,7 +4203,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFF5_F2EC
   )
 
-  public static let omarchyEverforestDark = MobileArkUIColorScheme(
+  public static let omarchyEverforestDark = ArkUIColorScheme(
     brand: 0xFF7F_BBB3,
     warning: 0xFFFF_B86B,
     alert: 0xFFE4_8181,
@@ -4251,7 +4251,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF2D_353B
   )
 
-  public static let omarchyFlexokiLightLight = MobileArkUIColorScheme(
+  public static let omarchyFlexokiLightLight = ArkUIColorScheme(
     brand: 0xFF20_5EA6,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -4299,7 +4299,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFFF_FCF0
   )
 
-  public static let omarchyFlexokiLightDark = MobileArkUIColorScheme(
+  public static let omarchyFlexokiLightDark = ArkUIColorScheme(
     brand: 0xFF75_9BC8,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -4347,7 +4347,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF07_0707
   )
 
-  public static let omarchyGruvboxLight = MobileArkUIColorScheme(
+  public static let omarchyGruvboxLight = ArkUIColorScheme(
     brand: 0xFF4E_6C65,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -4395,7 +4395,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFF6_F1E8
   )
 
-  public static let omarchyGruvboxDark = MobileArkUIColorScheme(
+  public static let omarchyGruvboxDark = ArkUIColorScheme(
     brand: 0xFF7D_AEA3,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -4443,7 +4443,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF28_2828
   )
 
-  public static let omarchyHackermanLight = MobileArkUIColorScheme(
+  public static let omarchyHackermanLight = ArkUIColorScheme(
     brand: 0xFF51_9C61,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -4491,7 +4491,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFF8_FDFF
   )
 
-  public static let omarchyHackermanDark = MobileArkUIColorScheme(
+  public static let omarchyHackermanDark = ArkUIColorScheme(
     brand: 0xFF82_FB9C,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -4539,7 +4539,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF0B_0C16
   )
 
-  public static let omarchyJadeHorseLight = MobileArkUIColorScheme(
+  public static let omarchyJadeHorseLight = ArkUIColorScheme(
     brand: 0xFF56_7E6E,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -4587,7 +4587,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFF8_FBF9
   )
 
-  public static let omarchyJadeHorseDark = MobileArkUIColorScheme(
+  public static let omarchyJadeHorseDark = ArkUIColorScheme(
     brand: 0xFF8B_CBB1,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -4635,7 +4635,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF14_2620
   )
 
-  public static let omarchyKanagawaLight = MobileArkUIColorScheme(
+  public static let omarchyKanagawaLight = ArkUIColorScheme(
     brand: 0xFF88_8573,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -4683,7 +4683,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFF7_F6F0
   )
 
-  public static let omarchyKanagawaDark = MobileArkUIColorScheme(
+  public static let omarchyKanagawaDark = ArkUIColorScheme(
     brand: 0xFFDC_D7BA,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -4731,7 +4731,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF1F_1F28
   )
 
-  public static let omarchyLastHorizonLight = MobileArkUIColorScheme(
+  public static let omarchyLastHorizonLight = ArkUIColorScheme(
     brand: 0xFF70_5E59,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -4779,7 +4779,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFFE_FEFE
   )
 
-  public static let omarchyLastHorizonDark = MobileArkUIColorScheme(
+  public static let omarchyLastHorizonDark = ArkUIColorScheme(
     brand: 0xFFB5_9790,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -4827,7 +4827,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF0C_0B0C
   )
 
-  public static let omarchyLumonLight = MobileArkUIColorScheme(
+  public static let omarchyLumonLight = ArkUIColorScheme(
     brand: 0xFF56_7D92,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -4875,7 +4875,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFF6_F9FB
   )
 
-  public static let omarchyLumonDark = MobileArkUIColorScheme(
+  public static let omarchyLumonDark = ArkUIColorScheme(
     brand: 0xFF8B_C9EB,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -4923,7 +4923,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF16_242D
   )
 
-  public static let omarchyLupineLight = MobileArkUIColorScheme(
+  public static let omarchyLupineLight = ArkUIColorScheme(
     brand: 0xFF32_64EB,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -4971,7 +4971,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFFA_FAFA
   )
 
-  public static let omarchyLupineDark = MobileArkUIColorScheme(
+  public static let omarchyLupineDark = ArkUIColorScheme(
     brand: 0xFF80_9FF3,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -5019,7 +5019,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF0F_0F0F
   )
 
-  public static let omarchyMatteBlackLight = MobileArkUIColorScheme(
+  public static let omarchyMatteBlackLight = ArkUIColorScheme(
     brand: 0xFF8F_5808,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -5067,7 +5067,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFF1_F1F1
   )
 
-  public static let omarchyMatteBlackDark = MobileArkUIColorScheme(
+  public static let omarchyMatteBlackDark = ArkUIColorScheme(
     brand: 0xFFE6_8E0D,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -5115,7 +5115,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF12_1212
   )
 
-  public static let omarchyMiasmaLight = MobileArkUIColorScheme(
+  public static let omarchyMiasmaLight = ArkUIColorScheme(
     brand: 0xFF4A_512F,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -5163,7 +5163,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFF2_F2EE
   )
 
-  public static let omarchyMiasmaDark = MobileArkUIColorScheme(
+  public static let omarchyMiasmaDark = ArkUIColorScheme(
     brand: 0xFF78_824B,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -5211,7 +5211,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF22_2222
   )
 
-  public static let omarchyNordLight = MobileArkUIColorScheme(
+  public static let omarchyNordLight = ArkUIColorScheme(
     brand: 0xFF50_6478,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -5259,7 +5259,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFF6_F8FA
   )
 
-  public static let omarchyNordDark = MobileArkUIColorScheme(
+  public static let omarchyNordDark = ArkUIColorScheme(
     brand: 0xFF81_A1C1,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -5307,7 +5307,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF2E_3440
   )
 
-  public static let omarchyRetro82Light = MobileArkUIColorScheme(
+  public static let omarchyRetro82Light = ArkUIColorScheme(
     brand: 0xFF9B_6940,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -5355,7 +5355,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFFD_F7ED
   )
 
-  public static let omarchyRetro82Dark = MobileArkUIColorScheme(
+  public static let omarchyRetro82Dark = ArkUIColorScheme(
     brand: 0xFFFA_A968,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -5403,7 +5403,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF05_182E
   )
 
-  public static let omarchyRistrettoLight = MobileArkUIColorScheme(
+  public static let omarchyRistrettoLight = ArkUIColorScheme(
     brand: 0xFF97_5745,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -5451,7 +5451,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFFA_F7F7
   )
 
-  public static let omarchyRistrettoDark = MobileArkUIColorScheme(
+  public static let omarchyRistrettoDark = ArkUIColorScheme(
     brand: 0xFFF3_8D70,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -5499,7 +5499,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF2C_2525
   )
 
-  public static let omarchyRosePineLight = MobileArkUIColorScheme(
+  public static let omarchyRosePineLight = ArkUIColorScheme(
     brand: 0xFF56_949F,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -5547,7 +5547,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFFA_F4ED
   )
 
-  public static let omarchyRosePineDark = MobileArkUIColorScheme(
+  public static let omarchyRosePineDark = ArkUIColorScheme(
     brand: 0xFF96_BDC3,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -5595,7 +5595,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF27_2536
   )
 
-  public static let omarchySolitudeLight = MobileArkUIColorScheme(
+  public static let omarchySolitudeLight = ArkUIColorScheme(
     brand: 0xFF4B_5053,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -5643,7 +5643,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFF3_F4F4
   )
 
-  public static let omarchySolitudeDark = MobileArkUIColorScheme(
+  public static let omarchySolitudeDark = ArkUIColorScheme(
     brand: 0xFF79_8186,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -5691,7 +5691,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF10_1315
   )
 
-  public static let omarchyStarshipLight = MobileArkUIColorScheme(
+  public static let omarchyStarshipLight = ArkUIColorScheme(
     brand: 0xFF9E_6306,
     warning: 0xFF8A_5210,
     alert: 0xFFC4_342F,
@@ -5739,7 +5739,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFFD_FDFD
   )
 
-  public static let omarchyStarshipDark = MobileArkUIColorScheme(
+  public static let omarchyStarshipDark = ArkUIColorScheme(
     brand: 0xFFFF_9F0A,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -5787,7 +5787,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF1C_1C1E
   )
 
-  public static let omarchyVantablackLight = MobileArkUIColorScheme(
+  public static let omarchyVantablackLight = ArkUIColorScheme(
     brand: 0xFF57_5757,
     warning: 0xFF8A_5210,
     alert: 0xFFD6_4040,
@@ -5835,7 +5835,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFFF_FFFF
   )
 
-  public static let omarchyVantablackDark = MobileArkUIColorScheme(
+  public static let omarchyVantablackDark = ArkUIColorScheme(
     brand: 0xFF8D_8D8D,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -5883,7 +5883,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFF00_0000
   )
 
-  public static let omarchyWhiteLight = MobileArkUIColorScheme(
+  public static let omarchyWhiteLight = ArkUIColorScheme(
     brand: 0xFF6E_6E6E,
     warning: 0xFF8A_5210,
     alert: 0xFFD6_4040,
@@ -5931,7 +5931,7 @@ extension MobileArkUIColorScheme {
     compFocusedTertiary: 0xFFFF_FFFF
   )
 
-  public static let omarchyWhiteDark = MobileArkUIColorScheme(
+  public static let omarchyWhiteDark = ArkUIColorScheme(
     brand: 0xFFA5_A5A5,
     warning: 0xFFFF_B86B,
     alert: 0xFFFF_6B6B,
@@ -6046,7 +6046,7 @@ extension ThemeFamily {
   public func materialColorScheme(
     isDark: Bool,
     variant: ThemeVariant = .tinted
-  ) -> MobileMaterialColorScheme {
+  ) -> MaterialColorScheme {
     switch variant {
     case .tinted:
       switch self {
@@ -6121,7 +6121,7 @@ extension ThemeFamily {
   public func arkUIColorScheme(
     isDark: Bool,
     variant: ThemeVariant = .tinted
-  ) -> MobileArkUIColorScheme {
+  ) -> ArkUIColorScheme {
     switch variant {
     case .tinted:
       switch self {
@@ -6197,7 +6197,7 @@ extension ThemeFamily {
   public func materialColorScheme(
     for colorScheme: ColorScheme,
     variant: ThemeVariant = .tinted
-  ) -> MobileMaterialColorScheme {
+  ) -> MaterialColorScheme {
     materialColorScheme(isDark: colorScheme == .dark, variant: variant)
   }
 
@@ -6205,7 +6205,7 @@ extension ThemeFamily {
   public func arkUIColorScheme(
     for colorScheme: ColorScheme,
     variant: ThemeVariant = .tinted
-  ) -> MobileArkUIColorScheme {
+  ) -> ArkUIColorScheme {
     arkUIColorScheme(isDark: colorScheme == .dark, variant: variant)
   }
 #endif

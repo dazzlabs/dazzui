@@ -1,7 +1,7 @@
 #if DAZZ_PROBE_ARKUI || (canImport(SwiftArkUI) && !canImport(SwiftUI))
 import SwiftArkUI
 
-extension MobileColorPicker: View {
+extension ColorPicker: View {
   public var body: some View {
     let enabled = ArkUIRenderContext.current.isEnabled
     let opaque = Self.normalizedOpaque(selection)

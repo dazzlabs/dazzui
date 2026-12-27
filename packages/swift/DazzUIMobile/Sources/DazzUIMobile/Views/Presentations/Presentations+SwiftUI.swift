@@ -21,7 +21,7 @@ final class MobileDialogResponse {
   }
 }
 
-private extension MobileSheetDetent {
+private extension SheetDetent {
   var swiftUIDetent: PresentationDetent {
     self == .large ? .large : .medium
   }
@@ -29,23 +29,23 @@ private extension MobileSheetDetent {
 
 private struct MobileSheetContainer<SheetContent: SwiftUI.View>: SwiftUI.View {
   let title: String?
-  let resolvedDetents: [MobileSheetDetent]
+  let resolvedDetents: [SheetDetent]
   let isDismissDisabled: Bool
   let scrollable: Bool
-  let closeAction: MobileSheetAction?
-  let confirmAction: MobileSheetAction?
+  let closeAction: SheetAction?
+  let confirmAction: SheetAction?
   let content: () -> SheetContent
 
   @SwiftUI.State private var selectedDetent: PresentationDetent
 
   init(
     title: String?,
-    initialDetent: MobileSheetDetent,
-    resolvedDetents: [MobileSheetDetent],
+    initialDetent: SheetDetent,
+    resolvedDetents: [SheetDetent],
     isDismissDisabled: Bool,
     scrollable: Bool,
-    closeAction: MobileSheetAction?,
-    confirmAction: MobileSheetAction?,
+    closeAction: SheetAction?,
+    confirmAction: SheetAction?,
     content: @escaping () -> SheetContent
   ) {
     self.title = title
@@ -106,7 +106,7 @@ private struct MobileSheetContainer<SheetContent: SwiftUI.View>: SwiftUI.View {
   }
 
   @SwiftUI.ViewBuilder
-  private func closeButton(_ close: MobileSheetAction) -> some SwiftUI.View {
+  private func closeButton(_ close: SheetAction) -> some SwiftUI.View {
     #if compiler(>=6.2)
     if #available(iOS 26.0, macOS 26.0, *) {
       SwiftUI.Button(role: .close, action: close.action)
@@ -123,7 +123,7 @@ private struct MobileSheetContainer<SheetContent: SwiftUI.View>: SwiftUI.View {
   }
 
   @SwiftUI.ViewBuilder
-  private func confirmButton(_ confirm: MobileSheetAction) -> some SwiftUI.View {
+  private func confirmButton(_ confirm: SheetAction) -> some SwiftUI.View {
     #if compiler(>=6.2)
     if #available(iOS 26.0, macOS 26.0, *) {
       SwiftUI.Button(role: .confirm, action: confirm.action)
@@ -148,12 +148,12 @@ public extension SwiftUI.View {
     isPresented: SwiftUI.Binding<Bool>,
     presentationToken: Int = 0,
     title: String? = nil,
-    detent: MobileSheetDetent = .medium,
-    detents: [MobileSheetDetent]? = nil,
+    detent: SheetDetent = .medium,
+    detents: [SheetDetent]? = nil,
     isDismissDisabled: Bool = false,
     scrollable: Bool = true,
-    closeAction: MobileSheetAction? = nil,
-    confirmAction: MobileSheetAction? = nil,
+    closeAction: SheetAction? = nil,
+    confirmAction: SheetAction? = nil,
     onDismiss: (() -> Void)? = nil,
     @SwiftUI.ViewBuilder content: @escaping () -> SheetContent
   ) -> some SwiftUI.View {

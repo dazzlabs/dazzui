@@ -17,10 +17,10 @@ extension EmptyState: SwiftUI.View {
 private struct EmptyStateBody: SwiftUI.View {
   let title: String
   let description: String?
-  let iconName: MobileIconName?
+  let iconName: IconName?
   let customIcon: AnyView?
-  let primaryAction: MobileFeedbackAction?
-  let secondaryAction: MobileFeedbackAction?
+  let primaryAction: FeedbackAction?
+  let secondaryAction: FeedbackAction?
 
   @Environment(\.mobilePalette) private var palette
   @Environment(\.mobileIconPack) private var iconPack

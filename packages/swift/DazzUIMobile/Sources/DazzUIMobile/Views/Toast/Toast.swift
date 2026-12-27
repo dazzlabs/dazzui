@@ -2,17 +2,17 @@
 /// action button, and dismiss callback.
 public struct Toast {
   let message: String
-  let tone: MobileTone
-  let icon: MobileIconName?
-  let action: MobileFeedbackAction?
+  let tone: Tone
+  let icon: IconName?
+  let action: FeedbackAction?
   let dismissLabel: String
   let onDismiss: (() -> Void)?
 
   public init(
     _ message: String,
-    tone: MobileTone = .neutral,
-    icon: MobileIconName? = nil,
-    action: MobileFeedbackAction? = nil,
+    tone: Tone = .neutral,
+    icon: IconName? = nil,
+    action: FeedbackAction? = nil,
     dismissLabel: String = "Dismiss",
     onDismiss: (() -> Void)? = nil
   ) {

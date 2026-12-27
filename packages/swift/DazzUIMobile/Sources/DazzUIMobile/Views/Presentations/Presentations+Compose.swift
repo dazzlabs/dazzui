@@ -1,16 +1,15 @@
-#if DAZZ_PROBE_ARKUI || (canImport(SwiftArkUI) && !canImport(SwiftUI))
-import SwiftArkUI
+#if DAZZ_PROBE_COMPOSE || (canImport(SwiftCompose) && !canImport(SwiftUI))
+import SwiftCompose
 
-private struct ArkUISheetHost<Base: View, SheetContent: View>: View {
+private struct ComposeSheetHost<Base: View, SheetContent: View>: View {
   let base: Base
   @Binding var isPresented: Bool
   let presentationToken: Int
   let title: String?
-  let detent: MobileSheetDetent
   let isDismissDisabled: Bool
   let scrollable: Bool
-  let closeAction: MobileSheetAction?
-  let confirmAction: MobileSheetAction?
+  let closeAction: SheetAction?
+  let confirmAction: SheetAction?
   let onDismiss: (() -> Void)?
   let sheetContent: () -> SheetContent
 
@@ -19,69 +18,77 @@ private struct ArkUISheetHost<Base: View, SheetContent: View>: View {
   }
 
   var body: some View {
-    SwiftArkUI.Sheet(
-      isPresented: isPresented,
-      presentationToken: presentationToken,
-      detent: detent == .large ? .large : .medium,
-      title: title,
-      onDismiss: {
-        guard !isDismissDisabled else { return }
-        if let onDismiss { onDismiss() } else { isPresented = false }
-      },
-      sheetContent: {
-        ArkUIScoped({ $0.insideList = false }) {
+    SwiftCompose.Box(modifier: .empty.fillMaxSize()) {
+      base
+      SwiftCompose.ModalBottomSheet(
+        isPresented: isPresented,
+        presentationToken: presentationToken,
+        onDismiss: {
+          guard !isDismissDisabled else { return }
+          if let onDismiss { onDismiss() } else { isPresented = false }
+        }
+      ) {
+        ComposeScoped({ $0.insideScrollable = false }) {
           if scrollable {
-            SwiftArkUI.Column(space: 12, alignItems: .start, modifier: .empty.widthPercent(100)) {
+            SwiftCompose.Column(verticalSpacing: 12, modifier: .empty.fillMaxWidth().padding(20)) {
               if hasHeaderActions {
-                actionRow
+                headerRow
+              } else if let title, !title.isEmpty {
+                SwiftCompose.Text(title)
               }
               sheetContent()
             }
           } else {
             if hasHeaderActions {
-              actionRow
+              headerRow
+            } else if let title, !title.isEmpty {
+              SwiftCompose.Text(title, modifier: .empty.padding(horizontal: 20, vertical: 12))
             }
             sheetContent()
           }
         }
-      },
-      content: {
-        base
       }
-    )
+    }
   }
 
-  private var actionRow: some ArkUIElement {
-    let context = ArkUIRenderContext.current
-    return SwiftArkUI.Row(alignItems: .center, modifier: .empty.widthPercent(100)) {
+  private var headerRow: some ComposeElement {
+    SwiftCompose.Row(
+      horizontalSpacing: 8,
+      verticalAlignment: .centerVertically,
+      modifier: .empty.fillMaxWidth().padding(horizontal: scrollable ? 0 : 12, vertical: scrollable ? 0 : 8)
+    ) {
       if let closeAction {
-        SwiftArkUI.Button(
-          closeAction.title,
-          buttonStyle: .textual,
-          fontColor: context.scheme.fontPrimary,
+        SwiftCompose.Button(
+          variant: .text,
           enabled: closeAction.isEnabled,
           onClick: {
             if closeAction.isEnabled { closeAction.action() }
           }
-        )
+        ) {
+          SwiftCompose.Text(closeAction.title)
+        }
       }
-      SwiftArkUI.Blank()
+      if let title, !title.isEmpty {
+        SwiftCompose.Text(title, modifier: .empty.weight(1))
+      } else {
+        SwiftCompose.Spacer(modifier: .empty.weight(1))
+      }
       if let confirmAction {
-        SwiftArkUI.Button(
-          confirmAction.title,
-          buttonStyle: .emphasized,
-          fontColor: context.scheme.fontOnPrimary,
+        SwiftCompose.Button(
+          variant: .filled,
           enabled: confirmAction.isEnabled,
           onClick: {
             if confirmAction.isEnabled { confirmAction.action() }
           }
-        )
+        ) {
+          SwiftCompose.Text(confirmAction.title)
+        }
       }
     }
   }
 }
 
-private struct ArkUIAlertHost<Base: View>: View {
+private struct ComposeAlertHost<Base: View>: View {
   let base: Base
   let title: String
   @Binding var isPresented: Bool
@@ -94,9 +101,9 @@ private struct ArkUIAlertHost<Base: View>: View {
   let onDismiss: (() -> Void)?
 
   var body: some View {
-    SwiftArkUI.Stack(alignContent: .topStart, modifier: .empty.widthPercent(100)) {
+    SwiftCompose.Box(modifier: .empty.fillMaxSize()) {
       base
-      SwiftArkUI.AlertDialog(
+      SwiftCompose.AlertDialog(
         isPresented: isPresented,
         presentationToken: presentationToken,
         title: title,
@@ -113,26 +120,26 @@ private struct ArkUIAlertHost<Base: View>: View {
   }
 }
 
-private struct ArkUIActionSheetHost<Base: View>: View {
+private struct ComposeActionSheetHost<Base: View>: View {
   let base: Base
   let title: String?
   @Binding var isPresented: Bool
   let presentationToken: Int
-  let message: String
   let items: [String]
+  let destructiveIndex: Int
   let cancelLabel: String
   let onSelect: (Int) -> Void
   let onDismiss: (() -> Void)?
 
   var body: some View {
-    SwiftArkUI.Stack(alignContent: .topStart, modifier: .empty.widthPercent(100)) {
+    SwiftCompose.Box(modifier: .empty.fillMaxSize()) {
       base
-      SwiftArkUI.ActionSheet(
+      SwiftCompose.ActionSheet(
         isPresented: isPresented,
         presentationToken: presentationToken,
-        title: title ?? "Choose Action",
-        message: message,
+        title: title,
         items: items,
+        destructiveIndex: destructiveIndex,
         cancelLabel: cancelLabel,
         onSelect: onSelect,
         onDismiss: {
@@ -148,22 +155,21 @@ public extension View {
     isPresented: Binding<Bool>,
     presentationToken: Int = 0,
     title: String? = nil,
-    detent: MobileSheetDetent = .medium,
-    detents: [MobileSheetDetent]? = nil,
+    detent: SheetDetent = .medium,
+    detents: [SheetDetent]? = nil,
     isDismissDisabled: Bool = false,
     scrollable: Bool = true,
-    closeAction: MobileSheetAction? = nil,
-    confirmAction: MobileSheetAction? = nil,
+    closeAction: SheetAction? = nil,
+    confirmAction: SheetAction? = nil,
     onDismiss: (() -> Void)? = nil,
     @ViewBuilder content: @escaping () -> SheetContent
   ) -> some View {
-    let initialDetent = resolveMobileSheetInitialDetent(detent: detent, detents: detents)
-    return ArkUISheetHost(
+    _ = resolveMobileSheetDetents(detent: detent, detents: detents)
+    return ComposeSheetHost(
       base: self,
       isPresented: isPresented,
       presentationToken: presentationToken,
       title: title,
-      detent: initialDetent,
       isDismissDisabled: isDismissDisabled,
       scrollable: scrollable,
       closeAction: closeAction,
@@ -184,7 +190,7 @@ public extension View {
     onConfirm: @escaping () -> Void,
     onDismiss: (() -> Void)? = nil
   ) -> some View {
-    ArkUIAlertHost(
+    ComposeAlertHost(
       base: self,
       title: title,
       isPresented: isPresented,
@@ -209,13 +215,13 @@ public extension View {
     onSelect: @escaping (Int) -> Void,
     onDismiss: (() -> Void)? = nil
   ) -> some View {
-    ArkUIActionSheetHost(
+    ComposeActionSheetHost(
       base: self,
       title: title,
       isPresented: isPresented,
       presentationToken: presentationToken,
-      message: message,
       items: items,
+      destructiveIndex: destructiveIndex,
       cancelLabel: cancelLabel,
       onSelect: onSelect,
       onDismiss: onDismiss

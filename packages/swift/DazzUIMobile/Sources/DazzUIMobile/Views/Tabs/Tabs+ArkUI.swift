@@ -1,7 +1,7 @@
 #if DAZZ_PROBE_ARKUI || (canImport(SwiftArkUI) && !canImport(SwiftUI))
 import SwiftArkUI
 
-extension MobileTabs: View {
+extension Tabs: View {
   public var body: some View {
     let context = ArkUIRenderContext.current
     let choice = MobilePickerSelection(count: tabs.count, selected: selection) { selection = $0 }

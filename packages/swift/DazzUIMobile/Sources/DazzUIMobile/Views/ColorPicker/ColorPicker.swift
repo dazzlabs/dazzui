@@ -1,6 +1,6 @@
 /// Opaque sRGB color picker (`0xFFRRGGBB`).
 /// Uses the native system color picker on Apple platforms and RGB channel sliders on Compose and ArkUI.
-public struct MobileColorPicker {
+public struct ColorPicker {
   let title: String
   @Binding var selection: UInt32
 

@@ -1,7 +1,7 @@
 /// Resolve card accent swatches in the active platform theme.
 public enum CardAccent: Equatable, Hashable, Sendable {
   case family(ThemeFamily)
-  case tone(MobileTone)
+  case tone(Tone)
 }
 
 /// Interior padding posture for ``Card``.
@@ -23,7 +23,7 @@ public enum CardVariant: String, CaseIterable, Equatable, Hashable, Sendable {
 /// Native surface container card with optional selection, tint, padding, and accent indicators.
 public struct Card<Content: View> {
   let variant: CardVariant
-  let tint: MobileTone
+  let tint: Tone
   let padding: CardPadding
   let selected: Bool
   let accent: CardAccent?
@@ -32,7 +32,7 @@ public struct Card<Content: View> {
 
   public init(
     variant: CardVariant = .outlined,
-    tint: MobileTone = .accent,
+    tint: Tone = .accent,
     padding: CardPadding = .default,
     selected: Bool = false,
     accent: CardAccent? = nil,

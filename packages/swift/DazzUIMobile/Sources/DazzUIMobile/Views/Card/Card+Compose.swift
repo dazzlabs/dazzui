@@ -7,7 +7,7 @@ extension Card: View {
     let indicatorModifier: ComposeModifier = padding == .none
       ? .empty.fillMaxWidth().padding(horizontal: 16, vertical: 12)
       : .empty.fillMaxWidth().height(18)
-    let checkTone: MobileTone = variant == .tinted ? tint : .accent
+    let checkTone: Tone = variant == .tinted ? tint : .accent
     SwiftCompose.Card(
       variant: mappedVariant,
       onClick: onTap,

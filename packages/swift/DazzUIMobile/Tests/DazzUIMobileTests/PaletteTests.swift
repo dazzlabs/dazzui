@@ -5,8 +5,8 @@ import SwiftUI
 final class PaletteTests: XCTestCase {
   @MainActor
   func testTabTemplatesAndNativeControlSizing() async throws {
-    for pack in MobileIconPack.allCases {
-      let template = try XCTUnwrap(MobileIconName.grid.tabImage(pack: pack, scale: 2))
+    for pack in IconPack.allCases {
+      let template = try XCTUnwrap(IconName.grid.tabImage(pack: pack, scale: 2))
       XCTAssertEqual(ImageRenderer(content: template).cgImage?.width, 24)
     }
     var reference: CGSize?
@@ -366,7 +366,7 @@ final class PaletteTests: XCTestCase {
         XCTAssertEqual(palette.infoHairline, palette.info.opacity(0.25))
         XCTAssertEqual(palette.floatingChrome, palette.colorSurfaceChrome)
 
-        for tone in MobileTone.allCases {
+        for tone in Tone.allCases {
           XCTAssertNotEqual(palette.fill(for: tone), .clear)
           XCTAssertNotEqual(palette.onFill(for: tone), .clear)
           XCTAssertNotEqual(palette.ink(for: tone), .clear)

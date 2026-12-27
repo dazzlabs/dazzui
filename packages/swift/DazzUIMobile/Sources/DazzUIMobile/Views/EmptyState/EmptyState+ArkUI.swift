@@ -60,7 +60,7 @@ extension EmptyState: View {
   }
 
   private func actionButton(
-    _ action: MobileFeedbackAction,
+    _ action: FeedbackAction,
     outlined: Bool,
     context: ArkUIRenderContext
   ) -> SwiftArkUI.Button {

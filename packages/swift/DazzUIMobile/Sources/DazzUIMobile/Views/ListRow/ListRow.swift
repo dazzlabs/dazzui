@@ -24,7 +24,7 @@ private func eraseListRowSlot<Content: View>(_ content: Content) -> ListRowSlotP
 public struct ListRow {
   let title: String
   let subtitle: String?
-  let leadingIcon: MobileIconName?
+  let leadingIcon: IconName?
   let trailingText: String?
   let trailingBadge: String?
   let leadingView: ListRowSlotPayload?
@@ -34,7 +34,7 @@ public struct ListRow {
   public init(
     title: String,
     subtitle: String? = nil,
-    leadingIcon: MobileIconName? = nil,
+    leadingIcon: IconName? = nil,
     trailingText: String? = nil,
     trailingBadge: String? = nil,
     onTap: (() -> Void)? = nil
@@ -87,7 +87,7 @@ public struct ListRow {
   public init<Trailing: View>(
     title: String,
     subtitle: String? = nil,
-    leadingIcon: MobileIconName? = nil,
+    leadingIcon: IconName? = nil,
     onTap: (() -> Void)? = nil,
     @ViewBuilder trailing: () -> Trailing
   ) {
