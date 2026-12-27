@@ -162,6 +162,7 @@ const TARGETS = [
       'DazzUIMobile',
       'Sources',
       'DazzUIMobile',
+      'Theme',
       'Generated'
     ),
     files: [

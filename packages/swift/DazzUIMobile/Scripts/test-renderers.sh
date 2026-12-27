@@ -1,35 +1,59 @@
 #!/usr/bin/env bash
-# Compile the three real renderers together without adding mobile SDKs or
-# CrossSwift to the production package's dependency graph.
+# Compile and test SwiftCompose and SwiftArkUI backends in isolated temporary
+# packages against a real CrossSwift checkout (or compatible NativeSupport
+# directory) without adding CrossSwift to DazzUIMobile's dependency graph or
+# importing both native frameworks into the same module.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-crossswift="${1:?pass the path to the CrossSwift checkout}"
-work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
-mkdir -p "$work/Sources" "$work/Tests"
-cp -R Sources/DazzUIMobile "$work/Sources/"
-cp -R Tests/RendererParity "$work/Tests/"
-cp Example/{Entry.Android,Entry.Harmony,UnifiedGallery}.swift "$work/Tests/RendererParity/"
-cp -R "$crossswift/Sources/CrossUIBridge" "$work/Sources/"
-for framework in SwiftCompose SwiftArkUI; do
-  mkdir "$work/Sources/$framework"
-  cp -R "$crossswift/Sources/$framework/"{Runtime,Generated} "$work/Sources/$framework/"
-done
-cat > "$work/Package.swift" <<'SWIFT'
+
+crossswift="${1:?pass the path to the CrossSwift checkout (containing Sources/CrossUICore, CrossUIBridge, SwiftCompose, SwiftArkUI)}"
+if [[ ! -d "$crossswift/Sources/CrossUICore" ]]; then
+  echo "error: missing $crossswift/Sources/CrossUICore (CrossSwift must provide CrossUICore + View/ViewBuilder/State/Binding)" >&2
+  exit 1
+fi
+
+dir="$(mktemp -d)"
+trap 'rm -rf "$dir"' EXIT
+
+for platform in Compose ArkUI; do
+  work="$dir/$platform"
+  flag="DAZZ_PROBE_$(echo "$platform" | tr '[:lower:]' '[:upper:]')"
+  mkdir -p "$work/Sources/Swift$platform" "$work/Tests"
+  cp -R "$crossswift/Sources/CrossUICore" "$crossswift/Sources/CrossUIBridge" "$work/Sources/"
+  cp -R "$crossswift/Sources/Swift$platform/"{Runtime,Generated} "$work/Sources/Swift$platform/"
+  cp -R Sources/DazzUIMobile "$work/Sources/"
+  cp -R Tests/RendererParity "$work/Tests/"
+  cp Example/UnifiedGallery.swift "$work/Tests/RendererParity/"
+  if [[ "$platform" == "Compose" ]]; then
+    cp Example/Entry.Android.swift "$work/Tests/RendererParity/"
+  else
+    cp Example/Entry.Harmony.swift "$work/Tests/RendererParity/"
+  fi
+
+  cat > "$work/Package.swift" <<SWIFT
 // swift-tools-version: 5.9
 import PackageDescription
 
 let package = Package(
-  name: "RendererParity",
+  name: "RendererParity$platform",
   platforms: [.macOS(.v14)],
   targets: [
-    .target(name: "CrossUIBridge"),
-    .target(name: "SwiftCompose", dependencies: ["CrossUIBridge"]),
-    .target(name: "SwiftArkUI", dependencies: ["CrossUIBridge"]),
-    .target(name: "DazzUIMobile", dependencies: ["SwiftCompose", "SwiftArkUI"]),
-    .testTarget(name: "RendererParity",
-                dependencies: ["DazzUIMobile", "CrossUIBridge", "SwiftCompose", "SwiftArkUI"]),
+    .target(name: "CrossUICore"),
+    .target(name: "CrossUIBridge", dependencies: ["CrossUICore"]),
+    .target(name: "Swift$platform", dependencies: ["CrossUIBridge", "CrossUICore"]),
+    .target(
+      name: "DazzUIMobile",
+      dependencies: ["Swift$platform"],
+      swiftSettings: [.define("$flag")]
+    ),
+    .testTarget(
+      name: "RendererParity",
+      dependencies: ["DazzUIMobile", "CrossUIBridge", "Swift$platform"],
+      swiftSettings: [.define("$flag")]
+    ),
   ]
 )
 SWIFT
-swift test --package-path "$work"
+  echo "==> Testing $platform backend ($flag)"
+  swift test --package-path "$work" ${SWIFT_TEST_ARGS:-}
+done

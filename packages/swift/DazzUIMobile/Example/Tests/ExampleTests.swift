@@ -6,162 +6,121 @@ import DazzUIMobile
 @MainActor
 final class ExampleTests: XCTestCase {
   func testSharedTabsAndSelection() {
-    let model = UnifiedGalleryModel()
+    var state = UnifiedGalleryState()
     for index in 0..<4 {
-      let tree = buildUnifiedGallery(model)
-      guard case .themeScope(_, _, _, _, let content) = tree,
-            case .tabs(let selected, let select, let tabs) = content.first else {
-        return XCTFail("Expected the shared tab bar at the root of the gallery")
-      }
-      XCTAssertEqual(tabs.map(\.id), ["catalog", "flows", "adaptive", "themes"])
-      XCTAssertEqual(tabs.map(\.title), ["Catalog", "Flows", "Adaptive", "Themes"])
-      XCTAssertEqual(selected, index)
-      select((index + 1) % 4)
+      XCTAssertEqual(state.selectedTab, index)
+      state.setTab((index + 1) % 4)
     }
-    XCTAssertEqual(model.selectedTab, 0)
+    XCTAssertEqual(state.selectedTab, 0)
+    state.setTab(99)
+    XCTAssertEqual(state.selectedTab, 3)
+    state.setTab(-5)
+    XCTAssertEqual(state.selectedTab, 0)
   }
 
-  func testSharedCatalogSearchAndNavigation() throws {
-    let model = UnifiedGalleryModel()
-    func catalog() throws -> [DazzMobileNode] {
-      guard case .themeScope(_, _, _, _, let content) = buildUnifiedGallery(model),
-            case .tabs(_, _, let tabs) = content.first else {
-        XCTFail("Missing tab bar")
-        return []
-      }
-      return try XCTUnwrap(tabs.first).content.flatMap { $0.flattenedNodes() }
-    }
-    func rows() throws -> [(title: String, open: () -> Void)] {
-      try catalog().compactMap { node in
-        guard case .listItem(let title, _, _, _, _, let open?) = node else { return nil }
-        return (title, open)
-      }
-    }
-    XCTAssertEqual(try rows().map(\.title), [
+  func testSharedCatalogSearchAndNavigation() {
+    var state = UnifiedGalleryState()
+    let allTitles = state.matchingCatalogPages().map(\.title)
+    XCTAssertEqual(allTitles.count, UnifiedCatalogPage.allCases.count)
+    XCTAssertEqual(Set(allTitles), Set([
       "Buttons", "Menus & Links", "Toggles & Radio", "Segmented & Chips", "Slider & Progress",
       "Stepper & Color", "Select & Date", "Text Input", "Sheets & Dialogs", "Disclosure & Type",
-    ])
-    let search = try XCTUnwrap(catalog().compactMap { node -> ((String) -> Void)? in
-      guard case .searchField(_, _, _, let change, _) = node else { return nil }
-      return change
-    }.first)
-    search("  MULTILINE  ")
-    XCTAssertEqual(try rows().map(\.title), ["Text Input"])
-    try XCTUnwrap(rows().first).open()
-    XCTAssertEqual(model.activeCatalogPage, .textInput)
-    guard case .screen("Text Input", true, let back?, _, _, _, _) = try catalog().first else {
-      return XCTFail("Expected the text input detail page with a back action")
-    }
-    back()
-    XCTAssertNil(model.activeCatalogPage)
-    XCTAssertEqual(try rows().map(\.title), ["Text Input"])
-    search("")
-    XCTAssertEqual(try rows().count, UnifiedCatalogPage.allCases.count)
+    ]))
+
+    state.setSearchQuery("  MULTILINE  ")
+    XCTAssertEqual(state.matchingCatalogPages().map(\.title), ["Text Input"])
+
+    state.openCatalogPage(.textInput)
+    XCTAssertEqual(state.activeCatalogPage, .textInput)
+
+    state.closeCatalogPage()
+    XCTAssertNil(state.activeCatalogPage)
+    XCTAssertEqual(state.matchingCatalogPages().map(\.title), ["Text Input"])
+
+    state.setSearchQuery("")
+    XCTAssertEqual(state.matchingCatalogPages().count, UnifiedCatalogPage.allCases.count)
   }
 
-  func testCatalogRetainsFilteredRootAndInspectorState() throws {
-    let model = UnifiedGalleryModel()
-    model.setSearchQuery("multiline")
-    model.openCatalogPage(.textInput)
-    model.setInspectorDisabled(true)
-    guard case .themeScope(_, _, _, _, let content) = buildUnifiedGallery(model),
-          case .tabs(_, _, let tabs) = content.first,
-          let catalog = tabs.first,
-          case .screen("Catalog", _, _, _, _, _, let children) = catalog.root.first,
-          case .list(_, "catalog", let rows) = children.first,
-          case .searchField("multiline", _, _, _, _) = rows.first else {
-      return XCTFail("The filtered list must remain under the detail page")
-    }
-    let nodes = try XCTUnwrap(catalog.destination).flattenedNodes()
-    let toggle = try XCTUnwrap(nodes.compactMap { node -> ((Bool) -> Void)? in
-      guard case .disclosure("Interactive Inspector", true, _, let change, _) = node else { return nil }
-      return change
-    }.first)
-    toggle(false)
-    XCTAssertFalse(model.inspectorExpanded)
-    XCTAssertTrue(model.inspectorDisabled)
-    model.closeCatalogPage()
-    XCTAssertEqual(model.searchQuery, "multiline")
-    XCTAssertFalse(model.inspectorExpanded)
+  func testCatalogRetainsFilteredRootAndInspectorState() {
+    var state = UnifiedGalleryState()
+    state.setSearchQuery("multiline")
+    state.openCatalogPage(.textInput)
+    state.setInspectorDisabled(true)
+    state.setInspectorExpanded(false)
+    XCTAssertFalse(state.inspectorExpanded)
+    XCTAssertTrue(state.inspectorDisabled)
+
+    state.closeCatalogPage()
+    XCTAssertEqual(state.searchQuery, "multiline")
+    XCTAssertFalse(state.inspectorExpanded)
   }
 
   func testSwitchingTabsClearsOnlyTransientState() {
-    let model = UnifiedGalleryModel()
-    model.openCatalogPage(.textInput)
-    model.setDetails("Keep this text")
-    model.setEditingDetails(true)
-    model.setRegionSelectExpanded(true)
-    model.presentAlert()
-    model.showToast("Saved")
-    let messages = buildUnifiedGallery(model).flattenedNodes().compactMap { node -> String? in
-      guard case .screen(_, _, _, _, let message, _, _) = node else { return nil }
-      return message
-    }
-    XCTAssertEqual(messages, ["Saved"])
-    model.setTab(1)
-    XCTAssertFalse(model.editingDetails)
-    XCTAssertFalse(model.isRegionSelectExpanded)
-    XCTAssertFalse(model.isAlertPresented)
-    XCTAssertNil(model.toastMessage)
-    model.confirmAlert()
-    XCTAssertEqual(model.tapCount, 0)
-    model.setChannelSelectExpanded(true)
-    model.setTab(0)
-    XCTAssertFalse(model.isChannelSelectExpanded)
-    XCTAssertEqual(model.activeCatalogPage, .textInput)
-    XCTAssertEqual(model.details, "Keep this text")
-    model.presentSheet()
-    model.closeCatalogPage()
-    XCTAssertFalse(model.isSheetPresented)
-    model.openCatalogPage(.presentations)
-    model.presentActionSheet()
-    model.setInspectorDisabled(true)
-    model.selectActionSheet(0)
-    XCTAssertNil(model.toastMessage)
-    XCTAssertFalse(model.isActionSheetPresented)
+    var state = UnifiedGalleryState()
+    state.openCatalogPage(.textInput)
+    state.setDetails("Keep this text")
+    state.setEditingDetails(true)
+    state.presentAlert()
+    state.showToast("Saved")
+    XCTAssertEqual(state.toastMessage, "Saved")
+
+    state.setTab(1)
+    XCTAssertFalse(state.editingDetails)
+    XCTAssertFalse(state.isAlertPresented)
+    XCTAssertNil(state.toastMessage)
+
+    state.confirmAlert()
+    XCTAssertEqual(state.tapCount, 0)
+
+    state.setTab(0)
+    XCTAssertEqual(state.activeCatalogPage, .textInput)
+    XCTAssertEqual(state.details, "Keep this text")
+
+    state.presentSheet()
+    state.closeCatalogPage()
+    XCTAssertFalse(state.isSheetPresented)
+
+    state.openCatalogPage(.presentations)
+    state.presentActionSheet()
+    state.setInspectorDisabled(true)
+    state.selectActionSheet(0)
+    XCTAssertNil(state.toastMessage)
+    XCTAssertFalse(state.isActionSheetPresented)
   }
 
-  func testCatalogControlStateSurvivesNavigation() throws {
-    let model = UnifiedGalleryModel()
-    model.openCatalogPage(.adjustments)
-    for node in buildUnifiedGallery(model).flattenedNodes() {
-      switch node {
-      case .stepper(_, _, _, _, let change): change(4)
-      case .colorPicker(_, _, _, let change): change(0xFF228855)
-      default: break
-      }
-    }
-    model.closeCatalogPage()
-    model.openCatalogPage(.disclosure)
-    for node in buildUnifiedGallery(model).flattenedNodes() {
-      if case .disclosure(_, _, _, let change, _) = node { change(true) }
-    }
-    model.setTab(2)
-    model.setTab(0)
-    XCTAssertTrue(model.showsTextStyles)
-    XCTAssertEqual(model.quantity, 4)
-    XCTAssertEqual(model.sampleColor, 0xFF228855)
-    XCTAssertEqual(model.family, .lime)
+  func testCatalogControlStateSurvivesNavigation() {
+    var state = UnifiedGalleryState()
+    state.openCatalogPage(.adjustments)
+    state.setQuantity(4)
+    state.setSampleColor(0xFF228855)
+    state.closeCatalogPage()
+
+    state.openCatalogPage(.disclosure)
+    state.setShowsTextStyles(true)
+    state.setTab(2)
+    state.setTab(0)
+
+    XCTAssertTrue(state.showsTextStyles)
+    XCTAssertEqual(state.quantity, 4)
+    XCTAssertEqual(state.sampleColor, 0xFF228855)
+    XCTAssertEqual(state.family, .lime)
   }
 
   func testSharedThemesAndIconPacks() {
-    let model = UnifiedGalleryModel()
-    model.setTab(3)
+    var state = UnifiedGalleryState()
+    state.setTab(3)
     for family in ThemeFamily.drawn {
-      model.setFamily(family)
-      for pack in DazzMobileIconPack.allCases {
-        model.setIconPack(pack)
+      state.setFamily(family)
+      for pack in MobileIconPack.allCases {
+        state.setIconPack(pack)
         for variant in ThemeVariant.allCases {
-          model.setVariant(variant)
+          state.setVariant(variant)
           for dark in [false, true] {
-            model.setDark(dark)
-            guard case .themeScope(let actual, let isDark, let style, let icons, _) = buildUnifiedGallery(model) else {
-              return XCTFail("Missing theme scope")
-            }
-            XCTAssertEqual(actual, family)
-            XCTAssertEqual(isDark, dark)
-            XCTAssertEqual(style, variant)
-            XCTAssertEqual(icons, pack)
+            state.setDark(dark)
+            XCTAssertEqual(state.family, family)
+            XCTAssertEqual(state.isDark, dark)
+            XCTAssertEqual(state.variant, variant)
+            XCTAssertEqual(state.iconPack, pack)
           }
         }
       }
@@ -169,122 +128,113 @@ final class ExampleTests: XCTestCase {
   }
 
   func testClosingEditorPreservesNotesAndClearsFocus() {
-    let model = UnifiedGalleryModel()
-    model.openCatalogPage(.textInput)
-    model.setDetails("One\nTwo")
-    model.setEditingDetails(true)
-    model.closeCatalogPage()
-    model.openCatalogPage(.textInput)
-    XCTAssertEqual(model.details, "One\nTwo")
-    XCTAssertFalse(model.editingDetails)
+    var state = UnifiedGalleryState()
+    state.openCatalogPage(.textInput)
+    state.setDetails("One\nTwo")
+    state.setEditingDetails(true)
+    state.closeCatalogPage()
+    state.openCatalogPage(.textInput)
+    XCTAssertEqual(state.details, "One\nTwo")
+    XCTAssertFalse(state.editingDetails)
   }
 
-  func testUnifiedGalleryModelAndSwiftUIRendering() throws {
-    let model = UnifiedGalleryModel()
-    var changeCount = 0
-    model.onChange = { changeCount += 1 }
+  func testUnifiedGalleryStateAndSwiftUIRendering() throws {
+    var state = UnifiedGalleryState()
 
     // Tab 0: Catalog root
-    let initialTree = buildUnifiedGallery(model)
-    XCTAssertGreaterThan(initialTree.flattenedNodes().count, 20)
-    let initialImage = try renderImage(for: DazzMobileSwiftUIView(node: initialTree).frame(width: 390, height: 844))
+    let initialImage = try renderImage(for: UnifiedGallery(initialState: state))
     XCTAssertGreaterThan(initialImage.width, 0)
     XCTAssertGreaterThan(initialImage.height, 0)
 
     // Catalog detail pages with Inspector states
     for page in UnifiedCatalogPage.allCases {
-      model.openCatalogPage(page)
-      let detailTree = buildUnifiedGallery(model)
-      let detailImage = try renderImage(for: DazzMobileSwiftUIView(node: detailTree).frame(width: 390, height: 844))
+      state.openCatalogPage(page)
+      let detailImage = try renderImage(for: UnifiedGallery(initialState: state))
       XCTAssertGreaterThan(detailImage.width, 0, "Invalid width for catalog page \(page.rawValue)")
       XCTAssertGreaterThan(detailImage.height, 0, "Invalid height for catalog page \(page.rawValue)")
     }
-    model.setInspectorDisabled(true)
-    model.setInspectorLoading(true)
-    model.setInspectorDisabled(false)
-    model.setInspectorLoading(false)
-    model.closeCatalogPage()
-    XCTAssertNil(model.activeCatalogPage)
+    state.setInspectorDisabled(true)
+    state.setInspectorLoading(true)
+    state.setInspectorDisabled(false)
+    state.setInspectorLoading(false)
+    state.closeCatalogPage()
+    XCTAssertNil(state.activeCatalogPage)
 
     // Exercise interactive controls & modal flows
-    model.recordButtonTap("Filled")
-    model.setNotifications(false)
-    model.setAutoSync(true)
-    model.setVolume(0.85)
-    model.setRadioIndex(2)
-    model.setRegionIndex(1)
-    model.setCatalogDate("2026-07-01")
-    model.toggleChip("Vectors")
-    model.presentSheet()
-    XCTAssertTrue(model.isSheetPresented)
-    model.dismissSheet()
-    model.presentAlert()
-    model.confirmAlert()
-    XCTAssertEqual(model.tapCount, 2)
-    model.presentActionSheet()
-    model.selectActionSheet(1)
-    XCTAssertEqual(model.lastAction, "Action: Share")
+    state.recordButtonTap("Filled")
+    state.setNotifications(false)
+    state.setAutoSync(true)
+    state.setVolume(0.85)
+    state.setRadioIndex(2)
+    state.setRegionIndex(1)
+    state.setCatalogDate("2026-07-01")
+    state.toggleChip("Vectors")
+    state.presentSheet()
+    XCTAssertTrue(state.isSheetPresented)
+    state.dismissSheet()
+    state.presentAlert()
+    state.confirmAlert()
+    XCTAssertEqual(state.tapCount, 2)
+    state.presentActionSheet()
+    state.selectActionSheet(1)
+    XCTAssertEqual(state.lastAction, "Action: Share")
 
     // Tab 1: Flows (Validated release form + interactive queue state machine)
-    model.setTab(1)
-    XCTAssertFalse(model.submitReleaseForm())
-    XCTAssertNotNil(model.releaseNameError)
-    XCTAssertNotNil(model.releaseEmailError)
+    state.setTab(1)
+    XCTAssertFalse(state.submitReleaseForm())
+    XCTAssertNotNil(state.releaseNameError)
+    XCTAssertNotNil(state.releaseEmailError)
 
-    model.setReleaseName("v2.6.0 Unified")
-    model.setReleaseOwnerEmail("team@dazzlabs.dev")
-    model.setReleaseChannel(1)
-    model.setReleaseDate("2026-08-01")
-    XCTAssertTrue(model.submitReleaseForm())
-    XCTAssertEqual(model.queueItems.first?.title, "v2.6.0 Unified")
-    XCTAssertGreaterThan(model.toastRevision, 0)
+    state.setReleaseName("v2.6.0 Unified")
+    state.setReleaseOwnerEmail("team@dazzlabs.dev")
+    state.setReleaseChannel(1)
+    state.setReleaseDate("2026-08-01")
+    XCTAssertTrue(state.submitReleaseForm())
+    XCTAssertEqual(state.queueItems.first?.title, "v2.6.0 Unified")
+    XCTAssertGreaterThan(state.toastRevision, 0)
 
-    if let firstId = model.queueItems.first?.id {
-      model.approveQueueItem(id: firstId)
-      XCTAssertEqual(model.queueItems.first?.status, "Approved")
-      model.archiveQueueItem(id: firstId)
+    if let firstId = state.queueItems.first?.id {
+      state.approveQueueItem(id: firstId)
+      XCTAssertEqual(state.queueItems.first?.status, "Approved")
+      state.archiveQueueItem(id: firstId)
     }
-    model.refreshQueue()
-    XCTAssertEqual(model.refreshCount, 1)
+    state.refreshQueue()
+    XCTAssertEqual(state.refreshCount, 1)
 
-    for state in UnifiedQueueState.allCases {
-      model.setQueueState(state)
-      let flowsTree = buildUnifiedGallery(model)
-      let flowsImage = try renderImage(for: DazzMobileSwiftUIView(node: flowsTree).frame(width: 390, height: 844))
+    for queueState in UnifiedQueueState.allCases {
+      state.setQueueState(queueState)
+      let flowsImage = try renderImage(for: UnifiedGallery(initialState: state))
       XCTAssertGreaterThan(flowsImage.width, 0)
       XCTAssertGreaterThan(flowsImage.height, 0)
     }
 
     // Tab 2: Adaptive (density 120 / 160 / 220 + live token strip)
-    model.setTab(2)
+    state.setTab(2)
     for densityIndex in 0...2 {
-      model.setAdaptiveDensity(densityIndex)
-      let adaptiveTree = buildUnifiedGallery(model)
-      let adaptiveImage = try renderImage(for: DazzMobileSwiftUIView(node: adaptiveTree).frame(width: 390, height: 844))
+      state.setAdaptiveDensity(densityIndex)
+      let adaptiveImage = try renderImage(for: UnifiedGallery(initialState: state))
       XCTAssertGreaterThan(adaptiveImage.width, 0)
       XCTAssertGreaterThan(adaptiveImage.height, 0)
     }
-    XCTAssertEqual(model.adaptiveMinColumnWidth, 220)
+    XCTAssertEqual(state.adaptiveMinColumnWidth, 220)
 
     // Tab 3: Themes -> Cobalt + Minimal + Dark + Lucide
-    model.setTab(3)
-    model.setFamily(.cobalt)
-    model.setVariant(.minimal)
-    model.setDark(true)
-    model.setIconPack(.lucide)
-    XCTAssertGreaterThan(changeCount, 20)
+    state.setTab(3)
+    state.setFamily(.cobalt)
+    state.setVariant(.minimal)
+    state.setDark(true)
+    state.setIconPack(.lucide)
 
-    let themedTree = buildUnifiedGallery(model)
-    let themedImage = try renderImage(for: DazzMobileSwiftUIView(node: themedTree).frame(width: 390, height: 844))
+    let themedImage = try renderImage(for: UnifiedGallery(initialState: state))
     XCTAssertGreaterThan(themedImage.width, 0)
     XCTAssertGreaterThan(themedImage.height, 0)
   }
 
-  private func renderImage<V: View>(
+  private func renderImage<V: SwiftUI.View>(
     for view: V,
     size: CGSize = CGSize(width: 390, height: 844)
   ) throws -> CGImage {
-    let renderer = ImageRenderer(content: view)
+    let renderer = ImageRenderer(content: view.frame(width: size.width, height: size.height))
     renderer.scale = 1.0
     renderer.proposedSize = ProposedViewSize(width: size.width, height: size.height)
     return try XCTUnwrap(renderer.cgImage, "ImageRenderer failed to produce a CGImage")

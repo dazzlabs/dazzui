@@ -1,78 +1,111 @@
 # DazzUI Mobile
 
-Native SwiftUI controls with the `ds` colour schemes. iOS 16+ (iPhone
-and iPad), with macOS 13+ support for package tests and previews. The Swift
-module and library product are both `DazzUIMobile`; there are no external
-dependencies and zero UIKit usage.
+Cross-platform native mobile components in Swift backed by the `ds` colour
+schemes. Targets iOS 16+ (with macOS 13+ support for package tests and
+previews), Android (via `SwiftCompose` -> Jetpack Compose Material 3), and
+HarmonyOS (via `SwiftArkUI` -> ArkUI `WithTheme`). The Swift module and
+library product are both `DazzUIMobile`; on Apple platforms there are zero
+external dependencies and zero UIKit usage.
 
-Add this directory as a local Swift package in Xcode and link its library to
-your app target:
+## Single-import compositional API
+
+Apps import only `DazzUIMobile`:
 
 ```swift
-import SwiftUI
 import DazzUIMobile
 
 struct ContentView: View {
+  @State private var enabled = false
+
   var body: some View {
-    NavigationStack {
-      Form {
-        Button("Continue") { }
-          .buttonStyle(.borderedProminent)
+    NavigationPage(title: "Welcome") {
+      List {
+        Section("Preferences") {
+          Toggle("Notifications", isOn: $enabled)
+          Button("Continue") { }
+            .mobileButtonStyle(.filled)
+        }
       }
-      .navigationTitle("Welcome")
+      .mobileGroupedList()
     }
-    .mobileTheme(.lime, mode: .system, variant: .tinted)
+    .mobileTheme(.lime, isDark: false, variant: .tinted)
   }
 }
 ```
 
-`mobileTheme` applies the selected action colour through SwiftUI's `.tint`
-and publishes the palette and variant through `@Environment(\.mobilePalette)`
-and `@Environment(\.mobileThemeVariant)`. SwiftUI chooses the foreground
-hierarchy, materials, list backgrounds and control geometry.
+`Sources/DazzUIMobile/Exports.swift` re-exports four framework primitives:
+`View`, `ViewBuilder`, `State`, and `Binding`. On Apple platforms they alias
+system `SwiftUI` directly with zero external dependencies. On Android and
+HarmonyOS they alias `SwiftCompose` and `SwiftArkUI` (backed by
+`CrossUICore`).
+
+## Package layout
+
+```
+Sources/DazzUIMobile/
+  Exports.swift           View / ViewBuilder / State / Binding re-exports
+  Theme/
+    Generated/            ds-generated Colors, Palette, ThemeFamily, NativeColorSchemes
+    AppearanceMode.swift  system / light / dark mode
+    ColorSwatch.swift     SwiftUI shade ramp storage
+    MobileSurfaces.swift  Material 3 and ArkUI surface level projections
+    MobileTone.swift      semantic emphasis tones + ThemeFamily.drawn
+    PaletteSemantics.swift SwiftUI Palette derived roles and swatch colors
+    Theme+SwiftUI.swift   .mobileTheme / .mobileGroupedList / .mobileBackground
+    Theme+Compose.swift   Compose Theme scope and lexically scoped render context
+    Theme+ArkUI.swift     ArkUI WithTheme scope and lexically scoped render context
+  Views/<Type>/           per-component public API + (+SwiftUI/+Compose/+ArkUI) adaptations
+```
+
+Where Apple's SwiftUI API matches directly, `DazzUIMobile` aliases the native
+type directly (`Toggle`, `Button`, `ButtonRole`, `Text`, `VStack`, `HStack`,
+`HorizontalAlignment`, `List`, `Section`, `Slider`, `Stepper`,
+`DisclosureGroup`, `ForEach`, `Group`, `Spacer`, `Divider`). Cross-platform
+semantic views (`Checkbox`, `RadioGroup`, `SegmentedPicker`, `Select`,
+`FilterChip`, `TextInput`, `TextArea`, `SearchField`, `MobileDatePicker`,
+`MobileColorPicker`, `ActionMenu`, `InfoPopover`, `WebLink`, `Badge`, `Card`,
+`ProgressIndicator`, `ListRow`, `Flow`, `ColumnGrid`, `AdaptiveGrid`,
+`PullToRefresh`, `SwipeRow`, `NavigationPage`, `MobileTabs`, `MobileIcon`,
+and `.mobileSheet` / `.mobileAlert` / `.mobileActionSheet`) live in their own
+`Views/<Type>/` folders with platform adaptations.
+
+Components work with system default styling out of the box — `.mobileTheme` is
+optional. Platform-transient interaction state (popover presentation, Android
+dropdown open state, Apple text-editor focus, and toast auto-dismissal) is
+owned internally by each control rather than by shared app models.
+
+For migrating from the legacy `DazzMobileNode` / `Unified/` API, see
+[MIGRATION.md](MIGRATION.md).
+
+## Theming
 
 Cobalt (`.cobalt`), Lime (`.lime`), Frost (`.frost`), Graphite (`.graphite`),
 Ember (`.ember`), and Nocturne (`.nocturne`) each have light and dark palettes,
-alongside imported Omarchy theme families. The modifier follows the system
-appearance by default; pass `colorScheme:` or `mode:` (via ``AppearanceMode``)
-to override light or dark, and `variant:` (via ``ThemeVariant``) to choose
-between `.tinted` (family-tinted surfaces) and `.minimal` (neutral surfaces
-with family accents). Place `.mobileTheme` on the scene's root view so
-navigation and presentations inherit it.
+alongside imported Omarchy theme families.
 
-On iOS, apply `.mobileGroupedList()` to a `List` for inset groups with system
-row backgrounds and separators. Tinted uses a family canvas behind the
-groups, limiting dark canvas brightness so rows remain distinct. Minimal
-keeps the system list background.
+On Apple platforms, `.mobileTheme` applies the selected action colour through
+SwiftUI's `.tint` and publishes the palette and variant through
+`@Environment(\.mobilePalette)` and `@Environment(\.mobileThemeVariant)`.
+Existing overloads (`mobileTheme(_:colorScheme:variant:)` and
+`mobileTheme(_:mode:variant:)`) remain supported alongside the cross-platform
+`mobileTheme(_:isDark:variant:iconPack:)` modifier.
 
-Use the palette for app-owned content such as colour samples and status
-indicators. The optional `.mobileBackground()` modifier explicitly paints a
-custom surface and hides the scroll background. Leave it off standard lists
-and forms to retain the platform appearance.
-
-Buttons, toggles, pickers, lists, forms, navigation, menus and sheets are
-pure SwiftUI components. Use their native styles, roles and accessibility APIs.
-System typography, spacing, geometry, materials, disabled states and destructive
-colours stay system-owned. Tint support varies by native component and style.
-There are no replacement controls, custom control styles, UIKit wrappers or
-external icon dependencies.
+On iOS, `.mobileGroupedList()` uses inset grouped lists with system row
+backgrounds and separators (tinting only the canvas in `.tinted` and keeping
+system backgrounds in `.minimal`). `.mobileBackground()` paints a custom
+surface and hides the scroll background when explicitly desired.
 
 ## Icons
 
-`DazzUIMobile` uses the same zero-dependency icon system as desktop `DazzUI`.
-Semantic chrome icons are referenced through `SystemIcon` and default to
-embedded Phosphor Icons (regular weight, MIT License) vector paths rendered
-with pure SwiftUI `Shape` / `Path` (inheriting the ambient `.foregroundStyle`
-and `@Environment(\.iconSize)`, which defaults to 16 pt).
+`DazzUIMobile` uses a zero-dependency vector icon system with no SF Symbols or
+UIKit dependency:
 
-Hosts can replace all or any subset of icons through `.icons(...)` or
-`IconProvider` (nested scopes merge with their parent), and pass any icon
-source to `Icon` through `IconGlyph`:
-
-- Built-in semantic chrome icon: `Icon(.search)` or `IconGlyph.semantic(.search)`
-- Filled or stroked vector paths: `IconGlyph.vector(...)` / `IconGlyph.stroke(...)`
-- Any SwiftUI `Image` (asset catalog or custom bundle): `IconGlyph.image(Image(...))`
-- Arbitrary SwiftUI views: `IconGlyph.view { MyCustomGlyph() }`
+- **Cross-platform icons**: `MobileIcon(_:size:tone:description:)` renders
+  embedded Phosphor (filled 256×256) or Lucide (stroked 24×24) vector paths
+  switched via `MobileIconPack` on iOS, Android, and HarmonyOS.
+- **SwiftUI chrome icon provider**: `SystemIcon`, `IconGlyph`, `IconSet`,
+  `IconProvider`, `Icon`, and `.icons(...)` remain available for Apple hosts
+  that override individual chrome glyphs or plug in custom SwiftUI views.
 
 ```swift
 ContentView()
@@ -84,101 +117,41 @@ ContentView()
   ])
 ```
 
-For app-owned content, read semantic colours such as
-`palette.colorContent`, `palette.accentText`, `palette.accentSurface`,
-`palette.dangerSurface`, `palette.dangerHairline`, `palette.warnSurface`,
-`palette.successSurface`, `palette.separator`, `palette.grouped`, and
-`palette.cell` (plus `palette.fill(for:)`, `palette.onFill(for:)`,
-`palette.ink(for:)`, `palette.surface(for:)`, `palette.hairline(for:)` for
-``MobileTone``, and `family.swatchColors(for:systemColorScheme:variant:)`
-for swatch colour roles) and apply them with standard SwiftUI modifiers
-(`foregroundStyle`, `background`, `listRowBackground`).
-
-## Unified Cross-Platform API & Native Renderers
-
-`DazzUIMobile` also ships a pure-Swift semantic mobile DSL (`Sources/DazzUIMobile/Unified/`)
-with three native platform renderers that dispatch directly to each OS's stock
-controls using `ds`-generated color schemes (`Palette`, `MobileMaterialColorScheme`,
-and `MobileArkUIColorScheme`):
-
-- `DazzMobileDSL.swift` — pure Swift (zero `SwiftUI` or `Foundation` imports)
-  declarative tree (`DazzMobileNode`, `@DazzMobileBuilder`, `DazzMobileThemeScope`,
-  `DazzMobileTabs`, `DazzMobileNavigationPage` / `DazzMobileScreen` with back
-  navigation, title mode, and native toast/snackbar support, `DazzMobileList`,
-  `DazzMobileSection`, `DazzMobileListItem`, `DazzMobilePullToRefresh`,
-  `DazzMobileSwipeRow`, `DazzMobileButton`, `DazzMobileSwitch`,
-  `DazzMobileCheckbox`, `DazzMobileRadioGroup`, `DazzMobileSlider`,
-  `DazzMobileTextInput` / `DazzMobileTextField` with validation and IME submit,
-  `DazzMobileTextEditor` with multiline editing and focus events,
-  `DazzMobileFlow` for wrapping tags, `DazzMobileSearchField`, `DazzMobileSelect`, `DazzMobileDatePicker`,
-  `DazzMobileSegmented`, `DazzMobileChip`, `DazzMobileBadge`,
-  `DazzMobileProgress`, `DazzMobileCard`, `DazzMobileGrid`,
-  `DazzMobileAdaptiveGrid`, `DazzMobileSheet`, `DazzMobileAlert`,
-  `DazzMobileActionSheet`, and `DazzMobileIcon` with embedded Phosphor and
-  Lucide vector SVG paths).
-- `DazzMobileSwiftUIRenderer.swift` (`#if canImport(SwiftUI)`) — renders
-  `DazzMobileNode` into stock Apple SwiftUI views (`DazzMobileSwiftUIView` /
-  `renderDazzMobileToSwiftUI`) with `.mobileTheme` and pure-SwiftUI `Path`
-  vectors (zero UIKit, zero SF Symbols).
-- `DazzMobileComposeRenderer.swift` (`#if canImport(SwiftCompose)`) — renders
-  `DazzMobileNode` into `SwiftCompose` Material 3 elements
-  (`renderDazzMobileToCompose`) fed directly from
-  `ThemeFamily.materialColorScheme(isDark:variant:)`.
-- `DazzMobileArkUIRenderer.swift` (`#if canImport(SwiftArkUI)`) — renders
-  `DazzMobileNode` into `SwiftArkUI` HarmonyOS ArkUI elements
-  (`renderDazzMobileToArkUI`) fed directly from
-  `ThemeFamily.arkUIColorScheme(isDark:variant:)`.
-
-`Example/UnifiedGallery.swift` is a single-codebase gallery importing only
-`DazzUIMobile` (zero `import SwiftUI`, zero `#if os(...)`) that runs natively
-on iOS (inside `Example.xcodeproj`), Android (via `SwiftCompose` -> Jetpack
-Compose Material 3), and HarmonyOS (via `SwiftArkUI` -> ArkUI `WithTheme`).
-
 ## Generation and validation
 
-`pnpm tokens` at the repository root regenerates the committed `Generated/`
-sources. The SwiftUI generator shares colour conversion, ramp resolution and
-mode composition with the desktop port; mobile receives only colours and the
-ds filled action's shade. It does not import `DazzUI` or desktop geometry.
+`pnpm tokens` at the repository root regenerates `Sources/DazzUIMobile/Theme/Generated/`.
 Never edit generated files directly.
 
 ```sh
 cd packages/swift/DazzUIMobile
 swift test
+bash Scripts/test-renderers.sh /path/to/crossswift
 xcodebuild -scheme DazzUIMobile -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
+
+`Scripts/test-renderers.sh` compiles the Compose and ArkUI backends in two
+separate isolated temporary packages (`DAZZ_PROBE_COMPOSE` and
+`DAZZ_PROBE_ARKUI`) against a CrossSwift checkout providing `CrossUICore`,
+`CrossUIBridge`, `SwiftCompose`, and `SwiftArkUI` (preventing symbol
+collisions between backends and keeping CrossSwift out of `Package.swift`).
 
 React geometry conformance does not apply: native component rendering is
 deliberately owned by the OS.
 
-## Example
+## Example & CrossXcodeBuild
 
-`Example/Example.xcodeproj` runs the shared Unified Gallery on iPhone and
-iPad through the SwiftUI renderer. Open it from the repository root.
+`Example/UnifiedGallery.swift` implements `UnifiedGallery: View` using only
+`import DazzUIMobile` (zero `#if` platform conditionals), with `@State` /
+`@Binding` across all four tabs (**Catalog**, **Flows**, **Adaptive**, and
+**Themes**). `ExampleApp.swift`, `Entry.Android.swift`, and
+`Entry.Harmony.swift` mount `UnifiedGallery()` directly into SwiftUI,
+`ComposeSession`, and `ArkUISession`.
 
 ```sh
 open packages/swift/DazzUIMobile/Example/Example.xcodeproj
-```
-
-Select the **Example** scheme and an iPhone or iPad simulator, then press
-**⌘R**. No package setup or signing team is needed for the simulator.
-
-All three platforms open **Catalog**, **Flows**, **Adaptive** and **Themes**.
-They share the same ten component modules, search results, release form,
-queue, adaptive grid and theme controls. See [Example/README.md](Example/README.md)
-for build, launch and test commands.
-
-## Mobile builds with CrossXcodeBuild
-
-`Example/UnifiedGallery.swift` contains the shared model and UI. The iOS example uses SwiftUI.
-`Entry.Android.swift` and `Entry.Harmony.swift` create a new model per session and connect
-state changes to the SwiftCompose and SwiftArkUI renderers. CrossXcodeBuild selects the entry
-by destination. From this package, with the CrossSwift CLI installed, run:
-
-```sh
 crossxcodebuild -project Example/Example.xcodeproj -scheme Example -destination generic/platform=Android build
 crossxcodebuild -project Example/Example.xcodeproj -scheme Example -destination generic/platform=HarmonyOS build
 ```
 
-Each renderer imports its own framework and uses unprefixed component names. Run `swift test`
-for the shared Swift tests and build both destinations to exercise the platform renderers.
+See [Example/README.md](Example/README.md) for simulator, device, and test
+commands.

@@ -1,13 +1,10 @@
-#if canImport(SwiftArkUI)
+#if DAZZ_PROBE_ARKUI || (canImport(SwiftArkUI) && !canImport(SwiftUI))
 import DazzUIMobile
 import SwiftArkUI
 
 func makeArkUISession() -> ArkUISession {
-  let model = UnifiedGalleryModel()
-  let session = ArkUISession {
-    renderDazzMobileToArkUI(buildUnifiedGallery(model))
+  ArkUISession {
+    UnifiedGallery()
   }
-  model.onChange = { [weak session] in session?.markDirty() }
-  return session
 }
 #endif

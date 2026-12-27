@@ -1,10 +1,13 @@
 # DazzUI Mobile Example
 
-iOS, Android and HarmonyOS open the same Unified Gallery. The platform
-entry points use SwiftUI, Jetpack Compose and ArkUI to render the shared
-model and screens in `UnifiedGallery.swift`. Each window or session has its
-own state. Use the [mobile build commands](../README.md#mobile-builds-with-crossxcodebuild)
-for Android and HarmonyOS.
+iOS, Android and HarmonyOS open the same `UnifiedGallery: View` from
+`UnifiedGallery.swift`, which imports only `DazzUIMobile` and uses `@State` /
+`@Binding` with zero platform conditionals. The host entry points mount
+`UnifiedGallery()` directly into SwiftUI (`ExampleApp.swift`),
+`ComposeSession` (`Entry.Android.swift`), and `ArkUISession`
+(`Entry.Harmony.swift`). Each window or session owns its own independent state.
+Use the [mobile build commands](../README.md#example--crossxcodebuild) for
+Android and HarmonyOS.
 
 ## Run on iOS
 
@@ -54,7 +57,7 @@ device UUID from `xcrun simctl list devices booted`.
 
 Add screens and interactions to `UnifiedGallery.swift`. Keep the host
 entry points (`ExampleApp.swift`, `Entry.Android.swift`, and
-`Entry.Harmony.swift`) focused on session lifetime and rendering.
+`Entry.Harmony.swift`) minimal: each one simply mounts `UnifiedGallery()`.
 
 ### Component coverage
 
@@ -95,10 +98,11 @@ xcodebuild -project Example.xcodeproj -scheme Example \
   -derivedDataPath .build/xcode -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test
 ```
 
-From the package root, run these checks against a matching CrossSwift checkout
-and installed builds. The Python tests start a fresh app session on the
-specified device, confirm window ownership and use the accessibility tree
-to find each target. They leave the system share chooser closed.
+From the package root, run these checks against a CrossSwift checkout with
+`CrossUICore` (`View` / `ViewBuilder` / `State` / `Binding`) and installed
+builds. The Python tests start a fresh app session on the specified device,
+confirm window ownership and use the accessibility tree to find each target.
+They leave the system share chooser closed.
 
 ```sh
 bash Scripts/test-renderers.sh /path/to/crossswift
@@ -106,8 +110,10 @@ python3 Scripts/test-gallery.py android --device <adb-serial>
 python3 Scripts/test-gallery.py harmony --device <hdc-target>
 ```
 
-The renderer suite loads both application entry points, opens all ten
-modules and verifies that native event updates match the shared tree.
+The renderer suite compiles Compose and ArkUI in separate isolated packages,
+loads each application entry point (`makeComposeSession()` /
+`makeArkUISession()`), opens all ten modules and verifies that native event
+updates match the shared views and state.
 
 ## Project configuration
 

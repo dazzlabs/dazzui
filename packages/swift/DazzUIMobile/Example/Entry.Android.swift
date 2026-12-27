@@ -1,13 +1,10 @@
-#if canImport(SwiftCompose)
+#if DAZZ_PROBE_COMPOSE || (canImport(SwiftCompose) && !canImport(SwiftUI))
 import DazzUIMobile
 import SwiftCompose
 
 func makeComposeSession() -> ComposeSession {
-  let model = UnifiedGalleryModel()
-  let session = ComposeSession {
-    renderDazzMobileToCompose(buildUnifiedGallery(model))
+  ComposeSession {
+    UnifiedGallery()
   }
-  model.onChange = { [weak session] in session?.markDirty() }
-  return session
 }
 #endif

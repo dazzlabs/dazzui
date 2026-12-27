@@ -133,29 +133,34 @@ of having no `package.json`. A package's own playground is its `example/`
   mobile library in Swift. Uses `ds` colours and entirely native OS components;
   it intentionally does not port React geometry or custom control rendering,
   and has zero UIKit or external dependency on Apple platforms.
-  `Sources/DazzUIMobile/Generated/` is committed output from `ds` (including
-  `ThemeVariant` for `tinted` and `minimal`, plus pure-Swift
+  `Sources/DazzUIMobile/Exports.swift` re-exports `View`, `ViewBuilder`,
+  `State`, and `Binding` from system `SwiftUI` on Apple platforms and from
+  `SwiftCompose` / `SwiftArkUI` on Android / HarmonyOS so apps only
+  `import DazzUIMobile`.
+  `Sources/DazzUIMobile/Theme/` owns theme modifiers and surfaces, with
+  `Sources/DazzUIMobile/Theme/Generated/` holding committed output from `ds`
+  (including `ThemeVariant` for `tinted` and `minimal`, plus pure-Swift
   `MobileMaterialColorScheme` and `MobileArkUIColorScheme` tables).
-  `Sources/DazzUIMobile/Unified/` provides the pure-Swift declarative semantic
-  DSL (`DazzMobileDSL.swift`, zero `SwiftUI` import, with embedded Phosphor &
-  Lucide vector paths) and three native renderers:
-  `DazzMobileSwiftUIRenderer.swift` (`#if canImport(SwiftUI)`),
-  `DazzMobileComposeRenderer.swift` (`#if canImport(SwiftCompose)` -> Jetpack
-  Compose Material 3 via `materialColorScheme(isDark:variant:)`), and
-  `DazzMobileArkUIRenderer.swift` (`#if canImport(SwiftArkUI)` -> HarmonyOS
-  ArkUI `WithTheme` via `arkUIColorScheme(isDark:variant:)`).
+  `Sources/DazzUIMobile/Views/<Type>/` organizes each component's public API
+  alongside platform adaptations (`+SwiftUI`, `+Compose`, `+ArkUI`), directly
+  aliasing native `SwiftUI` types on Apple platforms wherever APIs match
+  (`Toggle`, `Button`, `Text`, `VStack`, `HStack`, `List`, `Section`, `Slider`,
+  `Stepper`, `DisclosureGroup`, `ForEach`, `Group`, `Spacer`, `Divider`).
+  Theme wrappers are optional and platform-transient interaction state
+  (popovers, Android dropdown menus, Apple text-editor focus, toast dismissal)
+  is owned by each control.
   `mobileTheme` installs the accent, palette and variant, following the OS
   appearance by default. Icons flow through `IconProvider` / `.icons(_:)` and
-  `Icon`, defaulting to embedded Phosphor regular vector paths with zero SF
-  Symbols or UIKit dependency (and live Phosphor/Lucide switching in
-  `Example/`). Run
-  `swift test` inside the package; `Example/Example.xcodeproj` is the runnable
-  iOS component example gallery, generated from `Example/project.yml` and
-  authored directly with native SwiftUI controls (not compiled by
-  `pnpm codegen`), and includes `Example/UnifiedGallery.swift` — a
-  single-codebase gallery (`import DazzUIMobile` only, zero `#if os(...)`)
-  compiled verbatim across iOS, Android, and HarmonyOS. Mobile appearance
-  remains native.
+  `Icon` (plus cross-platform `MobileIcon` with embedded Phosphor and Lucide
+  vector paths and zero SF Symbols or UIKit dependency). Run
+  `swift test` inside the package and `bash Scripts/test-renderers.sh <crossswift>`
+  to verify Compose and ArkUI backends in separate isolated packages;
+  `Example/Example.xcodeproj` is the runnable iOS component example gallery,
+  generated from `Example/project.yml` (not compiled by `pnpm codegen`), and
+  includes `Example/UnifiedGallery.swift` — a single-codebase compositional
+  `UnifiedGallery: View` (`import DazzUIMobile` only, zero `#if`) using
+  `@State` / `@Binding` compiled verbatim across iOS, Android, and HarmonyOS.
+  Mobile appearance remains native.
 - `packages/kotlin/dazzui-mobile` is an independent Android Gradle library with
   an `example` app. It uses only stock AndroidX Compose Material 3 components
   and ds colors; desktop geometry and React component conformance do not
