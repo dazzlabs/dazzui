@@ -81,7 +81,9 @@ private struct MobileSheetContainer<SheetContent: SwiftUI.View>: SwiftUI.View {
           }
         }
     }
+    #if os(iOS) || os(macOS)
     .interactiveDismissDisabled(isDismissDisabled)
+    #endif
 
     if resolvedDetents.count > 1 {
       nav.presentationDetents(detentSet, selection: $selectedDetent)
@@ -107,7 +109,7 @@ private struct MobileSheetContainer<SheetContent: SwiftUI.View>: SwiftUI.View {
 
   @SwiftUI.ViewBuilder
   private func closeButton(_ close: SheetAction) -> some SwiftUI.View {
-    #if compiler(>=6.2)
+    #if (os(iOS) || os(macOS)) && compiler(>=6.2)
     if #available(iOS 26.0, macOS 26.0, *) {
       SwiftUI.Button(role: .close, action: close.action)
         .accessibilityLabel(close.title)
@@ -124,7 +126,7 @@ private struct MobileSheetContainer<SheetContent: SwiftUI.View>: SwiftUI.View {
 
   @SwiftUI.ViewBuilder
   private func confirmButton(_ confirm: SheetAction) -> some SwiftUI.View {
-    #if compiler(>=6.2)
+    #if (os(iOS) || os(macOS)) && compiler(>=6.2)
     if #available(iOS 26.0, macOS 26.0, *) {
       SwiftUI.Button(role: .confirm, action: confirm.action)
         .accessibilityLabel(confirm.title)

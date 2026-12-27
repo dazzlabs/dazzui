@@ -5,7 +5,9 @@ extension WebLink: SwiftUI.View {
   public var body: some SwiftUI.View {
     if let link = URL(string: url), link.scheme == "https", let host = link.host, !host.isEmpty {
       if share {
-        SwiftUI.ShareLink(label, item: link)
+        SwiftUI.ShareLink(item: link) {
+          SwiftUI.Text(label)
+        }
       } else {
         SwiftUI.Link(label, destination: link)
       }

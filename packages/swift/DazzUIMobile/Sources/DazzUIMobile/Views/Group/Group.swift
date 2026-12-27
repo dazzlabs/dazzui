@@ -6,7 +6,10 @@ public struct Group<Content: View> {
     self.content = content()
   }
 }
-#else
+#elseif os(iOS) || os(macOS)
 import SwiftUI
 public typealias Group<Content> = SwiftUI.Group<Content>
+#else
+import SwiftUI
+public typealias Group<Content: SwiftUI.View> = SwiftUI.Group<Content>
 #endif

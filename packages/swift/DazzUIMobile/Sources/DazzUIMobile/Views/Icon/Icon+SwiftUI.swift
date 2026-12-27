@@ -96,6 +96,7 @@ public extension IconName {
   /// then leave selection colors and placement to SwiftUI.
   @MainActor
   func tabImage(pack: IconPack, scale: CGFloat) -> Image? {
+    #if canImport(CoreGraphics)
     let size: CGFloat = 24
     let safeScale = max(scale, 1)
     let pixelSize = max(1, Int((size * safeScale).rounded()))
@@ -155,6 +156,9 @@ public extension IconName {
     return ctx.makeImage().map {
       Image(decorative: $0, scale: safeScale).renderingMode(.template)
     }
+    #else
+    return nil
+    #endif
   }
 }
 

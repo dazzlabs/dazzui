@@ -98,7 +98,7 @@ private struct CardBody<Content: SwiftUI.View>: SwiftUI.View {
         inner
       }
     } else {
-      #if os(iOS)
+      #if !os(macOS)
       let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
       inner
         .padding(padding == .none ? 0 : 16)

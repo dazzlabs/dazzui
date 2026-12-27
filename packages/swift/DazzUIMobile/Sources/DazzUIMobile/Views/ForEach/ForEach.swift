@@ -23,7 +23,10 @@ public struct ForEach<Data: RandomAccessCollection, ID: Hashable, Content: View>
     self.content = content
   }
 }
-#else
+#elseif os(iOS) || os(macOS)
 import SwiftUI
 public typealias ForEach<Data: RandomAccessCollection, ID: Hashable, Content> = SwiftUI.ForEach<Data, ID, Content>
+#else
+import SwiftUI
+public typealias ForEach<Data: RandomAccessCollection, ID: Hashable, Content: SwiftUI.View> = SwiftUI.ForEach<Data, ID, Content>
 #endif
