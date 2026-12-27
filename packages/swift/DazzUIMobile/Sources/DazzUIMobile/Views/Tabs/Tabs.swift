@@ -1,5 +1,5 @@
-/// Unread badge indicator shown on a ``MobileTab`` item.
-public enum MobileTabBadge: Equatable, Hashable, Sendable {
+/// Unread badge indicator shown on a ``Tab`` item.
+public enum TabBadge: Equatable, Hashable, Sendable {
   /// Compact dot indicator without a numeric count.
   case dot
   /// Numeric count badge (values `<= 0` are hidden; values above `99` display as `99+`).
@@ -38,16 +38,16 @@ public enum MobileTabBadge: Equatable, Hashable, Sendable {
   }
 }
 
-/// A pushed navigation destination hosted inside a ``MobileTab``.
-public struct MobileTabDestination {
+/// A pushed navigation destination hosted inside a ``Tab``.
+public struct TabDestination {
   public let id: String
   public let title: String
   public let largeTitle: Bool
   public let onBack: () -> Void
   public let toastMessage: String?
   public let toastRevision: Int
-  public let toastTone: MobileTone
-  public let toastIcon: MobileIconName?
+  public let toastTone: Tone
+  public let toastIcon: IconName?
   let trailing: MobileViewPayload?
   let content: MobileViewPayload
 
@@ -57,8 +57,8 @@ public struct MobileTabDestination {
     largeTitle: Bool = false,
     toastMessage: String? = nil,
     toastRevision: Int = 0,
-    toastTone: MobileTone = .neutral,
-    toastIcon: MobileIconName? = nil,
+    toastTone: Tone = .neutral,
+    toastIcon: IconName? = nil,
     onBack: @escaping () -> Void,
     @ViewBuilder content: () -> Content
   ) {
@@ -80,8 +80,8 @@ public struct MobileTabDestination {
     largeTitle: Bool = false,
     toastMessage: String? = nil,
     toastRevision: Int = 0,
-    toastTone: MobileTone = .neutral,
-    toastIcon: MobileIconName? = nil,
+    toastTone: Tone = .neutral,
+    toastIcon: IconName? = nil,
     onBack: @escaping () -> Void,
     @ViewBuilder trailing: () -> Trailing,
     @ViewBuilder content: () -> Content
@@ -99,35 +99,35 @@ public struct MobileTabDestination {
   }
 }
 
-/// A single tab entry inside ``MobileTabs``.
-public struct MobileTab {
+/// A single tab entry inside ``Tabs``.
+public struct Tab {
   public let id: String
   public let title: String
-  public let icon: MobileIconName
+  public let icon: IconName
   public let largeTitle: Bool
   public let toastMessage: String?
   public let toastRevision: Int
-  public let toastTone: MobileTone
-  public let toastIcon: MobileIconName?
-  public let destinations: [MobileTabDestination]
-  public let badge: MobileTabBadge?
+  public let toastTone: Tone
+  public let toastIcon: IconName?
+  public let destinations: [TabDestination]
+  public let badge: TabBadge?
   let trailing: MobileViewPayload?
   let root: MobileViewPayload
 
   /// Top-most pushed destination, if any.
-  public var destination: MobileTabDestination? { destinations.last }
+  public var destination: TabDestination? { destinations.last }
 
   public init<Content: View>(
     id: String,
     title: String,
-    icon: MobileIconName,
+    icon: IconName,
     largeTitle: Bool = true,
     toastMessage: String? = nil,
     toastRevision: Int = 0,
-    toastTone: MobileTone = .neutral,
-    toastIcon: MobileIconName? = nil,
-    destination: MobileTabDestination? = nil,
-    badge: MobileTabBadge? = nil,
+    toastTone: Tone = .neutral,
+    toastIcon: IconName? = nil,
+    destination: TabDestination? = nil,
+    badge: TabBadge? = nil,
     @ViewBuilder content: () -> Content
   ) {
     self.id = id
@@ -147,14 +147,14 @@ public struct MobileTab {
   public init<Content: View>(
     id: String,
     title: String,
-    icon: MobileIconName,
+    icon: IconName,
     largeTitle: Bool = true,
     toastMessage: String? = nil,
     toastRevision: Int = 0,
-    toastTone: MobileTone = .neutral,
-    toastIcon: MobileIconName? = nil,
-    destinations: [MobileTabDestination],
-    badge: MobileTabBadge? = nil,
+    toastTone: Tone = .neutral,
+    toastIcon: IconName? = nil,
+    destinations: [TabDestination],
+    badge: TabBadge? = nil,
     @ViewBuilder content: () -> Content
   ) {
     self.id = id
@@ -174,14 +174,14 @@ public struct MobileTab {
   public init<Content: View, Trailing: View>(
     id: String,
     title: String,
-    icon: MobileIconName,
+    icon: IconName,
     largeTitle: Bool = true,
     toastMessage: String? = nil,
     toastRevision: Int = 0,
-    toastTone: MobileTone = .neutral,
-    toastIcon: MobileIconName? = nil,
-    destination: MobileTabDestination? = nil,
-    badge: MobileTabBadge? = nil,
+    toastTone: Tone = .neutral,
+    toastIcon: IconName? = nil,
+    destination: TabDestination? = nil,
+    badge: TabBadge? = nil,
     @ViewBuilder trailing: () -> Trailing,
     @ViewBuilder content: () -> Content
   ) {
@@ -202,14 +202,14 @@ public struct MobileTab {
   public init<Content: View, Trailing: View>(
     id: String,
     title: String,
-    icon: MobileIconName,
+    icon: IconName,
     largeTitle: Bool = true,
     toastMessage: String? = nil,
     toastRevision: Int = 0,
-    toastTone: MobileTone = .neutral,
-    toastIcon: MobileIconName? = nil,
-    destinations: [MobileTabDestination],
-    badge: MobileTabBadge? = nil,
+    toastTone: Tone = .neutral,
+    toastIcon: IconName? = nil,
+    destinations: [TabDestination],
+    badge: TabBadge? = nil,
     @ViewBuilder trailing: () -> Trailing,
     @ViewBuilder content: () -> Content
   ) {
@@ -228,42 +228,42 @@ public struct MobileTab {
   }
 }
 
-/// Result builder for composing ``MobileTab`` entries inside ``MobileTabs``.
+/// Result builder for composing ``Tab`` entries inside ``Tabs``.
 @resultBuilder
-public enum MobileTabBuilder {
-  public static func buildExpression(_ expression: MobileTab) -> [MobileTab] {
+public enum TabBuilder {
+  public static func buildExpression(_ expression: Tab) -> [Tab] {
     [expression]
   }
 
-  public static func buildBlock(_ components: [MobileTab]...) -> [MobileTab] {
+  public static func buildBlock(_ components: [Tab]...) -> [Tab] {
     components.flatMap { $0 }
   }
 
-  public static func buildOptional(_ component: [MobileTab]?) -> [MobileTab] {
+  public static func buildOptional(_ component: [Tab]?) -> [Tab] {
     component ?? []
   }
 
-  public static func buildEither(first component: [MobileTab]) -> [MobileTab] {
+  public static func buildEither(first component: [Tab]) -> [Tab] {
     component
   }
 
-  public static func buildEither(second component: [MobileTab]) -> [MobileTab] {
+  public static func buildEither(second component: [Tab]) -> [Tab] {
     component
   }
 
-  public static func buildArray(_ components: [[MobileTab]]) -> [MobileTab] {
+  public static func buildArray(_ components: [[Tab]]) -> [Tab] {
     components.flatMap { $0 }
   }
 }
 
 /// Cross-platform tabbed navigation container.
-public struct MobileTabs {
+public struct Tabs {
   @Binding var selection: Int
-  let tabs: [MobileTab]
+  let tabs: [Tab]
 
   public init(
     selection: Binding<Int>,
-    @MobileTabBuilder tabs: () -> [MobileTab]
+    @TabBuilder tabs: () -> [Tab]
   ) {
     self._selection = selection
     self.tabs = tabs()

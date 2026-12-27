@@ -9,26 +9,26 @@ struct ArkUIRenderContext: Sendable {
   let family: ThemeFamily
   let isDark: Bool
   let variant: ThemeVariant
-  let iconPack: MobileIconPack
-  let scheme: MobileArkUIColorScheme
+  let iconPack: IconPack
+  let scheme: ArkUIColorScheme
   var isEnabled: Bool
   var insideList: Bool
   var insideColumn: Bool
-  var buttonStyle: MobileButtonStyle?
+  var buttonStyle: ButtonStyle?
   var buttonFullWidth: Bool
-  var buttonShape: MobileButtonShape
+  var buttonShape: ButtonShape
 
   init(
     family: ThemeFamily = .lime,
     isDark: Bool = false,
     variant: ThemeVariant = .tinted,
-    iconPack: MobileIconPack = .phosphor,
+    iconPack: IconPack = .phosphor,
     isEnabled: Bool = true,
     insideList: Bool = false,
     insideColumn: Bool = false,
-    buttonStyle: MobileButtonStyle? = nil,
+    buttonStyle: ButtonStyle? = nil,
     buttonFullWidth: Bool = false,
-    buttonShape: MobileButtonShape = .capsule
+    buttonShape: ButtonShape = .capsule
   ) {
     self.family = family
     self.isDark = isDark
@@ -58,7 +58,7 @@ struct ArkUIRenderContext: Sendable {
     }
   }
 
-  func toneColor(_ tone: MobileTone) -> UInt32 {
+  func toneColor(_ tone: Tone) -> UInt32 {
     switch tone {
     case .neutral: return scheme.fontSecondary
     case .accent, .info: return scheme.brand
@@ -68,18 +68,18 @@ struct ArkUIRenderContext: Sendable {
     }
   }
 
-  func textColor(_ tone: MobileTone) -> UInt32 {
+  func textColor(_ tone: Tone) -> UInt32 {
     switch tone {
     case .accent, .info: return scheme.fontEmphasize
     default: return toneColor(tone)
     }
   }
 
-  func badgeColors(for tone: MobileTone) -> (container: UInt32, content: UInt32) {
+  func badgeColors(for tone: Tone) -> (container: UInt32, content: UInt32) {
     tintedColors(for: tone)
   }
 
-  func tintedColors(for tone: MobileTone) -> (container: UInt32, content: UInt32) {
+  func tintedColors(for tone: Tone) -> (container: UInt32, content: UInt32) {
     let status = MobileStatusColors(dark: isDark)
     switch tone {
     case .neutral: return (scheme.compBackgroundSecondary, scheme.fontPrimary)
@@ -91,7 +91,7 @@ struct ArkUIRenderContext: Sendable {
     }
   }
 
-  func solidToneColors(for tone: MobileTone) -> (container: UInt32, content: UInt32) {
+  func solidToneColors(for tone: Tone) -> (container: UInt32, content: UInt32) {
     let status = MobileStatusColors(dark: isDark)
     switch tone {
     case .neutral: return (scheme.fontSecondary, scheme.backgroundPrimary)
@@ -104,7 +104,7 @@ struct ArkUIRenderContext: Sendable {
   }
 
   func badgeColors(
-    for tone: MobileTone,
+    for tone: Tone,
     variant: BadgeVariant
   ) -> (container: UInt32, content: UInt32, border: UInt32?) {
     switch variant {
@@ -120,7 +120,7 @@ struct ArkUIRenderContext: Sendable {
     }
   }
 
-  func tintedCardColors(for tone: MobileTone) -> (surface: UInt32, hairline: UInt32, ink: UInt32) {
+  func tintedCardColors(for tone: Tone) -> (surface: UInt32, hairline: UInt32, ink: UInt32) {
     switch tone {
     case .neutral:
       return (scheme.compBackgroundSecondary, scheme.compDivider, scheme.fontSecondary)
@@ -168,7 +168,7 @@ private struct ArkUIThemeScope<Content: View>: View {
   let family: ThemeFamily
   let isDark: Bool
   let variant: ThemeVariant
-  let iconPack: MobileIconPack
+  let iconPack: IconPack
   let content: Content
 
   var body: some View {
@@ -233,7 +233,7 @@ public extension View {
     _ family: ThemeFamily = .lime,
     isDark: Bool = false,
     variant: ThemeVariant = .tinted,
-    iconPack: MobileIconPack = .phosphor
+    iconPack: IconPack = .phosphor
   ) -> some View {
     ArkUIThemeScope(
       family: family,

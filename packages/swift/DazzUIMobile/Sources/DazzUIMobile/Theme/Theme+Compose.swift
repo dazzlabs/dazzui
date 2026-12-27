@@ -37,28 +37,28 @@ struct ComposeRenderContext: Sendable {
   let family: ThemeFamily
   let isDark: Bool
   let variant: ThemeVariant
-  let iconPack: MobileIconPack
+  let iconPack: IconPack
   let scheme: MaterialPalette.Accent
   let surfaces: MaterialPalette.Surfaces
   var isEnabled: Bool
   var insideScrollable: Bool
   var insideColumn: Bool
-  var buttonStyle: MobileButtonStyle?
+  var buttonStyle: ButtonStyle?
   var buttonFullWidth: Bool
-  var buttonShape: MobileButtonShape
+  var buttonShape: ButtonShape
 
   init(
     family: ThemeFamily = .lime,
     isDark: Bool = false,
     variant: ThemeVariant = .tinted,
-    iconPack: MobileIconPack = .phosphor,
+    iconPack: IconPack = .phosphor,
     useSystemColors: Bool = false,
     isEnabled: Bool = true,
     insideScrollable: Bool = false,
     insideColumn: Bool = false,
-    buttonStyle: MobileButtonStyle? = nil,
+    buttonStyle: ButtonStyle? = nil,
     buttonFullWidth: Bool = false,
-    buttonShape: MobileButtonShape = .capsule
+    buttonShape: ButtonShape = .capsule
   ) {
     self.family = family
     self.isDark = isDark
@@ -87,7 +87,7 @@ struct ComposeRenderContext: Sendable {
     }
   }
 
-  func toneColor(_ tone: MobileTone) -> UInt32 {
+  func toneColor(_ tone: Tone) -> UInt32 {
     switch tone {
     case .neutral: return surfaces.onSurfaceVariant
     case .accent: return scheme.primary
@@ -98,11 +98,11 @@ struct ComposeRenderContext: Sendable {
     }
   }
 
-  func badgeColors(for tone: MobileTone) -> (container: UInt32, content: UInt32) {
+  func badgeColors(for tone: Tone) -> (container: UInt32, content: UInt32) {
     tintedColors(for: tone)
   }
 
-  func tintedColors(for tone: MobileTone) -> (container: UInt32, content: UInt32) {
+  func tintedColors(for tone: Tone) -> (container: UInt32, content: UInt32) {
     let status = MobileStatusColors(dark: isDark)
     switch tone {
     case .neutral: return (surfaces.surfaceContainer, surfaces.onSurface)
@@ -114,7 +114,7 @@ struct ComposeRenderContext: Sendable {
     }
   }
 
-  func solidToneColors(for tone: MobileTone) -> (container: UInt32, content: UInt32) {
+  func solidToneColors(for tone: Tone) -> (container: UInt32, content: UInt32) {
     let status = MobileStatusColors(dark: isDark)
     let onStatus: UInt32 = isDark ? surfaces.surface : 0xFFFFFFFF
     switch tone {
@@ -128,7 +128,7 @@ struct ComposeRenderContext: Sendable {
   }
 
   func badgeColors(
-    for tone: MobileTone,
+    for tone: Tone,
     variant: BadgeVariant
   ) -> (container: UInt32, content: UInt32, border: UInt32?) {
     switch variant {
@@ -145,7 +145,7 @@ struct ComposeRenderContext: Sendable {
     }
   }
 
-  func tintedCardColors(for tone: MobileTone) -> (surface: UInt32, hairline: UInt32, ink: UInt32) {
+  func tintedCardColors(for tone: Tone) -> (surface: UInt32, hairline: UInt32, ink: UInt32) {
     if tone == .neutral {
       return (surfaces.surfaceContainer, surfaces.outlineVariant, surfaces.onSurfaceVariant)
     }
@@ -189,7 +189,7 @@ struct ComposeThemeScope<Content: View>: View {
   let family: ThemeFamily
   let isDark: Bool
   let variant: ThemeVariant
-  let iconPack: MobileIconPack
+  let iconPack: IconPack
   let useSystemColors: Bool
   let content: Content
 
@@ -267,7 +267,7 @@ public extension View {
     _ family: ThemeFamily = .lime,
     isDark: Bool = false,
     variant: ThemeVariant = .tinted,
-    iconPack: MobileIconPack = .phosphor
+    iconPack: IconPack = .phosphor
   ) -> some View {
     mobileTheme(family, isDark: isDark, variant: variant, iconPack: iconPack, useSystemColors: false)
   }

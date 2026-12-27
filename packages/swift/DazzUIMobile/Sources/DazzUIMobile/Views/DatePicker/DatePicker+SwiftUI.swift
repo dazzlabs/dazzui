@@ -1,7 +1,7 @@
 #if !DAZZ_PROBE_COMPOSE && !DAZZ_PROBE_ARKUI && canImport(SwiftUI)
 import SwiftUI
 
-extension MobileDatePicker: SwiftUI.View {
+extension DatePicker: SwiftUI.View {
   public var body: some SwiftUI.View {
     MobileDatePickerBody(label: label, isoDate: $isoDate, compact: compact)
   }
@@ -37,7 +37,7 @@ private func isoDateToLocalDate(_ isoDate: String) -> Date {
     let month = Int(parts[1]),
     let day = Int(parts[2])
   else {
-    return Date(timeIntervalSince1970: MobileDateCodec.defaultEpochSeconds)
+    return Date(timeIntervalSince1970: DateCodec.defaultEpochSeconds)
   }
   var comps = DateComponents()
   comps.year = year
@@ -45,7 +45,7 @@ private func isoDateToLocalDate(_ isoDate: String) -> Date {
   comps.day = day
   comps.hour = 12
   return Calendar(identifier: .gregorian).date(from: comps)
-    ?? Date(timeIntervalSince1970: MobileDateCodec.epochSeconds(fromISODate: isoDate))
+    ?? Date(timeIntervalSince1970: DateCodec.epochSeconds(fromISODate: isoDate))
 }
 
 private func localDateToISODate(_ date: Date) -> String {

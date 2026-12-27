@@ -3,7 +3,7 @@ import SwiftCompose
 #endif
 
 /// System preferences supplied by the host during a render pass.
-public enum MobileSystemTheme {
+public enum SystemTheme {
   #if DAZZ_PROBE_COMPOSE || (canImport(SwiftCompose) && !canImport(SwiftUI))
   public static var isDark: Bool? { ComposeSystemTheme.current?.isDark }
   public static var supportsDynamicColor: Bool { ComposeSystemTheme.current?.light != nil }
@@ -20,7 +20,7 @@ public extension View {
     _ family: ThemeFamily,
     isDark: Bool,
     variant: ThemeVariant = .tinted,
-    iconPack: MobileIconPack = .phosphor,
+    iconPack: IconPack = .phosphor,
     useSystemColors: Bool
   ) -> some View {
     #if DAZZ_PROBE_COMPOSE || (canImport(SwiftCompose) && !canImport(SwiftUI))

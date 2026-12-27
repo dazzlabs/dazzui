@@ -132,8 +132,8 @@ public extension Palette {
   /// Grouped list row background (`colorSurfaceMuted`).
   var cell: Color { colorSurfaceMuted }
 
-  /// Resolve the solid fill colour for a semantic ``MobileTone``.
-  func fill(for tone: MobileTone) -> Color {
+  /// Resolve the solid fill colour for a semantic ``Tone``.
+  func fill(for tone: Tone) -> Color {
     switch tone {
     case .neutral: return colorContentSecondary
     case .accent: return accent
@@ -145,7 +145,7 @@ public extension Palette {
   }
 
   /// Resolve legible ink on top of ``fill(for:)``.
-  func onFill(for tone: MobileTone) -> Color {
+  func onFill(for tone: Tone) -> Color {
     switch tone {
     case .accent: return onAccent
     case .neutral: return colorSurface
@@ -155,7 +155,7 @@ public extension Palette {
   }
 
   /// Resolve legible semantic text colour on ``colorSurface``.
-  func ink(for tone: MobileTone) -> Color {
+  func ink(for tone: Tone) -> Color {
     switch tone {
     case .neutral: return colorContentSecondary
     case .accent: return accentText
@@ -167,7 +167,7 @@ public extension Palette {
   }
 
   /// Resolve soft semantic wash background for badges, banners, and tinted cards.
-  func surface(for tone: MobileTone) -> Color {
+  func surface(for tone: Tone) -> Color {
     switch tone {
     case .neutral: return colorSurfaceInset
     case .accent: return accentSurface
@@ -179,7 +179,7 @@ public extension Palette {
   }
 
   /// Resolve semantic hairline stroke for badges, banners, and outlined cards.
-  func hairline(for tone: MobileTone) -> Color {
+  func hairline(for tone: Tone) -> Color {
     switch tone {
     case .neutral: return separator
     case .accent: return accentHairline

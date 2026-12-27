@@ -23,7 +23,7 @@ private struct TextInputBody: SwiftUI.View {
   let isSecure: Bool
   let errorText: String?
   let supportingText: String?
-  let submitAction: MobileSubmitAction
+  let submitAction: SubmitAction
   let onSubmit: (() -> Void)?
 
   @Environment(\.mobilePalette) private var palette

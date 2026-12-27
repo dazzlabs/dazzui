@@ -16,7 +16,7 @@ func feedbackComposite(_ foreground: UInt32, over background: UInt32) -> UInt32 
 }
 
 extension ArkUIRenderContext {
-  func surface(for tone: MobileTone) -> UInt32 {
+  func surface(for tone: Tone) -> UInt32 {
     let status = MobileStatusColors(dark: isDark)
     switch tone {
     case .neutral: return scheme.compBackgroundSecondary
@@ -28,7 +28,7 @@ extension ArkUIRenderContext {
     }
   }
 
-  func hairline(for tone: MobileTone) -> UInt32 {
+  func hairline(for tone: Tone) -> UInt32 {
     let status = MobileStatusColors(dark: isDark)
     switch tone {
     case .neutral: return scheme.compDivider
@@ -40,7 +40,7 @@ extension ArkUIRenderContext {
     }
   }
 
-  func ink(for tone: MobileTone) -> UInt32 {
+  func ink(for tone: Tone) -> UInt32 {
     let status = MobileStatusColors(dark: isDark)
     switch tone {
     case .neutral: return scheme.fontSecondary
@@ -54,13 +54,13 @@ extension ArkUIRenderContext {
 }
 
 func arkUIFeedbackIcon(
-  _ name: MobileIconName,
+  _ name: IconName,
   size: Double,
   color: UInt32?,
   description: String?,
   context: ArkUIRenderContext
 ) -> SwiftArkUI.VectorIcon {
-  let glyph = MobileVectorGlyph.resolve(name, pack: context.iconPack)
+  let glyph = VectorGlyph.resolve(name, pack: context.iconPack)
   if glyph.isStroked {
     let scaledStroke = glyph.viewBox > 0 ? max(glyph.strokeWidth * (size / glyph.viewBox), 1.5) : 2.0
     return SwiftArkUI.VectorIcon(
@@ -92,9 +92,9 @@ func arkUIFeedbackIcon(
 func arkUIFeedbackNotice(
   message: String,
   title: String?,
-  tone: MobileTone,
-  icon: MobileIconName?,
-  action: MobileFeedbackAction?,
+  tone: Tone,
+  icon: IconName?,
+  action: FeedbackAction?,
   dismissLabel: String,
   onDismiss: (() -> Void)?,
   edgeToEdge: Bool,
@@ -107,7 +107,7 @@ func arkUIFeedbackNotice(
   let messageColor = tone == .neutral ? context.scheme.fontSecondary : ink
   let hasTitle = title.map { !$0.isEmpty } ?? false
 
-  func actionColor(_ action: MobileFeedbackAction) -> UInt32 {
+  func actionColor(_ action: FeedbackAction) -> UInt32 {
     action.role == .destructive ? context.ink(for: .danger) : ink
   }
 

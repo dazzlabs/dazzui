@@ -89,7 +89,7 @@ final class FeedbackParityTests: XCTestCase {
   func testCalloutAndBannerUseToneRolesAcrossAppearances() throws {
     for isDark in [false, true] {
       let context = ComposeRenderContext(family: .cobalt, isDark: isDark, variant: .tinted)
-      for tone in MobileTone.allCases {
+      for tone in Tone.allCases {
         var events: [String] = []
         let session = ComposeSession {
           DazzUIMobile.VStack {
@@ -202,8 +202,8 @@ final class FeedbackParityTests: XCTestCase {
 
     // Destination with no toast inherits parent tab tone/icon; destination with its own neutral toast resets them.
     let inherited = ComposeSession {
-      DazzUIMobile.MobileTabs(selection: .constant(0)) {
-        DazzUIMobile.MobileTab(
+      DazzUIMobile.Tabs(selection: .constant(0)) {
+        DazzUIMobile.Tab(
           id: "tab",
           title: "Tab",
           icon: .list,
@@ -211,7 +211,7 @@ final class FeedbackParityTests: XCTestCase {
           toastRevision: 5,
           toastTone: .danger,
           toastIcon: .danger,
-          destination: DazzUIMobile.MobileTabDestination(id: "d1", title: "Detail", onBack: {}) {
+          destination: DazzUIMobile.TabDestination(id: "d1", title: "Detail", onBack: {}) {
             DazzUIMobile.Text("Detail")
           }
         ) {
@@ -225,8 +225,8 @@ final class FeedbackParityTests: XCTestCase {
     XCTAssertTrue(inheritedScaffold.feedbackContains("Error"))
 
     let overridden = ComposeSession {
-      DazzUIMobile.MobileTabs(selection: .constant(0)) {
-        DazzUIMobile.MobileTab(
+      DazzUIMobile.Tabs(selection: .constant(0)) {
+        DazzUIMobile.Tab(
           id: "tab",
           title: "Tab",
           icon: .list,
@@ -234,7 +234,7 @@ final class FeedbackParityTests: XCTestCase {
           toastRevision: 5,
           toastTone: .danger,
           toastIcon: .danger,
-          destination: DazzUIMobile.MobileTabDestination(
+          destination: DazzUIMobile.TabDestination(
             id: "d2",
             title: "Detail",
             toastMessage: "OK",
@@ -296,7 +296,7 @@ final class FeedbackParityTests: XCTestCase {
   func testCalloutAndBannerUseToneRolesAcrossAppearances() throws {
     for isDark in [false, true] {
       let context = ArkUIRenderContext(family: .cobalt, isDark: isDark, variant: .tinted)
-      for tone in MobileTone.allCases {
+      for tone in Tone.allCases {
         var events: [String] = []
         let session = ArkUISession {
           DazzUIMobile.VStack {
@@ -409,8 +409,8 @@ final class FeedbackParityTests: XCTestCase {
 
     // Destination with no toast inherits parent tab tone/icon; destination with its own neutral toast resets them.
     let inherited = ArkUISession {
-      DazzUIMobile.MobileTabs(selection: .constant(0)) {
-        DazzUIMobile.MobileTab(
+      DazzUIMobile.Tabs(selection: .constant(0)) {
+        DazzUIMobile.Tab(
           id: "tab",
           title: "Tab",
           icon: .list,
@@ -418,7 +418,7 @@ final class FeedbackParityTests: XCTestCase {
           toastRevision: 5,
           toastTone: .danger,
           toastIcon: .danger,
-          destination: DazzUIMobile.MobileTabDestination(id: "d1", title: "Detail", onBack: {}) {
+          destination: DazzUIMobile.TabDestination(id: "d1", title: "Detail", onBack: {}) {
             DazzUIMobile.Text("Detail")
           }
         ) {
@@ -432,8 +432,8 @@ final class FeedbackParityTests: XCTestCase {
     XCTAssertTrue(inheritedNav.feedbackContains("Error"))
 
     let overridden = ArkUISession {
-      DazzUIMobile.MobileTabs(selection: .constant(0)) {
-        DazzUIMobile.MobileTab(
+      DazzUIMobile.Tabs(selection: .constant(0)) {
+        DazzUIMobile.Tab(
           id: "tab",
           title: "Tab",
           icon: .list,
@@ -441,7 +441,7 @@ final class FeedbackParityTests: XCTestCase {
           toastRevision: 5,
           toastTone: .danger,
           toastIcon: .danger,
-          destination: DazzUIMobile.MobileTabDestination(
+          destination: DazzUIMobile.TabDestination(
             id: "d2",
             title: "Detail",
             toastMessage: "OK",

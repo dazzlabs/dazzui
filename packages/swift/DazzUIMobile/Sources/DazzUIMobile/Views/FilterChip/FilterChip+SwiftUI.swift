@@ -10,7 +10,7 @@ extension FilterChip: SwiftUI.View {
 private struct FilterChipBody: SwiftUI.View {
   let label: String
   let isSelected: Bool
-  let icon: MobileIconName?
+  let icon: IconName?
   let action: () -> Void
   @Environment(\.mobileIconPack) private var iconPack
 

@@ -39,7 +39,7 @@ const seeds = families.map(family => {
   // Light Lime's primary is ink. Its dark primary is the actual yellow-green seed.
   const key = family + (family === 'lime' ? 'Dark' : 'Light')
   const raw = source
-    .split('static let ' + key + ' = MobileMaterialColorScheme(')[1]
+    .split('static let ' + key + ' = MaterialColorScheme(')[1]
     .match(/^\s*primary: (0x[0-9A-F_]+),/)[1]
   return Number(raw.replaceAll('_', ''))
 })

@@ -46,7 +46,7 @@ extension Button: View {
 
   private func buttonModifier(
     fullWidth: Bool,
-    shape: MobileButtonShape
+    shape: ButtonShape
   ) -> ComposeModifier {
     var modifier = ComposeModifier.empty
     if fullWidth {
@@ -57,7 +57,7 @@ extension Button: View {
     return modifier
   }
 
-  private func composeVariant(for style: MobileButtonStyle) -> SwiftCompose.ButtonVariant {
+  private func composeVariant(for style: ButtonStyle) -> SwiftCompose.ButtonVariant {
     switch style {
     case .filled: return .filled
     case .tonal: return .tonal
@@ -68,9 +68,9 @@ extension Button: View {
 }
 
 private struct ComposeButtonStyleScope<Content: View>: View {
-  let style: MobileButtonStyle
+  let style: ButtonStyle
   let fullWidth: Bool
-  let shape: MobileButtonShape
+  let shape: ButtonShape
   let content: Content
 
   var body: some View {
@@ -87,9 +87,9 @@ private struct ComposeButtonStyleScope<Content: View>: View {
 public extension View {
   /// Apply a cross-platform semantic button style, width mode, and corner shape on Compose.
   func mobileButtonStyle(
-    _ style: MobileButtonStyle,
+    _ style: ButtonStyle,
     fullWidth: Bool = false,
-    shape: MobileButtonShape = .capsule
+    shape: ButtonShape = .capsule
   ) -> some View {
     ComposeButtonStyleScope(style: style, fullWidth: fullWidth, shape: shape, content: self)
   }
