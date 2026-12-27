@@ -29,10 +29,10 @@ async function loadTokens() {
 }
 
 const nativeSchemesSrc = read(
-  'packages/swift/DazzUIMobile/Sources/DazzUIMobile/Generated/NativeColorSchemes.swift'
+  'packages/swift/DazzUIMobile/Sources/DazzUIMobile/Theme/Generated/NativeColorSchemes.swift'
 )
 const themeFamilySrc = read(
-  'packages/swift/DazzUIMobile/Sources/DazzUIMobile/Generated/ThemeFamily.swift'
+  'packages/swift/DazzUIMobile/Sources/DazzUIMobile/Theme/Generated/ThemeFamily.swift'
 )
 const kotlinSrc = read(
   'packages/kotlin/dazzui-mobile/src/main/kotlin/dev/dazzlabs/dazzui/mobile/generated/DazzColorSchemes.kt'

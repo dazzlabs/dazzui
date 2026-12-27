@@ -1,0 +1,136 @@
+# Migrating DazzUIMobile to the Compositional `View` API
+
+`DazzUIMobile` replaced the centralized `DazzMobileNode` AST and its three
+centralized renderers (`Sources/DazzUIMobile/Unified/`) with a compositional
+`View` architecture built on `Exports.swift` (`View`, `ViewBuilder`, `State`,
+`Binding`), `Theme/`, and per-type `Views/<Type>/` components.
+
+## Non-breaking (retained) APIs
+
+The following public APIs remain compatible:
+
+- Theme token types and resolvers: `ThemeFamily`, `ThemeFamily.drawn`,
+  `ThemeFamily.isDrawn`, `ThemeVariant`, `AppearanceMode`, `MobileTone`,
+  `Palette`, `ColorSwatch`, `Colors`, `ThemeSwatchColors`,
+  `MobileMaterialColorScheme`, `MobileArkUIColorScheme`,
+  `materialColorScheme(isDark:variant:)`, `arkUIColorScheme(isDark:variant:)`.
+- Apple SwiftUI theme modifiers & environment values:
+  `.mobileTheme(_:colorScheme:variant:)`, `.mobileTheme(_:mode:variant:)`,
+  `.mobileGroupedList()`, `.mobileBackground()`, `@Environment(\.mobilePalette)`,
+  `@Environment(\.mobileThemeVariant)`.
+- Apple SwiftUI chrome icon provider: `SystemIcon`, `VectorCommand`,
+  `IconGlyph`, `IconSet`, `IconSizeKey`, `IconProvider`, `Icon`, `.icons(...)`.
+
+## Generated token directory change
+
+- **Before**: `Sources/DazzUIMobile/Generated/`
+- **After**: `Sources/DazzUIMobile/Theme/Generated/`
+- Generator scripts (`ds/scripts/build.mjs`) and token parity tests
+  (`ds/plugins/mobile-native-schemes.test.mjs`) have been updated to match.
+
+## Removed centralized DSL & renderers
+
+The following types and functions under `Sources/DazzUIMobile/Unified/` have
+been removed:
+
+- `DazzMobileNode`, `@DazzMobileBuilder`, `@DazzMobileTabBuilder`
+- `DazzMobileSwiftUIView`, `renderDazzMobileToSwiftUI(_:)`
+- `renderDazzMobileToCompose(_:)`, `renderDazzMobileToArkUI(_:)`
+- `DazzMobile*` node-constructor functions
+
+## Component & API mapping
+
+Import only `DazzUIMobile` in cross-platform views and compose structs
+conforming to `View` with `@State` and `@Binding`.
+
+| Legacy `DazzMobileNode` API | New Compositional API | Apple Type |
+| --- | --- | --- |
+| `DazzMobileThemeScope(...) { ... }` | `.mobileTheme(_:isDark:variant:iconPack:)` (optional) | `SwiftUI.View` modifier |
+| `DazzMobileTabs` / `DazzMobileTab` | `MobileTabs` / `MobileTab` / `MobileTabDestination` | `MobileTabs` -> `SwiftUI.TabView` + `NavigationStack` |
+| `DazzMobileNavigationPage` / `DazzMobileScreen` | `NavigationPage` | `NavigationPage` -> `NavigationStack` |
+| `DazzMobileList` | `List(spacing:scrollKey:) { ... }.mobileGroupedList()` | `SwiftUI.List` (typealias) |
+| `DazzMobileSection` | `Section("Header", footer: "Footer") { ... }` | `SwiftUI.Section` (typealias) |
+| `DazzMobileListItem` | `ListRow(title:subtitle:leadingIcon:trailingText:trailingBadge:onTap:)` | `ListRow` |
+| `DazzMobileColumn` / `DazzMobileRow` | `VStack` / `HStack` | `SwiftUI.VStack` / `SwiftUI.HStack` (typealias) |
+| `DazzMobileFlow` | `Flow(horizontalSpacing:verticalSpacing:)` | `Flow` |
+| `DazzMobileSpacer` / `DazzMobileDivider` | `Spacer()` / `Divider()` | `SwiftUI.Spacer` / `SwiftUI.Divider` (typealias) |
+| `DazzMobileText(_:role:tone:maxLines:)` | `Text(_:).mobileStyle(_:).mobileTone(_:).lineLimit(_:)` | `SwiftUI.Text` (typealias) |
+| `DazzMobileButton(_:role:enabled:onTap:)` | `Button(_:role:action:).mobileButtonStyle(_:).disabled(!enabled)` | `SwiftUI.Button` (typealias) |
+| `DazzMobileSwitch(_:isOn:enabled:onChange:)` | `Toggle(_:isOn:).disabled(!enabled)` | `SwiftUI.Toggle` (typealias) |
+| `DazzMobileCheckbox` | `Checkbox(_:isChecked:)` | `Checkbox` |
+| `DazzMobileSlider` | `Slider(value:in:step:)` | `SwiftUI.Slider` (typealias) |
+| `DazzMobileStepper` | `Stepper(_:value:in:)` | `SwiftUI.Stepper` (typealias) |
+| `DazzMobileColorPicker` | `MobileColorPicker(_:selection:)` | `MobileColorPicker` -> `SwiftUI.ColorPicker` |
+| `DazzMobileDisclosure` | `DisclosureGroup(_:isExpanded:)` | `SwiftUI.DisclosureGroup` (typealias) |
+| `DazzMobileTextInput` / `DazzMobileTextField` | `TextInput(_:text:placeholder:isSecure:errorText:supportingText:submitAction:onSubmit:)` | `TextInput` -> `SwiftUI.TextField` / `SecureField` |
+| `DazzMobileTextEditor` | `TextArea(_:text:onFocusChange:)` | `TextArea` -> `SwiftUI.TextEditor` |
+| `DazzMobileSearchField` | `SearchField(text:placeholder:onSubmit:)` | `SearchField` |
+| `DazzMobileSegmented` | `SegmentedPicker(options:selection:)` | `SegmentedPicker` -> `SwiftUI.Picker(.segmented)` |
+| `DazzMobileRadioGroup` | `RadioGroup(_:options:selection:)` | `RadioGroup` -> `SwiftUI.Picker` |
+| `DazzMobileSelect` | `Select(_:options:selection:)` (owns dropdown open state) | `Select` -> `SwiftUI.Picker(.menu)` |
+| `DazzMobileDatePicker` / `DazzMobileDateCodec` | `MobileDatePicker(_:isoDate:compact:)` / `MobileDateCodec` | `MobileDatePicker` -> `SwiftUI.DatePicker` |
+| `DazzMobileChip` | `FilterChip(_:isSelected:icon:action:)` | `FilterChip` -> `SwiftUI.Toggle(.button)` |
+| `DazzMobileBadge` | `Badge(_:tone:containerColor:contentColor:)` | `Badge` |
+| `DazzMobileProgress` | `ProgressIndicator(_:value:total:style:tone:)` | `ProgressIndicator` -> `ProgressView` / `Gauge` |
+| `DazzMobileCard` | `Card(variant:selected:accent:onTap:)` | `Card` -> `GroupBox` |
+| `DazzMobileGrid` / `DazzMobileAdaptiveGrid` | `ColumnGrid` / `AdaptiveGrid` | `LazyVGrid` |
+| `DazzMobileActionMenu` | `ActionMenu(_:items:contextual:onSelect:)` | `ActionMenu` -> `SwiftUI.Menu` |
+| `DazzMobileInfoPopover` | `InfoPopover(_:message:)` (owns popover state) | `InfoPopover` -> `.popover` |
+| `DazzMobileWebLink` | `WebLink(_:url:share:)` | `WebLink` -> `SwiftUI.Link` / `ShareLink` |
+| `DazzMobilePullToRefresh` | `PullToRefresh(isRefreshing:onRefresh:)` | `.refreshable` |
+| `DazzMobileSwipeRow` | `SwipeRow(startLabel:endLabel:onStart:onEnd:)` | `.swipeActions` |
+| `DazzMobileSheet` / `Alert` / `ActionSheet` | `.mobileSheet(...)` / `.mobileAlert(...)` / `.mobileActionSheet(...)` | `.sheet` / `.alert` / `.confirmationDialog` |
+| `DazzMobileIcon` / `IconName` / `IconPack` | `MobileIcon` / `MobileIconName` / `MobileIconPack` / `MobileVectorGlyph` | Pure SwiftUI `Shape` + CoreGraphics tab images |
+| `DazzMobileTone` | `MobileTone` | `MobileTone` |
+
+## Host entry points
+
+- **iOS (`ExampleApp.swift`)**: mount `UnifiedGallery()` directly inside `WindowGroup` (no `ObservableObject` bridge or `DazzMobileSwiftUIView`).
+- **Android (`Entry.Android.swift`)**: `ComposeSession { UnifiedGallery() }` (requires CrossSwift with `CrossUICore` + `SwiftCompose.View` / `ViewBuilder` / `State` / `Binding`).
+- **HarmonyOS (`Entry.Harmony.swift`)**: `ArkUISession { UnifiedGallery() }` (requires CrossSwift with `CrossUICore` + `SwiftArkUI.View` / `ViewBuilder` / `State` / `Binding`).
+
+## Testing notes
+
+`Scripts/test-renderers.sh <crossswift-path>` validates that
+`<crossswift-path>/Sources/CrossUICore` exists and builds `SwiftCompose` and
+`SwiftArkUI` in separate isolated packages (`DAZZ_PROBE_COMPOSE` and
+`DAZZ_PROBE_ARKUI`) so the two native frameworks are never imported into the
+same `DazzUIMobile` module. Apple SwiftUI is verified separately via
+`swift test` (package tests) and `xcodebuild test` in `Example/` (iOS
+Simulator + `UnifiedGallery`).
+
+## CI, CrossSwift Pinning, and Merge Order
+
+`.github/workflows/swift-mobile-ci.yml` checks out `crossswift/crossswift`
+into `.native-contracts` with `sparse-checkout` covering:
+
+- `Sources/CrossUICore`
+- `Sources/CrossUIBridge`
+- `Sources/SwiftCompose/Runtime` and `Sources/SwiftCompose/Generated`
+- `Sources/SwiftArkUI/Runtime` and `Sources/SwiftArkUI/Generated`
+
+The checkout stays pinned to an immutable 40-character commit SHA (`ref`). Do
+not change `ref` to a floating branch (such as `main`) or a placeholder SHA,
+and do not downgrade, skip, or bypass the isolated Compose/ArkUI contract
+tests.
+
+### Required merge / release order for remote CI
+
+`.github/workflows/swift-mobile-ci.yml` is pinned to the published
+`crossswift/crossswift` commit `7bfd6a65d4ee0812b19d1824a744185018571ecc` on a
+pushed branch containing `Sources/CrossUICore` and the compositional
+`SwiftCompose` / `SwiftArkUI` (`View`, `ViewBuilder`, `State`, `Binding`) APIs.
+
+- Publishing CrossSwift changes to any fetchable remote commit is sufficient
+  for `Swift Mobile CI`; merging into the default branch first is not required.
+- If the CrossSwift branch is later squash-merged, re-verify that the pinned
+  commit remains reachable before deleting the branch ref, and update `ref:` in
+  `.github/workflows/swift-mobile-ci.yml` to the resulting commit SHA if
+  needed.
+
+To verify the dual-backend contracts locally against a local CrossSwift
+checkout, run:
+
+```bash
+bash Scripts/test-renderers.sh /path/to/local/CrossSwift
+```

@@ -1,25 +1,37 @@
 import XCTest
-import SwiftUI
 import CrossUIBridge
-import SwiftCompose
-import SwiftArkUI
 @testable import DazzUIMobile
+#if DAZZ_PROBE_COMPOSE
+import SwiftCompose
+#elseif DAZZ_PROBE_ARKUI
+import SwiftArkUI
+#endif
 
 private extension NativeNode {
   // Preserve every control, style, child order and modifier. Color roles
   // such as secondary label ink may legitimately change inside a row.
   var withoutColors: NativeNode {
-    NativeNode(nodeId: nodeId, kindId: kindId, props: props.map { prop in
-      if case .color = prop.value { return NativeProp(propId: prop.propId, value: .color(0)) }
-      return prop
-    }, modifiers: modifiers.map { modifier in
-      NativeModifierOp(modifierId: modifier.modifierId, args: modifier.args.map { value in
-        if case .color = value { return .color(0) }
-        return value
-      })
-    }, slots: slots.map {
-      NativeSlot(slotId: $0.slotId, children: $0.children.map(\.withoutColors))
-    }, children: children.map(\.withoutColors))
+    NativeNode(
+      nodeId: nodeId,
+      kindId: kindId,
+      props: props.map { prop in
+        if case .color = prop.value { return NativeProp(propId: prop.propId, value: .color(0)) }
+        return prop
+      },
+      modifiers: modifiers.map { modifier in
+        NativeModifierOp(
+          modifierId: modifier.modifierId,
+          args: modifier.args.map { value in
+            if case .color = value { return .color(0) }
+            return value
+          }
+        )
+      },
+      slots: slots.map {
+        NativeSlot(slotId: $0.slotId, children: $0.children.map(\.withoutColors))
+      },
+      children: children.map(\.withoutColors)
+    )
   }
 
   func prop(_ id: UInt16) -> NativeValue? {
@@ -40,15 +52,50 @@ private extension NativeNode {
     guard case .handler(let token) = prop(id) else {
       throw BridgeError.invalidWirePayload("Missing handler \(id) on \(kindId)")
     }
-    XCTAssertTrue(session.dispatchEvent(NativeHostEvent(sessionEpoch: session.sessionEpoch,
-      nodeId: nodeId, propId: id, handlerToken: token, value: value)))
+    XCTAssertTrue(
+      session.dispatchEvent(
+        NativeHostEvent(
+          sessionEpoch: session.sessionEpoch,
+          nodeId: nodeId,
+          propId: id,
+          handlerToken: token,
+          value: value
+        )
+      )
+    )
+  }
+
+  func sendModifier(_ modifierId: UInt16, to session: any SessionBinding) throws {
+    guard case .handler(let token) = modifiers.first(where: { $0.modifierId == modifierId })?.args.first else {
+      throw BridgeError.invalidWirePayload("Missing modifier handler \(modifierId) on \(kindId)")
+    }
+    XCTAssertTrue(
+      session.dispatchEvent(
+        NativeHostEvent(
+          sessionEpoch: session.sessionEpoch,
+          nodeId: nodeId,
+          propId: 0,
+          handlerToken: token
+        )
+      )
+    )
+  }
+}
+
+private struct ToggleProbeRoot: DazzUIMobile.View {
+  @DazzUIMobile.State private var enabled = false
+
+  var body: some DazzUIMobile.View {
+    DazzUIMobile.Toggle("Notifications", isOn: $enabled)
   }
 }
 
 final class RendererParityTests: XCTestCase {
   /// Measure the native theme output independently of the palette calculation.
   private func assertLevels(
-    _ node: NativeNode, _ roles: [(UInt16, Int)], variant: ThemeVariant
+    _ node: NativeNode,
+    _ roles: [(UInt16, Int)],
+    variant: ThemeVariant
   ) {
     for (role, level) in roles {
       guard case let .color(value) = node.prop(role) else {
@@ -72,6 +119,7 @@ final class RendererParityTests: XCTestCase {
       let neutral = MaterialSurfaces(scheme: material, dark: dark, variant: .minimal)
       XCTAssertNotEqual(tinted.surface, neutral.surface)
       XCTAssertNotEqual(tinted.highest, neutral.highest)
+
       let tintedArk = ArkUISurfaces(scheme: ark, dark: dark, variant: .tinted)
       let neutralArk = ArkUISurfaces(scheme: ark, dark: dark, variant: .minimal)
       XCTAssertNotEqual(tintedArk.page, neutralArk.page)
@@ -79,46 +127,68 @@ final class RendererParityTests: XCTestCase {
     }
   }
 
+  #if DAZZ_PROBE_COMPOSE
+  func testStandaloneToggleStateWriteBackAndSessionIsolation() throws {
+    let first = ComposeSession { ToggleProbeRoot() }
+    let second = ComposeSession { ToggleProbeRoot() }
+
+    func check(_ session: ComposeSession, expected: Bool) throws {
+      _ = session.render()
+      let row = try XCTUnwrap(session.currentRoot)
+      XCTAssertEqual(row.children.count, 2)
+      XCTAssertEqual(row.children[0].prop(ComposePropID.text), .string("Notifications"))
+      let sw = row.children[1]
+      XCTAssertEqual(sw.kindId, ComposeKindID.switch)
+      XCTAssertEqual(sw.prop(ComposePropID.checked), .bool(expected))
+    }
+
+    try check(first, expected: false)
+    try check(second, expected: false)
+    try XCTUnwrap(first.currentRoot?.children[1]).send(ComposePropID.onCheckedChange, .bool(true), to: first)
+    try check(first, expected: true)
+    try check(first, expected: true)
+    try check(second, expected: false)
+    try XCTUnwrap(first.currentRoot?.children[1]).send(ComposePropID.onCheckedChange, .bool(false), to: first)
+    try check(first, expected: false)
+    first.close()
+    second.close()
+  }
+
   func testExplicitCardDoesNotGetAnotherGroupSurface() throws {
-    let tree = DazzMobileList {
-      DazzMobileSection(header: "Profile") {
-        DazzMobileCard {
-          DazzMobileButton("Edit") {}
+    let compose = ComposeSession {
+      DazzUIMobile.List {
+        DazzUIMobile.Section("Profile") {
+          DazzUIMobile.Card {
+            DazzUIMobile.Button("Edit") {}
+          }
         }
       }
     }
-    let compose = ComposeSession { renderDazzMobileToCompose(tree) }
     let material = try XCTUnwrap(compose.render().root)
     XCTAssertEqual(material.nodes(ComposeKindID.card).count, 1)
-
-    let ark = ArkUISession { renderDazzMobileToArkUI(tree) }
-    let group = try XCTUnwrap(ark.render().root?.nodes(ArkUIKindID.listItemGroup).first)
-    XCTAssertFalse(group.modifiers.contains { $0.modifierId == ArkUIModifierID.backgroundColor })
-    XCTAssertEqual(group.nodes(ArkUIKindID.button).count, 1)
   }
 
   func testChangingPalettePreservesNativeControlsAndLayout() throws {
     var materialContent: [NativeNode]?
-    var harmonyContent: [NativeNode]?
     for family in ThemeFamily.allCases {
       for dark in [false, true] {
         for variant in ThemeVariant.allCases {
-          let tree = DazzMobileThemeScope(family: family, dark: dark, variant: variant, iconPack: .phosphor) {
-            DazzMobileScreen(title: "Settings") {
-              DazzMobileList {
-                DazzMobileSection {
-                  DazzMobileListItem(title: "Profile", subtitle: "Name", trailingText: "Open")
+          let compose = ComposeSession {
+            DazzUIMobile.NavigationPage(title: "Settings") {
+              DazzUIMobile.List {
+                DazzUIMobile.Section {
+                  DazzUIMobile.ListRow(title: "Profile", subtitle: "Name", trailingText: "Open")
                 }
-                DazzMobileButton("Continue") {}
-                DazzMobileFlow {
-                  DazzMobileChip("Inbox", selected: true) {}
-                  DazzMobileChip("Archive", selected: false) {}
+                DazzUIMobile.Button("Continue") {}
+                DazzUIMobile.Flow {
+                  DazzUIMobile.FilterChip("Inbox", isSelected: true) {}
+                  DazzUIMobile.FilterChip("Archive", isSelected: false) {}
                 }
-                DazzMobileTextEditor("Notes", value: "Hello") { _ in }
+                DazzUIMobile.TextArea("Notes", text: .constant("Hello"))
               }
             }
+            .mobileTheme(family, isDark: dark, variant: variant, iconPack: .phosphor)
           }
-          let compose = ComposeSession { renderDazzMobileToCompose(tree) }
           let material = try XCTUnwrap(compose.render().root?.nodes(ComposeKindID.theme).first)
           let materialColors = family.materialColorScheme(isDark: dark, variant: variant)
           XCTAssertEqual(material.prop(ComposePropID.primary), .color(materialColors.primary))
@@ -148,8 +218,242 @@ final class RendererParityTests: XCTestCase {
           }
           if let materialContent { XCTAssertEqual(material.children, materialContent) }
           materialContent = material.children
+        }
+      }
+    }
+  }
 
-          let ark = ArkUISession { renderDazzMobileToArkUI(tree) }
+  func testListRestorationAndDatePresentation() throws {
+    let compose = ComposeSession {
+      DazzUIMobile.List(scrollKey: "orders") {
+        DazzUIMobile.MobileDatePicker("Ship", isoDate: .constant("2028-02-29"), compact: true)
+        DazzUIMobile.MobileDatePicker("Inline", isoDate: .constant("2028-02-29"))
+      }
+    }
+    let android = try XCTUnwrap(compose.render().root)
+    XCTAssertEqual(android.prop(ComposePropID.scrollKey), .string("orders"))
+    let expected: [NativeValue?] = [.string("Ship: 2028-02-29"), nil]
+    XCTAssertEqual(android.nodes(ComposeKindID.datePicker).map { $0.prop(ComposePropID.dialogLabel) }, expected)
+  }
+
+  func testFilteredSelectionAndDisabledDate() throws {
+    var selected: [Int] = []
+    var dates: [String] = []
+    let selectBinding = DazzUIMobile.Binding<Int>(get: { 9 }, set: { selected.append($0) })
+    let emptyBinding = DazzUIMobile.Binding<Int>(get: { -1 }, set: { selected.append($0) })
+    let dateBinding = DazzUIMobile.Binding<String>(get: { "2028-02-29" }, set: { dates.append($0) })
+
+    let compose = ComposeSession {
+      DazzUIMobile.VStack(alignment: .leading, spacing: 8) {
+        DazzUIMobile.SegmentedPicker(options: ["One", "Two"], selection: selectBinding)
+        DazzUIMobile.Select("Empty", options: [], selection: emptyBinding)
+        DazzUIMobile.MobileDatePicker("Date", isoDate: dateBinding).disabled(true)
+      }
+    }
+    let android = try XCTUnwrap(compose.render().root)
+    let segments = android.nodes(ComposeKindID.segmentedButton)
+    XCTAssertEqual(segments.map { $0.prop(ComposePropID.selected) }, [.bool(false), .bool(true)])
+    try XCTUnwrap(segments.last).send(ComposePropID.onClick, nil, to: compose)
+    try XCTUnwrap(segments.first).send(ComposePropID.onClick, nil, to: compose)
+    XCTAssertEqual(selected, [0])
+
+    let menu = try XCTUnwrap(android.nodes(ComposeKindID.dropdownMenu).first)
+    XCTAssertEqual(menu.prop(ComposePropID.expanded), .bool(false))
+    XCTAssertEqual(menu.nodes(ComposeKindID.button).first?.prop(ComposePropID.enabled), .bool(false))
+
+    let picker = try XCTUnwrap(android.nodes(ComposeKindID.datePicker).first)
+    XCTAssertEqual(picker.prop(ComposePropID.enabled), .bool(false))
+    try picker.send(ComposePropID.onDateSelected, .double(0), to: compose)
+    XCTAssertTrue(dates.isEmpty)
+  }
+
+  func testToggleAndEditorCallbacks() throws {
+    var events: [String] = []
+    let toggleBinding = DazzUIMobile.Binding<Bool>(get: { false }, set: { events.append(String($0)) })
+    let textBinding = DazzUIMobile.Binding<String>(get: { "原文" }, set: { events.append($0) })
+
+    let compose = ComposeSession {
+      DazzUIMobile.VStack(alignment: .leading, spacing: 8) {
+        DazzUIMobile.Toggle("Sync", isOn: toggleBinding)
+        DazzUIMobile.TextInput("Name", text: textBinding, submitAction: .done) { events.append("submit") }
+      }
+    }
+    let android = try XCTUnwrap(compose.render().root)
+    let toggle = try XCTUnwrap(android.nodes(ComposeKindID.switch).first)
+    XCTAssertEqual(toggle.prop(ComposePropID.checked), .bool(false))
+    try toggle.send(ComposePropID.onCheckedChange, .bool(true), to: compose)
+
+    let editor = try XCTUnwrap(android.nodes(ComposeKindID.outlinedTextField).first)
+    XCTAssertEqual(editor.prop(ComposePropID.value), .string("原文"))
+    try editor.send(ComposePropID.onValueChange, .string("更新"), to: compose)
+    try editor.send(ComposePropID.onSubmit, .string("更新"), to: compose)
+    XCTAssertEqual(events, ["true", "更新", "submit"])
+  }
+
+  func testMultilineEditorAndFlow() throws {
+    var events: [String] = []
+    let textBinding = DazzUIMobile.Binding<String>(get: { "一\n二" }, set: { events.append($0) })
+
+    let compose = ComposeSession {
+      DazzUIMobile.VStack {
+        DazzUIMobile.TextArea("Notes", text: textBinding) { events.append(String($0)) }
+        DazzUIMobile.Flow(horizontalSpacing: 7, verticalSpacing: 5) {
+          DazzUIMobile.FilterChip("A", isSelected: false) {}
+          DazzUIMobile.FilterChip("B", isSelected: true) {}
+        }
+      }
+    }
+    let android = try XCTUnwrap(compose.render().root)
+    let flow = try XCTUnwrap(android.nodes(ComposeKindID.flowRow).first)
+    XCTAssertEqual(flow.prop(ComposePropID.horizontalSpacing), .double(7))
+    XCTAssertEqual(flow.prop(ComposePropID.verticalSpacing), .double(5))
+    XCTAssertEqual(flow.nodes(ComposeKindID.filterChip).count, 2)
+
+    let field = try XCTUnwrap(android.nodes(ComposeKindID.textField).first)
+    XCTAssertEqual(field.prop(ComposePropID.value), .string("一\n二"))
+    try field.send(ComposePropID.onFocusChange, .bool(true), to: compose)
+    try field.send(ComposePropID.onValueChange, .string("一\n二\n三"), to: compose)
+    try field.send(ComposePropID.onFocusChange, .bool(false), to: compose)
+    XCTAssertEqual(events, ["true", "一\n二\n三", "false"])
+  }
+
+  func testDisabledEditorsIgnoreLateEvents() throws {
+    let compose = ComposeSession {
+      DazzUIMobile.VStack(alignment: .leading, spacing: 8) {
+        DazzUIMobile.TextInput(
+          "Title",
+          text: DazzUIMobile.Binding(get: { "标题" }, set: { _ in XCTFail("Disabled edit") }),
+          submitAction: .done,
+          onSubmit: { XCTFail("Disabled submit") }
+        )
+        DazzUIMobile.TextArea(
+          "Notes",
+          text: DazzUIMobile.Binding(get: { "" }, set: { _ in XCTFail("Disabled multiline edit") })
+        )
+        DazzUIMobile.SearchField(
+          text: DazzUIMobile.Binding(get: { "保留" }, set: { _ in XCTFail("Disabled search") }),
+          placeholder: "",
+          onSubmit: { _ in XCTFail("Disabled submit") }
+        )
+      }
+      .disabled(true)
+    }
+    let android = try XCTUnwrap(compose.render().root)
+    let editor = try XCTUnwrap(android.nodes(ComposeKindID.outlinedTextField).first)
+    let search = try XCTUnwrap(android.nodes(ComposeKindID.searchBar).first)
+    XCTAssertNil(editor.prop(ComposePropID.onSubmit))
+    XCTAssertNil(search.prop(ComposePropID.onSearch))
+    let notes = try XCTUnwrap(android.nodes(ComposeKindID.textField).first)
+    try notes.send(ComposePropID.onValueChange, .string("迟到"), to: compose)
+    try editor.send(ComposePropID.onValueChange, .string("迟到"), to: compose)
+    try search.send(ComposePropID.onQueryChange, .string(""), to: compose)
+  }
+
+  func testNativeRGBChannelWriteBack() throws {
+    var changes: [UInt32] = []
+    let colorBinding = DazzUIMobile.Binding<UInt32>(get: { 0xFF102030 }, set: { changes.append($0) })
+    let compose = ComposeSession {
+      DazzUIMobile.MobileColorPicker("Sample", selection: colorBinding)
+    }
+    let sliders = try XCTUnwrap(compose.render().root?.nodes(ComposeKindID.slider))
+    XCTAssertEqual(sliders.count, 3)
+    try XCTUnwrap(sliders.first).send(ComposePropID.onValueChange, .double(255), to: compose)
+    XCTAssertEqual(changes, [0xFFFF2030])
+  }
+
+  func testSliderIntervalsAndWriteBack() throws {
+    var values: [Double] = []
+    let valueBinding = DazzUIMobile.Binding<Double>(get: { 0 }, set: { values.append($0) })
+    let compose = ComposeSession {
+      DazzUIMobile.Slider(value: valueBinding, in: 0...100, step: 25)
+    }
+    let android = try XCTUnwrap(compose.render().root?.nodes(ComposeKindID.slider).first)
+    XCTAssertEqual(android.prop(ComposePropID.steps), .int(3))
+    try android.send(ComposePropID.onValueChange, .double(25.000001), to: compose)
+    XCTAssertEqual(values, [25])
+  }
+
+  func testAndroidGalleryEntryNavigationAndControls() throws {
+    try exerciseGallery(
+      makeComposeSession(),
+      row: ComposeKindID.listItem,
+      click: ComposeModifierID.clickable,
+      navigation: ComposeKindID.topAppBar,
+      back: ComposePropID.onBack,
+      menu: ComposeKindID.actionMenu,
+      select: ComposePropID.onSelect,
+      link: ComposeKindID.webLink,
+      button: ComposeKindID.button,
+      buttonClick: ComposePropID.onClick,
+      tabItem: ComposeKindID.navigationBarItem,
+      tabClick: ComposePropID.onClick
+    )
+  }
+  #endif
+
+  #if DAZZ_PROBE_ARKUI
+  func testStandaloneToggleStateWriteBackAndSessionIsolation() throws {
+    let first = ArkUISession { ToggleProbeRoot() }
+    let second = ArkUISession { ToggleProbeRoot() }
+
+    func check(_ session: ArkUISession, expected: Bool) throws {
+      _ = session.render()
+      let row = try XCTUnwrap(session.currentRoot)
+      XCTAssertEqual(row.children.count, 2)
+      XCTAssertEqual(row.children[0].prop(ArkUIPropID.content), .string("Notifications"))
+      let toggle = row.children[1]
+      XCTAssertEqual(toggle.kindId, ArkUIKindID.toggle)
+      XCTAssertEqual(toggle.prop(ArkUIPropID.isOn), .bool(expected))
+    }
+
+    try check(first, expected: false)
+    try check(second, expected: false)
+    try XCTUnwrap(first.currentRoot?.children[1]).send(ArkUIPropID.onChange, .bool(true), to: first)
+    try check(first, expected: true)
+    try check(first, expected: true)
+    try check(second, expected: false)
+    try XCTUnwrap(first.currentRoot?.children[1]).send(ArkUIPropID.onChange, .bool(false), to: first)
+    try check(first, expected: false)
+    first.close()
+    second.close()
+  }
+
+  func testExplicitCardDoesNotGetAnotherGroupSurface() throws {
+    let ark = ArkUISession {
+      DazzUIMobile.List {
+        DazzUIMobile.Section("Profile") {
+          DazzUIMobile.Card {
+            DazzUIMobile.Button("Edit") {}
+          }
+        }
+      }
+    }
+    let group = try XCTUnwrap(ark.render().root?.nodes(ArkUIKindID.listItemGroup).first)
+    XCTAssertFalse(group.modifiers.contains { $0.modifierId == ArkUIModifierID.backgroundColor })
+    XCTAssertEqual(group.nodes(ArkUIKindID.button).count, 1)
+  }
+
+  func testChangingPalettePreservesNativeControlsAndLayout() throws {
+    var harmonyContent: [NativeNode]?
+    for family in ThemeFamily.allCases {
+      for dark in [false, true] {
+        for variant in ThemeVariant.allCases {
+          let ark = ArkUISession {
+            DazzUIMobile.NavigationPage(title: "Settings") {
+              DazzUIMobile.List {
+                DazzUIMobile.Section {
+                  DazzUIMobile.ListRow(title: "Profile", subtitle: "Name", trailingText: "Open")
+                }
+                DazzUIMobile.Button("Continue") {}
+                DazzUIMobile.Flow {
+                  DazzUIMobile.FilterChip("Inbox", isSelected: true) {}
+                  DazzUIMobile.FilterChip("Archive", isSelected: false) {}
+                }
+                DazzUIMobile.TextArea("Notes", text: .constant("Hello"))
+              }
+            }
+            .mobileTheme(family, isDark: dark, variant: variant, iconPack: .phosphor)
+          }
           let harmony = try XCTUnwrap(ark.render().root?.nodes(ArkUIKindID.theme).first)
           let arkColors = family.arkUIColorScheme(isDark: dark, variant: variant)
           XCTAssertEqual(harmony.prop(ArkUIPropID.brand), .color(arkColors.brand))
@@ -180,100 +484,59 @@ final class RendererParityTests: XCTestCase {
     }
   }
 
-  @MainActor
   func testListRestorationAndDatePresentation() throws {
-    let list = DazzMobileList(scrollKey: "orders") {
-      DazzMobileDatePicker(label: "Ship", isoDate: "2028-02-29", compact: true) { _ in }
-      DazzMobileDatePicker(label: "Inline", isoDate: "2028-02-29") { _ in }
+    let ark = ArkUISession {
+      DazzUIMobile.List(scrollKey: "orders") {
+        DazzUIMobile.MobileDatePicker("Ship", isoDate: .constant("2028-02-29"), compact: true)
+        DazzUIMobile.MobileDatePicker("Inline", isoDate: .constant("2028-02-29"))
+      }
     }
-    let compose = ComposeSession { renderDazzMobileToCompose(list) }
-    let ark = ArkUISession { renderDazzMobileToArkUI(list) }
-    let android = try XCTUnwrap(compose.render().root)
     let harmony = try XCTUnwrap(ark.render().root)
-    XCTAssertEqual(android.prop(ComposePropID.scrollKey), .string("orders"))
     XCTAssertEqual(harmony.prop(ArkUIPropID.scrollKey), .string("orders"))
     let expected: [NativeValue?] = [.string("Ship: 2028-02-29"), nil]
-    XCTAssertEqual(android.nodes(ComposeKindID.datePicker).map { $0.prop(ComposePropID.dialogLabel) }, expected)
     XCTAssertEqual(harmony.nodes(ArkUIKindID.datePicker).map { $0.prop(ArkUIPropID.dialogLabel) }, expected)
   }
 
-  @MainActor
-  func testFilteredSelectionAndDisabledDate() async throws {
+  func testFilteredSelectionAndDisabledDate() throws {
     var selected: [Int] = []
     var dates: [String] = []
-    let select: (Int) -> Void = { selected.append($0) }
-    let tree = DazzMobileNode.column(spacing: 8, alignment: .leading, children: [
-      .segmented(options: ["One", "Two"], selectedIndex: 9, onSelect: select),
-      .select(label: "Empty", options: [], selectedIndex: -1, enabled: true,
-              isExpanded: true, onExpandedChange: nil, onSelect: select),
-      .datePicker(label: "Date", isoDate: "2028-02-29", enabled: false,
-                  onChange: { dates.append($0) }),
-    ])
-    let image = ImageRenderer(content: renderDazzMobileToSwiftUI(tree).frame(width: 390, height: 500))
-    XCTAssertNotNil(image.cgImage)
-    let apple = MobilePickerSelection(count: 2, selected: 9, onSelect: select)
-    XCTAssertEqual(apple.binding.wrappedValue, 1)
-    apple.binding.wrappedValue = 1
-    apple.binding.wrappedValue = 0
-    XCTAssertEqual(selected, [0])
+    let selectBinding = DazzUIMobile.Binding<Int>(get: { 9 }, set: { selected.append($0) })
+    let emptyBinding = DazzUIMobile.Binding<Int>(get: { -1 }, set: { selected.append($0) })
+    let dateBinding = DazzUIMobile.Binding<String>(get: { "2028-02-29" }, set: { dates.append($0) })
 
-    let compose = ComposeSession { renderDazzMobileToCompose(tree) }
-    let android = try XCTUnwrap(compose.render().root)
-    let segments = android.nodes(ComposeKindID.segmentedButton)
-    XCTAssertEqual(segments.map { $0.prop(ComposePropID.selected) }, [.bool(false), .bool(true)])
-    try XCTUnwrap(segments.last).send(ComposePropID.onClick, nil, to: compose)
-    try XCTUnwrap(segments.first).send(ComposePropID.onClick, nil, to: compose)
-    XCTAssertEqual(selected, [0, 0])
-    let menu = try XCTUnwrap(android.nodes(ComposeKindID.dropdownMenu).first)
-    XCTAssertEqual(menu.prop(ComposePropID.expanded), .bool(false))
-    XCTAssertEqual(menu.nodes(ComposeKindID.button).first?.prop(ComposePropID.enabled), .bool(false))
-    let picker = try XCTUnwrap(android.nodes(ComposeKindID.datePicker).first)
-    XCTAssertEqual(picker.prop(ComposePropID.enabled), .bool(false))
-    try picker.send(ComposePropID.onDateSelected, .double(0), to: compose)
-
-    let ark = ArkUISession { renderDazzMobileToArkUI(tree) }
+    let ark = ArkUISession {
+      DazzUIMobile.VStack(alignment: .leading, spacing: 8) {
+        DazzUIMobile.SegmentedPicker(options: ["One", "Two"], selection: selectBinding)
+        DazzUIMobile.Select("Empty", options: [], selection: emptyBinding)
+        DazzUIMobile.MobileDatePicker("Date", isoDate: dateBinding).disabled(true)
+      }
+    }
     let harmony = try XCTUnwrap(ark.render().root)
     let segment = try XCTUnwrap(harmony.nodes(ArkUIKindID.segmentButton).first)
     XCTAssertEqual(segment.prop(ArkUIPropID.selectedIndex), .int(1))
     for index in [-1, 2, 1, 0] {
       try segment.send(ArkUIPropID.onSelect, .int(index), to: ark)
     }
-    XCTAssertEqual(selected, [0, 0, 0])
+    XCTAssertEqual(selected, [0])
     XCTAssertEqual(harmony.nodes(ArkUIKindID.select).first?.prop(ArkUIPropID.enabled), .bool(false))
     let date = try XCTUnwrap(harmony.nodes(ArkUIKindID.datePicker).first)
     XCTAssertEqual(date.prop(ArkUIPropID.enabled), .bool(false))
-    XCTAssertEqual(date.prop(ArkUIPropID.epochSeconds), picker.prop(ComposePropID.epochSeconds))
+    XCTAssertEqual(date.prop(ArkUIPropID.epochSeconds), .double(MobileDateCodec.epochSeconds(fromISODate: "2028-02-29")))
     try date.send(ArkUIPropID.onDateSelected, .double(0), to: ark)
     XCTAssertTrue(dates.isEmpty)
   }
 
-  @MainActor
-  func testToggleAndEditorCallbacks() async throws {
+  func testToggleAndEditorCallbacks() throws {
     var events: [String] = []
-    let node = DazzMobileNode.column(spacing: 8, alignment: .leading, children: [
-      .toggleSwitch(label: "Sync", isOn: false, enabled: true,
-                    onChange: { events.append(String($0)) }),
-      .textField(label: "Name", value: "原文", placeholder: "", isSecure: false, errorText: nil,
-                 supportingText: nil, enabled: true, submitAction: .done,
-                 onChange: { events.append($0) }, onSubmit: { events.append("submit") }),
-    ])
-    let image = ImageRenderer(content: renderDazzMobileToSwiftUI(node).frame(width: 390, height: 200))
-    XCTAssertNotNil(image.cgImage)
-    XCTAssertTrue(events.isEmpty)
+    let toggleBinding = DazzUIMobile.Binding<Bool>(get: { false }, set: { events.append(String($0)) })
+    let textBinding = DazzUIMobile.Binding<String>(get: { "原文" }, set: { events.append($0) })
 
-    let compose = ComposeSession { renderDazzMobileToCompose(node) }
-    let android = try XCTUnwrap(compose.render().root)
-    let toggle = try XCTUnwrap(android.nodes(ComposeKindID.switch).first)
-    XCTAssertEqual(toggle.prop(ComposePropID.checked), .bool(false))
-    try toggle.send(ComposePropID.onCheckedChange, .bool(true), to: compose)
-    let editor = try XCTUnwrap(android.nodes(ComposeKindID.outlinedTextField).first)
-    XCTAssertEqual(editor.prop(ComposePropID.value), .string("原文"))
-    try editor.send(ComposePropID.onValueChange, .string("更新"), to: compose)
-    try editor.send(ComposePropID.onSubmit, .string("更新"), to: compose)
-    XCTAssertEqual(events, ["true", "更新", "submit"])
-
-    events.removeAll()
-    let ark = ArkUISession { renderDazzMobileToArkUI(node) }
+    let ark = ArkUISession {
+      DazzUIMobile.VStack(alignment: .leading, spacing: 8) {
+        DazzUIMobile.Toggle("Sync", isOn: toggleBinding)
+        DazzUIMobile.TextInput("Name", text: textBinding, submitAction: .done) { events.append("submit") }
+      }
+    }
     let harmony = try XCTUnwrap(ark.render().root)
     let control = try XCTUnwrap(harmony.nodes(ArkUIKindID.toggle).first)
     XCTAssertEqual(control.prop(ArkUIPropID.isOn), .bool(false))
@@ -285,43 +548,26 @@ final class RendererParityTests: XCTestCase {
     XCTAssertEqual(events, ["true", "更新", "submit"])
   }
 
-  @MainActor
-  func testMultilineEditorAndFlow() async throws {
+  func testMultilineEditorAndFlow() throws {
     var events: [String] = []
-    let tree = DazzMobileColumn {
-      DazzMobileTextEditor("Notes", value: "一\n二", onFocusChange: { events.append(String($0)) }) {
-        events.append($0)
-      }
-      DazzMobileFlow(horizontalSpacing: 7, verticalSpacing: 5) {
-        DazzMobileChip("A", selected: false) {}
-        DazzMobileChip("B", selected: true) {}
+    let textBinding = DazzUIMobile.Binding<String>(get: { "一\n二" }, set: { events.append($0) })
+
+    let ark = ArkUISession {
+      DazzUIMobile.VStack {
+        DazzUIMobile.TextArea("Notes", text: textBinding) { events.append(String($0)) }
+        DazzUIMobile.Flow(horizontalSpacing: 7, verticalSpacing: 5) {
+          DazzUIMobile.FilterChip("A", isSelected: false) {}
+          DazzUIMobile.FilterChip("B", isSelected: true) {}
+        }
       }
     }
-    let image = ImageRenderer(content: renderDazzMobileToSwiftUI(tree).frame(width: 220, height: 300))
-    XCTAssertNotNil(image.cgImage)
-    XCTAssertTrue(events.isEmpty)
-
-    let compose = ComposeSession { renderDazzMobileToCompose(tree) }
-    let android = try XCTUnwrap(compose.render().root)
-    let flow = try XCTUnwrap(android.nodes(ComposeKindID.flowRow).first)
-    XCTAssertEqual(flow.prop(ComposePropID.horizontalSpacing), .double(7))
-    XCTAssertEqual(flow.prop(ComposePropID.verticalSpacing), .double(5))
-    XCTAssertEqual(flow.nodes(ComposeKindID.filterChip).count, 2)
-    let field = try XCTUnwrap(android.nodes(ComposeKindID.textField).first)
-    XCTAssertEqual(field.prop(ComposePropID.value), .string("一\n二"))
-    try field.send(ComposePropID.onFocusChange, .bool(true), to: compose)
-    try field.send(ComposePropID.onValueChange, .string("一\n二\n三"), to: compose)
-    try field.send(ComposePropID.onFocusChange, .bool(false), to: compose)
-    XCTAssertEqual(events, ["true", "一\n二\n三", "false"])
-
-    events.removeAll()
-    let ark = ArkUISession { renderDazzMobileToArkUI(tree) }
     let harmony = try XCTUnwrap(ark.render().root)
     let flex = try XCTUnwrap(harmony.nodes(ArkUIKindID.flex).first)
     XCTAssertEqual(flex.prop(ArkUIPropID.wrap), .bool(true))
     XCTAssertEqual(flex.prop(ArkUIPropID.mainSpace), .double(7))
     XCTAssertEqual(flex.prop(ArkUIPropID.crossSpace), .double(5))
     XCTAssertEqual(flex.nodes(ArkUIKindID.chip).count, 2)
+
     let area = try XCTUnwrap(harmony.nodes(ArkUIKindID.textArea).first)
     XCTAssertEqual(area.prop(ArkUIPropID.text), .string("一\n二"))
     try area.send(ArkUIPropID.onFocusChange, .bool(true), to: ark)
@@ -330,33 +576,27 @@ final class RendererParityTests: XCTestCase {
     XCTAssertEqual(events, ["true", "一\n二\n三", "false"])
   }
 
-  @MainActor
-  func testDisabledEditorsIgnoreLateEvents() async throws {
-    let tree = DazzMobileNode.column(spacing: 8, alignment: .leading, children: [
-      .textField(label: "Title", value: "标题", placeholder: "", isSecure: false,
-                 errorText: nil, supportingText: nil, enabled: false, submitAction: .done,
-                 onChange: { _ in XCTFail("Disabled edit") }, onSubmit: { XCTFail("Disabled submit") }),
-      .textEditor(label: "Notes", value: "", enabled: false, onFocusChange: nil,
-                  onChange: { _ in XCTFail("Disabled multiline edit") }),
-      .searchField(query: "保留", placeholder: "", enabled: false,
-                   onQueryChange: { _ in XCTFail("Disabled search") },
-                   onSubmit: { _ in XCTFail("Disabled submit") }),
-    ])
-    let image = ImageRenderer(content: renderDazzMobileToSwiftUI(tree).frame(width: 390, height: 200))
-    XCTAssertNotNil(image.cgImage)
-
-    let compose = ComposeSession { renderDazzMobileToCompose(tree) }
-    let android = try XCTUnwrap(compose.render().root)
-    let editor = try XCTUnwrap(android.nodes(ComposeKindID.outlinedTextField).first)
-    let search = try XCTUnwrap(android.nodes(ComposeKindID.searchBar).first)
-    XCTAssertNil(editor.prop(ComposePropID.onSubmit))
-    XCTAssertNil(search.prop(ComposePropID.onSearch))
-    let notes = try XCTUnwrap(android.nodes(ComposeKindID.textField).first)
-    try notes.send(ComposePropID.onValueChange, .string("迟到"), to: compose)
-    try editor.send(ComposePropID.onValueChange, .string("迟到"), to: compose)
-    try search.send(ComposePropID.onQueryChange, .string(""), to: compose)
-
-    let ark = ArkUISession { renderDazzMobileToArkUI(tree) }
+  func testDisabledEditorsIgnoreLateEvents() throws {
+    let ark = ArkUISession {
+      DazzUIMobile.VStack(alignment: .leading, spacing: 8) {
+        DazzUIMobile.TextInput(
+          "Title",
+          text: DazzUIMobile.Binding(get: { "标题" }, set: { _ in XCTFail("Disabled edit") }),
+          submitAction: .done,
+          onSubmit: { XCTFail("Disabled submit") }
+        )
+        DazzUIMobile.TextArea(
+          "Notes",
+          text: DazzUIMobile.Binding(get: { "" }, set: { _ in XCTFail("Disabled multiline edit") })
+        )
+        DazzUIMobile.SearchField(
+          text: DazzUIMobile.Binding(get: { "保留" }, set: { _ in XCTFail("Disabled search") }),
+          placeholder: "",
+          onSubmit: { _ in XCTFail("Disabled submit") }
+        )
+      }
+      .disabled(true)
+    }
     let harmony = try XCTUnwrap(ark.render().root)
     for kind in [ArkUIKindID.textInput, ArkUIKindID.textArea, ArkUIKindID.search] {
       let field = try XCTUnwrap(harmony.nodes(kind).first)
@@ -365,22 +605,61 @@ final class RendererParityTests: XCTestCase {
     }
   }
 
-  @MainActor
-  func testAndroidGalleryEntryAndNavigation() throws {
-    try exerciseGallery(makeComposeSession(), row: ComposeKindID.listItem, click: ComposeModifierID.clickable,
-      navigation: ComposeKindID.topAppBar, back: ComposePropID.onBack,
-      menu: ComposeKindID.actionMenu, select: ComposePropID.onSelect, link: ComposeKindID.webLink)
+  func testNativeRGBChannelWriteBack() throws {
+    var changes: [UInt32] = []
+    let colorBinding = DazzUIMobile.Binding<UInt32>(get: { 0xFF102030 }, set: { changes.append($0) })
+    let ark = ArkUISession {
+      DazzUIMobile.MobileColorPicker("Sample", selection: colorBinding)
+    }
+    let sliders = try XCTUnwrap(ark.render().root?.nodes(ArkUIKindID.slider))
+    XCTAssertEqual(sliders.count, 3)
+    try XCTUnwrap(sliders.last).send(ArkUIPropID.onChange, .double(0), to: ark)
+    XCTAssertEqual(changes, [0xFF102000])
   }
 
-  func testHarmonyGalleryEntryAndNavigation() throws {
-    try exerciseGallery(makeArkUISession(), row: ArkUIKindID.listItem, click: ArkUIModifierID.onClick,
-      navigation: ArkUIKindID.navigation, back: ArkUIPropID.onBack,
-      menu: ArkUIKindID.actionMenu, select: ArkUIPropID.onSelect, link: ArkUIKindID.webLink)
+  func testSliderIntervalsAndWriteBack() throws {
+    var values: [Double] = []
+    let valueBinding = DazzUIMobile.Binding<Double>(get: { 0 }, set: { values.append($0) })
+    let ark = ArkUISession {
+      DazzUIMobile.Slider(value: valueBinding, in: 0...100, step: 25)
+    }
+    let harmony = try XCTUnwrap(ark.render().root?.nodes(ArkUIKindID.slider).first)
+    XCTAssertEqual(harmony.prop(ArkUIPropID.step), .double(25))
+    try harmony.send(ArkUIPropID.onChange, .double(25), to: ark)
+    XCTAssertEqual(values, [25])
   }
+
+  func testHarmonyGalleryEntryNavigationAndControls() throws {
+    try exerciseGallery(
+      makeArkUISession(),
+      row: ArkUIKindID.listItem,
+      click: ArkUIModifierID.onClick,
+      navigation: ArkUIKindID.navigation,
+      back: ArkUIPropID.onBack,
+      menu: ArkUIKindID.actionMenu,
+      select: ArkUIPropID.onSelect,
+      link: ArkUIKindID.webLink,
+      button: ArkUIKindID.button,
+      buttonClick: ArkUIPropID.onClick,
+      tabItem: ArkUIKindID.tabs,
+      tabClick: ArkUIPropID.onChange
+    )
+  }
+  #endif
 
   private func exerciseGallery(
-    _ session: any SessionBinding, row: UInt16, click: UInt16, navigation: UInt16, back: UInt16,
-    menu: UInt16, select: UInt16, link: UInt16
+    _ session: any SessionBinding,
+    row: UInt16,
+    click: UInt16,
+    navigation: UInt16,
+    back: UInt16,
+    menu: UInt16,
+    select: UInt16,
+    link: UInt16,
+    button: UInt16,
+    buttonClick: UInt16,
+    tabItem: UInt16,
+    tabClick: UInt16
   ) throws {
     let host = NativeHeadlessHost(hostSchema: session.schema)
     try session.validateHandshake(hostSchema: session.schema)
@@ -389,17 +668,16 @@ final class RendererParityTests: XCTestCase {
       XCTAssertTrue(host.root == session.currentRoot)
       return try XCTUnwrap(host.root)
     }
+
     var catalog = try update()
     XCTAssertTrue(catalog.contains("10 Modules"))
+
     for page in UnifiedCatalogPage.allCases {
       let item = try XCTUnwrap(catalog.nodes(row).first { $0.contains(page.title) }, page.title)
-      guard case .handler(let token) = item.modifiers.first(where: { $0.modifierId == click })?.args.first else {
-        return XCTFail("No tap handler for \(page.title)")
-      }
-      XCTAssertTrue(session.dispatchEvent(NativeHostEvent(sessionEpoch: host.sessionEpoch,
-        nodeId: item.nodeId, propId: 0, handlerToken: token)))
+      try item.sendModifier(click, to: session)
       var detail = try update()
       XCTAssertTrue(detail.contains("Interactive Inspector ▴"), page.title)
+
       if page == .actions {
         XCTAssertEqual(detail.nodes(link).count, 2)
         let actions = detail.nodes(menu)
@@ -407,44 +685,37 @@ final class RendererParityTests: XCTestCase {
         try XCTUnwrap(actions.last).send(select, .int(1), to: session)
         detail = try update()
         XCTAssertTrue(detail.contains("Context: Duplicate"))
+
+        // Collapse and re-expand the Interactive Inspector via real button click.
+        let collapseButton = try XCTUnwrap(detail.nodes(button).first { $0.contains("Interactive Inspector ▴") })
+        try collapseButton.send(buttonClick, nil, to: session)
+        detail = try update()
+        XCTAssertTrue(detail.contains("Interactive Inspector ▾"))
+        XCTAssertFalse(detail.contains("Disabled"))
+        let expandButton = try XCTUnwrap(detail.nodes(button).first { $0.contains("Interactive Inspector ▾") })
+        try expandButton.send(buttonClick, nil, to: session)
+        detail = try update()
+        XCTAssertTrue(detail.contains("Interactive Inspector ▴"))
+        XCTAssertTrue(detail.contains("Disabled"))
       }
+
       try XCTUnwrap(detail.nodes(navigation).first).send(back, nil, to: session)
       catalog = try update()
       XCTAssertTrue(catalog.contains("10 Modules"))
       XCTAssertFalse(catalog.contains("Context: Duplicate"))
     }
-  }
 
-  func testNativeRGBChannelWriteBack() throws {
-    var changes: [UInt32] = []
-    let node = DazzMobileColorPicker("Sample", color: 0xFF102030) { changes.append($0) }
-    let compose = ComposeSession { renderDazzMobileToCompose(node) }
-    let android = try XCTUnwrap(compose.render().root?.nodes(ComposeKindID.slider))
-    XCTAssertEqual(android.count, 3)
-    try XCTUnwrap(android.first).send(ComposePropID.onValueChange, .double(255), to: compose)
-    let ark = ArkUISession { renderDazzMobileToArkUI(node) }
-    let harmony = try XCTUnwrap(ark.render().root?.nodes(ArkUIKindID.slider))
-    XCTAssertEqual(harmony.count, 3)
-    try XCTUnwrap(harmony.last).send(ArkUIPropID.onChange, .double(0), to: ark)
-    XCTAssertEqual(changes, [0xFFFF2030, 0xFF102000])
-  }
-
-  func testSliderIntervalsAndWriteBack() async throws {
-    var values: [Double] = []
-    let onChange: (Double) -> Void = { values.append($0) }
-    let node = DazzMobileNode.slider(label: "Volume", value: 0, min: 0, max: 100,
-      steps: 4, enabled: true, onChange: onChange)
-    let scale = MobileSliderScale(value: 0, min: 0, max: 100, steps: 4, enabled: true, onChange: onChange)
-    XCTAssertEqual(scale.step, 25)
-    scale.change(25)
-    let compose = ComposeSession { renderDazzMobileToCompose(node) }
-    let android = try XCTUnwrap(compose.render().root?.nodes(ComposeKindID.slider).first)
-    XCTAssertEqual(android.prop(ComposePropID.steps), .int(3))
-    try android.send(ComposePropID.onValueChange, .double(25.000001), to: compose)
-    let ark = ArkUISession { renderDazzMobileToArkUI(node) }
-    let harmony = try XCTUnwrap(ark.render().root?.nodes(ArkUIKindID.slider).first)
-    XCTAssertEqual(harmony.prop(ArkUIPropID.step), .double(25))
-    try harmony.send(ArkUIPropID.onChange, .double(25), to: ark)
-    XCTAssertEqual(values, [25, 25, 25])
+    // Switch to Flows tab and verify compact ship date & release form render.
+    #if DAZZ_PROBE_COMPOSE
+    let navItems = catalog.nodes(tabItem)
+    XCTAssertEqual(navItems.count, 4)
+    try navItems[1].send(tabClick, nil, to: session)
+    #else
+    let tabsNode = try XCTUnwrap(catalog.nodes(tabItem).first)
+    try tabsNode.send(tabClick, .int(1), to: session)
+    #endif
+    let flows = try update()
+    XCTAssertTrue(flows.contains("Ship Date: 2026-06-20"))
+    XCTAssertTrue(flows.contains("Schedule Release"))
   }
 }

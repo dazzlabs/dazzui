@@ -1,0 +1,51 @@
+#if DAZZ_PROBE_COMPOSE || (canImport(SwiftCompose) && !canImport(SwiftUI))
+import SwiftCompose
+
+func composeVectorIcon(
+  _ name: MobileIconName,
+  size: Double,
+  tone: MobileTone?,
+  description: String?,
+  context: ComposeRenderContext
+) -> SwiftCompose.VectorIcon {
+  let glyph = MobileVectorGlyph.resolve(name, pack: context.iconPack)
+  let explicitColor = tone.map { context.toneColor($0) }
+  if glyph.isStroked {
+    return SwiftCompose.VectorIcon(
+      svgPath: glyph.svgPath,
+      viewBox: glyph.viewBox,
+      size: size,
+      fillColor: nil,
+      fillCurrentContent: false,
+      strokeColor: explicitColor,
+      strokeCurrentContent: explicitColor == nil,
+      strokeWidth: glyph.strokeWidth,
+      contentDescription: description
+    )
+  } else {
+    return SwiftCompose.VectorIcon(
+      svgPath: glyph.svgPath,
+      viewBox: glyph.viewBox,
+      size: size,
+      fillColor: explicitColor,
+      fillCurrentContent: explicitColor == nil,
+      strokeColor: nil,
+      strokeCurrentContent: false,
+      strokeWidth: 0,
+      contentDescription: description
+    )
+  }
+}
+
+extension MobileIcon: View {
+  public var body: some View {
+    composeVectorIcon(
+      name,
+      size: size,
+      tone: tone,
+      description: description,
+      context: ComposeRenderContext.current
+    )
+  }
+}
+#endif

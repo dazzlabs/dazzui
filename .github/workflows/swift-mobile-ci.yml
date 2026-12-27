@@ -40,22 +40,38 @@ jobs:
       - name: Run DazzUIMobile SwiftPM tests
         working-directory: packages/swift/DazzUIMobile
         run: swift test
-      - name: Check out the native renderer contracts
+      - name: Check out CrossSwift native contracts
+        # Keep crossswift/crossswift pinned to an immutable commit SHA (never
+        # use a floating branch such as main or a placeholder SHA).
+        #
+        # Merge/release order: DazzUIMobile requires Sources/CrossUICore and the
+        # compositional SwiftCompose/SwiftArkUI View/ViewBuilder/State/Binding
+        # APIs. Land and push those changes in crossswift/crossswift first, then
+        # update `ref` below to that real immutable commit SHA so remote CI
+        # passes. Do not skip, downgrade, or bypass the renderer contract tests.
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: crossswift/crossswift
-          ref: 9d15384531c01970c367d9169a19f72ec0145602
+          ref: 7bfd6a65d4ee0812b19d1824a744185018571ecc
           path: .native-contracts
           persist-credentials: false
           sparse-checkout: |
+            Sources/CrossUICore
             Sources/CrossUIBridge
             Sources/SwiftCompose/Runtime
             Sources/SwiftCompose/Generated
             Sources/SwiftArkUI/Runtime
             Sources/SwiftArkUI/Generated
-      - name: Test SwiftUI, SwiftCompose and SwiftArkUI renderers together
+      - name: Test SwiftCompose and SwiftArkUI backends in isolated packages
         working-directory: packages/swift/DazzUIMobile
-        run: bash Scripts/test-renderers.sh "$GITHUB_WORKSPACE/.native-contracts"
+        run: |
+          contracts="$GITHUB_WORKSPACE/.native-contracts"
+          if [ ! -d "$contracts/Sources/CrossUICore" ]; then
+            pinned_sha=$(git -C "$contracts" rev-parse HEAD 2>/dev/null || echo "unknown")
+            echo "::error::Missing Sources/CrossUICore in crossswift/crossswift at pinned ref ${pinned_sha}. Merge and push the CrossUICore + compositional SwiftCompose/SwiftArkUI changes in crossswift/crossswift first, then update 'ref' in .github/workflows/swift-mobile-ci.yml to that immutable commit SHA (see packages/swift/DazzUIMobile/MIGRATION.md)."
+            exit 1
+          fi
+          bash Scripts/test-renderers.sh "$contracts"
       - name: Test DazzUIMobile iOS Example and launch the shared gallery
         working-directory: packages/swift/DazzUIMobile/Example
         run: |

@@ -5,8 +5,8 @@ import SwiftUI
 final class PaletteTests: XCTestCase {
   @MainActor
   func testTabTemplatesAndNativeControlSizing() async throws {
-    for pack in DazzMobileIconPack.allCases {
-      let template = try XCTUnwrap(DazzMobileIconName.grid.tabImage(pack: pack, scale: 2))
+    for pack in MobileIconPack.allCases {
+      let template = try XCTUnwrap(MobileIconName.grid.tabImage(pack: pack, scale: 2))
       XCTAssertEqual(ImageRenderer(content: template).cgImage?.width, 24)
     }
     var reference: CGSize?

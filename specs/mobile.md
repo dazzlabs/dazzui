@@ -39,10 +39,12 @@ required `SwiftUI` or `Foundation` dependency. Convenience overloads that accept
 iOS, macOS, Android (`aarch64-unknown-linux-android28`), and HarmonyOS
 (`aarch64-swift-linux-musl`).
 
-The three example apps launch `buildUnifiedGallery` from
-`packages/swift/DazzUIMobile/Example/UnifiedGallery.swift`. Keep the tab
-order, catalog entries, search and interactions in this shared source.
-Each host owns its renderer and creates one model per window or session.
+The three example apps mount `UnifiedGallery` from
+`packages/swift/DazzUIMobile/Example/UnifiedGallery.swift` directly into
+SwiftUI, `ComposeSession`, and `ArkUISession`. Keep the tab order, catalog
+entries, search, and interactions in this shared source using `@State` and
+`@Binding` with zero platform conditionals. Each host session owns its own
+independent state.
 
 ## Unified mobile semantic component surface
 
@@ -75,35 +77,38 @@ the active platform backend maps each role to its native control:
   ladder, fixed and responsive adaptive grids (`minColumnWidth`), and
   structured empty states.
 
-### Unified declarative DSL node set
+### Compositional cross-platform view surface
 
-`DazzUIMobile` exposes these semantic roles as a pure-Swift declarative tree
-(`DazzMobileNode`, `@DazzMobileBuilder`, zero `SwiftUI` or `Foundation`
-imports) rendered natively by SwiftUI (`DazzMobileSwiftUIRenderer`), Compose
-Material 3 (`DazzMobileComposeRenderer`), and ArkUI (`DazzMobileArkUIRenderer`):
+`DazzUIMobile` re-exports `View`, `ViewBuilder`, `State`, and `Binding` in
+`Sources/DazzUIMobile/Exports.swift` (from system `SwiftUI` on Apple platforms,
+`SwiftCompose` on Android, and `SwiftArkUI` on HarmonyOS), so shared app code
+only writes `import DazzUIMobile`. Theme tokens and surfaces live under
+`Sources/DazzUIMobile/Theme/` (with `ds` output in `Theme/Generated/`), and
+components are organized by type under `Sources/DazzUIMobile/Views/<Type>/`
+with platform adaptations (`+SwiftUI`, `+Compose`, `+ArkUI`):
 
-- **Scoping & navigation**: `DazzMobileThemeScope`, `DazzMobileTabs` /
-  `DazzMobileTab`, `DazzMobileNavigationPage` / `DazzMobileScreen` (supporting
-  `showBack`, `onBack`, `largeTitle`, `toastMessage`, `toastRevision`).
-- **Layout & containers**: `DazzMobileList`, `DazzMobileSection`,
-  `DazzMobileListItem`, `DazzMobilePullToRefresh`, `DazzMobileSwipeRow`,
-  `DazzMobileColumn`, `DazzMobileRow`, `DazzMobileFlow`, `DazzMobileSpacer`, `DazzMobileCard`,
-  `DazzMobileGrid`, `DazzMobileAdaptiveGrid` (`minColumnWidth`),
-  `DazzMobileDivider`, `DazzMobileDisclosure`.
-- **Controls & inputs**: `DazzMobileButton`, `DazzMobileActionMenu`,
-  `DazzMobileWebLink` (open or share HTTPS), `DazzMobileStepper`,
-  `DazzMobileColorPicker` (opaque sRGB), `DazzMobileSwitch`,
-  `DazzMobileCheckbox`, `DazzMobileRadioGroup`, `DazzMobileSlider` (including
-  `ClosedRange<Double>`), `DazzMobileTextInput` / `DazzMobileTextField`
-  (`errorText`, `supportingText`, `submitAction`, `onSubmit`),
-  `DazzMobileTextEditor` (multiline input, `onFocusChange`),
-  `DazzMobileSearchField`, `DazzMobileSelect`, `DazzMobileDatePicker` (ISO
-  `YYYY-MM-DD` backed by pure-Swift `DazzMobileDateCodec`),
-  `DazzMobileSegmented`, `DazzMobileChip`.
-- **Display & presentation**: `DazzMobileText`, `DazzMobileBadge`,
-  `DazzMobileProgress` (determinate linear when `value != nil`, indeterminate
-  spinner when `value == nil`, with optional `label`), `DazzMobileIcon`,
-  `DazzMobileSheet`, `DazzMobileAlert`, `DazzMobileActionSheet`, `DazzMobileInfoPopover`.
+- **Scoping & navigation**: `.mobileTheme(_:isDark:variant:iconPack:)`
+  (optional; controls default to system styling), `MobileTabs` / `MobileTab` /
+  `MobileTabDestination`, `NavigationPage` (supporting `showBack`, `onBack`,
+  `largeTitle`, `toastMessage`, `toastRevision`).
+- **Layout & containers**: `List`, `Section`, `ListRow`, `PullToRefresh`,
+  `SwipeRow`, `VStack`, `HStack`, `Flow`, `Spacer`, `Card`, `ColumnGrid`,
+  `AdaptiveGrid` (`minColumnWidth`), `ForEach`, `Group`, `Divider`,
+  `DisclosureGroup` (with Apple aliasing native `SwiftUI` types directly for
+  `VStack`, `HStack`, `Spacer`, `Divider`, `Group`, `ForEach`, `List`,
+  `Section`, and `DisclosureGroup`).
+- **Controls & inputs**: `Button` + `.mobileButtonStyle(...)`, `ActionMenu`,
+  `WebLink` (open or share HTTPS), `Stepper`, `MobileColorPicker` (opaque
+  sRGB), `Toggle`, `Checkbox`, `RadioGroup`, `Slider`, `TextInput`
+  (`errorText`, `supportingText`, `submitAction`, `onSubmit`), `TextArea`
+  (multiline input, `onFocusChange`), `SearchField`, `Select` (owning its
+  platform dropdown state), `MobileDatePicker` (ISO `YYYY-MM-DD` backed by
+  pure-Swift `MobileDateCodec`), `SegmentedPicker`, `FilterChip`, `.disabled(...)`.
+- **Display & presentation**: `Text` + `.mobileStyle(...)` / `.mobileTone(...)`,
+  `Badge`, `ProgressIndicator` (determinate linear or circular/gauge when
+  `value != nil`, indeterminate spinner when `value == nil`, with optional
+  label), `MobileIcon`, `InfoPopover`, and `.mobileSheet(...)`,
+  `.mobileAlert(...)`, `.mobileActionSheet(...)` view modifiers.
 
 Across every category, `DazzUIMobile` supplies theme colors, semantic tones,
 and chrome icons. Control heights, paddings, font families, dynamic font
@@ -177,11 +182,13 @@ ordering tests. Verify presentation and keyboard behavior in the iOS example.
 ### Renderer parity checks
 
 From `packages/swift/DazzUIMobile` on macOS, run
-`bash Scripts/test-renderers.sh /path/to/crossswift`. Swift Mobile CI pins
-the tested CrossSwift revision. The script builds the real Swift renderers
-in an isolated temporary Swift package with the bridge and generated APIs.
-It exercises shared selection and slider rules, SwiftUI image rendering,
-and native node properties and callback dispatch for both bridge renderers.
+`bash Scripts/test-renderers.sh /path/to/crossswift`. The script builds the
+`SwiftCompose` and `SwiftArkUI` backends in separate isolated temporary Swift
+packages (`DAZZ_PROBE_COMPOSE` and `DAZZ_PROBE_ARKUI`) against a CrossSwift
+checkout providing `CrossUICore`, `CrossUIBridge`, `SwiftCompose`, and
+`SwiftArkUI`. It exercises shared selection and slider rules, `@State` /
+`@Binding` write-back, session isolation, native node properties, and full
+`UnifiedGallery` navigation and callback dispatch for both bridge backends.
 The published package has no additional dependencies.
 
 Check the same Toggles & Radio example on each device. Change icon pack and

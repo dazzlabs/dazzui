@@ -1,0 +1,60 @@
+#if !DAZZ_PROBE_COMPOSE && !DAZZ_PROBE_ARKUI && canImport(SwiftUI)
+import SwiftUI
+
+extension ListRow: SwiftUI.View {
+  public var body: some SwiftUI.View {
+    ListRowBody(
+      title: title,
+      subtitle: subtitle,
+      leadingIcon: leadingIcon,
+      trailingText: trailingText,
+      trailingBadge: trailingBadge,
+      onTap: onTap
+    )
+  }
+}
+
+private struct ListRowBody: SwiftUI.View {
+  let title: String
+  let subtitle: String?
+  let leadingIcon: MobileIconName?
+  let trailingText: String?
+  let trailingBadge: String?
+  let onTap: (() -> Void)?
+  @Environment(\.mobileIconPack) private var iconPack
+
+  var body: some SwiftUI.View {
+    let rowContent = SwiftUI.HStack {
+      if let leadingIcon {
+        MobileVectorIconView(name: leadingIcon, size: 20, pack: iconPack)
+          .foregroundStyle(.tint)
+      }
+      SwiftUI.VStack(alignment: .leading) {
+        SwiftUI.Text(title)
+          .foregroundStyle(.primary)
+        if let subtitle, !subtitle.isEmpty {
+          SwiftUI.Text(subtitle)
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+        }
+      }
+      SwiftUI.Spacer()
+      if let trailingText, !trailingText.isEmpty {
+        SwiftUI.Text(trailingText).foregroundStyle(.secondary)
+      } else if onTap != nil && trailingBadge == nil {
+        MobileVectorIconView(name: .chevronRight, size: 15, pack: iconPack)
+          .foregroundStyle(.tertiary)
+          .accessibilityHidden(true)
+      }
+    }
+    .badge(trailingBadge.map { SwiftUI.Text($0) })
+
+    if let onTap {
+      SwiftUI.Button(action: onTap) { rowContent.contentShape(Rectangle()) }
+        .buttonStyle(.plain)
+    } else {
+      rowContent
+    }
+  }
+}
+#endif
