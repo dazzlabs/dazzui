@@ -3,15 +3,23 @@ import SwiftArkUI
 
 extension NavigationPage: View {
   public var body: some View {
+    let hasCustomToast = (toastMessage?.isEmpty == false)
+      && (toastTone != .neutral || toastIcon != nil)
     SwiftArkUI.Navigation(
       title: title,
       titleMode: largeTitle ? .free : .mini,
       showBack: showBack,
       onBack: onBack,
-      toastMessage: toastMessage,
+      toastMessage: hasCustomToast ? nil : toastMessage,
       toastRevision: toastRevision
     ) {
-      content
+      arkUINavigationContent(
+        toastMessage: toastMessage,
+        toastTone: toastTone,
+        toastIcon: toastIcon
+      ) {
+        content
+      }
     }
   }
 }

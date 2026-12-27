@@ -54,12 +54,15 @@ private struct MobileTabsBody: SwiftUI.View {
         onBack: nil,
         largeTitle: tab.largeTitle,
         toastMessage: tab.destination == nil ? tab.toastMessage : nil,
-        toastRevision: tab.toastRevision
+        toastRevision: tab.toastRevision,
+        toastTone: tab.toastTone,
+        toastIcon: tab.toastIcon
       ) {
         tab.root
       }
       .navigationDestination(isPresented: presented) {
         if let detail = tab.destination {
+          let useDetailToast = detail.toastMessage != nil
           MobilePageChrome(
             title: detail.title,
             showBack: true,
@@ -67,7 +70,9 @@ private struct MobileTabsBody: SwiftUI.View {
             onBack: detail.onBack,
             largeTitle: detail.largeTitle,
             toastMessage: detail.toastMessage ?? tab.toastMessage,
-            toastRevision: detail.toastRevision != 0 ? detail.toastRevision : tab.toastRevision
+            toastRevision: detail.toastRevision != 0 ? detail.toastRevision : tab.toastRevision,
+            toastTone: useDetailToast ? detail.toastTone : tab.toastTone,
+            toastIcon: useDetailToast ? detail.toastIcon : tab.toastIcon
           ) {
             detail.content
           }

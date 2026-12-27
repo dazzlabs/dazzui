@@ -17,6 +17,8 @@ public struct MobileTabDestination {
   public let onBack: () -> Void
   public let toastMessage: String?
   public let toastRevision: Int
+  public let toastTone: MobileTone
+  public let toastIcon: MobileIconName?
   let content: TabViewPayload
 
   public init<Content: View>(
@@ -25,6 +27,8 @@ public struct MobileTabDestination {
     largeTitle: Bool = false,
     toastMessage: String? = nil,
     toastRevision: Int = 0,
+    toastTone: MobileTone = .neutral,
+    toastIcon: MobileIconName? = nil,
     onBack: @escaping () -> Void,
     @ViewBuilder content: () -> Content
   ) {
@@ -33,6 +37,8 @@ public struct MobileTabDestination {
     self.largeTitle = largeTitle
     self.toastMessage = toastMessage
     self.toastRevision = toastRevision
+    self.toastTone = toastTone
+    self.toastIcon = toastIcon
     self.onBack = onBack
     #if DAZZ_PROBE_COMPOSE || (canImport(SwiftCompose) && !canImport(SwiftUI))
     self.content = KeyedElement(key: "dest:\(id)", content: content())
@@ -52,6 +58,8 @@ public struct MobileTab {
   public let largeTitle: Bool
   public let toastMessage: String?
   public let toastRevision: Int
+  public let toastTone: MobileTone
+  public let toastIcon: MobileIconName?
   public let destination: MobileTabDestination?
   let root: TabViewPayload
 
@@ -62,6 +70,8 @@ public struct MobileTab {
     largeTitle: Bool = true,
     toastMessage: String? = nil,
     toastRevision: Int = 0,
+    toastTone: MobileTone = .neutral,
+    toastIcon: MobileIconName? = nil,
     destination: MobileTabDestination? = nil,
     @ViewBuilder content: () -> Content
   ) {
@@ -71,6 +81,8 @@ public struct MobileTab {
     self.largeTitle = largeTitle
     self.toastMessage = toastMessage
     self.toastRevision = toastRevision
+    self.toastTone = toastTone
+    self.toastIcon = toastIcon
     self.destination = destination
     #if DAZZ_PROBE_COMPOSE || (canImport(SwiftCompose) && !canImport(SwiftUI))
     self.root = KeyedElement(key: "tab:\(id)", content: content())

@@ -3,8 +3,10 @@ import SwiftCompose
 
 extension NavigationPage: View {
   public var body: some View {
+    let hasCustomToast = (toastMessage?.isEmpty == false)
+      && (toastTone != .neutral || toastIcon != nil)
     SwiftCompose.Scaffold(
-      snackbarMessage: toastMessage,
+      snackbarMessage: hasCustomToast ? nil : toastMessage,
       snackbarRevision: toastRevision,
       modifier: .empty.fillMaxSize(),
       topBar: {
@@ -18,7 +20,13 @@ extension NavigationPage: View {
         )
       },
       content: {
-        content
+        composeNavigationContent(
+          toastMessage: toastMessage,
+          toastTone: toastTone,
+          toastIcon: toastIcon
+        ) {
+          content
+        }
       }
     )
   }

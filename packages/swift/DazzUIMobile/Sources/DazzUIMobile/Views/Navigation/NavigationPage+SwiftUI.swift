@@ -11,7 +11,9 @@ extension NavigationPage: SwiftUI.View {
         onBack: onBack,
         largeTitle: largeTitle,
         toastMessage: toastMessage,
-        toastRevision: toastRevision
+        toastRevision: toastRevision,
+        toastTone: toastTone,
+        toastIcon: toastIcon
       ) {
         content
       }
@@ -27,6 +29,8 @@ internal struct MobilePageChrome<Content: SwiftUI.View>: SwiftUI.View {
   let largeTitle: Bool
   let toastMessage: String?
   let toastRevision: Int
+  let toastTone: MobileTone
+  let toastIcon: MobileIconName?
   let content: () -> Content
 
   @Environment(\.mobilePalette) private var palette
@@ -55,10 +59,7 @@ internal struct MobilePageChrome<Content: SwiftUI.View>: SwiftUI.View {
       }
       .overlay(alignment: .bottom) {
         if let visibleToast, !visibleToast.isEmpty {
-          SwiftUI.Text(visibleToast)
-            .font(.callout)
-            .padding()
-            .background(.regularMaterial, in: Capsule())
+          Toast(visibleToast, tone: toastTone, icon: toastIcon)
             .padding()
             .allowsHitTesting(false)
             .id(toastRevision)

@@ -12,13 +12,20 @@ extension MobileTabs: View {
     let showBack = dest != nil
     let onBack = dest?.onBack
     let largeTitle = dest?.largeTitle ?? activeTab?.largeTitle ?? true
+    let useDestToast = dest?.toastMessage != nil
     let toastMessage = dest?.toastMessage ?? activeTab?.toastMessage
     let toastRevision = (dest?.toastRevision ?? 0) != 0
       ? (dest?.toastRevision ?? 0)
       : (activeTab?.toastRevision ?? 0)
+    let toastTone = useDestToast
+      ? (dest?.toastTone ?? .neutral)
+      : (activeTab?.toastTone ?? .neutral)
+    let toastIcon = useDestToast ? dest?.toastIcon : activeTab?.toastIcon
+    let hasCustomToast = (toastMessage?.isEmpty == false)
+      && (toastTone != .neutral || toastIcon != nil)
 
     SwiftCompose.Scaffold(
-      snackbarMessage: toastMessage,
+      snackbarMessage: hasCustomToast ? nil : toastMessage,
       snackbarRevision: toastRevision,
       modifier: .empty.fillMaxSize(),
       topBar: {
@@ -52,14 +59,20 @@ extension MobileTabs: View {
         }
       },
       content: {
-        if let activeTab {
-          if let dest {
-            dest.content
+        composeNavigationContent(
+          toastMessage: toastMessage,
+          toastTone: toastTone,
+          toastIcon: toastIcon
+        ) {
+          if let activeTab {
+            if let dest {
+              dest.content
+            } else {
+              activeTab.root
+            }
           } else {
-            activeTab.root
+            EmptyComposeElement()
           }
-        } else {
-          EmptyComposeElement()
         }
       }
     )
