@@ -7,8 +7,16 @@ private struct ArkUISheetHost<Base: View, SheetContent: View>: View {
   let presentationToken: Int
   let title: String?
   let detent: MobileSheetDetent
+  let isDismissDisabled: Bool
+  let scrollable: Bool
+  let closeAction: MobileSheetAction?
+  let confirmAction: MobileSheetAction?
   let onDismiss: (() -> Void)?
   let sheetContent: () -> SheetContent
+
+  private var hasHeaderActions: Bool {
+    closeAction != nil || confirmAction != nil
+  }
 
   var body: some View {
     SwiftArkUI.Sheet(
@@ -17,11 +25,22 @@ private struct ArkUISheetHost<Base: View, SheetContent: View>: View {
       detent: detent == .large ? .large : .medium,
       title: title,
       onDismiss: {
+        guard !isDismissDisabled else { return }
         if let onDismiss { onDismiss() } else { isPresented = false }
       },
       sheetContent: {
         ArkUIScoped({ $0.insideList = false }) {
-          SwiftArkUI.Column(space: 12, alignItems: .start, modifier: .empty.widthPercent(100)) {
+          if scrollable {
+            SwiftArkUI.Column(space: 12, alignItems: .start, modifier: .empty.widthPercent(100)) {
+              if hasHeaderActions {
+                actionRow
+              }
+              sheetContent()
+            }
+          } else {
+            if hasHeaderActions {
+              actionRow
+            }
             sheetContent()
           }
         }
@@ -30,6 +49,35 @@ private struct ArkUISheetHost<Base: View, SheetContent: View>: View {
         base
       }
     )
+  }
+
+  private var actionRow: some ArkUIElement {
+    let context = ArkUIRenderContext.current
+    return SwiftArkUI.Row(alignItems: .center, modifier: .empty.widthPercent(100)) {
+      if let closeAction {
+        SwiftArkUI.Button(
+          closeAction.title,
+          buttonStyle: .textual,
+          fontColor: context.scheme.fontPrimary,
+          enabled: closeAction.isEnabled,
+          onClick: {
+            if closeAction.isEnabled { closeAction.action() }
+          }
+        )
+      }
+      SwiftArkUI.Blank()
+      if let confirmAction {
+        SwiftArkUI.Button(
+          confirmAction.title,
+          buttonStyle: .emphasized,
+          fontColor: context.scheme.fontOnPrimary,
+          enabled: confirmAction.isEnabled,
+          onClick: {
+            if confirmAction.isEnabled { confirmAction.action() }
+          }
+        )
+      }
+    }
   }
 }
 
@@ -101,15 +149,25 @@ public extension View {
     presentationToken: Int = 0,
     title: String? = nil,
     detent: MobileSheetDetent = .medium,
+    detents: [MobileSheetDetent]? = nil,
+    isDismissDisabled: Bool = false,
+    scrollable: Bool = true,
+    closeAction: MobileSheetAction? = nil,
+    confirmAction: MobileSheetAction? = nil,
     onDismiss: (() -> Void)? = nil,
     @ViewBuilder content: @escaping () -> SheetContent
   ) -> some View {
-    ArkUISheetHost(
+    let initialDetent = resolveMobileSheetInitialDetent(detent: detent, detents: detents)
+    return ArkUISheetHost(
       base: self,
       isPresented: isPresented,
       presentationToken: presentationToken,
       title: title,
-      detent: detent,
+      detent: initialDetent,
+      isDismissDisabled: isDismissDisabled,
+      scrollable: scrollable,
+      closeAction: closeAction,
+      confirmAction: confirmAction,
       onDismiss: onDismiss,
       sheetContent: content
     )

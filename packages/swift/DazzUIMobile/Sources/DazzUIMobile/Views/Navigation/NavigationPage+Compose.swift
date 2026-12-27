@@ -16,6 +16,13 @@ extension NavigationPage: View {
           onBack: onBack,
           title: {
             SwiftCompose.Text(title)
+          },
+          actions: {
+            if let trailing {
+              trailing
+            } else {
+              EmptyComposeElement()
+            }
           }
         )
       },

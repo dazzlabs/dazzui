@@ -7,6 +7,32 @@ extension MobileTabs: SwiftUI.View {
   }
 }
 
+private struct MobileDestinationKey: Hashable {
+  let index: Int
+  let id: String
+}
+
+private struct MobileTabBadgeModifier: ViewModifier {
+  let badge: MobileTabBadge?
+
+  func body(content: Content) -> some View {
+    switch badge?.resolved {
+    case .none:
+      content
+    case .dot:
+      content.badge("•")
+    case .count(let value):
+      if value > 99 {
+        content.badge("99+")
+      } else {
+        content.badge(value)
+      }
+    case .text(let value):
+      content.badge(value)
+    }
+  }
+}
+
 private struct MobileTabsBody: SwiftUI.View {
   @SwiftUI.Binding var selection: Int
   let tabs: [MobileTab]
@@ -31,6 +57,7 @@ private struct MobileTabsBody: SwiftUI.View {
             SwiftUI.Text(tab.title)
             tab.icon.tabImage(pack: iconPack, scale: displayScale)
           }
+          .modifier(MobileTabBadgeModifier(badge: tab.badge))
           .tag(index)
       }
     }
@@ -40,28 +67,38 @@ private struct MobileTabsBody: SwiftUI.View {
   }
 
   private func tabStack(_ tab: MobileTab) -> some SwiftUI.View {
-    let presented = SwiftUI.Binding<Bool>(
-      get: { tab.destination != nil },
-      set: { visible in
-        if !visible { tab.destination?.onBack() }
+    let pathKeys = tab.destinations.enumerated().map {
+      MobileDestinationKey(index: $0.offset, id: $0.element.id)
+    }
+    let pathBinding = SwiftUI.Binding<[MobileDestinationKey]>(
+      get: { pathKeys },
+      set: { next in
+        guard next.count < pathKeys.count else { return }
+        let popCount = pathKeys.count - next.count
+        for idx in stride(from: pathKeys.count - 1, through: pathKeys.count - popCount, by: -1) {
+          tab.destinations[idx].onBack()
+        }
       }
     )
-    return NavigationStack {
+    return NavigationStack(path: pathBinding) {
       MobilePageChrome(
         title: tab.title,
         showBack: false,
         nativeBack: false,
         onBack: nil,
         largeTitle: tab.largeTitle,
-        toastMessage: tab.destination == nil ? tab.toastMessage : nil,
+        toastMessage: tab.destinations.isEmpty ? tab.toastMessage : nil,
         toastRevision: tab.toastRevision,
         toastTone: tab.toastTone,
-        toastIcon: tab.toastIcon
+        toastIcon: tab.toastIcon,
+        trailing: tab.trailing
       ) {
         tab.root
       }
-      .navigationDestination(isPresented: presented) {
-        if let detail = tab.destination {
+      .navigationDestination(for: MobileDestinationKey.self) { key in
+        if key.index < tab.destinations.count && tab.destinations[key.index].id == key.id {
+          let detail = tab.destinations[key.index]
+          let isTop = key.index == tab.destinations.count - 1
           let useDetailToast = detail.toastMessage != nil
           MobilePageChrome(
             title: detail.title,
@@ -69,10 +106,11 @@ private struct MobileTabsBody: SwiftUI.View {
             nativeBack: true,
             onBack: detail.onBack,
             largeTitle: detail.largeTitle,
-            toastMessage: detail.toastMessage ?? tab.toastMessage,
+            toastMessage: detail.toastMessage ?? (isTop ? tab.toastMessage : nil),
             toastRevision: detail.toastRevision != 0 ? detail.toastRevision : tab.toastRevision,
             toastTone: useDetailToast ? detail.toastTone : tab.toastTone,
-            toastIcon: useDetailToast ? detail.toastIcon : tab.toastIcon
+            toastIcon: useDetailToast ? detail.toastIcon : tab.toastIcon,
+            trailing: detail.trailing
           ) {
             detail.content
           }

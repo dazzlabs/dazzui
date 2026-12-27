@@ -7,11 +7,12 @@ extension MobileTabs: View {
     let choice = MobilePickerSelection(count: tabs.count, selected: selection) { selection = $0 }
     let clampedIndex = choice.index ?? 0
     let activeTab = tabs.isEmpty ? nil : tabs[clampedIndex]
-    let dest = activeTab?.destination
+    let dest = activeTab?.destinations.last
     let topTitle = dest?.title ?? activeTab?.title ?? ""
     let showBack = dest != nil
     let onBack = dest?.onBack
     let largeTitle = dest?.largeTitle ?? activeTab?.largeTitle ?? true
+    let topTrailing = dest != nil ? dest?.trailing : activeTab?.trailing
     let useDestToast = dest?.toastMessage != nil
     let toastMessage = dest?.toastMessage ?? activeTab?.toastMessage
     let toastRevision = (dest?.toastRevision ?? 0) != 0
@@ -35,6 +36,13 @@ extension MobileTabs: View {
           onBack: onBack,
           title: {
             SwiftCompose.Text(topTitle)
+          },
+          actions: {
+            if let topTrailing {
+              topTrailing
+            } else {
+              EmptyComposeElement()
+            }
           }
         )
       },
@@ -48,7 +56,17 @@ extension MobileTabs: View {
                 selected: idx == clampedIndex,
                 onClick: { choice.select(idx) },
                 icon: {
-                  composeVectorIcon(tab.icon, size: 24, tone: nil, description: nil, context: context)
+                  if let resolvedBadge = tab.badge?.resolved {
+                    SwiftCompose.Badge(
+                      text: resolvedBadge.displayText,
+                      containerColor: context.scheme.error,
+                      contentColor: context.scheme.onError
+                    ) {
+                      composeVectorIcon(tab.icon, size: 24, tone: nil, description: nil, context: context)
+                    }
+                  } else {
+                    composeVectorIcon(tab.icon, size: 24, tone: nil, description: nil, context: context)
+                  }
                 },
                 label: {
                   SwiftCompose.Text(tab.title)

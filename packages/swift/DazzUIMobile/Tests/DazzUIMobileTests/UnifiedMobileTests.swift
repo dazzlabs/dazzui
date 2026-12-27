@@ -425,6 +425,114 @@ final class UnifiedMobileTests: XCTestCase {
       XCTAssertNotNil(renderer.cgImage)
     }
   }
+
+  func testTabBadgeNormalizationAndSheetDetentResolution() {
+    XCTAssertEqual(MobileTabBadge.dot.resolved, .dot)
+    XCTAssertNil(MobileTabBadge.dot.resolved?.displayText)
+    XCTAssertNil(MobileTabBadge.count(0).resolved)
+    XCTAssertNil(MobileTabBadge.count(-3).resolved)
+    XCTAssertEqual(MobileTabBadge.count(5).resolved?.displayText, "5")
+    XCTAssertEqual(MobileTabBadge.count(99).resolved?.displayText, "99")
+    XCTAssertEqual(MobileTabBadge.count(120).resolved?.displayText, "99+")
+    XCTAssertNil(MobileTabBadge.text("").resolved)
+    XCTAssertEqual(MobileTabBadge.text("New").resolved?.displayText, "New")
+
+    XCTAssertEqual(resolveMobileSheetDetents(detent: .medium, detents: nil), [.medium])
+    XCTAssertEqual(resolveMobileSheetDetents(detent: .large, detents: []), [.large])
+    XCTAssertEqual(
+      resolveMobileSheetDetents(detent: .medium, detents: [.large, .medium, .large]),
+      [.large, .medium]
+    )
+    XCTAssertEqual(
+      resolveMobileSheetInitialDetent(detent: .medium, detents: [.large, .medium]),
+      .medium
+    )
+    XCTAssertEqual(
+      resolveMobileSheetInitialDetent(detent: .medium, detents: [.large]),
+      .large
+    )
+  }
+
+  @MainActor
+  func testMultiLevelTabsTrailingToolbarAndEnhancedSheetRender() {
+    let settings = MobileTabDestination(
+      id: "settings",
+      title: "Settings",
+      onBack: {},
+      trailing: {
+        Button("Reset") {}
+      }
+    ) {
+      Text("Settings")
+    }
+    let interop = MobileTabDestination(id: "interop", title: "Interop", onBack: {}) {
+      Text("Protocol")
+    }
+    let singleTab = MobileTab(
+      id: "single",
+      title: "Single",
+      icon: .bell,
+      destination: settings,
+      badge: .dot
+    ) {
+      Text("Root")
+    }
+    XCTAssertEqual(singleTab.destinations.map(\.id), ["settings"])
+    XCTAssertEqual(singleTab.destination?.id, "settings")
+    XCTAssertEqual(singleTab.badge, .dot)
+
+    let receiveTab = MobileTab(
+      id: "receive",
+      title: "Receive",
+      icon: .list,
+      destinations: [settings, interop],
+      badge: .count(4),
+      trailing: {
+        Button("Scan") {}
+      }
+    ) {
+      Text("Receive")
+    }
+    XCTAssertEqual(receiveTab.destinations.map(\.id), ["settings", "interop"])
+    XCTAssertEqual(receiveTab.destination?.id, "interop")
+    XCTAssertEqual(receiveTab.badge, .count(4))
+
+    let sheetHost = Text("Host")
+      .mobileSheet(
+        isPresented: .constant(false),
+        title: "Verify Key",
+        detents: [.medium, .large],
+        isDismissDisabled: true,
+        scrollable: false,
+        closeAction: MobileSheetAction("Close") {},
+        confirmAction: MobileSheetAction("Trust", isEnabled: false) {}
+      ) {
+        List {
+          Section("Peer") {
+            ListRow(title: "Studio Mac")
+          }
+        }
+      }
+
+    let trailingPage = NavigationPage(
+      title: "Transfers",
+      trailing: {
+        Button("Refresh") {}
+      }
+    ) {
+      Text("Body")
+    }
+
+    let sheetRenderer = ImageRenderer(content: sheetHost.frame(width: 390, height: 844))
+    sheetRenderer.scale = 1.0
+    sheetRenderer.proposedSize = ProposedViewSize(width: 390, height: 844)
+    XCTAssertNotNil(sheetRenderer.cgImage)
+
+    let pageRenderer = ImageRenderer(content: trailingPage.frame(width: 390, height: 844))
+    pageRenderer.scale = 1.0
+    pageRenderer.proposedSize = ProposedViewSize(width: 390, height: 844)
+    XCTAssertNotNil(pageRenderer.cgImage)
+  }
   #endif
 
   func testPickerRejectsDisabledIndicesAndClampsProgressRingSizing() {
