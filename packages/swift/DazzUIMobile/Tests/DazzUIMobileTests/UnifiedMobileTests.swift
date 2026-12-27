@@ -84,6 +84,74 @@ final class UnifiedMobileTests: XCTestCase {
     XCTAssertEqual(glyph.parsePathCommands(), commands)
   }
 
+  func testExpandedMobileIconSetBoundsAndGrammar() {
+    let expectedNewIcons: [MobileIconName] = [
+      .settings, .qrCode, .scan, .copy, .share, .lock, .shield, .shieldCheck,
+      .key, .globe, .wifi, .phone, .laptop, .paperclip, .clipboard, .document,
+      .photo, .video, .eye, .eyeOff, .people, .plus, .arrowUp, .arrowDown,
+      .externalLink, .radio,
+    ]
+    XCTAssertEqual(MobileIconName.allCases.count, 52)
+    for name in expectedNewIcons {
+      XCTAssertTrue(MobileIconName.allCases.contains(name), "Missing \(name.rawValue)")
+    }
+
+    for name in MobileIconName.allCases {
+      for pack in MobileIconPack.allCases {
+        let glyph = MobileVectorGlyph.resolve(name, pack: pack)
+        let tokens = glyph.svgPath.split(separator: " ")
+        var idx = 0
+        var commandCount = 0
+        var minX = Double.infinity
+        var minY = Double.infinity
+        var maxX = -Double.infinity
+        var maxY = -Double.infinity
+
+        func readCoord() -> Double {
+          XCTAssertLessThan(idx, tokens.count, "\(name.rawValue) \(pack.rawValue) truncated")
+          guard idx < tokens.count, let value = Double(tokens[idx]) else {
+            XCTFail("Invalid coordinate in \(name.rawValue) \(pack.rawValue)")
+            return 0
+          }
+          idx += 1
+          return value
+        }
+
+        while idx < tokens.count {
+          let op = tokens[idx]
+          idx += 1
+          commandCount += 1
+          switch op {
+          case "M", "L":
+            let x = readCoord()
+            let y = readCoord()
+            minX = min(minX, x); maxX = max(maxX, x)
+            minY = min(minY, y); maxY = max(maxY, y)
+          case "C":
+            for _ in 0..<3 {
+              let x = readCoord()
+              let y = readCoord()
+              minX = min(minX, x); maxX = max(maxX, x)
+              minY = min(minY, y); maxY = max(maxY, y)
+            }
+          case "Z":
+            break
+          default:
+            XCTFail("Unexpected command '\(op)' in \(name.rawValue) \(pack.rawValue)")
+          }
+        }
+
+        XCTAssertGreaterThan(commandCount, 0, "\(name.rawValue) \(pack.rawValue) empty")
+        XCTAssertEqual(commandCount, glyph.parsePathCommands().count)
+        let tolerance = pack == .phosphor ? 8.0 : 1.0
+        XCTAssertGreaterThanOrEqual(minX, -tolerance, "\(name.rawValue) \(pack.rawValue) minX=\(minX)")
+        XCTAssertGreaterThanOrEqual(minY, -tolerance, "\(name.rawValue) \(pack.rawValue) minY=\(minY)")
+        XCTAssertLessThanOrEqual(maxX, glyph.viewBox + tolerance, "\(name.rawValue) \(pack.rawValue) maxX=\(maxX)")
+        XCTAssertLessThanOrEqual(maxY, glyph.viewBox + tolerance, "\(name.rawValue) \(pack.rawValue) maxY=\(maxY)")
+      }
+    }
+  }
+
   func testAllThemeFamiliesResolveDistinctSchemesForVariantsAndAppearances() {
     for family in ThemeFamily.allCases {
       for variant in ThemeVariant.allCases {
@@ -532,6 +600,58 @@ final class UnifiedMobileTests: XCTestCase {
     pageRenderer.scale = 1.0
     pageRenderer.proposedSize = ProposedViewSize(width: 390, height: 844)
     XCTAssertNotNil(pageRenderer.cgImage)
+  }
+
+  @MainActor
+  func testCustomGlyphMobileIconAndExpandedTabImagesRender() throws {
+    let filledGlyph = MobileVectorGlyph.fromPathCommands(
+      [.move(12, 2), .line(22, 12), .line(12, 22), .line(2, 12), .close],
+      viewBox: 24,
+      isStroked: false
+    )
+    let strokedGlyph = MobileVectorGlyph.fromPathCommands(
+      [.move(3, 12), .line(9, 18), .line(21, 6)],
+      viewBox: 24,
+      isStroked: true,
+      strokeWidth: 2
+    )
+
+    let named = MobileIcon(.settings, size: 22, tone: .accent, description: "Settings")
+    XCTAssertEqual(named.name, .settings)
+    XCTAssertNil(named.glyph)
+
+    let custom = MobileIcon(glyph: filledGlyph, size: 24, tone: .success, description: "Diamond")
+    XCTAssertNil(custom.name)
+    XCTAssertEqual(custom.glyph, filledGlyph)
+
+    let undecorated = MobileIcon(glyph: strokedGlyph, size: 24)
+    XCTAssertNil(undecorated.name)
+    XCTAssertNil(undecorated.description)
+    XCTAssertEqual(undecorated.glyph, strokedGlyph)
+
+    let sheet = HStack(spacing: 12) {
+      custom
+      undecorated
+      MobileIcon(.qrCode, size: 20, tone: .neutral)
+      MobileIcon(.radio, size: 20, tone: .info)
+    }
+    let unthemed = ImageRenderer(content: sheet.frame(width: 160, height: 48))
+    unthemed.scale = 2
+    XCTAssertNotNil(unthemed.cgImage)
+
+    let themed = ImageRenderer(
+      content: sheet
+        .mobileTheme(.cobalt, isDark: true, variant: .tinted, iconPack: .lucide)
+        .frame(width: 160, height: 48)
+    )
+    themed.scale = 2
+    XCTAssertNotNil(themed.cgImage)
+
+    for pack in MobileIconPack.allCases {
+      for name in MobileIconName.allCases {
+        XCTAssertNotNil(name.tabImage(pack: pack, scale: 2), "\(name.rawValue) \(pack.rawValue)")
+      }
+    }
   }
   #endif
 
