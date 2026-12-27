@@ -30,7 +30,8 @@ import SwiftUI
 public typealias Section<Parent: SwiftUI.View, Content: SwiftUI.View, Footer: SwiftUI.View> =
   SwiftUI.Section<Parent, Content, Footer>
 
-public extension SwiftUI.Section where Parent == SwiftUI.Text, Footer == SwiftUI.Text {
+public extension SwiftUI.Section
+where Parent == SwiftUI.Text, Content: SwiftUI.View, Footer == SwiftUI.Text {
   init(
     _ header: String,
     footer: String,
@@ -56,7 +57,8 @@ public extension SwiftUI.Section where Parent == SwiftUI.Text, Footer == SwiftUI
   }
 }
 
-public extension SwiftUI.Section where Parent == SwiftUI.Text, Footer == SwiftUI.EmptyView {
+public extension SwiftUI.Section
+where Parent == SwiftUI.Text, Content: SwiftUI.View, Footer == SwiftUI.EmptyView {
   init(
     header: String,
     @SwiftUI.ViewBuilder content: () -> Content
@@ -69,7 +71,8 @@ public extension SwiftUI.Section where Parent == SwiftUI.Text, Footer == SwiftUI
   }
 }
 
-public extension SwiftUI.Section where Parent == SwiftUI.EmptyView, Footer == SwiftUI.Text {
+public extension SwiftUI.Section
+where Parent == SwiftUI.EmptyView, Content: SwiftUI.View, Footer == SwiftUI.Text {
   init(
     footer: String,
     @SwiftUI.ViewBuilder content: () -> Content
