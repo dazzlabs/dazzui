@@ -242,6 +242,7 @@ struct ComposeThemeScope<Content: View>: View {
         surfaceContainerHighest: surfaces.surfaceContainerHighest,
         outline: surfaces.outline,
         outlineVariant: surfaces.outlineVariant,
+        useSystemTypography: true,
         modifier: .empty.fillMaxSize()
       ) {
         content

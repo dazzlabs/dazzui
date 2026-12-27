@@ -257,6 +257,30 @@ final class RendererParityTests: XCTestCase {
     XCTAssertEqual(dots.first?.args.first, .color(MaterialPalette.limeLight.seed))
   }
 
+  func testComposeSettingsTypographyUsesMaterialRoles() throws {
+    let session = ComposeSession {
+      DazzUIMobile.List {
+        DazzUIMobile.Section("Network", footer: "Footer") {
+          DazzUIMobile.ListRow(title: "Internet", subtitle: "Wi-Fi", trailingText: "On")
+        }
+      }
+      .mobileTheme()
+    }
+    defer { session.close() }
+    let root = try XCTUnwrap(session.render().root)
+    let labels = root.nodes(ComposeKindID.text)
+    let roles: [String: SwiftCompose.TypographyRole] = [
+      "Network": .titleSmall, "Internet": .titleMedium, "Wi-Fi": .bodyMedium,
+      "On": .labelMedium, "Footer": .bodySmall,
+    ]
+    for (label, role) in roles {
+      let text = try XCTUnwrap(labels.first { $0.contains(label) }, label)
+      XCTAssertEqual(text.prop(ComposePropID.typography), .enumCode(role.rawValue), label)
+      XCTAssertNil(text.prop(ComposePropID.fontSize))
+      XCTAssertNil(text.prop(ComposePropID.fontWeight))
+    }
+  }
+
   func testChangingPalettePreservesNativeControlsAndLayout() throws {
     var materialContent: [NativeNode]?
     for family in ThemeFamily.allCases {
@@ -282,6 +306,7 @@ final class RendererParityTests: XCTestCase {
           let palette = MaterialPalette.resolve(family, dark: dark, variant: variant)
           let colors = palette.surfaces
           let accent = palette.accent
+          XCTAssertEqual(material.prop(ComposePropID.useSystemTypography), .bool(true))
           XCTAssertEqual(material.prop(ComposePropID.primary), .color(accent.primary))
           XCTAssertEqual(material.prop(ComposePropID.onPrimary), .color(accent.onPrimary))
           XCTAssertEqual(material.prop(ComposePropID.primaryContainer), .color(accent.primaryContainer))

@@ -9,11 +9,11 @@ extension ListRow: View {
     SwiftCompose.ListItem(
       modifier: mod.clipRounded(4),
       headlineContent: {
-        SwiftCompose.Text(title)
+        SwiftCompose.Text(title, typography: .titleMedium)
       },
       supportingContent: {
         if let subtitle, !subtitle.isEmpty {
-          SwiftCompose.Text(subtitle)
+          SwiftCompose.Text(subtitle, typography: .bodyMedium)
         } else {
           EmptyComposeElement()
         }
@@ -42,7 +42,7 @@ extension ListRow: View {
             contentColor: context.scheme.onPrimary
           )
         } else if let trailingText, !trailingText.isEmpty {
-          SwiftCompose.Text(trailingText)
+          SwiftCompose.Text(trailingText, typography: .labelMedium)
         } else {
           EmptyComposeElement()
         }

@@ -43,8 +43,7 @@ private struct ComposeSectionElement: ComposeElement {
           children.append(
             contentsOf: SwiftCompose.Text(
               header,
-              fontSize: 14,
-              fontWeight: .medium,
+              typography: .titleSmall,
               color: context.surfaces.onSurfaceVariant,
               modifier: .empty.padding(horizontal: 4, vertical: 4)
             ).emit(into: builder)
@@ -76,7 +75,7 @@ private struct ComposeSectionElement: ComposeElement {
           children.append(
             contentsOf: SwiftCompose.Text(
               footer,
-              fontSize: 12,
+              typography: .bodySmall,
               color: context.surfaces.onSurfaceVariant,
               modifier: .empty.padding(horizontal: 4, vertical: 2)
             ).emit(into: builder)
