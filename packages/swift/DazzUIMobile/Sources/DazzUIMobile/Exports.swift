@@ -12,11 +12,7 @@ public typealias ViewBuilder = SwiftArkUI.ViewBuilder
 public typealias State<Value> = SwiftArkUI.State<Value>
 public typealias Binding<Value> = SwiftArkUI.Binding<Value>
 #elseif canImport(SwiftUI)
-import SwiftUI
-public typealias View = SwiftUI.View
-public typealias ViewBuilder = SwiftUI.ViewBuilder
-public typealias State<Value> = SwiftUI.State<Value>
-public typealias Binding<Value> = SwiftUI.Binding<Value>
+@_exported import SwiftUI
 #else
 #error("Select a supported UI framework")
 #endif
