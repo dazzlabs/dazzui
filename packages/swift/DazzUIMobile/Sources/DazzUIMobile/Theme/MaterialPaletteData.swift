@@ -9,7 +9,7 @@ extension MaterialPalette {
       error: 0xFFA54731, onError: 0xFFFFFFFF, errorContainer: 0xFFFE8B70, onErrorContainer: 0xFF742410
     ),
     surfaces: Surfaces(
-      surface: 0xFFFBFFE1, onSurface: 0xFF383834, onSurfaceVariant: 0xFF656460,
+      surface: 0xFFFEFCFB, onSurface: 0xFF383834, onSurfaceVariant: 0xFF656460,
       surfaceContainerLowest: 0xFFFFFFFF, surfaceContainerLow: 0xFFFCF9F5, surfaceContainer: 0xFFF6F3EE,
       surfaceContainerHigh: 0xFFF0EEE8, surfaceContainerHighest: 0xFFEAE8E2, surfaceVariant: 0xFFEAE8E2,
       outline: 0xFF81817B, outlineVariant: 0xFFBBB9B3,

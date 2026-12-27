@@ -22,9 +22,13 @@ registerHooks({
     )
   },
 })
-const { SchemeNeutral, Hct, argbFromLstar, lstarFromArgb } = await import(
-  pathToFileURL(entry)
-)
+const {
+  SchemeNeutral,
+  MaterialDynamicColors,
+  Hct,
+  argbFromLstar,
+  lstarFromArgb,
+} = await import(pathToFileURL(entry))
 const theme = new URL('../Sources/DazzUIMobile/Theme/', import.meta.url)
 const source = readFileSync(
   new URL('Generated/NativeColorSchemes.swift', theme),
@@ -60,7 +64,14 @@ const layers = [
 ]
 const hex = n => '0x' + (n >>> 0).toString(16).toUpperCase().padStart(8, '0')
 function roleColor(scheme, role, grey) {
-  const value = scheme[role]
+  // The 2025 role evaluator calls Hct.from directly, bypassing the tonal
+  // palette's interpolation for yellow at tone 99. Keep the scheme's tone.
+  const value =
+    role === 'surface'
+      ? scheme.neutralPalette.tone(
+          MaterialDynamicColors.surface.getTone(scheme)
+        )
+      : scheme[role]
   if (!Number.isInteger(value)) throw Error(role)
   return grey ? argbFromLstar(lstarFromArgb(value)) : value
 }

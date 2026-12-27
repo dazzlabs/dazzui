@@ -116,11 +116,13 @@ revision when building the Android host so it can deliver system colours.
 The six Android presets use Material Color Utilities `SchemeNeutral`
 (Android SPRITZ, 2025 phone spec, standard contrast). Each family uses
 its light primary from ds, except Lime which uses its yellow-green dark
-primary. All roles come directly from the scheme. Similar hues may share
-a neutral surface. The dots on each card display the seed, primary and
-primary container. The library's Minimal variant keeps the accent with
-achromatic secondary and surface roles. Imported families retain their
-ds actions on neutral surfaces.
+primary. For the surface role, the generator looks up the scheme's tone
+in its neutral palette. At tone 99 this lets Material interpolate yellow
+hues between tones 98 and 100, keeping light Lime cards close to white.
+Similar hues may share a neutral surface. The dots on each card display
+the seed, primary and primary container. The library's Minimal variant
+keeps the accent with achromatic secondary and surface roles. Imported
+families retain their ds actions on neutral surfaces.
 
 After changing the ds colours, refresh the Android tables from this package
 with Node 22.15+ or 24+. The colour utility is only needed for generation.

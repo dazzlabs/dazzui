@@ -145,6 +145,14 @@ final class PaletteTests: XCTestCase {
     }
   }
 
+  func testLightLimeRowsStayNeutralNearWhite() {
+    let surfaces = MaterialPalette.resolve(.lime, dark: false, variant: .tinted).surfaces
+    // The neutral palette interpolates yellow at tone 99 between tones 98 and 100.
+    XCTAssertEqual(surfaces.row(dark: false), 0xFFFEFCFB)
+    XCTAssertEqual(surfaces.page(dark: false), 0xFFF6F3EE)
+    XCTAssertEqual(surfaces.navigationBar(dark: false), 0xFFF0EEE8)
+  }
+
   func testLimeChangesItsAccentRampInDarkMode() {
     XCTAssertNotEqual(Palette.limeLight.colorPrimary, Palette.limeDark.colorPrimary)
   }
