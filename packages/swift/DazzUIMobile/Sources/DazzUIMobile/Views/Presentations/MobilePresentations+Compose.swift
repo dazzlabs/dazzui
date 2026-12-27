@@ -6,8 +6,16 @@ private struct ComposeSheetHost<Base: View, SheetContent: View>: View {
   @Binding var isPresented: Bool
   let presentationToken: Int
   let title: String?
+  let isDismissDisabled: Bool
+  let scrollable: Bool
+  let closeAction: MobileSheetAction?
+  let confirmAction: MobileSheetAction?
   let onDismiss: (() -> Void)?
   let sheetContent: () -> SheetContent
+
+  private var hasHeaderActions: Bool {
+    closeAction != nil || confirmAction != nil
+  }
 
   var body: some View {
     SwiftCompose.Box(modifier: .empty.fillMaxSize()) {
@@ -16,16 +24,64 @@ private struct ComposeSheetHost<Base: View, SheetContent: View>: View {
         isPresented: isPresented,
         presentationToken: presentationToken,
         onDismiss: {
+          guard !isDismissDisabled else { return }
           if let onDismiss { onDismiss() } else { isPresented = false }
         }
       ) {
         ComposeScoped({ $0.insideScrollable = false }) {
-          SwiftCompose.Column(verticalSpacing: 12, modifier: .empty.fillMaxWidth().padding(20)) {
-            if let title, !title.isEmpty {
-              SwiftCompose.Text(title)
+          if scrollable {
+            SwiftCompose.Column(verticalSpacing: 12, modifier: .empty.fillMaxWidth().padding(20)) {
+              if hasHeaderActions {
+                headerRow
+              } else if let title, !title.isEmpty {
+                SwiftCompose.Text(title)
+              }
+              sheetContent()
+            }
+          } else {
+            if hasHeaderActions {
+              headerRow
+            } else if let title, !title.isEmpty {
+              SwiftCompose.Text(title, modifier: .empty.padding(horizontal: 20, vertical: 12))
             }
             sheetContent()
           }
+        }
+      }
+    }
+  }
+
+  private var headerRow: some ComposeElement {
+    SwiftCompose.Row(
+      horizontalSpacing: 8,
+      verticalAlignment: .centerVertically,
+      modifier: .empty.fillMaxWidth().padding(horizontal: scrollable ? 0 : 12, vertical: scrollable ? 0 : 8)
+    ) {
+      if let closeAction {
+        SwiftCompose.Button(
+          variant: .text,
+          enabled: closeAction.isEnabled,
+          onClick: {
+            if closeAction.isEnabled { closeAction.action() }
+          }
+        ) {
+          SwiftCompose.Text(closeAction.title)
+        }
+      }
+      if let title, !title.isEmpty {
+        SwiftCompose.Text(title, modifier: .empty.weight(1))
+      } else {
+        SwiftCompose.Spacer(modifier: .empty.weight(1))
+      }
+      if let confirmAction {
+        SwiftCompose.Button(
+          variant: .filled,
+          enabled: confirmAction.isEnabled,
+          onClick: {
+            if confirmAction.isEnabled { confirmAction.action() }
+          }
+        ) {
+          SwiftCompose.Text(confirmAction.title)
         }
       }
     }
@@ -100,14 +156,24 @@ public extension View {
     presentationToken: Int = 0,
     title: String? = nil,
     detent: MobileSheetDetent = .medium,
+    detents: [MobileSheetDetent]? = nil,
+    isDismissDisabled: Bool = false,
+    scrollable: Bool = true,
+    closeAction: MobileSheetAction? = nil,
+    confirmAction: MobileSheetAction? = nil,
     onDismiss: (() -> Void)? = nil,
     @ViewBuilder content: @escaping () -> SheetContent
   ) -> some View {
-    ComposeSheetHost(
+    _ = resolveMobileSheetDetents(detent: detent, detents: detents)
+    return ComposeSheetHost(
       base: self,
       isPresented: isPresented,
       presentationToken: presentationToken,
       title: title,
+      isDismissDisabled: isDismissDisabled,
+      scrollable: scrollable,
+      closeAction: closeAction,
+      confirmAction: confirmAction,
       onDismiss: onDismiss,
       sheetContent: content
     )

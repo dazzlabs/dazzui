@@ -21,38 +21,163 @@ final class MobileDialogResponse {
   }
 }
 
-public extension SwiftUI.View {
-  /// Present a cross-platform native modal sheet with detent support.
-  func mobileSheet<SheetContent: SwiftUI.View>(
-    isPresented: SwiftUI.Binding<Bool>,
-    presentationToken: Int = 0,
-    title: String? = nil,
-    detent: MobileSheetDetent = .medium,
-    onDismiss: (() -> Void)? = nil,
-    @SwiftUI.ViewBuilder content: @escaping () -> SheetContent
-  ) -> some SwiftUI.View {
-    let dismissAction = onDismiss ?? { isPresented.wrappedValue = false }
-    let binding = MobileDialogResponse().binding(
-      isPresented: isPresented.wrappedValue,
-      onDismiss: dismissAction
-    )
-    return self.sheet(isPresented: binding) {
-      NavigationStack {
-        ScrollView {
-          SwiftUI.VStack(alignment: .leading, spacing: 12) {
-            content()
-          }
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .padding(16)
-        }
+private extension MobileSheetDetent {
+  var swiftUIDetent: PresentationDetent {
+    self == .large ? .large : .medium
+  }
+}
+
+private struct MobileSheetContainer<SheetContent: SwiftUI.View>: SwiftUI.View {
+  let title: String?
+  let resolvedDetents: [MobileSheetDetent]
+  let isDismissDisabled: Bool
+  let scrollable: Bool
+  let closeAction: MobileSheetAction?
+  let confirmAction: MobileSheetAction?
+  let content: () -> SheetContent
+
+  @SwiftUI.State private var selectedDetent: PresentationDetent
+
+  init(
+    title: String?,
+    initialDetent: MobileSheetDetent,
+    resolvedDetents: [MobileSheetDetent],
+    isDismissDisabled: Bool,
+    scrollable: Bool,
+    closeAction: MobileSheetAction?,
+    confirmAction: MobileSheetAction?,
+    content: @escaping () -> SheetContent
+  ) {
+    self.title = title
+    self.resolvedDetents = resolvedDetents
+    self.isDismissDisabled = isDismissDisabled
+    self.scrollable = scrollable
+    self.closeAction = closeAction
+    self.confirmAction = confirmAction
+    self.content = content
+    self._selectedDetent = SwiftUI.State(initialValue: initialDetent.swiftUIDetent)
+  }
+
+  var body: some SwiftUI.View {
+    let detentSet = Set(resolvedDetents.map(\.swiftUIDetent))
+    let nav = NavigationStack {
+      sheetBody
         .environment(\.mobileInsideList, false)
         #if os(iOS)
         .scrollDismissesKeyboard(.interactively)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .navigationTitle(title ?? "")
+        .toolbar {
+          if let closeAction {
+            ToolbarItem(placement: .cancellationAction) {
+              closeButton(closeAction)
+            }
+          }
+          if let confirmAction {
+            ToolbarItem(placement: .confirmationAction) {
+              confirmButton(confirmAction)
+            }
+          }
+        }
+    }
+    .interactiveDismissDisabled(isDismissDisabled)
+
+    if resolvedDetents.count > 1 {
+      nav.presentationDetents(detentSet, selection: $selectedDetent)
+    } else {
+      nav.presentationDetents(detentSet)
+    }
+  }
+
+  @SwiftUI.ViewBuilder
+  private var sheetBody: some SwiftUI.View {
+    if scrollable {
+      ScrollView {
+        SwiftUI.VStack(alignment: .leading, spacing: 12) {
+          content()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
       }
-      .presentationDetents([detent == .large ? .large : .medium])
+    } else {
+      content()
+    }
+  }
+
+  @SwiftUI.ViewBuilder
+  private func closeButton(_ close: MobileSheetAction) -> some SwiftUI.View {
+    #if compiler(>=6.2)
+    if #available(iOS 26.0, macOS 26.0, *) {
+      SwiftUI.Button(role: .close, action: close.action)
+        .accessibilityLabel(close.title)
+        .disabled(!close.isEnabled)
+    } else {
+      SwiftUI.Button(close.title, role: .cancel, action: close.action)
+        .disabled(!close.isEnabled)
+    }
+    #else
+    SwiftUI.Button(close.title, role: .cancel, action: close.action)
+      .disabled(!close.isEnabled)
+    #endif
+  }
+
+  @SwiftUI.ViewBuilder
+  private func confirmButton(_ confirm: MobileSheetAction) -> some SwiftUI.View {
+    #if compiler(>=6.2)
+    if #available(iOS 26.0, macOS 26.0, *) {
+      SwiftUI.Button(role: .confirm, action: confirm.action)
+        .accessibilityLabel(confirm.title)
+        .disabled(!confirm.isEnabled)
+    } else {
+      SwiftUI.Button(confirm.title, action: confirm.action)
+        .fontWeight(.semibold)
+        .disabled(!confirm.isEnabled)
+    }
+    #else
+    SwiftUI.Button(confirm.title, action: confirm.action)
+      .fontWeight(.semibold)
+      .disabled(!confirm.isEnabled)
+    #endif
+  }
+}
+
+public extension SwiftUI.View {
+  /// Present a cross-platform native modal sheet with detent, scroll, dismiss-lock, and bar action support.
+  func mobileSheet<SheetContent: SwiftUI.View>(
+    isPresented: SwiftUI.Binding<Bool>,
+    presentationToken: Int = 0,
+    title: String? = nil,
+    detent: MobileSheetDetent = .medium,
+    detents: [MobileSheetDetent]? = nil,
+    isDismissDisabled: Bool = false,
+    scrollable: Bool = true,
+    closeAction: MobileSheetAction? = nil,
+    confirmAction: MobileSheetAction? = nil,
+    onDismiss: (() -> Void)? = nil,
+    @SwiftUI.ViewBuilder content: @escaping () -> SheetContent
+  ) -> some SwiftUI.View {
+    let dismissAction = onDismiss ?? { isPresented.wrappedValue = false }
+    let binding = MobileDialogResponse().binding(
+      isPresented: isPresented.wrappedValue,
+      onDismiss: {
+        guard !isDismissDisabled else { return }
+        dismissAction()
+      }
+    )
+    let resolvedDetents = resolveMobileSheetDetents(detent: detent, detents: detents)
+    let initialDetent = resolveMobileSheetInitialDetent(detent: detent, detents: detents)
+    return self.sheet(isPresented: binding) {
+      MobileSheetContainer(
+        title: title,
+        initialDetent: initialDetent,
+        resolvedDetents: resolvedDetents,
+        isDismissDisabled: isDismissDisabled,
+        scrollable: scrollable,
+        closeAction: closeAction,
+        confirmAction: confirmAction,
+        content: content
+      )
     }
   }
 

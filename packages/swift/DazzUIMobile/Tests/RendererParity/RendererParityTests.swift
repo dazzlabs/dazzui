@@ -836,6 +836,241 @@ final class RendererParityTests: XCTestCase {
     XCTAssertEqual(box.prop(ComposePropID.contentAlignment), .enumCode(SwiftCompose.BoxAlignment.center.rawValue))
     XCTAssertEqual(box.modifiers.first { $0.modifierId == ComposeModifierID.width }?.args, [.double(78)])
   }
+
+  func testComposeMultiLevelTabsBadgesAndToolbarActions() throws {
+    var events: [String] = []
+    struct StackedTabsProbe: DazzUIMobile.View {
+      let record: (String) -> Void
+      @DazzUIMobile.State private var path = ["settings", "interop"]
+
+      var body: some DazzUIMobile.View {
+        let destinations: [MobileTabDestination] = path.enumerated().map { idx, step in
+          if step == "settings" {
+            return MobileTabDestination(
+              id: "settings",
+              title: "Settings",
+              onBack: {
+                record("back:settings")
+                path.removeLast()
+              },
+              trailing: {
+                DazzUIMobile.Button("Reset") { record("action:reset") }
+              }
+            ) {
+              DazzUIMobile.Text("Settings Root")
+            }
+          }
+          return MobileTabDestination(
+            id: "interop-\(idx)",
+            title: "Interop Protocol",
+            onBack: {
+              record("back:interop")
+              path.removeLast()
+            }
+          ) {
+            DazzUIMobile.Text("Interop Body")
+          }
+        }
+        return DazzUIMobile.MobileTabs(selection: .constant(0)) {
+          DazzUIMobile.MobileTab(
+            id: "receive",
+            title: "Receive",
+            icon: .list,
+            destinations: destinations,
+            badge: .count(120),
+            trailing: {
+              DazzUIMobile.Button("Scan") { record("action:scan") }
+            }
+          ) {
+            DazzUIMobile.Text("Receive Root")
+          }
+          DazzUIMobile.MobileTab(
+            id: "activity",
+            title: "Activity",
+            icon: .bell,
+            badge: .dot
+          ) {
+            DazzUIMobile.Text("Activity")
+          }
+          DazzUIMobile.MobileTab(
+            id: "empty",
+            title: "Empty",
+            icon: .tag,
+            badge: .count(0)
+          ) {
+            DazzUIMobile.Text("Empty")
+          }
+        }
+      }
+    }
+    let session = ComposeSession {
+      StackedTabsProbe { events.append($0) }
+    }
+    defer { session.close() }
+
+    let host = NativeHeadlessHost(hostSchema: session.schema)
+    func update() throws -> NativeNode {
+      try host.applyBatchJSON(session.encodeBatchJSON(session.render()))
+      XCTAssertEqual(host.root, session.currentRoot)
+      return try XCTUnwrap(host.root)
+    }
+
+    let level2 = try update()
+    let badges = level2.nodes(ComposeKindID.badge)
+    XCTAssertEqual(badges.count, 2)
+    XCTAssertEqual(badges[0].prop(ComposePropID.text), .string("99+"))
+    XCTAssertNil(badges[1].prop(ComposePropID.text))
+
+    let bar2 = try XCTUnwrap(level2.nodes(ComposeKindID.topAppBar).first)
+    XCTAssertTrue(bar2.contains("Interop Protocol"))
+    XCTAssertEqual(bar2.prop(ComposePropID.showBack), .bool(true))
+    XCTAssertFalse(bar2.slots.contains { $0.slotId == ComposeSlotID.actions })
+
+    try bar2.send(ComposePropID.onBack, nil, to: session)
+    let level1 = try update()
+    let bar1 = try XCTUnwrap(level1.nodes(ComposeKindID.topAppBar).first)
+    XCTAssertTrue(bar1.contains("Settings"))
+    XCTAssertEqual(bar1.prop(ComposePropID.showBack), .bool(true))
+    let resetAction = try XCTUnwrap(bar1.slots.first { $0.slotId == ComposeSlotID.actions }?.children.first)
+    try resetAction.send(ComposePropID.onClick, nil, to: session)
+
+    try bar1.send(ComposePropID.onBack, nil, to: session)
+    let root = try update()
+    let bar0 = try XCTUnwrap(root.nodes(ComposeKindID.topAppBar).first)
+    XCTAssertTrue(bar0.contains("Receive"))
+    XCTAssertEqual(bar0.prop(ComposePropID.showBack), .bool(false))
+    let scanAction = try XCTUnwrap(bar0.slots.first { $0.slotId == ComposeSlotID.actions }?.children.first)
+    try scanAction.send(ComposePropID.onClick, nil, to: session)
+
+    XCTAssertEqual(events, ["back:interop", "action:reset", "back:settings", "action:scan"])
+  }
+
+  func testComposeNavigationPageTrailingAndEnhancedSheet() throws {
+    var events: [String] = []
+    let pageSession = ComposeSession {
+      DazzUIMobile.NavigationPage(
+        title: "Inbox",
+        trailing: {
+          DazzUIMobile.Button("Refresh") { events.append("refresh") }
+        }
+      ) {
+        DazzUIMobile.Text("Body")
+      }
+    }
+    defer { pageSession.close() }
+    let pageRoot = try XCTUnwrap(pageSession.render().root)
+    let bar = try XCTUnwrap(pageRoot.nodes(ComposeKindID.topAppBar).first)
+    let action = try XCTUnwrap(bar.slots.first { $0.slotId == ComposeSlotID.actions }?.children.first)
+    try action.send(ComposePropID.onClick, nil, to: pageSession)
+    XCTAssertEqual(events, ["refresh"])
+
+    let sheetSession = ComposeSession {
+      DazzUIMobile.Text("Host")
+        .mobileSheet(
+          isPresented: .constant(true),
+          title: "Verify Key",
+          detents: [.medium, .large],
+          isDismissDisabled: true,
+          scrollable: false,
+          closeAction: MobileSheetAction("Close") { events.append("close") },
+          confirmAction: MobileSheetAction("Trust", isEnabled: false) { events.append("trust") },
+          onDismiss: { events.append("dismiss") }
+        ) {
+          DazzUIMobile.List {
+            DazzUIMobile.ListRow(title: "Peer Fingerprint")
+          }
+        }
+    }
+    defer { sheetSession.close() }
+    let sheetRoot = try XCTUnwrap(sheetSession.render().root)
+    let sheet = try XCTUnwrap(sheetRoot.nodes(ComposeKindID.modalBottomSheet).first)
+    XCTAssertFalse(sheet.children.contains { $0.kindId == ComposeKindID.column })
+    XCTAssertTrue(sheet.children.contains { $0.kindId == ComposeKindID.lazyColumn })
+    try sheet.send(ComposePropID.onDismiss, nil, to: sheetSession)
+    let buttons = sheet.nodes(ComposeKindID.button)
+    XCTAssertEqual(buttons.count, 2)
+    XCTAssertEqual(buttons[0].prop(ComposePropID.enabled), .bool(true))
+    XCTAssertEqual(buttons[1].prop(ComposePropID.enabled), .bool(false))
+    try buttons[1].send(ComposePropID.onClick, nil, to: sheetSession)
+    try buttons[0].send(ComposePropID.onClick, nil, to: sheetSession)
+    XCTAssertEqual(events, ["refresh", "close"])
+  }
+
+  func testComposeMultiLevelDestinationToastOverrideAndInheritance() throws {
+    struct StackedToastProbe: DazzUIMobile.View {
+      @DazzUIMobile.State private var depth = 2
+
+      var body: some DazzUIMobile.View {
+        var destinations: [MobileTabDestination] = []
+        if depth >= 1 {
+          destinations.append(
+            MobileTabDestination(
+              id: "override",
+              title: "Override",
+              toastMessage: "OK",
+              toastRevision: 2,
+              onBack: { depth = 0 }
+            ) {
+              DazzUIMobile.Text("Level 1")
+            }
+          )
+        }
+        if depth >= 2 {
+          destinations.append(
+            MobileTabDestination(
+              id: "inherit",
+              title: "Inherit",
+              onBack: { depth = 1 }
+            ) {
+              DazzUIMobile.Text("Level 2")
+            }
+          )
+        }
+        return DazzUIMobile.MobileTabs(selection: .constant(0)) {
+          DazzUIMobile.MobileTab(
+            id: "tab",
+            title: "Tab",
+            icon: .list,
+            toastMessage: "Error",
+            toastRevision: 1,
+            toastTone: .danger,
+            toastIcon: .danger,
+            destinations: destinations
+          ) {
+            DazzUIMobile.Text("Root")
+          }
+        }
+      }
+    }
+    let session = ComposeSession { StackedToastProbe() }
+    defer { session.close() }
+
+    let host = NativeHeadlessHost(hostSchema: session.schema)
+    func update() throws -> NativeNode {
+      try host.applyBatchJSON(session.encodeBatchJSON(session.render()))
+      return try XCTUnwrap(host.root)
+    }
+
+    let level2 = try update()
+    let scaffold2 = try XCTUnwrap(level2.nodes(ComposeKindID.scaffold).first)
+    XCTAssertNil(scaffold2.prop(ComposePropID.snackbarMessage))
+    XCTAssertTrue(scaffold2.contains("Error"))
+    XCTAssertFalse(scaffold2.contains("OK"))
+
+    let bar2 = try XCTUnwrap(level2.nodes(ComposeKindID.topAppBar).first)
+    try bar2.send(ComposePropID.onBack, nil, to: session)
+    let level1 = try update()
+    let scaffold1 = try XCTUnwrap(level1.nodes(ComposeKindID.scaffold).first)
+    XCTAssertEqual(scaffold1.prop(ComposePropID.snackbarMessage), .string("OK"))
+    XCTAssertFalse(scaffold1.contains("Error"))
+
+    let bar1 = try XCTUnwrap(level1.nodes(ComposeKindID.topAppBar).first)
+    try bar1.send(ComposePropID.onBack, nil, to: session)
+    let root = try update()
+    let scaffold0 = try XCTUnwrap(root.nodes(ComposeKindID.scaffold).first)
+    XCTAssertNil(scaffold0.prop(ComposePropID.snackbarMessage))
+    XCTAssertTrue(scaffold0.contains("Error"))
+  }
   #endif
 
   #if DAZZ_PROBE_ARKUI
@@ -1475,6 +1710,243 @@ final class RendererParityTests: XCTestCase {
     let stack = try XCTUnwrap(root.nodes(ArkUIKindID.stack).first { $0.contains("Avatar") })
     XCTAssertEqual(stack.prop(ArkUIPropID.alignContent), .enumCode(SwiftArkUI.Alignment.center.rawValue))
     XCTAssertEqual(stack.modifiers.first { $0.modifierId == ArkUIModifierID.width }?.args, [.double(78)])
+  }
+
+  func testHarmonyMultiLevelTabsBadgesAndToolbarActions() throws {
+    var events: [String] = []
+    struct StackedTabsProbe: DazzUIMobile.View {
+      let record: (String) -> Void
+      @DazzUIMobile.State private var path = ["settings", "interop"]
+
+      var body: some DazzUIMobile.View {
+        let destinations: [MobileTabDestination] = path.enumerated().map { idx, step in
+          if step == "settings" {
+            return MobileTabDestination(
+              id: "settings",
+              title: "Settings",
+              onBack: {
+                record("back:settings")
+                path.removeLast()
+              },
+              trailing: {
+                DazzUIMobile.Button("Reset") { record("action:reset") }
+              }
+            ) {
+              DazzUIMobile.Text("Settings Root")
+            }
+          }
+          return MobileTabDestination(
+            id: "interop-\(idx)",
+            title: "Interop Protocol",
+            onBack: {
+              record("back:interop")
+              path.removeLast()
+            }
+          ) {
+            DazzUIMobile.Text("Interop Body")
+          }
+        }
+        return DazzUIMobile.MobileTabs(selection: .constant(0)) {
+          DazzUIMobile.MobileTab(
+            id: "receive",
+            title: "Receive",
+            icon: .list,
+            destinations: destinations,
+            badge: .count(120),
+            trailing: {
+              DazzUIMobile.Button("Scan") { record("action:scan") }
+            }
+          ) {
+            DazzUIMobile.Text("Receive Root")
+          }
+          DazzUIMobile.MobileTab(
+            id: "activity",
+            title: "Activity",
+            icon: .bell,
+            badge: .dot
+          ) {
+            DazzUIMobile.Text("Activity")
+          }
+          DazzUIMobile.MobileTab(
+            id: "empty",
+            title: "Empty",
+            icon: .tag,
+            badge: .count(0)
+          ) {
+            DazzUIMobile.Text("Empty")
+          }
+        }
+      }
+    }
+    let session = ArkUISession {
+      StackedTabsProbe { events.append($0) }
+    }
+    defer { session.close() }
+
+    let host = NativeHeadlessHost(hostSchema: session.schema)
+    func update() throws -> NativeNode {
+      try host.applyBatchJSON(session.encodeBatchJSON(session.render()))
+      XCTAssertEqual(host.root, session.currentRoot)
+      return try XCTUnwrap(host.root)
+    }
+
+    let level2 = try update()
+    let badges = level2.nodes(ArkUIKindID.badge)
+    XCTAssertEqual(badges.count, 2)
+    XCTAssertEqual(badges[0].prop(ArkUIPropID.count), .int(120))
+    XCTAssertEqual(badges[0].prop(ArkUIPropID.maxCount), .int(99))
+    XCTAssertEqual(badges[1].prop(ArkUIPropID.value), .string(""))
+
+    let nav2 = try XCTUnwrap(level2.nodes(ArkUIKindID.navigation).first)
+    XCTAssertEqual(nav2.prop(ArkUIPropID.title), .string("Interop Protocol"))
+    XCTAssertEqual(nav2.prop(ArkUIPropID.showBack), .bool(true))
+    XCTAssertFalse(nav2.slots.contains { $0.slotId == ArkUISlotID.menus })
+
+    try nav2.send(ArkUIPropID.onBack, nil, to: session)
+    let level1 = try update()
+    let nav1 = try XCTUnwrap(level1.nodes(ArkUIKindID.navigation).first)
+    XCTAssertEqual(nav1.prop(ArkUIPropID.title), .string("Settings"))
+    XCTAssertEqual(nav1.prop(ArkUIPropID.showBack), .bool(true))
+    let resetAction = try XCTUnwrap(nav1.slots.first { $0.slotId == ArkUISlotID.menus }?.children.first)
+    try resetAction.send(ArkUIPropID.onClick, nil, to: session)
+
+    try nav1.send(ArkUIPropID.onBack, nil, to: session)
+    let root = try update()
+    let nav0 = try XCTUnwrap(root.nodes(ArkUIKindID.navigation).first)
+    XCTAssertEqual(nav0.prop(ArkUIPropID.title), .string("Receive"))
+    XCTAssertEqual(nav0.prop(ArkUIPropID.showBack), .bool(false))
+    let scanAction = try XCTUnwrap(nav0.slots.first { $0.slotId == ArkUISlotID.menus }?.children.first)
+    try scanAction.send(ArkUIPropID.onClick, nil, to: session)
+
+    XCTAssertEqual(events, ["back:interop", "action:reset", "back:settings", "action:scan"])
+  }
+
+  func testHarmonyNavigationPageTrailingAndEnhancedSheet() throws {
+    var events: [String] = []
+    let pageSession = ArkUISession {
+      DazzUIMobile.NavigationPage(
+        title: "Inbox",
+        trailing: {
+          DazzUIMobile.Button("Refresh") { events.append("refresh") }
+        }
+      ) {
+        DazzUIMobile.Text("Body")
+      }
+    }
+    defer { pageSession.close() }
+    let pageRoot = try XCTUnwrap(pageSession.render().root)
+    let nav = try XCTUnwrap(pageRoot.nodes(ArkUIKindID.navigation).first)
+    let action = try XCTUnwrap(nav.slots.first { $0.slotId == ArkUISlotID.menus }?.children.first)
+    try action.send(ArkUIPropID.onClick, nil, to: pageSession)
+    XCTAssertEqual(events, ["refresh"])
+
+    let sheetSession = ArkUISession {
+      DazzUIMobile.Text("Host")
+        .mobileSheet(
+          isPresented: .constant(true),
+          title: "Verify Key",
+          detent: .large,
+          detents: [.medium, .large],
+          isDismissDisabled: true,
+          scrollable: false,
+          closeAction: MobileSheetAction("Close") { events.append("close") },
+          confirmAction: MobileSheetAction("Trust", isEnabled: false) { events.append("trust") },
+          onDismiss: { events.append("dismiss") }
+        ) {
+          DazzUIMobile.List {
+            DazzUIMobile.ListRow(title: "Peer Fingerprint")
+          }
+        }
+    }
+    defer { sheetSession.close() }
+    let sheetRoot = try XCTUnwrap(sheetSession.render().root)
+    let sheet = try XCTUnwrap(sheetRoot.nodes(ArkUIKindID.sheet).first)
+    XCTAssertEqual(sheet.prop(ArkUIPropID.detent), .enumCode(SheetDetent.large.rawValue))
+    let slotChildren = try XCTUnwrap(sheet.slots.first { $0.slotId == ArkUISlotID.sheetContent }?.children)
+    XCTAssertFalse(slotChildren.contains { $0.kindId == ArkUIKindID.column })
+    XCTAssertTrue(slotChildren.contains { $0.kindId == ArkUIKindID.list })
+    try sheet.send(ArkUIPropID.onDismiss, nil, to: sheetSession)
+    let buttons = sheet.nodes(ArkUIKindID.button)
+    XCTAssertEqual(buttons.count, 2)
+    XCTAssertEqual(buttons[0].prop(ArkUIPropID.enabled), .bool(true))
+    XCTAssertEqual(buttons[1].prop(ArkUIPropID.enabled), .bool(false))
+    try buttons[1].send(ArkUIPropID.onClick, nil, to: sheetSession)
+    try buttons[0].send(ArkUIPropID.onClick, nil, to: sheetSession)
+    XCTAssertEqual(events, ["refresh", "close"])
+  }
+
+  func testHarmonyMultiLevelDestinationToastOverrideAndInheritance() throws {
+    struct StackedToastProbe: DazzUIMobile.View {
+      @DazzUIMobile.State private var depth = 2
+
+      var body: some DazzUIMobile.View {
+        var destinations: [MobileTabDestination] = []
+        if depth >= 1 {
+          destinations.append(
+            MobileTabDestination(
+              id: "override",
+              title: "Override",
+              toastMessage: "OK",
+              toastRevision: 2,
+              onBack: { depth = 0 }
+            ) {
+              DazzUIMobile.Text("Level 1")
+            }
+          )
+        }
+        if depth >= 2 {
+          destinations.append(
+            MobileTabDestination(
+              id: "inherit",
+              title: "Inherit",
+              onBack: { depth = 1 }
+            ) {
+              DazzUIMobile.Text("Level 2")
+            }
+          )
+        }
+        return DazzUIMobile.MobileTabs(selection: .constant(0)) {
+          DazzUIMobile.MobileTab(
+            id: "tab",
+            title: "Tab",
+            icon: .list,
+            toastMessage: "Error",
+            toastRevision: 1,
+            toastTone: .danger,
+            toastIcon: .danger,
+            destinations: destinations
+          ) {
+            DazzUIMobile.Text("Root")
+          }
+        }
+      }
+    }
+    let session = ArkUISession { StackedToastProbe() }
+    defer { session.close() }
+
+    let host = NativeHeadlessHost(hostSchema: session.schema)
+    func update() throws -> NativeNode {
+      try host.applyBatchJSON(session.encodeBatchJSON(session.render()))
+      return try XCTUnwrap(host.root)
+    }
+
+    let level2 = try update()
+    let nav2 = try XCTUnwrap(level2.nodes(ArkUIKindID.navigation).first)
+    XCTAssertNil(nav2.prop(ArkUIPropID.toastMessage))
+    XCTAssertTrue(nav2.contains("Error"))
+    XCTAssertFalse(nav2.contains("OK"))
+
+    try nav2.send(ArkUIPropID.onBack, nil, to: session)
+    let level1 = try update()
+    let nav1 = try XCTUnwrap(level1.nodes(ArkUIKindID.navigation).first)
+    XCTAssertEqual(nav1.prop(ArkUIPropID.toastMessage), .string("OK"))
+    XCTAssertFalse(nav1.contains("Error"))
+
+    try nav1.send(ArkUIPropID.onBack, nil, to: session)
+    let root = try update()
+    let nav0 = try XCTUnwrap(root.nodes(ArkUIKindID.navigation).first)
+    XCTAssertNil(nav0.prop(ArkUIPropID.toastMessage))
+    XCTAssertTrue(nav0.contains("Error"))
   }
   #endif
 

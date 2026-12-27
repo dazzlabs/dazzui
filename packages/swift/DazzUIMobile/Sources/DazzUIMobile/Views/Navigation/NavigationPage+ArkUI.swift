@@ -11,7 +11,14 @@ extension NavigationPage: View {
       showBack: showBack,
       onBack: onBack,
       toastMessage: hasCustomToast ? nil : toastMessage,
-      toastRevision: toastRevision
+      toastRevision: toastRevision,
+      menus: {
+        if let trailing {
+          trailing
+        } else {
+          EmptyArkUIElement()
+        }
+      }
     ) {
       arkUINavigationContent(
         toastMessage: toastMessage,

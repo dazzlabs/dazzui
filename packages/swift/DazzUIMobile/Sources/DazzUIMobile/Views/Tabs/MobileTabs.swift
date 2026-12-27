@@ -1,13 +1,42 @@
-#if DAZZ_PROBE_COMPOSE || (canImport(SwiftCompose) && !canImport(SwiftUI))
-import SwiftCompose
-typealias TabViewPayload = any ComposeElement
-#elseif DAZZ_PROBE_ARKUI || (canImport(SwiftArkUI) && !canImport(SwiftUI))
-import SwiftArkUI
-typealias TabViewPayload = any ArkUIElement
-#else
-import SwiftUI
-typealias TabViewPayload = AnyView
-#endif
+/// Unread badge indicator shown on a ``MobileTab`` item.
+public enum MobileTabBadge: Equatable, Hashable, Sendable {
+  /// Compact dot indicator without a numeric count.
+  case dot
+  /// Numeric count badge (values `<= 0` are hidden; values above `99` display as `99+`).
+  case count(Int)
+  /// Short custom text badge (empty text is hidden).
+  case text(String)
+
+  enum Resolved: Equatable {
+    case dot
+    case count(Int)
+    case text(String)
+
+    var displayText: String? {
+      switch self {
+      case .dot:
+        return nil
+      case .count(let value):
+        return value > 99 ? "99+" : "\(value)"
+      case .text(let value):
+        return value
+      }
+    }
+  }
+
+  var resolved: Resolved? {
+    switch self {
+    case .dot:
+      return .dot
+    case .count(let value):
+      guard value > 0 else { return nil }
+      return .count(value)
+    case .text(let value):
+      guard !value.isEmpty else { return nil }
+      return .text(value)
+    }
+  }
+}
 
 /// A pushed navigation destination hosted inside a ``MobileTab``.
 public struct MobileTabDestination {
@@ -19,7 +48,8 @@ public struct MobileTabDestination {
   public let toastRevision: Int
   public let toastTone: MobileTone
   public let toastIcon: MobileIconName?
-  let content: TabViewPayload
+  let trailing: MobileViewPayload?
+  let content: MobileViewPayload
 
   public init<Content: View>(
     id: String,
@@ -40,13 +70,32 @@ public struct MobileTabDestination {
     self.toastTone = toastTone
     self.toastIcon = toastIcon
     self.onBack = onBack
-    #if DAZZ_PROBE_COMPOSE || (canImport(SwiftCompose) && !canImport(SwiftUI))
-    self.content = KeyedElement(key: "dest:\(id)", content: content())
-    #elseif DAZZ_PROBE_ARKUI || (canImport(SwiftArkUI) && !canImport(SwiftUI))
-    self.content = KeyedElement(key: "dest:\(id)", content: content())
-    #else
-    self.content = AnyView(content())
-    #endif
+    self.trailing = nil
+    self.content = wrapMobilePayload(content(), key: "dest:\(id)")
+  }
+
+  public init<Content: View, Trailing: View>(
+    id: String,
+    title: String,
+    largeTitle: Bool = false,
+    toastMessage: String? = nil,
+    toastRevision: Int = 0,
+    toastTone: MobileTone = .neutral,
+    toastIcon: MobileIconName? = nil,
+    onBack: @escaping () -> Void,
+    @ViewBuilder trailing: () -> Trailing,
+    @ViewBuilder content: () -> Content
+  ) {
+    self.id = id
+    self.title = title
+    self.largeTitle = largeTitle
+    self.toastMessage = toastMessage
+    self.toastRevision = toastRevision
+    self.toastTone = toastTone
+    self.toastIcon = toastIcon
+    self.onBack = onBack
+    self.trailing = wrapMobilePayload(trailing(), key: "dest:\(id):trailing")
+    self.content = wrapMobilePayload(content(), key: "dest:\(id)")
   }
 }
 
@@ -60,8 +109,13 @@ public struct MobileTab {
   public let toastRevision: Int
   public let toastTone: MobileTone
   public let toastIcon: MobileIconName?
-  public let destination: MobileTabDestination?
-  let root: TabViewPayload
+  public let destinations: [MobileTabDestination]
+  public let badge: MobileTabBadge?
+  let trailing: MobileViewPayload?
+  let root: MobileViewPayload
+
+  /// Top-most pushed destination, if any.
+  public var destination: MobileTabDestination? { destinations.last }
 
   public init<Content: View>(
     id: String,
@@ -73,6 +127,7 @@ public struct MobileTab {
     toastTone: MobileTone = .neutral,
     toastIcon: MobileIconName? = nil,
     destination: MobileTabDestination? = nil,
+    badge: MobileTabBadge? = nil,
     @ViewBuilder content: () -> Content
   ) {
     self.id = id
@@ -83,14 +138,93 @@ public struct MobileTab {
     self.toastRevision = toastRevision
     self.toastTone = toastTone
     self.toastIcon = toastIcon
-    self.destination = destination
-    #if DAZZ_PROBE_COMPOSE || (canImport(SwiftCompose) && !canImport(SwiftUI))
-    self.root = KeyedElement(key: "tab:\(id)", content: content())
-    #elseif DAZZ_PROBE_ARKUI || (canImport(SwiftArkUI) && !canImport(SwiftUI))
-    self.root = KeyedElement(key: "tab:\(id)", content: content())
-    #else
-    self.root = AnyView(content())
-    #endif
+    self.destinations = destination.map { [$0] } ?? []
+    self.badge = badge
+    self.trailing = nil
+    self.root = wrapMobilePayload(content(), key: "tab:\(id)")
+  }
+
+  public init<Content: View>(
+    id: String,
+    title: String,
+    icon: MobileIconName,
+    largeTitle: Bool = true,
+    toastMessage: String? = nil,
+    toastRevision: Int = 0,
+    toastTone: MobileTone = .neutral,
+    toastIcon: MobileIconName? = nil,
+    destinations: [MobileTabDestination],
+    badge: MobileTabBadge? = nil,
+    @ViewBuilder content: () -> Content
+  ) {
+    self.id = id
+    self.title = title
+    self.icon = icon
+    self.largeTitle = largeTitle
+    self.toastMessage = toastMessage
+    self.toastRevision = toastRevision
+    self.toastTone = toastTone
+    self.toastIcon = toastIcon
+    self.destinations = destinations
+    self.badge = badge
+    self.trailing = nil
+    self.root = wrapMobilePayload(content(), key: "tab:\(id)")
+  }
+
+  public init<Content: View, Trailing: View>(
+    id: String,
+    title: String,
+    icon: MobileIconName,
+    largeTitle: Bool = true,
+    toastMessage: String? = nil,
+    toastRevision: Int = 0,
+    toastTone: MobileTone = .neutral,
+    toastIcon: MobileIconName? = nil,
+    destination: MobileTabDestination? = nil,
+    badge: MobileTabBadge? = nil,
+    @ViewBuilder trailing: () -> Trailing,
+    @ViewBuilder content: () -> Content
+  ) {
+    self.id = id
+    self.title = title
+    self.icon = icon
+    self.largeTitle = largeTitle
+    self.toastMessage = toastMessage
+    self.toastRevision = toastRevision
+    self.toastTone = toastTone
+    self.toastIcon = toastIcon
+    self.destinations = destination.map { [$0] } ?? []
+    self.badge = badge
+    self.trailing = wrapMobilePayload(trailing(), key: "tab:\(id):trailing")
+    self.root = wrapMobilePayload(content(), key: "tab:\(id)")
+  }
+
+  public init<Content: View, Trailing: View>(
+    id: String,
+    title: String,
+    icon: MobileIconName,
+    largeTitle: Bool = true,
+    toastMessage: String? = nil,
+    toastRevision: Int = 0,
+    toastTone: MobileTone = .neutral,
+    toastIcon: MobileIconName? = nil,
+    destinations: [MobileTabDestination],
+    badge: MobileTabBadge? = nil,
+    @ViewBuilder trailing: () -> Trailing,
+    @ViewBuilder content: () -> Content
+  ) {
+    self.id = id
+    self.title = title
+    self.icon = icon
+    self.largeTitle = largeTitle
+    self.toastMessage = toastMessage
+    self.toastRevision = toastRevision
+    self.toastTone = toastTone
+    self.toastIcon = toastIcon
+    self.destinations = destinations
+    self.badge = badge
+    self.trailing = wrapMobilePayload(trailing(), key: "tab:\(id):trailing")
+    self.root = wrapMobilePayload(content(), key: "tab:\(id)")
   }
 }
 

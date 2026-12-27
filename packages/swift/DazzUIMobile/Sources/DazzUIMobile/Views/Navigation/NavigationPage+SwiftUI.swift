@@ -13,7 +13,8 @@ extension NavigationPage: SwiftUI.View {
         toastMessage: toastMessage,
         toastRevision: toastRevision,
         toastTone: toastTone,
-        toastIcon: toastIcon
+        toastIcon: toastIcon,
+        trailing: trailing
       ) {
         content
       }
@@ -31,6 +32,7 @@ internal struct MobilePageChrome<Content: SwiftUI.View>: SwiftUI.View {
   let toastRevision: Int
   let toastTone: MobileTone
   let toastIcon: MobileIconName?
+  var trailing: AnyView? = nil
   let content: () -> Content
 
   @Environment(\.mobilePalette) private var palette
@@ -56,6 +58,11 @@ internal struct MobilePageChrome<Content: SwiftUI.View>: SwiftUI.View {
             }
           }
         }
+        if let trailing {
+          ToolbarItem(placement: trailingToolbarPlacement) {
+            trailing
+          }
+        }
       }
       .overlay(alignment: .bottom) {
         if let visibleToast, !visibleToast.isEmpty {
@@ -74,9 +81,17 @@ internal struct MobilePageChrome<Content: SwiftUI.View>: SwiftUI.View {
 
   private var backToolbarPlacement: ToolbarItemPlacement {
     #if os(iOS)
-    return .navigationBarLeading
+    return .topBarLeading
     #else
     return .navigation
+    #endif
+  }
+
+  private var trailingToolbarPlacement: ToolbarItemPlacement {
+    #if os(iOS)
+    return .topBarTrailing
+    #else
+    return .primaryAction
     #endif
   }
 }
