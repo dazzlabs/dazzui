@@ -21,6 +21,12 @@ public struct IconButton<Content: View>: View {
   /// Use the platform's native `.help(_:)` tooltip instead of DazzUI's
   /// `Tooltip` panel.
   public var nativeTooltip: Bool
+  /// Optional numeric count badge overlaid at the top-trailing corner.
+  public var badgeCount: Int?
+  /// Maximum count shown before collapsing to `"<maxCount>+"`.
+  public var badgeMaxCount: Int
+  /// Tint used by the optional numeric count badge.
+  public var badgeTint: Tint
   public var action: () -> Void
   @ViewBuilder public var content: () -> Content
 
@@ -38,6 +44,9 @@ public struct IconButton<Content: View>: View {
     enabled: Bool = true,
     tooltipSide: TooltipSide = .top,
     nativeTooltip: Bool = false,
+    badgeCount: Int? = nil,
+    badgeMaxCount: Int = 99,
+    badgeTint: Tint = .primary,
     action: @escaping () -> Void,
     @ViewBuilder content: @escaping () -> Content
   ) {
@@ -48,21 +57,45 @@ public struct IconButton<Content: View>: View {
     self.enabled = enabled
     self.tooltipSide = tooltipSide
     self.nativeTooltip = nativeTooltip
+    self.badgeCount = badgeCount
+    self.badgeMaxCount = badgeMaxCount
+    self.badgeTint = badgeTint
     self.action = action
     self.content = content
   }
 
   public var body: some View {
     if nativeTooltip {
-      buttonControl(help: enabled ? label : nil)
+      badgedControl(help: enabled ? label : nil)
     } else {
       Tooltip(label, side: tooltipSide, disabled: !enabled, presented: focused) {
-        buttonControl(help: nil)
+        badgedControl(help: nil)
       }
     }
   }
 
-  private func buttonControl(help: String?) -> some View {
+  @ViewBuilder private func badgedControl(help: String?) -> some View {
+    let badgeText = badgeCount.flatMap {
+      Indicator<EmptyView>.badgeText(for: $0, maxCount: badgeMaxCount)
+    }
+    let vars = theme.vars
+    let control = buttonControl(help: help, badgeValue: badgeText)
+    if let badgeCount, badgeText != nil {
+      Indicator(
+        count: badgeCount,
+        maxCount: badgeMaxCount,
+        tint: badgeTint,
+        alignment: .topTrailing,
+        badgeOffset: CGSize(width: vars.spacing15, height: -vars.spacing15)
+      ) {
+        control
+      }
+    } else {
+      control
+    }
+  }
+
+  private func buttonControl(help: String?, badgeValue: String?) -> some View {
     let vars = theme.vars
     let metrics = vars.metrics(size)
 
@@ -100,6 +133,7 @@ public struct IconButton<Content: View>: View {
       .glassPress(state.enabled && state.pressed && groupAxis == nil)
     }
     .accessibilityLabel(label)
+    .accessibilityValue(badgeValue ?? "")
     .focused($focused)
     .overlay {
       if groupAxis != nil && focused {
@@ -148,6 +182,9 @@ public extension IconButton where Content == Icon {
     enabled: Bool = true,
     tooltipSide: TooltipSide = .top,
     nativeTooltip: Bool = false,
+    badgeCount: Int? = nil,
+    badgeMaxCount: Int = 99,
+    badgeTint: Tint = .primary,
     action: @escaping () -> Void
   ) {
     self.init(
@@ -158,6 +195,9 @@ public extension IconButton where Content == Icon {
       enabled: enabled,
       tooltipSide: tooltipSide,
       nativeTooltip: nativeTooltip,
+      badgeCount: badgeCount,
+      badgeMaxCount: badgeMaxCount,
+      badgeTint: badgeTint,
       action: action,
       content: { Icon(icon) }
     )
@@ -173,6 +213,9 @@ public extension IconButton where Content == Icon {
     enabled: Bool = true,
     tooltipSide: TooltipSide = .top,
     nativeTooltip: Bool = false,
+    badgeCount: Int? = nil,
+    badgeMaxCount: Int = 99,
+    badgeTint: Tint = .primary,
     action: @escaping () -> Void
   ) {
     self.init(
@@ -184,6 +227,9 @@ public extension IconButton where Content == Icon {
       enabled: enabled,
       tooltipSide: tooltipSide,
       nativeTooltip: nativeTooltip,
+      badgeCount: badgeCount,
+      badgeMaxCount: badgeMaxCount,
+      badgeTint: badgeTint,
       action: action
     )
   }
