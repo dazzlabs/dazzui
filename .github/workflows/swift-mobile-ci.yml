@@ -47,14 +47,14 @@ jobs:
         # Merge/release order: DazzUIMobile requires Sources/CrossUICore and the
         # compositional SwiftCompose/SwiftArkUI View/ViewBuilder/State/Binding
         # APIs, SwiftCompose NavigationBar(containerColor:) and ComposeSystemTheme.
-        # SwiftArkUI must also apply themed foregrounds to native buttons.
+        # SwiftArkUI must support Button(fontColor:) and themed foregrounds.
         # Land and push those changes in crossswift/crossswift first, then
         # update `ref` below to that real immutable commit SHA so remote CI
         # passes. Do not skip, downgrade, or bypass the renderer contract tests.
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: crossswift/crossswift
-          ref: fce901e728cfbd9a786583c1d1d585a05898ec82
+          ref: f9374602ac5a55763234ecafdb707e26821b342d
           path: .native-contracts
           persist-credentials: false
           sparse-checkout: |

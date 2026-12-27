@@ -7,22 +7,16 @@ extension Button: View {
     let enabled = context.isEnabled
     let style = context.buttonStyle ?? .filled
     if let title {
-      if role == .destructive {
-        SwiftArkUI.Button(
-          title,
-          buttonStyle: .emphasized,
-          enabled: enabled,
-          modifier: .empty.backgroundColor(context.scheme.alert),
-          onClick: action
-        )
-      } else {
-        SwiftArkUI.Button(
-          title,
-          buttonStyle: arkButtonStyle(for: style),
-          enabled: enabled,
-          onClick: action
-        )
-      }
+      let destructive = role == .destructive
+      let border = destructive ? context.scheme.alert : context.divider
+      SwiftArkUI.Button(
+        title,
+        buttonStyle: destructive ? .textual : arkButtonStyle(for: style),
+        fontColor: destructive ? context.scheme.alert : nil,
+        enabled: enabled,
+        modifier: style == .outlined ? .empty.border(width: 1, color: border).borderRadius(999) : .empty,
+        onClick: action
+      )
     } else {
       SwiftArkUI.Row(
         space: 6,
@@ -37,8 +31,8 @@ extension Button: View {
   private func arkButtonStyle(for style: MobileButtonStyle) -> SwiftArkUI.ButtonStyle {
     switch style {
     case .filled: return .emphasized
-    case .tonal, .outlined: return .normal
-    case .plain: return .textual
+    case .tonal: return .normal
+    case .outlined, .plain: return .textual
     }
   }
 
@@ -48,7 +42,7 @@ extension Button: View {
     context: ArkUIRenderContext
   ) -> ArkUIModifier {
     var modifier = ArkUIModifier.empty
-    if role == .destructive {
+    if role == .destructive && style == .filled {
       modifier = modifier
         .backgroundColor(context.scheme.alert)
         .borderRadius(999)
@@ -67,7 +61,7 @@ extension Button: View {
           .padding(horizontal: 16, vertical: 10)
       case .outlined:
         modifier = modifier
-          .border(width: 1, color: context.divider)
+          .border(width: 1, color: role == .destructive ? context.scheme.alert : context.divider)
           .borderRadius(999)
           .padding(horizontal: 16, vertical: 10)
       case .plain:

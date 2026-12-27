@@ -112,6 +112,11 @@ class Gallery:
         self.expect("Typography")
         self.back()
         self.expect(title, "Display")
+        if self.android:
+            # The tab label alone cannot establish that the collapsed title survived.
+            labels = [c.get("text") for c in self.controls()]
+            if labels.count("Catalog") < 2:
+                raise RuntimeError("Collapsed Catalog title missing after returning from detail")
 
     def run(self):
         if self.android:
@@ -129,11 +134,11 @@ class Gallery:
         self.tap("Themes")
         self.tap("Catalog")
         self.expect("Choose action", "Menu: Pin")
-        self.tap("Interactive Inspector ▴")
-        folded = self.expect("Interactive Inspector ▾")
+        self.tap("Interactive Inspector")
+        folded = self.expect("Interactive Inspector")
         if "Disabled" in folded or "Loading" in folded:
             raise RuntimeError("Inspector controls stayed visible after collapse")
-        self.tap("Interactive Inspector ▾")
+        self.tap("Interactive Inspector")
         self.expect("Disabled", "Loading")
         self.back()
         self.check_scrolled_return()

@@ -22,15 +22,17 @@ private struct ProgressIndicatorBody: SwiftUI.View {
         if let label, !label.isEmpty {
           SwiftUI.Text(label)
             .font(.subheadline)
+            .accessibilityHidden(style == .circular)
             .foregroundStyle(palette.colorContentSecondary)
         }
         if style == .circular {
           let fraction = total > 0 ? min(max(value / total, 0), 1) : 0
           SwiftUI.Gauge(value: fraction) {
-            SwiftUI.Text(label ?? "Progress")
+            SwiftUI.EmptyView()
           } currentValueLabel: {
             SwiftUI.Text(fraction, format: .percent.precision(.fractionLength(0)))
           }
+          .accessibilityLabel(label ?? "Progress")
           .gaugeStyle(.accessoryCircular)
           .tint(progressTint)
         } else {

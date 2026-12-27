@@ -10,6 +10,7 @@ extension ColumnGrid: SwiftUI.View {
     LazyVGrid(columns: gridColumns, spacing: CGFloat(spacing)) {
       content
     }
+    .environment(\.mobileInsideList, false)
   }
 }
 
@@ -32,6 +33,7 @@ private struct AdaptiveGridBody<Content: SwiftUI.View>: SwiftUI.View {
     let gridView = LazyVGrid(columns: gridColumns, spacing: CGFloat(spacing)) {
       content
     }
+    .environment(\.mobileInsideList, false)
     if insideList {
       gridView
     } else {

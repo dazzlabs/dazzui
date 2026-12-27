@@ -9,7 +9,7 @@ extension Button: View {
     if role == .destructive {
       SwiftCompose.Button(variant: .outlined, enabled: enabled, onClick: action) {
         if let title {
-          SwiftCompose.Text(title, color: context.scheme.error)
+          SwiftCompose.Text(title, color: enabled ? context.scheme.error : nil)
         } else {
           label
         }

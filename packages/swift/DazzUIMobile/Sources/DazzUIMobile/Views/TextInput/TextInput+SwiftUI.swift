@@ -37,6 +37,9 @@ private struct TextInputBody: SwiftUI.View {
         if let label, !label.isEmpty {
           SwiftUI.Text(label).font(.subheadline).foregroundStyle(.secondary)
         }
+        // List scrolls the field just above the keyboard. Keep the hint
+        // and error in the same slot so validation never moves the caret.
+        feedback
         field.textFieldStyle(.plain)
       } else {
         standaloneField
@@ -44,15 +47,19 @@ private struct TextInputBody: SwiftUI.View {
       #else
       standaloneField
       #endif
-      if let errorText, !errorText.isEmpty {
-        SwiftUI.Text(errorText)
-          .font(.caption)
-          .foregroundStyle(palette.dangerText)
-      } else if let supportingText, !supportingText.isEmpty {
-        SwiftUI.Text(supportingText)
-          .font(.caption)
-          .foregroundStyle(palette.colorContentSecondary)
-      }
+    }
+  }
+
+  @SwiftUI.ViewBuilder
+  private var feedback: some SwiftUI.View {
+    if let errorText, !errorText.isEmpty {
+      SwiftUI.Text(errorText)
+        .font(.caption)
+        .foregroundStyle(palette.dangerText)
+    } else if let supportingText, !supportingText.isEmpty {
+      SwiftUI.Text(supportingText)
+        .font(.caption)
+        .foregroundStyle(palette.colorContentSecondary)
     }
   }
 
@@ -64,6 +71,7 @@ private struct TextInputBody: SwiftUI.View {
         .foregroundStyle(palette.colorContentSecondary)
     }
     field.textFieldStyle(.roundedBorder)
+    feedback
   }
 
   private var field: some SwiftUI.View {

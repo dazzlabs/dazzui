@@ -145,6 +145,20 @@ final class RendererParityTests: XCTestCase {
   }
 
   #if DAZZ_PROBE_COMPOSE
+  func testDisabledDestructiveButtonUsesMaterialDisabledInk() throws {
+    for disabled in [false, true] {
+      let session = ComposeSession {
+        DazzUIMobile.Button("Reset", role: .destructive) {}
+          .mobileButtonStyle(.outlined)
+          .disabled(disabled)
+      }
+      defer { session.close() }
+      let root = try XCTUnwrap(session.render().root)
+      let label = try XCTUnwrap(root.nodes(ComposeKindID.text).first)
+      XCTAssertEqual(label.prop(ComposePropID.color) == nil, disabled)
+    }
+  }
+
   func testStandaloneToggleStateWriteBackAndSessionIsolation() throws {
     let first = ComposeSession { ToggleProbeRoot() }
     let second = ComposeSession { ToggleProbeRoot() }
@@ -167,6 +181,15 @@ final class RendererParityTests: XCTestCase {
     try check(second, expected: false)
     try XCTUnwrap(first.currentRoot?.children[1]).send(ComposePropID.onCheckedChange, .bool(false), to: first)
     try check(first, expected: false)
+    try XCTUnwrap(first.currentRoot?.children[0]).sendModifier(ComposeModifierID.clickable, to: first)
+    try check(first, expected: true)
+    try check(second, expected: false)
+
+    let disabled = ComposeSession { ToggleProbeRoot().disabled(true) }
+    let row = try XCTUnwrap(disabled.render().root)
+    XCTAssertFalse(row.children[0].modifiers.contains { $0.modifierId == ComposeModifierID.clickable })
+    XCTAssertEqual(row.children[1].prop(ComposePropID.enabled), .bool(false))
+    disabled.close()
     first.close()
     second.close()
   }
@@ -524,8 +547,7 @@ final class RendererParityTests: XCTestCase {
       menu: ComposeKindID.actionMenu,
       select: ComposePropID.onSelect,
       link: ComposeKindID.webLink,
-      button: ComposeKindID.button,
-      buttonClick: ComposePropID.onClick,
+      disclosure: ComposeKindID.row,
       tabItem: ComposeKindID.navigationBarItem,
       tabClick: ComposePropID.onClick
     )
@@ -533,6 +555,20 @@ final class RendererParityTests: XCTestCase {
   #endif
 
   #if DAZZ_PROBE_ARKUI
+  func testOutlinedDestructiveButtonUsesAlertForTextAndBorder() throws {
+    let session = ArkUISession {
+      DazzUIMobile.Button("Reset", role: .destructive) {}
+        .mobileButtonStyle(.outlined)
+    }
+    defer { session.close() }
+    let button = try XCTUnwrap(session.render().root)
+    XCTAssertEqual(button.kindId, ArkUIKindID.button)
+    let border = try XCTUnwrap(button.modifiers.first { $0.modifierId == ArkUIModifierID.border })
+    let ink = try XCTUnwrap(button.prop(ArkUIPropID.fontColor))
+    XCTAssertEqual(ink, border.args.last)
+    XCTAssertFalse(button.modifiers.contains { $0.modifierId == ArkUIModifierID.backgroundColor })
+  }
+
   func testStandaloneToggleStateWriteBackAndSessionIsolation() throws {
     let first = ArkUISession { ToggleProbeRoot() }
     let second = ArkUISession { ToggleProbeRoot() }
@@ -555,6 +591,15 @@ final class RendererParityTests: XCTestCase {
     try check(second, expected: false)
     try XCTUnwrap(first.currentRoot?.children[1]).send(ArkUIPropID.onChange, .bool(false), to: first)
     try check(first, expected: false)
+    try XCTUnwrap(first.currentRoot?.children[0]).sendModifier(ArkUIModifierID.onClick, to: first)
+    try check(first, expected: true)
+    try check(second, expected: false)
+
+    let disabled = ArkUISession { ToggleProbeRoot().disabled(true) }
+    let row = try XCTUnwrap(disabled.render().root)
+    XCTAssertFalse(row.children[0].modifiers.contains { $0.modifierId == ArkUIModifierID.onClick })
+    XCTAssertEqual(row.children[1].prop(ArkUIPropID.enabled), .bool(false))
+    disabled.close()
     first.close()
     second.close()
   }
@@ -862,8 +907,7 @@ final class RendererParityTests: XCTestCase {
       menu: ArkUIKindID.actionMenu,
       select: ArkUIPropID.onSelect,
       link: ArkUIKindID.webLink,
-      button: ArkUIKindID.button,
-      buttonClick: ArkUIPropID.onClick,
+      disclosure: ArkUIKindID.row,
       tabItem: ArkUIKindID.tabs,
       tabClick: ArkUIPropID.onChange
     )
@@ -911,8 +955,7 @@ final class RendererParityTests: XCTestCase {
     menu: UInt16,
     select: UInt16,
     link: UInt16,
-    button: UInt16,
-    buttonClick: UInt16,
+    disclosure: UInt16,
     tabItem: UInt16,
     tabClick: UInt16
   ) throws {
@@ -931,7 +974,7 @@ final class RendererParityTests: XCTestCase {
       let item = try XCTUnwrap(catalog.nodes(row).first { $0.contains(page.title) }, page.title)
       try item.sendModifier(click, to: session)
       var detail = try update()
-      XCTAssertTrue(detail.contains("Interactive Inspector ▴"), page.title)
+      XCTAssertTrue(detail.contains("Interactive Inspector"), page.title)
 
       if page == .actions {
         XCTAssertEqual(detail.nodes(link).count, 2)
@@ -941,16 +984,17 @@ final class RendererParityTests: XCTestCase {
         detail = try update()
         XCTAssertTrue(detail.contains("Context: Duplicate"))
 
-        // Collapse and re-expand the Interactive Inspector via real button click.
-        let collapseButton = try XCTUnwrap(detail.nodes(button).first { $0.contains("Interactive Inspector ▴") })
-        try collapseButton.send(buttonClick, nil, to: session)
-        detail = try update()
-        XCTAssertTrue(detail.contains("Interactive Inspector ▾"))
+        func toggleInspector() throws {
+          let header = try XCTUnwrap(detail.nodes(disclosure).first {
+            $0.contains("Interactive Inspector") && $0.modifiers.contains { $0.modifierId == click }
+          })
+          try header.sendModifier(click, to: session)
+          detail = try update()
+        }
+        try toggleInspector()
+        XCTAssertTrue(detail.contains("Interactive Inspector"))
         XCTAssertFalse(detail.contains("Disabled"))
-        let expandButton = try XCTUnwrap(detail.nodes(button).first { $0.contains("Interactive Inspector ▾") })
-        try expandButton.send(buttonClick, nil, to: session)
-        detail = try update()
-        XCTAssertTrue(detail.contains("Interactive Inspector ▴"))
+        try toggleInspector()
         XCTAssertTrue(detail.contains("Disabled"))
       }
 

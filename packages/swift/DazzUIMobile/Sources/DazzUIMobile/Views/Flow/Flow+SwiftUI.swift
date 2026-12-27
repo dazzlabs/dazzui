@@ -38,21 +38,33 @@ struct MobileFlowLayout: Layout {
     var y: CGFloat = 0
     var lineHeight: CGFloat = 0
     var usedWidth: CGFloat = 0
+    var line: [(view: LayoutSubview, x: CGFloat, size: CGSize)] = []
+    func placeLine() {
+      guard let place else { return }
+      for item in line {
+        let centerY = y + (lineHeight - item.size.height) / 2
+        place(item.view, CGPoint(x: item.x, y: centerY), item.size)
+      }
+      line.removeAll(keepingCapacity: true)
+    }
+
     for view in subviews {
       var size = view.sizeThatFits(.unspecified)
       if size.width > limit {
         size = view.sizeThatFits(ProposedViewSize(width: limit, height: nil))
       }
       if x > 0 && x + size.width > limit {
+        placeLine()
         x = 0
         y += lineHeight + vertical
         lineHeight = 0
       }
-      place?(view, CGPoint(x: x, y: y), size)
+      if place != nil { line.append((view, x, size)) }
       usedWidth = max(usedWidth, x + size.width)
       x += size.width + horizontal
       lineHeight = max(lineHeight, size.height)
     }
+    placeLine()
     return CGSize(width: usedWidth, height: y + lineHeight)
   }
 }

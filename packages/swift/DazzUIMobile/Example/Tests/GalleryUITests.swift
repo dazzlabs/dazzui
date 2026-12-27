@@ -85,6 +85,28 @@ final class GalleryUITests: XCTestCase {
     XCTAssertTrue(menus.waitForExistence(timeout: 5))
   }
 
+  func testQuickNoteValidationRemainsVisibleWhileEditing() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launch()
+    XCTAssertTrue(app.navigationBars["Catalog"].waitForExistence(timeout: 10))
+    let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Text Input")).firstMatch
+    for _ in 0..<5 {
+      if row.exists && row.isHittable { break }
+      app.swipeUp(velocity: .slow)
+    }
+    row.tap()
+    let note = app.textFields.firstMatch
+    XCTAssertTrue(note.waitForExistence(timeout: 5))
+    note.tap()
+    note.typeText("ab")
+    let error = app.staticTexts["Note must be at least 4 characters."]
+    XCTAssertTrue(error.waitForExistence(timeout: 5))
+    XCTAssertLessThanOrEqual(error.frame.maxY, note.frame.minY)
+    note.typeText("cd")
+    XCTAssertTrue(error.waitForNonExistence(timeout: 5))
+  }
+
   func testThemePreviewWithCatalogDetailOpen() {
     continueAfterFailure = false
     let app = XCUIApplication()
