@@ -32,7 +32,8 @@ let package = Package(
       dependencies: [
         .product(name: "NativeAPI", package: "NativeAPI"),
       ]
-    )
+    ),
+    .testTarget(name: "DazzUITests", dependencies: ["DazzUI"])
   ]
 )
 
