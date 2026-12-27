@@ -1,3 +1,4 @@
+import Foundation
 import XCTest
 import CrossUIBridge
 @testable import DazzUIMobile
@@ -91,39 +92,55 @@ private struct ToggleProbeRoot: DazzUIMobile.View {
 }
 
 final class RendererParityTests: XCTestCase {
-  /// Measure the native theme output independently of the palette calculation.
-  private func assertLevels(
-    _ node: NativeNode,
-    _ roles: [(UInt16, Int)],
-    variant: ThemeVariant
-  ) {
-    for (role, level) in roles {
-      guard case let .color(value) = node.prop(role) else {
-        XCTFail("Missing colour role \(role)")
-        continue
+  func testNativePaletteHierarchy() {
+    // Compare perceived lightness. Adding RGB channels reverses the order
+    // of yellow-green and grey surfaces with similar lightness.
+    func luminance(_ color: UInt32) -> Double {
+      func linear(_ shift: Int) -> Double {
+        let v = Double((color >> shift) & 255) / 255
+        return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
       }
-      let channels = [16, 8, 0].map { Int((value >> $0) & 255) }
-      XCTAssertEqual(value >> 24, 255)
-      XCTAssertEqual(Double(channels.reduce(0, +)) / 3, Double(level), accuracy: 1)
-      if variant == .minimal {
-        XCTAssertEqual(channels, [level, level, level])
+      return 0.2126 * linear(16) + 0.7152 * linear(8) + 0.0722 * linear(0)
+    }
+    for dark in [false, true] {
+      for variant in ThemeVariant.allCases {
+        for family in ThemeFamily.allCases {
+          let m = MaterialPalette.resolve(family, dark: dark, variant: variant).surfaces
+          let h = ArkUISurfaces.resolve(family, dark: dark, variant: variant)
+          let levels = [
+            m.surfaceContainerLowest, m.surface, m.surfaceContainerLow,
+            m.surfaceContainer, m.surfaceContainerHigh, m.surfaceContainerHighest,
+          ].map(luminance)
+          XCTAssertGreaterThan(luminance(m.row(dark: dark)), luminance(m.page(dark: dark)))
+          for (a, b) in zip(levels, levels.dropFirst()) {
+            XCTAssertTrue(dark ? a < b : a > b, family.rawValue)
+          }
+          XCTAssertNotEqual(m.secondaryContainer, m.surfaceContainer)
+          XCTAssertGreaterThan(luminance(h.card), luminance(h.page))
+          XCTAssertNotEqual(h.componentSecondary, h.page)
+          if variant == .minimal {
+            for value in [m.surface, m.secondaryContainer, m.surfaceContainerHighest, h.page, h.card, h.componentSecondary] {
+              XCTAssertEqual(value & 0x00FF_FFFF, (value & 0xFF) * 0x010101)
+            }
+          }
+        }
       }
     }
   }
 
-  func testTintedSurfacesKeepTheFamilyTintAndMinimalUsesNeutralLevels() {
+  func testDrawnFamiliesKeepDistinctTints() {
     for dark in [false, true] {
-      let material = ThemeFamily.lime.materialColorScheme(isDark: dark, variant: .tinted)
-      let ark = ThemeFamily.lime.arkUIColorScheme(isDark: dark, variant: .tinted)
-      let tinted = MaterialSurfaces(scheme: material, dark: dark, variant: .tinted)
-      let neutral = MaterialSurfaces(scheme: material, dark: dark, variant: .minimal)
-      XCTAssertNotEqual(tinted.surface, neutral.surface)
-      XCTAssertNotEqual(tinted.highest, neutral.highest)
-
-      let tintedArk = ArkUISurfaces(scheme: ark, dark: dark, variant: .tinted)
-      let neutralArk = ArkUISurfaces(scheme: ark, dark: dark, variant: .minimal)
-      XCTAssertNotEqual(tintedArk.page, neutralArk.page)
-      XCTAssertNotEqual(tintedArk.componentSecondary, neutralArk.componentSecondary)
+      for variant in ThemeVariant.allCases {
+        let palettes = ThemeFamily.drawn.map { MaterialPalette.resolve($0, dark: dark, variant: variant) }
+        let pages = ThemeFamily.drawn.map { ArkUISurfaces.resolve($0, dark: dark, variant: variant) }
+        let expected = variant == .tinted ? ThemeFamily.drawn.count : 1
+        XCTAssertEqual(Set(palettes.map { $0.accent.primary }).count, ThemeFamily.drawn.count)
+        XCTAssertEqual(Set(palettes.map { $0.surfaces.page(dark: dark) }).count, expected)
+        XCTAssertEqual(Set(palettes.map { $0.surfaces.row(dark: dark) }).count, expected)
+        XCTAssertEqual(Set(palettes.map { $0.surfaces.navigationBar(dark: dark) }).count, expected)
+        XCTAssertEqual(Set(pages.map { $0.page }).count, expected)
+        XCTAssertEqual(Set(pages.map { $0.componentSecondary }).count, expected)
+      }
     }
   }
 
@@ -168,6 +185,27 @@ final class RendererParityTests: XCTestCase {
     XCTAssertEqual(material.nodes(ComposeKindID.card).count, 1)
   }
 
+  func testThemeGridHasNoExtraSurfaceAndShowsOriginalSeed() throws {
+    let compose = ComposeSession {
+      DazzUIMobile.List {
+        DazzUIMobile.Section("Themes") {
+          DazzUIMobile.ColumnGrid(columns: 2, spacing: 10) {
+            DazzUIMobile.Card(accent: .family(.lime)) {
+              DazzUIMobile.Text("Lime")
+            }
+          }
+        }
+      }.mobileTheme(.cobalt, isDark: false)
+    }
+    let root = try XCTUnwrap(compose.render().root)
+    let columns = root.nodes(ComposeKindID.column)
+    XCTAssertFalse(columns.flatMap(\.modifiers).contains { $0.modifierId == ComposeModifierID.background })
+    let dots = root.nodes(ComposeKindID.spacer).flatMap(\.modifiers)
+      .filter { $0.modifierId == ComposeModifierID.background }
+    XCTAssertEqual(dots.count, 3)
+    XCTAssertEqual(dots.first?.args.first, .color(MaterialPalette.limeLight.seed))
+  }
+
   func testChangingPalettePreservesNativeControlsAndLayout() throws {
     var materialContent: [NativeNode]?
     for family in ThemeFamily.allCases {
@@ -190,24 +228,21 @@ final class RendererParityTests: XCTestCase {
             .mobileTheme(family, isDark: dark, variant: variant, iconPack: .phosphor)
           }
           let material = try XCTUnwrap(compose.render().root?.nodes(ComposeKindID.theme).first)
-          let materialColors = family.materialColorScheme(isDark: dark, variant: variant)
-          XCTAssertEqual(material.prop(ComposePropID.primary), .color(materialColors.primary))
-          XCTAssertEqual(material.prop(ComposePropID.onPrimary), .color(materialColors.onPrimary))
-          XCTAssertEqual(material.prop(ComposePropID.background), material.prop(ComposePropID.surface))
-          assertLevels(material, [
-            (ComposePropID.surface, dark ? 19 : 250),
-            (ComposePropID.surfaceContainerLowest, dark ? 14 : 255),
-            (ComposePropID.surfaceContainerLow, dark ? 27 : 244),
-            (ComposePropID.surfaceContainer, dark ? 32 : 238),
-            (ComposePropID.surfaceContainerHigh, dark ? 42 : 232),
-            (ComposePropID.surfaceContainerHighest, dark ? 53 : 227),
-            (ComposePropID.surfaceVariant, dark ? 71 : 226),
-            (ComposePropID.outline, dark ? 145 : 119),
-            (ComposePropID.outlineVariant, dark ? 71 : 198),
-          ], variant: variant)
-          let card = try XCTUnwrap(material.nodes(ComposeKindID.card).first)
-          XCTAssertEqual(card.prop(ComposePropID.variant), .enumCode(SwiftCompose.CardVariant.outlined.rawValue))
-          XCTAssertEqual(card.nodes(ComposeKindID.listItem).count, 1)
+          let palette = MaterialPalette.resolve(family, dark: dark, variant: variant)
+          let colors = palette.surfaces
+          let accent = palette.accent
+          XCTAssertEqual(material.prop(ComposePropID.primary), .color(accent.primary))
+          XCTAssertEqual(material.prop(ComposePropID.onPrimary), .color(accent.onPrimary))
+          XCTAssertEqual(material.prop(ComposePropID.primaryContainer), .color(accent.primaryContainer))
+          XCTAssertEqual(material.prop(ComposePropID.secondaryContainer), .color(colors.secondaryContainer))
+          XCTAssertEqual(material.prop(ComposePropID.onSecondaryContainer), .color(colors.onSecondaryContainer))
+          XCTAssertEqual(material.prop(ComposePropID.background), .color(colors.page(dark: dark)))
+          XCTAssertEqual(material.prop(ComposePropID.surface), .color(colors.row(dark: dark)))
+          XCTAssertEqual(material.prop(ComposePropID.surfaceContainer), .color(colors.surfaceContainer))
+          XCTAssertEqual(material.prop(ComposePropID.surfaceContainerHighest), .color(colors.surfaceContainerHighest))
+          XCTAssertTrue(material.nodes(ComposeKindID.card).isEmpty)
+          XCTAssertEqual(material.prop(ComposePropID.tertiary), .color(accent.tertiary))
+          XCTAssertEqual(material.prop(ComposePropID.error), .color(accent.error))
           XCTAssertEqual(material.nodes(ComposeKindID.button).count, 1)
           XCTAssertEqual(material.nodes(ComposeKindID.listItem).count, 1)
           XCTAssertEqual(material.nodes(ComposeKindID.flowRow).count, 1)
@@ -373,6 +408,31 @@ final class RendererParityTests: XCTestCase {
     XCTAssertEqual(values, [25])
   }
 
+  func testAndroidNavigationBarUsesItsOwnSurface() throws {
+    for family in ThemeFamily.drawn {
+      for dark in [false, true] {
+        for variant in ThemeVariant.allCases {
+          let session = ComposeSession {
+            DazzUIMobile.MobileTabs(selection: .constant(0)) {
+              DazzUIMobile.MobileTab(id: "catalog", title: "Catalog", icon: .grid) {
+                DazzUIMobile.Text("Catalog")
+              }
+            }.mobileTheme(family, isDark: dark, variant: variant)
+          }
+          defer { session.close() }
+          let root = try XCTUnwrap(session.render().root)
+          let theme = try XCTUnwrap(root.nodes(ComposeKindID.theme).first)
+          let bar = try XCTUnwrap(root.nodes(ComposeKindID.navigationBar).first)
+          let color = try XCTUnwrap(bar.prop(ComposePropID.containerColor))
+          let expected = dark ? ComposePropID.surfaceContainer : ComposePropID.surfaceContainerHigh
+          XCTAssertEqual(color, theme.prop(expected))
+          XCTAssertNotEqual(color, theme.prop(ComposePropID.background))
+          XCTAssertNotEqual(color, theme.prop(ComposePropID.secondaryContainer))
+        }
+      }
+    }
+  }
+
   func testAndroidGalleryEntryNavigationAndControls() throws {
     try exerciseGallery(
       makeComposeSession(),
@@ -433,6 +493,23 @@ final class RendererParityTests: XCTestCase {
     XCTAssertEqual(group.nodes(ArkUIKindID.button).count, 1)
   }
 
+  func testThemeGridDoesNotGetAnotherGroupSurface() throws {
+    let ark = ArkUISession {
+      DazzUIMobile.List {
+        DazzUIMobile.Section("Themes") {
+          DazzUIMobile.ColumnGrid(columns: 2, spacing: 10) {
+            DazzUIMobile.Card(accent: .family(.lime)) {
+              DazzUIMobile.Text("Lime")
+            }
+          }
+        }
+      }.mobileTheme(.cobalt, isDark: false)
+    }
+    let group = try XCTUnwrap(ark.render().root?.nodes(ArkUIKindID.listItemGroup).first)
+    XCTAssertEqual(group.nodes(ArkUIKindID.card).count, 1)
+    XCTAssertFalse(group.modifiers.contains { $0.modifierId == ArkUIModifierID.backgroundColor })
+  }
+
   func testChangingPalettePreservesNativeControlsAndLayout() throws {
     var harmonyContent: [NativeNode]?
     for family in ThemeFamily.allCases {
@@ -456,16 +533,16 @@ final class RendererParityTests: XCTestCase {
           }
           let harmony = try XCTUnwrap(ark.render().root?.nodes(ArkUIKindID.theme).first)
           let arkColors = family.arkUIColorScheme(isDark: dark, variant: variant)
-          XCTAssertEqual(harmony.prop(ArkUIPropID.brand), .color(arkColors.brand))
-          XCTAssertEqual(harmony.prop(ArkUIPropID.fontOnPrimary), .color(arkColors.fontOnPrimary))
-          assertLevels(harmony, [
-            (ArkUIPropID.backgroundPrimary, dark ? 15 : 244),
-            (ArkUIPropID.backgroundSecondary, dark ? 25 : 235),
-            (ArkUIPropID.backgroundTertiary, dark ? 36 : 224),
-            (ArkUIPropID.compBackgroundPrimary, dark ? 32 : 255),
-            (ArkUIPropID.compBackgroundSecondary, dark ? 22 : 232),
-            (ArkUIPropID.compBackgroundTertiary, dark ? 48 : 219),
-          ], variant: variant)
+          let colors = ArkUISurfaces.resolve(family, dark: dark, variant: variant)
+          let accent = MobileAccent(family, dark: dark)
+          XCTAssertEqual(harmony.prop(ArkUIPropID.brand), .color(accent.action))
+          XCTAssertEqual(harmony.prop(ArkUIPropID.fontOnPrimary), .color(accent.onAction))
+          XCTAssertEqual(harmony.prop(ArkUIPropID.backgroundPrimary), .color(colors.page))
+          XCTAssertEqual(harmony.prop(ArkUIPropID.backgroundSecondary), .color(colors.secondary))
+          XCTAssertEqual(harmony.prop(ArkUIPropID.backgroundTertiary), .color(colors.tertiary))
+          XCTAssertEqual(harmony.prop(ArkUIPropID.compBackgroundPrimary), .color(colors.card))
+          XCTAssertEqual(harmony.prop(ArkUIPropID.compBackgroundSecondary), .color(colors.componentSecondary))
+          XCTAssertEqual(harmony.prop(ArkUIPropID.compBackgroundTertiary), .color(colors.componentTertiary))
           let divider: UInt32 = dark ? 0x38FF_FFFF : 0x2400_0000 | (arkColors.fontPrimary & 0x00FF_FFFF)
           XCTAssertEqual(harmony.prop(ArkUIPropID.compDivider), .color(divider))
           let group = try XCTUnwrap(harmony.nodes(ArkUIKindID.listItemGroup).first)
@@ -629,6 +706,25 @@ final class RendererParityTests: XCTestCase {
     XCTAssertEqual(values, [25])
   }
 
+  func testTabBackgroundFollowsSelection() throws {
+    let session = makeArkUISession()
+    func highlightedTabs(_ root: NativeNode) -> [Int] {
+      root.nodes(ArkUIKindID.tabContent).enumerated().compactMap { index, tab in
+        let icon = tab.slots.first { $0.slotId == ArkUISlotID.tabIcon }?.children.first
+        let background = icon?.modifiers.first { $0.modifierId == ArkUIModifierID.backgroundColor }
+        guard case let .color(color) = background?.args.first, color >> 24 != 0 else { return nil }
+        return index
+      }
+    }
+
+    let initial = try XCTUnwrap(session.render().root)
+    XCTAssertEqual(highlightedTabs(initial), [0])
+    let tabs = try XCTUnwrap(initial.nodes(ArkUIKindID.tabs).first)
+    try tabs.send(ArkUIPropID.onChange, .int(3), to: session)
+    _ = session.render()
+    XCTAssertEqual(highlightedTabs(try XCTUnwrap(session.currentRoot)), [3])
+  }
+
   func testHarmonyGalleryEntryNavigationAndControls() throws {
     try exerciseGallery(
       makeArkUISession(),
@@ -646,6 +742,38 @@ final class RendererParityTests: XCTestCase {
     )
   }
   #endif
+
+  func testCatalogSearchPrioritizesResultsAndRestoresSummary() throws {
+    #if DAZZ_PROBE_COMPOSE
+    let session = makeComposeSession()
+    let kind = ComposeKindID.searchBar
+    let change = ComposePropID.onQueryChange
+    #else
+    let session = makeArkUISession()
+    let kind = ArkUIKindID.search
+    let change = ArkUIPropID.onChange
+    #endif
+    let host = NativeHeadlessHost(hostSchema: session.schema)
+    func update() throws -> NativeNode {
+      try host.applyBatchJSON(session.encodeBatchJSON(session.render()))
+      XCTAssertEqual(host.root, session.currentRoot)
+      return try XCTUnwrap(host.root)
+    }
+
+    var root = try update()
+    let searchID = try XCTUnwrap(root.nodes(kind).first).nodeId
+    for query in ["  BUTTON  ", "zznomatch", " ", ""] {
+      let search = try XCTUnwrap(root.nodes(kind).first)
+      try search.send(change, .string(query), to: session)
+      root = try update()
+      XCTAssertEqual(root.nodes(kind).first?.nodeId, searchID)
+      let unfiltered = query == " " || query.isEmpty
+      XCTAssertEqual(root.contains("10 Modules"), unfiltered)
+      XCTAssertEqual(root.contains("Menus & Links"), unfiltered)
+      XCTAssertEqual(root.contains("Buttons"), query != "zznomatch")
+      XCTAssertEqual(root.contains("No matching components"), query == "zznomatch")
+    }
+  }
 
   private func exerciseGallery(
     _ session: any SessionBinding,

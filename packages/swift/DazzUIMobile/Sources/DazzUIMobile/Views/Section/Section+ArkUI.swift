@@ -21,11 +21,22 @@ private struct ArkUISectionElement: ArkUIElement {
     ArkUIKindID.swipeRow,
   ]
 
+  // A grid in a List lays out its cards in ordinary rows and columns.
+  private static func ownsSurface(_ node: NativeNode) -> Bool {
+    if selfOwnedSurfaceKinds.contains(node.kindId) { return true }
+    switch node.kindId {
+    case ArkUIKindID.column, ArkUIKindID.row:
+      return node.children.contains(where: ownsSurface)
+    default:
+      return false
+    }
+  }
+
   func emit(into builder: NativeTreeBuilder) -> [NativeNode] {
     let context = ArkUIRenderContext.current
     if context.insideList {
       let rawContentNodes = content.emit(into: builder)
-      let hasOwnSurface = rawContentNodes.contains { Self.selfOwnedSurfaceKinds.contains($0.kindId) }
+      let hasOwnSurface = rawContentNodes.contains(where: Self.ownsSurface)
       let grouped = !rawContentNodes.isEmpty && !hasOwnSurface
       let onlyListRows = grouped && rawContentNodes.allSatisfy { $0.kindId == ArkUIKindID.listItem }
 
@@ -35,32 +46,28 @@ private struct ArkUISectionElement: ArkUIElement {
         if !onlyListRows { modifier = modifier.padding(16) }
       }
       var props: [NativeProp] = [
-        NativeProp(propId: ArkUIPropID.space, value: .double(onlyListRows ? 0 : 8)),
+        NativeProp(propId: ArkUIPropID.space, value: .double(onlyListRows ? 0 : 12)),
       ]
-      if let header {
-        props.append(NativeProp(propId: ArkUIPropID.header, value: .string(header)))
+      // ArkUI paints the group background behind its header as well as its rows.
+      // Keep captions outside filled groups so the card insets apply only to controls.
+      var nodes: [NativeNode] = []
+      if let header, !header.isEmpty {
+        if grouped {
+          nodes += caption(header, isHeader: true, context: context, into: builder)
+        } else {
+          props.append(NativeProp(propId: ArkUIPropID.header, value: .string(header)))
+        }
       }
-      let groupNode = builder.emitNode(
+      nodes.append(builder.emitNode(
         kindId: ArkUIKindID.listItemGroup,
         props: props,
         modifiers: modifier.chain,
-        buildChildren: {
-          var groupChildren = rawContentNodes
-          if let footer, !footer.isEmpty {
-            let footerItem = SwiftArkUI.ListItem {
-              SwiftArkUI.Text(
-                footer,
-                fontSize: 12,
-                fontColor: context.scheme.fontSecondary,
-                modifier: .empty.padding(horizontal: 4, vertical: 2)
-              )
-            }.emit(into: builder)
-            groupChildren.append(contentsOf: footerItem)
-          }
-          return groupChildren
-        }
-      )
-      return [groupNode]
+        buildChildren: { rawContentNodes }
+      ))
+      if let footer, !footer.isEmpty {
+        nodes += caption(footer, isHeader: false, context: context, into: builder)
+      }
+      return nodes
     }
 
     return SwiftArkUI.Column(space: 8, alignItems: .start, modifier: .empty.widthPercent(100)) {
@@ -69,12 +76,27 @@ private struct ArkUISectionElement: ArkUIElement {
           header,
           fontSize: 14,
           fontWeight: .medium,
-          fontColor: context.scheme.fontEmphasize
+          fontColor: context.accent.action
         )
       }
       content
       if let footer, !footer.isEmpty {
         SwiftArkUI.Text(footer, fontSize: 12, fontColor: context.scheme.fontSecondary)
+      }
+    }.emit(into: builder)
+  }
+
+  private func caption(
+    _ text: String, isHeader: Bool, context: ArkUIRenderContext, into builder: NativeTreeBuilder
+  ) -> [NativeNode] {
+    SwiftArkUI.ListItem {
+      SwiftArkUI.Row(modifier: .empty.widthPercent(100).padding(horizontal: 12)) {
+        SwiftArkUI.Text(
+          text,
+          fontSize: isHeader ? 14 : 12,
+          fontWeight: isHeader ? .medium : .normal,
+          fontColor: context.scheme.fontSecondary
+        )
       }
     }.emit(into: builder)
   }

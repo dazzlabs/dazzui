@@ -7,7 +7,7 @@ extension ListRow: View {
     let mod: ComposeModifier = onTap.map { ComposeModifier.empty.fillMaxWidth().clickable($0) }
       ?? .empty.fillMaxWidth()
     SwiftCompose.ListItem(
-      modifier: mod,
+      modifier: mod.clipRounded(4),
       headlineContent: {
         SwiftCompose.Text(title)
       },
@@ -20,7 +20,12 @@ extension ListRow: View {
       },
       leadingContent: {
         if let leadingIcon {
-          composeVectorIcon(leadingIcon, size: 24, tone: .accent, description: nil, context: context)
+          SwiftCompose.Box(
+            modifier: .empty.clipRounded(12).background(context.surfaces.secondaryContainer).padding(8)
+          ) {
+            composeVectorIcon(leadingIcon, size: 20, tone: nil, description: nil, context: context,
+              tint: context.surfaces.onSecondaryContainer)
+          }
         } else {
           EmptyComposeElement()
         }
@@ -34,8 +39,6 @@ extension ListRow: View {
           )
         } else if let trailingText, !trailingText.isEmpty {
           SwiftCompose.Text(trailingText)
-        } else if onTap != nil {
-          composeVectorIcon(.chevronRight, size: 18, tone: .neutral, description: nil, context: context)
         } else {
           EmptyComposeElement()
         }

@@ -44,29 +44,113 @@ final class PaletteTests: XCTestCase {
     }
   }
 
-  func testGroupedCanvasKeepsDarkRowsDistinctAcrossFamilies() throws {
-    for family in ThemeFamily.allCases {
+  func testGroupedCanvasSeparatesNativeRowsAndPreservesFamilyTint() throws {
+    for appearance in [ColorScheme.light, .dark] {
       for variant in ThemeVariant.allCases {
-        let light = family.palette(for: .light, variant: variant)
-        XCTAssertEqual(light.grouped, light.colorCanvas)
-        let dark = family.palette(for: .dark, variant: variant)
-        let canvas = try XCTUnwrap(dark.colorCanvas.cgColor?.components)
-        let grouped = try XCTUnwrap(dark.grouped.cgColor?.components)
-        guard canvas.count == 4, grouped.count == 4 else {
-          XCTFail("Expected sRGB canvas for \(family.rawValue)")
-          continue
+        let palettes = ThemeFamily.drawn.map { $0.mobilePalette(for: appearance, variant: variant) }
+        XCTAssertEqual(Set(palettes.map { $0.grouped }).count, variant == .tinted ? 6 : 1)
+        for p in palettes {
+          let channels = try XCTUnwrap(p.grouped.cgColor?.components)
+          XCTAssertEqual(channels.count, 4)
+          let mean = channels.prefix(3).reduce(0, +) / 3
+          XCTAssertLessThan(mean, appearance == .dark ? 0.07 : 0.97)
+          if appearance == .light { XCTAssertGreaterThan(mean, 0.9) }
         }
-        let peak = try XCTUnwrap(canvas.prefix(3).max())
-        let adjustedPeak = try XCTUnwrap(grouped.prefix(3).max())
-        XCTAssertEqual(adjustedPeak, min(peak, 18 / 255), accuracy: 0.0001, family.rawValue)
-        for channel in 0..<3 {
-          XCTAssertEqual(grouped[channel] * peak, canvas[channel] * adjustedPeak, accuracy: 0.00001)
-        }
-        XCTAssertEqual(grouped[3], canvas[3])
       }
     }
-    let lime = ThemeFamily.lime.palette(for: .dark)
-    XCTAssertEqual(lime.grouped, lime.colorCanvas)
+  }
+
+  func testNativeTextContrast() {
+    func luminance(_ c: UInt32) -> Double {
+      func linear(_ shift: Int) -> Double {
+        let v = Double((c >> shift) & 255) / 255
+        return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+      }
+      return linear(16) * 0.2126 + linear(8) * 0.7152 + linear(0) * 0.0722
+    }
+    func check(_ bg: UInt32, _ fg: UInt32, _ name: String, minimum: Double = 4.5) {
+      let a = luminance(bg) + 0.05
+      let b = luminance(fg) + 0.05
+      XCTAssertGreaterThanOrEqual(max(a, b) / min(a, b), minimum, "\(name) \(String(bg, radix: 16)) \(String(fg, radix: 16))")
+    }
+    for dark in [false, true] {
+      let status = MobileStatusColors(dark: dark)
+      for pair in [status.info, status.success, status.warning, status.danger] {
+        check(pair.container, pair.content, "Badge")
+      }
+      for family in ThemeFamily.drawn {
+        let accent = MobileAccent(family, dark: dark)
+        check(accent.action, accent.onAction, family.rawValue)
+        check(accent.brandSoft, accent.action, family.rawValue, minimum: 3)
+        check(accent.container, accent.onContainer, family.rawValue)
+        for variant in ThemeVariant.allCases {
+          let palette = MaterialPalette.resolve(family, dark: dark, variant: variant)
+          let m = palette.surfaces
+          let ink = palette.accent
+          let h = ArkUISurfaces.resolve(family, dark: dark, variant: variant)
+          check(m.secondaryContainer, m.onSecondaryContainer, family.rawValue)
+          check(ink.primary, ink.onPrimary, family.rawValue)
+          check(ink.primaryContainer, ink.onPrimaryContainer, family.rawValue)
+          check(ink.errorContainer, ink.onErrorContainer, family.rawValue)
+          check(ink.tertiaryContainer, ink.onTertiaryContainer, family.rawValue)
+          for background in [m.page(dark: dark), m.row(dark: dark), m.surfaceContainerHighest] {
+            check(background, m.onSurface, family.rawValue)
+            check(background, m.onSurfaceVariant, family.rawValue)
+            check(background, ink.primary, family.rawValue)
+          }
+          check(h.card, accent.action, family.rawValue)
+          check(h.page, accent.action, family.rawValue)
+          let grouped = family.groupedBackground(dark: dark, variant: variant)
+          let apple = family.mobilePalette(for: dark ? .dark : .light, variant: variant)
+          XCTAssertEqual(apple.accent, Color(argb: accent.action), family.rawValue)
+          check(grouped, accent.action, family.rawValue)
+        }
+      }
+    }
+  }
+
+  func testAndroidUsesTheSameSeedInBothVariants() {
+    for family in ThemeFamily.drawn {
+      for dark in [false, true] {
+        let tinted = MaterialPalette.resolve(family, dark: dark, variant: .tinted)
+        let minimal = MaterialPalette.resolve(family, dark: dark, variant: .minimal)
+        let seed = family.materialColorScheme(isDark: family == .lime).primary
+        XCTAssertEqual(tinted.seed, seed)
+        XCTAssertEqual(minimal.seed, seed)
+        XCTAssertEqual(tinted.accent, minimal.accent)
+        XCTAssertNotEqual(tinted.surfaces, minimal.surfaces)
+      }
+    }
+  }
+
+  func testTintedPagesStayMutedAndKeepTheirFamilyColours() {
+    for dark in [false, true] {
+      for family in ThemeFamily.drawn {
+        let page = MaterialPalette.resolve(family, dark: dark, variant: .tinted).surfaces.page(dark: dark)
+        let r = Int(page >> 16 & 255)
+        let g = Int(page >> 8 & 255)
+        let b = Int(page & 255)
+        if !dark {
+          // Keep the canvas below bright off-white and limit large areas of saturated colour.
+          XCTAssertLessThanOrEqual(max(r, g, b), 250, family.rawValue)
+          XCTAssertLessThanOrEqual(max(r, g, b) - min(r, g, b), 28, family.rawValue)
+        }
+        switch family {
+        case .lime:
+          // A muted green can have equal red and blue at very low tones.
+          XCTAssertGreaterThan(g, max(r, b))
+          XCTAssertLessThanOrEqual(abs(r - b), 8)
+        case .cobalt: XCTAssertTrue(b > g && g > r)
+        case .frost: XCTAssertTrue(b >= g && g > r)
+        case .graphite:
+          XCTAssertTrue(b >= g && g >= r)
+          XCTAssertLessThanOrEqual(b - r, 7)
+        case .ember: XCTAssertTrue(r > g && g > b)
+        case .nocturne: XCTAssertTrue(b > r && r > g)
+        default: XCTFail("Missing hue check for \(family.rawValue)")
+        }
+      }
+    }
   }
 
   func testLimeChangesItsAccentRampInDarkMode() {
@@ -170,6 +254,7 @@ final class PaletteTests: XCTestCase {
       let lightSwatch = family.swatchColors(for: .light)
       let darkSwatch = family.swatchColors(for: .dark)
       XCTAssertNotEqual(lightSwatch, darkSwatch, family.rawValue)
+      XCTAssertEqual(lightSwatch.accent, family.mobilePalette(for: .light, variant: .tinted).accent)
       XCTAssertEqual(
         family.swatchColors(for: .system, systemColorScheme: .dark),
         darkSwatch

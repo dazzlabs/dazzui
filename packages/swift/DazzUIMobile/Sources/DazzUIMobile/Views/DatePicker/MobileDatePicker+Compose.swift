@@ -12,7 +12,7 @@ extension MobileDatePicker: View {
           summary,
           fontSize: 14,
           fontWeight: .medium,
-          color: context.scheme.onSurfaceVariant
+          color: context.surfaces.onSurfaceVariant
         )
       }
       SwiftCompose.DatePicker(

@@ -123,21 +123,8 @@ public extension Palette {
   /// Translucent chrome surface for floating tab bars and navigation bars.
   var floatingChrome: Color { colorSurfaceChrome }
 
-  /// Keep the canvas below the native dark grouped row, even for imported
-  /// palettes with a mid-grey background. Generated colours use sRGB.
-  var grouped: Color {
-    guard isDark, let rgba = colorCanvas.cgColor?.components, rgba.count == 4 else {
-      return colorCanvas
-    }
-    let peak = max(rgba[0], rgba[1], rgba[2])
-    let limit: CGFloat = 18 / 255
-    guard peak > limit else { return colorCanvas }
-    let scale = limit / peak
-    return Color(
-      .sRGB, red: Double(rgba[0] * scale), green: Double(rgba[1] * scale),
-      blue: Double(rgba[2] * scale), opacity: Double(rgba[3])
-    )
-  }
+  /// The theme's grouped canvas, separate from SwiftUI's system row material.
+  var grouped: Color { colorSurfaceGrouped }
 
   /// Grouped list row background (`colorSurfaceMuted`).
   var cell: Color { colorSurfaceMuted }
@@ -214,6 +201,35 @@ public extension Palette {
   }
 }
 
+extension ThemeFamily {
+  func mobilePalette(for appearance: ColorScheme, variant: ThemeVariant) -> Palette {
+    var result = palette(for: appearance, variant: variant)
+    let dark = appearance == .dark
+    result.colorSurfaceGrouped = Color(argb: groupedBackground(dark: dark, variant: variant))
+    if self == .lime && !dark {
+      let lime = MobileAccent(self, dark: dark)
+      var shades = result.colorPrimary.shades
+      shades[result.nativeTintShade] = Color(argb: lime.action)
+      result.colorPrimary = ColorSwatch(shades)
+      result.colorOnAccent = Color(argb: lime.onAction)
+    }
+    return result
+  }
+
+  // SwiftUI owns the row material. Only the exposed grouped canvas is tinted.
+  func groupedBackground(dark: Bool, variant: ThemeVariant) -> UInt32 {
+    switch variant == .tinted ? self : nil {
+    case .lime: return dark ? 0xFF0A0E06 : 0xFFF1F4E9
+    case .cobalt: return dark ? 0xFF070C14 : 0xFFEDF2FA
+    case .frost: return dark ? 0xFF050F10 : 0xFFEBF4F3
+    case .graphite: return dark ? 0xFF0B0B0E : 0xFFF1F1F5
+    case .ember: return dark ? 0xFF130B08 : 0xFFFAF0EA
+    case .nocturne: return dark ? 0xFF0C0914 : 0xFFF5F2FA
+    default: return dark ? 0xFF000000 : 0xFFF2F2F7
+    }
+  }
+}
+
 public extension ThemeFamily {
   /// Resolve the palette for an ``AppearanceMode``, falling back to
   /// `systemColorScheme` when `mode` is `.system`.
@@ -230,7 +246,7 @@ public extension ThemeFamily {
     for colorScheme: ColorScheme,
     variant: ThemeVariant = .tinted
   ) -> ThemeSwatchColors {
-    palette(for: colorScheme, variant: variant).swatchColors
+    mobilePalette(for: colorScheme, variant: variant).swatchColors
   }
 
   /// Swatch colour roles for this family under an ``AppearanceMode``.
@@ -239,11 +255,7 @@ public extension ThemeFamily {
     systemColorScheme: ColorScheme,
     variant: ThemeVariant = .tinted
   ) -> ThemeSwatchColors {
-    palette(
-      for: mode,
-      systemColorScheme: systemColorScheme,
-      variant: variant
-    ).swatchColors
+    swatchColors(for: mode.colorScheme ?? systemColorScheme, variant: variant)
   }
 }
 #endif

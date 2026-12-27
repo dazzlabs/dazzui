@@ -23,20 +23,32 @@ private struct ListRowBody: SwiftUI.View {
   let onTap: (() -> Void)?
   @Environment(\.mobileIconPack) private var iconPack
 
+  @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 22
+
+  private var labels: some SwiftUI.View {
+    SwiftUI.VStack(alignment: .leading, spacing: 2) {
+      SwiftUI.Text(title)
+        .foregroundStyle(.primary)
+      if let subtitle, !subtitle.isEmpty {
+        SwiftUI.Text(subtitle)
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+      }
+    }
+  }
+
   var body: some SwiftUI.View {
     let rowContent = SwiftUI.HStack {
       if let leadingIcon {
-        MobileVectorIconView(name: leadingIcon, size: 20, pack: iconPack)
-          .foregroundStyle(.tint)
-      }
-      SwiftUI.VStack(alignment: .leading) {
-        SwiftUI.Text(title)
-          .foregroundStyle(.primary)
-        if let subtitle, !subtitle.isEmpty {
-          SwiftUI.Text(subtitle)
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
+        SwiftUI.Label {
+          labels
+        } icon: {
+          MobileVectorIconView(name: leadingIcon, size: iconSize, pack: iconPack)
+            .foregroundStyle(.tint)
+            .accessibilityHidden(true)
         }
+      } else {
+        labels
       }
       SwiftUI.Spacer()
       if let trailingText, !trailingText.isEmpty {

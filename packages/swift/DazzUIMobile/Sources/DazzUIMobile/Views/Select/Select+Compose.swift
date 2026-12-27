@@ -9,7 +9,7 @@ extension Select: View {
       options: options,
       selection: $selection,
       enabled: context.isEnabled,
-      labelColor: context.scheme.onSurfaceVariant
+      labelColor: context.surfaces.onSurfaceVariant
     )
   }
 }

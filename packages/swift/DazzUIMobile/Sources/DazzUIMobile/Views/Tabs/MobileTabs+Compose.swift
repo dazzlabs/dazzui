@@ -32,14 +32,16 @@ extension MobileTabs: View {
         )
       },
       bottomBar: {
-        SwiftCompose.NavigationBar {
+        SwiftCompose.NavigationBar(
+          containerColor: context.surfaces.navigationBar(dark: context.isDark)
+        ) {
           SwiftCompose.ComposeGroup(
             tabs.enumerated().map { idx, tab in
               SwiftCompose.NavigationBarItem(
                 selected: idx == clampedIndex,
                 onClick: { choice.select(idx) },
                 icon: {
-                  composeVectorIcon(tab.icon, size: 22, tone: nil, description: tab.title, context: context)
+                  composeVectorIcon(tab.icon, size: 24, tone: nil, description: nil, context: context)
                 },
                 label: {
                   SwiftCompose.Text(tab.title)

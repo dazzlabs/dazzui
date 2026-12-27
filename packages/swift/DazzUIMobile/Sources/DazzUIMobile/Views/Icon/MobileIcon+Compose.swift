@@ -6,10 +6,11 @@ func composeVectorIcon(
   size: Double,
   tone: MobileTone?,
   description: String?,
-  context: ComposeRenderContext
+  context: ComposeRenderContext,
+  tint: UInt32? = nil
 ) -> SwiftCompose.VectorIcon {
   let glyph = MobileVectorGlyph.resolve(name, pack: context.iconPack)
-  let explicitColor = tone.map { context.toneColor($0) }
+  let explicitColor = tint ?? tone.map { context.toneColor($0) }
   if glyph.isStroked {
     return SwiftCompose.VectorIcon(
       svgPath: glyph.svgPath,

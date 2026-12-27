@@ -16,10 +16,19 @@ extension Card: View {
             alignItems: .center,
             modifier: .empty.widthPercent(100).height(18)
           ) {
-            SwiftArkUI.Divider(
-              color: context.cardAccent(accent),
-              modifier: .empty.weight(1)
-            )
+            if case .family(let family) = accent {
+              let colors = MobileAccent(family, dark: context.isDark)
+              let surface = ArkUISurfaces.resolve(family, dark: context.isDark, variant: context.variant)
+              swatch(colors.action)
+              swatch(colors.brandSoft)
+              swatch(surface.componentTertiary)
+              SwiftArkUI.Row(modifier: .empty.weight(1)) {}
+            } else {
+              SwiftArkUI.Divider(
+                color: context.cardAccent(accent),
+                modifier: .empty.weight(1)
+              )
+            }
             if selected {
               arkUIVectorIcon(.check, size: 18, tone: .accent, description: "Selected", context: context)
             }
@@ -30,6 +39,10 @@ extension Card: View {
         content
       }
     }
+  }
+
+  private func swatch(_ color: UInt32) -> SwiftArkUI.Row {
+    SwiftArkUI.Row(modifier: .empty.width(16).height(16).backgroundColor(color).borderRadius(8)) {}
   }
 
   private var mappedVariant: SwiftArkUI.CardVariant {

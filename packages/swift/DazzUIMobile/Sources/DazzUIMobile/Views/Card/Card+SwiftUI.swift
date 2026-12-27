@@ -3,11 +3,12 @@ import SwiftUI
 
 extension Card: SwiftUI.View {
   public var body: some SwiftUI.View {
-    CardBody(selected: selected, accent: accent, onTap: onTap, content: content)
+    CardBody(variant: variant, selected: selected, accent: accent, onTap: onTap, content: content)
   }
 }
 
 private struct CardBody<Content: SwiftUI.View>: SwiftUI.View {
+  let variant: CardVariant
   let selected: Bool
   let accent: CardAccent?
   let onTap: (() -> Void)?
@@ -15,7 +16,6 @@ private struct CardBody<Content: SwiftUI.View>: SwiftUI.View {
 
   @Environment(\.mobilePalette) private var palette
   @Environment(\.colorScheme) private var colorScheme
-  @Environment(\.mobileThemeVariant) private var themeVariant
   @Environment(\.mobileIconPack) private var iconPack
   @Environment(\.mobileInsideList) private var insideList
 
@@ -24,7 +24,14 @@ private struct CardBody<Content: SwiftUI.View>: SwiftUI.View {
       if accent != nil || selected {
         SwiftUI.HStack {
           if let accent {
-            Circle().fill(accentColor(accent)).frame(width: 10, height: 10)
+            if case .family(let family) = accent {
+              let colors = MobileAccent(family, dark: colorScheme == .dark)
+              Circle().fill(Color(argb: colors.action)).frame(width: 16, height: 16)
+              Circle().fill(Color(argb: colors.container)).frame(width: 16, height: 16)
+              Circle().fill(Color(argb: colors.brandSoft)).frame(width: 16, height: 16)
+            } else if case .tone(let tone) = accent {
+              Circle().fill(palette.ink(for: tone)).frame(width: 10, height: 10)
+            }
           }
           SwiftUI.Spacer()
           if selected {
@@ -40,27 +47,36 @@ private struct CardBody<Content: SwiftUI.View>: SwiftUI.View {
     .frame(maxWidth: .infinity, alignment: .leading)
 
     if let onTap {
-      SwiftUI.Button(action: onTap) {
-        if insideList {
-          inner
-        } else {
-          GroupBox { inner }
-        }
-      }
-      .buttonStyle(.plain)
-    } else if insideList {
-      inner
+      SwiftUI.Button(action: onTap) { surface(inner) }
+        .buttonStyle(.plain)
     } else {
-      GroupBox { inner }
+      surface(inner)
     }
   }
 
-  private func accentColor(_ accent: CardAccent) -> Color {
-    switch accent {
-    case .family(let family):
-      return family.palette(for: colorScheme, variant: themeVariant).accent
-    case .tone(let tone):
-      return palette.ink(for: tone)
+  @SwiftUI.ViewBuilder
+  private func surface(_ inner: some SwiftUI.View) -> some SwiftUI.View {
+    if insideList {
+      inner
+    } else {
+      #if os(iOS)
+      let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+      let fill = colorScheme == .dark ? Color(argb: 0xFF1C_1C1E) : .white
+      inner
+        .padding()
+        .background(fill, in: shape)
+        .overlay {
+          if selected {
+            shape.strokeBorder(palette.accent, lineWidth: 2)
+          } else if variant == .outlined {
+            shape.strokeBorder(.primary.opacity(0.08), lineWidth: 0.5)
+          }
+        }
+        .shadow(color: .black.opacity(variant == .elevated ? 0.08 : 0), radius: 6, y: 2)
+        .contentShape(shape)
+      #else
+      GroupBox { inner }
+      #endif
     }
   }
 }

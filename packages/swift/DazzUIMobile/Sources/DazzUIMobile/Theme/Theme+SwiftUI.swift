@@ -53,10 +53,7 @@ private struct MobileThemeModifier: ViewModifier {
 
   func body(content: Content) -> some View {
     let resolvedScheme = colorScheme ?? systemColorScheme
-    let palette = family.palette(
-      for: resolvedScheme,
-      variant: variant
-    )
+    let palette = family.mobilePalette(for: resolvedScheme, variant: variant)
     let themed = content
       .environment(\.mobilePalette, palette)
       .environment(\.mobileThemeVariant, variant)

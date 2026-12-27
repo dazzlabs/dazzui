@@ -3,12 +3,12 @@ import SwiftArkUI
 
 extension SwipeRow: View {
   public var body: some View {
-    let scheme = ArkUIRenderContext.current.scheme
+    let context = ArkUIRenderContext.current
     SwiftArkUI.SwipeRow(
       startLabel: startLabel,
       endLabel: endLabel,
-      startColor: scheme.brand,
-      endColor: scheme.alert,
+      startColor: context.accent.action,
+      endColor: context.scheme.alert,
       onStartAction: onStart,
       onEndAction: onEnd
     ) {

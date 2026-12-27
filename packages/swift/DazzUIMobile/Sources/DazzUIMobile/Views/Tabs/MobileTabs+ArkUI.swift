@@ -7,7 +7,7 @@ extension MobileTabs: View {
     let choice = MobilePickerSelection(count: tabs.count, selected: selection) { selection = $0 }
     SwiftArkUI.Tabs(index: choice.index ?? 0, barPosition: .end, onChange: choice.select) {
       SwiftArkUI.ArkUIGroup(
-        tabs.map { tab in
+        tabs.enumerated().map { index, tab in
           let dest = tab.destination
           let activeTitle = dest?.title ?? tab.title
           let largeTitle = dest?.largeTitle ?? tab.largeTitle
@@ -16,7 +16,13 @@ extension MobileTabs: View {
           return SwiftArkUI.TabContent(
             tabLabel: tab.title,
             tabIcon: {
-              arkUIVectorIcon(tab.icon, size: 22, tone: nil, description: tab.title, context: context)
+              SwiftArkUI.Row(
+                modifier: .empty.padding(horizontal: 10, vertical: 2)
+                  .backgroundColor(choice.index == index ? context.accent.brandSoft : 0)
+                  .borderRadius(12)
+              ) {
+                arkUIVectorIcon(tab.icon, size: 22, tone: nil, description: tab.title, context: context)
+              }
             },
             content: {
               SwiftArkUI.Navigation(

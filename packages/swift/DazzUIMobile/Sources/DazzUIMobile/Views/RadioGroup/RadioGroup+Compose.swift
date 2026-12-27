@@ -16,7 +16,7 @@ extension RadioGroup: View {
           label,
           fontSize: 13,
           fontWeight: .medium,
-          color: context.scheme.onSurfaceVariant
+          color: context.surfaces.onSurfaceVariant
         )
       }
       SwiftCompose.ComposeGroup(

@@ -57,7 +57,7 @@ extension Button: View {
       switch style {
       case .filled:
         modifier = modifier
-          .backgroundColor(context.scheme.brand)
+          .backgroundColor(context.accent.action)
           .borderRadius(999)
           .padding(horizontal: 16, vertical: 10)
       case .tonal:
@@ -67,7 +67,7 @@ extension Button: View {
           .padding(horizontal: 16, vertical: 10)
       case .outlined:
         modifier = modifier
-          .border(width: 1, color: context.surfaces.divider)
+          .border(width: 1, color: context.divider)
           .borderRadius(999)
           .padding(horizontal: 16, vertical: 10)
       case .plain:

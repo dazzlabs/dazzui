@@ -48,7 +48,9 @@ Sources/DazzUIMobile/
     Generated/            ds-generated Colors, Palette, ThemeFamily, NativeColorSchemes
     AppearanceMode.swift  system / light / dark mode
     ColorSwatch.swift     SwiftUI shade ramp storage
-    MobileSurfaces.swift  Material 3 and ArkUI surface level projections
+    MaterialPalette.swift Android colour roles and family selection
+    MaterialPaletteData.swift  Generated Android Material palettes
+    MobileSurfaces.swift  ArkUI surfaces, shared accents and status colours
     MobileTone.swift      semantic emphasis tones + ThemeFamily.drawn
     PaletteSemantics.swift SwiftUI Palette derived roles and swatch colors
     Theme+SwiftUI.swift   .mobileTheme / .mobileGroupedList / .mobileBackground
@@ -62,7 +64,7 @@ type directly (`Toggle`, `Button`, `ButtonRole`, `Text`, `VStack`, `HStack`,
 `HorizontalAlignment`, `List`, `Section`, `Slider`, `Stepper`,
 `DisclosureGroup`, `ForEach`, `Group`, `Spacer`, `Divider`). Cross-platform
 semantic views (`Checkbox`, `RadioGroup`, `SegmentedPicker`, `Select`,
-`FilterChip`, `TextInput`, `TextArea`, `SearchField`, `MobileDatePicker`,
+`FilterChip`, `TextInput`, `TextArea`, `SearchField`, `SearchableList`, `MobileDatePicker`,
 `MobileColorPicker`, `ActionMenu`, `InfoPopover`, `WebLink`, `Badge`, `Card`,
 `ProgressIndicator`, `ListRow`, `Flow`, `ColumnGrid`, `AdaptiveGrid`,
 `PullToRefresh`, `SwipeRow`, `NavigationPage`, `MobileTabs`, `MobileIcon`,
@@ -81,7 +83,35 @@ For migrating from the legacy `DazzMobileNode` / `Unified/` API, see
 
 Cobalt (`.cobalt`), Lime (`.lime`), Frost (`.frost`), Graphite (`.graphite`),
 Ember (`.ember`), and Nocturne (`.nocturne`) each have light and dark palettes,
-alongside imported Omarchy theme families.
+alongside imported Omarchy theme families. The six Gallery families provide
+platform-specific surfaces for Tinted and neutral surfaces for Minimal.
+Both variants keep the family action colour. Light Lime darkens the accent
+for legibility on light backgrounds.
+
+Android uses Material Tonal Spot (2025 phone spec, standard contrast) with
+DazzUI seed palettes. Each family uses its light primary from ds, except
+Lime which uses its yellow-green dark primary. Surface chroma scales with the
+seed within a muted range. Tinted uses cooler background hues and reduces
+light surface tones by 2.5 HCT points while keeping the relative spacing
+between page, rows and navigation. The action hue follows the seed. These palettes
+are bundled with the app, independent of the device wallpaper. The first dot
+on each theme card shows the seed, followed by primary and primaryContainer.
+Minimal keeps the same action colours and uses achromatic secondary and
+surface roles. Imported families retain their ds actions on neutral surfaces.
+
+After changing the ds colours, refresh the Android tables from this package
+with Node 22.15+ or 24+. The colour utility is only needed for generation.
+
+```sh
+tools=$(mktemp -d)
+npm install --prefix "$tools" --ignore-scripts @material/material-color-utilities@0.4.0
+node Scripts/material-palettes.mjs "$tools"
+node Scripts/material-palettes.mjs "$tools" --check
+```
+
+ArkUI separates page and component
+backgrounds and uses a soft brand colour for list icons and selected tabs.
+In the example, open Themes to compare swatches and preview a native sheet.
 
 On Apple platforms, `.mobileTheme` applies the selected action colour through
 SwiftUI's `.tint` and publishes the palette and variant through
@@ -134,6 +164,8 @@ separate isolated temporary packages (`DAZZ_PROBE_COMPOSE` and
 `DAZZ_PROBE_ARKUI`) against a CrossSwift checkout providing `CrossUICore`,
 `CrossUIBridge`, `SwiftCompose`, and `SwiftArkUI` (preventing symbol
 collisions between backends and keeping CrossSwift out of `Package.swift`).
+The Android backend requires SwiftCompose `NavigationBar(containerColor:)`.
+See [the tested CrossSwift revision](MIGRATION.md#required-merge--release-order-for-remote-ci).
 
 React geometry conformance does not apply: native component rendering is
 deliberately owned by the OS.

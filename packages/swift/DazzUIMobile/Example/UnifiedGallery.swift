@@ -732,21 +732,26 @@ private struct CatalogTabView: View {
       set: { state.setSearchQuery($0) }
     )
 
-    List(spacing: 14, scrollKey: "catalog") {
-      SearchField(text: queryBinding, placeholder: "Search components")
-
-      Card(variant: .filled) {
-        HStack(spacing: 8) {
-          MobileIcon(.palette, size: 18, tone: .accent)
-          Text("DazzUI Mobile").mobileStyle(.headline)
-          Spacer()
-          Badge(state.family.displayName, tone: .accent)
-        }
-        Text(state.themeSummary).mobileStyle(.subheadline)
-        Text("Icons: \(state.iconPack.displayName) · \(state.lastAction)").mobileStyle(.caption)
-        HStack(spacing: 8) {
-          Badge("\(UnifiedCatalogPage.allCases.count) Modules", tone: .info)
-          Badge("Taps: \(state.tapCount)", tone: .success)
+    SearchableList(
+      text: queryBinding,
+      placeholder: "Search components",
+      spacing: 14,
+      scrollKey: "catalog"
+    ) {
+      if state.searchQuery.trimmingWhitespace().isEmpty {
+        Card(variant: .filled) {
+          HStack(spacing: 8) {
+            MobileIcon(.palette, size: 18, tone: .accent)
+            Text("DazzUI Mobile").mobileStyle(.headline)
+            Spacer()
+            Badge(state.family.displayName, tone: .accent)
+          }
+          Text(state.themeSummary).mobileStyle(.subheadline)
+          Text("Icons: \(state.iconPack.displayName) · \(state.lastAction)").mobileStyle(.caption)
+          HStack(spacing: 8) {
+            Badge("\(UnifiedCatalogPage.allCases.count) Modules", tone: .info)
+            Badge("Taps: \(state.tapCount)", tone: .success)
+          }
         }
       }
 
@@ -791,8 +796,8 @@ private struct CatalogDetailPage: View {
   var body: some View {
     let enabled = !state.inspectorDisabled
     let sheetPresented = Binding<Bool>(
-      get: { state.isSheetPresented },
-      set: { if !$0 { state.dismissSheet() } }
+      get: { state.selectedTab == 0 && state.isSheetPresented },
+      set: { if !$0 && state.selectedTab == 0 { state.dismissSheet() } }
     )
     let alertPresented = Binding<Bool>(
       get: { state.isAlertPresented },
@@ -825,7 +830,7 @@ private struct CatalogDetailPage: View {
       presentationToken: state.sheetPresentationToken,
       title: "Unified Native Sheet",
       detent: .medium,
-      onDismiss: { state.dismissSheet() }
+      onDismiss: { if state.selectedTab == 0 { state.dismissSheet() } }
     ) {
       Text("Rendered by the host OS native sheet with live ds tokens.")
         .mobileStyle(.body)
@@ -1440,17 +1445,13 @@ private struct ThemesTabView: View {
       Section(
         "Variant",
         footer: state.variant == .tinted
-          ? "Tinted preserves each family's surface washes and ink ladder."
-          : "Minimal keeps neutral surfaces while keeping each family's accent."
+          ? "Tinted brings the theme color into backgrounds and controls."
+          : "Minimal pairs the accent with neutral backgrounds."
       ) {
         SegmentedPicker(options: ["Tinted", "Minimal"], selection: variantBinding)
       }
 
-      Section("Icon Pack") {
-        SegmentedPicker(options: ["Phosphor", "Lucide"], selection: iconPackBinding)
-      }
-
-      Section("Drawn Theme Families") {
+      Section("Color Schemes") {
         ColumnGrid(columns: 2, spacing: 10) {
           ForEach(ThemeFamily.drawn) { candidate in
             let isSelected = candidate == state.family
@@ -1468,7 +1469,7 @@ private struct ThemesTabView: View {
                 )
                 Text(candidate.displayName).mobileStyle(.headline).lineLimit(1)
               }
-              Text(isSelected ? "Active" : "Tap to apply")
+              Text(isSelected ? "Selected" : candidate.themeDescription)
                 .mobileStyle(.caption)
                 .mobileTone(isSelected ? .accent : .neutral)
             }
@@ -1476,15 +1477,49 @@ private struct ThemesTabView: View {
         }
       }
 
-      Section("Active Theme Summary") {
-        Card(variant: .filled) {
-          Text(state.themeSummary).mobileStyle(.headline)
-          Text("Icon pack: \(state.iconPack.displayName)").mobileStyle(.subheadline)
-          StatusBadgesView()
+      Section("Icon Pack") {
+        SegmentedPicker(options: ["Phosphor", "Lucide"], selection: iconPackBinding)
+      }
+
+      Section("Theme Preview") {
+        Text(state.themeSummary).mobileStyle(.headline)
+        StatusBadgesView()
+        Button("Preview Theme Sheet") {
+          state.presentSheet()
         }
+        .mobileButtonStyle(.tonal)
       }
     }
     .mobileGroupedList()
+    .mobileSheet(
+      isPresented: Binding(
+        get: { state.selectedTab == 3 && state.isSheetPresented },
+        set: { if !$0 && state.selectedTab == 3 { state.dismissSheet() } }
+      ),
+      presentationToken: state.sheetPresentationToken,
+      title: state.themeSummary,
+      detent: .medium,
+      onDismiss: { if state.selectedTab == 3 { state.dismissSheet() } }
+    ) {
+      Text("Theme Preview").mobileStyle(.headline)
+      StatusBadgesView()
+      Button("Done") { state.dismissSheet() }
+        .mobileButtonStyle(.filled)
+    }
+  }
+}
+
+private extension ThemeFamily {
+  var themeDescription: String {
+    switch self {
+    case .lime: return "Citrus & ink"
+    case .cobalt: return "Cool blue"
+    case .frost: return "Glacial teal"
+    case .graphite: return "Soft charcoal"
+    case .ember: return "Warm clay"
+    case .nocturne: return "Twilight violet"
+    default: return displayName
+    }
   }
 }
 

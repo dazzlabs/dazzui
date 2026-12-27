@@ -11,6 +11,7 @@ private struct MobileTabsBody: SwiftUI.View {
   @SwiftUI.Binding var selection: Int
   let tabs: [MobileTab]
 
+  @Environment(\.mobilePalette) private var palette
   @Environment(\.mobileIconPack) private var iconPack
   @Environment(\.displayScale) private var displayScale
 
@@ -23,6 +24,9 @@ private struct MobileTabsBody: SwiftUI.View {
     SwiftUI.TabView(selection: binding) {
       SwiftUI.ForEach(Array(tabs.enumerated()), id: \.element.id) { index, tab in
         tabStack(tab)
+          #if os(iOS)
+          .tint(palette.accent)
+          #endif
           .tabItem {
             SwiftUI.Text(tab.title)
             tab.icon.tabImage(pack: iconPack, scale: displayScale)
@@ -30,6 +34,9 @@ private struct MobileTabsBody: SwiftUI.View {
           .tag(index)
       }
     }
+    #if os(iOS)
+    .tint(palette.accent)
+    #endif
   }
 
   private func tabStack(_ tab: MobileTab) -> some SwiftUI.View {

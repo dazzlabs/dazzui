@@ -5,7 +5,7 @@ extension Text: View {
   public var body: some View {
     let context = ComposeRenderContext.current
     if let style {
-      let (fontSize, weight, defaultColor) = mapStyle(style, scheme: context.scheme)
+      let (fontSize, weight, defaultColor) = mapStyle(style, scheme: context.surfaces)
       SwiftCompose.Text(
         content,
         fontSize: fontSize,
@@ -24,7 +24,7 @@ extension Text: View {
 
   private func mapStyle(
     _ style: MobileTextStyle,
-    scheme: MobileMaterialColorScheme
+    scheme: MaterialPalette.Surfaces
   ) -> (Double, SwiftCompose.FontWeight, UInt32) {
     switch style {
     case .title: return (22, .semiBold, scheme.onSurface)

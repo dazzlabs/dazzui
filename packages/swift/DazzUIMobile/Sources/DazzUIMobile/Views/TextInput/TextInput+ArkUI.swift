@@ -5,11 +5,11 @@ extension TextInput: View {
   public var body: some View {
     let context = ArkUIRenderContext.current
     let enabled = context.isEnabled
-    SwiftArkUI.Column(space: 4, alignItems: .start, modifier: .empty.widthPercent(100)) {
+    SwiftArkUI.Column(space: 6, alignItems: .start, modifier: .empty.widthPercent(100)) {
       if let label {
         SwiftArkUI.Text(
           label,
-          fontSize: 13,
+          fontSize: 14,
           fontWeight: .medium,
           fontColor: context.scheme.fontSecondary
         )

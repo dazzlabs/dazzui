@@ -1,6 +1,13 @@
 #if !DAZZ_PROBE_COMPOSE && !DAZZ_PROBE_ARKUI && canImport(SwiftUI)
 import SwiftUI
 
+extension SearchableList: SwiftUI.View {
+  public var body: some SwiftUI.View {
+    SwiftUI.List { content }
+      .searchable(text: $query, prompt: placeholder)
+  }
+}
+
 extension SearchField: SwiftUI.View {
   public var body: some SwiftUI.View {
     SearchFieldBody(query: $query, placeholder: placeholder, onSubmit: onSubmit)

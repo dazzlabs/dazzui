@@ -28,26 +28,22 @@ private struct TextInputBody: SwiftUI.View {
 
   @Environment(\.mobilePalette) private var palette
   @Environment(\.isEnabled) private var isEnabled
+  @Environment(\.mobileInsideList) private var insideList
 
   var body: some SwiftUI.View {
     SwiftUI.VStack(alignment: .leading, spacing: 4) {
-      if let label {
-        SwiftUI.Text(label)
-          .font(.caption.weight(.medium))
-          .foregroundStyle(palette.colorContentSecondary)
-      }
-      let guardedText = SwiftUI.Binding(get: { text }, set: { if isEnabled { text = $0 } })
-      if isSecure {
-        SwiftUI.SecureField(placeholder, text: guardedText)
-          .textFieldStyle(.roundedBorder)
-          .submitLabel(mappedSubmitLabel)
-          .onSubmit { if isEnabled { onSubmit?() } }
+      #if os(iOS)
+      if insideList {
+        if let label, !label.isEmpty {
+          SwiftUI.Text(label).font(.subheadline).foregroundStyle(.secondary)
+        }
+        field.textFieldStyle(.plain)
       } else {
-        SwiftUI.TextField(placeholder, text: guardedText)
-          .textFieldStyle(.roundedBorder)
-          .submitLabel(mappedSubmitLabel)
-          .onSubmit { if isEnabled { onSubmit?() } }
+        standaloneField
       }
+      #else
+      standaloneField
+      #endif
       if let errorText, !errorText.isEmpty {
         SwiftUI.Text(errorText)
           .font(.caption)
@@ -58,6 +54,30 @@ private struct TextInputBody: SwiftUI.View {
           .foregroundStyle(palette.colorContentSecondary)
       }
     }
+  }
+
+  @SwiftUI.ViewBuilder
+  private var standaloneField: some SwiftUI.View {
+    if let label, !label.isEmpty {
+      SwiftUI.Text(label)
+        .font(.caption.weight(.medium))
+        .foregroundStyle(palette.colorContentSecondary)
+    }
+    field.textFieldStyle(.roundedBorder)
+  }
+
+  private var field: some SwiftUI.View {
+    let guardedText = SwiftUI.Binding(get: { text }, set: { if isEnabled { text = $0 } })
+    return SwiftUI.Group {
+      if isSecure {
+        SwiftUI.SecureField(placeholder, text: guardedText)
+      } else {
+        SwiftUI.TextField(placeholder, text: guardedText)
+      }
+    }
+    .accessibilityLabel(label.flatMap { $0.isEmpty ? nil : $0 } ?? placeholder)
+    .submitLabel(mappedSubmitLabel)
+    .onSubmit { if isEnabled { onSubmit?() } }
   }
 
   private var mappedSubmitLabel: SubmitLabel {

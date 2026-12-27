@@ -10,8 +10,8 @@ struct ComposeRenderContext: Sendable {
   let isDark: Bool
   let variant: ThemeVariant
   let iconPack: MobileIconPack
-  let scheme: MobileMaterialColorScheme
-  let surfaces: MaterialSurfaces
+  let scheme: MaterialPalette.Accent
+  let surfaces: MaterialPalette.Surfaces
   var isEnabled: Bool
   var insideScrollable: Bool
   var insideColumn: Bool
@@ -31,8 +31,9 @@ struct ComposeRenderContext: Sendable {
     self.isDark = isDark
     self.variant = variant
     self.iconPack = iconPack
-    self.scheme = family.materialColorScheme(isDark: isDark, variant: variant)
-    self.surfaces = MaterialSurfaces(scheme: scheme, dark: isDark, variant: variant)
+    let palette = MaterialPalette.resolve(family, dark: isDark, variant: variant)
+    self.scheme = palette.accent
+    self.surfaces = palette.surfaces
     self.isEnabled = isEnabled
     self.insideScrollable = insideScrollable
     self.insideColumn = insideColumn
@@ -44,7 +45,7 @@ struct ComposeRenderContext: Sendable {
   func cardAccent(_ accent: CardAccent) -> UInt32 {
     switch accent {
     case .family(let family):
-      return family.materialColorScheme(isDark: isDark, variant: variant).primary
+      return MaterialPalette.resolve(family, dark: isDark, variant: variant).accent.primary
     case .tone(let tone):
       return toneColor(tone)
     }
@@ -52,23 +53,24 @@ struct ComposeRenderContext: Sendable {
 
   func toneColor(_ tone: MobileTone) -> UInt32 {
     switch tone {
-    case .neutral: return scheme.onSurfaceVariant
+    case .neutral: return surfaces.onSurfaceVariant
     case .accent: return scheme.primary
     case .info: return scheme.tertiary
-    case .success: return scheme.primary
-    case .warning: return scheme.tertiary
+    case .success: return MobileStatusColors(dark: isDark).success.content
+    case .warning: return MobileStatusColors(dark: isDark).warning.content
     case .danger: return scheme.error
     }
   }
 
   func badgeColors(for tone: MobileTone) -> (container: UInt32, content: UInt32) {
+    let status = MobileStatusColors(dark: isDark)
     switch tone {
-    case .neutral: return (scheme.secondaryContainer, scheme.onSecondaryContainer)
-    case .accent: return (scheme.primary, scheme.onPrimary)
-    case .info: return (scheme.tertiaryContainer, scheme.onTertiaryContainer)
-    case .success: return (scheme.primaryContainer, scheme.onPrimaryContainer)
-    case .warning: return (scheme.tertiary, scheme.onTertiary)
-    case .danger: return (scheme.error, scheme.onError)
+    case .neutral: return (surfaces.surfaceContainer, surfaces.onSurface)
+    case .accent: return (scheme.primaryContainer, scheme.onPrimaryContainer)
+    case .info: return status.info
+    case .success: return status.success
+    case .warning: return status.warning
+    case .danger: return status.danger
     }
   }
 }
@@ -131,10 +133,10 @@ private struct ComposeThemeScope<Content: View>: View {
         onPrimary: scheme.onPrimary,
         primaryContainer: scheme.primaryContainer,
         onPrimaryContainer: scheme.onPrimaryContainer,
-        secondary: scheme.secondary,
-        onSecondary: scheme.onSecondary,
-        secondaryContainer: scheme.secondaryContainer,
-        onSecondaryContainer: scheme.onSecondaryContainer,
+        secondary: surfaces.secondary,
+        onSecondary: surfaces.onSecondary,
+        secondaryContainer: surfaces.secondaryContainer,
+        onSecondaryContainer: surfaces.onSecondaryContainer,
         tertiary: scheme.tertiary,
         onTertiary: scheme.onTertiary,
         tertiaryContainer: scheme.tertiaryContainer,
@@ -143,17 +145,17 @@ private struct ComposeThemeScope<Content: View>: View {
         onError: scheme.onError,
         errorContainer: scheme.errorContainer,
         onErrorContainer: scheme.onErrorContainer,
-        background: surfaces.surface,
-        onBackground: scheme.onBackground,
-        surface: surfaces.surface,
-        onSurface: scheme.onSurface,
+        background: surfaces.page(dark: isDark),
+        onBackground: surfaces.onSurface,
+        surface: surfaces.row(dark: isDark),
+        onSurface: surfaces.onSurface,
         surfaceVariant: surfaces.surfaceVariant,
-        onSurfaceVariant: scheme.onSurfaceVariant,
-        surfaceContainerLowest: surfaces.lowest,
-        surfaceContainerLow: surfaces.low,
-        surfaceContainer: surfaces.container,
-        surfaceContainerHigh: surfaces.high,
-        surfaceContainerHighest: surfaces.highest,
+        onSurfaceVariant: surfaces.onSurfaceVariant,
+        surfaceContainerLowest: surfaces.surfaceContainerLowest,
+        surfaceContainerLow: surfaces.surfaceContainerLow,
+        surfaceContainer: surfaces.surfaceContainer,
+        surfaceContainerHigh: surfaces.surfaceContainerHigh,
+        surfaceContainerHighest: surfaces.surfaceContainerHighest,
         outline: surfaces.outline,
         outlineVariant: surfaces.outlineVariant,
         modifier: .empty.fillMaxSize()

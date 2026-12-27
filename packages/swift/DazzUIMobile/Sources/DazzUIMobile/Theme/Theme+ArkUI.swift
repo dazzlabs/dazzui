@@ -11,6 +11,7 @@ struct ArkUIRenderContext: Sendable {
   let variant: ThemeVariant
   let iconPack: MobileIconPack
   let scheme: MobileArkUIColorScheme
+  let accent: MobileAccent
   let surfaces: ArkUISurfaces
   var isEnabled: Bool
   var insideList: Bool
@@ -32,11 +33,16 @@ struct ArkUIRenderContext: Sendable {
     self.variant = variant
     self.iconPack = iconPack
     self.scheme = family.arkUIColorScheme(isDark: isDark, variant: variant)
-    self.surfaces = ArkUISurfaces(scheme: scheme, dark: isDark, variant: variant)
+    self.accent = MobileAccent(family, dark: isDark)
+    self.surfaces = .resolve(family, dark: isDark, variant: variant)
     self.isEnabled = isEnabled
     self.insideList = insideList
     self.insideColumn = insideColumn
     self.buttonStyle = buttonStyle
+  }
+
+  var divider: UInt32 {
+    isDark ? 0x38FF_FFFF : 0x2400_0000 | (scheme.fontPrimary & 0x00FF_FFFF)
   }
 
   static let `default` = ArkUIRenderContext()
@@ -44,7 +50,7 @@ struct ArkUIRenderContext: Sendable {
   func cardAccent(_ accent: CardAccent) -> UInt32 {
     switch accent {
     case .family(let family):
-      return family.arkUIColorScheme(isDark: isDark, variant: variant).brand
+      return MobileAccent(family, dark: isDark).action
     case .tone(let tone):
       return toneColor(tone)
     }
@@ -53,8 +59,8 @@ struct ArkUIRenderContext: Sendable {
   func toneColor(_ tone: MobileTone) -> UInt32 {
     switch tone {
     case .neutral: return scheme.fontSecondary
-    case .accent: return scheme.brand
-    case .info: return scheme.fontEmphasize
+    case .accent: return accent.action
+    case .info: return accent.action
     case .success: return scheme.confirm
     case .warning: return scheme.warning
     case .danger: return scheme.alert
@@ -62,13 +68,14 @@ struct ArkUIRenderContext: Sendable {
   }
 
   func badgeColors(for tone: MobileTone) -> (container: UInt32, content: UInt32) {
+    let status = MobileStatusColors(dark: isDark)
     switch tone {
     case .neutral: return (surfaces.componentSecondary, scheme.fontPrimary)
-    case .accent: return (scheme.brand, scheme.fontOnPrimary)
-    case .info: return (scheme.brand, scheme.fontOnPrimary)
-    case .success: return (scheme.confirm, scheme.fontOnPrimary)
-    case .warning: return (scheme.warning, scheme.fontOnPrimary)
-    case .danger: return (scheme.alert, scheme.fontOnPrimary)
+    case .accent: return (accent.action, accent.onAction)
+    case .info: return status.info
+    case .success: return status.success
+    case .warning: return status.warning
+    case .danger: return status.danger
     }
   }
 }
@@ -124,29 +131,30 @@ private struct ArkUIThemeScope<Content: View>: View {
     )
     let scheme = next.scheme
     let surfaces = next.surfaces
+    let accent = next.accent
     ArkUIScoped(context: next) {
       SwiftArkUI.Theme(
         darkMode: isDark,
-        brand: scheme.brand,
+        brand: accent.action,
         warning: scheme.warning,
         alert: scheme.alert,
         confirm: scheme.confirm,
         fontPrimary: scheme.fontPrimary,
         fontSecondary: scheme.fontSecondary,
         fontTertiary: scheme.fontTertiary,
-        fontEmphasize: scheme.fontEmphasize,
-        fontOnPrimary: scheme.fontOnPrimary,
+        fontEmphasize: accent.action,
+        fontOnPrimary: accent.onAction,
         iconPrimary: scheme.iconPrimary,
         iconSecondary: scheme.iconSecondary,
-        iconEmphasize: scheme.iconEmphasize,
-        iconOnPrimary: scheme.iconOnPrimary,
+        iconEmphasize: accent.action,
+        iconOnPrimary: accent.onAction,
         backgroundPrimary: surfaces.page,
         backgroundSecondary: surfaces.secondary,
         backgroundTertiary: surfaces.tertiary,
         compBackgroundPrimary: surfaces.card,
         compBackgroundSecondary: surfaces.componentSecondary,
         compBackgroundTertiary: surfaces.componentTertiary,
-        compDivider: surfaces.divider
+        compDivider: next.divider
       ) {
         content
       }

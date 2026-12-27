@@ -29,6 +29,7 @@ internal struct MobilePageChrome<Content: SwiftUI.View>: SwiftUI.View {
   let toastRevision: Int
   let content: () -> Content
 
+  @Environment(\.mobilePalette) private var palette
   @Environment(\.mobileIconPack) private var iconPack
   @SwiftUI.State private var dismissedToastRevision: Int? = nil
 
@@ -37,6 +38,7 @@ internal struct MobilePageChrome<Content: SwiftUI.View>: SwiftUI.View {
     content()
       .navigationTitle(title)
       #if os(iOS)
+      .background(palette.grouped.ignoresSafeArea())
       .navigationBarTitleDisplayMode(largeTitle ? .large : .inline)
       #endif
       .toolbar {

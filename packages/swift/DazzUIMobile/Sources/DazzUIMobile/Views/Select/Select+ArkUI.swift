@@ -11,11 +11,11 @@ extension Select: View {
       enabled: enabled
     ) { selection = $0 }
     let safeIndex = choice.index ?? 0
-    SwiftArkUI.Column(space: 4, alignItems: .start, modifier: .empty.widthPercent(100)) {
+    SwiftArkUI.Column(space: 6, alignItems: .start, modifier: .empty.widthPercent(100)) {
       if !label.isEmpty {
         SwiftArkUI.Text(
           label,
-          fontSize: 13,
+          fontSize: 14,
           fontWeight: .medium,
           fontColor: context.scheme.fontSecondary
         )

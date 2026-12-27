@@ -91,7 +91,7 @@ with platform adaptations (`+SwiftUI`, `+Compose`, `+ArkUI`):
   (optional; controls default to system styling), `MobileTabs` / `MobileTab` /
   `MobileTabDestination`, `NavigationPage` (supporting `showBack`, `onBack`,
   `largeTitle`, `toastMessage`, `toastRevision`).
-- **Layout & containers**: `List`, `Section`, `ListRow`, `PullToRefresh`,
+- **Layout & containers**: `List`, `SearchableList`, `Section`, `ListRow`, `PullToRefresh`,
   `SwipeRow`, `VStack`, `HStack`, `Flow`, `Spacer`, `Card`, `ColumnGrid`,
   `AdaptiveGrid` (`minColumnWidth`), `ForEach`, `Group`, `Divider`,
   `DisclosureGroup` (with Apple aliasing native `SwiftUI` types directly for
@@ -122,33 +122,53 @@ and motion stable when switching family, appearance or variant. Per-platform
 role mapping may adapt foreground contrast and surface hierarchy. Icon pack
 selection is independent of the color scheme.
 
+- `SearchableList` binds a single query to SwiftUI's system search or to
+  a native SearchBar or Search at the top of the Compose or ArkUI list.
+  Keep the field mounted as results change. The catalog hides the theme
+  summary for nonblank queries so the keyboard leaves room for matches.
+  Clearing the query restores the summary and all categories.
 - SwiftUI supplies action tint and publishes the palette for app content.
   Inset grouped lists keep system row backgrounds and separators. Tinted
-  lists use the family canvas behind the rows and limit its brightness in
-  dark mode. Minimal lists, forms and sheets keep system backgrounds and
-  materials. Use Toggle and Picker for choices, native list rows inside a
-  List and GroupBox for standalone cards. Tab images are templates rendered from the chosen
-  vector pack at display scale.
+  lists use a family-specific grouped background for each appearance. Minimal lists keep system backgrounds and materials. Standalone
+  iOS cards use the grouped page and row colors, with a tint stroke for
+  selection. Tab images use the chosen vector pack at display scale and
+  share the action tint. Use Label to align list icons and
+  separators. Grouped form rows use plain text fields without a second
+  border. Standalone inputs keep their rounded border.
 - Material 3 owns top app bar, navigation label and list item typography.
   Its built-in card variants and button styles own shapes and elevation.
-  Follow SwiftComposeGallery with matching background and surface colours.
-  From lowest to highest, containers darken in light mode and brighten in
-  dark mode. Use outlined cards for list rows and filled cards for groups
-  of controls. Keep headings outside. Let Material supply progress tracks.
+  Use the Pixel Settings hierarchy. In light mode, Scaffold uses the
+  surfaceContainer role and rows use surface. In dark mode, use surface
+  for the canvas and surfaceContainerHigh for raised rows. Separate native
+  ListItems with a narrow gap and clip the group at its outer corners.
+  Keep headings outside. Use secondaryContainer for list icons, the selected
+  indicator and tonal controls. The bottom navigation bar and gesture
+  inset share surfaceContainerHigh in light mode and surfaceContainer
+  in dark mode. Keep this override local to the navigation bar. The expanded
+  app bar shares the page background. A tappable row reserves trailing
+  space only for explicit metadata. Search uses the Material input slots
+  for the magnifier and clear action.
 - ArkUI uses WithTheme colors, system button styles and the platform card
   defaults. Map tonal and outlined actions to the normal style. Selection
   stays visible through a checkmark independently of accent hue.
   Follow SwiftArkUIGallery with separate three-level page and component
   backgrounds. Plain sections draw the primary component background on
-  the ListItemGroup. Dividers use translucent primary ink in light mode
-  and translucent white in dark mode.
+  the ListItemGroup with the title and footer outside its card. Dividers
+  use translucent primary ink in light mode and translucent white in dark
+  mode. Use a soft brand background for list icons and the selected tab
+  icon. Keep all tab labels and icon sizes stable.
 
-For each native role, use the rounded mean of the sRGB channels across
-the four Gallery presets for that appearance. Tinted centres the family
-canvas colour on this value, capping the difference between the highest
-and lowest channel at the largest spread in those presets. Minimal uses
-the same levels in neutral grey. Preserve the family action and foreground
-colours in both variants. Sections containing cards, grids, nested lists
+The six Gallery families have explicit light and dark Tinted palettes for
+each renderer. Minimal uses neutral surfaces while preserving action colour.
+Android uses Material Tonal Spot 2025 for role tones and contrast. Derive
+the accent and surface palettes from each seed. Scale surface chroma with
+the seed and reduce it in dark mode. Shift Tinted backgrounds toward cooler
+hues without shifting action hues. Lower the light canvas, rows and navigation
+together, preserving their tonal order. Keep Graphite nearly neutral.
+Lime uses its yellow-green dark primary as the seed. The theme
+picker shows the seed alongside the resolved action and container colours.
+Status badges pair a soft background
+with a matching foreground. Sections containing cards, grids, nested lists
 or swipe rows do not add a second surface.
 
 ### Shared interaction rules

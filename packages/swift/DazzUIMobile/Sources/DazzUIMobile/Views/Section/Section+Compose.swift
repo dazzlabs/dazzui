@@ -20,6 +20,17 @@ private struct ComposeSectionElement: ComposeElement {
     ComposeKindID.swipeToDismissBox,
   ]
 
+  // A grid inside a scrolling list emits ordinary columns, rows and boxes.
+  private static func ownsSurface(_ node: NativeNode) -> Bool {
+    if selfOwnedSurfaceKinds.contains(node.kindId) { return true }
+    switch node.kindId {
+    case ComposeKindID.column, ComposeKindID.row, ComposeKindID.box:
+      return node.children.contains(where: ownsSurface)
+    default:
+      return false
+    }
+  }
+
   func emit(into builder: NativeTreeBuilder) -> [NativeNode] {
     let context = ComposeRenderContext.current
     let outerNode = builder.emitNode(
@@ -32,51 +43,41 @@ private struct ComposeSectionElement: ComposeElement {
           children.append(
             contentsOf: SwiftCompose.Text(
               header,
-              fontSize: 13,
-              fontWeight: .semiBold,
-              color: context.scheme.primary,
+              fontSize: 14,
+              fontWeight: .medium,
+              color: context.surfaces.onSurfaceVariant,
               modifier: .empty.padding(horizontal: 4, vertical: 4)
             ).emit(into: builder)
           )
         }
 
         let rawContentNodes = content.emit(into: builder)
-        let hasOwnSurface = rawContentNodes.contains { Self.selfOwnedSurfaceKinds.contains($0.kindId) }
+        let hasOwnSurface = rawContentNodes.contains(where: Self.ownsSurface)
         let grouped = context.insideScrollable && !rawContentNodes.isEmpty && !hasOwnSurface
         let onlyListRows = grouped && rawContentNodes.allSatisfy { $0.kindId == ComposeKindID.listItem }
 
-        let innerModifier = (grouped && !onlyListRows)
-          ? ComposeModifier.empty.fillMaxWidth().padding(16).chain
-          : ComposeModifier.empty.fillMaxWidth().chain
+        var innerModifier = ComposeModifier.empty.fillMaxWidth()
+        if grouped {
+          innerModifier = innerModifier.clipRounded(20)
+          if !onlyListRows {
+            innerModifier = innerModifier.background(context.surfaces.row(dark: context.isDark)).padding(16)
+          }
+        }
         let innerColumn = builder.emitNode(
           kindId: ComposeKindID.column,
-          props: [NativeProp(propId: ComposePropID.verticalSpacing, value: .double(onlyListRows ? 0 : 8))],
-          modifiers: innerModifier,
+          props: [NativeProp(propId: ComposePropID.verticalSpacing, value: .double(onlyListRows ? 2 : 12))],
+          modifiers: innerModifier.chain,
           buildChildren: { rawContentNodes }
         )
 
-        if grouped {
-          let variant: SwiftCompose.CardVariant = onlyListRows ? .outlined : .filled
-          let cardNode = builder.emitNode(
-            kindId: ComposeKindID.card,
-            props: [
-              NativeProp(propId: ComposePropID.variant, value: .enumCode(variant.rawValue)),
-              NativeProp(propId: ComposePropID.enabled, value: .bool(true)),
-            ],
-            modifiers: ComposeModifier.empty.fillMaxWidth().chain,
-            buildChildren: { [innerColumn] }
-          )
-          children.append(cardNode)
-        } else {
-          children.append(innerColumn)
-        }
+        children.append(innerColumn)
 
         if let footer, !footer.isEmpty {
           children.append(
             contentsOf: SwiftCompose.Text(
               footer,
               fontSize: 12,
-              color: context.scheme.onSurfaceVariant,
+              color: context.surfaces.onSurfaceVariant,
               modifier: .empty.padding(horizontal: 4, vertical: 2)
             ).emit(into: builder)
           )

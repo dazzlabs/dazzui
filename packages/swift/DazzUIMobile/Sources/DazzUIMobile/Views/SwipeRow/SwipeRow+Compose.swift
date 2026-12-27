@@ -3,14 +3,14 @@ import SwiftCompose
 
 extension SwipeRow: View {
   public var body: some View {
-    let scheme = ComposeRenderContext.current.scheme
+    let context = ComposeRenderContext.current
     SwiftCompose.SwipeToDismissBox(
       enableStart: startLabel != nil || onStart != nil,
       enableEnd: endLabel != nil || onEnd != nil,
       startLabel: startLabel,
       endLabel: endLabel,
-      startColor: scheme.primaryContainer,
-      endColor: scheme.errorContainer,
+      startColor: context.scheme.primaryContainer,
+      endColor: context.scheme.errorContainer,
       onDismissStart: onStart,
       onDismissEnd: onEnd,
       modifier: .empty.fillMaxWidth()

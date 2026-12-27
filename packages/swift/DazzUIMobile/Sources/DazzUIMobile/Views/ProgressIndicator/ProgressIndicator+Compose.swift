@@ -24,11 +24,11 @@ extension ProgressIndicator: View {
           modifier: .empty.fillMaxWidth()
         ) {
           indicator
-          SwiftCompose.Text(label, color: context.scheme.onSurfaceVariant)
+          SwiftCompose.Text(label, color: context.surfaces.onSurfaceVariant)
         }
       } else {
         SwiftCompose.Column(verticalSpacing: 6, modifier: .empty.fillMaxWidth()) {
-          SwiftCompose.Text(label, color: context.scheme.onSurfaceVariant)
+          SwiftCompose.Text(label, color: context.surfaces.onSurfaceVariant)
           indicator
         }
       }

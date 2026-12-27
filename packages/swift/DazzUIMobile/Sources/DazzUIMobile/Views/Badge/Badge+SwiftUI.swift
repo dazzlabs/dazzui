@@ -19,9 +19,24 @@ private struct BadgeBody: SwiftUI.View {
   let contentColor: UInt32?
   @Environment(\.mobilePalette) private var palette
 
+  private var colors: (Color, Color) {
+    let status = MobileStatusColors(dark: palette.isDark)
+    let pair: (container: UInt32, content: UInt32)
+    switch tone {
+    case .accent: return (palette.accent, palette.onAccent)
+    case .neutral: return (palette.colorSurfaceInset, palette.colorContent)
+    case .success: pair = status.success
+    case .info: pair = status.info
+    case .warning: pair = status.warning
+    case .danger: pair = status.danger
+    }
+    return (Color(argb: pair.container), Color(argb: pair.content))
+  }
+
   var body: some SwiftUI.View {
-    let bg = containerColor.map { Color(cgColor: mobileCGColor($0)) } ?? palette.fill(for: tone)
-    let fg = contentColor.map { Color(cgColor: mobileCGColor($0)) } ?? palette.onFill(for: tone)
+    let (background, foreground) = colors
+    let bg = containerColor.map { Color(argb: $0) } ?? background
+    let fg = contentColor.map { Color(argb: $0) } ?? foreground
     SwiftUI.Text(text)
       .font(.caption.weight(.semibold))
       .foregroundStyle(fg)
