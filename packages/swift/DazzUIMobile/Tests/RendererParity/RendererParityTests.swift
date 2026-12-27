@@ -135,9 +135,8 @@ final class RendererParityTests: XCTestCase {
         let pages = ThemeFamily.drawn.map { ArkUISurfaces.resolve($0, dark: dark, variant: variant) }
         let expected = variant == .tinted ? ThemeFamily.drawn.count : 1
         XCTAssertEqual(Set(palettes.map { $0.accent.primary }).count, ThemeFamily.drawn.count)
-        XCTAssertEqual(Set(palettes.map { $0.surfaces.page(dark: dark) }).count, expected)
-        XCTAssertEqual(Set(palettes.map { $0.surfaces.row(dark: dark) }).count, expected)
-        XCTAssertEqual(Set(palettes.map { $0.surfaces.navigationBar(dark: dark) }).count, expected)
+        // SPRITZ may quantize two similar hues to the same individual neutral role.
+        XCTAssertEqual(Set(palettes.map(\.surfaces)).count, expected)
         XCTAssertEqual(Set(pages.map { $0.page }).count, expected)
         XCTAssertEqual(Set(pages.map { $0.componentSecondary }).count, expected)
       }
@@ -452,14 +451,14 @@ final class RendererParityTests: XCTestCase {
     let first = snapshot(dark: false, base: 0xFF00_1000)
     session.updateSystemTheme(first)
     let light = try theme()
-    XCTAssertTrue(light.contains("System · Light · Tinted"))
+    XCTAssertTrue(light.contains("System · Light"))
     XCTAssertEqual(light.prop(ComposePropID.primary), .color(try XCTUnwrap(first.light)[.primary]))
     XCTAssertEqual(light.prop(ComposePropID.background), .color(try XCTUnwrap(first.light)[.surfaceContainer]))
     let second = snapshot(dark: true, base: 0xFF00_2000)
     session.updateSystemTheme(second)
     let dark = try theme()
     let colors = try XCTUnwrap(second.dark)
-    XCTAssertTrue(dark.contains("System · Dark · Tinted"))
+    XCTAssertTrue(dark.contains("System · Dark"))
     XCTAssertEqual(dark.prop(ComposePropID.primary), .color(colors[.primary]))
     XCTAssertEqual(dark.prop(ComposePropID.background), .color(colors[.surface]))
     XCTAssertEqual(dark.prop(ComposePropID.surface), .color(colors[.surfaceContainerHigh]))
@@ -493,6 +492,25 @@ final class RendererParityTests: XCTestCase {
     let minimal = try XCTUnwrap(session.currentRoot)
     XCTAssertEqual(minimal.prop(ComposePropID.primary), .color(0xFF88_99AA))
     XCTAssertEqual(minimal.prop(ComposePropID.background), .color(MaterialPalette.neutralDark.surface))
+  }
+
+  func testAndroidGalleryOmitsVariantControlsWithoutHidingFamilies() throws {
+    let session = makeComposeSession()
+    defer { session.close() }
+    let catalog = try XCTUnwrap(session.render().root)
+    XCTAssertTrue(catalog.contains("Lime · Light"))
+    let tabs = catalog.nodes(ComposeKindID.navigationBarItem)
+    let themes = try XCTUnwrap(tabs.first { $0.contains("Themes") })
+    try themes.send(ComposePropID.onClick, nil, to: session)
+    _ = session.render()
+    let picker = try XCTUnwrap(session.currentRoot)
+    XCTAssertTrue(picker.contains("Color Schemes"))
+    for family in ThemeFamily.drawn {
+      XCTAssertTrue(picker.contains(family.displayName))
+    }
+    for label in ["Variant", "Tinted", "Minimal", "Use system colors"] {
+      XCTAssertFalse(picker.contains(label))
+    }
   }
 
   func testAndroidGalleryEntryNavigationAndControls() throws {

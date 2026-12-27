@@ -133,6 +133,7 @@ public struct UnifiedGalleryState: Equatable, Sendable {
     set { appearance = newValue ? .dark : .light }
   }
   public var colorName: String { useSystemColors ? "System" : family.displayName }
+  public let showsThemeVariants: Bool
   public var variant: ThemeVariant = .tinted
   public var iconPack: MobileIconPack = .phosphor
 
@@ -193,7 +194,9 @@ public struct UnifiedGalleryState: Equatable, Sendable {
 
   public static let quantityRange = 1...10
 
-  public init() {}
+  public init(showsThemeVariants: Bool = true) {
+    self.showsThemeVariants = showsThemeVariants
+  }
 
   public static func defaultQueueItems() -> [UnifiedQueueItem] {
     [
@@ -219,7 +222,8 @@ public struct UnifiedGalleryState: Equatable, Sendable {
   }
 
   public var themeSummary: String {
-    "\(colorName) · \(isDark ? "Dark" : "Light") · \(variant.displayName)"
+    let summary = "\(colorName) · \(isDark ? "Dark" : "Light")"
+    return showsThemeVariants ? summary + " · " + variant.displayName : summary
   }
 
   public var adaptiveMinColumnWidth: Double {
@@ -1470,13 +1474,15 @@ private struct ThemesTabView: View {
         }
       }
 
-      Section(
-        "Variant",
-        footer: state.variant == .tinted
-          ? "Tinted brings the theme color into backgrounds and controls."
-          : "Minimal pairs the accent with neutral backgrounds."
-      ) {
-        SegmentedPicker(options: ["Tinted", "Minimal"], selection: variantBinding)
+      if state.showsThemeVariants {
+        Section(
+          "Variant",
+          footer: state.variant == .tinted
+            ? "Tinted brings the theme color into backgrounds and controls."
+            : "Minimal pairs the accent with neutral backgrounds."
+        ) {
+          SegmentedPicker(options: ["Tinted", "Minimal"], selection: variantBinding)
+        }
       }
 
       Section("Color Schemes") {

@@ -123,33 +123,25 @@ final class PaletteTests: XCTestCase {
     }
   }
 
-  func testTintedPagesStayMutedAndKeepTheirFamilyColours() {
-    for dark in [false, true] {
-      for family in ThemeFamily.drawn {
-        let page = MaterialPalette.resolve(family, dark: dark, variant: .tinted).surfaces.page(dark: dark)
-        let r = Int(page >> 16 & 255)
-        let g = Int(page >> 8 & 255)
-        let b = Int(page & 255)
-        if !dark {
-          // Keep the canvas below bright off-white and limit large areas of saturated colour.
-          XCTAssertLessThanOrEqual(max(r, g, b), 250, family.rawValue)
-          XCTAssertLessThanOrEqual(max(r, g, b) - min(r, g, b), 28, family.rawValue)
-        }
-        switch family {
-        case .lime:
-          // A muted green can have equal red and blue at very low tones.
-          XCTAssertGreaterThan(g, max(r, b))
-          XCTAssertLessThanOrEqual(abs(r - b), 8)
-        case .cobalt: XCTAssertTrue(b > g && g > r)
-        case .frost: XCTAssertTrue(b >= g && g > r)
-        case .graphite:
-          XCTAssertTrue(b >= g && g >= r)
-          XCTAssertLessThanOrEqual(b - r, 7)
-        case .ember: XCTAssertTrue(r > g && g > b)
-        case .nocturne: XCTAssertTrue(b > r && r > g)
-        default: XCTFail("Missing hue check for \(family.rawValue)")
-        }
-      }
+  func testAndroidManualFamiliesUseSpritzPhoneRoles() {
+    // Standard contrast, Material 2025. Similar seeds can share a neutral role.
+    let expected: [(ThemeFamily, UInt32, UInt32, UInt32, UInt32)] = [
+      // Family, light primary and page, dark primary and page.
+      (.lime, 0xFF5E5F53, 0xFFF6F3EE, 0xFFC7C8B8, 0xFF0E0E0D),
+      (.cobalt, 0xFF5D5E67, 0xFFF0EDEF, 0xFFC5C6D0, 0xFF0E0E0F),
+      (.frost, 0xFF56605F, 0xFFEEEEED, 0xFFBEC9C7, 0xFF0E0E0E),
+      (.graphite, 0xFF5E5E67, 0xFFF0EDEF, 0xFFC7C5D0, 0xFF0E0E0F),
+      (.ember, 0xFF6B5B55, 0xFFF5ECEA, 0xFFD8C2BB, 0xFF100E0D),
+      (.nocturne, 0xFF605D66, 0xFFF1EDEF, 0xFFC9C5D0, 0xFF0E0E0F),
+    ]
+    XCTAssertEqual(expected.map { $0.0 }, ThemeFamily.drawn)
+    for (family, lightPrimary, lightPage, darkPrimary, darkPage) in expected {
+      let light = MaterialPalette.resolve(family, dark: false, variant: .tinted)
+      let dark = MaterialPalette.resolve(family, dark: true, variant: .tinted)
+      XCTAssertEqual(light.accent.primary, lightPrimary, family.rawValue)
+      XCTAssertEqual(light.surfaces.page(dark: false), lightPage, family.rawValue)
+      XCTAssertEqual(dark.accent.primary, darkPrimary, family.rawValue)
+      XCTAssertEqual(dark.surfaces.page(dark: true), darkPage, family.rawValue)
     }
   }
 

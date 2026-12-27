@@ -4,7 +4,7 @@ import SwiftCompose
 
 func makeComposeSession() -> ComposeSession {
   ComposeSession {
-    UnifiedGallery()
+    UnifiedGallery(initialState: UnifiedGalleryState(showsThemeVariants: false))
   }
 }
 #endif

@@ -160,19 +160,19 @@ selection is independent of the color scheme.
 
 On Android, the Gallery follows system appearance by default. When the
 host supplies dynamic Material colours, use its light and dark roles
-directly and apply the same page, row and navigation hierarchy. Minimal
-retains the dynamic accent on neutral surfaces. Choosing any of the six
+directly and apply the same page, row and navigation hierarchy. The Android
+Gallery omits the variant picker and variant label. The library still
+supports both variants, and iOS and HarmonyOS keep the picker. Choosing any of the six
 families switches off system colours independently of appearance. Preserve
 the selection and current page across system colour changes. When dynamic
 colours are unavailable, hide the switch and start with Lime.
 
 The six Gallery families have explicit light and dark Tinted palettes for
 each renderer. Minimal uses neutral surfaces while preserving action colour.
-Android uses Material Tonal Spot 2025 for role tones and contrast. Derive
-the accent and surface palettes from each seed. Scale surface chroma with
-the seed and reduce it in dark mode. Shift Tinted backgrounds toward cooler
-hues without shifting action hues. Lower the light canvas, rows and navigation
-together, preserving their tonal order. Keep Graphite nearly neutral.
+For manual Android families use SPRITZ (`SchemeNeutral`, Material 2025
+phone, standard contrast). Derive all colour roles from the family seed.
+Keep the original neutral tones even when several families share the same
+surface colour. The system palette always follows the device's own style.
 Lime uses its yellow-green dark primary as the seed. The theme
 picker shows the seed alongside the resolved action and container colours.
 Status badges pair a soft background
