@@ -537,6 +537,46 @@ final class RendererParityTests: XCTestCase {
     }
   }
 
+  func testQRCodeUsesHighContrastVectorAndThemedBorder() throws {
+    let payload = "https://dazzdrop.local/pair?token=demo-123&name=Pixel"
+    for dark in [false, true] {
+      let qr = DazzUIMobile.QRCode(payload, size: 196, errorCorrection: .quartile, quietZone: 4)
+      let glyph = try XCTUnwrap(qr.vectorGlyph)
+      let session = ComposeSession {
+        DazzUIMobile.QRCode(payload, size: 196, errorCorrection: .quartile, quietZone: 4)
+          .mobileTheme(.cobalt, isDark: dark)
+      }
+      defer { session.close() }
+      let root = try XCTUnwrap(session.render().root)
+      let box = try XCTUnwrap(root.nodes(ComposeKindID.box).first)
+      let bg = box.modifiers.first { $0.modifierId == ComposeModifierID.background }
+      let border = box.modifiers.first { $0.modifierId == ComposeModifierID.border }
+      XCTAssertEqual(bg?.args, [.color(0xFFFF_FFFF)])
+      XCTAssertEqual(border?.args.first, .double(1))
+      let expectedBorder = MaterialPalette.resolve(.cobalt, dark: dark, variant: .tinted).surfaces.outlineVariant
+      XCTAssertEqual(border?.args.dropFirst().first, .color(expectedBorder))
+      let vector = try XCTUnwrap(box.nodes(ComposeKindID.vectorIcon).first)
+      XCTAssertEqual(vector.prop(ComposePropID.size), .double(196))
+      XCTAssertEqual(vector.prop(ComposePropID.contentDescription), .string(payload))
+      guard case .vector(let wire)? = vector.prop(ComposePropID.vectorPayload) else {
+        return XCTFail("Expected vector payload")
+      }
+      XCTAssertEqual(wire.viewBoxWidth, glyph.viewBox)
+      XCTAssertEqual(wire.viewBoxHeight, glyph.viewBox)
+      XCTAssertEqual(wire.layers.first?.svgPath, glyph.svgPath)
+      XCTAssertEqual(wire.layers.first?.fillColor, 0xFF00_0000)
+      XCTAssertEqual(wire.layers.first?.fillCurrentContent, false)
+    }
+
+    let empty = ComposeSession { DazzUIMobile.QRCode("", size: 120) }
+    defer { empty.close() }
+    let emptyRoot = try XCTUnwrap(empty.render().root)
+    XCTAssertTrue(emptyRoot.nodes(ComposeKindID.vectorIcon).isEmpty)
+    let emptyBox = try XCTUnwrap(emptyRoot.nodes(ComposeKindID.box).first)
+    let emptyBg = emptyBox.modifiers.first { $0.modifierId == ComposeModifierID.background }
+    XCTAssertNotEqual(emptyBg?.args, [.color(0xFFFF_FFFF)])
+  }
+
   func testAndroidGalleryEntryNavigationAndControls() throws {
     try exerciseGallery(
       makeComposeSession(),
@@ -895,6 +935,47 @@ final class RendererParityTests: XCTestCase {
     try tabs.send(ArkUIPropID.onChange, .int(3), to: session)
     _ = session.render()
     XCTAssertEqual(highlightedTabs(try XCTUnwrap(session.currentRoot)), [3])
+  }
+
+  func testQRCodeUsesHighContrastVectorAndThemedBorder() throws {
+    let payload = "https://dazzdrop.local/pair?token=demo-123&name=Harmony"
+    for dark in [false, true] {
+      let qr = DazzUIMobile.QRCode(payload, size: 196, errorCorrection: .quartile, quietZone: 4)
+      let glyph = try XCTUnwrap(qr.vectorGlyph)
+      let session = ArkUISession {
+        DazzUIMobile.QRCode(payload, size: 196, errorCorrection: .quartile, quietZone: 4)
+          .mobileTheme(.cobalt, isDark: dark)
+      }
+      defer { session.close() }
+      let root = try XCTUnwrap(session.render().root)
+      let stack = try XCTUnwrap(root.nodes(ArkUIKindID.stack).first)
+      let bg = stack.modifiers.first { $0.modifierId == ArkUIModifierID.backgroundColor }
+      let border = stack.modifiers.first { $0.modifierId == ArkUIModifierID.border }
+      XCTAssertEqual(bg?.args, [.color(0xFFFF_FFFF)])
+      let expectedBorder = ThemeFamily.cobalt.arkUIColorScheme(isDark: dark, variant: .tinted).compDivider
+      XCTAssertEqual(border?.args, [.double(1), .color(expectedBorder)])
+      let vector = try XCTUnwrap(stack.nodes(ArkUIKindID.vectorIcon).first)
+      XCTAssertEqual(vector.prop(ArkUIPropID.size), .double(196))
+      XCTAssertEqual(vector.prop(ArkUIPropID.contentDescription), .string(payload))
+      guard case .vector(let wire)? = vector.prop(ArkUIPropID.vectorPayload) else {
+        return XCTFail("Expected vector payload")
+      }
+      XCTAssertEqual(wire.viewBoxWidth, glyph.viewBox)
+      XCTAssertEqual(wire.viewBoxHeight, glyph.viewBox)
+      XCTAssertEqual(wire.layers.first?.svgPath, glyph.svgPath)
+      XCTAssertEqual(wire.layers.first?.fillColor, 0xFF00_0000)
+      XCTAssertEqual(wire.layers.first?.fillCurrentContent, false)
+    }
+
+    let empty = ArkUISession { DazzUIMobile.QRCode("", size: 120) }
+    defer { empty.close() }
+    let emptyRoot = try XCTUnwrap(empty.render().root)
+    XCTAssertTrue(emptyRoot.nodes(ArkUIKindID.vectorIcon).isEmpty)
+    let emptyStack = try XCTUnwrap(emptyRoot.nodes(ArkUIKindID.stack).first)
+    let emptyBg = emptyStack.modifiers.first { $0.modifierId == ArkUIModifierID.backgroundColor }
+    let fallbackColor = ThemeFamily.lime.arkUIColorScheme(isDark: false, variant: .tinted).compBackgroundSecondary
+    XCTAssertEqual(emptyBg?.args, [.color(fallbackColor)])
+    XCTAssertNotEqual(emptyBg?.args, [.color(0xFFFF_FFFF)])
   }
 
   func testHarmonyGalleryEntryNavigationAndControls() throws {
