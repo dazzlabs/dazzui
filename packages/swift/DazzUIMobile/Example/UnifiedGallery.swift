@@ -126,7 +126,13 @@ public struct UnifiedQueueItem: Equatable, Hashable, Sendable, Identifiable {
 public struct UnifiedGalleryState: Equatable, Sendable {
   public var selectedTab: Int = 0
   public var family: ThemeFamily = .lime
-  public var isDark: Bool = false
+  public var useSystemColors = MobileSystemTheme.supportsDynamicColor
+  public var appearance: AppearanceMode = MobileSystemTheme.isDark == nil ? .light : .system
+  public var isDark: Bool {
+    get { appearance == .system ? MobileSystemTheme.isDark ?? false : appearance == .dark }
+    set { appearance = newValue ? .dark : .light }
+  }
+  public var colorName: String { useSystemColors ? "System" : family.displayName }
   public var variant: ThemeVariant = .tinted
   public var iconPack: MobileIconPack = .phosphor
 
@@ -213,7 +219,7 @@ public struct UnifiedGalleryState: Equatable, Sendable {
   }
 
   public var themeSummary: String {
-    "\(family.displayName) · \(isDark ? "Dark" : "Light") · \(variant.displayName)"
+    "\(colorName) · \(isDark ? "Dark" : "Light") · \(variant.displayName)"
   }
 
   public var adaptiveMinColumnWidth: Double {
@@ -312,15 +318,26 @@ public struct UnifiedGalleryState: Equatable, Sendable {
   }
 
   public mutating func setFamily(_ next: ThemeFamily) {
-    guard family != next else { return }
+    guard useSystemColors || family != next else { return }
+    useSystemColors = false
     family = next
     showToast("Theme: \(next.displayName)")
   }
 
   public mutating func setDark(_ dark: Bool) {
-    guard isDark != dark else { return }
-    isDark = dark
-    lastAction = dark ? "Appearance: Dark" : "Appearance: Light"
+    setAppearance(dark ? .dark : .light)
+  }
+
+  public mutating func setAppearance(_ mode: AppearanceMode) {
+    guard appearance != mode else { return }
+    appearance = mode
+    lastAction = "Appearance: " + mode.displayName
+  }
+
+  public mutating func setSystemColors(_ enabled: Bool) {
+    guard enabled != useSystemColors else { return }
+    useSystemColors = enabled
+    showToast("Theme: \(colorName)")
   }
 
   public mutating func setVariant(_ next: ThemeVariant) {
@@ -697,7 +714,8 @@ public struct UnifiedGallery: View {
       state.family,
       isDark: state.isDark,
       variant: state.variant,
-      iconPack: state.iconPack
+      iconPack: state.iconPack,
+      useSystemColors: state.useSystemColors
     )
   }
 }
@@ -744,7 +762,7 @@ private struct CatalogTabView: View {
             MobileIcon(.palette, size: 18, tone: .accent)
             Text("DazzUI Mobile").mobileStyle(.headline)
             Spacer()
-            Badge(state.family.displayName, tone: .accent)
+            Badge(state.colorName, tone: .accent)
           }
           Text(state.themeSummary).mobileStyle(.subheadline)
           Text("Icons: \(state.iconPack.displayName) · \(state.lastAction)").mobileStyle(.caption)
@@ -1424,9 +1442,10 @@ private struct ThemesTabView: View {
   @Binding var state: UnifiedGalleryState
 
   var body: some View {
-    let darkBinding = Binding<Int>(
-      get: { state.isDark ? 1 : 0 },
-      set: { state.setDark($0 == 1) }
+    let modes: [AppearanceMode] = MobileSystemTheme.isDark == nil ? [.light, .dark] : [.system, .light, .dark]
+    let appearanceBinding = Binding<Int>(
+      get: { modes.firstIndex(of: state.appearance) ?? 0 },
+      set: { if modes.indices.contains($0) { state.setAppearance(modes[$0]) } }
     )
     let variantBinding = Binding<Int>(
       get: { state.variant == .minimal ? 1 : 0 },
@@ -1439,7 +1458,16 @@ private struct ThemesTabView: View {
 
     List(spacing: 14) {
       Section("Appearance") {
-        SegmentedPicker(options: ["Light", "Dark"], selection: darkBinding)
+        SegmentedPicker(
+          options: modes.map(\.displayName),
+          selection: appearanceBinding
+        )
+        if MobileSystemTheme.supportsDynamicColor {
+          Toggle("Use system colors", isOn: Binding(
+            get: { state.useSystemColors },
+            set: { state.setSystemColors($0) }
+          ))
+        }
       }
 
       Section(
@@ -1454,7 +1482,7 @@ private struct ThemesTabView: View {
       Section("Color Schemes") {
         ColumnGrid(columns: 2, spacing: 10) {
           ForEach(ThemeFamily.drawn) { candidate in
-            let isSelected = candidate == state.family
+            let isSelected = !state.useSystemColors && candidate == state.family
             Card(
               variant: .outlined,
               selected: isSelected,
@@ -1505,6 +1533,16 @@ private struct ThemesTabView: View {
       StatusBadgesView()
       Button("Done") { state.dismissSheet() }
         .mobileButtonStyle(.filled)
+    }
+  }
+}
+
+private extension AppearanceMode {
+  var displayName: String {
+    switch self {
+    case .system: return "System"
+    case .light: return "Light"
+    case .dark: return "Dark"
     }
   }
 }

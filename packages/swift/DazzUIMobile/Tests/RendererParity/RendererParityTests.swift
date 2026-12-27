@@ -433,6 +433,68 @@ final class RendererParityTests: XCTestCase {
     }
   }
 
+  func testAndroidSystemColorsFollowTheHostAndRespectManualChoice() throws {
+    func snapshot(dark: Bool, base: UInt32) -> ComposeSystemTheme {
+      func roles(_ start: UInt32) -> String {
+        ComposeSystemTheme.Role.allCases.enumerated().map { index, role in
+          role.rawValue + "=" + String(start + UInt32(index), radix: 16)
+        }.joined(separator: ",")
+      }
+      return ComposeSystemTheme(isDark: dark, light: roles(base), dark: roles(base + 0x100))
+    }
+
+    let session = makeComposeSession()
+    defer { session.close() }
+    func theme() throws -> NativeNode {
+      _ = try XCTUnwrap(session.renderIfNeeded())
+      return try XCTUnwrap(session.currentRoot?.nodes(ComposeKindID.theme).first)
+    }
+    let first = snapshot(dark: false, base: 0xFF00_1000)
+    session.updateSystemTheme(first)
+    let light = try theme()
+    XCTAssertTrue(light.contains("System · Light · Tinted"))
+    XCTAssertEqual(light.prop(ComposePropID.primary), .color(try XCTUnwrap(first.light)[.primary]))
+    XCTAssertEqual(light.prop(ComposePropID.background), .color(try XCTUnwrap(first.light)[.surfaceContainer]))
+    let second = snapshot(dark: true, base: 0xFF00_2000)
+    session.updateSystemTheme(second)
+    let dark = try theme()
+    let colors = try XCTUnwrap(second.dark)
+    XCTAssertTrue(dark.contains("System · Dark · Tinted"))
+    XCTAssertEqual(dark.prop(ComposePropID.primary), .color(colors[.primary]))
+    XCTAssertEqual(dark.prop(ComposePropID.background), .color(colors[.surface]))
+    XCTAssertEqual(dark.prop(ComposePropID.surface), .color(colors[.surfaceContainerHigh]))
+    let bar = try XCTUnwrap(dark.nodes(ComposeKindID.navigationBar).first)
+    XCTAssertEqual(bar.prop(ComposePropID.containerColor), .color(colors[.surfaceContainer]))
+
+    ComposeSystemTheme.$current.withValue(second) {
+      var state = UnifiedGalleryState()
+      state.setFamily(.lime)
+      XCTAssertFalse(state.useSystemColors)
+      XCTAssertTrue(state.isDark)
+      state.setAppearance(.light)
+      state.setSystemColors(true)
+      XCTAssertFalse(state.isDark)
+      XCTAssertTrue(state.useSystemColors)
+    }
+  }
+
+  func testSystemColorsKeepMinimalSurfacesAndFallBackWithoutDynamicRoles() throws {
+    let session = ComposeSession {
+      DazzUIMobile.Text("Preview").mobileTheme(.ember, isDark: true, variant: .minimal, useSystemColors: true)
+    }
+    defer { session.close() }
+    session.updateSystemTheme(ComposeSystemTheme(isDark: false, light: "", dark: ""))
+    let fallback = try XCTUnwrap(session.render().root)
+    XCTAssertEqual(fallback.prop(ComposePropID.primary), .color(MaterialPalette.emberDark.accent.primary))
+    let light = ComposeSystemTheme.Role.allCases.map { $0.rawValue + "=ff112233" }.joined(separator: ",")
+    let dark = ComposeSystemTheme.Role.allCases.map { $0.rawValue + "=ff8899aa" }.joined(separator: ",")
+    session.updateSystemTheme(ComposeSystemTheme(isDark: false, light: light, dark: dark))
+    _ = try XCTUnwrap(session.renderIfNeeded())
+    let minimal = try XCTUnwrap(session.currentRoot)
+    XCTAssertEqual(minimal.prop(ComposePropID.primary), .color(0xFF88_99AA))
+    XCTAssertEqual(minimal.prop(ComposePropID.background), .color(MaterialPalette.neutralDark.surface))
+  }
+
   func testAndroidGalleryEntryNavigationAndControls() throws {
     try exerciseGallery(
       makeComposeSession(),

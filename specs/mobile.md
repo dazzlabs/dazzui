@@ -158,6 +158,14 @@ selection is independent of the color scheme.
   mode. Use a soft brand background for list icons and the selected tab
   icon. Keep all tab labels and icon sizes stable.
 
+On Android, the Gallery follows system appearance by default. When the
+host supplies dynamic Material colours, use its light and dark roles
+directly and apply the same page, row and navigation hierarchy. Minimal
+retains the dynamic accent on neutral surfaces. Choosing any of the six
+families switches off system colours independently of appearance. Preserve
+the selection and current page across system colour changes. When dynamic
+colours are unavailable, hide the switch and start with Lime.
+
 The six Gallery families have explicit light and dark Tinted palettes for
 each renderer. Minimal uses neutral surfaces while preserving action colour.
 Android uses Material Tonal Spot 2025 for role tones and contrast. Derive

@@ -1,6 +1,34 @@
 #if DAZZ_PROBE_COMPOSE || (canImport(SwiftCompose) && !canImport(SwiftUI))
 import SwiftCompose
 
+private extension MaterialPalette {
+  static func system(dark: Bool, variant: ThemeVariant) -> Self? {
+    guard let system = ComposeSystemTheme.current,
+          let colors = dark ? system.dark : system.light else { return nil }
+    let accent = Accent(
+      primary: colors[.primary], onPrimary: colors[.onPrimary],
+      primaryContainer: colors[.primaryContainer], onPrimaryContainer: colors[.onPrimaryContainer],
+      tertiary: colors[.tertiary], onTertiary: colors[.onTertiary],
+      tertiaryContainer: colors[.tertiaryContainer], onTertiaryContainer: colors[.onTertiaryContainer],
+      error: colors[.error], onError: colors[.onError],
+      errorContainer: colors[.errorContainer], onErrorContainer: colors[.onErrorContainer]
+    )
+    let surfaces = variant == .minimal
+      ? (dark ? neutralDark : neutralLight)
+      : Surfaces(
+        surface: colors[.surface], onSurface: colors[.onSurface],
+        onSurfaceVariant: colors[.onSurfaceVariant], surfaceContainerLowest: colors[.surfaceContainerLowest],
+        surfaceContainerLow: colors[.surfaceContainerLow], surfaceContainer: colors[.surfaceContainer],
+        surfaceContainerHigh: colors[.surfaceContainerHigh], surfaceContainerHighest: colors[.surfaceContainerHighest],
+        surfaceVariant: colors[.surfaceVariant], outline: colors[.outline],
+        outlineVariant: colors[.outlineVariant], secondary: colors[.secondary],
+        onSecondary: colors[.onSecondary], secondaryContainer: colors[.secondaryContainer],
+        onSecondaryContainer: colors[.onSecondaryContainer]
+      )
+    return Self(seed: colors[.primary], accent: accent, surfaces: surfaces)
+  }
+}
+
 /// Lexically scoped render environment for Compose views.
 /// Defaults allow any component to render standalone without a theme wrapper.
 struct ComposeRenderContext: Sendable {
@@ -22,6 +50,7 @@ struct ComposeRenderContext: Sendable {
     isDark: Bool = false,
     variant: ThemeVariant = .tinted,
     iconPack: MobileIconPack = .phosphor,
+    useSystemColors: Bool = false,
     isEnabled: Bool = true,
     insideScrollable: Bool = false,
     insideColumn: Bool = false,
@@ -31,7 +60,8 @@ struct ComposeRenderContext: Sendable {
     self.isDark = isDark
     self.variant = variant
     self.iconPack = iconPack
-    let palette = MaterialPalette.resolve(family, dark: isDark, variant: variant)
+    let system = useSystemColors ? MaterialPalette.system(dark: isDark, variant: variant) : nil
+    let palette = system ?? MaterialPalette.resolve(family, dark: isDark, variant: variant)
     self.scheme = palette.accent
     self.surfaces = palette.surfaces
     self.isEnabled = isEnabled
@@ -105,11 +135,12 @@ struct ComposeScoped: ComposeElement {
   }
 }
 
-private struct ComposeThemeScope<Content: View>: View {
+struct ComposeThemeScope<Content: View>: View {
   let family: ThemeFamily
   let isDark: Bool
   let variant: ThemeVariant
   let iconPack: MobileIconPack
+  let useSystemColors: Bool
   let content: Content
 
   var body: some View {
@@ -119,6 +150,7 @@ private struct ComposeThemeScope<Content: View>: View {
       isDark: isDark,
       variant: variant,
       iconPack: iconPack,
+      useSystemColors: useSystemColors,
       isEnabled: inherited.isEnabled,
       insideScrollable: inherited.insideScrollable,
       insideColumn: inherited.insideColumn,
@@ -185,13 +217,7 @@ public extension View {
     variant: ThemeVariant = .tinted,
     iconPack: MobileIconPack = .phosphor
   ) -> some View {
-    ComposeThemeScope(
-      family: family,
-      isDark: isDark,
-      variant: variant,
-      iconPack: iconPack,
-      content: self
-    )
+    mobileTheme(family, isDark: isDark, variant: variant, iconPack: iconPack, useSystemColors: false)
   }
 
   /// Disable interactive controls in this subtree.

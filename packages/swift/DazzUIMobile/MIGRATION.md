@@ -117,10 +117,11 @@ tests.
 ### Required merge / release order for remote CI
 
 `.github/workflows/swift-mobile-ci.yml` is pinned to the published
-`crossswift/crossswift` commit `4448dfe4cd6358fb05f9fda54a8cb653b6d66e79` on
+`crossswift/crossswift` commit `9db9dcf595f382faae5710c5b908c730c6ebf8b9` on
 `main`. It includes the compositional SwiftCompose and SwiftArkUI APIs
 and the SwiftCompose `NavigationBar(containerColor:)` parameter used by
-`MobileTabs`.
+`MobileTabs`. Build the matching `crossxcodebuild` executable to supply
+`ComposeSystemTheme` when creating or resuming an Android Activity.
 
 - Publishing CrossSwift changes to any fetchable remote commit is sufficient
   for `Swift Mobile CI`; merging into the default branch first is not required.

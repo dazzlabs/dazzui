@@ -88,6 +88,29 @@ platform-specific surfaces for Tinted and neutral surfaces for Minimal.
 Both variants keep the family action colour. Light Lime darkens the accent
 for legibility on light backgrounds.
 
+### Android system colours
+
+The Android Gallery starts with the system appearance and, on Android 12
+or newer, the system's light and dark Material palettes. Choose a family
+in **Themes** to stop following system colours. Turn **Use system colors**
+back on to resume. The **System**, **Light** and **Dark** appearance choices
+are independent of the colour source. Minimal uses neutral surfaces and
+keeps the active accent. Older devices use Lime and still follow night mode.
+
+For your own Compose view, request the host palette in the view body:
+
+```swift
+content.mobileTheme(
+  .lime, isDark: MobileSystemTheme.isDark ?? false, useSystemColors: true
+)
+```
+
+The family is the fallback when dynamic colours are unavailable. Omitting
+`useSystemColors` keeps the selected family. Use the matching CrossXcodeBuild
+revision when building the Android host so it can deliver system colours.
+
+### Manual families
+
 Android uses Material Tonal Spot (2025 phone spec, standard contrast) with
 DazzUI seed palettes. Each family uses its light primary from ds, except
 Lime which uses its yellow-green dark primary. Surface chroma scales with the
