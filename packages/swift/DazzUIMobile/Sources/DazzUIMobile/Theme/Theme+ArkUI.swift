@@ -119,6 +119,19 @@ struct ArkUIRenderContext: Sendable {
       return (0, textColor(tone), border)
     }
   }
+
+  func tintedCardColors(for tone: MobileTone) -> (surface: UInt32, hairline: UInt32, ink: UInt32) {
+    switch tone {
+    case .neutral:
+      return (scheme.compBackgroundSecondary, scheme.compDivider, scheme.fontSecondary)
+    case .accent:
+      return (scheme.compEmphasizeSecondary, (0x40 << 24) | (scheme.brand & 0x00FF_FFFF), scheme.fontEmphasize)
+    case .info, .success, .warning, .danger:
+      let ink = toneColor(tone)
+      let rgb = ink & 0x00FF_FFFF
+      return ((0x1F << 24) | rgb, (0x40 << 24) | rgb, ink)
+    }
+  }
 }
 
 /// Pushes a modified `ArkUIRenderContext` strictly for the emission of `content`.

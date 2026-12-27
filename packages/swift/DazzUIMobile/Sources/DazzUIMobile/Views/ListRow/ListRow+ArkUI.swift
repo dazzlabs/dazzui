@@ -10,7 +10,9 @@ extension ListRow: View {
       subtitle: subtitle,
       modifier: mod,
       leading: {
-        if let leadingIcon {
+        if let leadingView {
+          leadingView
+        } else if let leadingIcon {
           SwiftArkUI.Row(
             modifier: .empty.padding(8).backgroundColor(context.scheme.compEmphasizeSecondary).borderRadius(10)
           ) {
@@ -21,7 +23,9 @@ extension ListRow: View {
         }
       },
       trailing: {
-        if let trailingBadge, !trailingBadge.isEmpty {
+        if let trailingView {
+          trailingView
+        } else if let trailingBadge, !trailingBadge.isEmpty {
           SwiftArkUI.Text(trailingBadge, fontColor: context.scheme.fontEmphasize)
         } else if let trailingText, !trailingText.isEmpty {
           SwiftArkUI.Text(trailingText, fontColor: context.scheme.fontSecondary)

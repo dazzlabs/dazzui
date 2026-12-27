@@ -712,6 +712,130 @@ final class RendererParityTests: XCTestCase {
       .double(12)
     )
   }
+
+  func testCardTintedVariantAndZeroPadding() throws {
+    let session = ComposeSession {
+      DazzUIMobile.VStack {
+        DazzUIMobile.Card(variant: .tinted, tint: .warning) {
+          DazzUIMobile.Text("Warning")
+        }
+        DazzUIMobile.Card(variant: .tinted, tint: .success, padding: .none, selected: true) {
+          DazzUIMobile.Text("Banner")
+        }
+      }.mobileTheme(.cobalt, isDark: false, variant: .tinted)
+    }
+    defer { session.close() }
+    let root = try XCTUnwrap(session.render().root)
+    let cards = root.nodes(ComposeKindID.card)
+    XCTAssertEqual(cards.count, 2)
+    let context = ComposeRenderContext(family: .cobalt, isDark: false, variant: .tinted)
+
+    XCTAssertEqual(cards[0].prop(ComposePropID.variant), .enumCode(SwiftCompose.CardVariant.outlined.rawValue))
+    let firstColumn = try XCTUnwrap(cards[0].children.first)
+    let warnColors = context.tintedCardColors(for: .warning)
+    XCTAssertEqual(
+      firstColumn.modifiers.first { $0.modifierId == ComposeModifierID.background }?.args,
+      [.color(warnColors.surface)]
+    )
+    XCTAssertEqual(
+      firstColumn.modifiers.first { $0.modifierId == ComposeModifierID.border }?.args,
+      [.double(1), .color(warnColors.hairline), .double(12)]
+    )
+    XCTAssertTrue(firstColumn.modifiers.contains { $0.modifierId == ComposeModifierID.paddingAll })
+
+    let secondColumn = try XCTUnwrap(cards[1].children.first)
+    let successColors = context.tintedCardColors(for: .success)
+    XCTAssertEqual(
+      secondColumn.modifiers.first { $0.modifierId == ComposeModifierID.border }?.args,
+      [.double(2), .color(successColors.ink), .double(12)]
+    )
+    XCTAssertFalse(secondColumn.modifiers.contains { $0.modifierId == ComposeModifierID.paddingAll })
+  }
+
+  func testListRowCustomLeadingAndTrailingSlots() throws {
+    let session = ComposeSession {
+      DazzUIMobile.VStack {
+        DazzUIMobile.ListRow(
+          title: "Interop",
+          subtitle: "TLS 1.3",
+          leading: { DazzUIMobile.Badge("P2P", tone: .info) },
+          trailing: { DazzUIMobile.ActionMenu("More", items: ["Reset"]) { _ in } }
+        )
+        DazzUIMobile.ListRow(
+          title: "Trusted",
+          trailingText: "On",
+          leading: { DazzUIMobile.Badge("OK", tone: .success) }
+        )
+      }
+    }
+    defer { session.close() }
+    let items = try XCTUnwrap(session.render().root).nodes(ComposeKindID.listItem)
+    XCTAssertEqual(items.count, 2)
+    let firstLeading = items[0].slots.first { $0.slotId == ComposeSlotID.leadingContent }
+    let firstTrailing = items[0].slots.first { $0.slotId == ComposeSlotID.trailingContent }
+    XCTAssertEqual(firstLeading?.children.first?.kindId, ComposeKindID.badge)
+    XCTAssertEqual(firstTrailing?.children.first?.kindId, ComposeKindID.actionMenu)
+    let secondLeading = items[1].slots.first { $0.slotId == ComposeSlotID.leadingContent }
+    let secondTrailing = items[1].slots.first { $0.slotId == ComposeSlotID.trailingContent }
+    XCTAssertEqual(secondLeading?.children.first?.kindId, ComposeKindID.badge)
+    XCTAssertTrue(secondTrailing?.children.first?.contains("On") == true)
+  }
+
+  func testRadioGroupSubtitlesAndPerOptionDisabled() throws {
+    var selected = 0
+    let session = ComposeSession {
+      DazzUIMobile.RadioGroup(
+        "Visibility",
+        items: [
+          RadioOption("Contacts", subtitle: "Trusted peers"),
+          RadioOption("Everyone", subtitle: "Nearby devices"),
+          RadioOption("Legacy", subtitle: "Unavailable", isDisabled: true),
+        ],
+        selection: Binding(get: { selected }, set: { selected = $0 })
+      )
+    }
+    defer { session.close() }
+    let root = try XCTUnwrap(session.render().root)
+    XCTAssertTrue(root.contains("Trusted peers"))
+    XCTAssertTrue(root.contains("Unavailable"))
+    let radios = root.nodes(ComposeKindID.radioButton)
+    XCTAssertEqual(radios.count, 3)
+    XCTAssertEqual(radios[0].prop(ComposePropID.enabled), .bool(true))
+    XCTAssertEqual(radios[2].prop(ComposePropID.enabled), .bool(false))
+    let rows = root.nodes(ComposeKindID.row)
+    XCTAssertFalse(rows[2].modifiers.contains { $0.modifierId == ComposeModifierID.clickable })
+    try radios[2].send(ComposePropID.onClick, nil, to: session)
+    XCTAssertEqual(selected, 0)
+    try radios[1].send(ComposePropID.onClick, nil, to: session)
+    XCTAssertEqual(selected, 1)
+  }
+
+  func testProgressIndicatorCustomCircularSizingAndCenter() throws {
+    let session = ComposeSession {
+      DazzUIMobile.VStack {
+        DazzUIMobile.ProgressIndicator("Transfer", value: 0.65, tone: .accent, size: 80, lineWidth: 6)
+        DazzUIMobile.ProgressIndicator(value: 0.4, tone: .success, size: 78, lineWidth: 5) {
+          DazzUIMobile.Text("Avatar")
+        }
+        DazzUIMobile.ProgressIndicator("Connecting", value: nil, tone: .info, size: 64, lineWidth: 4)
+        DazzUIMobile.ProgressIndicator("Default", value: 0.3, style: .circular)
+      }
+    }
+    defer { session.close() }
+    let root = try XCTUnwrap(session.render().root)
+    let rings = root.nodes(ComposeKindID.circularProgressIndicator)
+    XCTAssertEqual(rings.count, 4)
+    XCTAssertEqual(rings[0].prop(ComposePropID.strokeWidth), .double(6))
+    XCTAssertEqual(rings[0].modifiers.first { $0.modifierId == ComposeModifierID.width }?.args, [.double(80)])
+    XCTAssertEqual(rings[0].modifiers.first { $0.modifierId == ComposeModifierID.height }?.args, [.double(80)])
+    XCTAssertNotNil(rings[0].prop(ComposePropID.trackColor))
+    XCTAssertEqual(rings[2].prop(ComposePropID.strokeWidth), .double(4))
+    XCTAssertNil(rings[2].prop(ComposePropID.progress))
+    XCTAssertNil(rings[3].prop(ComposePropID.strokeWidth))
+    let box = try XCTUnwrap(root.nodes(ComposeKindID.box).first { $0.contains("Avatar") })
+    XCTAssertEqual(box.prop(ComposePropID.contentAlignment), .enumCode(SwiftCompose.BoxAlignment.center.rawValue))
+    XCTAssertEqual(box.modifiers.first { $0.modifierId == ComposeModifierID.width }?.args, [.double(78)])
+  }
   #endif
 
   #if DAZZ_PROBE_ARKUI
@@ -1241,6 +1365,116 @@ final class RendererParityTests: XCTestCase {
       buttons[1].modifiers.first { $0.modifierId == ArkUIModifierID.borderRadius }?.args.first,
       .double(12)
     )
+  }
+
+  func testCardTintedVariantAndZeroPadding() throws {
+    let session = ArkUISession {
+      DazzUIMobile.VStack {
+        DazzUIMobile.Card(variant: .tinted, tint: .warning) {
+          DazzUIMobile.Text("Warning")
+        }
+        DazzUIMobile.Card(variant: .tinted, tint: .success, padding: .none, selected: true) {
+          DazzUIMobile.Text("Banner")
+        }
+      }.mobileTheme(.cobalt, isDark: false, variant: .tinted)
+    }
+    defer { session.close() }
+    let cards = try XCTUnwrap(session.render().root).nodes(ArkUIKindID.card)
+    XCTAssertEqual(cards.count, 2)
+    let context = ArkUIRenderContext(family: .cobalt, isDark: false, variant: .tinted)
+
+    let warnColors = context.tintedCardColors(for: .warning)
+    XCTAssertEqual(cards[0].prop(ArkUIPropID.variant), .enumCode(SwiftArkUI.CardVariant.outlined.rawValue))
+    XCTAssertEqual(cards[0].modifiers.first { $0.modifierId == ArkUIModifierID.backgroundColor }?.args, [.color(warnColors.surface)])
+    XCTAssertEqual(cards[0].modifiers.first { $0.modifierId == ArkUIModifierID.border }?.args, [.double(1), .color(warnColors.hairline)])
+    XCTAssertTrue(cards[0].modifiers.contains { $0.modifierId == ArkUIModifierID.paddingAll })
+
+    let successColors = context.tintedCardColors(for: .success)
+    XCTAssertEqual(cards[1].modifiers.first { $0.modifierId == ArkUIModifierID.border }?.args, [.double(2), .color(successColors.ink)])
+    XCTAssertFalse(cards[1].modifiers.contains { $0.modifierId == ArkUIModifierID.paddingAll })
+  }
+
+  func testListRowCustomLeadingAndTrailingSlots() throws {
+    let session = ArkUISession {
+      DazzUIMobile.VStack {
+        DazzUIMobile.ListRow(
+          title: "Interop",
+          subtitle: "TLS 1.3",
+          leading: { DazzUIMobile.Badge("P2P", tone: .info) },
+          trailing: { DazzUIMobile.ActionMenu("More", items: ["Reset"]) { _ in } }
+        )
+        DazzUIMobile.ListRow(
+          title: "Trusted",
+          trailingText: "On",
+          leading: { DazzUIMobile.Badge("OK", tone: .success) }
+        )
+      }
+    }
+    defer { session.close() }
+    let items = try XCTUnwrap(session.render().root).nodes(ArkUIKindID.listItem)
+    XCTAssertEqual(items.count, 2)
+    let firstLeading = items[0].slots.first { $0.slotId == ArkUISlotID.leading }
+    let firstTrailing = items[0].slots.first { $0.slotId == ArkUISlotID.trailing }
+    XCTAssertTrue(firstLeading?.children.first?.contains("P2P") == true)
+    XCTAssertEqual(firstTrailing?.children.first?.kindId, ArkUIKindID.actionMenu)
+    let secondLeading = items[1].slots.first { $0.slotId == ArkUISlotID.leading }
+    let secondTrailing = items[1].slots.first { $0.slotId == ArkUISlotID.trailing }
+    XCTAssertTrue(secondLeading?.children.first?.contains("OK") == true)
+    XCTAssertTrue(secondTrailing?.children.first?.contains("On") == true)
+  }
+
+  func testRadioGroupSubtitlesAndPerOptionDisabled() throws {
+    var selected = 0
+    let session = ArkUISession {
+      DazzUIMobile.RadioGroup(
+        "Visibility",
+        items: [
+          RadioOption("Contacts", subtitle: "Trusted peers"),
+          RadioOption("Everyone", subtitle: "Nearby devices"),
+          RadioOption("Legacy", subtitle: "Unavailable", isDisabled: true),
+        ],
+        selection: Binding(get: { selected }, set: { selected = $0 })
+      )
+    }
+    defer { session.close() }
+    let root = try XCTUnwrap(session.render().root)
+    XCTAssertTrue(root.contains("Trusted peers"))
+    XCTAssertTrue(root.contains("Unavailable"))
+    let radios = root.nodes(ArkUIKindID.radio)
+    XCTAssertEqual(radios.count, 3)
+    XCTAssertEqual(radios[0].prop(ArkUIPropID.enabled), .bool(true))
+    XCTAssertEqual(radios[2].prop(ArkUIPropID.enabled), .bool(false))
+    try radios[2].send(ArkUIPropID.onChange, .bool(true), to: session)
+    XCTAssertEqual(selected, 0)
+    try radios[1].send(ArkUIPropID.onChange, .bool(true), to: session)
+    XCTAssertEqual(selected, 1)
+  }
+
+  func testProgressIndicatorCustomCircularSizingAndCenter() throws {
+    let session = ArkUISession {
+      DazzUIMobile.VStack {
+        DazzUIMobile.ProgressIndicator("Transfer", value: 0.65, tone: .accent, size: 80, lineWidth: 6)
+        DazzUIMobile.ProgressIndicator(value: 0.4, tone: .success, size: 78, lineWidth: 5) {
+          DazzUIMobile.Text("Avatar")
+        }
+        DazzUIMobile.ProgressIndicator("Connecting", value: nil, tone: .info, size: 64, lineWidth: 4)
+        DazzUIMobile.ProgressIndicator("Default", value: 0.3, style: .circular)
+      }
+    }
+    defer { session.close() }
+    let root = try XCTUnwrap(session.render().root)
+    let progressNodes = root.nodes(ArkUIKindID.progress)
+    XCTAssertEqual(progressNodes.count, 3)
+    XCTAssertEqual(progressNodes[0].modifiers.first { $0.modifierId == ArkUIModifierID.width }?.args, [.double(80)])
+    XCTAssertEqual(progressNodes[0].modifiers.first { $0.modifierId == ArkUIModifierID.height }?.args, [.double(80)])
+    XCTAssertNil(progressNodes[2].modifiers.first { $0.modifierId == ArkUIModifierID.width })
+    XCTAssertEqual(progressNodes[2].modifiers.first { $0.modifierId == ArkUIModifierID.height }?.args, [.double(36)])
+    let loading = try XCTUnwrap(root.nodes(ArkUIKindID.loadingProgress).first)
+    XCTAssertEqual(loading.modifiers.first { $0.modifierId == ArkUIModifierID.width }?.args, [.double(64)])
+    XCTAssertEqual(loading.modifiers.first { $0.modifierId == ArkUIModifierID.height }?.args, [.double(64)])
+    let stack = try XCTUnwrap(root.nodes(ArkUIKindID.stack).first { $0.contains("Avatar") })
+    XCTAssertEqual(stack.prop(ArkUIPropID.alignContent), .enumCode(SwiftArkUI.Alignment.center.rawValue))
+    XCTAssertEqual(stack.modifiers.first { $0.modifierId == ArkUIModifierID.width }?.args, [.double(78)])
   }
   #endif
 

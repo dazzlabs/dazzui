@@ -3,12 +3,22 @@ import SwiftUI
 
 extension Card: SwiftUI.View {
   public var body: some SwiftUI.View {
-    CardBody(variant: variant, selected: selected, accent: accent, onTap: onTap, content: content)
+    CardBody(
+      variant: variant,
+      tint: tint,
+      padding: padding,
+      selected: selected,
+      accent: accent,
+      onTap: onTap,
+      content: content
+    )
   }
 }
 
 private struct CardBody<Content: SwiftUI.View>: SwiftUI.View {
   let variant: CardVariant
+  let tint: MobileTone
+  let padding: CardPadding
   let selected: Bool
   let accent: CardAccent?
   let onTap: (() -> Void)?
@@ -21,7 +31,7 @@ private struct CardBody<Content: SwiftUI.View>: SwiftUI.View {
   @Environment(\.mobileInsideList) private var insideList
 
   var body: some SwiftUI.View {
-    let inner = SwiftUI.VStack(alignment: .leading) {
+    let inner = SwiftUI.VStack(alignment: .leading, spacing: padding == .none ? 0 : nil) {
       if accent != nil || selected {
         SwiftUI.HStack {
           if let accent {
@@ -38,10 +48,12 @@ private struct CardBody<Content: SwiftUI.View>: SwiftUI.View {
           if selected {
             MobileVectorIconView(name: .check, size: 16, pack: iconPack)
               .accessibilityLabel("Selected")
-              .foregroundStyle(.tint)
+              .foregroundStyle(variant == .tinted ? palette.ink(for: tint) : palette.accent)
           }
         }
         .frame(height: 16)
+        .padding(.horizontal, padding == .none ? 16 : 0)
+        .padding(.top, padding == .none ? 12 : 0)
       }
       content
     }
@@ -66,30 +78,51 @@ private struct CardBody<Content: SwiftUI.View>: SwiftUI.View {
     case .elevated: return palette.colorSurface
     case .filled: return palette.cardBackground
     case .outlined: return .clear
+    case .tinted: return palette.surface(for: tint)
     }
+  }
+
+  private var strokeColor: Color {
+    if selected {
+      return variant == .tinted ? palette.ink(for: tint) : palette.accent
+    }
+    return variant == .tinted ? palette.hairline(for: tint) : palette.colorBorder
   }
 
   @SwiftUI.ViewBuilder
   private func surface(_ inner: some SwiftUI.View) -> some SwiftUI.View {
-    if insideList {
-      inner
+    if insideList && variant != .tinted {
+      if padding == .none {
+        inner.listRowInsets(EdgeInsets())
+      } else {
+        inner
+      }
     } else {
       #if os(iOS)
       let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
       inner
-        .padding()
+        .padding(padding == .none ? 0 : 16)
         .background(fill, in: shape)
         .overlay {
-          if selected {
-            shape.strokeBorder(palette.accent, lineWidth: 2)
-          } else {
-            shape.strokeBorder(palette.colorBorder, lineWidth: 1)
-          }
+          shape.strokeBorder(strokeColor, lineWidth: selected ? 2 : 1)
         }
+        .clipShape(shape)
         .shadow(color: .black.opacity(variant == .elevated ? 0.08 : 0), radius: 6, y: 2)
         .contentShape(shape)
       #else
-      GroupBox { inner }
+      if variant == .tinted || padding == .none {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        inner
+          .padding(padding == .none ? 0 : 16)
+          .background(fill, in: shape)
+          .overlay {
+            shape.strokeBorder(strokeColor, lineWidth: selected ? 2 : 1)
+          }
+          .clipShape(shape)
+          .contentShape(shape)
+      } else {
+        GroupBox { inner }
+      }
       #endif
     }
   }

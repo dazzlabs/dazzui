@@ -19,7 +19,9 @@ extension ListRow: View {
         }
       },
       leadingContent: {
-        if let leadingIcon {
+        if let leadingView {
+          leadingView
+        } else if let leadingIcon {
           SwiftCompose.Box(
             modifier: .empty.clipRounded(12).background(context.surfaces.secondaryContainer).padding(8)
           ) {
@@ -31,7 +33,9 @@ extension ListRow: View {
         }
       },
       trailingContent: {
-        if let trailingBadge, !trailingBadge.isEmpty {
+        if let trailingView {
+          trailingView
+        } else if let trailingBadge, !trailingBadge.isEmpty {
           SwiftCompose.Badge(
             text: trailingBadge,
             containerColor: context.scheme.primary,
