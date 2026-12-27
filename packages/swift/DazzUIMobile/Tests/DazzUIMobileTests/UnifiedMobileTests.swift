@@ -369,5 +369,96 @@ final class UnifiedMobileTests: XCTestCase {
     XCTAssertEqual(glyph.svgPath, "M 0.0 0.0 L 10.0 10.0 Z")
     XCTAssertEqual(glyph.parsePathCommands().count, 3)
   }
+
+  @MainActor
+  func testIssue85CompositionControlsRenderAcrossThemes() {
+    var selectedMode = 0
+    let radioItems = [
+      RadioOption("Contacts Only", subtitle: "Visible to trusted devices"),
+      RadioOption("Everyone Nearby", subtitle: "Temporarily discoverable"),
+      RadioOption("Legacy Relay", subtitle: "Unavailable on this network", isDisabled: true),
+    ]
+    let content = VStack(alignment: .leading, spacing: 12) {
+      Card(variant: .tinted, tint: .info) {
+        Text("Tinted Info Card").mobileStyle(.headline)
+      }
+      Card(variant: .tinted, tint: .success, padding: .none, selected: true) {
+        Text("Zero Padding Banner")
+      }
+      Card(variant: .outlined, padding: .none) {
+        ListRow(
+          title: "Wi-Fi Direct",
+          subtitle: "Ready",
+          leading: { Badge("P2P", tone: .info) },
+          trailing: { ActionMenu("Options", items: ["Reset", "Copy"]) { _ in } }
+        )
+        ListRow(
+          title: "Trusted Only",
+          trailingText: "On",
+          leading: { MobileIcon(.checkCircle, size: 18, tone: .success) }
+        )
+        ListRow(
+          title: "Protocol",
+          leadingIcon: .sliders,
+          trailing: { Badge("TLS", tone: .success) }
+        )
+      }
+      RadioGroup("Visibility", items: radioItems, selection: .init(get: { selectedMode }, set: { selectedMode = $0 }))
+      HStack(spacing: 16) {
+        ProgressIndicator("Sending", value: 0.68, tone: .accent, size: 80, lineWidth: 6)
+        ProgressIndicator(value: 0.45, tone: .success, size: 78, lineWidth: 5) {
+          Text("45%").mobileStyle(.caption)
+        }
+        ProgressIndicator("Connecting", value: nil, tone: .info, size: 64, lineWidth: 4)
+      }
+    }
+    .padding(16)
+
+    for isDark in [false, true] {
+      let renderer = ImageRenderer(
+        content: content
+          .mobileTheme(.cobalt, isDark: isDark, variant: .tinted)
+          .frame(width: 390, height: 640)
+      )
+      renderer.scale = 1.0
+      renderer.proposedSize = ProposedViewSize(width: 390, height: 640)
+      XCTAssertNotNil(renderer.cgImage)
+    }
+  }
   #endif
+
+  func testPickerRejectsDisabledIndicesAndClampsProgressRingSizing() {
+    var selected: [Int] = []
+    let choice = MobilePickerSelection(
+      count: 3,
+      selected: 0,
+      enabled: true,
+      disabledIndices: [2]
+    ) { selected.append($0) }
+    choice.select(2)
+    choice.select(1)
+    XCTAssertEqual(selected, [1])
+
+    let implicitCircular = ProgressIndicator("Transfer", value: 0.5, size: 80, lineWidth: 6)
+    XCTAssertEqual(implicitCircular.style, .circular)
+    XCTAssertTrue(implicitCircular.hasCustomCircularRing)
+    XCTAssertEqual(implicitCircular.resolvedDiameter, 80)
+    XCTAssertEqual(implicitCircular.resolvedLineWidth, 6)
+
+    let defaultLinear = ProgressIndicator("Linear", value: 0.5)
+    XCTAssertEqual(defaultLinear.style, .linear)
+    XCTAssertFalse(defaultLinear.hasCustomCircularRing)
+
+    let explicitLinear = ProgressIndicator("Linear", value: 0.5, style: .linear, lineWidth: 6)
+    XCTAssertEqual(explicitLinear.style, .linear)
+    XCTAssertFalse(explicitLinear.hasCustomCircularRing)
+
+    let zeroClamped = ProgressIndicator("Ring", value: 0.5, style: .circular, size: -10, lineWidth: 0)
+    XCTAssertFalse(zeroClamped.hasCustomCircularRing)
+    XCTAssertEqual(zeroClamped.resolvedDiameter, 44)
+    XCTAssertEqual(zeroClamped.resolvedLineWidth, 4)
+
+    let defaultStroke = ProgressIndicator("Ring", value: 0.5, size: 84)
+    XCTAssertEqual(defaultStroke.resolvedLineWidth, 7)
+  }
 }

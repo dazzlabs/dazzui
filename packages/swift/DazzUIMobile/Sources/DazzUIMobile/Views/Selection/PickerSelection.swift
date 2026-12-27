@@ -3,11 +3,17 @@ struct MobilePickerSelection {
   let index: Int?
   let select: (Int) -> Void
 
-  init(count: Int, selected: Int, enabled: Bool = true, onSelect: @escaping (Int) -> Void) {
+  init(
+    count: Int,
+    selected: Int,
+    enabled: Bool = true,
+    disabledIndices: Set<Int> = [],
+    onSelect: @escaping (Int) -> Void
+  ) {
     let current = count > 0 ? min(max(0, selected), count - 1) : nil
     index = current
     select = { next in
-      guard enabled, next >= 0, next < count, next != current else { return }
+      guard enabled, next >= 0, next < count, !disabledIndices.contains(next), next != current else { return }
       onSelect(next)
     }
   }

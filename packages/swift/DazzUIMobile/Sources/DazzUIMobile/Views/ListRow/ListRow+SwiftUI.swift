@@ -9,6 +9,8 @@ extension ListRow: SwiftUI.View {
       leadingIcon: leadingIcon,
       trailingText: trailingText,
       trailingBadge: trailingBadge,
+      leadingView: leadingView,
+      trailingView: trailingView,
       onTap: onTap
     )
   }
@@ -20,6 +22,8 @@ private struct ListRowBody: SwiftUI.View {
   let leadingIcon: MobileIconName?
   let trailingText: String?
   let trailingBadge: String?
+  let leadingView: AnyView?
+  let trailingView: AnyView?
   let onTap: (() -> Void)?
   @Environment(\.mobilePalette) private var palette
   @Environment(\.mobileIconPack) private var iconPack
@@ -39,8 +43,11 @@ private struct ListRowBody: SwiftUI.View {
   }
 
   var body: some SwiftUI.View {
-    let rowContent = SwiftUI.HStack {
-      if let leadingIcon {
+    let rowContent = SwiftUI.HStack(spacing: 12) {
+      if let leadingView {
+        leadingView
+        labels
+      } else if let leadingIcon {
         SwiftUI.Label {
           labels
         } icon: {
@@ -52,7 +59,10 @@ private struct ListRowBody: SwiftUI.View {
         labels
       }
       SwiftUI.Spacer()
-      if let trailingText, !trailingText.isEmpty {
+      if let trailingView {
+        trailingView
+          .fixedSize(horizontal: true, vertical: false)
+      } else if let trailingText, !trailingText.isEmpty {
         SwiftUI.Text(trailingText).foregroundStyle(palette.colorContentSecondary)
       } else if onTap != nil && trailingBadge == nil {
         MobileVectorIconView(name: .chevronRight, size: 15, pack: iconPack)
@@ -60,7 +70,7 @@ private struct ListRowBody: SwiftUI.View {
           .accessibilityHidden(true)
       }
     }
-    .badge(trailingBadge.map { SwiftUI.Text($0) })
+    .badge(trailingView == nil ? trailingBadge.map { SwiftUI.Text($0) } : nil)
 
     if let onTap {
       SwiftUI.Button(action: onTap) { rowContent.contentShape(Rectangle()) }

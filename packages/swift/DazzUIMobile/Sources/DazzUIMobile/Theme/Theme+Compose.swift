@@ -144,6 +144,15 @@ struct ComposeRenderContext: Sendable {
       return (0, ink, border)
     }
   }
+
+  func tintedCardColors(for tone: MobileTone) -> (surface: UInt32, hairline: UInt32, ink: UInt32) {
+    if tone == .neutral {
+      return (surfaces.surfaceContainer, surfaces.outlineVariant, surfaces.onSurfaceVariant)
+    }
+    let ink = toneColor(tone)
+    let rgb = ink & 0x00FF_FFFF
+    return ((0x1F << 24) | rgb, (0x40 << 24) | rgb, ink)
+  }
 }
 
 /// Pushes a modified `ComposeRenderContext` strictly for the emission of `content`.
