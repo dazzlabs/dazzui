@@ -6,6 +6,8 @@ extension Badge: SwiftUI.View {
     BadgeBody(
       text: text,
       tone: tone,
+      icon: icon,
+      variant: variant,
       containerColor: containerColor,
       contentColor: contentColor
     )
@@ -15,34 +17,47 @@ extension Badge: SwiftUI.View {
 private struct BadgeBody: SwiftUI.View {
   let text: String
   let tone: MobileTone
+  let icon: MobileIconName?
+  let variant: BadgeVariant
   let containerColor: UInt32?
   let contentColor: UInt32?
   @Environment(\.mobilePalette) private var palette
+  @Environment(\.mobileIconPack) private var iconPack
 
-  private var colors: (Color, Color) {
-    let status = MobileStatusColors(dark: palette.isDark)
-    let pair: (container: UInt32, content: UInt32)
-    switch tone {
-    case .accent: return (palette.accent, palette.onAccent)
-    case .neutral: return (palette.colorSurfaceInset, palette.colorContent)
-    case .success: pair = status.success
-    case .info: pair = status.info
-    case .warning: pair = status.warning
-    case .danger: pair = status.danger
+  private var colors: (background: Color, foreground: Color, border: Color?) {
+    switch variant {
+    case .filled:
+      return (palette.fill(for: tone), palette.onFill(for: tone), nil)
+    case .tinted:
+      return (palette.surface(for: tone), palette.ink(for: tone), nil)
+    case .outlined:
+      return (.clear, palette.ink(for: tone), palette.hairline(for: tone))
     }
-    return (Color(argb: pair.container), Color(argb: pair.content))
   }
 
   var body: some SwiftUI.View {
-    let (background, foreground) = colors
-    let bg = containerColor.map { Color(argb: $0) } ?? background
-    let fg = contentColor.map { Color(argb: $0) } ?? foreground
-    SwiftUI.Text(text)
-      .font(.caption.weight(.semibold))
-      .foregroundStyle(fg)
-      .padding(.horizontal, 9)
-      .padding(.vertical, 4)
-      .background(bg, in: Capsule())
+    let defaults = colors
+    let bg = containerColor.map { Color(argb: $0) } ?? defaults.background
+    let fg = contentColor.map { Color(argb: $0) } ?? defaults.foreground
+    SwiftUI.HStack(spacing: 4) {
+      if let icon {
+        MobileVectorIconView(name: icon, size: 12, pack: iconPack)
+          .frame(width: 12, height: 12)
+          .accessibilityHidden(true)
+      }
+      SwiftUI.Text(text)
+        .font(.caption.weight(.semibold))
+        .lineLimit(1)
+    }
+    .foregroundStyle(fg)
+    .padding(.horizontal, 9)
+    .padding(.vertical, 4)
+    .background(bg, in: Capsule())
+    .overlay {
+      if let border = defaults.border {
+        Capsule().strokeBorder(border, lineWidth: 1)
+      }
+    }
   }
 }
 #endif

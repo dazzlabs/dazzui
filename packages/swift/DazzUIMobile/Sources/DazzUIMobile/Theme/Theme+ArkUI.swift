@@ -15,6 +15,8 @@ struct ArkUIRenderContext: Sendable {
   var insideList: Bool
   var insideColumn: Bool
   var buttonStyle: MobileButtonStyle?
+  var buttonFullWidth: Bool
+  var buttonShape: MobileButtonShape
 
   init(
     family: ThemeFamily = .lime,
@@ -24,7 +26,9 @@ struct ArkUIRenderContext: Sendable {
     isEnabled: Bool = true,
     insideList: Bool = false,
     insideColumn: Bool = false,
-    buttonStyle: MobileButtonStyle? = nil
+    buttonStyle: MobileButtonStyle? = nil,
+    buttonFullWidth: Bool = false,
+    buttonShape: MobileButtonShape = .capsule
   ) {
     self.family = family
     self.isDark = isDark
@@ -35,6 +39,8 @@ struct ArkUIRenderContext: Sendable {
     self.insideList = insideList
     self.insideColumn = insideColumn
     self.buttonStyle = buttonStyle
+    self.buttonFullWidth = buttonFullWidth
+    self.buttonShape = buttonShape
   }
 
   var divider: UInt32 {
@@ -70,14 +76,47 @@ struct ArkUIRenderContext: Sendable {
   }
 
   func badgeColors(for tone: MobileTone) -> (container: UInt32, content: UInt32) {
+    tintedColors(for: tone)
+  }
+
+  func tintedColors(for tone: MobileTone) -> (container: UInt32, content: UInt32) {
     let status = MobileStatusColors(dark: isDark)
     switch tone {
     case .neutral: return (scheme.compBackgroundSecondary, scheme.fontPrimary)
-    case .accent: return (scheme.brand, scheme.fontOnPrimary)
+    case .accent: return (scheme.compEmphasizeSecondary, scheme.fontEmphasize)
     case .info: return status.info
     case .success: return status.success
     case .warning: return status.warning
     case .danger: return status.danger
+    }
+  }
+
+  func solidToneColors(for tone: MobileTone) -> (container: UInt32, content: UInt32) {
+    let status = MobileStatusColors(dark: isDark)
+    switch tone {
+    case .neutral: return (scheme.fontSecondary, scheme.backgroundPrimary)
+    case .accent: return (scheme.brand, scheme.fontOnPrimary)
+    case .info: return (status.info.content, isDark ? scheme.backgroundPrimary : 0xFFFFFFFF)
+    case .success: return (scheme.confirm, scheme.fontOnPrimary)
+    case .warning: return (scheme.warning, scheme.fontOnPrimary)
+    case .danger: return (scheme.alert, scheme.fontOnPrimary)
+    }
+  }
+
+  func badgeColors(
+    for tone: MobileTone,
+    variant: BadgeVariant
+  ) -> (container: UInt32, content: UInt32, border: UInt32?) {
+    switch variant {
+    case .filled:
+      let pair = solidToneColors(for: tone)
+      return (pair.container, pair.content, nil)
+    case .tinted:
+      let pair = tintedColors(for: tone)
+      return (pair.container, pair.content, nil)
+    case .outlined:
+      let border = tone == .neutral ? scheme.compDivider : toneColor(tone)
+      return (0, textColor(tone), border)
     }
   }
 }
@@ -129,7 +168,9 @@ private struct ArkUIThemeScope<Content: View>: View {
       isEnabled: inherited.isEnabled,
       insideList: inherited.insideList,
       insideColumn: inherited.insideColumn,
-      buttonStyle: inherited.buttonStyle
+      buttonStyle: inherited.buttonStyle,
+      buttonFullWidth: inherited.buttonFullWidth,
+      buttonShape: inherited.buttonShape
     )
     let scheme = next.scheme
     ArkUIScoped(context: next) {

@@ -5,46 +5,140 @@ private struct MobileFilledButtonModifier: ViewModifier {
   @Environment(\.isEnabled) private var isEnabled
   @Environment(\.mobileButtonForeground) private var foreground
 
+  @SwiftUI.ViewBuilder
   func body(content: Content) -> some SwiftUI.View {
-    let button = content.buttonStyle(.borderedProminent)
-    if isEnabled, let foreground {
-      button.foregroundStyle(foreground)
+    if #available(iOS 17, macOS 14, *) {
+      let button = content
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+      if isEnabled, let foreground {
+        button.foregroundStyle(foreground)
+      } else {
+        button
+      }
     } else {
-      button
+      let button = content.buttonStyle(.borderedProminent)
+      if isEnabled, let foreground {
+        button.foregroundStyle(foreground)
+      } else {
+        button
+      }
     }
   }
 }
 
-private struct MobileOutlinedButtonStyle: SwiftUI.ButtonStyle {
+private struct MobileSemanticButtonStyle: SwiftUI.ButtonStyle {
   @Environment(\.isEnabled) private var isEnabled
   @Environment(\.mobilePalette) private var palette
+  @Environment(\.mobileButtonForeground) private var buttonForeground
+
+  let style: MobileButtonStyle
+  let fullWidth: Bool
+  let shape: MobileButtonShape
+
+  private func resolveColors(
+    configuration: Configuration
+  ) -> (fill: Color, text: Color, border: Color?) {
+    let destructive = configuration.role == .destructive
+    let baseInk: Color = destructive ? palette.danger : palette.accent
+
+    switch style {
+    case .filled:
+      let fill = isEnabled ? baseInk : palette.colorSurfaceInset
+      let text = isEnabled
+        ? (destructive ? palette.onFill(for: .danger) : (buttonForeground ?? palette.onAccent))
+        : palette.colorContentSecondary
+      return (fill, text, nil)
+    case .tonal:
+      let fill = isEnabled
+        ? (destructive ? palette.dangerSurface : palette.accentSurface)
+        : palette.colorSurfaceInset
+      let text = isEnabled
+        ? (destructive ? palette.dangerText : palette.accentText)
+        : palette.colorContentSecondary
+      return (fill, text, nil)
+    case .outlined:
+      let outlinedInk = destructive ? Color.red : palette.accent
+      let fill = configuration.isPressed ? outlinedInk.opacity(0.12) : .clear
+      let text = isEnabled ? outlinedInk : Color.secondary.opacity(0.5)
+      return (fill, text, text.opacity(0.6))
+    case .plain:
+      let fill = configuration.isPressed ? baseInk.opacity(0.10) : .clear
+      let text = isEnabled ? baseInk : Color.secondary.opacity(0.5)
+      return (fill, text, nil)
+    }
+  }
 
   func makeBody(configuration: Configuration) -> some SwiftUI.View {
-    let tint = configuration.role == .destructive ? Color.red : palette.accent
-    let ink = isEnabled ? tint : Color.secondary.opacity(0.5)
-    configuration.label
-      .padding(.horizontal, 16)
-      .padding(.vertical, 8)
-      .foregroundStyle(ink)
-      .background(ink.opacity(configuration.isPressed ? 0.12 : 0), in: Capsule())
-      .overlay(Capsule().strokeBorder(ink.opacity(0.6)))
-      .contentShape(Capsule())
+    let colors = resolveColors(configuration: configuration)
+    let label = configuration.label
+      .font(fullWidth ? .body.weight(.semibold) : nil)
+      .padding(.horizontal, style == .plain && !fullWidth ? 8 : 16)
+      .padding(.vertical, fullWidth ? 13 : 8)
+      .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: fullWidth ? 48 : nil)
+      .foregroundStyle(colors.text)
+      .opacity(configuration.isPressed && (style == .filled || style == .tonal) ? 0.82 : 1)
+
+    if shape == .capsule {
+      label
+        .background(colors.fill, in: Capsule())
+        .overlay {
+          if let borderColor = colors.border {
+            Capsule().strokeBorder(borderColor, lineWidth: 1)
+          }
+        }
+        .contentShape(Capsule())
+    } else {
+      let rect = RoundedRectangle(cornerRadius: 12, style: .continuous)
+      label
+        .background(colors.fill, in: rect)
+        .overlay {
+          if let borderColor = colors.border {
+            rect.strokeBorder(borderColor, lineWidth: 1)
+          }
+        }
+        .contentShape(rect)
+    }
   }
 }
 
 public extension SwiftUI.View {
-  /// Apply a cross-platform semantic button style using native SwiftUI button styles.
+  /// Apply a cross-platform semantic button style, width mode, and corner shape.
   @SwiftUI.ViewBuilder
-  func mobileButtonStyle(_ style: MobileButtonStyle) -> some SwiftUI.View {
-    switch style {
-    case .filled:
-      self.modifier(MobileFilledButtonModifier())
-    case .tonal:
-      self.buttonStyle(.bordered)
-    case .outlined:
-      self.buttonStyle(MobileOutlinedButtonStyle())
-    case .plain:
-      self.buttonStyle(.borderless)
+  func mobileButtonStyle(
+    _ style: MobileButtonStyle,
+    fullWidth: Bool = false,
+    shape: MobileButtonShape = .capsule
+  ) -> some SwiftUI.View {
+    if fullWidth || shape == .rounded || style == .outlined {
+      self.buttonStyle(
+        MobileSemanticButtonStyle(
+          style: style,
+          fullWidth: fullWidth,
+          shape: shape
+        )
+      )
+    } else {
+      switch style {
+      case .filled:
+        self.modifier(MobileFilledButtonModifier())
+      case .tonal:
+        if #available(iOS 17, macOS 14, *) {
+          self.buttonStyle(.bordered).buttonBorderShape(.capsule)
+        } else {
+          self.buttonStyle(.bordered)
+        }
+      case .plain:
+        self.buttonStyle(.borderless)
+      case .outlined:
+        self.buttonStyle(
+          MobileSemanticButtonStyle(
+            style: .outlined,
+            fullWidth: false,
+            shape: .capsule
+          )
+        )
+      }
     }
   }
 }

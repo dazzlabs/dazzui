@@ -44,6 +44,8 @@ struct ComposeRenderContext: Sendable {
   var insideScrollable: Bool
   var insideColumn: Bool
   var buttonStyle: MobileButtonStyle?
+  var buttonFullWidth: Bool
+  var buttonShape: MobileButtonShape
 
   init(
     family: ThemeFamily = .lime,
@@ -54,7 +56,9 @@ struct ComposeRenderContext: Sendable {
     isEnabled: Bool = true,
     insideScrollable: Bool = false,
     insideColumn: Bool = false,
-    buttonStyle: MobileButtonStyle? = nil
+    buttonStyle: MobileButtonStyle? = nil,
+    buttonFullWidth: Bool = false,
+    buttonShape: MobileButtonShape = .capsule
   ) {
     self.family = family
     self.isDark = isDark
@@ -68,6 +72,8 @@ struct ComposeRenderContext: Sendable {
     self.insideScrollable = insideScrollable
     self.insideColumn = insideColumn
     self.buttonStyle = buttonStyle
+    self.buttonFullWidth = buttonFullWidth
+    self.buttonShape = buttonShape
   }
 
   static let `default` = ComposeRenderContext()
@@ -93,6 +99,10 @@ struct ComposeRenderContext: Sendable {
   }
 
   func badgeColors(for tone: MobileTone) -> (container: UInt32, content: UInt32) {
+    tintedColors(for: tone)
+  }
+
+  func tintedColors(for tone: MobileTone) -> (container: UInt32, content: UInt32) {
     let status = MobileStatusColors(dark: isDark)
     switch tone {
     case .neutral: return (surfaces.surfaceContainer, surfaces.onSurface)
@@ -101,6 +111,37 @@ struct ComposeRenderContext: Sendable {
     case .success: return status.success
     case .warning: return status.warning
     case .danger: return status.danger
+    }
+  }
+
+  func solidToneColors(for tone: MobileTone) -> (container: UInt32, content: UInt32) {
+    let status = MobileStatusColors(dark: isDark)
+    let onStatus: UInt32 = isDark ? surfaces.surface : 0xFFFFFFFF
+    switch tone {
+    case .neutral: return (surfaces.onSurfaceVariant, surfaces.surface)
+    case .accent: return (scheme.primary, scheme.onPrimary)
+    case .info: return (scheme.tertiary, scheme.onTertiary)
+    case .success: return (status.success.content, onStatus)
+    case .warning: return (status.warning.content, onStatus)
+    case .danger: return (scheme.error, scheme.onError)
+    }
+  }
+
+  func badgeColors(
+    for tone: MobileTone,
+    variant: BadgeVariant
+  ) -> (container: UInt32, content: UInt32, border: UInt32?) {
+    switch variant {
+    case .filled:
+      let pair = solidToneColors(for: tone)
+      return (pair.container, pair.content, nil)
+    case .tinted:
+      let pair = tintedColors(for: tone)
+      return (pair.container, pair.content, nil)
+    case .outlined:
+      let ink = toneColor(tone)
+      let border = tone == .neutral ? surfaces.outline : ink
+      return (0, ink, border)
     }
   }
 }
@@ -154,7 +195,9 @@ struct ComposeThemeScope<Content: View>: View {
       isEnabled: inherited.isEnabled,
       insideScrollable: inherited.insideScrollable,
       insideColumn: inherited.insideColumn,
-      buttonStyle: inherited.buttonStyle
+      buttonStyle: inherited.buttonStyle,
+      buttonFullWidth: inherited.buttonFullWidth,
+      buttonShape: inherited.buttonShape
     )
     let scheme = next.scheme
     let surfaces = next.surfaces

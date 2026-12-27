@@ -6,6 +6,12 @@ public enum MobileButtonStyle: String, CaseIterable, Equatable, Hashable, Sendab
   case plain
 }
 
+/// Corner geometry option for mobile buttons.
+public enum MobileButtonShape: String, CaseIterable, Equatable, Hashable, Sendable {
+  case capsule
+  case rounded
+}
+
 #if DAZZ_PROBE_COMPOSE || DAZZ_PROBE_ARKUI || !canImport(SwiftUI)
 public enum ButtonRole: Equatable, Hashable, Sendable {
   case destructive
