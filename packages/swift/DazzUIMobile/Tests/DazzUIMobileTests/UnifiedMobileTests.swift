@@ -15,10 +15,10 @@ final class UnifiedMobileTests: XCTestCase {
   }
 
   func testColorPickerNormalizesOpaqueSRGBAndHexLabel() {
-    XCTAssertEqual(MobileColorPicker.normalizedOpaque(0x102030), 0xFF102030)
-    XCTAssertEqual(MobileColorPicker.hexLabel(for: 0xFF00AB12), "#00AB12")
-    XCTAssertTrue(MobileColorPicker.isLight(0xFFFFFFFF))
-    XCTAssertFalse(MobileColorPicker.isLight(0xFF102030))
+    XCTAssertEqual(ColorPicker.normalizedOpaque(0x102030), 0xFF102030)
+    XCTAssertEqual(ColorPicker.hexLabel(for: 0xFF00AB12), "#00AB12")
+    XCTAssertTrue(ColorPicker.isLight(0xFFFFFFFF))
+    XCTAssertFalse(ColorPicker.isLight(0xFF102030))
   }
 
   func testDisabledChoicesAndSliderBounds() {
@@ -46,17 +46,17 @@ final class UnifiedMobileTests: XCTestCase {
   func testPureSwiftDateCodecRoundTripsLeapYearsAndEpoch() {
     let samples = ["1970-01-01", "2000-02-29", "2024-02-29", "2026-06-15", "2030-12-31"]
     for iso in samples {
-      let epoch = MobileDateCodec.epochSeconds(fromISODate: iso)
-      let roundTripped = MobileDateCodec.isoDate(fromEpochSeconds: epoch)
+      let epoch = DateCodec.epochSeconds(fromISODate: iso)
+      let roundTripped = DateCodec.isoDate(fromEpochSeconds: epoch)
       XCTAssertEqual(roundTripped, iso, "Expected exact ISO round-trip for \(iso)")
     }
-    XCTAssertEqual(MobileDateCodec.epochSeconds(fromISODate: "1970-01-01"), 0.0, accuracy: 0.001)
+    XCTAssertEqual(DateCodec.epochSeconds(fromISODate: "1970-01-01"), 0.0, accuracy: 0.001)
   }
 
   func testVectorIconsResolveDistinctPhosphorAndLucidePaths() {
-    for name in MobileIconName.allCases {
-      let phosphor = MobileVectorGlyph.resolve(name, pack: .phosphor)
-      let lucide = MobileVectorGlyph.resolve(name, pack: .lucide)
+    for name in IconName.allCases {
+      let phosphor = VectorGlyph.resolve(name, pack: .phosphor)
+      let lucide = VectorGlyph.resolve(name, pack: .lucide)
 
       XCTAssertEqual(phosphor.viewBox, 256)
       XCTAssertFalse(phosphor.isStroked)
@@ -74,31 +74,31 @@ final class UnifiedMobileTests: XCTestCase {
   }
 
   func testFromPathCommandsRoundTrip() {
-    let commands: [MobilePathCommand] = [
+    let commands: [PathCommand] = [
       .move(4, 4),
       .line(20, 4),
       .curve(20, 12, 12, 20, 4, 20),
       .close,
     ]
-    let glyph = MobileVectorGlyph.fromPathCommands(commands, viewBox: 24, isStroked: true, strokeWidth: 2)
+    let glyph = VectorGlyph.fromPathCommands(commands, viewBox: 24, isStroked: true, strokeWidth: 2)
     XCTAssertEqual(glyph.parsePathCommands(), commands)
   }
 
   func testExpandedMobileIconSetBoundsAndGrammar() {
-    let expectedNewIcons: [MobileIconName] = [
+    let expectedNewIcons: [IconName] = [
       .settings, .qrCode, .scan, .copy, .share, .lock, .shield, .shieldCheck,
       .key, .globe, .wifi, .phone, .laptop, .paperclip, .clipboard, .document,
       .photo, .video, .eye, .eyeOff, .people, .plus, .arrowUp, .arrowDown,
       .externalLink, .radio,
     ]
-    XCTAssertEqual(MobileIconName.allCases.count, 52)
+    XCTAssertEqual(IconName.allCases.count, 52)
     for name in expectedNewIcons {
-      XCTAssertTrue(MobileIconName.allCases.contains(name), "Missing \(name.rawValue)")
+      XCTAssertTrue(IconName.allCases.contains(name), "Missing \(name.rawValue)")
     }
 
-    for name in MobileIconName.allCases {
-      for pack in MobileIconPack.allCases {
-        let glyph = MobileVectorGlyph.resolve(name, pack: pack)
+    for name in IconName.allCases {
+      for pack in IconPack.allCases {
+        let glyph = VectorGlyph.resolve(name, pack: pack)
         let tokens = glyph.svgPath.split(separator: " ")
         var idx = 0
         var commandCount = 0
@@ -308,7 +308,7 @@ final class UnifiedMobileTests: XCTestCase {
       PullToRefresh(isRefreshing: false, onRefresh: {}) {
         VStack(alignment: .leading, spacing: 10) {
           Text("Unified Mobile").mobileStyle(.title)
-          MobileIcon(.calendar, size: 20, tone: .accent)
+          Icon(.calendar, size: 20, tone: .accent)
           Toggle("Notifications", isOn: .constant(true))
           Checkbox("Native", isChecked: .constant(true))
           TextInput(
@@ -325,7 +325,7 @@ final class UnifiedMobileTests: XCTestCase {
           ProgressIndicator("Indeterminate", value: nil)
           RadioGroup("Cadence", options: ["Immediate", "Daily"], selection: .constant(0))
           Select("Channel", options: ["Prod", "Beta"], selection: .constant(0))
-          MobileDatePicker("Ship Date", isoDate: .constant("2026-06-15"))
+          DatePicker("Ship Date", isoDate: .constant("2026-06-15"))
           SwipeRow(startLabel: "Approve", endLabel: "Archive", onStart: {}, onEnd: {}) {
             ListRow(title: "v2.6.0", subtitle: "Ready", leadingIcon: .checkCircle)
           }
@@ -428,7 +428,7 @@ final class UnifiedMobileTests: XCTestCase {
   }
 
   func testVectorCommandConversionBridge() {
-    let glyph = MobileVectorGlyph.fromVectorCommands(
+    let glyph = VectorGlyph.fromVectorCommands(
       [.move(0, 0), .line(10, 10), .close],
       viewBox: 24,
       isStroked: true,
@@ -463,7 +463,7 @@ final class UnifiedMobileTests: XCTestCase {
         ListRow(
           title: "Trusted Only",
           trailingText: "On",
-          leading: { MobileIcon(.checkCircle, size: 18, tone: .success) }
+          leading: { Icon(.checkCircle, size: 18, tone: .success) }
         )
         ListRow(
           title: "Protocol",
@@ -495,15 +495,15 @@ final class UnifiedMobileTests: XCTestCase {
   }
 
   func testTabBadgeNormalizationAndSheetDetentResolution() {
-    XCTAssertEqual(MobileTabBadge.dot.resolved, .dot)
-    XCTAssertNil(MobileTabBadge.dot.resolved?.displayText)
-    XCTAssertNil(MobileTabBadge.count(0).resolved)
-    XCTAssertNil(MobileTabBadge.count(-3).resolved)
-    XCTAssertEqual(MobileTabBadge.count(5).resolved?.displayText, "5")
-    XCTAssertEqual(MobileTabBadge.count(99).resolved?.displayText, "99")
-    XCTAssertEqual(MobileTabBadge.count(120).resolved?.displayText, "99+")
-    XCTAssertNil(MobileTabBadge.text("").resolved)
-    XCTAssertEqual(MobileTabBadge.text("New").resolved?.displayText, "New")
+    XCTAssertEqual(TabBadge.dot.resolved, .dot)
+    XCTAssertNil(TabBadge.dot.resolved?.displayText)
+    XCTAssertNil(TabBadge.count(0).resolved)
+    XCTAssertNil(TabBadge.count(-3).resolved)
+    XCTAssertEqual(TabBadge.count(5).resolved?.displayText, "5")
+    XCTAssertEqual(TabBadge.count(99).resolved?.displayText, "99")
+    XCTAssertEqual(TabBadge.count(120).resolved?.displayText, "99+")
+    XCTAssertNil(TabBadge.text("").resolved)
+    XCTAssertEqual(TabBadge.text("New").resolved?.displayText, "New")
 
     XCTAssertEqual(resolveMobileSheetDetents(detent: .medium, detents: nil), [.medium])
     XCTAssertEqual(resolveMobileSheetDetents(detent: .large, detents: []), [.large])
@@ -523,7 +523,7 @@ final class UnifiedMobileTests: XCTestCase {
 
   @MainActor
   func testMultiLevelTabsTrailingToolbarAndEnhancedSheetRender() {
-    let settings = MobileTabDestination(
+    let settings = TabDestination(
       id: "settings",
       title: "Settings",
       onBack: {},
@@ -533,10 +533,10 @@ final class UnifiedMobileTests: XCTestCase {
     ) {
       Text("Settings")
     }
-    let interop = MobileTabDestination(id: "interop", title: "Interop", onBack: {}) {
+    let interop = TabDestination(id: "interop", title: "Interop", onBack: {}) {
       Text("Protocol")
     }
-    let singleTab = MobileTab(
+    let singleTab = Tab(
       id: "single",
       title: "Single",
       icon: .bell,
@@ -549,7 +549,7 @@ final class UnifiedMobileTests: XCTestCase {
     XCTAssertEqual(singleTab.destination?.id, "settings")
     XCTAssertEqual(singleTab.badge, .dot)
 
-    let receiveTab = MobileTab(
+    let receiveTab = Tab(
       id: "receive",
       title: "Receive",
       icon: .list,
@@ -572,8 +572,8 @@ final class UnifiedMobileTests: XCTestCase {
         detents: [.medium, .large],
         isDismissDisabled: true,
         scrollable: false,
-        closeAction: MobileSheetAction("Close") {},
-        confirmAction: MobileSheetAction("Trust", isEnabled: false) {}
+        closeAction: SheetAction("Close") {},
+        confirmAction: SheetAction("Trust", isEnabled: false) {}
       ) {
         List {
           Section("Peer") {
@@ -604,27 +604,27 @@ final class UnifiedMobileTests: XCTestCase {
 
   @MainActor
   func testCustomGlyphMobileIconAndExpandedTabImagesRender() throws {
-    let filledGlyph = MobileVectorGlyph.fromPathCommands(
+    let filledGlyph = VectorGlyph.fromPathCommands(
       [.move(12, 2), .line(22, 12), .line(12, 22), .line(2, 12), .close],
       viewBox: 24,
       isStroked: false
     )
-    let strokedGlyph = MobileVectorGlyph.fromPathCommands(
+    let strokedGlyph = VectorGlyph.fromPathCommands(
       [.move(3, 12), .line(9, 18), .line(21, 6)],
       viewBox: 24,
       isStroked: true,
       strokeWidth: 2
     )
 
-    let named = MobileIcon(.settings, size: 22, tone: .accent, description: "Settings")
+    let named = Icon(.settings, size: 22, tone: .accent, description: "Settings")
     XCTAssertEqual(named.name, .settings)
     XCTAssertNil(named.glyph)
 
-    let custom = MobileIcon(glyph: filledGlyph, size: 24, tone: .success, description: "Diamond")
+    let custom = Icon(glyph: filledGlyph, size: 24, tone: .success, description: "Diamond")
     XCTAssertNil(custom.name)
     XCTAssertEqual(custom.glyph, filledGlyph)
 
-    let undecorated = MobileIcon(glyph: strokedGlyph, size: 24)
+    let undecorated = Icon(glyph: strokedGlyph, size: 24)
     XCTAssertNil(undecorated.name)
     XCTAssertNil(undecorated.description)
     XCTAssertEqual(undecorated.glyph, strokedGlyph)
@@ -632,8 +632,8 @@ final class UnifiedMobileTests: XCTestCase {
     let sheet = HStack(spacing: 12) {
       custom
       undecorated
-      MobileIcon(.qrCode, size: 20, tone: .neutral)
-      MobileIcon(.radio, size: 20, tone: .info)
+      Icon(.qrCode, size: 20, tone: .neutral)
+      Icon(.radio, size: 20, tone: .info)
     }
     let unthemed = ImageRenderer(content: sheet.frame(width: 160, height: 48))
     unthemed.scale = 2
@@ -647,8 +647,8 @@ final class UnifiedMobileTests: XCTestCase {
     themed.scale = 2
     XCTAssertNotNil(themed.cgImage)
 
-    for pack in MobileIconPack.allCases {
-      for name in MobileIconName.allCases {
+    for pack in IconPack.allCases {
+      for name in IconName.allCases {
         XCTAssertNotNil(name.tabImage(pack: pack, scale: 2), "\(name.rawValue) \(pack.rawValue)")
       }
     }

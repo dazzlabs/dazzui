@@ -51,8 +51,8 @@ extension Toast: View {
 
 func arkUINavigationContent(
   toastMessage: String?,
-  toastTone: MobileTone,
-  toastIcon: MobileIconName?,
+  toastTone: Tone,
+  toastIcon: IconName?,
   content: @escaping () -> any ArkUIElement
 ) -> any ArkUIElement {
   guard let toastMessage, !toastMessage.isEmpty, toastTone != .neutral || toastIcon != nil else {

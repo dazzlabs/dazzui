@@ -51,7 +51,7 @@ Sources/DazzUIMobile/
     MaterialPalette.swift Android colour roles and family selection
     MaterialPaletteData.swift  Generated Android Material palettes
     MobileSurfaces.swift  ArkUI surfaces, shared accents and status colours
-    MobileTone.swift      semantic emphasis tones + ThemeFamily.drawn
+    Tone.swift            semantic emphasis tones + ThemeFamily.drawn
     PaletteSemantics.swift SwiftUI Palette derived roles and swatch colors
     Theme+SwiftUI.swift   .mobileTheme / .mobileGroupedList / .mobileBackground
     Theme+Compose.swift   Compose Theme scope and lexically scoped render context
@@ -64,10 +64,10 @@ type directly (`Toggle`, `Button`, `ButtonRole`, `Text`, `VStack`, `HStack`,
 `HorizontalAlignment`, `List`, `Section`, `Slider`, `Stepper`,
 `DisclosureGroup`, `ForEach`, `Group`, `Spacer`, `Divider`). Cross-platform
 semantic views (`Checkbox`, `RadioGroup`, `SegmentedPicker`, `Select`,
-`FilterChip`, `TextInput`, `TextArea`, `SearchField`, `SearchableList`, `MobileDatePicker`,
-`MobileColorPicker`, `ActionMenu`, `InfoPopover`, `WebLink`, `Badge`, `Card`,
+`FilterChip`, `TextInput`, `TextArea`, `SearchField`, `SearchableList`, `DatePicker`,
+`ColorPicker`, `ActionMenu`, `InfoPopover`, `WebLink`, `Badge`, `Card`,
 `ProgressIndicator`, `ListRow`, `Flow`, `ColumnGrid`, `AdaptiveGrid`,
-`PullToRefresh`, `SwipeRow`, `NavigationPage`, `MobileTabs`, `MobileIcon`,
+`PullToRefresh`, `SwipeRow`, `NavigationPage`, `Tabs`, `Icon`,
 and `.mobileSheet` / `.mobileAlert` / `.mobileActionSheet`) live in their own
 `Views/<Type>/` folders with platform adaptations.
 
@@ -104,7 +104,7 @@ For your own Compose view, request the host palette in the view body:
 
 ```swift
 content.mobileTheme(
-  .lime, isDark: MobileSystemTheme.isDark ?? false, useSystemColors: true
+  .lime, isDark: SystemTheme.isDark ?? false, useSystemColors: true
 )
 ```
 
@@ -163,12 +163,16 @@ when explicitly desired.
 `DazzUIMobile` uses a zero-dependency vector icon system with no SF Symbols or
 UIKit dependency:
 
-- **Cross-platform icons**: `MobileIcon(_:size:tone:description:)` renders
-  embedded Phosphor (filled 256×256) or Lucide (stroked 24×24) vector paths
-  switched via `MobileIconPack` on iOS, Android, and HarmonyOS.
+- **Cross-platform icons**: `Icon(_:size:tone:description:)` and
+  `Icon(glyph:size:tone:description:)` render embedded Phosphor (filled
+  256×256) or Lucide (stroked 24×24) vector paths switched via `IconPack` on
+  iOS, Android, and HarmonyOS.
 - **SwiftUI chrome icon provider**: `SystemIcon`, `IconGlyph`, `IconSet`,
-  `IconProvider`, `Icon`, and `.icons(...)` remain available for Apple hosts
-  that override individual chrome glyphs or plug in custom SwiftUI views.
+  `IconProvider`, and `.icons(...)` share the same unified `Icon` type for
+  Apple hosts that override individual chrome glyphs or plug in custom SwiftUI
+  views. Pass `Icon(SystemIcon.search)` or `Icon(.semantic(.search))` to opt
+  into the `IconProvider` registry; bare `Icon(.search)` resolves to `IconName`
+  consistently on all three platforms.
 
 ```swift
 ContentView()

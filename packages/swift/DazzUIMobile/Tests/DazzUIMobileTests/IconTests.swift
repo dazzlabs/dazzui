@@ -92,8 +92,9 @@ final class IconTests: XCTestCase {
   }
 
   func testIconAndModifierConstructionCompiles() {
-    let semanticIcon = Icon(.search)
-    let sizedIcon = Icon(.calendar, size: 20)
+    let semanticIcon = Icon(SystemIcon.search)
+    let sizedIcon = Icon(SystemIcon.calendar, size: 20)
+    let vectorIcon = Icon(.search)
     let vectorGlyph = IconGlyph.vector(commands: [.move(0, 0), .line(10, 10), .close])
     let strokeGlyph = IconGlyph.stroke(commands: [.move(2, 2), .line(22, 22)])
     let glyphIcon = Icon(vectorGlyph, size: 18)
@@ -103,9 +104,11 @@ final class IconTests: XCTestCase {
     let setScoped = sizedIcon.icons(IconSet(id: "custom", [.calendar: vectorGlyph]))
     let resolverScoped = glyphIcon.icons { _ in strokeGlyph }
     let providerScoped = IconProvider([.close: strokeGlyph]) {
-      Icon(.close)
+      Icon(SystemIcon.close)
     }
 
+    XCTAssertEqual(vectorIcon.name, .search)
+    XCTAssertNil(semanticIcon.name)
     XCTAssertNotNil(semanticIcon)
     XCTAssertNotNil(sizedIcon)
     XCTAssertNotNil(glyphIcon)

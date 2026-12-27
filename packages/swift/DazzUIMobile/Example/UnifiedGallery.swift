@@ -57,7 +57,7 @@ public enum UnifiedCatalogPage: String, CaseIterable, Equatable, Hashable, Senda
     }
   }
 
-  public var icon: MobileIconName {
+  public var icon: IconName {
     switch self {
     case .actions: return .list
     case .adjustments: return .palette
@@ -126,16 +126,16 @@ public struct UnifiedQueueItem: Equatable, Hashable, Sendable, Identifiable {
 public struct UnifiedGalleryState: Equatable, Sendable {
   public var selectedTab: Int = 0
   public var family: ThemeFamily = .lime
-  public var useSystemColors = MobileSystemTheme.supportsDynamicColor
-  public var appearance: AppearanceMode = MobileSystemTheme.isDark == nil ? .light : .system
+  public var useSystemColors = SystemTheme.supportsDynamicColor
+  public var appearance: AppearanceMode = SystemTheme.isDark == nil ? .light : .system
   public var isDark: Bool {
-    get { appearance == .system ? MobileSystemTheme.isDark ?? false : appearance == .dark }
+    get { appearance == .system ? SystemTheme.isDark ?? false : appearance == .dark }
     set { appearance = newValue ? .dark : .light }
   }
   public var colorName: String { useSystemColors ? "System" : family.displayName }
   public let showsThemeVariants: Bool
   public var variant: ThemeVariant = .tinted
-  public var iconPack: MobileIconPack = .phosphor
+  public var iconPack: IconPack = .phosphor
 
   // Navigation & Toast / Snackbar state
   public var activeCatalogPage: UnifiedCatalogPage? = nil
@@ -350,7 +350,7 @@ public struct UnifiedGalleryState: Equatable, Sendable {
     lastAction = "Variant: \(next.displayName)"
   }
 
-  public mutating func setIconPack(_ next: MobileIconPack) {
+  public mutating func setIconPack(_ next: IconPack) {
     guard iconPack != next else { return }
     iconPack = next
     lastAction = "Icons: \(next.displayName)"
@@ -656,7 +656,7 @@ public struct UnifiedGallery: View {
       set: { state.setTab($0) }
     )
     let catalogDestination = state.activeCatalogPage.map { page in
-      MobileTabDestination(
+      TabDestination(
         id: page.rawValue,
         title: page.title,
         largeTitle: false,
@@ -668,8 +668,8 @@ public struct UnifiedGallery: View {
       }
     }
 
-    MobileTabs(selection: tabBinding) {
-      MobileTab(
+    Tabs(selection: tabBinding) {
+      Tab(
         id: "catalog",
         title: "Catalog",
         icon: .grid,
@@ -681,7 +681,7 @@ public struct UnifiedGallery: View {
         CatalogTabView(state: $state)
       }
 
-      MobileTab(
+      Tab(
         id: "flows",
         title: "Flows",
         icon: .checklist,
@@ -692,7 +692,7 @@ public struct UnifiedGallery: View {
         FlowsTabView(state: $state)
       }
 
-      MobileTab(
+      Tab(
         id: "adaptive",
         title: "Adaptive",
         icon: .sliders,
@@ -703,7 +703,7 @@ public struct UnifiedGallery: View {
         AdaptiveTabView(state: $state)
       }
 
-      MobileTab(
+      Tab(
         id: "themes",
         title: "Themes",
         icon: .palette,
@@ -763,7 +763,7 @@ private struct CatalogTabView: View {
       if state.searchQuery.trimmingWhitespace().isEmpty {
         Card(variant: .filled) {
           HStack(spacing: 8) {
-            MobileIcon(.palette, size: 18, tone: .accent)
+            Icon(.palette, size: 18, tone: .accent)
             Text("DazzUI Mobile").mobileStyle(.headline)
             Spacer()
             Badge(state.colorName, tone: .accent)
@@ -781,7 +781,7 @@ private struct CatalogTabView: View {
         Section("No Results") {
           Card(variant: .outlined) {
             HStack(spacing: 8) {
-              MobileIcon(.search, size: 18, tone: .neutral)
+              Icon(.search, size: 18, tone: .neutral)
               Text("No matching components").mobileStyle(.headline)
             }
             Text("Clear the query to browse all native component modules.")
@@ -1013,7 +1013,7 @@ private struct AdjustmentsModule: View {
       )
     }
     Section("Color Picker", footer: "This sample leaves your theme unchanged.") {
-      MobileColorPicker("Sample", selection: colorBinding)
+      ColorPicker("Sample", selection: colorBinding)
     }
   }
 }
@@ -1161,7 +1161,7 @@ private struct SelectDateModule: View {
 
     Section("Select & Date Picker") {
       Select("Target Region", options: Self.regionOptions, selection: regionBinding)
-      MobileDatePicker("Target Date", isoDate: dateBinding)
+      DatePicker("Target Date", isoDate: dateBinding)
     }
   }
 }
@@ -1297,7 +1297,7 @@ private struct FlowsTabView: View {
 
           Select("Release Channel", options: Self.channels, selection: channelBinding)
 
-          MobileDatePicker("Ship Date", isoDate: shipDateBinding, compact: true)
+          DatePicker("Ship Date", isoDate: shipDateBinding, compact: true)
 
           Button("Schedule Release") {
             _ = state.submitReleaseForm()
@@ -1355,7 +1355,7 @@ private struct QueueBodyView: View {
     case .empty:
       Card(variant: .filled) {
         HStack(spacing: 8) {
-          MobileIcon(.folder, size: 18, tone: .neutral)
+          Icon(.folder, size: 18, tone: .neutral)
           Text("Queue is clear").mobileStyle(.headline)
         }
         Text("Schedule a release above or restore the sample items.").mobileStyle(.subheadline)
@@ -1366,7 +1366,7 @@ private struct QueueBodyView: View {
     case .error:
       Card(variant: .outlined) {
         HStack(spacing: 8) {
-          MobileIcon(.danger, size: 18, tone: .danger)
+          Icon(.danger, size: 18, tone: .danger)
           Text("Queue sync failed").mobileStyle(.headline).mobileTone(.danger)
         }
         Text("The release service timed out. Pull to refresh or retry.").mobileStyle(.subheadline)
@@ -1384,8 +1384,8 @@ private struct AdaptiveShowcaseCard: Identifiable {
   let title: String
   let detail: String
   let role: String
-  let icon: MobileIconName
-  let tone: MobileTone
+  let icon: IconName
+  let tone: Tone
 }
 
 private struct AdaptiveTabView: View {
@@ -1428,7 +1428,7 @@ private struct AdaptiveTabView: View {
             onTap: { state.selectAdaptiveCard(item.id, title: item.title) }
           ) {
             HStack(spacing: 6) {
-              MobileIcon(item.icon, size: 16, tone: item.tone)
+              Icon(item.icon, size: 16, tone: item.tone)
               Text(item.title).mobileStyle(.headline).lineLimit(1)
             }
             Text(item.detail).mobileStyle(.caption).lineLimit(2)
@@ -1446,7 +1446,7 @@ private struct ThemesTabView: View {
   @Binding var state: UnifiedGalleryState
 
   var body: some View {
-    let modes: [AppearanceMode] = MobileSystemTheme.isDark == nil ? [.light, .dark] : [.system, .light, .dark]
+    let modes: [AppearanceMode] = SystemTheme.isDark == nil ? [.light, .dark] : [.system, .light, .dark]
     let appearanceBinding = Binding<Int>(
       get: { modes.firstIndex(of: state.appearance) ?? 0 },
       set: { if modes.indices.contains($0) { state.setAppearance(modes[$0]) } }
@@ -1466,7 +1466,7 @@ private struct ThemesTabView: View {
           options: modes.map(\.displayName),
           selection: appearanceBinding
         )
-        if MobileSystemTheme.supportsDynamicColor {
+        if SystemTheme.supportsDynamicColor {
           Toggle("Use system colors", isOn: Binding(
             get: { state.useSystemColors },
             set: { state.setSystemColors($0) }
@@ -1496,7 +1496,7 @@ private struct ThemesTabView: View {
               onTap: { state.setFamily(candidate) }
             ) {
               HStack(spacing: 6) {
-                MobileIcon(
+                Icon(
                   .palette,
                   size: 16,
                   tone: isSelected ? .accent : .neutral

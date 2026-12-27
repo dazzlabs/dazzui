@@ -1,5 +1,5 @@
 /// Keyboard return / IME action for single-line text inputs.
-public enum MobileSubmitAction: String, CaseIterable, Equatable, Hashable, Sendable {
+public enum SubmitAction: String, CaseIterable, Equatable, Hashable, Sendable {
   case done
   case next
   case search
@@ -14,7 +14,7 @@ public struct TextInput {
   let isSecure: Bool
   let errorText: String?
   let supportingText: String?
-  let submitAction: MobileSubmitAction
+  let submitAction: SubmitAction
   let onSubmit: (() -> Void)?
 
   public init(
@@ -24,7 +24,7 @@ public struct TextInput {
     isSecure: Bool = false,
     errorText: String? = nil,
     supportingText: String? = nil,
-    submitAction: MobileSubmitAction = .done,
+    submitAction: SubmitAction = .done,
     onSubmit: (() -> Void)? = nil
   ) {
     self.label = label

@@ -1,5 +1,5 @@
 /// Semantic emphasis colour role resolved against the active theme.
-public enum MobileTone: String, CaseIterable, Hashable, Sendable {
+public enum Tone: String, CaseIterable, Hashable, Sendable {
   case neutral
   case accent
   case info

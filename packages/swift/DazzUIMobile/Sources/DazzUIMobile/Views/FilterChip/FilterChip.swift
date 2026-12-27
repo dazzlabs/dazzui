@@ -2,13 +2,13 @@
 public struct FilterChip {
   let label: String
   let isSelected: Bool
-  let icon: MobileIconName?
+  let icon: IconName?
   let action: () -> Void
 
   public init(
     _ label: String,
     isSelected: Bool,
-    icon: MobileIconName? = nil,
+    icon: IconName? = nil,
     action: @escaping () -> Void
   ) {
     self.label = label
@@ -20,7 +20,7 @@ public struct FilterChip {
   public init(
     _ label: String,
     isSelected: Binding<Bool>,
-    icon: MobileIconName? = nil
+    icon: IconName? = nil
   ) {
     self.label = label
     self.isSelected = isSelected.wrappedValue

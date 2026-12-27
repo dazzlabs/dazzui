@@ -19,7 +19,7 @@ extension ListRow: SwiftUI.View {
 private struct ListRowBody: SwiftUI.View {
   let title: String
   let subtitle: String?
-  let leadingIcon: MobileIconName?
+  let leadingIcon: IconName?
   let trailingText: String?
   let trailingBadge: String?
   let leadingView: AnyView?

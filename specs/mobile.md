@@ -26,12 +26,12 @@ platform's widgets on another:
 
 | Target OS | Native UI toolkit | Color scheme delivered by `DazzUIMobile` |
 | --- | --- | --- |
-| iOS (and macOS previews/tests) | Native SwiftUI controls (zero UIKit dependency) | `Palette` (`SwiftUI.Color` roles, ramps, `MobileTone`, `.mobileTheme`) |
-| Android | Native Jetpack Compose Material 3 controls via Swift-to-Compose native bindings | `MobileMaterialColorScheme` (35 `UInt32` ARGB Material 3 roles) |
-| HarmonyOS | Native ArkUI controls via Swift-to-ArkUI native bindings | `MobileArkUIColorScheme` (45 `UInt32` ARGB ArkUI `CustomColors` roles) |
+| iOS (and macOS previews/tests) | Native SwiftUI controls (zero UIKit dependency) | `Palette` (`SwiftUI.Color` roles, ramps, `Tone`, `.mobileTheme`) |
+| Android | Native Jetpack Compose Material 3 controls via Swift-to-Compose native bindings | `MaterialColorScheme` (35 `UInt32` ARGB Material 3 roles) |
+| HarmonyOS | Native ArkUI controls via Swift-to-ArkUI native bindings | `ArkUIColorScheme` (45 `UInt32` ARGB ArkUI `CustomColors` roles) |
 
 The shared token core in `DazzUIMobile` (`ThemeFamily`, `ThemeVariant`,
-`MobileMaterialColorScheme`, `MobileArkUIColorScheme`, and their
+`MaterialColorScheme`, `ArkUIColorScheme`, and their
 `isDark:variant:` resolvers) is pure Swift with `UInt32` ARGB values and no
 required `SwiftUI` or `Foundation` dependency. Convenience overloads that accept
 `SwiftUI.ColorScheme` or produce `Palette` are guarded behind
@@ -71,7 +71,7 @@ the active platform backend maps each role to its native control:
   default/cancel/destructive roles, confirmation action sheets, and anchored
   popovers.
 - **Display**: grouped lists and forms, cards, semantic badges and status
-  indicators (`MobileTone`: `neutral`, `accent`, `info`, `success`, `warning`,
+  indicators (`Tone`: `neutral`, `accent`, `info`, `success`, `warning`,
   `danger`), labelled determinate linear and indeterminate circular progress
   indicators, gauges, dynamic-type text styles paired with the content ink
   ladder, fixed and responsive adaptive grids (`minColumnWidth`), and
@@ -88,8 +88,8 @@ components are organized by type under `Sources/DazzUIMobile/Views/<Type>/`
 with platform adaptations (`+SwiftUI`, `+Compose`, `+ArkUI`):
 
 - **Scoping & navigation**: `.mobileTheme(_:isDark:variant:iconPack:)`
-  (optional; controls default to system styling), `MobileTabs` / `MobileTab` /
-  `MobileTabDestination`, `NavigationPage` (supporting `showBack`, `onBack`,
+  (optional; controls default to system styling), `Tabs` / `Tab` /
+  `TabDestination`, `NavigationPage` (supporting `showBack`, `onBack`,
   `largeTitle`, `toastMessage`, `toastRevision`).
 - **Layout & containers**: `List`, `SearchableList`, `Section`, `ListRow`, `PullToRefresh`,
   `SwipeRow`, `VStack`, `HStack`, `Flow`, `Spacer`, `Card`, `ColumnGrid`,
@@ -98,16 +98,16 @@ with platform adaptations (`+SwiftUI`, `+Compose`, `+ArkUI`):
   `VStack`, `HStack`, `Spacer`, `Divider`, `Group`, `ForEach`, `List`,
   `Section`, and `DisclosureGroup`).
 - **Controls & inputs**: `Button` + `.mobileButtonStyle(...)`, `ActionMenu`,
-  `WebLink` (open or share HTTPS), `Stepper`, `MobileColorPicker` (opaque
+  `WebLink` (open or share HTTPS), `Stepper`, `ColorPicker` (opaque
   sRGB), `Toggle`, `Checkbox`, `RadioGroup`, `Slider`, `TextInput`
   (`errorText`, `supportingText`, `submitAction`, `onSubmit`), `TextArea`
   (multiline input, `onFocusChange`), `SearchField`, `Select` (owning its
-  platform dropdown state), `MobileDatePicker` (ISO `YYYY-MM-DD` backed by
-  pure-Swift `MobileDateCodec`), `SegmentedPicker`, `FilterChip`, `.disabled(...)`.
+  platform dropdown state), `DatePicker` (ISO `YYYY-MM-DD` backed by
+  pure-Swift `DateCodec`), `SegmentedPicker`, `FilterChip`, `.disabled(...)`.
 - **Display & presentation**: `Text` + `.mobileStyle(...)` / `.mobileTone(...)`,
   `Badge`, `ProgressIndicator` (determinate linear or circular/gauge when
   `value != nil`, indeterminate spinner when `value == nil`, with optional
-  label), `MobileIcon`, `InfoPopover`, and `.mobileSheet(...)`,
+  label), `Icon`, `InfoPopover`, and `.mobileSheet(...)`,
   `.mobileAlert(...)`, `.mobileActionSheet(...)` view modifiers.
 
 Across every category, `DazzUIMobile` supplies theme colors, semantic tones,
@@ -259,9 +259,9 @@ Every mobile target receives the full paired theme matrix:
 All three mobile projections are derived from the same resolved token graph:
 
 1. **SwiftUI `Palette`**: carries the semantic `color.*` roles, six 11-step
-   `ColorSwatch` ramps, `nativeTintShade`, `accent`, `MobileTone` surface/ink
+   `ColorSwatch` ramps, `nativeTintShade`, `accent`, `Tone` surface/ink
    helpers, `ThemeSwatchColors`, and `withVariant(_:colorScheme:)`.
-2. **Material 3 `MobileMaterialColorScheme`**: reuses the exact Material 3 role
+2. **Material 3 `MaterialColorScheme`**: reuses the exact Material 3 role
    mapping from `ds/plugins/compose.mjs` (`roles()`), emitting 35 `UInt32` ARGB
    roles (`primary`, `onPrimary`, `primaryContainer`, `onPrimaryContainer`,
    `secondary`, `onSecondary`, `secondaryContainer`, `onSecondaryContainer`,
@@ -275,7 +275,7 @@ All three mobile projections are derived from the same resolved token graph:
    alpha-composited over the effective surface (family paper in `tinted`,
    neutral paper in `minimal`), and container labels enforce WCAG AA 4.5:1
    contrast.
-3. **ArkUI `MobileArkUIColorScheme`**: reuses the exact ArkUI `CustomColors`
+3. **ArkUI `ArkUIColorScheme`**: reuses the exact ArkUI `CustomColors`
    role mapping from `ds/plugins/harmony-mobile.mjs` (`mobileColors()`),
    emitting 45 `UInt32` ARGB roles (`brand`, `warning`, `alert`, `confirm`,
    font roles, icon roles, background roles, and component surface/divider/focus
@@ -318,7 +318,7 @@ and zero overlap in ownership:
 
 | Package | Host language / runtime | Native controls | Role |
 | --- | --- | --- | --- |
-| `packages/swift/DazzUIMobile` | Swift (iOS, Android, HarmonyOS) | Dispatches to SwiftUI, Compose Material 3, and ArkUI | Unified cross-platform Swift mobile library carrying `Palette`, `MobileMaterialColorScheme`, `MobileArkUIColorScheme`, and `IconProvider`. |
+| `packages/swift/DazzUIMobile` | Swift (iOS, Android, HarmonyOS) | Dispatches to SwiftUI, Compose Material 3, and ArkUI | Unified cross-platform Swift mobile library carrying `Palette`, `MaterialColorScheme`, `ArkUIColorScheme`, and `IconProvider`. |
 | `packages/kotlin/dazzui-mobile` | Kotlin / Gradle (Android) | Stock AndroidX Compose Material 3 | Standalone Kotlin-first Android library (`DazzTheme`, `DazzColorSchemes.kt`); shares the same `ds/plugins/compose.mjs` Material 3 role mapping with `DazzUIMobile`. |
 | `packages/arkts/dazzui-mobile` | ArkTS / Hvigor (HarmonyOS) | Stock ArkUI `WithTheme` | Standalone ArkTS-first HarmonyOS HAR (`DazzMobileTheme`, `DazzThemes.ets`); shares the same `ds/plugins/harmony-mobile.mjs` `CustomColors` mapping with `DazzUIMobile`. |
 | `packages/js/dazzui-mobile` | TypeScript / React (Web) | Draws iOS and Android controls in CSS over Base UI | Web mobile package (`@dazzlabs/dazzui-mobile`) for browsers and interactive galleries where no native mobile OS exists to delegate control drawing to. |

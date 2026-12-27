@@ -1,7 +1,7 @@
 #if !DAZZ_PROBE_COMPOSE && !DAZZ_PROBE_ARKUI && canImport(SwiftUI)
 import SwiftUI
 
-extension MobileTabs: SwiftUI.View {
+extension Tabs: SwiftUI.View {
   public var body: some SwiftUI.View {
     MobileTabsBody(selection: $selection, tabs: tabs)
   }
@@ -13,7 +13,7 @@ private struct MobileDestinationKey: Hashable {
 }
 
 private struct MobileTabBadgeModifier: ViewModifier {
-  let badge: MobileTabBadge?
+  let badge: TabBadge?
 
   func body(content: Content) -> some View {
     switch badge?.resolved {
@@ -35,7 +35,7 @@ private struct MobileTabBadgeModifier: ViewModifier {
 
 private struct MobileTabsBody: SwiftUI.View {
   @SwiftUI.Binding var selection: Int
-  let tabs: [MobileTab]
+  let tabs: [Tab]
 
   @Environment(\.mobilePalette) private var palette
   @Environment(\.mobileIconPack) private var iconPack
@@ -66,7 +66,7 @@ private struct MobileTabsBody: SwiftUI.View {
     #endif
   }
 
-  private func tabStack(_ tab: MobileTab) -> some SwiftUI.View {
+  private func tabStack(_ tab: Tab) -> some SwiftUI.View {
     let pathKeys = tab.destinations.enumerated().map {
       MobileDestinationKey(index: $0.offset, id: $0.element.id)
     }

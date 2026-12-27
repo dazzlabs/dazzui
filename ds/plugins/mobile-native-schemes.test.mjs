@@ -95,7 +95,7 @@ test('NativeColorSchemes.swift and ThemeFamily.swift guard SwiftUI imports for A
   }
 })
 
-test('MobileMaterialColorScheme matches Kotlin DazzColorSchemes.kt bit-for-bit across all 60 themes', () => {
+test('MaterialColorScheme matches Kotlin DazzColorSchemes.kt bit-for-bit across all 60 themes', () => {
   const kotlinBlocks = [
     ...kotlinSrc.matchAll(
       /val ([A-Za-z0-9]+): ColorScheme = (?:light|dark)ColorScheme\(\n([\s\S]*?)\n    \)/g
@@ -107,7 +107,7 @@ test('MobileMaterialColorScheme matches Kotlin DazzColorSchemes.kt bit-for-bit a
     const swiftProp = kotlinName[0].toLowerCase() + kotlinName.slice(1)
     const swiftFields = parseSwiftStaticStruct(
       nativeSchemesSrc,
-      'MobileMaterialColorScheme',
+      'MaterialColorScheme',
       swiftProp
     )
     assert.equal(Object.keys(swiftFields).length, 35)
@@ -128,7 +128,7 @@ test('MobileMaterialColorScheme matches Kotlin DazzColorSchemes.kt bit-for-bit a
   }
 })
 
-test('MobileArkUIColorScheme matches HarmonyOS DazzThemes.ets bit-for-bit across all 60 themes', () => {
+test('ArkUIColorScheme matches HarmonyOS DazzThemes.ets bit-for-bit across all 60 themes', () => {
   const cases = [
     ...harmonyMobileSrc.matchAll(
       /case DazzThemeFamily\.([A-Za-z0-9]+):\n      return (\{[\s\S]*?\n      \})\n/g
@@ -151,7 +151,7 @@ test('MobileArkUIColorScheme matches HarmonyOS DazzThemes.ets bit-for-bit across
     ]) {
       const swiftFields = parseSwiftStaticStruct(
         nativeSchemesSrc,
-        'MobileArkUIColorScheme',
+        'ArkUIColorScheme',
         `${base}${half}`
       )
       assert.equal(Object.keys(swiftFields).length, 45)

@@ -91,13 +91,13 @@ private struct ToggleProbeRoot: DazzUIMobile.View {
   }
 }
 
-private let testFilledCustomGlyph = MobileVectorGlyph.fromPathCommands(
+private let testFilledCustomGlyph = VectorGlyph.fromPathCommands(
   [.move(12, 2), .line(22, 12), .line(12, 22), .line(2, 12), .close],
   viewBox: 24,
   isStroked: false
 )
 
-private let testStrokedCustomGlyph = MobileVectorGlyph.fromPathCommands(
+private let testStrokedCustomGlyph = VectorGlyph.fromPathCommands(
   [.move(3, 12), .line(9, 18), .line(21, 6)],
   viewBox: 24,
   isStroked: true,
@@ -105,15 +105,15 @@ private let testStrokedCustomGlyph = MobileVectorGlyph.fromPathCommands(
 )
 
 private struct IconParityProbeRoot: DazzUIMobile.View {
-  let pack: MobileIconPack
+  let pack: IconPack
 
   var body: some DazzUIMobile.View {
     VStack {
-      ForEach(Array(MobileIconName.allCases.enumerated()), id: \.offset) { _, name in
-        MobileIcon(name, size: 20, tone: .neutral, description: name.rawValue)
+      ForEach(Array(IconName.allCases.enumerated()), id: \.offset) { _, name in
+        Icon(name, size: 20, tone: .neutral, description: name.rawValue)
       }
-      MobileIcon(glyph: testFilledCustomGlyph, size: 28, tone: .accent, description: "CustomFilled")
-      MobileIcon(glyph: testStrokedCustomGlyph, size: 24, tone: nil, description: "CustomStroked")
+      Icon(glyph: testFilledCustomGlyph, size: 28, tone: .accent, description: "CustomFilled")
+      Icon(glyph: testStrokedCustomGlyph, size: 24, tone: nil, description: "CustomStroked")
     }
     .mobileTheme(.cobalt, isDark: false, variant: .tinted, iconPack: pack)
   }
@@ -312,8 +312,8 @@ final class RendererParityTests: XCTestCase {
   func testListRestorationAndDatePresentation() throws {
     let compose = ComposeSession {
       DazzUIMobile.List(scrollKey: "orders") {
-        DazzUIMobile.MobileDatePicker("Ship", isoDate: .constant("2028-02-29"), compact: true)
-        DazzUIMobile.MobileDatePicker("Inline", isoDate: .constant("2028-02-29"))
+        DazzUIMobile.DatePicker("Ship", isoDate: .constant("2028-02-29"), compact: true)
+        DazzUIMobile.DatePicker("Inline", isoDate: .constant("2028-02-29"))
       }
     }
     let android = try XCTUnwrap(compose.render().root)
@@ -333,7 +333,7 @@ final class RendererParityTests: XCTestCase {
       DazzUIMobile.VStack(alignment: .leading, spacing: 8) {
         DazzUIMobile.SegmentedPicker(options: ["One", "Two"], selection: selectBinding)
         DazzUIMobile.Select("Empty", options: [], selection: emptyBinding)
-        DazzUIMobile.MobileDatePicker("Date", isoDate: dateBinding).disabled(true)
+        DazzUIMobile.DatePicker("Date", isoDate: dateBinding).disabled(true)
       }
     }
     let android = try XCTUnwrap(compose.render().root)
@@ -439,7 +439,7 @@ final class RendererParityTests: XCTestCase {
     var changes: [UInt32] = []
     let colorBinding = DazzUIMobile.Binding<UInt32>(get: { 0xFF102030 }, set: { changes.append($0) })
     let compose = ComposeSession {
-      DazzUIMobile.MobileColorPicker("Sample", selection: colorBinding)
+      DazzUIMobile.ColorPicker("Sample", selection: colorBinding)
     }
     let sliders = try XCTUnwrap(compose.render().root?.nodes(ComposeKindID.slider))
     XCTAssertEqual(sliders.count, 3)
@@ -464,8 +464,8 @@ final class RendererParityTests: XCTestCase {
       for dark in [false, true] {
         for variant in ThemeVariant.allCases {
           let session = ComposeSession {
-            DazzUIMobile.MobileTabs(selection: .constant(0)) {
-              DazzUIMobile.MobileTab(id: "catalog", title: "Catalog", icon: .grid) {
+            DazzUIMobile.Tabs(selection: .constant(0)) {
+              DazzUIMobile.Tab(id: "catalog", title: "Catalog", icon: .grid) {
                 DazzUIMobile.Text("Catalog")
               }
             }.mobileTheme(family, isDark: dark, variant: variant)
@@ -872,9 +872,9 @@ final class RendererParityTests: XCTestCase {
       @DazzUIMobile.State private var path = ["settings", "interop"]
 
       var body: some DazzUIMobile.View {
-        let destinations: [MobileTabDestination] = path.enumerated().map { idx, step in
+        let destinations: [TabDestination] = path.enumerated().map { idx, step in
           if step == "settings" {
-            return MobileTabDestination(
+            return TabDestination(
               id: "settings",
               title: "Settings",
               onBack: {
@@ -888,7 +888,7 @@ final class RendererParityTests: XCTestCase {
               DazzUIMobile.Text("Settings Root")
             }
           }
-          return MobileTabDestination(
+          return TabDestination(
             id: "interop-\(idx)",
             title: "Interop Protocol",
             onBack: {
@@ -899,8 +899,8 @@ final class RendererParityTests: XCTestCase {
             DazzUIMobile.Text("Interop Body")
           }
         }
-        return DazzUIMobile.MobileTabs(selection: .constant(0)) {
-          DazzUIMobile.MobileTab(
+        return DazzUIMobile.Tabs(selection: .constant(0)) {
+          DazzUIMobile.Tab(
             id: "receive",
             title: "Receive",
             icon: .list,
@@ -912,7 +912,7 @@ final class RendererParityTests: XCTestCase {
           ) {
             DazzUIMobile.Text("Receive Root")
           }
-          DazzUIMobile.MobileTab(
+          DazzUIMobile.Tab(
             id: "activity",
             title: "Activity",
             icon: .bell,
@@ -920,7 +920,7 @@ final class RendererParityTests: XCTestCase {
           ) {
             DazzUIMobile.Text("Activity")
           }
-          DazzUIMobile.MobileTab(
+          DazzUIMobile.Tab(
             id: "empty",
             title: "Empty",
             icon: .tag,
@@ -1000,8 +1000,8 @@ final class RendererParityTests: XCTestCase {
           detents: [.medium, .large],
           isDismissDisabled: true,
           scrollable: false,
-          closeAction: MobileSheetAction("Close") { events.append("close") },
-          confirmAction: MobileSheetAction("Trust", isEnabled: false) { events.append("trust") },
+          closeAction: SheetAction("Close") { events.append("close") },
+          confirmAction: SheetAction("Trust", isEnabled: false) { events.append("trust") },
           onDismiss: { events.append("dismiss") }
         ) {
           DazzUIMobile.List {
@@ -1029,10 +1029,10 @@ final class RendererParityTests: XCTestCase {
       @DazzUIMobile.State private var depth = 2
 
       var body: some DazzUIMobile.View {
-        var destinations: [MobileTabDestination] = []
+        var destinations: [TabDestination] = []
         if depth >= 1 {
           destinations.append(
-            MobileTabDestination(
+            TabDestination(
               id: "override",
               title: "Override",
               toastMessage: "OK",
@@ -1045,7 +1045,7 @@ final class RendererParityTests: XCTestCase {
         }
         if depth >= 2 {
           destinations.append(
-            MobileTabDestination(
+            TabDestination(
               id: "inherit",
               title: "Inherit",
               onBack: { depth = 1 }
@@ -1054,8 +1054,8 @@ final class RendererParityTests: XCTestCase {
             }
           )
         }
-        return DazzUIMobile.MobileTabs(selection: .constant(0)) {
-          DazzUIMobile.MobileTab(
+        return DazzUIMobile.Tabs(selection: .constant(0)) {
+          DazzUIMobile.Tab(
             id: "tab",
             title: "Tab",
             icon: .list,
@@ -1283,8 +1283,8 @@ final class RendererParityTests: XCTestCase {
   func testListRestorationAndDatePresentation() throws {
     let ark = ArkUISession {
       DazzUIMobile.List(scrollKey: "orders") {
-        DazzUIMobile.MobileDatePicker("Ship", isoDate: .constant("2028-02-29"), compact: true)
-        DazzUIMobile.MobileDatePicker("Inline", isoDate: .constant("2028-02-29"))
+        DazzUIMobile.DatePicker("Ship", isoDate: .constant("2028-02-29"), compact: true)
+        DazzUIMobile.DatePicker("Inline", isoDate: .constant("2028-02-29"))
       }
     }
     let harmony = try XCTUnwrap(ark.render().root)
@@ -1304,7 +1304,7 @@ final class RendererParityTests: XCTestCase {
       DazzUIMobile.VStack(alignment: .leading, spacing: 8) {
         DazzUIMobile.SegmentedPicker(options: ["One", "Two"], selection: selectBinding)
         DazzUIMobile.Select("Empty", options: [], selection: emptyBinding)
-        DazzUIMobile.MobileDatePicker("Date", isoDate: dateBinding).disabled(true)
+        DazzUIMobile.DatePicker("Date", isoDate: dateBinding).disabled(true)
       }
     }
     let harmony = try XCTUnwrap(ark.render().root)
@@ -1317,7 +1317,7 @@ final class RendererParityTests: XCTestCase {
     XCTAssertEqual(harmony.nodes(ArkUIKindID.select).first?.prop(ArkUIPropID.enabled), .bool(false))
     let date = try XCTUnwrap(harmony.nodes(ArkUIKindID.datePicker).first)
     XCTAssertEqual(date.prop(ArkUIPropID.enabled), .bool(false))
-    XCTAssertEqual(date.prop(ArkUIPropID.epochSeconds), .double(MobileDateCodec.epochSeconds(fromISODate: "2028-02-29")))
+    XCTAssertEqual(date.prop(ArkUIPropID.epochSeconds), .double(DateCodec.epochSeconds(fromISODate: "2028-02-29")))
     try date.send(ArkUIPropID.onDateSelected, .double(0), to: ark)
     XCTAssertTrue(dates.isEmpty)
   }
@@ -1405,7 +1405,7 @@ final class RendererParityTests: XCTestCase {
     var changes: [UInt32] = []
     let colorBinding = DazzUIMobile.Binding<UInt32>(get: { 0xFF102030 }, set: { changes.append($0) })
     let ark = ArkUISession {
-      DazzUIMobile.MobileColorPicker("Sample", selection: colorBinding)
+      DazzUIMobile.ColorPicker("Sample", selection: colorBinding)
     }
     let sliders = try XCTUnwrap(ark.render().root?.nodes(ArkUIKindID.slider))
     XCTAssertEqual(sliders.count, 3)
@@ -1747,9 +1747,9 @@ final class RendererParityTests: XCTestCase {
       @DazzUIMobile.State private var path = ["settings", "interop"]
 
       var body: some DazzUIMobile.View {
-        let destinations: [MobileTabDestination] = path.enumerated().map { idx, step in
+        let destinations: [TabDestination] = path.enumerated().map { idx, step in
           if step == "settings" {
-            return MobileTabDestination(
+            return TabDestination(
               id: "settings",
               title: "Settings",
               onBack: {
@@ -1763,7 +1763,7 @@ final class RendererParityTests: XCTestCase {
               DazzUIMobile.Text("Settings Root")
             }
           }
-          return MobileTabDestination(
+          return TabDestination(
             id: "interop-\(idx)",
             title: "Interop Protocol",
             onBack: {
@@ -1774,8 +1774,8 @@ final class RendererParityTests: XCTestCase {
             DazzUIMobile.Text("Interop Body")
           }
         }
-        return DazzUIMobile.MobileTabs(selection: .constant(0)) {
-          DazzUIMobile.MobileTab(
+        return DazzUIMobile.Tabs(selection: .constant(0)) {
+          DazzUIMobile.Tab(
             id: "receive",
             title: "Receive",
             icon: .list,
@@ -1787,7 +1787,7 @@ final class RendererParityTests: XCTestCase {
           ) {
             DazzUIMobile.Text("Receive Root")
           }
-          DazzUIMobile.MobileTab(
+          DazzUIMobile.Tab(
             id: "activity",
             title: "Activity",
             icon: .bell,
@@ -1795,7 +1795,7 @@ final class RendererParityTests: XCTestCase {
           ) {
             DazzUIMobile.Text("Activity")
           }
-          DazzUIMobile.MobileTab(
+          DazzUIMobile.Tab(
             id: "empty",
             title: "Empty",
             icon: .tag,
@@ -1877,8 +1877,8 @@ final class RendererParityTests: XCTestCase {
           detents: [.medium, .large],
           isDismissDisabled: true,
           scrollable: false,
-          closeAction: MobileSheetAction("Close") { events.append("close") },
-          confirmAction: MobileSheetAction("Trust", isEnabled: false) { events.append("trust") },
+          closeAction: SheetAction("Close") { events.append("close") },
+          confirmAction: SheetAction("Trust", isEnabled: false) { events.append("trust") },
           onDismiss: { events.append("dismiss") }
         ) {
           DazzUIMobile.List {
@@ -1908,10 +1908,10 @@ final class RendererParityTests: XCTestCase {
       @DazzUIMobile.State private var depth = 2
 
       var body: some DazzUIMobile.View {
-        var destinations: [MobileTabDestination] = []
+        var destinations: [TabDestination] = []
         if depth >= 1 {
           destinations.append(
-            MobileTabDestination(
+            TabDestination(
               id: "override",
               title: "Override",
               toastMessage: "OK",
@@ -1924,7 +1924,7 @@ final class RendererParityTests: XCTestCase {
         }
         if depth >= 2 {
           destinations.append(
-            MobileTabDestination(
+            TabDestination(
               id: "inherit",
               title: "Inherit",
               onBack: { depth = 1 }
@@ -1933,8 +1933,8 @@ final class RendererParityTests: XCTestCase {
             }
           )
         }
-        return DazzUIMobile.MobileTabs(selection: .constant(0)) {
-          DazzUIMobile.MobileTab(
+        return DazzUIMobile.Tabs(selection: .constant(0)) {
+          DazzUIMobile.Tab(
             id: "tab",
             title: "Tab",
             icon: .list,
@@ -2097,7 +2097,7 @@ final class RendererParityTests: XCTestCase {
     let expectedAccent = ArkUIRenderContext(family: .cobalt, isDark: false, variant: .tinted).toneColor(.accent)
     #endif
 
-    for pack in MobileIconPack.allCases {
+    for pack in IconPack.allCases {
       #if DAZZ_PROBE_COMPOSE
       let session = ComposeSession { IconParityProbeRoot(pack: pack) }
       #else
@@ -2107,10 +2107,10 @@ final class RendererParityTests: XCTestCase {
       try host.applyBatchJSON(session.encodeBatchJSON(session.render()))
       let root = try XCTUnwrap(host.root)
       let nodes = root.nodes(vectorKind)
-      XCTAssertEqual(nodes.count, MobileIconName.allCases.count + 2, pack.rawValue)
+      XCTAssertEqual(nodes.count, IconName.allCases.count + 2, pack.rawValue)
 
-      for (index, name) in MobileIconName.allCases.enumerated() {
-        let expected = MobileVectorGlyph.resolve(name, pack: pack)
+      for (index, name) in IconName.allCases.enumerated() {
+        let expected = VectorGlyph.resolve(name, pack: pack)
         let node = nodes[index]
         XCTAssertEqual(node.prop(descriptionProp), .string(name.rawValue))
         guard case .vector(let payload)? = node.prop(payloadProp) else {
@@ -2128,7 +2128,7 @@ final class RendererParityTests: XCTestCase {
         }
       }
 
-      let filledNode = nodes[MobileIconName.allCases.count]
+      let filledNode = nodes[IconName.allCases.count]
       XCTAssertEqual(filledNode.prop(sizeProp), .double(28))
       XCTAssertEqual(filledNode.prop(descriptionProp), .string("CustomFilled"))
       guard case .vector(let filledPayload)? = filledNode.prop(payloadProp),
@@ -2141,7 +2141,7 @@ final class RendererParityTests: XCTestCase {
       XCTAssertFalse(filledLayer.fillCurrentContent)
       XCTAssertNil(filledLayer.strokeColor)
 
-      let strokedNode = nodes[MobileIconName.allCases.count + 1]
+      let strokedNode = nodes[IconName.allCases.count + 1]
       XCTAssertEqual(strokedNode.prop(sizeProp), .double(24))
       XCTAssertEqual(strokedNode.prop(descriptionProp), .string("CustomStroked"))
       guard case .vector(let strokedPayload)? = strokedNode.prop(payloadProp),

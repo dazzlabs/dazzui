@@ -45,9 +45,9 @@ extension Button: View {
   }
 
   private func titleModifier(
-    style: MobileButtonStyle,
+    style: ButtonStyle,
     fullWidth: Bool,
-    shape: MobileButtonShape,
+    shape: ButtonShape,
     radius: Double,
     border: UInt32
   ) -> ArkUIModifier {
@@ -63,7 +63,7 @@ extension Button: View {
     return modifier
   }
 
-  private func arkButtonStyle(for style: MobileButtonStyle) -> SwiftArkUI.ButtonStyle {
+  private func arkButtonStyle(for style: ButtonStyle) -> SwiftArkUI.ButtonStyle {
     switch style {
     case .filled: return .emphasized
     case .tonal: return .normal
@@ -72,7 +72,7 @@ extension Button: View {
   }
 
   private func customLabelModifier(
-    style: MobileButtonStyle,
+    style: ButtonStyle,
     fullWidth: Bool,
     radius: Double,
     enabled: Bool,
@@ -119,9 +119,9 @@ extension Button: View {
 }
 
 private struct ArkUIButtonStyleScope<Content: View>: View {
-  let style: MobileButtonStyle
+  let style: ButtonStyle
   let fullWidth: Bool
-  let shape: MobileButtonShape
+  let shape: ButtonShape
   let content: Content
 
   var body: some View {
@@ -138,9 +138,9 @@ private struct ArkUIButtonStyleScope<Content: View>: View {
 public extension View {
   /// Apply a cross-platform semantic button style, width mode, and corner shape on ArkUI.
   func mobileButtonStyle(
-    _ style: MobileButtonStyle,
+    _ style: ButtonStyle,
     fullWidth: Bool = false,
-    shape: MobileButtonShape = .capsule
+    shape: ButtonShape = .capsule
   ) -> some View {
     ArkUIButtonStyleScope(style: style, fullWidth: fullWidth, shape: shape, content: self)
   }

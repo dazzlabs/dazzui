@@ -8,16 +8,16 @@ public enum BadgeVariant: String, CaseIterable, Equatable, Hashable, Sendable {
 /// Compact semantic status pill badge with optional leading icon and fill variant.
 public struct Badge {
   let text: String
-  let tone: MobileTone
-  let icon: MobileIconName?
+  let tone: Tone
+  let icon: IconName?
   let variant: BadgeVariant
   let containerColor: UInt32?
   let contentColor: UInt32?
 
   public init(
     _ text: String,
-    tone: MobileTone = .accent,
-    icon: MobileIconName? = nil,
+    tone: Tone = .accent,
+    icon: IconName? = nil,
     variant: BadgeVariant = .tinted,
     containerColor: UInt32? = nil,
     contentColor: UInt32? = nil

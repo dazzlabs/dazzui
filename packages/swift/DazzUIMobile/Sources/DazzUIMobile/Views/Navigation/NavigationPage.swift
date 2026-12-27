@@ -27,8 +27,8 @@ public struct NavigationPage<Content: View> {
   let largeTitle: Bool
   let toastMessage: String?
   let toastRevision: Int
-  let toastTone: MobileTone
-  let toastIcon: MobileIconName?
+  let toastTone: Tone
+  let toastIcon: IconName?
   let trailing: MobileViewPayload?
   let content: Content
 
@@ -39,8 +39,8 @@ public struct NavigationPage<Content: View> {
     largeTitle: Bool = true,
     toastMessage: String? = nil,
     toastRevision: Int = 0,
-    toastTone: MobileTone = .neutral,
-    toastIcon: MobileIconName? = nil,
+    toastTone: Tone = .neutral,
+    toastIcon: IconName? = nil,
     @ViewBuilder content: () -> Content
   ) {
     self.title = title
@@ -62,8 +62,8 @@ public struct NavigationPage<Content: View> {
     largeTitle: Bool = true,
     toastMessage: String? = nil,
     toastRevision: Int = 0,
-    toastTone: MobileTone = .neutral,
-    toastIcon: MobileIconName? = nil,
+    toastTone: Tone = .neutral,
+    toastIcon: IconName? = nil,
     @ViewBuilder trailing: () -> Trailing,
     @ViewBuilder content: () -> Content
   ) {

@@ -25,20 +25,20 @@ public extension SwiftUI.List where SelectionValue == Never {
     spacing: Double,
     scrollKey: String? = nil,
     @SwiftUI.ViewBuilder content: () -> Rows
-  ) where Content == MobileListRows<Rows> {
-    self.init { MobileListRows(rows: content()) }
+  ) where Content == ListRows<Rows> {
+    self.init { ListRows(rows: content()) }
   }
 
   init<Rows: SwiftUI.View>(
     scrollKey: String?,
     @SwiftUI.ViewBuilder content: () -> Rows
-  ) where Content == MobileListRows<Rows> {
+  ) where Content == ListRows<Rows> {
     self.init(spacing: 12, scrollKey: scrollKey, content: content)
   }
 }
 
 /// Keeps each native list row independently selectable, with one outline per group.
-public struct MobileListRows<Rows: SwiftUI.View>: SwiftUI.View {
+public struct ListRows<Rows: SwiftUI.View>: SwiftUI.View {
   let rows: Rows
   @Environment(\.mobilePalette) private var palette
   @Environment(\.mobileInsideList) private var grouped

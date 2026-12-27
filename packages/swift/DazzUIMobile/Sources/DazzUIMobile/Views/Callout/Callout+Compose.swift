@@ -16,7 +16,7 @@ func feedbackComposite(_ foreground: UInt32, over background: UInt32) -> UInt32 
 }
 
 extension ComposeRenderContext {
-  func surface(for tone: MobileTone) -> UInt32 {
+  func surface(for tone: Tone) -> UInt32 {
     let status = MobileStatusColors(dark: isDark)
     switch tone {
     case .neutral: return surfaces.surfaceContainerHighest
@@ -28,7 +28,7 @@ extension ComposeRenderContext {
     }
   }
 
-  func hairline(for tone: MobileTone) -> UInt32 {
+  func hairline(for tone: Tone) -> UInt32 {
     let status = MobileStatusColors(dark: isDark)
     switch tone {
     case .neutral: return surfaces.outlineVariant
@@ -40,7 +40,7 @@ extension ComposeRenderContext {
     }
   }
 
-  func ink(for tone: MobileTone) -> UInt32 {
+  func ink(for tone: Tone) -> UInt32 {
     let status = MobileStatusColors(dark: isDark)
     switch tone {
     case .neutral: return surfaces.onSurfaceVariant
@@ -56,9 +56,9 @@ extension ComposeRenderContext {
 func composeFeedbackNotice(
   message: String,
   title: String?,
-  tone: MobileTone,
-  icon: MobileIconName?,
-  action: MobileFeedbackAction?,
+  tone: Tone,
+  icon: IconName?,
+  action: FeedbackAction?,
   dismissLabel: String,
   onDismiss: (() -> Void)?,
   edgeToEdge: Bool,
@@ -71,7 +71,7 @@ func composeFeedbackNotice(
   let messageColor = tone == .neutral ? context.surfaces.onSurfaceVariant : ink
   let hasTitle = title.map { !$0.isEmpty } ?? false
 
-  func actionColor(_ action: MobileFeedbackAction) -> UInt32 {
+  func actionColor(_ action: FeedbackAction) -> UInt32 {
     action.role == .destructive ? context.ink(for: .danger) : ink
   }
 

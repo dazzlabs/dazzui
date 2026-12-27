@@ -7,7 +7,7 @@ extension Card: View {
     let indicatorModifier: ArkUIModifier = padding == .none
       ? .empty.widthPercent(100).padding(horizontal: 16, vertical: 12)
       : .empty.widthPercent(100).height(18)
-    let checkTone: MobileTone = variant == .tinted ? tint : .accent
+    let checkTone: Tone = variant == .tinted ? tint : .accent
     SwiftArkUI.Card(
       variant: mappedVariant,
       onClick: onTap,
@@ -65,7 +65,7 @@ extension Card: View {
     ) {}
   }
 
-  private func fill(_ scheme: MobileArkUIColorScheme) -> UInt32 {
+  private func fill(_ scheme: ArkUIColorScheme) -> UInt32 {
     switch variant {
     case .elevated: return scheme.backgroundPrimary
     case .filled: return scheme.compBackgroundTertiary

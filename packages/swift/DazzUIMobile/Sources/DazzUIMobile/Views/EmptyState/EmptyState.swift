@@ -2,17 +2,17 @@
 public struct EmptyState {
   let title: String
   let description: String?
-  let iconName: MobileIconName?
+  let iconName: IconName?
   let customIcon: FeedbackViewPayload?
-  let primaryAction: MobileFeedbackAction?
-  let secondaryAction: MobileFeedbackAction?
+  let primaryAction: FeedbackAction?
+  let secondaryAction: FeedbackAction?
 
   public init(
     title: String,
     description: String? = nil,
-    icon: MobileIconName? = nil,
-    primaryAction: MobileFeedbackAction? = nil,
-    secondaryAction: MobileFeedbackAction? = nil
+    icon: IconName? = nil,
+    primaryAction: FeedbackAction? = nil,
+    secondaryAction: FeedbackAction? = nil
   ) {
     self.title = title
     self.description = description
@@ -25,8 +25,8 @@ public struct EmptyState {
   public init<IconContent: View>(
     title: String,
     description: String? = nil,
-    primaryAction: MobileFeedbackAction? = nil,
-    secondaryAction: MobileFeedbackAction? = nil,
+    primaryAction: FeedbackAction? = nil,
+    secondaryAction: FeedbackAction? = nil,
     @ViewBuilder icon: () -> IconContent
   ) {
     self.title = title
