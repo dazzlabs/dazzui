@@ -1,15 +1,3 @@
-extension MobileArkUIColorScheme {
-  // Use the desktop Gallery's paper. When the card shares that surface,
-  // use the column background to keep the group distinct.
-  func page(dark: Bool) -> UInt32 {
-    backgroundPrimary == card(dark: dark) ? backgroundSecondary : backgroundPrimary
-  }
-
-  func card(dark: Bool) -> UInt32 {
-    dark ? compBackgroundTertiary : compBackgroundPrimary
-  }
-}
-
 struct MobileStatusColors {
   let info, success, warning, danger: (container: UInt32, content: UInt32)
 

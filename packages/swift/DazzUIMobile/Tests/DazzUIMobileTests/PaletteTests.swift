@@ -65,14 +65,14 @@ final class PaletteTests: XCTestCase {
         for family in ThemeFamily.drawn {
           let apple = family.palette(for: appearance, variant: variant)
           let ark = family.arkUIColorScheme(isDark: dark, variant: variant)
-          let card = dark ? apple.colorSurfaceMuted : apple.colorSurfaceRaised
-          let page = card == apple.colorSurface ? apple.colorSurfaceColumn : apple.colorSurface
+          let card = apple.colorSurfaceMuted
+          let page = apple.colorSurface
           XCTAssertEqual(apple.grouped, page)
           XCTAssertEqual(apple.swatchColors.canvas, page)
           XCTAssertEqual(apple.cardBackground, card)
-          XCTAssertEqual(Color(argb: ark.page(dark: dark)), page)
-          XCTAssertEqual(Color(argb: ark.card(dark: dark)), card)
-          XCTAssertNotEqual(card, page)
+          XCTAssertEqual(Color(argb: ark.backgroundPrimary), page)
+          XCTAssertEqual(Color(argb: ark.compBackgroundTertiary), card)
+          XCTAssertEqual(apple.cell, card)
           XCTAssertEqual(Color(argb: ark.fontPrimary), apple.colorContent)
           XCTAssertEqual(Color(argb: ark.iconSubEmphasize), apple.accentText)
           XCTAssertEqual(Color(argb: ark.brand), apple.accent)
@@ -97,7 +97,7 @@ final class PaletteTests: XCTestCase {
     }
   }
 
-  func testNativeTextContrast() {
+  func testNativeTextAndDividerContrast() {
     func luminance(_ c: UInt32) -> Double {
       func linear(_ shift: Int) -> Double {
         let v = Double((c >> shift) & 255) / 255
@@ -141,8 +141,11 @@ final class PaletteTests: XCTestCase {
             check(background, ink.primary, family.rawValue)
           }
           check(h.brand, h.fontOnPrimary, family.rawValue)
-          check(h.card(dark: dark), h.brand, family.rawValue)
-          for background in [h.card(dark: dark), h.page(dark: dark)] {
+          check(h.compBackgroundTertiary, h.brand, family.rawValue)
+          for background in [h.compBackgroundTertiary, h.backgroundPrimary] {
+            // The desktop border is translucent. Compare the rendered colour,
+            // since different ARGB values can still draw identical pixels.
+            XCTAssertNotEqual(over(h.compDivider, background), background, family.rawValue)
             check(background, h.fontEmphasize, family.rawValue)
             check(background, h.iconSubEmphasize, family.rawValue)
             let soft = over(h.compEmphasizeSecondary, background)

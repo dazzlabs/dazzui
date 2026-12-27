@@ -148,10 +148,10 @@ private struct ArkUIThemeScope<Content: View>: View {
         iconSecondary: scheme.iconSecondary,
         iconEmphasize: scheme.iconEmphasize,
         iconOnPrimary: scheme.iconOnPrimary,
-        backgroundPrimary: scheme.page(dark: isDark),
+        backgroundPrimary: scheme.backgroundPrimary,
         backgroundSecondary: scheme.backgroundSecondary,
         backgroundTertiary: scheme.compBackgroundSecondary,
-        compBackgroundPrimary: scheme.card(dark: isDark),
+        compBackgroundPrimary: scheme.compBackgroundTertiary,
         compBackgroundSecondary: scheme.compBackgroundSecondary,
         compBackgroundTertiary: scheme.compBackgroundGray,
         compDivider: next.divider

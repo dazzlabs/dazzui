@@ -107,7 +107,6 @@ final class RendererParityTests: XCTestCase {
         for family in ThemeFamily.allCases {
           let m = MaterialPalette.resolve(family, dark: dark, variant: variant).surfaces
           let h = family.arkUIColorScheme(isDark: dark, variant: variant)
-          let page = h.page(dark: dark)
           let levels = [
             m.surfaceContainerLowest, m.surface, m.surfaceContainerLow,
             m.surfaceContainer, m.surfaceContainerHigh, m.surfaceContainerHighest,
@@ -117,7 +116,7 @@ final class RendererParityTests: XCTestCase {
             XCTAssertTrue(dark ? a < b : a > b, family.rawValue)
           }
           XCTAssertNotEqual(m.secondaryContainer, m.surfaceContainer)
-          XCTAssertGreaterThan(luminance(h.card(dark: dark)), luminance(page), family.rawValue)
+          XCTAssertGreaterThan(h.compDivider >> 24, 0, family.rawValue)
           if variant == .minimal {
             for value in [m.surface, m.secondaryContainer, m.surfaceContainerHighest] {
               XCTAssertEqual(value & 0x00FF_FFFF, (value & 0xFF) * 0x010101)
@@ -133,16 +132,14 @@ final class RendererParityTests: XCTestCase {
       for variant in ThemeVariant.allCases {
         let palettes = ThemeFamily.drawn.map { MaterialPalette.resolve($0, dark: dark, variant: variant) }
         let schemes = ThemeFamily.drawn.map { $0.arkUIColorScheme(isDark: dark, variant: variant) }
-        let pages = schemes.map { $0.page(dark: dark) }
-        let cards = schemes.map { $0.card(dark: dark) }
+        // Desktop themes can share a white page. The page, card and border
+        // together describe the family, without inventing a different canvas.
+        let surfaces = schemes.map { [$0.backgroundPrimary, $0.compBackgroundTertiary, $0.compDivider] }
         let expected = variant == .tinted ? ThemeFamily.drawn.count : 1
         XCTAssertEqual(Set(palettes.map { $0.accent.primary }).count, ThemeFamily.drawn.count)
         // SPRITZ may quantize two similar hues to the same individual neutral role.
         XCTAssertEqual(Set(palettes.map(\.surfaces)).count, expected)
-        XCTAssertEqual(Set(pages).count, expected)
-        if variant == .minimal {
-          XCTAssertEqual(Set(cards).count, 1)
-        }
+        XCTAssertEqual(Set(surfaces).count, expected)
       }
     }
   }
@@ -562,6 +559,49 @@ final class RendererParityTests: XCTestCase {
     second.close()
   }
 
+  func testDesktopCardFillsAndGroupDividers() throws {
+    for dark in [false, true] {
+      for variant in ThemeVariant.allCases {
+        for family in ThemeFamily.drawn {
+          let ark = ArkUISession {
+            DazzUIMobile.List {
+              DazzUIMobile.Section {
+                DazzUIMobile.ListRow(title: "First")
+                DazzUIMobile.ListRow(title: "Last")
+              }
+              DazzUIMobile.Card(variant: .filled) { DazzUIMobile.Text("Filled") }
+              DazzUIMobile.Card(variant: .elevated) { DazzUIMobile.Text("Raised") }
+              DazzUIMobile.Card(variant: .outlined) { DazzUIMobile.Text("Outlined") }
+              DazzUIMobile.Card(variant: .filled, selected: true) { DazzUIMobile.Text("Selected") }
+            }.mobileTheme(family, isDark: dark, variant: variant)
+          }
+          let root = try XCTUnwrap(ark.render().root)
+          let scheme = family.arkUIColorScheme(isDark: dark, variant: variant)
+          let group = try XCTUnwrap(root.nodes(ArkUIKindID.listItemGroup).first)
+          XCTAssertEqual(group.children.map(\.kindId), [
+            ArkUIKindID.listItem, ArkUIKindID.divider, ArkUIKindID.listItem,
+          ])
+          let divider = try XCTUnwrap(group.nodes(ArkUIKindID.divider).first)
+          XCTAssertEqual(divider.prop(ArkUIPropID.color), .color(scheme.compDivider))
+          let cards = root.nodes(ArkUIKindID.card)
+          let expected: [(UInt32, Double, UInt32)] = [
+            (scheme.compBackgroundTertiary, 1, scheme.compDivider),
+            (scheme.backgroundPrimary, 1, scheme.compDivider),
+            (0, 1, scheme.compDivider),
+            (scheme.compBackgroundTertiary, 2, scheme.brand),
+          ]
+          XCTAssertEqual(cards.count, expected.count)
+          for (card, (fill, width, stroke)) in zip(cards, expected) {
+            let surface = card.modifiers.first { $0.modifierId == ArkUIModifierID.backgroundColor }
+            let border = card.modifiers.first { $0.modifierId == ArkUIModifierID.border }
+            XCTAssertEqual(surface?.args, [.color(fill)])
+            XCTAssertEqual(border?.args, [.double(width), .color(stroke)])
+          }
+        }
+      }
+    }
+  }
+
   func testExplicitCardDoesNotGetAnotherGroupSurface() throws {
     let ark = ArkUISession {
       DazzUIMobile.List {
@@ -617,8 +657,8 @@ final class RendererParityTests: XCTestCase {
           }
           let harmony = try XCTUnwrap(ark.render().root?.nodes(ArkUIKindID.theme).first)
           let arkColors = family.arkUIColorScheme(isDark: dark, variant: variant)
-          let page = arkColors.page(dark: dark)
-          let card = dark ? arkColors.compBackgroundTertiary : arkColors.compBackgroundPrimary
+          let page = arkColors.backgroundPrimary
+          let card = arkColors.compBackgroundTertiary
           XCTAssertEqual(harmony.prop(ArkUIPropID.brand), .color(arkColors.brand))
           XCTAssertEqual(harmony.prop(ArkUIPropID.fontOnPrimary), .color(arkColors.fontOnPrimary))
           XCTAssertEqual(harmony.prop(ArkUIPropID.fontEmphasize), .color(arkColors.fontEmphasize))
@@ -633,6 +673,8 @@ final class RendererParityTests: XCTestCase {
           let group = try XCTUnwrap(harmony.nodes(ArkUIKindID.listItemGroup).first)
           let fill = group.modifiers.first { $0.modifierId == ArkUIModifierID.backgroundColor }
           XCTAssertEqual(fill?.args.first, harmony.prop(ArkUIPropID.compBackgroundPrimary))
+          let border = group.modifiers.first { $0.modifierId == ArkUIModifierID.border }
+          XCTAssertEqual(border?.args, [.double(1), .color(arkColors.compDivider)])
           XCTAssertEqual(harmony.nodes(ArkUIKindID.button).count, 1)
           // ArkUI wraps the profile, button, flow and editor in separate ListItems.
           XCTAssertEqual(harmony.nodes(ArkUIKindID.listItem).count, 4)

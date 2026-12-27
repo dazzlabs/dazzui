@@ -3,7 +3,7 @@ import SwiftUI
 
 extension SearchableList: SwiftUI.View {
   public var body: some SwiftUI.View {
-    SwiftUI.List { content }
+    SwiftUI.List(spacing: spacing, scrollKey: scrollKey) { content }
       .searchable(text: $query, prompt: placeholder)
   }
 }

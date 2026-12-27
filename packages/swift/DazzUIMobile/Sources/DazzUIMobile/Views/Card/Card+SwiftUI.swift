@@ -61,6 +61,14 @@ private struct CardBody<Content: SwiftUI.View>: SwiftUI.View {
       .frame(width: 16, height: 16)
   }
 
+  private var fill: Color {
+    switch variant {
+    case .elevated: return palette.colorSurface
+    case .filled: return palette.cardBackground
+    case .outlined: return .clear
+    }
+  }
+
   @SwiftUI.ViewBuilder
   private func surface(_ inner: some SwiftUI.View) -> some SwiftUI.View {
     if insideList {
@@ -68,15 +76,14 @@ private struct CardBody<Content: SwiftUI.View>: SwiftUI.View {
     } else {
       #if os(iOS)
       let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
-      let fill = palette.cardBackground
       inner
         .padding()
         .background(fill, in: shape)
         .overlay {
           if selected {
             shape.strokeBorder(palette.accent, lineWidth: 2)
-          } else if variant == .outlined {
-            shape.strokeBorder(.primary.opacity(0.08), lineWidth: 0.5)
+          } else {
+            shape.strokeBorder(palette.colorBorder, lineWidth: 1)
           }
         }
         .shadow(color: .black.opacity(variant == .elevated ? 0.08 : 0), radius: 6, y: 2)

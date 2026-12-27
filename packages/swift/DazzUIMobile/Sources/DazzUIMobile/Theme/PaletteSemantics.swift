@@ -123,12 +123,11 @@ public extension Palette {
   /// Translucent chrome surface for floating tab bars and navigation bars.
   var floatingChrome: Color { colorSurfaceChrome }
 
-  /// Match desktop paper, using the column colour when cards share its fill.
-  var grouped: Color {
-    colorSurface == cardBackground ? colorSurfaceColumn : colorSurface
-  }
+  /// Grouped pages share the desktop page surface in every appearance.
+  var grouped: Color { colorSurface }
 
-  var cardBackground: Color { isDark ? colorSurfaceMuted : colorSurfaceRaised }
+  /// Filled cards and grouped rows use the desktop content surface.
+  var cardBackground: Color { colorSurfaceMuted }
 
   /// Grouped list row background (`colorSurfaceMuted`).
   var cell: Color { colorSurfaceMuted }

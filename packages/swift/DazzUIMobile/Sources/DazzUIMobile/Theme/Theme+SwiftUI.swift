@@ -144,7 +144,7 @@ public extension SwiftUI.View {
     )
   }
 
-  /// Tint only the list canvas on iOS while SwiftUI owns row backgrounds and separators.
+  /// Use the desktop surface and border colours with native inset grouped lists.
   func mobileGroupedList() -> some SwiftUI.View {
     #if os(iOS)
     modifier(MobileGroupedListModifier())

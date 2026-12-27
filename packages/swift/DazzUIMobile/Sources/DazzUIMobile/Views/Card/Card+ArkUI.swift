@@ -8,6 +8,8 @@ extension Card: View {
       variant: mappedVariant,
       onClick: onTap,
       modifier: .empty.widthPercent(100).padding(16)
+        .backgroundColor(fill(context.scheme))
+        .border(width: selected ? 2 : 1, color: selected ? context.scheme.brand : context.divider)
     ) {
       SwiftArkUI.Column(space: 8, alignItems: .start, modifier: .empty.widthPercent(100)) {
         if let accent {
@@ -20,7 +22,7 @@ extension Card: View {
               let colors = family.arkUIColorScheme(isDark: context.isDark, variant: context.variant)
               swatch(colors.brand)
               swatch(colors.fontOnPrimary)
-              swatch(colors.page(dark: context.isDark))
+              swatch(colors.backgroundPrimary)
               SwiftArkUI.Row(modifier: .empty.weight(1)) {}
             } else {
               SwiftArkUI.Divider(
@@ -45,6 +47,14 @@ extension Card: View {
       modifier: .empty.width(16).height(16).backgroundColor(color)
         .border(width: 1, color: ArkUIRenderContext.current.divider).borderRadius(8)
     ) {}
+  }
+
+  private func fill(_ scheme: MobileArkUIColorScheme) -> UInt32 {
+    switch variant {
+    case .elevated: return scheme.backgroundPrimary
+    case .filled: return scheme.compBackgroundTertiary
+    case .outlined: return 0
+    }
   }
 
   private var mappedVariant: SwiftArkUI.CardVariant {

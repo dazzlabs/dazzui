@@ -137,11 +137,11 @@ node Scripts/material-palettes.mjs "$tools" --check
 
 ### iOS and HarmonyOS
 
-Both platforms use the desktop Gallery's page surface. When that surface
-matches the card fill, the grouped page uses the desktop column colour.
-Standalone cards use the raised surface in light mode and the muted
-surface in dark mode. Theme swatches show the action colour, its
-foreground and the grouped page. ArkUI uses a translucent brand
+Both platforms use the desktop theme roles in both appearances and variants.
+Pages use `colorSurface`, filled cards and grouped rows use `colorSurfaceMuted`,
+and dividers and outlines use `colorBorder`. An elevated card uses the page
+surface and an outlined card has a transparent fill. Theme swatches show the
+action colour, its foreground and the page. ArkUI uses a translucent brand
 background for list icons and selected tabs.
 In the example, open Themes to compare swatches and preview a native sheet.
 
@@ -152,8 +152,9 @@ Existing overloads (`mobileTheme(_:colorScheme:variant:)` and
 `mobileTheme(_:mode:variant:)`) remain supported alongside the cross-platform
 `mobileTheme(_:isDark:variant:iconPack:)` modifier.
 
-On iOS, `.mobileGroupedList()` uses inset grouped lists with system row
-backgrounds and separators over the grouped page for the active variant.
+On iOS, use `.mobileGroupedList()` with `List(spacing:)` or `SearchableList`
+to apply the theme to inset grouped rows and native separators. On iOS 18
+and later the rows share one outline per section.
 `.mobileBackground()` paints a custom surface and hides the scroll background
 when explicitly desired.
 

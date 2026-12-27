@@ -127,12 +127,15 @@ selection is independent of the color scheme.
   Keep the field mounted as results change. The catalog hides the theme
   summary for nonblank queries so the keyboard leaves room for matches.
   Clearing the query restores the summary and all categories.
+- SwiftUI and ArkUI use the desktop page surface, muted surface for grouped
+  rows and filled cards, and border colour for group outlines and dividers.
+  These roles are the same for light and dark themes and for both variants.
+  Elevated cards use the desktop page surface and outlined cards have a
+  transparent fill. Selection uses the accent stroke.
 - SwiftUI supplies action tint and publishes the palette for app content.
-  Inset grouped lists keep system row backgrounds and separators over
-  the desktop Gallery surface. Use the desktop column colour if the
-  surface matches the card fill. Standalone iOS cards use the raised
-  surface in light mode and the muted surface in dark mode, with a tint
-  stroke for selection. Themed filled buttons use the on-accent foreground.
+  Preserve native inset grouped rows and separator alignment. On iOS 18
+  and later use section boundaries to draw a single outline per group.
+  Themed filled buttons use the on-accent foreground.
   Tab images use the chosen vector pack at display scale and share the
   action tint. Use Label to align list icons and
   separators. Grouped form rows use plain text fields without a second
@@ -150,12 +153,10 @@ selection is independent of the color scheme.
   app bar shares the page background. A tappable row reserves trailing
   space only for explicit metadata. Search uses the Material input slots
   for the magnifier and clear action.
-- ArkUI uses WithTheme colors, system button styles and the platform card
-  defaults. Map tonal and outlined actions to the normal style. Selection
+- ArkUI uses WithTheme colors, system button styles and native card
+  geometry. Map tonal and outlined actions to the normal style. Selection
   stays visible through a checkmark independently of accent hue.
-  Follow SwiftArkUIGallery with separate three-level page and component
-  backgrounds. Use the same page colour and standalone card roles as iOS.
-  Plain sections draw the primary component background on the ListItemGroup
+  Plain sections draw the muted surface and border on the ListItemGroup
   with the title and footer outside its card. Use the generated divider,
   emphasis text and translucent brand colours for separators, highlighted
   labels and icon backgrounds.

@@ -42,7 +42,10 @@ private struct ArkUISectionElement: ArkUIElement {
 
       var modifier = ArkUIModifier.empty
       if grouped {
-        modifier = modifier.backgroundColor(context.scheme.card(dark: context.isDark)).borderRadius(16)
+        modifier = modifier
+          .backgroundColor(context.scheme.compBackgroundTertiary)
+          .border(width: 1, color: context.divider)
+          .borderRadius(16)
         if !onlyListRows { modifier = modifier.padding(16) }
       }
       var props: [NativeProp] = [
@@ -62,7 +65,17 @@ private struct ArkUISectionElement: ArkUIElement {
         kindId: ArkUIKindID.listItemGroup,
         props: props,
         modifiers: modifier.chain,
-        buildChildren: { rawContentNodes }
+        buildChildren: {
+          guard onlyListRows, rawContentNodes.count > 1 else { return rawContentNodes }
+          var rows: [NativeNode] = []
+          for row in rawContentNodes {
+            if !rows.isEmpty {
+              rows += SwiftArkUI.Divider(strokeWidth: 1, color: context.divider).emit(into: builder)
+            }
+            rows.append(row)
+          }
+          return rows
+        }
       ))
       if let footer, !footer.isEmpty {
         nodes += caption(footer, isHeader: false, context: context, into: builder)
