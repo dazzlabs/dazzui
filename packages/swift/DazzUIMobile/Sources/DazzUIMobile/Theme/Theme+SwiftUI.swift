@@ -10,7 +10,7 @@ private struct MobileThemeVariantKey: EnvironmentKey {
 }
 
 private struct MobileIconPackKey: EnvironmentKey {
-  static let defaultValue: MobileIconPack = .phosphor
+  static let defaultValue: IconPack = .phosphor
 }
 
 private struct MobileInsideListKey: EnvironmentKey {
@@ -32,8 +32,8 @@ public extension EnvironmentValues {
     set { self[MobileThemeVariantKey.self] = newValue }
   }
 
-  /// The active vector icon pack for cross-platform `MobileIcon` views.
-  var mobileIconPack: MobileIconPack {
+  /// The active vector icon pack for cross-platform `Icon` views.
+  var mobileIconPack: IconPack {
     get { self[MobileIconPackKey.self] }
     set { self[MobileIconPackKey.self] = newValue }
   }
@@ -54,7 +54,7 @@ private struct MobileThemeModifier: ViewModifier {
   let family: ThemeFamily
   let colorScheme: ColorScheme?
   let variant: ThemeVariant
-  let iconPack: MobileIconPack?
+  let iconPack: IconPack?
 
   func body(content: Content) -> some View {
     let resolvedScheme = colorScheme ?? systemColorScheme
@@ -132,7 +132,7 @@ public extension SwiftUI.View {
     _ family: ThemeFamily = .lime,
     isDark: Bool,
     variant: ThemeVariant = .tinted,
-    iconPack: MobileIconPack = .phosphor
+    iconPack: IconPack = .phosphor
   ) -> some SwiftUI.View {
     modifier(
       MobileThemeModifier(

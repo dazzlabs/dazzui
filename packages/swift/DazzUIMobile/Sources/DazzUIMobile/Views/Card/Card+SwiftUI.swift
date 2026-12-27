@@ -17,7 +17,7 @@ extension Card: SwiftUI.View {
 
 private struct CardBody<Content: SwiftUI.View>: SwiftUI.View {
   let variant: CardVariant
-  let tint: MobileTone
+  let tint: Tone
   let padding: CardPadding
   let selected: Bool
   let accent: CardAccent?

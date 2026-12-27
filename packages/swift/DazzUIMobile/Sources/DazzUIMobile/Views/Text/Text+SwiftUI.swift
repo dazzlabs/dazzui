@@ -3,7 +3,7 @@ import SwiftUI
 
 private struct MobileTextStyleModifier: ViewModifier {
   @Environment(\.mobilePalette) private var palette
-  let style: MobileTextStyle
+  let style: TextStyle
 
   func body(content: Content) -> some SwiftUI.View {
     content
@@ -33,7 +33,7 @@ private struct MobileTextStyleModifier: ViewModifier {
 
 private struct MobileToneModifier: ViewModifier {
   @Environment(\.mobilePalette) private var palette
-  let tone: MobileTone?
+  let tone: Tone?
 
   func body(content: Content) -> some SwiftUI.View {
     if let tone {
@@ -46,12 +46,12 @@ private struct MobileToneModifier: ViewModifier {
 
 public extension SwiftUI.View {
   /// Apply a cross-platform semantic typography role.
-  func mobileStyle(_ style: MobileTextStyle) -> some SwiftUI.View {
+  func mobileStyle(_ style: TextStyle) -> some SwiftUI.View {
     modifier(MobileTextStyleModifier(style: style))
   }
 
   /// Apply a cross-platform semantic foreground tone.
-  func mobileTone(_ tone: MobileTone?) -> some SwiftUI.View {
+  func mobileTone(_ tone: Tone?) -> some SwiftUI.View {
     modifier(MobileToneModifier(tone: tone))
   }
 }

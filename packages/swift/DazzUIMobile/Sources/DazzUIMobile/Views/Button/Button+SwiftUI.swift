@@ -32,9 +32,9 @@ private struct MobileSemanticButtonStyle: SwiftUI.ButtonStyle {
   @Environment(\.mobilePalette) private var palette
   @Environment(\.mobileButtonForeground) private var buttonForeground
 
-  let style: MobileButtonStyle
+  let style: ButtonStyle
   let fullWidth: Bool
-  let shape: MobileButtonShape
+  let shape: ButtonShape
 
   private func resolveColors(
     configuration: Configuration
@@ -106,9 +106,9 @@ public extension SwiftUI.View {
   /// Apply a cross-platform semantic button style, width mode, and corner shape.
   @SwiftUI.ViewBuilder
   func mobileButtonStyle(
-    _ style: MobileButtonStyle,
+    _ style: ButtonStyle,
     fullWidth: Bool = false,
-    shape: MobileButtonShape = .capsule
+    shape: ButtonShape = .capsule
   ) -> some SwiftUI.View {
     if fullWidth || shape == .rounded || style == .outlined {
       self.buttonStyle(

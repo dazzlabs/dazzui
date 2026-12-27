@@ -23,7 +23,7 @@ extension Text: View {
   }
 
   private func mapStyle(
-    _ style: MobileTextStyle,
+    _ style: TextStyle,
     scheme: MaterialPalette.Surfaces
   ) -> (Double, SwiftCompose.FontWeight, UInt32) {
     switch style {

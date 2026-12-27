@@ -39,10 +39,10 @@ public struct QRCode {
   }
 
   /// Portable SVG vector glyph shared across SwiftUI, Compose, and ArkUI backends.
-  public var vectorGlyph: MobileVectorGlyph? {
+  public var vectorGlyph: VectorGlyph? {
     guard let matrix else { return nil }
     let svg = matrix.svgPath(quietZone: resolvedQuietZone)
-    return MobileVectorGlyph(
+    return VectorGlyph(
       svgPath: svg.path,
       viewBox: svg.viewBox,
       isStroked: false,

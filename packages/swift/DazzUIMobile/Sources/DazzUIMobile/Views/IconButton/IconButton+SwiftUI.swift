@@ -57,7 +57,7 @@ private struct IconButtonBody: SwiftUI.View {
 
 private struct MobileIconButtonStyle: SwiftUI.ButtonStyle {
   let variant: IconButtonVariant
-  let tone: MobileTone
+  let tone: Tone
   let palette: Palette
   let isEnabled: Bool
 

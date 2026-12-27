@@ -21,8 +21,8 @@ private struct ProgressIndicatorBody: SwiftUI.View {
   let value: Double?
   let total: Double
   let label: String?
-  let style: MobileProgressStyle
-  let tone: MobileTone
+  let style: ProgressStyle
+  let tone: Tone
   let customRing: Bool
   let diameter: Double
   let lineWidth: Double

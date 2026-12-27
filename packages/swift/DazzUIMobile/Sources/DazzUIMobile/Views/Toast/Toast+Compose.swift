@@ -51,8 +51,8 @@ extension Toast: View {
 
 func composeNavigationContent(
   toastMessage: String?,
-  toastTone: MobileTone,
-  toastIcon: MobileIconName?,
+  toastTone: Tone,
+  toastIcon: IconName?,
   content: @escaping () -> any ComposeElement
 ) -> any ComposeElement {
   guard let toastMessage, !toastMessage.isEmpty, toastTone != .neutral || toastIcon != nil else {

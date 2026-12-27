@@ -20,7 +20,7 @@ private func eraseProgressCenter<Content: View>(_ content: Content) -> ProgressC
 }
 
 /// Linear or circular progress presentation.
-public enum MobileProgressStyle: String, CaseIterable, Equatable, Hashable, Sendable {
+public enum ProgressStyle: String, CaseIterable, Equatable, Hashable, Sendable {
   case linear
   case circular
 }
@@ -30,8 +30,8 @@ public struct ProgressIndicator {
   let value: Double?
   let total: Double
   let label: String?
-  let style: MobileProgressStyle
-  let tone: MobileTone
+  let style: ProgressStyle
+  let tone: Tone
   let size: Double?
   let lineWidth: Double?
   let centerContent: ProgressCenterPayload?
@@ -60,8 +60,8 @@ public struct ProgressIndicator {
     _ label: String? = nil,
     value: Double? = nil,
     total: Double = 1.0,
-    style: MobileProgressStyle? = nil,
-    tone: MobileTone = .accent,
+    style: ProgressStyle? = nil,
+    tone: Tone = .accent,
     size: Double? = nil,
     lineWidth: Double? = nil
   ) {
@@ -79,7 +79,7 @@ public struct ProgressIndicator {
     _ label: String? = nil,
     value: Double? = nil,
     total: Double = 1.0,
-    tone: MobileTone = .accent,
+    tone: Tone = .accent,
     size: Double,
     lineWidth: Double? = nil,
     @ViewBuilder center: () -> Center

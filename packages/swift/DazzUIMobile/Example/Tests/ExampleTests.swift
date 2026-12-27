@@ -111,7 +111,7 @@ final class ExampleTests: XCTestCase {
     state.setTab(3)
     for family in ThemeFamily.drawn {
       state.setFamily(family)
-      for pack in MobileIconPack.allCases {
+      for pack in IconPack.allCases {
         state.setIconPack(pack)
         for variant in ThemeVariant.allCases {
           state.setVariant(variant)

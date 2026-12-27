@@ -1,5 +1,5 @@
 /// Pure-Swift ISO-8601 (`YYYY-MM-DD`) <-> Unix epoch seconds conversion with zero Foundation dependency.
-public enum MobileDateCodec {
+public enum DateCodec {
   /// Default fallback date (`2026-06-15`) in Unix epoch seconds (UTC midnight).
   public static let defaultEpochSeconds: Double =
     Double(daysFromCivil(year: 2026, month: 6, day: 15)) * 86_400.0
@@ -68,7 +68,7 @@ public enum MobileDateCodec {
 
 /// Cross-platform ISO-8601 (`YYYY-MM-DD`) calendar date picker.
 /// In compact mode, opens the system picker from a labelled date instead of embedding it.
-public struct MobileDatePicker {
+public struct DatePicker {
   let label: String
   @Binding var isoDate: String
   let compact: Bool

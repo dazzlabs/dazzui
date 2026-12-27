@@ -13,7 +13,7 @@ func eraseFeedbackView<V: View>(_ view: V) -> FeedbackViewPayload { AnyView(view
 #endif
 
 /// Action button label, optional role, and callback shared by feedback components.
-public struct MobileFeedbackAction {
+public struct FeedbackAction {
   public let title: String
   public let role: ButtonRole?
   public let action: () -> Void
@@ -33,18 +33,18 @@ public struct MobileFeedbackAction {
 public struct Callout {
   let message: String
   let title: String?
-  let tone: MobileTone
-  let icon: MobileIconName?
-  let action: MobileFeedbackAction?
+  let tone: Tone
+  let icon: IconName?
+  let action: FeedbackAction?
   let dismissLabel: String
   let onDismiss: (() -> Void)?
 
   public init(
     _ message: String,
     title: String? = nil,
-    tone: MobileTone = .neutral,
-    icon: MobileIconName? = nil,
-    action: MobileFeedbackAction? = nil,
+    tone: Tone = .neutral,
+    icon: IconName? = nil,
+    action: FeedbackAction? = nil,
     dismissLabel: String = "Dismiss",
     onDismiss: (() -> Void)? = nil
   ) {

@@ -23,8 +23,8 @@ extension Text: View {
   }
 
   private func mapStyle(
-    _ style: MobileTextStyle,
-    scheme: MobileArkUIColorScheme
+    _ style: TextStyle,
+    scheme: ArkUIColorScheme
   ) -> (Double, SwiftArkUI.FontWeight, UInt32) {
     switch style {
     case .title: return (22, .bold, scheme.fontPrimary)

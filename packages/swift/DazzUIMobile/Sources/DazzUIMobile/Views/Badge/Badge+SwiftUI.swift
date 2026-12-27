@@ -16,8 +16,8 @@ extension Badge: SwiftUI.View {
 
 private struct BadgeBody: SwiftUI.View {
   let text: String
-  let tone: MobileTone
-  let icon: MobileIconName?
+  let tone: Tone
+  let icon: IconName?
   let variant: BadgeVariant
   let containerColor: UInt32?
   let contentColor: UInt32?

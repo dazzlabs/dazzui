@@ -16,9 +16,9 @@ extension Toast: SwiftUI.View {
 
 private struct ToastBody: SwiftUI.View {
   let message: String
-  let tone: MobileTone
-  let icon: MobileIconName?
-  let action: MobileFeedbackAction?
+  let tone: Tone
+  let icon: IconName?
+  let action: FeedbackAction?
   let dismissLabel: String
   let onDismiss: (() -> Void)?
 

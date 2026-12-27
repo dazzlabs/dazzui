@@ -1713,13 +1713,13 @@ export function generateNativeColorSchemesFile(tokens, modeSelectors) {
 
   const arkUIFields = ARKUI_ROLES.map(([swiftField]) => swiftField)
   const materialMinimal = renderMinimalPartition(
-    'MobileMaterialColorScheme',
+    'MaterialColorScheme',
     MATERIAL_ROLES,
     families,
     materialData
   )
   const arkUIMinimal = renderMinimalPartition(
-    'MobileArkUIColorScheme',
+    'ArkUIColorScheme',
     arkUIFields,
     families,
     arkUIData
@@ -1763,29 +1763,29 @@ import SwiftUI
 ${HEADER}
 
 ${renderColorSchemeStruct(
-  'MobileMaterialColorScheme',
+  'MaterialColorScheme',
   '/// Material 3 color scheme encoded as pure-Swift `UInt32` ARGB values.\n///\n/// Derived from the same `ds` role mapping as `packages/kotlin/dazzui-mobile`.',
   MATERIAL_ROLES
 )}
 
-extension MobileMaterialColorScheme {
+extension MaterialColorScheme {
 ${materialMinimal.helpers.join('\n\n')}
 
-${renderTintedStatics('MobileMaterialColorScheme', MATERIAL_ROLES, materialData)}
+${renderTintedStatics('MaterialColorScheme', MATERIAL_ROLES, materialData)}
 
 ${renderMinimalStatics(materialMinimal.minimalCalls)}
 }
 
 ${renderColorSchemeStruct(
-  'MobileArkUIColorScheme',
+  'ArkUIColorScheme',
   '/// HarmonyOS ArkUI `CustomColors` scheme encoded as pure-Swift `UInt32` ARGB values.\n///\n/// Derived from the same `ds` role mapping as `packages/arkts/dazzui-mobile`.',
   arkUIFields
 )}
 
-extension MobileArkUIColorScheme {
+extension ArkUIColorScheme {
 ${arkUIMinimal.helpers.join('\n\n')}
 
-${renderTintedStatics('MobileArkUIColorScheme', arkUIFields, arkUIData)}
+${renderTintedStatics('ArkUIColorScheme', arkUIFields, arkUIData)}
 
 ${renderMinimalStatics(arkUIMinimal.minimalCalls)}
 }
@@ -1795,7 +1795,7 @@ extension ThemeFamily {
   public func materialColorScheme(
     isDark: Bool,
     variant: ThemeVariant = .tinted
-  ) -> MobileMaterialColorScheme {
+  ) -> MaterialColorScheme {
     switch variant {
     case .tinted:
       switch self {
@@ -1812,7 +1812,7 @@ ${renderDispatchSwitch('Minimal')}
   public func arkUIColorScheme(
     isDark: Bool,
     variant: ThemeVariant = .tinted
-  ) -> MobileArkUIColorScheme {
+  ) -> ArkUIColorScheme {
     switch variant {
     case .tinted:
       switch self {
@@ -1830,7 +1830,7 @@ ${renderDispatchSwitch('Minimal')}
   public func materialColorScheme(
     for colorScheme: ColorScheme,
     variant: ThemeVariant = .tinted
-  ) -> MobileMaterialColorScheme {
+  ) -> MaterialColorScheme {
     materialColorScheme(isDark: colorScheme == .dark, variant: variant)
   }
 
@@ -1838,7 +1838,7 @@ ${renderDispatchSwitch('Minimal')}
   public func arkUIColorScheme(
     for colorScheme: ColorScheme,
     variant: ThemeVariant = .tinted
-  ) -> MobileArkUIColorScheme {
+  ) -> ArkUIColorScheme {
     arkUIColorScheme(isDark: colorScheme == .dark, variant: variant)
   }
 #endif

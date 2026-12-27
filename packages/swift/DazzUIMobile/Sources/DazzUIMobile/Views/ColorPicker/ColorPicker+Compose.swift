@@ -1,7 +1,7 @@
 #if DAZZ_PROBE_COMPOSE || (canImport(SwiftCompose) && !canImport(SwiftUI))
 import SwiftCompose
 
-extension MobileColorPicker: View {
+extension ColorPicker: View {
   public var body: some View {
     let enabled = ComposeRenderContext.current.isEnabled
     let opaque = Self.normalizedOpaque(selection)

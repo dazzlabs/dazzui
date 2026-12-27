@@ -19,9 +19,9 @@ extension Callout: SwiftUI.View {
 internal struct MobileNoticeBody: SwiftUI.View {
   let message: String
   let title: String?
-  let tone: MobileTone
-  let icon: MobileIconName?
-  let action: MobileFeedbackAction?
+  let tone: Tone
+  let icon: IconName?
+  let action: FeedbackAction?
   let dismissLabel: String
   let onDismiss: (() -> Void)?
   let edgeToEdge: Bool
@@ -98,7 +98,7 @@ internal struct MobileNoticeBody: SwiftUI.View {
   }
 
   @SwiftUI.ViewBuilder
-  private func actionButton(_ action: MobileFeedbackAction, ink: Color) -> some SwiftUI.View {
+  private func actionButton(_ action: FeedbackAction, ink: Color) -> some SwiftUI.View {
     let button = SwiftUI.Button(role: action.role, action: action.action) {
       SwiftUI.Text(action.title)
         .font(.subheadline.weight(.semibold))

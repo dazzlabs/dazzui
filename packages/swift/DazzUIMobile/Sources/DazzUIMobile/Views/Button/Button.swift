@@ -1,5 +1,5 @@
 /// Semantic button styles mapped to each platform's native button styles.
-public enum MobileButtonStyle: String, CaseIterable, Equatable, Hashable, Sendable {
+public enum ButtonStyle: String, CaseIterable, Equatable, Hashable, Sendable {
   case filled
   case tonal
   case outlined
@@ -7,7 +7,7 @@ public enum MobileButtonStyle: String, CaseIterable, Equatable, Hashable, Sendab
 }
 
 /// Corner geometry option for mobile buttons.
-public enum MobileButtonShape: String, CaseIterable, Equatable, Hashable, Sendable {
+public enum ButtonShape: String, CaseIterable, Equatable, Hashable, Sendable {
   case capsule
   case rounded
 }

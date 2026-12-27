@@ -1,11 +1,11 @@
 /// Modal sheet detent preference.
-public enum MobileSheetDetent: String, CaseIterable, Equatable, Hashable, Sendable {
+public enum SheetDetent: String, CaseIterable, Equatable, Hashable, Sendable {
   case medium
   case large
 }
 
 /// Standard navigation bar button action for ``mobileSheet``.
-public struct MobileSheetAction {
+public struct SheetAction {
   public let title: String
   public let isEnabled: Bool
   public let action: () -> Void
@@ -22,13 +22,13 @@ public struct MobileSheetAction {
 }
 
 func resolveMobileSheetDetents(
-  detent: MobileSheetDetent,
-  detents: [MobileSheetDetent]?
-) -> [MobileSheetDetent] {
+  detent: SheetDetent,
+  detents: [SheetDetent]?
+) -> [SheetDetent] {
   guard let detents, !detents.isEmpty else {
     return [detent]
   }
-  var unique: [MobileSheetDetent] = []
+  var unique: [SheetDetent] = []
   for candidate in detents where !unique.contains(candidate) {
     unique.append(candidate)
   }
@@ -36,9 +36,9 @@ func resolveMobileSheetDetents(
 }
 
 func resolveMobileSheetInitialDetent(
-  detent: MobileSheetDetent,
-  detents: [MobileSheetDetent]?
-) -> MobileSheetDetent {
+  detent: SheetDetent,
+  detents: [SheetDetent]?
+) -> SheetDetent {
   guard let detents, !detents.isEmpty else {
     return detent
   }
