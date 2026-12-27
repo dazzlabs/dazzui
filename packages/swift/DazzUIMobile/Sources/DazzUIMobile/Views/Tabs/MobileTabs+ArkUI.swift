@@ -11,8 +11,13 @@ extension MobileTabs: View {
           let dest = tab.destination
           let activeTitle = dest?.title ?? tab.title
           let largeTitle = dest?.largeTitle ?? tab.largeTitle
+          let useDestToast = dest?.toastMessage != nil
           let toastMessage = dest?.toastMessage ?? tab.toastMessage
           let toastRevision = (dest?.toastRevision ?? 0) != 0 ? (dest?.toastRevision ?? 0) : tab.toastRevision
+          let toastTone = useDestToast ? (dest?.toastTone ?? .neutral) : tab.toastTone
+          let toastIcon = useDestToast ? dest?.toastIcon : tab.toastIcon
+          let hasCustomToast = (toastMessage?.isEmpty == false)
+            && (toastTone != .neutral || toastIcon != nil)
           return SwiftArkUI.TabContent(
             tabLabel: tab.title,
             tabIcon: {
@@ -30,13 +35,19 @@ extension MobileTabs: View {
                 titleMode: largeTitle ? .free : .mini,
                 showBack: dest != nil,
                 onBack: dest?.onBack,
-                toastMessage: toastMessage,
+                toastMessage: hasCustomToast ? nil : toastMessage,
                 toastRevision: toastRevision
               ) {
-                if let dest {
-                  dest.content
-                } else {
-                  tab.root
+                arkUINavigationContent(
+                  toastMessage: toastMessage,
+                  toastTone: toastTone,
+                  toastIcon: toastIcon
+                ) {
+                  if let dest {
+                    dest.content
+                  } else {
+                    tab.root
+                  }
                 }
               }
             }

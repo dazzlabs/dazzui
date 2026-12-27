@@ -6,6 +6,8 @@ public struct NavigationPage<Content: View> {
   let largeTitle: Bool
   let toastMessage: String?
   let toastRevision: Int
+  let toastTone: MobileTone
+  let toastIcon: MobileIconName?
   let content: Content
 
   public init(
@@ -15,6 +17,8 @@ public struct NavigationPage<Content: View> {
     largeTitle: Bool = true,
     toastMessage: String? = nil,
     toastRevision: Int = 0,
+    toastTone: MobileTone = .neutral,
+    toastIcon: MobileIconName? = nil,
     @ViewBuilder content: () -> Content
   ) {
     self.title = title
@@ -23,6 +27,8 @@ public struct NavigationPage<Content: View> {
     self.largeTitle = largeTitle
     self.toastMessage = toastMessage
     self.toastRevision = toastRevision
+    self.toastTone = toastTone
+    self.toastIcon = toastIcon
     self.content = content()
   }
 }
