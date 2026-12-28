@@ -1,7 +1,7 @@
 import { CustomTheme } from '@kit.ArkUI'
 import { common, Configuration, ConfigurationConstant } from '@kit.AbilityKit'
 import { resourceManager } from '@kit.LocalizationKit'
-import { DazzThemeFamily } from './generated/DazzThemes'
+import { DazzThemeFamily, DAZZ_DEFAULT_FAMILY } from './generated/DazzThemes'
 import { resolvedTheme } from './ResolvedTheme'
 
 @Builder
@@ -12,7 +12,7 @@ function emptyContent() {
 /** Color-only scope for stock ArkUI controls. System appearance by default. */
 @Component
 export struct DazzMobileTheme {
-  @Prop family: DazzThemeFamily = DazzThemeFamily.Lime
+  @Prop family: DazzThemeFamily = DAZZ_DEFAULT_FAMILY
   @Prop appearance: ThemeColorMode = ThemeColorMode.SYSTEM
   @BuilderParam content: () => void = emptyContent
   @State private systemDark: boolean = false

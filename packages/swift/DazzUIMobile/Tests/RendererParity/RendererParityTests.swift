@@ -1176,7 +1176,7 @@ final class RendererParityTests: XCTestCase {
     second.close()
   }
 
-  func testDesktopCardFillsAndGroupDividers() throws {
+  func testGroupedCardFillsAndGroupDividers() throws {
     for dark in [false, true] {
       for variant in ThemeVariant.allCases {
         for family in ThemeFamily.drawn {
@@ -1203,7 +1203,7 @@ final class RendererParityTests: XCTestCase {
           let cards = root.nodes(ArkUIKindID.card)
           let expected: [(UInt32, Double, UInt32)] = [
             (scheme.compBackgroundTertiary, 1, scheme.compDivider),
-            (scheme.backgroundPrimary, 1, scheme.compDivider),
+            (scheme.backgroundFourth, 1, scheme.compDivider),
             (0, 1, scheme.compDivider),
             (scheme.compBackgroundTertiary, 2, scheme.brand),
           ]
@@ -1505,9 +1505,20 @@ final class RendererParityTests: XCTestCase {
     XCTAssertTrue(emptyRoot.nodes(ArkUIKindID.vectorIcon).isEmpty)
     let emptyStack = try XCTUnwrap(emptyRoot.nodes(ArkUIKindID.stack).first)
     let emptyBg = emptyStack.modifiers.first { $0.modifierId == ArkUIModifierID.backgroundColor }
-    let fallbackColor = ThemeFamily.lime.arkUIColorScheme(isDark: false, variant: .tinted).compBackgroundSecondary
+    let fallbackColor = ThemeFamily.cobalt.arkUIColorScheme(isDark: false, variant: .tinted).compBackgroundSecondary
     XCTAssertEqual(emptyBg?.args, [.color(fallbackColor)])
     XCTAssertNotEqual(emptyBg?.args, [.color(0xFFFF_FFFF)])
+  }
+
+  func testHarmonyGalleryStartsWithCobalt() throws {
+    let session = makeArkUISession()
+    defer { session.close() }
+    let root = try XCTUnwrap(session.render().root)
+    let theme = try XCTUnwrap(root.nodes(ArkUIKindID.theme).first)
+    let cobalt = ThemeFamily.cobalt.arkUIColorScheme(isDark: false)
+    XCTAssertEqual(theme.prop(ArkUIPropID.brand), .color(cobalt.brand))
+    XCTAssertEqual(theme.prop(ArkUIPropID.backgroundPrimary), .color(cobalt.backgroundPrimary))
+    XCTAssertTrue(root.contains("Cobalt · Light · Tinted"))
   }
 
   func testHarmonyGalleryEntryNavigationAndControls() throws {

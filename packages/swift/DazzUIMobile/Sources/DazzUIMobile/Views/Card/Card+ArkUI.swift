@@ -67,7 +67,7 @@ extension Card: View {
 
   private func fill(_ scheme: ArkUIColorScheme) -> UInt32 {
     switch variant {
-    case .elevated: return scheme.backgroundPrimary
+    case .elevated: return scheme.backgroundFourth
     case .filled: return scheme.compBackgroundTertiary
     case .outlined, .tinted: return 0
     }

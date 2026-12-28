@@ -58,7 +58,7 @@ private struct MobileSemanticButtonStyle: SwiftUI.ButtonStyle {
         : palette.colorContentSecondary
       return (fill, text, nil)
     case .outlined:
-      let outlinedInk = destructive ? Color.red : palette.accent
+      let outlinedInk = destructive ? palette.dangerText : palette.accent
       let fill = configuration.isPressed ? outlinedInk.opacity(0.12) : .clear
       let text = isEnabled ? outlinedInk : Color.secondary.opacity(0.5)
       return (fill, text, text.opacity(0.6))

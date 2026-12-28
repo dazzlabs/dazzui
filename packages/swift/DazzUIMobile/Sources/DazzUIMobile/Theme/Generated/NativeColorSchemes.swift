@@ -2999,7 +2999,10 @@ public struct ArkUIColorScheme: Sendable, Equatable {
 }
 
 extension ArkUIColorScheme {
-  internal func withMinimalLight() -> ArkUIColorScheme {
+  internal func withMinimalLight(
+    fontTertiary: UInt32,
+    backgroundPrimary: UInt32
+  ) -> ArkUIColorScheme {
     ArkUIColorScheme(
       brand: self.brand,
       warning: self.warning,
@@ -3007,7 +3010,7 @@ extension ArkUIColorScheme {
       confirm: self.confirm,
       fontPrimary: 0xFF09_090B,
       fontSecondary: 0xFF3F_3F46,
-      fontTertiary: 0xFF5C_5C66,
+      fontTertiary: fontTertiary,
       fontFourth: 0xFFA1_A1AA,
       fontEmphasize: self.fontEmphasize,
       fontOnPrimary: self.fontOnPrimary,
@@ -3024,7 +3027,7 @@ extension ArkUIColorScheme {
       iconOnSecondary: self.iconOnSecondary,
       iconOnTertiary: self.iconOnTertiary,
       iconOnFourth: self.iconOnFourth,
-      backgroundPrimary: 0xFFFF_FFFF,
+      backgroundPrimary: backgroundPrimary,
       backgroundSecondary: 0xFFFA_FAFA,
       backgroundTertiary: 0xFFFF_FFFF,
       backgroundFourth: 0xFFFF_FFFF,
@@ -3035,7 +3038,7 @@ extension ArkUIColorScheme {
       compBackgroundPrimaryContr: self.compBackgroundPrimaryContr,
       compBackgroundGray: 0xFFE4_E4E7,
       compBackgroundSecondary: 0xFFF4_F4F5,
-      compBackgroundTertiary: 0xFFFF_FFFF,
+      compBackgroundTertiary: 0xFFFA_FAFA,
       compBackgroundEmphasize: self.compBackgroundEmphasize,
       compBackgroundNeutral: 0xFF09_090B,
       compEmphasizeSecondary: self.compEmphasizeSecondary,
@@ -3049,7 +3052,10 @@ extension ArkUIColorScheme {
     )
   }
 
-  internal func withMinimalDark() -> ArkUIColorScheme {
+  internal func withMinimalDark(
+    fontTertiary: UInt32,
+    backgroundPrimary: UInt32
+  ) -> ArkUIColorScheme {
     ArkUIColorScheme(
       brand: self.brand,
       warning: self.warning,
@@ -3057,7 +3063,7 @@ extension ArkUIColorScheme {
       confirm: self.confirm,
       fontPrimary: 0xFFFA_FAFA,
       fontSecondary: 0xFFD4_D4D8,
-      fontTertiary: 0xFFA1_A1AA,
+      fontTertiary: fontTertiary,
       fontFourth: 0xFF63_636E,
       fontEmphasize: self.fontEmphasize,
       fontOnPrimary: self.fontOnPrimary,
@@ -3074,7 +3080,7 @@ extension ArkUIColorScheme {
       iconOnSecondary: self.iconOnSecondary,
       iconOnTertiary: self.iconOnTertiary,
       iconOnFourth: self.iconOnFourth,
-      backgroundPrimary: 0xFF09_090B,
+      backgroundPrimary: backgroundPrimary,
       backgroundSecondary: 0xFF0C_0C0F,
       backgroundTertiary: 0xFF0E_0E11,
       backgroundFourth: 0xFF12_1215,
@@ -3085,7 +3091,7 @@ extension ArkUIColorScheme {
       compBackgroundPrimaryContr: self.compBackgroundPrimaryContr,
       compBackgroundGray: 0xFF27_272A,
       compBackgroundSecondary: 0xFF18_181B,
-      compBackgroundTertiary: 0xFF0E_0E11,
+      compBackgroundTertiary: 0xFF11_1114,
       compBackgroundEmphasize: self.compBackgroundEmphasize,
       compBackgroundNeutral: 0xFFFA_FAFA,
       compEmphasizeSecondary: self.compEmphasizeSecondary,
@@ -3123,7 +3129,7 @@ extension ArkUIColorScheme {
     iconOnSecondary: 0xFFD6_FF3F,
     iconOnTertiary: 0xFFD6_FF3F,
     iconOnFourth: 0xFFD6_FF3F,
-    backgroundPrimary: 0xFFFB_FAF8,
+    backgroundPrimary: 0xFFE9_ECE5,
     backgroundSecondary: 0xFFF6_F6F3,
     backgroundTertiary: 0xFFFF_FFFF,
     backgroundFourth: 0xFFFB_FAF8,
@@ -3171,7 +3177,7 @@ extension ArkUIColorScheme {
     iconOnSecondary: 0xFF11_1C2E,
     iconOnTertiary: 0xFF11_1C2E,
     iconOnFourth: 0xFF11_1C2E,
-    backgroundPrimary: 0xFF0F_141A,
+    backgroundPrimary: 0xFF08_0B0F,
     backgroundSecondary: 0xFF0D_1116,
     backgroundTertiary: 0xFF17_1D24,
     backgroundFourth: 0xFF15_1A21,
@@ -3219,7 +3225,7 @@ extension ArkUIColorScheme {
     iconOnSecondary: 0xFFFF_FFFF,
     iconOnTertiary: 0xFFFF_FFFF,
     iconOnFourth: 0xFFFF_FFFF,
-    backgroundPrimary: 0xFFFF_FFFF,
+    backgroundPrimary: 0xFFEA_F0F7,
     backgroundSecondary: 0xFFF8_FAFD,
     backgroundTertiary: 0xFFF3_F7FC,
     backgroundFourth: 0xFFFF_FFFF,
@@ -3230,7 +3236,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFFF_FFFF,
     compBackgroundGray: 0xFFE2_E8F0,
     compBackgroundSecondary: 0xFFED_F2F8,
-    compBackgroundTertiary: 0xFFF3_F7FC,
+    compBackgroundTertiary: 0xFFFC_FDFE,
     compBackgroundEmphasize: 0xFF25_63EB,
     compBackgroundNeutral: 0xFF0D_203B,
     compEmphasizeSecondary: 0x1F25_63EB,
@@ -3267,7 +3273,7 @@ extension ArkUIColorScheme {
     iconOnSecondary: 0xFF06_1D3B,
     iconOnTertiary: 0xFF06_1D3B,
     iconOnFourth: 0xFF06_1D3B,
-    backgroundPrimary: 0xFF0F_151E,
+    backgroundPrimary: 0xFF08_0D13,
     backgroundSecondary: 0xFF0C_1119,
     backgroundTertiary: 0xFF17_1F2A,
     backgroundFourth: 0xFF1C_2632,
@@ -3278,7 +3284,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF06_1D3B,
     compBackgroundGray: 0xFF29_3543,
     compBackgroundSecondary: 0xFF21_2B38,
-    compBackgroundTertiary: 0xFF17_1F2A,
+    compBackgroundTertiary: 0xFF19_1E27,
     compBackgroundEmphasize: 0xFF50_A2FF,
     compBackgroundNeutral: 0xFFF0_F6FF,
     compEmphasizeSecondary: 0x1F25_63EB,
@@ -3315,7 +3321,7 @@ extension ArkUIColorScheme {
     iconOnSecondary: 0xFFFF_FFFF,
     iconOnTertiary: 0xFFFF_FFFF,
     iconOnFourth: 0xFFFF_FFFF,
-    backgroundPrimary: 0xFFFF_FFFF,
+    backgroundPrimary: 0xFFEC_F0F2,
     backgroundSecondary: 0xFFF5_F8F9,
     backgroundTertiary: 0xFFF9_FBFB,
     backgroundFourth: 0xFFFF_FFFF,
@@ -3326,7 +3332,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFFF_FFFF,
     compBackgroundGray: 0xFFE2_E9EB,
     compBackgroundSecondary: 0xFFEE_F2F3,
-    compBackgroundTertiary: 0xFFF9_FBFB,
+    compBackgroundTertiary: 0xFFFA_FCFC,
     compBackgroundEmphasize: 0xFF08_7976,
     compBackgroundNeutral: 0xFF0E_1F26,
     compEmphasizeSecondary: 0x1F08_7976,
@@ -3363,7 +3369,7 @@ extension ArkUIColorScheme {
     iconOnSecondary: 0xFF04_171D,
     iconOnTertiary: 0xFF04_171D,
     iconOnFourth: 0xFF04_171D,
-    backgroundPrimary: 0xFF10_1518,
+    backgroundPrimary: 0xFF09_0D0F,
     backgroundSecondary: 0xFF14_1A1D,
     backgroundTertiary: 0xFF18_1E21,
     backgroundFourth: 0xFF14_1A1D,
@@ -3374,7 +3380,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF04_171D,
     compBackgroundGray: 0xFF29_3238,
     compBackgroundSecondary: 0xFF1D_252A,
-    compBackgroundTertiary: 0xFF18_1E21,
+    compBackgroundTertiary: 0xFF1A_1E21,
     compBackgroundEmphasize: 0xFF15_9891,
     compBackgroundNeutral: 0xFFEA_F3F7,
     compEmphasizeSecondary: 0x1F08_7976,
@@ -3411,7 +3417,7 @@ extension ArkUIColorScheme {
     iconOnSecondary: 0xFFFA_FAFA,
     iconOnTertiary: 0xFFFA_FAFA,
     iconOnFourth: 0xFFFA_FAFA,
-    backgroundPrimary: 0xFFFF_FFFF,
+    backgroundPrimary: 0xFFEF_EFF2,
     backgroundSecondary: 0xFFF7_F7F8,
     backgroundTertiary: 0xFFFA_FAFB,
     backgroundFourth: 0xFFFF_FFFF,
@@ -3422,7 +3428,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFFA_FAFA,
     compBackgroundGray: 0xFFE7_E7EA,
     compBackgroundSecondary: 0xFFF1_F1F3,
-    compBackgroundTertiary: 0xFFFA_FAFB,
+    compBackgroundTertiary: 0xFFFB_FBFC,
     compBackgroundEmphasize: 0xFF3F_3F46,
     compBackgroundNeutral: 0xFF17_171B,
     compEmphasizeSecondary: 0x1F3F_3F46,
@@ -3459,7 +3465,7 @@ extension ArkUIColorScheme {
     iconOnSecondary: 0xFF13_1316,
     iconOnTertiary: 0xFF13_1316,
     iconOnFourth: 0xFF13_1316,
-    backgroundPrimary: 0xFF0F_0F11,
+    backgroundPrimary: 0xFF08_0809,
     backgroundSecondary: 0xFF14_1416,
     backgroundTertiary: 0xFF18_181A,
     backgroundFourth: 0xFF14_1416,
@@ -3470,7 +3476,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF13_1316,
     compBackgroundGray: 0xFF27_272A,
     compBackgroundSecondary: 0xFF1C_1C1F,
-    compBackgroundTertiary: 0xFF18_181A,
+    compBackgroundTertiary: 0xFF19_191B,
     compBackgroundEmphasize: 0xFFED_EDF0,
     compBackgroundNeutral: 0xFFF4_F4F6,
     compEmphasizeSecondary: 0x1FD4_D4D8,
@@ -3507,7 +3513,7 @@ extension ArkUIColorScheme {
     iconOnSecondary: 0xFFFF_FAF3,
     iconOnTertiary: 0xFFFF_FAF3,
     iconOnFourth: 0xFFFF_FAF3,
-    backgroundPrimary: 0xFFFF_FEFB,
+    backgroundPrimary: 0xFFF2_EDE5,
     backgroundSecondary: 0xFFF9_F5EF,
     backgroundTertiary: 0xFFFC_F9F5,
     backgroundFourth: 0xFFFF_FEFB,
@@ -3518,7 +3524,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFFF_FAF3,
     compBackgroundGray: 0xFFEB_E6DD,
     compBackgroundSecondary: 0xFFF4_F0E9,
-    compBackgroundTertiary: 0xFFFC_F9F5,
+    compBackgroundTertiary: 0xFFFC_FAF5,
     compBackgroundEmphasize: 0xFFB2_4D23,
     compBackgroundNeutral: 0xFF24_1A11,
     compEmphasizeSecondary: 0x1FB2_4D23,
@@ -3555,7 +3561,7 @@ extension ArkUIColorScheme {
     iconOnSecondary: 0xFF24_1206,
     iconOnTertiary: 0xFF24_1206,
     iconOnFourth: 0xFF24_1206,
-    backgroundPrimary: 0xFF13_100D,
+    backgroundPrimary: 0xFF0B_0907,
     backgroundSecondary: 0xFF17_1412,
     backgroundTertiary: 0xFF1B_1816,
     backgroundFourth: 0xFF17_1412,
@@ -3566,7 +3572,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF24_1206,
     compBackgroundGray: 0xFF2C_2822,
     compBackgroundSecondary: 0xFF21_1D19,
-    compBackgroundTertiary: 0xFF1B_1816,
+    compBackgroundTertiary: 0xFF1C_1A17,
     compBackgroundEmphasize: 0xFFE5_7D4B,
     compBackgroundNeutral: 0xFFF6_EFE4,
     compEmphasizeSecondary: 0x1FEB_9062,
@@ -3603,7 +3609,7 @@ extension ArkUIColorScheme {
     iconOnSecondary: 0xFFFF_FFFF,
     iconOnTertiary: 0xFFFF_FFFF,
     iconOnFourth: 0xFFFF_FFFF,
-    backgroundPrimary: 0xFFFF_FFFF,
+    backgroundPrimary: 0xFFEF_EFF4,
     backgroundSecondary: 0xFFF7_F7FB,
     backgroundTertiary: 0xFFFB_FAFE,
     backgroundFourth: 0xFFFF_FFFF,
@@ -3614,7 +3620,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFFF_FFFF,
     compBackgroundGray: 0xFFE7_E7ED,
     compBackgroundSecondary: 0xFFF1_F1F6,
-    compBackgroundTertiary: 0xFFFB_FAFE,
+    compBackgroundTertiary: 0xFFFB_FBFD,
     compBackgroundEmphasize: 0xFF6F_60C6,
     compBackgroundNeutral: 0xFF23_242E,
     compEmphasizeSecondary: 0x1F83_75D1,
@@ -3651,7 +3657,7 @@ extension ArkUIColorScheme {
     iconOnSecondary: 0xFF16_1826,
     iconOnTertiary: 0xFF16_1826,
     iconOnFourth: 0xFF16_1826,
-    backgroundPrimary: 0xFF17_1821,
+    backgroundPrimary: 0xFF11_121A,
     backgroundSecondary: 0xFF21_222A,
     backgroundTertiary: 0xFF1E_1F27,
     backgroundFourth: 0xFF21_222A,
@@ -3662,7 +3668,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF16_1826,
     compBackgroundGray: 0xFF30_3138,
     compBackgroundSecondary: 0xFF2A_2B2F,
-    compBackgroundTertiary: 0xFF1E_1F27,
+    compBackgroundTertiary: 0xFF20_212A,
     compBackgroundEmphasize: 0xFF91_84D9,
     compBackgroundNeutral: 0xFFE9_E9ED,
     compEmphasizeSecondary: 0x1F83_75D1,
@@ -3682,7 +3688,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF10_5B37,
     fontPrimary: 0xFF1A_1B26,
     fontSecondary: 0xFF40_414B,
-    fontTertiary: 0xFF66_6771,
+    fontTertiary: 0xFF40_414B,
     fontFourth: 0xFFA0_A2AB,
     fontEmphasize: 0xFF3F_5483,
     fontOnPrimary: 0xFFEC_EEF6,
@@ -3710,7 +3716,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFEC_EEF6,
     compBackgroundGray: 0xFFCF_D0D9,
     compBackgroundSecondary: 0xFFDD_DEE7,
-    compBackgroundTertiary: 0xFFE5_E6EF,
+    compBackgroundTertiary: 0xFFEA_ECF4,
     compBackgroundEmphasize: 0xFF4C_6499,
     compBackgroundNeutral: 0xFF1A_1B26,
     compEmphasizeSecondary: 0x1F4C_6499,
@@ -3730,7 +3736,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFA9_B1D6,
     fontSecondary: 0xFF8F_96B6,
-    fontTertiary: 0xFF7E_84A1,
+    fontTertiary: 0xFF8F_96B6,
     fontFourth: 0xFF4D_5165,
     fontEmphasize: 0xFFBA_D0FD,
     fontOnPrimary: 0xFF1A_1B26,
@@ -3758,7 +3764,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF1A_1B26,
     compBackgroundGray: 0xFF2E_303E,
     compBackgroundSecondary: 0xFF26_2835,
-    compBackgroundTertiary: 0xFF20_212D,
+    compBackgroundTertiary: 0xFF23_242F,
     compBackgroundEmphasize: 0xFF7A_A2F7,
     compBackgroundNeutral: 0xFFA9_B1D6,
     compEmphasizeSecondary: 0x1F5E_84D6,
@@ -3778,7 +3784,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF17_7D4A,
     fontPrimary: 0xFF0A_0B0C,
     fontSecondary: 0xFF34_3536,
-    fontTertiary: 0xFF5F_6060,
+    fontTertiary: 0xFF34_3536,
     fontFourth: 0xFFA1_A1A0,
     fontEmphasize: 0xFF1F_428B,
     fontOnPrimary: 0xFFF6_F6F4,
@@ -3806,7 +3812,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFF6_F6F4,
     compBackgroundGray: 0xFFD8_D8D7,
     compBackgroundSecondary: 0xFFE6_E6E5,
-    compBackgroundTertiary: 0xFFEE_EFED,
+    compBackgroundTertiary: 0xFFF4_F4F2,
     compBackgroundEmphasize: 0xFF26_4C9E,
     compBackgroundNeutral: 0xFF0A_0B0C,
     compEmphasizeSecondary: 0x1F26_4C9E,
@@ -3826,7 +3832,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFD6_D4CD,
     fontSecondary: 0xFFB1_B0AA,
-    fontTertiary: 0xFF8D_8C88,
+    fontTertiary: 0xFFB1_B0AA,
     fontFourth: 0xFF53_5351,
     fontEmphasize: 0xFFA0_C1FF,
     fontOnPrimary: 0xFF0A_0B0C,
@@ -3854,7 +3860,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF0A_0B0C,
     compBackgroundGray: 0xFF21_2222,
     compBackgroundSecondary: 0xFF19_1A1A,
-    compBackgroundTertiary: 0xFF13_1414,
+    compBackgroundTertiary: 0xFF14_1516,
     compBackgroundEmphasize: 0xFF3D_7BFF,
     compBackgroundNeutral: 0xFFD6_D4CD,
     compEmphasizeSecondary: 0x1F27_63E5,
@@ -3874,7 +3880,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF17_7D4A,
     fontPrimary: 0xFF1E_1E2E,
     fontSecondary: 0xFF45_4553,
-    fontTertiary: 0xFF6B_6C79,
+    fontTertiary: 0xFF45_4553,
     fontFourth: 0xFFA7_A8B2,
     fontEmphasize: 0xFF45_5D83,
     fontOnPrimary: 0xFFF4_F6FD,
@@ -3902,7 +3908,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFF4_F6FD,
     compBackgroundGray: 0xFFD6_D8E0,
     compBackgroundSecondary: 0xFFE4_E6EE,
-    compBackgroundTertiary: 0xFFED_EEF6,
+    compBackgroundTertiary: 0xFFF2_F4FB,
     compBackgroundEmphasize: 0xFF55_709B,
     compBackgroundNeutral: 0xFF1E_1E2E,
     compEmphasizeSecondary: 0x1F55_709B,
@@ -3922,7 +3928,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFCD_D6F4,
     fontSecondary: 0xFFAE_B5D0,
-    fontTertiary: 0xFF8E_94AD,
+    fontTertiary: 0xFFAE_B5D0,
     fontFourth: 0xFF5D_6075,
     fontEmphasize: 0xFFC1_D8FD,
     fontOnPrimary: 0xFF1E_1E2E,
@@ -3950,7 +3956,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF1E_1E2E,
     compBackgroundGray: 0xFF32_3445,
     compBackgroundSecondary: 0xFF2A_2B3B,
-    compBackgroundTertiary: 0xFF24_2535,
+    compBackgroundTertiary: 0xFF27_2736,
     compBackgroundEmphasize: 0xFF89_B4FA,
     compBackgroundNeutral: 0xFFCD_D6F4,
     compEmphasizeSecondary: 0x1F69_92D6,
@@ -3998,7 +4004,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFEF_F1F5,
     compBackgroundGray: 0xFFD0_D3DB,
     compBackgroundSecondary: 0xFFDF_E1E8,
-    compBackgroundTertiary: 0xFFE7_E9EF,
+    compBackgroundTertiary: 0xFFED_EFF3,
     compBackgroundEmphasize: 0xFF1E_66F5,
     compBackgroundNeutral: 0xFF4C_4F69,
     compEmphasizeSecondary: 0x1F1E_66F5,
@@ -4018,7 +4024,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFEF_F1F5,
     fontSecondary: 0xFFCA_CCD1,
-    fontTertiary: 0xFFA5_A7AE,
+    fontTertiary: 0xFFCA_CCD1,
     fontFourth: 0xFF6C_6E76,
     fontEmphasize: 0xFFB7_CFFE,
     fontOnPrimary: 0xFF22_242F,
@@ -4046,7 +4052,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF22_242F,
     compBackgroundGray: 0xFF38_3A44,
     compBackgroundSecondary: 0xFF2F_313B,
-    compBackgroundTertiary: 0xFF29_2B35,
+    compBackgroundTertiary: 0xFF2B_2D37,
     compBackgroundEmphasize: 0xFF74_A0F9,
     compBackgroundNeutral: 0xFFEF_F1F5,
     compEmphasizeSecondary: 0x1F58_82D8,
@@ -4066,7 +4072,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF17_7D4A,
     fontPrimary: 0xFF06_0B1E,
     fontSecondary: 0xFF33_3543,
-    fontTertiary: 0xFF60_5F69,
+    fontTertiary: 0xFF33_3543,
     fontFourth: 0xFFA5_A0A2,
     fontEmphasize: 0xFF43_4576,
     fontOnPrimary: 0xFFFF_F4ED,
@@ -4094,7 +4100,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFFF_F4ED,
     compBackgroundGray: 0xFFDF_D6D3,
     compBackgroundSecondary: 0xFFEE_E4DF,
-    compBackgroundTertiary: 0xFFF7_EDE6,
+    compBackgroundTertiary: 0xFFFD_F2EB,
     compBackgroundEmphasize: 0xFF4E_5187,
     compBackgroundNeutral: 0xFF06_0B1E,
     compEmphasizeSecondary: 0x1F4E_5187,
@@ -4114,7 +4120,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFFF_CEAD,
     fontSecondary: 0xFFD2_AB93,
-    fontTertiary: 0xFFA5_887A,
+    fontTertiary: 0xFFD2_AB93,
     fontFourth: 0xFF60_5151,
     fontEmphasize: 0xFFB8_BEFF,
     fontOnPrimary: 0xFF06_0B1E,
@@ -4142,7 +4148,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF06_0B1E,
     compBackgroundGray: 0xFF22_212E,
     compBackgroundSecondary: 0xFF18_1929,
-    compBackgroundTertiary: 0xFF11_1324,
+    compBackgroundTertiary: 0xFF10_1527,
     compBackgroundEmphasize: 0xFF7D_82D9,
     compBackgroundNeutral: 0xFFFF_CEAD,
     compEmphasizeSecondary: 0x1F66_6ABE,
@@ -4162,7 +4168,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF17_7D4A,
     fontPrimary: 0xFF2D_353B,
     fontSecondary: 0xFF51_575B,
-    fontTertiary: 0xFF69_6E70,
+    fontTertiary: 0xFF51_575B,
     fontFourth: 0xFFAD_AEAC,
     fontEmphasize: 0xFF40_615D,
     fontOnPrimary: 0xFFF5_F2EC,
@@ -4190,7 +4196,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFF5_F2EC,
     compBackgroundGray: 0xFFD6_D4D0,
     compBackgroundSecondary: 0xFFE5_E2DD,
-    compBackgroundTertiary: 0xFFED_EBE5,
+    compBackgroundTertiary: 0xFFF3_F0EA,
     compBackgroundEmphasize: 0xFF4F_746F,
     compBackgroundNeutral: 0xFF2D_353B,
     compEmphasizeSecondary: 0x1F4F_746F,
@@ -4210,7 +4216,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFD3_C6AA,
     fontSecondary: 0xFFB5_AC96,
-    fontTertiary: 0xFFA5_9D8B,
+    fontTertiary: 0xFFB5_AC96,
     fontFourth: 0xFF69_6963,
     fontEmphasize: 0xFFB5_DED8,
     fontOnPrimary: 0xFF2D_353B,
@@ -4238,7 +4244,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF2D_353B,
     compBackgroundGray: 0xFF47_4C4C,
     compBackgroundSecondary: 0xFF3C_4345,
-    compBackgroundTertiary: 0xFF34_3C40,
+    compBackgroundTertiary: 0xFF35_3D43,
     compBackgroundEmphasize: 0xFF7F_BBB3,
     compBackgroundNeutral: 0xFFD3_C6AA,
     compEmphasizeSecondary: 0x1F5F_9B93,
@@ -4258,7 +4264,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF17_7D4A,
     fontPrimary: 0xFF10_0F0F,
     fontSecondary: 0xFF3B_3A38,
-    fontTertiary: 0xFF66_6460,
+    fontTertiary: 0xFF3B_3A38,
     fontFourth: 0xFFA9_A79F,
     fontEmphasize: 0xFF17_5090,
     fontOnPrimary: 0xFFFF_FCF0,
@@ -4286,7 +4292,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFFF_FCF0,
     compBackgroundGray: 0xFFE0_DED3,
     compBackgroundSecondary: 0xFFEF_ECE1,
-    compBackgroundTertiary: 0xFFF7_F5E9,
+    compBackgroundTertiary: 0xFFFD_FAEE,
     compBackgroundEmphasize: 0xFF20_5EA6,
     compBackgroundNeutral: 0xFF10_0F0F,
     compEmphasizeSecondary: 0x1F20_5EA6,
@@ -4306,7 +4312,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFFF_FCF0,
     fontSecondary: 0xFFD2_D0C6,
-    fontTertiary: 0xFFA6_A49C,
+    fontTertiary: 0xFFD2_D0C6,
     fontFourth: 0xFF60_5F5B,
     fontEmphasize: 0xFFB1_CDEE,
     fontOnPrimary: 0xFF07_0707,
@@ -4334,7 +4340,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF07_0707,
     compBackgroundGray: 0xFF20_201E,
     compBackgroundSecondary: 0xFF18_1817,
-    compBackgroundTertiary: 0xFF11_1110,
+    compBackgroundTertiary: 0xFF11_1111,
     compBackgroundEmphasize: 0xFF75_9BC8,
     compBackgroundNeutral: 0xFFFF_FCF0,
     compEmphasizeSecondary: 0x1F5B_80AC,
@@ -4354,7 +4360,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF17_7D4A,
     fontPrimary: 0xFF28_2828,
     fontSecondary: 0xFF4D_4C4B,
-    fontTertiary: 0xFF6E_6C69,
+    fontTertiary: 0xFF4D_4C4B,
     fontFourth: 0xFFAC_A9A3,
     fontEmphasize: 0xFF40_5B55,
     fontOnPrimary: 0xFFF6_F1E8,
@@ -4382,7 +4388,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFF6_F1E8,
     compBackgroundGray: 0xFFD8_D3CC,
     compBackgroundSecondary: 0xFFE6_E1D9,
-    compBackgroundTertiary: 0xFFEE_EAE1,
+    compBackgroundTertiary: 0xFFF4_EFE6,
     compBackgroundEmphasize: 0xFF4E_6C65,
     compBackgroundNeutral: 0xFF28_2828,
     compEmphasizeSecondary: 0x1F4E_6C65,
@@ -4402,7 +4408,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFD4_BE98,
     fontSecondary: 0xFFB5_A384,
-    fontTertiary: 0xFF9D_8E74,
+    fontTertiary: 0xFFB5_A384,
     fontFourth: 0xFF66_5E50,
     fontEmphasize: 0xFFB5_D8CF,
     fontOnPrimary: 0xFF28_2828,
@@ -4430,7 +4436,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF28_2828,
     compBackgroundGray: 0xFF41_3E38,
     compBackgroundSecondary: 0xFF36_3531,
-    compBackgroundTertiary: 0xFF2F_2F2D,
+    compBackgroundTertiary: 0xFF31_3131,
     compBackgroundEmphasize: 0xFF7D_AEA3,
     compBackgroundNeutral: 0xFFD4_BE98,
     compEmphasizeSecondary: 0x1F60_9086,
@@ -4450,7 +4456,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF17_7D4A,
     fontPrimary: 0xFF0B_0C16,
     fontSecondary: 0xFF36_3740,
-    fontTertiary: 0xFF60_636A,
+    fontTertiary: 0xFF36_3740,
     fontFourth: 0xFFA3_A6AB,
     fontEmphasize: 0xFF3D_804C,
     fontOnPrimary: 0xFFF8_FDFF,
@@ -4478,7 +4484,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFF8_FDFF,
     compBackgroundGray: 0xFFDA_DEE2,
     compBackgroundSecondary: 0xFFE8_EDF0,
-    compBackgroundTertiary: 0xFFF1_F5F8,
+    compBackgroundTertiary: 0xFFF6_FBFD,
     compBackgroundEmphasize: 0xFF51_9C61,
     compBackgroundNeutral: 0xFF0B_0C16,
     compEmphasizeSecondary: 0x1F51_9C61,
@@ -4498,7 +4504,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFDD_F7FF,
     fontSecondary: 0xFFB7_CDD5,
-    fontTertiary: 0xFF91_A2AB,
+    fontTertiary: 0xFFB7_CDD5,
     fontFourth: 0xFF57_616A,
     fontEmphasize: 0xFFBD_FDC7,
     fontOnPrimary: 0xFF0B_0C16,
@@ -4526,7 +4532,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF0B_0C16,
     compBackgroundGray: 0xFF1F_232C,
     compBackgroundSecondary: 0xFF18_1B24,
-    compBackgroundTertiary: 0xFF13_141E,
+    compBackgroundTertiary: 0xFF15_161F,
     compBackgroundEmphasize: 0xFF82_FB9C,
     compBackgroundNeutral: 0xFFDD_F7FF,
     compEmphasizeSecondary: 0x1F53_CE72,
@@ -4546,7 +4552,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF17_7D4A,
     fontPrimary: 0xFF14_2620,
     fontSecondary: 0xFF3D_4C47,
-    fontTertiary: 0xFF66_736E,
+    fontTertiary: 0xFF3D_4C47,
     fontFourth: 0xFFA6_AEAB,
     fontEmphasize: 0xFF45_695B,
     fontOnPrimary: 0xFFF8_FBF9,
@@ -4574,7 +4580,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFF8_FBF9,
     compBackgroundGray: 0xFFD8_DDDB,
     compBackgroundSecondary: 0xFFE7_EBE9,
-    compBackgroundTertiary: 0xFFF0_F4F2,
+    compBackgroundTertiary: 0xFFF6_F9F7,
     compBackgroundEmphasize: 0xFF56_7E6E,
     compBackgroundNeutral: 0xFF14_2620,
     compEmphasizeSecondary: 0x1F56_7E6E,
@@ -4594,7 +4600,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFDF_EDE5,
     fontSecondary: 0xFFBA_C9C2,
-    fontTertiary: 0xFF96_A59E,
+    fontTertiary: 0xFFBA_C9C2,
     fontFourth: 0xFF5D_6E67,
     fontEmphasize: 0xFFBA_E7D4,
     fontOnPrimary: 0xFF14_2620,
@@ -4622,7 +4628,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF14_2620,
     compBackgroundGray: 0xFF2A_3C35,
     compBackgroundSecondary: 0xFF21_332C,
-    compBackgroundTertiary: 0xFF1B_2D26,
+    compBackgroundTertiary: 0xFF1D_2F29,
     compBackgroundEmphasize: 0xFF8B_CBB1,
     compBackgroundNeutral: 0xFFDF_EDE5,
     compEmphasizeSecondary: 0x1F68_A78E,
@@ -4642,7 +4648,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF17_7D4A,
     fontPrimary: 0xFF1F_1F28,
     fontSecondary: 0xFF46_464C,
-    fontTertiary: 0xFF6D_6C70,
+    fontTertiary: 0xFF46_464C,
     fontFourth: 0xFFA9_A9A8,
     fontEmphasize: 0xFF6F_6D5D,
     fontOnPrimary: 0xFFF7_F6F0,
@@ -4670,7 +4676,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFF7_F6F0,
     compBackgroundGray: 0xFFD8_D8D4,
     compBackgroundSecondary: 0xFFE7_E6E2,
-    compBackgroundTertiary: 0xFFEF_EFE9,
+    compBackgroundTertiary: 0xFFF5_F4EE,
     compBackgroundEmphasize: 0xFF88_8573,
     compBackgroundNeutral: 0xFF1F_1F28,
     compEmphasizeSecondary: 0x1F88_8573,
@@ -4690,7 +4696,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFDC_D7BA,
     fontSecondary: 0xFFBA_B6A0,
-    fontTertiary: 0xFF98_9585,
+    fontTertiary: 0xFFBA_B6A0,
     fontFourth: 0xFF63_615D,
     fontEmphasize: 0xFFEC_E8D4,
     fontOnPrimary: 0xFF1F_1F28,
@@ -4718,7 +4724,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF1F_1F28,
     compBackgroundGray: 0xFF35_3539,
     compBackgroundSecondary: 0xFF2C_2C32,
-    compBackgroundTertiary: 0xFF26_262D,
+    compBackgroundTertiary: 0xFF28_2831,
     compBackgroundEmphasize: 0xFFDC_D7BA,
     compBackgroundNeutral: 0xFFDC_D7BA,
     compEmphasizeSecondary: 0x1FB2_AD91,
@@ -4738,7 +4744,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF17_7D4A,
     fontPrimary: 0xFF0C_0B0C,
     fontSecondary: 0xFF38_3738,
-    fontTertiary: 0xFF63_6263,
+    fontTertiary: 0xFF38_3738,
     fontFourth: 0xFFA7_A7A7,
     fontEmphasize: 0xFF5F_4F4B,
     fontOnPrimary: 0xFFFE_FEFE,
@@ -4766,7 +4772,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFFE_FEFE,
     compBackgroundGray: 0xFFE0_DFE0,
     compBackgroundSecondary: 0xFFEE_EEEE,
-    compBackgroundTertiary: 0xFFF7_F6F7,
+    compBackgroundTertiary: 0xFFFC_FCFC,
     compBackgroundEmphasize: 0xFF70_5E59,
     compBackgroundNeutral: 0xFF0C_0B0C,
     compEmphasizeSecondary: 0x1F70_5E59,
@@ -4786,7 +4792,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFFA_FCFB,
     fontSecondary: 0xFFCF_D1D0,
-    fontTertiary: 0xFFA4_A5A5,
+    fontTertiary: 0xFFCF_D1D0,
     fontFourth: 0xFF62_6262,
     fontEmphasize: 0xFFDE_C8C2,
     fontOnPrimary: 0xFF0C_0B0C,
@@ -4814,7 +4820,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF0C_0B0C,
     compBackgroundGray: 0xFF22_2222,
     compBackgroundSecondary: 0xFF1A_1A1A,
-    compBackgroundTertiary: 0xFF14_1414,
+    compBackgroundTertiary: 0xFF16_1516,
     compBackgroundEmphasize: 0xFFB5_9790,
     compBackgroundNeutral: 0xFFFA_FCFB,
     compEmphasizeSecondary: 0x1F98_7B74,
@@ -4834,7 +4840,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF17_7D4A,
     fontPrimary: 0xFF16_242D,
     fontSecondary: 0xFF3E_4A52,
-    fontTertiary: 0xFF67_7177,
+    fontTertiary: 0xFF3E_4A52,
     fontFourth: 0xFFA5_ACB1,
     fontEmphasize: 0xFF45_687A,
     fontOnPrimary: 0xFFF6_F9FB,
@@ -4862,7 +4868,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFF6_F9FB,
     compBackgroundGray: 0xFFD7_DBDE,
     compBackgroundSecondary: 0xFFE6_E9EC,
-    compBackgroundTertiary: 0xFFEE_F2F4,
+    compBackgroundTertiary: 0xFFF4_F7F9,
     compBackgroundEmphasize: 0xFF56_7D92,
     compBackgroundNeutral: 0xFF16_242D,
     compEmphasizeSecondary: 0x1F56_7D92,
@@ -4882,7 +4888,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFD6_E2EE,
     fontSecondary: 0xFFB3_C0CB,
-    fontTertiary: 0xFF91_9EA9,
+    fontTertiary: 0xFFB3_C0CB,
     fontFourth: 0xFF5B_6872,
     fontEmphasize: 0xFFB9_E4FC,
     fontOnPrimary: 0xFF16_242D,
@@ -4910,7 +4916,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF16_242D,
     compBackgroundGray: 0xFF2C_3A43,
     compBackgroundSecondary: 0xFF23_313A,
-    compBackgroundTertiary: 0xFF1D_2B34,
+    compBackgroundTertiary: 0xFF1F_2D35,
     compBackgroundEmphasize: 0xFF8B_C9EB,
     compBackgroundNeutral: 0xFFD6_E2EE,
     compEmphasizeSecondary: 0x1F67_A4C5,
@@ -4930,7 +4936,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF17_7D4A,
     fontPrimary: 0xFF21_2121,
     fontSecondary: 0xFF48_4848,
-    fontTertiary: 0xFF6F_6F6F,
+    fontTertiary: 0xFF48_4848,
     fontFourth: 0xFFAC_ACAC,
     fontEmphasize: 0xFF25_51CA,
     fontOnPrimary: 0xFFFA_FAFA,
@@ -4958,7 +4964,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFFA_FAFA,
     compBackgroundGray: 0xFFDC_DCDC,
     compBackgroundSecondary: 0xFFEA_EAEA,
-    compBackgroundTertiary: 0xFFF2_F2F2,
+    compBackgroundTertiary: 0xFFF8_F8F8,
     compBackgroundEmphasize: 0xFF32_64EB,
     compBackgroundNeutral: 0xFF21_2121,
     compEmphasizeSecondary: 0x1F32_64EB,
@@ -4978,7 +4984,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFFA_FAFA,
     fontSecondary: 0xFFD0_D0D0,
-    fontTertiary: 0xFFA5_A5A5,
+    fontTertiary: 0xFFD0_D0D0,
     fontFourth: 0xFF64_6464,
     fontEmphasize: 0xFFBD_CFFB,
     fontOnPrimary: 0xFF0F_0F0F,
@@ -5006,7 +5012,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF0F_0F0F,
     compBackgroundGray: 0xFF25_2525,
     compBackgroundSecondary: 0xFF1D_1D1D,
-    compBackgroundTertiary: 0xFF17_1717,
+    compBackgroundTertiary: 0xFF19_1919,
     compBackgroundEmphasize: 0xFF80_9FF3,
     compBackgroundNeutral: 0xFFFA_FAFA,
     compEmphasizeSecondary: 0x1F64_81D3,
@@ -5026,7 +5032,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF17_7D4A,
     fontPrimary: 0xFF12_1212,
     fontSecondary: 0xFF3A_3A3A,
-    fontTertiary: 0xFF62_6262,
+    fontTertiary: 0xFF3A_3A3A,
     fontFourth: 0xFFA1_A1A1,
     fontEmphasize: 0xFF77_4B12,
     fontOnPrimary: 0xFFF1_F1F1,
@@ -5054,7 +5060,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFF1_F1F1,
     compBackgroundGray: 0xFFD3_D3D3,
     compBackgroundSecondary: 0xFFE1_E1E1,
-    compBackgroundTertiary: 0xFFE9_E9E9,
+    compBackgroundTertiary: 0xFFEF_EFEF,
     compBackgroundEmphasize: 0xFF8F_5808,
     compBackgroundNeutral: 0xFF12_1212,
     compEmphasizeSecondary: 0x1F8F_5808,
@@ -5074,7 +5080,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFBE_BEBE,
     fontSecondary: 0xFF9F_9F9F,
-    fontTertiary: 0xFF80_8080,
+    fontTertiary: 0xFF9F_9F9F,
     fontFourth: 0xFF50_5050,
     fontEmphasize: 0xFFFD_C489,
     fontOnPrimary: 0xFF12_1212,
@@ -5102,7 +5108,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF12_1212,
     compBackgroundGray: 0xFF27_2727,
     compBackgroundSecondary: 0xFF1F_1F1F,
-    compBackgroundTertiary: 0xFF19_1919,
+    compBackgroundTertiary: 0xFF1B_1B1B,
     compBackgroundEmphasize: 0xFFE6_8E0D,
     compBackgroundNeutral: 0xFFBE_BEBE,
     compEmphasizeSecondary: 0x1FBA_761F,
@@ -5122,7 +5128,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF17_7D4A,
     fontPrimary: 0xFF22_2222,
     fontSecondary: 0xFF47_4747,
-    fontTertiary: 0xFF6D_6D6B,
+    fontTertiary: 0xFF47_4747,
     fontFourth: 0xFFA7_A7A5,
     fontEmphasize: 0xFF41_4728,
     fontOnPrimary: 0xFFF2_F2EE,
@@ -5150,7 +5156,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFF2_F2EE,
     compBackgroundGray: 0xFFD4_D4D1,
     compBackgroundSecondary: 0xFFE2_E2DF,
-    compBackgroundTertiary: 0xFFEA_EAE7,
+    compBackgroundTertiary: 0xFFF0_F0EC,
     compBackgroundEmphasize: 0xFF4A_512F,
     compBackgroundNeutral: 0xFF22_2222,
     compEmphasizeSecondary: 0x1F4A_512F,
@@ -5170,7 +5176,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFC2_C2B0,
     fontSecondary: 0xFFA5_A596,
-    fontTertiary: 0xFF8C_8C80,
+    fontTertiary: 0xFFA5_A596,
     fontFourth: 0xFF5C_5C55,
     fontEmphasize: 0xFFB9_C19A,
     fontOnPrimary: 0xFF22_2222,
@@ -5198,7 +5204,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF22_2222,
     compBackgroundGray: 0xFF38_3835,
     compBackgroundSecondary: 0xFF2F_2F2D,
-    compBackgroundTertiary: 0xFF29_2928,
+    compBackgroundTertiary: 0xFF2B_2B2B,
     compBackgroundEmphasize: 0xFF78_824B,
     compBackgroundNeutral: 0xFFC2_C2B0,
     compEmphasizeSecondary: 0x1F64_6E37,
@@ -5218,7 +5224,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF17_7D4A,
     fontPrimary: 0xFF2E_3440,
     fontSecondary: 0xFF52_5761,
-    fontTertiary: 0xFF6C_717A,
+    fontTertiary: 0xFF52_5761,
     fontFourth: 0xFFAE_B1B7,
     fontEmphasize: 0xFF43_5567,
     fontOnPrimary: 0xFFF6_F8FA,
@@ -5246,7 +5252,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFF6_F8FA,
     compBackgroundGray: 0xFFD7_DADE,
     compBackgroundSecondary: 0xFFE6_E8EB,
-    compBackgroundTertiary: 0xFFEE_F1F3,
+    compBackgroundTertiary: 0xFFF4_F6F8,
     compBackgroundEmphasize: 0xFF50_6478,
     compBackgroundNeutral: 0xFF2E_3440,
     compEmphasizeSecondary: 0x1F50_6478,
@@ -5266,7 +5272,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFD8_DEE9,
     fontSecondary: 0xFFB9_BFCB,
-    fontTertiary: 0xFF9B_A1AC,
+    fontTertiary: 0xFFB9_BFCB,
     fontFourth: 0xFF6B_717D,
     fontEmphasize: 0xFFB8_CFE7,
     fontOnPrimary: 0xFF2E_3440,
@@ -5294,7 +5300,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF2E_3440,
     compBackgroundGray: 0xFF45_4B56,
     compBackgroundSecondary: 0xFF3C_424D,
-    compBackgroundTertiary: 0xFF35_3B46,
+    compBackgroundTertiary: 0xFF36_3C48,
     compBackgroundEmphasize: 0xFF81_A1C1,
     compBackgroundNeutral: 0xFFD8_DEE9,
     compEmphasizeSecondary: 0x1F66_85A4,
@@ -5314,7 +5320,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF17_7D4A,
     fontPrimary: 0xFF05_182E,
     fontSecondary: 0xFF32_4050,
-    fontTertiary: 0xFF5E_6873,
+    fontTertiary: 0xFF32_4050,
     fontFourth: 0xFFA4_A7A8,
     fontEmphasize: 0xFF82_5631,
     fontOnPrimary: 0xFFFD_F7ED,
@@ -5342,7 +5348,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFFD_F7ED,
     compBackgroundGray: 0xFFDC_D9D4,
     compBackgroundSecondary: 0xFFEC_E7E0,
-    compBackgroundTertiary: 0xFFF5_EFE7,
+    compBackgroundTertiary: 0xFFFB_F5EB,
     compBackgroundEmphasize: 0xFF9B_6940,
     compBackgroundNeutral: 0xFF05_182E,
     compEmphasizeSecondary: 0x1F9B_6940,
@@ -5362,7 +5368,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFF6_DCAC,
     fontSecondary: 0xFFCB_B995,
-    fontTertiary: 0xFF9F_957F,
+    fontTertiary: 0xFFCB_B995,
     fontFourth: 0xFF5C_5F5B,
     fontEmphasize: 0xFFFD_D3B3,
     fontOnPrimary: 0xFF05_182E,
@@ -5390,7 +5396,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF05_182E,
     compBackgroundGray: 0xFF1F_2E3C,
     compBackgroundSecondary: 0xFF14_2536,
-    compBackgroundTertiary: 0xFF0D_1F32,
+    compBackgroundTertiary: 0xFF0F_2136,
     compBackgroundEmphasize: 0xFFFA_A968,
     compBackgroundNeutral: 0xFFF6_DCAC,
     compEmphasizeSecondary: 0x1FD3_8543,
@@ -5410,7 +5416,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF17_7D4A,
     fontPrimary: 0xFF2C_2525,
     fontSecondary: 0xFF51_4B4B,
-    fontTertiary: 0xFF74_6F6F,
+    fontTertiary: 0xFF51_4B4B,
     fontFourth: 0xFFB0_ABAB,
     fontEmphasize: 0xFF81_4737,
     fontOnPrimary: 0xFFFA_F7F7,
@@ -5438,7 +5444,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFFA_F7F7,
     compBackgroundGray: 0xFFDC_D9D9,
     compBackgroundSecondary: 0xFFEB_E7E7,
-    compBackgroundTertiary: 0xFFF3_EFEF,
+    compBackgroundTertiary: 0xFFF8_F5F5,
     compBackgroundEmphasize: 0xFF97_5745,
     compBackgroundNeutral: 0xFF2C_2525,
     compEmphasizeSecondary: 0x1F97_5745,
@@ -5458,7 +5464,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFE6_D9DB,
     fontSecondary: 0xFFC5_B9BA,
-    fontTertiary: 0xFFA3_9899,
+    fontTertiary: 0xFFC5_B9BA,
     fontFourth: 0xFF6F_6667,
     fontEmphasize: 0xFFFC_C5B5,
     fontOnPrimary: 0xFF2C_2525,
@@ -5486,7 +5492,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF2C_2525,
     compBackgroundGray: 0xFF42_3B3B,
     compBackgroundSecondary: 0xFF39_3232,
-    compBackgroundTertiary: 0xFF33_2C2C,
+    compBackgroundTertiary: 0xFF34_2E2E,
     compBackgroundEmphasize: 0xFFF3_8D70,
     compBackgroundNeutral: 0xFFE6_D9DB,
     compEmphasizeSecondary: 0x1FD0_6D51,
@@ -5534,7 +5540,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFFA_F4ED,
     compBackgroundGray: 0xFFDB_D5D7,
     compBackgroundSecondary: 0xFFE9_E4E1,
-    compBackgroundTertiary: 0xFFF2_ECE8,
+    compBackgroundTertiary: 0xFFF8_F2EC,
     compBackgroundEmphasize: 0xFF56_949F,
     compBackgroundNeutral: 0xFF57_5279,
     compEmphasizeSecondary: 0x1F56_949F,
@@ -5554,7 +5560,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFFA_F4ED,
     fontSecondary: 0xFFD4_CFCC,
-    fontTertiary: 0xFFAE_A9AB,
+    fontTertiary: 0xFFD4_CFCC,
     fontFourth: 0xFF73_7078,
     fontEmphasize: 0xFFC2_DEE2,
     fontOnPrimary: 0xFF27_2536,
@@ -5582,7 +5588,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF27_2536,
     compBackgroundGray: 0xFF3D_3B4A,
     compBackgroundSecondary: 0xFF34_3242,
-    compBackgroundTertiary: 0xFF2E_2C3C,
+    compBackgroundTertiary: 0xFF30_2E3E,
     compBackgroundEmphasize: 0xFF96_BDC3,
     compBackgroundNeutral: 0xFFFA_F4ED,
     compEmphasizeSecondary: 0x1F75_9BA1,
@@ -5602,7 +5608,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF17_7D4A,
     fontPrimary: 0xFF10_1315,
     fontSecondary: 0xFF39_3C3D,
-    fontTertiary: 0xFF62_6465,
+    fontTertiary: 0xFF39_3C3D,
     fontFourth: 0xFFA1_A3A4,
     fontEmphasize: 0xFF41_4648,
     fontOnPrimary: 0xFFF3_F4F4,
@@ -5630,7 +5636,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFF3_F4F4,
     compBackgroundGray: 0xFFD5_D6D7,
     compBackgroundSecondary: 0xFFE3_E4E5,
-    compBackgroundTertiary: 0xFFEB_EDED,
+    compBackgroundTertiary: 0xFFF1_F2F2,
     compBackgroundEmphasize: 0xFF4B_5053,
     compBackgroundNeutral: 0xFF10_1315,
     compEmphasizeSecondary: 0x1F4B_5053,
@@ -5650,7 +5656,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFCA_CCCC,
     fontSecondary: 0xFFA9_ABAB,
-    fontTertiary: 0xFF87_898A,
+    fontTertiary: 0xFFA9_ABAB,
     fontFourth: 0xFF53_5657,
     fontEmphasize: 0xFFB9_BFC3,
     fontOnPrimary: 0xFF10_1315,
@@ -5678,7 +5684,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF10_1315,
     compBackgroundGray: 0xFF25_2829,
     compBackgroundSecondary: 0xFF1D_2021,
-    compBackgroundTertiary: 0xFF17_1A1B,
+    compBackgroundTertiary: 0xFF1A_1C1E,
     compBackgroundEmphasize: 0xFF79_8186,
     compBackgroundNeutral: 0xFFCA_CCCC,
     compEmphasizeSecondary: 0x1F65_6C71,
@@ -5698,7 +5704,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF17_7D4A,
     fontPrimary: 0xFF1C_1C1E,
     fontSecondary: 0xFF45_4546,
-    fontTertiary: 0xFF6D_6D6E,
+    fontTertiary: 0xFF45_4546,
     fontFourth: 0xFFAC_ACAD,
     fontEmphasize: 0xFF82_5311,
     fontOnPrimary: 0xFFFD_FDFD,
@@ -5726,7 +5732,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFFD_FDFD,
     compBackgroundGray: 0xFFDE_DEDF,
     compBackgroundSecondary: 0xFFED_EDEE,
-    compBackgroundTertiary: 0xFFF5_F5F6,
+    compBackgroundTertiary: 0xFFFB_FBFB,
     compBackgroundEmphasize: 0xFF9E_6306,
     compBackgroundNeutral: 0xFF1C_1C1E,
     compEmphasizeSecondary: 0x1F9E_6306,
@@ -5746,7 +5752,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFF5_F5F7,
     fontSecondary: 0xFFCE_CED0,
-    fontTertiary: 0xFFA7_A7A9,
+    fontTertiary: 0xFFCE_CED0,
     fontFourth: 0xFF6A_6A6C,
     fontEmphasize: 0xFFFD_D0A2,
     fontOnPrimary: 0xFF1C_1C1E,
@@ -5774,7 +5780,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF1C_1C1E,
     compBackgroundGray: 0xFF31_3133,
     compBackgroundSecondary: 0xFF29_292B,
-    compBackgroundTertiary: 0xFF23_2325,
+    compBackgroundTertiary: 0xFF25_2527,
     compBackgroundEmphasize: 0xFFFF_9F0A,
     compBackgroundNeutral: 0xFFF5_F5F7,
     compEmphasizeSecondary: 0x1FCD_831F,
@@ -5794,7 +5800,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF17_7D4A,
     fontPrimary: 0xFF00_0000,
     fontSecondary: 0xFF2E_2E2E,
-    fontTertiary: 0xFF5C_5C5C,
+    fontTertiary: 0xFF2E_2E2E,
     fontFourth: 0xFFA3_A3A3,
     fontEmphasize: 0xFF4B_4B4B,
     fontOnPrimary: 0xFFFF_FFFF,
@@ -5822,7 +5828,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFFF_FFFF,
     compBackgroundGray: 0xFFE0_E0E0,
     compBackgroundSecondary: 0xFFEF_EFEF,
-    compBackgroundTertiary: 0xFFF7_F7F7,
+    compBackgroundTertiary: 0xFFFD_FDFD,
     compBackgroundEmphasize: 0xFF57_5757,
     compBackgroundNeutral: 0xFF00_0000,
     compEmphasizeSecondary: 0x1F57_5757,
@@ -5842,7 +5848,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFFF_FFFF,
     fontSecondary: 0xFFD1_D1D1,
-    fontTertiary: 0xFFA3_A3A3,
+    fontTertiary: 0xFFD1_D1D1,
     fontFourth: 0xFF5C_5C5C,
     fontEmphasize: 0xFFC4_C4C4,
     fontOnPrimary: 0xFF00_0000,
@@ -5870,7 +5876,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF00_0000,
     compBackgroundGray: 0xFF1C_1C1C,
     compBackgroundSecondary: 0xFF14_1414,
-    compBackgroundTertiary: 0xFF0B_0B0B,
+    compBackgroundTertiary: 0xFF0A_0A0A,
     compBackgroundEmphasize: 0xFF8D_8D8D,
     compBackgroundNeutral: 0xFFFF_FFFF,
     compEmphasizeSecondary: 0x1F75_7575,
@@ -5890,7 +5896,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF17_7D4A,
     fontPrimary: 0xFF00_0000,
     fontSecondary: 0xFF2E_2E2E,
-    fontTertiary: 0xFF5C_5C5C,
+    fontTertiary: 0xFF2E_2E2E,
     fontFourth: 0xFFA3_A3A3,
     fontEmphasize: 0xFF5C_5C5C,
     fontOnPrimary: 0xFFFF_FFFF,
@@ -5918,7 +5924,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFFFF_FFFF,
     compBackgroundGray: 0xFFE0_E0E0,
     compBackgroundSecondary: 0xFFEF_EFEF,
-    compBackgroundTertiary: 0xFFF7_F7F7,
+    compBackgroundTertiary: 0xFFFD_FDFD,
     compBackgroundEmphasize: 0xFF6E_6E6E,
     compBackgroundNeutral: 0xFF00_0000,
     compEmphasizeSecondary: 0x1F6E_6E6E,
@@ -5938,7 +5944,7 @@ extension ArkUIColorScheme {
     confirm: 0xFF34_D399,
     fontPrimary: 0xFFFF_FFFF,
     fontSecondary: 0xFFD1_D1D1,
-    fontTertiary: 0xFFA3_A3A3,
+    fontTertiary: 0xFFD1_D1D1,
     fontFourth: 0xFF5C_5C5C,
     fontEmphasize: 0xFFD0_D0D0,
     fontOnPrimary: 0xFF00_0000,
@@ -5966,7 +5972,7 @@ extension ArkUIColorScheme {
     compBackgroundPrimaryContr: 0xFF00_0000,
     compBackgroundGray: 0xFF1C_1C1C,
     compBackgroundSecondary: 0xFF14_1414,
-    compBackgroundTertiary: 0xFF0B_0B0B,
+    compBackgroundTertiary: 0xFF0A_0A0A,
     compBackgroundEmphasize: 0xFFA5_A5A5,
     compBackgroundNeutral: 0xFFFF_FFFF,
     compEmphasizeSecondary: 0x1F87_8787,
@@ -5979,66 +5985,246 @@ extension ArkUIColorScheme {
     compFocusedTertiary: 0xFF00_0000
   )
 
-  public static let limeLightMinimal = limeLight.withMinimalLight()
-  public static let limeDarkMinimal = limeDark.withMinimalDark()
-  public static let cobaltLightMinimal = cobaltLight.withMinimalLight()
-  public static let cobaltDarkMinimal = cobaltDark.withMinimalDark()
-  public static let frostLightMinimal = frostLight.withMinimalLight()
-  public static let frostDarkMinimal = frostDark.withMinimalDark()
-  public static let graphiteLightMinimal = graphiteLight.withMinimalLight()
-  public static let graphiteDarkMinimal = graphiteDark.withMinimalDark()
-  public static let emberLightMinimal = emberLight.withMinimalLight()
-  public static let emberDarkMinimal = emberDark.withMinimalDark()
-  public static let nocturneLightMinimal = nocturneLight.withMinimalLight()
-  public static let nocturneDarkMinimal = nocturneDark.withMinimalDark()
-  public static let omarchyTokyoNightLightMinimal = omarchyTokyoNightLight.withMinimalLight()
-  public static let omarchyTokyoNightDarkMinimal = omarchyTokyoNightDark.withMinimalDark()
-  public static let omarchyAndurilBluechipLightMinimal = omarchyAndurilBluechipLight.withMinimalLight()
-  public static let omarchyAndurilBluechipDarkMinimal = omarchyAndurilBluechipDark.withMinimalDark()
-  public static let omarchyCatppuccinLightMinimal = omarchyCatppuccinLight.withMinimalLight()
-  public static let omarchyCatppuccinDarkMinimal = omarchyCatppuccinDark.withMinimalDark()
-  public static let omarchyCatppuccinLatteLightMinimal = omarchyCatppuccinLatteLight.withMinimalLight()
-  public static let omarchyCatppuccinLatteDarkMinimal = omarchyCatppuccinLatteDark.withMinimalDark()
-  public static let omarchyEtherealLightMinimal = omarchyEtherealLight.withMinimalLight()
-  public static let omarchyEtherealDarkMinimal = omarchyEtherealDark.withMinimalDark()
-  public static let omarchyEverforestLightMinimal = omarchyEverforestLight.withMinimalLight()
-  public static let omarchyEverforestDarkMinimal = omarchyEverforestDark.withMinimalDark()
-  public static let omarchyFlexokiLightLightMinimal = omarchyFlexokiLightLight.withMinimalLight()
-  public static let omarchyFlexokiLightDarkMinimal = omarchyFlexokiLightDark.withMinimalDark()
-  public static let omarchyGruvboxLightMinimal = omarchyGruvboxLight.withMinimalLight()
-  public static let omarchyGruvboxDarkMinimal = omarchyGruvboxDark.withMinimalDark()
-  public static let omarchyHackermanLightMinimal = omarchyHackermanLight.withMinimalLight()
-  public static let omarchyHackermanDarkMinimal = omarchyHackermanDark.withMinimalDark()
-  public static let omarchyJadeHorseLightMinimal = omarchyJadeHorseLight.withMinimalLight()
-  public static let omarchyJadeHorseDarkMinimal = omarchyJadeHorseDark.withMinimalDark()
-  public static let omarchyKanagawaLightMinimal = omarchyKanagawaLight.withMinimalLight()
-  public static let omarchyKanagawaDarkMinimal = omarchyKanagawaDark.withMinimalDark()
-  public static let omarchyLastHorizonLightMinimal = omarchyLastHorizonLight.withMinimalLight()
-  public static let omarchyLastHorizonDarkMinimal = omarchyLastHorizonDark.withMinimalDark()
-  public static let omarchyLumonLightMinimal = omarchyLumonLight.withMinimalLight()
-  public static let omarchyLumonDarkMinimal = omarchyLumonDark.withMinimalDark()
-  public static let omarchyLupineLightMinimal = omarchyLupineLight.withMinimalLight()
-  public static let omarchyLupineDarkMinimal = omarchyLupineDark.withMinimalDark()
-  public static let omarchyMatteBlackLightMinimal = omarchyMatteBlackLight.withMinimalLight()
-  public static let omarchyMatteBlackDarkMinimal = omarchyMatteBlackDark.withMinimalDark()
-  public static let omarchyMiasmaLightMinimal = omarchyMiasmaLight.withMinimalLight()
-  public static let omarchyMiasmaDarkMinimal = omarchyMiasmaDark.withMinimalDark()
-  public static let omarchyNordLightMinimal = omarchyNordLight.withMinimalLight()
-  public static let omarchyNordDarkMinimal = omarchyNordDark.withMinimalDark()
-  public static let omarchyRetro82LightMinimal = omarchyRetro82Light.withMinimalLight()
-  public static let omarchyRetro82DarkMinimal = omarchyRetro82Dark.withMinimalDark()
-  public static let omarchyRistrettoLightMinimal = omarchyRistrettoLight.withMinimalLight()
-  public static let omarchyRistrettoDarkMinimal = omarchyRistrettoDark.withMinimalDark()
-  public static let omarchyRosePineLightMinimal = omarchyRosePineLight.withMinimalLight()
-  public static let omarchyRosePineDarkMinimal = omarchyRosePineDark.withMinimalDark()
-  public static let omarchySolitudeLightMinimal = omarchySolitudeLight.withMinimalLight()
-  public static let omarchySolitudeDarkMinimal = omarchySolitudeDark.withMinimalDark()
-  public static let omarchyStarshipLightMinimal = omarchyStarshipLight.withMinimalLight()
-  public static let omarchyStarshipDarkMinimal = omarchyStarshipDark.withMinimalDark()
-  public static let omarchyVantablackLightMinimal = omarchyVantablackLight.withMinimalLight()
-  public static let omarchyVantablackDarkMinimal = omarchyVantablackDark.withMinimalDark()
-  public static let omarchyWhiteLightMinimal = omarchyWhiteLight.withMinimalLight()
-  public static let omarchyWhiteDarkMinimal = omarchyWhiteDark.withMinimalDark()
+  public static let limeLightMinimal = limeLight.withMinimalLight(
+      fontTertiary: 0xFF5C_5C66,
+      backgroundPrimary: 0xFFF4_F4F5
+    )
+  public static let limeDarkMinimal = limeDark.withMinimalDark(
+      fontTertiary: 0xFFA1_A1AA,
+      backgroundPrimary: 0xFF05_0507
+    )
+  public static let cobaltLightMinimal = cobaltLight.withMinimalLight(
+      fontTertiary: 0xFF5C_5C66,
+      backgroundPrimary: 0xFFF4_F4F5
+    )
+  public static let cobaltDarkMinimal = cobaltDark.withMinimalDark(
+      fontTertiary: 0xFFA1_A1AA,
+      backgroundPrimary: 0xFF05_0507
+    )
+  public static let frostLightMinimal = frostLight.withMinimalLight(
+      fontTertiary: 0xFF5C_5C66,
+      backgroundPrimary: 0xFFF4_F4F5
+    )
+  public static let frostDarkMinimal = frostDark.withMinimalDark(
+      fontTertiary: 0xFFA1_A1AA,
+      backgroundPrimary: 0xFF05_0507
+    )
+  public static let graphiteLightMinimal = graphiteLight.withMinimalLight(
+      fontTertiary: 0xFF5C_5C66,
+      backgroundPrimary: 0xFFF4_F4F5
+    )
+  public static let graphiteDarkMinimal = graphiteDark.withMinimalDark(
+      fontTertiary: 0xFFA1_A1AA,
+      backgroundPrimary: 0xFF05_0507
+    )
+  public static let emberLightMinimal = emberLight.withMinimalLight(
+      fontTertiary: 0xFF5C_5C66,
+      backgroundPrimary: 0xFFF4_F4F5
+    )
+  public static let emberDarkMinimal = emberDark.withMinimalDark(
+      fontTertiary: 0xFFA1_A1AA,
+      backgroundPrimary: 0xFF05_0507
+    )
+  public static let nocturneLightMinimal = nocturneLight.withMinimalLight(
+      fontTertiary: 0xFF5C_5C66,
+      backgroundPrimary: 0xFFF4_F4F5
+    )
+  public static let nocturneDarkMinimal = nocturneDark.withMinimalDark(
+      fontTertiary: 0xFFA1_A1AA,
+      backgroundPrimary: 0xFF05_0507
+    )
+  public static let omarchyTokyoNightLightMinimal = omarchyTokyoNightLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyTokyoNightDarkMinimal = omarchyTokyoNightDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyAndurilBluechipLightMinimal = omarchyAndurilBluechipLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyAndurilBluechipDarkMinimal = omarchyAndurilBluechipDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyCatppuccinLightMinimal = omarchyCatppuccinLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyCatppuccinDarkMinimal = omarchyCatppuccinDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyCatppuccinLatteLightMinimal = omarchyCatppuccinLatteLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyCatppuccinLatteDarkMinimal = omarchyCatppuccinLatteDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyEtherealLightMinimal = omarchyEtherealLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyEtherealDarkMinimal = omarchyEtherealDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyEverforestLightMinimal = omarchyEverforestLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyEverforestDarkMinimal = omarchyEverforestDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyFlexokiLightLightMinimal = omarchyFlexokiLightLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyFlexokiLightDarkMinimal = omarchyFlexokiLightDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyGruvboxLightMinimal = omarchyGruvboxLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyGruvboxDarkMinimal = omarchyGruvboxDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyHackermanLightMinimal = omarchyHackermanLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyHackermanDarkMinimal = omarchyHackermanDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyJadeHorseLightMinimal = omarchyJadeHorseLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyJadeHorseDarkMinimal = omarchyJadeHorseDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyKanagawaLightMinimal = omarchyKanagawaLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyKanagawaDarkMinimal = omarchyKanagawaDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyLastHorizonLightMinimal = omarchyLastHorizonLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyLastHorizonDarkMinimal = omarchyLastHorizonDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyLumonLightMinimal = omarchyLumonLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyLumonDarkMinimal = omarchyLumonDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyLupineLightMinimal = omarchyLupineLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyLupineDarkMinimal = omarchyLupineDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyMatteBlackLightMinimal = omarchyMatteBlackLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyMatteBlackDarkMinimal = omarchyMatteBlackDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyMiasmaLightMinimal = omarchyMiasmaLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyMiasmaDarkMinimal = omarchyMiasmaDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyNordLightMinimal = omarchyNordLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyNordDarkMinimal = omarchyNordDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyRetro82LightMinimal = omarchyRetro82Light.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyRetro82DarkMinimal = omarchyRetro82Dark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyRistrettoLightMinimal = omarchyRistrettoLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyRistrettoDarkMinimal = omarchyRistrettoDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyRosePineLightMinimal = omarchyRosePineLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyRosePineDarkMinimal = omarchyRosePineDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchySolitudeLightMinimal = omarchySolitudeLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchySolitudeDarkMinimal = omarchySolitudeDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyStarshipLightMinimal = omarchyStarshipLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyStarshipDarkMinimal = omarchyStarshipDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyVantablackLightMinimal = omarchyVantablackLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyVantablackDarkMinimal = omarchyVantablackDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
+  public static let omarchyWhiteLightMinimal = omarchyWhiteLight.withMinimalLight(
+      fontTertiary: 0xFF3F_3F46,
+      backgroundPrimary: 0xFFFF_FFFF
+    )
+  public static let omarchyWhiteDarkMinimal = omarchyWhiteDark.withMinimalDark(
+      fontTertiary: 0xFFD4_D4D8,
+      backgroundPrimary: 0xFF09_090B
+    )
 }
 
 extension ThemeFamily {

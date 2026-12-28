@@ -125,7 +125,7 @@ public struct UnifiedQueueItem: Equatable, Hashable, Sendable, Identifiable {
 /// with zero platform conditionals or framework imports beyond `DazzUIMobile`.
 public struct UnifiedGalleryState: Equatable, Sendable {
   public var selectedTab: Int = 0
-  public var family: ThemeFamily = .lime
+  public var family: ThemeFamily = .mobileDefault
   public var useSystemColors = SystemTheme.supportsDynamicColor
   public var appearance: AppearanceMode = SystemTheme.isDark == nil ? .light : .system
   public var isDark: Bool {

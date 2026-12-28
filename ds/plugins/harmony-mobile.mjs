@@ -3,6 +3,8 @@ import { contrastBytes, luminance } from './color-math.mjs'
 import { resolveThemes } from './resolve.mjs'
 import { color } from './harmony.mjs'
 
+export const defaultMobileFamily = 'cobalt'
+
 const DARK_STEPS = [700, 800, 900, 950]
 const LIGHT_STEPS = [400, 300, 200, 100, 50]
 
@@ -43,6 +45,9 @@ export function mobileColors(values) {
     const id = `control.color.${variant}.${part}.${state}`
     return color(paintBytes(values, id, tint), values[`${id}.alpha`] ?? 1)
   }
+  // Only drawn families have tint profiles. Imported inks are calibrated
+  // against paper, and their muted grade can fade on a lifted dark card.
+  const drawn = !!values['control.color.tints']
   const accent = recipe('filled', 'surface')
   const emphasis = recipe('plain', 'content')
   const onPrimary = values['color.on-accent']
@@ -53,7 +58,7 @@ export function mobileColors(values) {
     confirm: legibleStatusFill(values, 'success', onPrimary),
     fontPrimary: role('content'),
     fontSecondary: role('content-secondary'),
-    fontTertiary: role('content-muted'),
+    fontTertiary: role(drawn ? 'content-muted' : 'content-secondary'),
     fontFourth: role('content-faint'),
     fontEmphasize: emphasis,
     fontOnPrimary: role('on-accent'),
@@ -70,7 +75,7 @@ export function mobileColors(values) {
     iconOnSecondary: role('on-accent'),
     iconOnTertiary: role('on-accent'),
     iconOnFourth: role('on-accent'),
-    backgroundPrimary: role('surface'),
+    backgroundPrimary: role(drawn ? 'canvas' : 'surface'),
     backgroundSecondary: role('surface-column'),
     backgroundTertiary: role('surface-muted'),
     backgroundFourth: role('surface-overlay'),
@@ -81,7 +86,7 @@ export function mobileColors(values) {
     compBackgroundPrimaryContrary: role('on-accent'),
     compBackgroundGray: role('surface-sunken'),
     compBackgroundSecondary: role('surface-inset'),
-    compBackgroundTertiary: role('surface-muted'),
+    compBackgroundTertiary: role('surface-grouped'),
     compBackgroundEmphasize: accent,
     compBackgroundNeutral: role('content'),
     compEmphasizeSecondary: recipe('tinted', 'surface'),
@@ -124,12 +129,14 @@ export enum DazzThemeFamily {
 ${families.map(family => `  ${pascal(family)} = '${family}'`).join(',\n')}
 }
 
+export const DAZZ_DEFAULT_FAMILY: DazzThemeFamily = DazzThemeFamily.${pascal(defaultMobileFamily)}
+
 export const DAZZ_THEME_FAMILIES: DazzThemeFamily[] = [
 ${families.map(family => `  DazzThemeFamily.${pascal(family)}`).join(',\n')}
 ]
 
 /** Fresh scopes never share mutable color objects. ArkUI chooses the appearance. */
-export function dazzTheme(family: DazzThemeFamily = DazzThemeFamily.${pascal(families[0])}): CustomTheme {
+export function dazzTheme(family: DazzThemeFamily = DAZZ_DEFAULT_FAMILY): CustomTheme {
   switch (family) {
 ${cases.join('\n')}
     default:

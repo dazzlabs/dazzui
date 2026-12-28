@@ -25,8 +25,10 @@ private struct MobileTextStyleModifier: ViewModifier {
     switch style {
     case .title, .headline, .body:
       return palette.colorContent
-    case .subheadline, .caption:
+    case .subheadline:
       return palette.colorContentSecondary
+    case .caption:
+      return palette.captionInk
     }
   }
 }

@@ -18,10 +18,10 @@ private struct MobileInsideListKey: EnvironmentKey {
 }
 
 public extension EnvironmentValues {
-  /// The palette installed by `mobileTheme`, defaulting to Lime in the current appearance.
+  /// The palette installed by `mobileTheme`, defaulting to Cobalt in the current appearance.
   var mobilePalette: Palette {
     get {
-      self[MobilePaletteKey.self] ?? ThemeFamily.lime.palette(for: colorScheme, variant: mobileThemeVariant)
+      self[MobilePaletteKey.self] ?? ThemeFamily.mobileDefault.palette(for: colorScheme, variant: mobileThemeVariant)
     }
     set { self[MobilePaletteKey.self] = newValue }
   }
@@ -103,7 +103,7 @@ public extension SwiftUI.View {
   /// Apply ds colours to native controls. By default appearance follows the OS.
   /// Install at a scene's root so sheets and navigation inherit the theme.
   func mobileTheme(
-    _ family: ThemeFamily = .lime,
+    _ family: ThemeFamily = .mobileDefault,
     colorScheme: ColorScheme? = nil,
     variant: ThemeVariant = .tinted
   ) -> some SwiftUI.View {
@@ -120,7 +120,7 @@ public extension SwiftUI.View {
   /// Apply ds colours to native controls using an ``AppearanceMode``.
   /// Install at a scene's root so sheets and navigation inherit the theme.
   func mobileTheme(
-    _ family: ThemeFamily = .lime,
+    _ family: ThemeFamily = .mobileDefault,
     mode: AppearanceMode,
     variant: ThemeVariant = .tinted
   ) -> some SwiftUI.View {
@@ -129,7 +129,7 @@ public extension SwiftUI.View {
 
   /// Cross-platform theme modifier shared across Apple, Compose, and ArkUI.
   func mobileTheme(
-    _ family: ThemeFamily = .lime,
+    _ family: ThemeFamily = .mobileDefault,
     isDark: Bool,
     variant: ThemeVariant = .tinted,
     iconPack: IconPack = .phosphor
@@ -144,7 +144,7 @@ public extension SwiftUI.View {
     )
   }
 
-  /// Use the desktop surface and border colours with native inset grouped lists.
+  /// Use the themed canvas and card colours with native inset grouped lists.
   func mobileGroupedList() -> some SwiftUI.View {
     #if os(iOS)
     modifier(MobileGroupedListModifier())

@@ -1,5 +1,5 @@
 import { Theme, ColorMetrics, SymbolGlyphModifier, window } from '@kit.ArkUI'
-import { DazzMobileTheme, DazzThemeFamily, DAZZ_THEME_FAMILIES } from '@dazzlabs/dazzui-mobile'
+import { DazzMobileTheme, DazzThemeFamily, DAZZ_DEFAULT_FAMILY, DAZZ_THEME_FAMILIES } from '@dazzlabs/dazzui-mobile'
 
 function systemBarColor(value: ResourceColor): string {
   const color = ColorMetrics.resourceColor(value)
@@ -10,7 +10,7 @@ function systemBarColor(value: ResourceColor): string {
 @Entry({ useSharedStorage: true })
 @Component
 struct Index {
-  @LocalStorageProp('family') family: DazzThemeFamily = DazzThemeFamily.Lime
+  @LocalStorageProp('family') family: DazzThemeFamily = DAZZ_DEFAULT_FAMILY
   @LocalStorageProp('appearance') appearance: ThemeColorMode = ThemeColorMode.SYSTEM
 
   @LocalBuilder

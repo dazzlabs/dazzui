@@ -37,7 +37,7 @@ private struct ListRowBody: SwiftUI.View {
       if let subtitle, !subtitle.isEmpty {
         SwiftUI.Text(subtitle)
           .font(.subheadline)
-          .foregroundStyle(palette.colorContentSecondary)
+          .foregroundStyle(palette.captionInk)
       }
     }
   }

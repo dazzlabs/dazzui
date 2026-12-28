@@ -75,7 +75,7 @@ private struct CardBody<Content: SwiftUI.View>: SwiftUI.View {
 
   private var fill: Color {
     switch variant {
-    case .elevated: return palette.colorSurface
+    case .elevated: return palette.colorSurfaceOverlay
     case .filled: return palette.cardBackground
     case .outlined: return .clear
     case .tinted: return palette.surface(for: tint)

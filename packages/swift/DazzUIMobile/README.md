@@ -28,7 +28,7 @@ struct ContentView: View {
       }
       .mobileGroupedList()
     }
-    .mobileTheme(.lime, isDark: false, variant: .tinted)
+    .mobileTheme(isDark: false, variant: .tinted)
   }
 }
 ```
@@ -83,10 +83,10 @@ For migrating from the legacy `DazzMobileNode` / `Unified/` API, see
 
 Cobalt (`.cobalt`), Lime (`.lime`), Frost (`.frost`), Graphite (`.graphite`),
 Ember (`.ember`), and Nocturne (`.nocturne`) each have light and dark palettes,
-alongside imported Omarchy theme families. On iOS and HarmonyOS, Tinted
-uses the desktop Gallery's paper, ink and action colours. Minimal swaps in the
-desktop neutral backgrounds, text and borders. Both variants keep the
-family action colours. Lime pairs ink with yellow-green text in light
+alongside imported Omarchy theme families. On iOS and HarmonyOS,
+`mobileTheme` and the gallery default to Cobalt. Tinted uses each family's
+canvas, ink and borders. Minimal switches those roles to neutral colours.
+Both variants keep the family action colours. Lime pairs ink with yellow-green text in light
 mode and reverses the pair in dark mode.
 
 ### Android system colours
@@ -137,10 +137,11 @@ node Scripts/material-palettes.mjs "$tools" --check
 
 ### iOS and HarmonyOS
 
-Both platforms use the desktop theme roles in both appearances and variants.
-Pages use `colorSurface`, filled cards and grouped rows use `colorSurfaceMuted`,
-and dividers and outlines use `colorBorder`. An elevated card uses the page
-surface and an outlined card has a transparent fill. Theme swatches show the
+Grouped pages use `colorCanvas` for drawn families. Omarchy keeps its original
+`colorSurface` to preserve contrast. Filled cards and grouped rows use
+`colorSurfaceGrouped`, while elevated cards use `colorSurfaceOverlay`.
+Outlined cards have a transparent fill. Dividers and outlines use
+`colorBorder`. Theme swatches show the
 action colour, its foreground and the page. ArkUI uses a translucent brand
 background for list icons and selected tabs.
 In the example, open Themes to compare swatches and preview a native sheet.

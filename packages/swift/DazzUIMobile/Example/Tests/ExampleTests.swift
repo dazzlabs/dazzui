@@ -103,7 +103,7 @@ final class ExampleTests: XCTestCase {
     XCTAssertTrue(state.showsTextStyles)
     XCTAssertEqual(state.quantity, 4)
     XCTAssertEqual(state.sampleColor, 0xFF228855)
-    XCTAssertEqual(state.family, .lime)
+    XCTAssertEqual(state.family, .cobalt)
   }
 
   func testSharedThemesAndIconPacks() {

@@ -123,14 +123,15 @@ public extension Palette {
   /// Translucent chrome surface for floating tab bars and navigation bars.
   var floatingChrome: Color { colorSurfaceChrome }
 
-  /// Grouped pages share the desktop page surface in every appearance.
-  var grouped: Color { colorSurface }
+  // Imported palettes have no tint profile. Their inks are calibrated
+  // against paper and need the secondary grade on lifted dark cards.
+  var grouped: Color { tintProfile == 0 ? colorSurface : colorCanvas }
 
-  /// Filled cards and grouped rows use the desktop content surface.
-  var cardBackground: Color { colorSurfaceMuted }
+  internal var captionInk: Color { tintProfile == 0 ? colorContentSecondary : colorContentMuted }
 
-  /// Grouped list row background (`colorSurfaceMuted`).
-  var cell: Color { colorSurfaceMuted }
+  /// Grouped rows and filled cards sit on the same lifted surface.
+  var cardBackground: Color { colorSurfaceGrouped }
+  var cell: Color { cardBackground }
 
   /// Resolve the solid fill colour for a semantic ``Tone``.
   func fill(for tone: Tone) -> Color {

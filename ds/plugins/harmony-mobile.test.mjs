@@ -37,6 +37,7 @@ test('every paired theme gets only native color roles, with ds recipe alpha inta
   assert.equal(families.length * 2, Object.keys(snapshots).length)
   for (const family of families) {
     for (const mode of ['light', 'dark']) {
+      const imported = family.startsWith('omarchy-')
       const values = snapshots[`${family}-${mode}`]
       const result = mobileColors(values)
       assert.equal(Object.keys(result).length, 45)
@@ -55,10 +56,11 @@ test('every paired theme gets only native color roles, with ds recipe alpha inta
       for (const [native, ds] of Object.entries({
         fontPrimary: 'content',
         fontSecondary: 'content-secondary',
-        fontTertiary: 'content-muted',
+        fontTertiary: imported ? 'content-secondary' : 'content-muted',
         fontFourth: 'content-faint',
         fontOnPrimary: 'on-accent',
-        backgroundPrimary: 'surface',
+        backgroundPrimary: imported ? 'surface' : 'canvas',
+        compBackgroundTertiary: 'surface-grouped',
         backgroundSecondary: 'surface-column',
         compDivider: 'border',
       }))

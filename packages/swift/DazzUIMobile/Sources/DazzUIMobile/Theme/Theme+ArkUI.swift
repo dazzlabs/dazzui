@@ -19,7 +19,7 @@ struct ArkUIRenderContext: Sendable {
   var buttonShape: ButtonShape
 
   init(
-    family: ThemeFamily = .lime,
+    family: ThemeFamily = .mobileDefault,
     isDark: Bool = false,
     variant: ThemeVariant = .tinted,
     iconPack: IconPack = .phosphor,
@@ -230,7 +230,7 @@ private struct ArkUIDisabledScope<Content: View>: View {
 public extension View {
   /// Apply ds colours and icon pack to an ArkUI subtree.
   func mobileTheme(
-    _ family: ThemeFamily = .lime,
+    _ family: ThemeFamily = .mobileDefault,
     isDark: Bool = false,
     variant: ThemeVariant = .tinted,
     iconPack: IconPack = .phosphor

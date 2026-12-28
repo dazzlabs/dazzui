@@ -1,7 +1,7 @@
 import { UIAbility, Want, AbilityConstant } from '@kit.AbilityKit'
 import { BusinessError } from '@kit.BasicServicesKit'
 import { window } from '@kit.ArkUI'
-import { DAZZ_THEME_FAMILIES, DazzThemeFamily } from '@dazzlabs/dazzui-mobile'
+import { DAZZ_THEME_FAMILIES, DAZZ_DEFAULT_FAMILY } from '@dazzlabs/dazzui-mobile'
 
 export default class EntryAbility extends UIAbility {
   private storage: LocalStorage = new LocalStorage()
@@ -13,7 +13,7 @@ export default class EntryAbility extends UIAbility {
     const family = want.parameters?.['family']
     const selected = DAZZ_THEME_FAMILIES.find(value => value === family)
     const appearance = want.parameters?.['appearance']
-    this.storage.setOrCreate('family', selected ?? DazzThemeFamily.Lime)
+    this.storage.setOrCreate('family', selected ?? DAZZ_DEFAULT_FAMILY)
     this.storage.setOrCreate('appearance', appearance === 'dark' ? ThemeColorMode.DARK :
       appearance === 'light' ? ThemeColorMode.LIGHT : ThemeColorMode.SYSTEM)
     this.verification = want.parameters?.['verification'] === true

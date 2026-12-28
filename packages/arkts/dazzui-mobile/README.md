@@ -36,7 +36,7 @@ struct Index {
   build() {
     Column() {
       DazzMobileTheme({
-        family: DazzThemeFamily.Lime,
+        family: DazzThemeFamily.Cobalt,
         content: this.content
       })
     }
@@ -44,7 +44,7 @@ struct Index {
 }
 ```
 
-Lime is the default. All paired ds families are available in
+Cobalt is the default (`DAZZ_DEFAULT_FAMILY`). All paired ds families are available in
 `DazzThemeFamily` and `DAZZ_THEME_FAMILIES`. `appearance` defaults to
 `ThemeColorMode.SYSTEM`; set `LIGHT` or `DARK` for a local override. This does
 not change the application's or device's color-mode policy. Nested scopes can
@@ -104,7 +104,9 @@ Pass an output directory after the command to save the 1x, 2x and recolored
 independently of Node, ds, and the desktop package.
 
 The generator reads the same resolved graph as desktop, but emits only ArkUI
-color roles. Brand, emphasized surfaces and selected controls use the primary
+color roles. Pages use `canvas` in drawn families and `surface` in Omarchy
+themes to preserve text contrast. Grouped cards use `surface-grouped`.
+Brand, emphasized surfaces and selected controls use the primary
 fill recipe; emphasized text uses the primary content recipe. Semantic status
 colors use warning, danger and success. Font/icon roles, surfaces and dividers
 read ds semantic colors; tinted backgrounds preserve the recipe alpha in

@@ -3,7 +3,10 @@ import YAML from 'yaml'
 import { scalingRole } from './scaling.mjs'
 import { buildCatalog } from './catalog.mjs'
 import { roles as materialRoles } from './compose.mjs'
-import { mobileColors as arkUIMobileColors } from './harmony-mobile.mjs'
+import {
+  defaultMobileFamily,
+  mobileColors as arkUIMobileColors,
+} from './harmony-mobile.mjs'
 import { resolveThemes } from './resolve.mjs'
 import {
   applyMinimalSnapshot,
@@ -124,6 +127,13 @@ public enum ThemeVariant: String, CaseIterable, Sendable, Identifiable, Hashable
 
 public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable {
 ${families.map(family => `  case ${swiftName(family)}`).join('\n')}
+
+  /// Fallback family when the host supplies no dynamic colours.
+  #if DAZZ_PROBE_COMPOSE || (canImport(SwiftCompose) && !canImport(SwiftUI))
+  public static let mobileDefault: ThemeFamily = .lime
+  #else
+  public static let mobileDefault: ThemeFamily = .${swiftName(defaultMobileFamily)}
+  #endif
 
   public var id: String { rawValue }
 

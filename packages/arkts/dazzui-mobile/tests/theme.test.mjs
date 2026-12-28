@@ -65,7 +65,7 @@ test('the actual ArkTS family API returns both complete native appearances', () 
     )
     assert.deepEqual(Object.keys(theme), ['colors', 'darkColors'])
   }
-  assert.deepEqual(dazzTheme(), dazzTheme(DazzThemeFamily.Lime))
+  assert.deepEqual(dazzTheme(), dazzTheme(DazzThemeFamily.Cobalt))
   assert.throws(() => dazzTheme('missing'), /Unknown/)
 })
 

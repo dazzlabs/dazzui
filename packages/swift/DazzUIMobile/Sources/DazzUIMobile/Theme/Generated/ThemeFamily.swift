@@ -52,6 +52,13 @@ public enum ThemeFamily: String, CaseIterable, Sendable, Identifiable {
   case omarchyVantablack
   case omarchyWhite
 
+  /// Fallback family when the host supplies no dynamic colours.
+  #if DAZZ_PROBE_COMPOSE || (canImport(SwiftCompose) && !canImport(SwiftUI))
+  public static let mobileDefault: ThemeFamily = .lime
+  #else
+  public static let mobileDefault: ThemeFamily = .cobalt
+  #endif
+
   public var id: String { rawValue }
 
   public var displayName: String {

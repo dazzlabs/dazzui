@@ -48,32 +48,35 @@ final class PaletteTests: XCTestCase {
     var environment = EnvironmentValues()
     environment.colorScheme = .light
     XCTAssertNil(environment.mobileButtonForeground)
-    XCTAssertEqual(environment.mobilePalette, .limeLight)
+    XCTAssertEqual(environment.mobilePalette, .cobaltLight)
     environment.colorScheme = .dark
-    XCTAssertEqual(environment.mobilePalette, .limeDark)
-
-    environment.mobilePalette = .cobaltDark
-    environment.colorScheme = .light
     XCTAssertEqual(environment.mobilePalette, .cobaltDark)
-    XCTAssertEqual(environment.mobileButtonForeground, Palette.cobaltDark.onAccent)
+
+    environment.mobilePalette = .limeDark
+    environment.colorScheme = .light
+    XCTAssertEqual(environment.mobilePalette, .limeDark)
+    XCTAssertEqual(environment.mobileButtonForeground, Palette.limeDark.onAccent)
   }
 
-  func testDesktopRolesAcrossAppleAndHarmony() {
+  func testGroupedRolesAcrossAppleAndHarmony() {
     for dark in [false, true] {
       let appearance: ColorScheme = dark ? .dark : .light
       for variant in ThemeVariant.allCases {
-        for family in ThemeFamily.drawn {
+        for family in ThemeFamily.allCases {
           let apple = family.palette(for: appearance, variant: variant)
           let ark = family.arkUIColorScheme(isDark: dark, variant: variant)
-          let card = apple.colorSurfaceMuted
-          let page = apple.colorSurface
+          let card = apple.colorSurfaceGrouped
+          let page = family.isDrawn ? apple.colorCanvas : apple.colorSurface
+          XCTAssertNotEqual(page, card)
           XCTAssertEqual(apple.grouped, page)
           XCTAssertEqual(apple.swatchColors.canvas, page)
           XCTAssertEqual(apple.cardBackground, card)
           XCTAssertEqual(Color(argb: ark.backgroundPrimary), page)
           XCTAssertEqual(Color(argb: ark.compBackgroundTertiary), card)
+          XCTAssertEqual(Color(argb: ark.backgroundFourth), apple.colorSurfaceOverlay)
           XCTAssertEqual(apple.cell, card)
           XCTAssertEqual(Color(argb: ark.fontPrimary), apple.colorContent)
+          XCTAssertEqual(Color(argb: ark.fontTertiary), apple.captionInk)
           XCTAssertEqual(Color(argb: ark.iconSubEmphasize), apple.accentText)
           XCTAssertEqual(Color(argb: ark.brand), apple.accent)
           XCTAssertEqual(Color(argb: ark.fontOnPrimary), apple.onAccent)
@@ -85,8 +88,8 @@ final class PaletteTests: XCTestCase {
   }
 
   func testLimeUsesInkAndAcidInBothVariants() {
-    XCTAssertEqual(Palette.limeLight.grouped, Color(argb: 0xFFFB_FAF8))
-    XCTAssertEqual(Palette.limeDark.grouped, Color(argb: 0xFF0F_141A))
+    XCTAssertEqual(Palette.limeLight.colorSurface, Color(argb: 0xFFFB_FAF8))
+    XCTAssertEqual(Palette.limeDark.colorSurface, Color(argb: 0xFF0F_141A))
     for variant in ThemeVariant.allCases {
       let light = ThemeFamily.lime.swatchColors(for: .light, variant: variant)
       let dark = ThemeFamily.lime.swatchColors(for: .dark, variant: variant)
@@ -124,12 +127,19 @@ final class PaletteTests: XCTestCase {
       for pair in [status.info, status.success, status.warning, status.danger] {
         check(pair.container, pair.content, "Badge")
       }
-      for family in ThemeFamily.drawn {
+      for family in ThemeFamily.allCases {
         for variant in ThemeVariant.allCases {
+          let h = family.arkUIColorScheme(isDark: dark, variant: variant)
+          for background in [h.compBackgroundTertiary, h.backgroundPrimary] {
+            check(background, over(h.fontSecondary, background), family.rawValue)
+            check(background, over(h.fontTertiary, background), family.rawValue)
+            check(background, h.fontEmphasize, family.rawValue)
+            check(background, h.fontPrimary, family.rawValue)
+          }
+          guard family.isDrawn else { continue }
           let palette = MaterialPalette.resolve(family, dark: dark, variant: variant)
           let m = palette.surfaces
           let ink = palette.accent
-          let h = family.arkUIColorScheme(isDark: dark, variant: variant)
           check(m.secondaryContainer, m.onSecondaryContainer, family.rawValue)
           check(ink.primary, ink.onPrimary, family.rawValue)
           check(ink.primaryContainer, ink.onPrimaryContainer, family.rawValue)
@@ -143,14 +153,12 @@ final class PaletteTests: XCTestCase {
           check(h.brand, h.fontOnPrimary, family.rawValue)
           check(h.compBackgroundTertiary, h.brand, family.rawValue)
           for background in [h.compBackgroundTertiary, h.backgroundPrimary] {
-            // The desktop border is translucent. Compare the rendered colour,
+            // The border is translucent. Compare the rendered colour,
             // since different ARGB values can still draw identical pixels.
             XCTAssertNotEqual(over(h.compDivider, background), background, family.rawValue)
-            check(background, h.fontEmphasize, family.rawValue)
             check(background, h.iconSubEmphasize, family.rawValue)
             let soft = over(h.compEmphasizeSecondary, background)
             check(soft, h.brand, family.rawValue, minimum: 3)
-            check(background, h.fontPrimary, family.rawValue)
           }
         }
       }
@@ -285,7 +293,7 @@ final class PaletteTests: XCTestCase {
 
         XCTAssertEqual(palette.separator, palette.colorBorder)
         XCTAssertEqual(palette.hairlineStrong, palette.colorBorderStrong)
-        XCTAssertEqual(palette.cell, palette.colorSurfaceMuted)
+        XCTAssertEqual(palette.cell, palette.colorSurfaceGrouped)
       }
     }
   }
@@ -478,10 +486,10 @@ final class PaletteTests: XCTestCase {
       XCTAssertEqual(darkMinimal.confirm, darkTinted.confirm, family.rawValue)
       XCTAssertEqual(darkMinimal.fontOnPrimary, darkTinted.fontOnPrimary, family.rawValue)
 
-      XCTAssertEqual(lightMinimal.backgroundPrimary, 0xFFFF_FFFF, family.rawValue)
+      XCTAssertEqual(lightMinimal.backgroundPrimary, family.isDrawn ? 0xFFF4_F4F5 : 0xFFFF_FFFF, family.rawValue)
       XCTAssertEqual(lightMinimal.backgroundSecondary, 0xFFFA_FAFA, family.rawValue)
       XCTAssertEqual(lightMinimal.fontPrimary, 0xFF09_090B, family.rawValue)
-      XCTAssertEqual(darkMinimal.backgroundPrimary, 0xFF09_090B, family.rawValue)
+      XCTAssertEqual(darkMinimal.backgroundPrimary, family.isDrawn ? 0xFF05_0507 : 0xFF09_090B, family.rawValue)
       XCTAssertEqual(darkMinimal.backgroundSecondary, 0xFF0C_0C0F, family.rawValue)
       XCTAssertEqual(darkMinimal.fontPrimary, 0xFFFA_FAFA, family.rawValue)
 
