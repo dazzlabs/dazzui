@@ -31,7 +31,7 @@ enum NativeStories {
       toolbar,
       windowFrame,
     ]
-    #if os(macOS)
+    #if os(macOS) || os(Windows) || os(Linux)
       stories += [
         dataGrid,
         descriptionList,

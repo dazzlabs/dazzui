@@ -101,7 +101,7 @@ extension NativeStories {
     ]
   )
 
-  #if os(macOS)
+  #if os(macOS) || os(Windows) || os(Linux)
     // MARK: - DataGrid
 
     static let dataGrid = GalleryStory(
@@ -332,7 +332,7 @@ private struct ScrollAreaDemo: View {
   }
 }
 
-#if os(macOS)
+#if os(macOS) || os(Windows) || os(Linux)
   private let syncMessage = "Changes are saved locally until the connection is restored."
 
   private let projectMetadata: [DescriptionItem] = [

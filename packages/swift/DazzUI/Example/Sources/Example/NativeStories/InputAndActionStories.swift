@@ -167,7 +167,7 @@ extension NativeStories {
     ]
   )
 
-  #if os(macOS)
+  #if os(macOS) || os(Windows) || os(Linux)
     // MARK: - FileDropzone
 
     static let fileDropzone = GalleryStory(
@@ -491,7 +491,7 @@ private struct TokenFieldDemo: View {
   }
 }
 
-#if os(macOS)
+#if os(macOS) || os(Windows) || os(Linux)
   private struct FileDropzoneDemo: View {
     enum Mode { case dropzone, file, directory }
     var mode = Mode.dropzone

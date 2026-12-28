@@ -133,7 +133,7 @@ extension NativeStories {
     ]
   )
 
-  #if os(macOS)
+  #if os(macOS) || os(Windows) || os(Linux)
     // MARK: - FindReplaceBar
 
     static let findReplaceBar = GalleryStory(
@@ -424,7 +424,7 @@ private struct GuidanceShortcutsDemo: View {
   }
 }
 
-#if os(macOS)
+#if os(macOS) || os(Windows) || os(Linux)
   private struct FindReplaceDemo: View {
     @State private var state: FindReplaceState
     @State private var open = true

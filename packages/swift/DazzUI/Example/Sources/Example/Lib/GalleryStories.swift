@@ -12,7 +12,7 @@ enum GalleryDemo {
     case .scene(let scene):
       SceneView(scene: scene)
     case .native(let builder):
-      #if os(macOS)
+      #if os(macOS) || os(Windows) || os(Linux)
         // Keep a wide desktop control usable when the theme panel narrows
         // the stage. Flexible demos still receive the available width.
         ViewThatFits(in: .horizontal) {

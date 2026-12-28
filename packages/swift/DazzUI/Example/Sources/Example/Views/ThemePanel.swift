@@ -151,7 +151,7 @@ struct ThemePanel: View, Equatable {
           }
           .padding(.horizontal, vars.spacing4)
           .padding(.bottom, vars.spacing3)
-          #if os(macOS)
+          #if os(macOS) || os(Windows) || os(Linux)
             DazzUI.Toggle(
               pressed: sizing == .system, size: .small,
               accessibilityName: "Follow system sizing",
