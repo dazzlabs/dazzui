@@ -15,6 +15,15 @@
   margin: 0;
 }
 
+/* Anchor heading offset below sticky bars; hosts can override via
+   `--dz-markdown-scroll-margin-top` or `--header-height`. */
+.dz-markdown :is(h1, h2, h3, h4, h5, h6)[id] {
+  scroll-margin-top: var(
+    --dz-markdown-scroll-margin-top,
+    calc(var(--header-height, 0px) + var(--spacing-6))
+  );
+}
+
 .dz-markdown h1 {
   font-size: var(--title-large-font-size);
   font-weight: var(--title-large-font-weight);
@@ -234,7 +243,8 @@
   min-width: 0;
 }
 
-.dz-markdown[data-width='reading'] > :is(.dz-markdown-table, .dz-code-block) {
+.dz-markdown[data-width='reading']
+  > :is(.dz-markdown-table, .dz-code-block, pre.shiki) {
   grid-column: 1 / -1;
   min-width: 0;
   font-size: var(--body-medium-font-size);
@@ -254,4 +264,44 @@
 
 .dz-markdown[data-width='reading'] > :is(p, blockquote, ul, ol):lang(zh) {
   text-autospace: normal;
+}
+
+/* Build-time Shiki dual-theme highlighting (`--shiki-light` / `--shiki-dark`). */
+.dz-markdown pre.shiki {
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--spacing-3) var(--spacing-3-5);
+  border: var(--stroke-hairline) solid var(--color-border);
+  border-radius: var(--radius-large);
+  background-color: var(--shiki-light-bg, var(--color-surface-muted));
+  font-family: var(--font-code);
+  font-size: var(--body-small-font-size);
+  line-height: var(--body-small-line-height);
+}
+
+.dz-markdown pre.shiki code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+  white-space: pre;
+}
+
+.dz-markdown .shiki,
+.dz-markdown .shiki span {
+  color: var(--shiki-light);
+}
+
+[data-theme$='-dark'] .dz-markdown pre.shiki {
+  background-color: var(--shiki-dark-bg, var(--color-surface-muted)) !important;
+}
+
+[data-theme$='-dark'] .dz-markdown .shiki,
+[data-theme$='-dark'] .dz-markdown .shiki span {
+  color: var(--shiki-dark) !important;
+}
+
+[data-theme$='-dark'] .dz-markdown .shiki span {
+  background-color: transparent !important;
 }

@@ -4,6 +4,8 @@ import type { ReactNode } from 'react'
 
 import { cx } from '../lib/cx'
 
+export type AccordionSize = 'small' | 'medium' | 'large'
+
 export interface AccordionProps extends Omit<
   Base.Root.Props,
   'className' | 'render'
@@ -13,6 +15,12 @@ export interface AccordionProps extends Omit<
    * list rather than as a stack of separate disclosures.
    */
   divided?: boolean
+  /**
+   * Visual scale of the trigger rows and panel copy: `'small'` for compact
+   * tool panels, `'medium'` (default) for app chrome, `'large'` for docs/FAQ
+   * reading surfaces.
+   */
+  size?: AccordionSize
   className?: string
 }
 
@@ -27,12 +35,14 @@ export interface AccordionProps extends Omit<
  */
 export function Accordion({
   divided = false,
+  size = 'medium',
   className,
   ...props
 }: AccordionProps) {
   return (
     <Base.Root
       data-divided={divided}
+      data-size={size}
       data-tint="neutral"
       className={cx('dz-accordion', className)}
       {...props}

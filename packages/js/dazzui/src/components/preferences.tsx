@@ -1,8 +1,17 @@
 import { SystemIcon } from './icon'
 import {
+  Children,
+  createContext,
+  isValidElement,
   type ComponentPropsWithoutRef,
+  type DragEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
+  useCallback,
+  useContext,
+  useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react'
@@ -31,6 +40,84 @@ export function Preferences({ className, ...props }: PreferencesProps) {
 
 export type PreferenceSectionVariant = 'auto' | 'plain' | 'grouped'
 
+export interface PreferenceReorderLabels {
+  /** Accessible label prefix for the drag handle button. Defaults to `'Reorder'`. */
+  handle: string
+  /** Live-region announcement after moving a row. */
+  moved: (title: string, position: number, total: number) => string
+  /** Instructions announced when focusing a reorder handle. */
+  instructions: string
+}
+
+const DEFAULT_REORDER_LABELS: PreferenceReorderLabels = {
+  handle: 'Reorder',
+  moved: (title, position, total) =>
+    `${title} moved to position ${position} of ${total}`,
+  instructions: 'Use Up and Down arrow keys to reorder.',
+}
+
+interface PreferenceReorderContextValue {
+  ids: readonly string[]
+  labels: PreferenceReorderLabels
+  instructionsId: string
+  draggingId: string | null
+  overId: string | null
+  overPosition: 'before' | 'after' | null
+  startDrag: (id: string) => void
+  hoverRow: (targetId: string) => void
+  clearHover: (targetId: string) => void
+  endDrag: () => void
+  dropOn: (sourceId: string, targetId: string, title: string) => void
+  moveBy: (id: string, targetIndex: number, title: string) => void
+}
+
+const PreferenceReorderContext =
+  createContext<PreferenceReorderContextValue | null>(null)
+
+function collectReorderIds(nodes: ReactNode, out: string[] = []): string[] {
+  Children.forEach(nodes, child => {
+    if (
+      !isValidElement<{
+        children?: ReactNode
+        reorderId?: string
+        reorderDisabled?: boolean
+      }>(child)
+    ) {
+      return
+    }
+    if (
+      typeof child.props.reorderId === 'string' &&
+      !child.props.reorderDisabled
+    ) {
+      out.push(child.props.reorderId)
+    } else if (child.props.children) {
+      collectReorderIds(child.props.children, out)
+    }
+  })
+  return out
+}
+
+function GripGlyph() {
+  return (
+    <svg
+      aria-hidden
+      focusable="false"
+      viewBox="0 0 16 16"
+      width="1em"
+      height="1em"
+      fill="currentColor"
+      className="dz-icon"
+    >
+      <circle cx="5.5" cy="3.5" r="1.25" />
+      <circle cx="10.5" cy="3.5" r="1.25" />
+      <circle cx="5.5" cy="8" r="1.25" />
+      <circle cx="10.5" cy="8" r="1.25" />
+      <circle cx="5.5" cy="12.5" r="1.25" />
+      <circle cx="10.5" cy="12.5" r="1.25" />
+    </svg>
+  )
+}
+
 export interface PreferenceSectionProps extends Omit<
   ComponentPropsWithoutRef<'div'>,
   'title'
@@ -43,6 +130,13 @@ export interface PreferenceSectionProps extends Omit<
   footer?: ReactNode
   /** Both auto and grouped join rows with inset separators. */
   variant?: PreferenceSectionVariant
+  /**
+   * Enables drag-and-drop and keyboard (`ArrowUp` / `ArrowDown`) reordering
+   * for `PreferenceRow` children carrying a `reorderId`.
+   */
+  onReorder?: (sourceId: string, targetId: string) => void
+  /** Localized accessible labels and live-region announcements for reordering. */
+  reorderLabels?: Partial<PreferenceReorderLabels>
 }
 
 /** A labelled run of preference rows. */
@@ -51,10 +145,134 @@ export function PreferenceSection({
   action,
   footer,
   variant = 'auto',
+  onReorder,
+  reorderLabels,
   className,
   children,
   ...props
 }: PreferenceSectionProps) {
+  const rowsRef = useRef<HTMLDivElement>(null)
+  const instructionsId = useId()
+  const [draggingId, setDraggingId] = useState<string | null>(null)
+  const [overId, setOverId] = useState<string | null>(null)
+  const [announcement, setAnnouncement] = useState('')
+  const ids = useMemo(
+    () => (onReorder ? collectReorderIds(children) : []),
+    [onReorder, children]
+  )
+  const labels = useMemo<PreferenceReorderLabels>(
+    () =>
+      reorderLabels
+        ? { ...DEFAULT_REORDER_LABELS, ...reorderLabels }
+        : DEFAULT_REORDER_LABELS,
+    [reorderLabels]
+  )
+
+  const overPosition = useMemo<'before' | 'after' | null>(() => {
+    if (!draggingId || !overId || draggingId === overId) return null
+    const from = ids.indexOf(draggingId)
+    const to = ids.indexOf(overId)
+    if (from < 0 || to < 0) return null
+    return from < to ? 'after' : 'before'
+  }, [draggingId, overId, ids])
+
+  const startDrag = useCallback((id: string) => {
+    setDraggingId(id)
+    setOverId(null)
+  }, [])
+
+  const hoverRow = useCallback((targetId: string) => {
+    setOverId(prev => (prev === targetId ? prev : targetId))
+  }, [])
+
+  const clearHover = useCallback((targetId: string) => {
+    setOverId(prev => (prev === targetId ? null : prev))
+  }, [])
+
+  const endDrag = useCallback(() => {
+    setDraggingId(null)
+    setOverId(null)
+  }, [])
+
+  const dropOn = useCallback(
+    (sourceId: string, targetId: string, title: string) => {
+      setDraggingId(null)
+      setOverId(null)
+      if (!onReorder || !sourceId || sourceId === targetId) return
+      const targetIndex = ids.indexOf(targetId)
+      onReorder(sourceId, targetId)
+      if (targetIndex >= 0) {
+        setAnnouncement(labels.moved(title, targetIndex + 1, ids.length))
+      }
+    },
+    [onReorder, ids, labels]
+  )
+
+  const moveBy = useCallback(
+    (id: string, targetIndex: number, title: string) => {
+      if (!onReorder) return
+      const targetId = ids[targetIndex]
+      if (!targetId || targetId === id) return
+      onReorder(id, targetId)
+      setAnnouncement(labels.moved(title, targetIndex + 1, ids.length))
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => {
+          const escaped =
+            typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+              ? CSS.escape(id)
+              : id.replaceAll('"', '\\"')
+          rowsRef.current
+            ?.querySelector<HTMLButtonElement>(
+              `[data-reorder-handle="${escaped}"]`
+            )
+            ?.focus()
+        })
+      }
+    },
+    [onReorder, ids, labels]
+  )
+
+  const reorderContext = useMemo<PreferenceReorderContextValue | null>(
+    () =>
+      onReorder
+        ? {
+            ids,
+            labels,
+            instructionsId,
+            draggingId,
+            overId,
+            overPosition,
+            startDrag,
+            hoverRow,
+            clearHover,
+            endDrag,
+            dropOn,
+            moveBy,
+          }
+        : null,
+    [
+      onReorder,
+      ids,
+      labels,
+      instructionsId,
+      draggingId,
+      overId,
+      overPosition,
+      startDrag,
+      hoverRow,
+      clearHover,
+      endDrag,
+      dropOn,
+      moveBy,
+    ]
+  )
+
+  const rows = (
+    <div ref={rowsRef} className="dz-preference-section__rows">
+      {children}
+    </div>
+  )
+
   return (
     <div
       data-variant={variant}
@@ -69,7 +287,24 @@ export function PreferenceSection({
           ) : null}
         </div>
       ) : null}
-      <div className="dz-preference-section__rows">{children}</div>
+      {reorderContext ? (
+        <PreferenceReorderContext.Provider value={reorderContext}>
+          <span id={instructionsId} className="dz-preference-sr-only">
+            {labels.instructions}
+          </span>
+          <span
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className="dz-preference-sr-only"
+          >
+            {announcement}
+          </span>
+          {rows}
+        </PreferenceReorderContext.Provider>
+      ) : (
+        rows
+      )}
       {footer ? (
         <span className="dz-preference-section__footer">{footer}</span>
       ) : null}
@@ -193,6 +428,12 @@ export interface PreferenceRowProps extends Omit<
    * (`Switch`, `IconButton`, etc.) as valid siblings with zero nested buttons.
    */
   onOpen?: () => void
+  /** Stable identifier participating in parent `PreferenceSection` `onReorder`. */
+  reorderId?: string
+  /** Keeps this row fixed in place inside a reorderable `PreferenceSection`. */
+  reorderDisabled?: boolean
+  /** Plain-text label used for reorder handle aria-label and live announcements. */
+  reorderLabel?: string
   tint?: Tint
 }
 
@@ -208,12 +449,95 @@ export function PreferenceRow({
   target,
   rel,
   onOpen,
+  reorderId,
+  reorderDisabled = false,
+  reorderLabel,
   tint = 'neutral',
   className,
   children,
+  onDragStart,
+  onDragOver,
+  onDragLeave,
+  onDrop,
+  onDragEnd,
   ...props
 }: PreferenceRowProps) {
+  const reorder = useContext(PreferenceReorderContext)
   const interactive = Boolean(onOpen || href)
+  const canReorder = Boolean(reorder && reorderId && !reorderDisabled)
+  const accessibleTitle =
+    reorderLabel ?? (typeof title === 'string' ? title : (reorderId ?? ''))
+  const reorderIndex =
+    canReorder && reorder && reorderId ? reorder.ids.indexOf(reorderId) : -1
+  const isDragging = Boolean(canReorder && reorder?.draggingId === reorderId)
+  const dropPosition =
+    canReorder && reorder && reorder.overId === reorderId
+      ? reorder.overPosition
+      : null
+
+  function handleReorderKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
+    if (!canReorder || !reorder || !reorderId || reorderIndex < 0) return
+    let nextIndex = -1
+    if (event.key === 'ArrowUp') nextIndex = reorderIndex - 1
+    else if (event.key === 'ArrowDown') nextIndex = reorderIndex + 1
+    else if (event.key === 'Home') nextIndex = 0
+    else if (event.key === 'End') nextIndex = reorder.ids.length - 1
+    else return
+
+    if (
+      nextIndex >= 0 &&
+      nextIndex < reorder.ids.length &&
+      nextIndex !== reorderIndex
+    ) {
+      event.preventDefault()
+      reorder.moveBy(reorderId, nextIndex, accessibleTitle)
+    }
+  }
+
+  function handleDragStart(event: DragEvent<HTMLDivElement>) {
+    onDragStart?.(event)
+    if (!canReorder || !reorder || !reorderId) return
+    event.dataTransfer.effectAllowed = 'move'
+    event.dataTransfer.setData('text/plain', reorderId)
+    reorder.startDrag(reorderId)
+  }
+
+  function handleDragOver(event: DragEvent<HTMLDivElement>) {
+    onDragOver?.(event)
+    if (!canReorder || !reorder || !reorderId) return
+    if (reorder.draggingId && reorder.draggingId !== reorderId) {
+      event.preventDefault()
+      event.dataTransfer.dropEffect = 'move'
+      reorder.hoverRow(reorderId)
+    }
+  }
+
+  function handleDragLeave(event: DragEvent<HTMLDivElement>) {
+    onDragLeave?.(event)
+    if (!canReorder || !reorder || !reorderId) return
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      reorder.clearHover(reorderId)
+    }
+  }
+
+  function handleDrop(event: DragEvent<HTMLDivElement>) {
+    onDrop?.(event)
+    if (!canReorder || !reorder || !reorderId) return
+    event.preventDefault()
+    const sourceId =
+      reorder.draggingId || event.dataTransfer.getData('text/plain')
+    if (sourceId && sourceId !== reorderId) {
+      reorder.dropOn(sourceId, reorderId, accessibleTitle)
+    } else {
+      reorder.endDrag()
+    }
+  }
+
+  function handleDragEnd(event: DragEvent<HTMLDivElement>) {
+    onDragEnd?.(event)
+    if (canReorder && reorder) reorder.endDrag()
+  }
+
   const lead = (
     <>
       {icon ? <span className="dz-preference-row__icon">{icon}</span> : null}
@@ -232,10 +556,32 @@ export function PreferenceRow({
       data-layout={layout === 'auto' ? undefined : layout}
       data-wrap-title={wrapTitle ? 'true' : undefined}
       data-interactive={interactive ? 'true' : 'false'}
+      data-reorderable={canReorder ? 'true' : undefined}
+      data-dragging={isDragging ? 'true' : undefined}
+      data-drop-position={dropPosition ?? undefined}
       data-tint={tint}
+      draggable={canReorder || undefined}
       className={cx('dz-preference-row', className)}
+      onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+      onDragEnd={handleDragEnd}
       {...props}
     >
+      {canReorder && reorder && reorderId ? (
+        <button
+          type="button"
+          data-reorder-handle={reorderId}
+          aria-label={`${reorder.labels.handle} ${accessibleTitle}`}
+          aria-describedby={reorder.instructionsId}
+          aria-keyshortcuts="ArrowUp ArrowDown"
+          className="dz-preference-row__handle"
+          onKeyDown={handleReorderKeyDown}
+        >
+          <GripGlyph />
+        </button>
+      ) : null}
       {href ? (
         <a
           href={href}
