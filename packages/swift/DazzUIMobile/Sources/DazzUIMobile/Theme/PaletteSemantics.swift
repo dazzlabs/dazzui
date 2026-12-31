@@ -50,6 +50,20 @@ public extension Palette {
   /// Hairline stroke tinted with ``accent`` (25% opacity).
   var accentHairline: Color { accent.opacity(0.25) }
 
+  /// Signature highlight marker colour suitable for active indicators and rules.
+  /// Uses ``onAccent`` for light Lime (its acid lime accent marker, matching dark Lime's ``accent``)
+  /// and ``accent`` for all other palettes.
+  var highlight: Color {
+    (!isDark && colorPrimary == Palette.limeLight.colorPrimary) ? onAccent : accent
+  }
+
+  /// Subtle top-edge highlight rule derived from ``highlight``.
+  var highlightRule: Color {
+    (!isDark && colorPrimary == Palette.limeLight.colorPrimary)
+      ? onAccent
+      : highlight.opacity(isDark ? 0.54 : 0.44)
+  }
+
   /// Semantic danger tint at the palette's active fill shade.
   var danger: Color {
     tintColor("filled.surface.normal.danger") ?? colorDanger[nativeTintShade]

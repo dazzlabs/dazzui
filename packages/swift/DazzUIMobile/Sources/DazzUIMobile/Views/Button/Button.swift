@@ -4,6 +4,8 @@ public enum ButtonStyle: String, CaseIterable, Equatable, Hashable, Sendable {
   case tonal
   case outlined
   case plain
+  case glass
+  case glassProminent
 }
 
 /// Corner geometry option for mobile buttons.

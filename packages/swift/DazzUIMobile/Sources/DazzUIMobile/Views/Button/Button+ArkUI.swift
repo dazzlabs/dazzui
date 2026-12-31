@@ -65,8 +65,8 @@ extension Button: View {
 
   private func arkButtonStyle(for style: ButtonStyle) -> SwiftArkUI.ButtonStyle {
     switch style {
-    case .filled: return .emphasized
-    case .tonal: return .normal
+    case .filled, .glassProminent: return .emphasized
+    case .tonal, .glass: return .normal
     case .outlined, .plain: return .textual
     }
   }
@@ -82,19 +82,19 @@ extension Button: View {
     if fullWidth {
       modifier = modifier.widthPercent(100)
     }
-    if role == .destructive && style == .filled {
+    if role == .destructive && (style == .filled || style == .glassProminent) {
       modifier = modifier
         .backgroundColor(context.scheme.alert)
         .borderRadius(radius)
         .padding(horizontal: 16, vertical: fullWidth ? 13 : 10)
     } else {
       switch style {
-      case .filled:
+      case .filled, .glassProminent:
         modifier = modifier
           .backgroundColor(context.scheme.brand)
           .borderRadius(radius)
           .padding(horizontal: 16, vertical: fullWidth ? 13 : 10)
-      case .tonal:
+      case .tonal, .glass:
         modifier = modifier
           .backgroundColor(context.scheme.compBackgroundSecondary)
           .borderRadius(radius)

@@ -74,20 +74,26 @@ private struct MobileThemeModifier: ViewModifier {
   }
 }
 
-#if os(iOS)
 private struct MobileGroupedListModifier: ViewModifier {
   @Environment(\.mobilePalette) private var palette
 
   func body(content: Content) -> some View {
+    #if os(iOS)
     content
       .listStyle(.insetGrouped)
       .scrollContentBackground(.hidden)
       .scrollDismissesKeyboard(.interactively)
+      .mobileScrollEdgeSoft()
       .background(palette.grouped.ignoresSafeArea())
       .environment(\.mobileInsideList, true)
+    #else
+    content
+      .scrollContentBackground(.hidden)
+      .background(palette.grouped)
+      .environment(\.mobileInsideList, true)
+    #endif
   }
 }
-#endif
 
 private struct MobileBackgroundModifier: ViewModifier {
   @Environment(\.mobilePalette) private var palette
@@ -146,11 +152,7 @@ public extension SwiftUI.View {
 
   /// Use the themed canvas and card colours with native inset grouped lists.
   func mobileGroupedList() -> some SwiftUI.View {
-    #if os(iOS)
     modifier(MobileGroupedListModifier())
-    #else
-    environment(\.mobileInsideList, true)
-    #endif
   }
 
   /// Paint a screen or scrollable container with the active theme's
@@ -158,6 +160,41 @@ public extension SwiftUI.View {
   /// `NavigationStack` or sheet where the container draws its own backdrop.
   func mobileBackground() -> some SwiftUI.View {
     modifier(MobileBackgroundModifier())
+  }
+
+  /// Clips a content surface using iOS 26 `ConcentricRectangle` when available,
+  /// falling back safely to a continuous `RoundedRectangle` on older platforms.
+  @SwiftUI.ViewBuilder
+  func mobileConcentricClip(minimumRadius: CGFloat = 20) -> some SwiftUI.View {
+    #if os(iOS) && compiler(>=6.2)
+    if #available(iOS 26.0, *) {
+      self.clipShape(
+        ConcentricRectangle(
+          corners: .concentric(minimum: .fixed(minimumRadius)),
+          isUniform: true
+        )
+      )
+    } else {
+      self.clipShape(RoundedRectangle(cornerRadius: minimumRadius, style: .continuous))
+    }
+    #else
+    self.clipShape(RoundedRectangle(cornerRadius: minimumRadius, style: .continuous))
+    #endif
+  }
+
+  /// Applies iOS 26 soft scroll-edge transitions underneath floating chrome,
+  /// degrading cleanly to a no-op on older OS versions and non-iOS platforms.
+  @SwiftUI.ViewBuilder
+  func mobileScrollEdgeSoft() -> some SwiftUI.View {
+    #if os(iOS) && compiler(>=6.2)
+    if #available(iOS 26.0, *) {
+      self.scrollEdgeEffectStyle(.soft, for: .all)
+    } else {
+      self
+    }
+    #else
+    self
+    #endif
   }
 }
 #endif

@@ -43,13 +43,13 @@ private struct MobileSemanticButtonStyle: SwiftUI.ButtonStyle {
     let baseInk: Color = destructive ? palette.danger : palette.accent
 
     switch style {
-    case .filled:
+    case .filled, .glassProminent:
       let fill = isEnabled ? baseInk : palette.colorSurfaceInset
       let text = isEnabled
         ? (destructive ? palette.onFill(for: .danger) : (buttonForeground ?? palette.onAccent))
         : palette.colorContentSecondary
       return (fill, text, nil)
-    case .tonal:
+    case .tonal, .glass:
       let fill = isEnabled
         ? (destructive ? palette.dangerSurface : palette.accentSurface)
         : palette.colorSurfaceInset
@@ -77,7 +77,7 @@ private struct MobileSemanticButtonStyle: SwiftUI.ButtonStyle {
       .padding(.vertical, fullWidth ? 13 : 8)
       .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: fullWidth ? 48 : nil)
       .foregroundStyle(colors.text)
-      .opacity(configuration.isPressed && (style == .filled || style == .tonal) ? 0.82 : 1)
+      .opacity(configuration.isPressed && (style == .filled || style == .tonal || style == .glass || style == .glassProminent) ? 0.82 : 1)
 
     if shape == .capsule {
       label
@@ -130,6 +130,32 @@ public extension SwiftUI.View {
         }
       case .plain:
         self.buttonStyle(.borderless)
+      case .glass:
+        #if (os(iOS) || os(macOS)) && compiler(>=6.2)
+        if #available(iOS 26.0, macOS 26.0, *) {
+          self.buttonStyle(.glass)
+        } else if #available(iOS 17, macOS 14, *) {
+          self.buttonStyle(.bordered).buttonBorderShape(.capsule)
+        } else {
+          self.buttonStyle(.bordered)
+        }
+        #else
+        if #available(iOS 17, macOS 14, *) {
+          self.buttonStyle(.bordered).buttonBorderShape(.capsule)
+        } else {
+          self.buttonStyle(.bordered)
+        }
+        #endif
+      case .glassProminent:
+        #if (os(iOS) || os(macOS)) && compiler(>=6.2)
+        if #available(iOS 26.0, macOS 26.0, *) {
+          self.buttonStyle(.glassProminent)
+        } else {
+          self.modifier(MobileFilledButtonModifier())
+        }
+        #else
+        self.modifier(MobileFilledButtonModifier())
+        #endif
       case .outlined:
         self.buttonStyle(
           MobileSemanticButtonStyle(
@@ -140,6 +166,13 @@ public extension SwiftUI.View {
         )
       }
     }
+  }
+
+  /// Applies iOS 26 `.glass` or `.glassProminent` button style with safe fallback
+  /// to capsule bordered / bordered-prominent styles on older OS versions.
+  @SwiftUI.ViewBuilder
+  func mobileGlassButtonStyle(prominent: Bool = false) -> some SwiftUI.View {
+    mobileButtonStyle(prominent ? .glassProminent : .glass)
   }
 }
 #endif

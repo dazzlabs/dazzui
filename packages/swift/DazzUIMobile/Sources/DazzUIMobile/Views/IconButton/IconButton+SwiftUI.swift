@@ -17,16 +17,15 @@ private struct IconButtonBody: SwiftUI.View {
     let badgeText = IconButton.formattedBadgeCount(button.badgeCount)
     let control = SwiftUI.Button(action: button.action) {
       MobileVectorIconView(
-        name: button.icon,
-        size: CGFloat(button.iconSize),
-        pack: iconPack
+        glyph: button.resolvedGlyph(pack: iconPack),
+        size: CGFloat(button.iconSize)
       )
       .frame(width: CGFloat(button.size), height: CGFloat(button.size))
     }
     .buttonStyle(
       MobileIconButtonStyle(
-        variant: button.variant,
-        tone: button.tone,
+        variant: button.effectiveVariant,
+        tone: button.effectiveTone,
         palette: palette,
         isEnabled: isEnabled
       )
@@ -46,6 +45,7 @@ private struct IconButtonBody: SwiftUI.View {
       }
     }
     .accessibilityLabel(button.accessibilityLabel)
+    .accessibilityAddTraits(button.isSelected ? .isSelected : [])
 
     if let badgeText {
       control.accessibilityValue(badgeText)

@@ -59,8 +59,8 @@ extension Button: View {
 
   private func composeVariant(for style: ButtonStyle) -> SwiftCompose.ButtonVariant {
     switch style {
-    case .filled: return .filled
-    case .tonal: return .tonal
+    case .filled, .glassProminent: return .filled
+    case .tonal, .glass: return .tonal
     case .outlined: return .outlined
     case .plain: return .text
     }

@@ -80,4 +80,93 @@ private struct ToastBody: SwiftUI.View {
     .accessibilityElement(children: .combine)
   }
 }
+
+private struct MobileToastModifier: ViewModifier {
+  let message: String?
+  let tone: Tone
+  let icon: IconName?
+  let revision: Int
+  let duration: Double
+  let action: FeedbackAction?
+  let onDismiss: (() -> Void)?
+
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @SwiftUI.State private var dismissedKey: String? = nil
+
+  private var activeKey: String? {
+    guard let message, !message.isEmpty else { return nil }
+    return "\(revision):\(message)"
+  }
+
+  func body(content: Content) -> some View {
+    let isInteractive = action != nil || onDismiss != nil
+    let isVisible = activeKey != nil && activeKey != dismissedKey
+    content
+      .overlay(alignment: .bottom) {
+        if isVisible, let message, let key = activeKey {
+          Toast(message, tone: tone, icon: icon, action: action, onDismiss: onDismiss)
+            .padding()
+            .allowsHitTesting(isInteractive)
+            .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+            .id(key)
+            .task(id: key) {
+              guard duration.isFinite, duration > 0 else { return }
+              try? await Task.sleep(nanoseconds: UInt64(duration * 1_000_000_000))
+              guard !Task.isCancelled else { return }
+              dismissedKey = key
+              onDismiss?()
+            }
+        }
+      }
+      .animation(
+        reduceMotion ? .easeInOut(duration: 0.15) : .spring(response: 0.3, dampingFraction: 0.85),
+        value: isVisible
+      )
+  }
+}
+
+public extension SwiftUI.View {
+  /// Overlay a standalone transient ``Toast`` at the bottom of any view when
+  /// `message` is non-empty, auto-dismissing after `duration` seconds.
+  func mobileToast(
+    message: String?,
+    tone: Tone = .neutral,
+    icon: IconName? = nil,
+    revision: Int = 0,
+    duration: Double = 2.0,
+    action: FeedbackAction? = nil,
+    onDismiss: (() -> Void)? = nil
+  ) -> some SwiftUI.View {
+    modifier(
+      MobileToastModifier(
+        message: message,
+        tone: tone,
+        icon: icon,
+        revision: revision,
+        duration: duration,
+        action: action,
+        onDismiss: onDismiss
+      )
+    )
+  }
+
+  /// Overlay a standalone transient ``Toast`` bound to an optional message string,
+  /// clearing the binding to `nil` when dismissed or after `duration` seconds.
+  func mobileToast(
+    message: SwiftUI.Binding<String?>,
+    tone: Tone = .neutral,
+    icon: IconName? = nil,
+    duration: Double = 2.0,
+    action: FeedbackAction? = nil
+  ) -> some SwiftUI.View {
+    mobileToast(
+      message: message.wrappedValue,
+      tone: tone,
+      icon: icon,
+      duration: duration,
+      action: action,
+      onDismiss: { message.wrappedValue = nil }
+    )
+  }
+}
 #endif

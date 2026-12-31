@@ -65,4 +65,67 @@ func arkUINavigationContent(
     }
   }
 }
+
+private struct ArkUIToastHost<Base: View>: View {
+  let base: Base
+  let message: String?
+  let tone: Tone
+  let icon: IconName?
+  let action: FeedbackAction?
+  let onDismiss: (() -> Void)?
+
+  var body: some View {
+    if let message, !message.isEmpty {
+      SwiftArkUI.Stack(alignContent: .bottom, modifier: .empty.widthPercent(100)) {
+        base
+        SwiftArkUI.Row(modifier: .empty.padding(horizontal: 16, vertical: 16)) {
+          Toast(message, tone: tone, icon: icon, action: action, onDismiss: onDismiss)
+        }
+      }
+    } else {
+      base
+    }
+  }
+}
+
+public extension View {
+  /// Overlay a standalone transient ``Toast`` at the bottom of this view when `message` is non-empty.
+  func mobileToast(
+    message: String?,
+    tone: Tone = .neutral,
+    icon: IconName? = nil,
+    revision: Int = 0,
+    duration: Double = 2.0,
+    action: FeedbackAction? = nil,
+    onDismiss: (() -> Void)? = nil
+  ) -> some View {
+    _ = (revision, duration)
+    return ArkUIToastHost(
+      base: self,
+      message: message,
+      tone: tone,
+      icon: icon,
+      action: action,
+      onDismiss: onDismiss
+    )
+  }
+
+  /// Overlay a standalone transient ``Toast`` bound to an optional message string.
+  func mobileToast(
+    message: Binding<String?>,
+    tone: Tone = .neutral,
+    icon: IconName? = nil,
+    duration: Double = 2.0,
+    action: FeedbackAction? = nil
+  ) -> some View {
+    mobileToast(
+      message: message.wrappedValue,
+      tone: tone,
+      icon: icon,
+      duration: duration,
+      action: action,
+      onDismiss: { message.wrappedValue = nil }
+    )
+  }
+}
 #endif
