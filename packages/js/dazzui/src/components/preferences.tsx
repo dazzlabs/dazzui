@@ -159,6 +159,8 @@ export function PreferenceGroup({
 
 export type PreferenceRowAlign = 'center' | 'top'
 
+export type PreferenceRowLayout = 'auto' | 'row' | 'stack'
+
 export interface PreferenceRowProps extends Omit<
   ComponentPropsWithoutRef<'div'>,
   'title' | 'onClick'
@@ -170,6 +172,15 @@ export interface PreferenceRowProps extends Omit<
   icon?: ReactNode
   /** Vertical alignment of the leading, text, and trailing columns. */
   align?: PreferenceRowAlign
+  /**
+   * Controls how trailing form controls arrange relative to the text block:
+   * `'auto'` (default) keeps them inline and stacks wide form controls below
+   * the text inside narrow sections, `'row'` always stays horizontal, and
+   * `'stack'` always places the trailing slot below the text.
+   */
+  layout?: PreferenceRowLayout
+  /** Allows long or localized titles to wrap onto multiple lines instead of ellipsizing. */
+  wrapTitle?: boolean
   /** Renders the row as an interactive link with a trailing disclosure chevron. */
   href?: string
   /** Link target when `href` is set. */
@@ -177,8 +188,9 @@ export interface PreferenceRowProps extends Omit<
   /** Link rel when `href` is set. */
   rel?: string
   /**
-   * Makes the row open something. It becomes a button and grows the hover wash
-   * that says so; rows that only carry a control leave this off and stay inert.
+   * Makes the row open something. A dedicated primary `<button>` / `<a>`
+   * trigger handles the row action while keeping trailing interactive controls
+   * (`Switch`, `IconButton`, etc.) as valid siblings with zero nested buttons.
    */
   onOpen?: () => void
   tint?: Tint
@@ -190,6 +202,8 @@ export function PreferenceRow({
   subtitle,
   icon,
   align = 'center',
+  layout = 'auto',
+  wrapTitle = false,
   href,
   target,
   rel,
@@ -200,7 +214,7 @@ export function PreferenceRow({
   ...props
 }: PreferenceRowProps) {
   const interactive = Boolean(onOpen || href)
-  const body = (
+  const lead = (
     <>
       {icon ? <span className="dz-preference-row__icon">{icon}</span> : null}
       <div className="dz-preference-row__text">
@@ -209,56 +223,50 @@ export function PreferenceRow({
           <span className="dz-preference-row__subtitle">{subtitle}</span>
         ) : null}
       </div>
-      {children || interactive ? (
-        <div className="dz-preference-row__trailing">
-          {children}
-          {interactive ? <span aria-hidden>›</span> : null}
-        </div>
-      ) : null}
     </>
   )
-
-  if (href) {
-    return (
-      <a
-        href={href}
-        target={target}
-        rel={rel}
-        data-align={align === 'top' ? 'top' : undefined}
-        data-interactive="true"
-        data-tint={tint}
-        className={cx('dz-preference-row', className)}
-        onClick={onOpen}
-      >
-        {body}
-      </a>
-    )
-  }
-
-  if (onOpen) {
-    return (
-      <button
-        type="button"
-        data-align={align === 'top' ? 'top' : undefined}
-        data-interactive="true"
-        data-tint={tint}
-        className={cx('dz-preference-row', className)}
-        onClick={onOpen}
-      >
-        {body}
-      </button>
-    )
-  }
 
   return (
     <div
       data-align={align === 'top' ? 'top' : undefined}
-      data-interactive="false"
+      data-layout={layout === 'auto' ? undefined : layout}
+      data-wrap-title={wrapTitle ? 'true' : undefined}
+      data-interactive={interactive ? 'true' : 'false'}
       data-tint={tint}
       className={cx('dz-preference-row', className)}
       {...props}
     >
-      {body}
+      {href ? (
+        <a
+          href={href}
+          target={target}
+          rel={rel}
+          className="dz-preference-row__action"
+          onClick={onOpen}
+        >
+          {lead}
+        </a>
+      ) : onOpen ? (
+        <button
+          type="button"
+          className="dz-preference-row__action"
+          onClick={onOpen}
+        >
+          {lead}
+        </button>
+      ) : (
+        lead
+      )}
+      {children || interactive ? (
+        <div className="dz-preference-row__trailing">
+          {children}
+          {interactive ? (
+            <span className="dz-preference-row__chevron" aria-hidden>
+              ›
+            </span>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   )
 }
