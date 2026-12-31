@@ -11,7 +11,11 @@ import type { Story } from '../lib/story'
 
 export const portable = false
 
-function Rename({ doubleClick = false, disabled = false }) {
+function Rename({
+  doubleClick = false,
+  disabled = false,
+  showEditIcon = false,
+}) {
   const [value, setValue] = useState('Coastline')
   return (
     <div style={{ width: 220 }}>
@@ -21,6 +25,7 @@ function Rename({ doubleClick = false, disabled = false }) {
         doubleClick={doubleClick}
         commitOnBlur={!doubleClick}
         disabled={disabled}
+        showEditIcon={showEditIcon}
       />
     </div>
   )
@@ -58,6 +63,7 @@ export default {
       Demo: () => <Rename doubleClick />,
     },
     { title: 'Disabled', Demo: () => <Rename disabled /> },
+    { title: 'With edit icon', Demo: () => <Rename showEditIcon /> },
     { title: 'InputGroup with a method and action', Demo: Request },
     {
       title: 'InputGroup with a unit',

@@ -273,4 +273,33 @@ final class DesktopControlsTests: XCTestCase {
       Text(isTargeted ? "Release to drop" : "Drag here")
     }
   }
+
+  // MARK: - EditableText
+
+  func testEditableTextInitializersAndEditIconGlyph() {
+    let basic = EditableText(value: .constant("Coastline"))
+    XCTAssertFalse(basic.doubleClick)
+    XCTAssertTrue(basic.commitOnBlur)
+    XCTAssertTrue(basic.enabled)
+    XCTAssertFalse(basic.showEditIcon)
+
+    let withIcon = EditableText(
+      value: .constant("Coastline"),
+      doubleClick: true,
+      commitOnBlur: false,
+      enabled: false,
+      showEditIcon: true
+    )
+    XCTAssertTrue(withIcon.doubleClick)
+    XCTAssertFalse(withIcon.commitOnBlur)
+    XCTAssertFalse(withIcon.enabled)
+    XCTAssertTrue(withIcon.showEditIcon)
+
+    guard case .vector(let viewBox, let commands) = IconSet.default.glyph(for: .edit).storage else {
+      XCTFail("Expected Phosphor vector glyph for SystemIcon.edit")
+      return
+    }
+    XCTAssertEqual(viewBox, 256)
+    XCTAssertFalse(commands.isEmpty)
+  }
 }

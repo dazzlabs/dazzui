@@ -62,6 +62,9 @@ extension NativeStories {
       GalleryExample(title: "Disabled") {
         EditableTextDemo(doubleClick: false, enabled: false)
       },
+      GalleryExample(title: "With edit icon") {
+        EditableTextDemo(doubleClick: false, enabled: true, showEditIcon: true)
+      },
       GalleryExample(title: "InputGroup with a method and action") {
         InputGroupRequestDemo(methods: ["GET", "POST"], url: "https://example.org")
           .frame(width: 360)
@@ -311,6 +314,7 @@ private struct TimePickerDemo: View {
 private struct EditableTextDemo: View {
   let doubleClick: Bool
   let enabled: Bool
+  var showEditIcon: Bool = false
   @State private var value = "Coastline"
 
   var body: some View {
@@ -318,7 +322,8 @@ private struct EditableTextDemo: View {
       value: $value,
       doubleClick: doubleClick,
       commitOnBlur: !doubleClick,
-      enabled: enabled
+      enabled: enabled,
+      showEditIcon: showEditIcon
     )
     .frame(width: 220)
   }
