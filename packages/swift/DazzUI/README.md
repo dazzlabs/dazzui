@@ -150,6 +150,19 @@ Use `.theme(theme.scaled(to: 0.85))` to give a subtree its own absolute
 scale, even if the parent already uses 1.15. Passing 1, a nonpositive value
 or a nonfinite value restores the original sizing snapshot.
 
+## Multiline TextField
+
+`DazzUI.TextField` extends multiline editing across macOS, Windows and Linux using only `SwiftUI` and `NativeAPI`:
+
+- **`maxRows` / `maxLines`**: cap `autoGrow` at an upper row limit before transitioning to internal scrolling (clamped so `maxRows >= rows`).
+- **`submitOnReturn` & `submitOnMetaReturn`**: submit on plain Return (Shift+Return inserts a newline) or Cmd+Return / Ctrl+Return, always suppressed while `window.isTextComposing` is true so CJK IME candidate confirmation is never interrupted.
+- **`onEscape`**: handle Escape when focused and not composing.
+- **`focusToken` & `focused`**: move keyboard focus programmatically by incrementing `focusToken` or passing an external `@FocusState<Bool>.Binding`.
+- **`tabEscapesFocus` & `onTabEscape`**: let Tab / Shift+Tab leave a multiline editor without trapping keyboard focus while keeping Option/Alt+Tab available to insert a literal tab character.
+- **IME-aware placeholder**: hides the placeholder as soon as `window.isTextComposing` reports marked text, even before the SwiftUI text binding updates.
+- **`lineHeight`**: specify an explicit line height in points (falling back to `typeStyle?.lineHeight` and then `1.6x` prose leading) with half-leading vertical centering in each line box.
+- **`onPaste`**: intercept Cmd/Ctrl+V and window-level `textViewPasteRequested` events with `NativeAPI.Clipboard.shared`; return `true` to consume or `false` to fall through to default paste.
+
 ## File selection
 
 `FilePicker.pick()`, `FileTrigger` and `FileDropzone` now return paths as

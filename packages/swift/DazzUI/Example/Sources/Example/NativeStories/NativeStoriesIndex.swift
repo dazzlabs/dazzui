@@ -120,6 +120,23 @@ enum NativeStories {
         }
       ]
     ),
+    GalleryStoryExtension(
+      id: "text-field",
+      examples: [
+        GalleryExample(
+          title: "Auto-grow with maxRows and command submit",
+          note: "Grows from 2 to 5 rows before scrolling internally. Press Cmd/Ctrl+Return to submit, Escape to clear, or Tab to escape focus (Option/Alt+Tab inserts a tab)."
+        ) {
+          MultilineEditorDemo()
+        },
+        GalleryExample(
+          title: "Custom line height, borderless, focus & paste hook",
+          note: "Focuses via focusToken or external @FocusState, centers lines within custom lineHeight, and intercepts paste via NativeAPI.Clipboard."
+        ) {
+          BorderlessPasteEditorDemo()
+        },
+      ]
+    ),
   ]
 }
 

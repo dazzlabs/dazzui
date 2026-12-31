@@ -70,68 +70,239 @@ private struct ResizeCursor: ViewModifier {
 
 /// Let the input method handle candidate selection before editing commands.
 enum EditorCommand: Equatable {
-  case submit, cancel, erase, up, down
+  case submit, metaSubmit, cancel, erase, up, down, tab, backtab, insertTab, paste
 
   init?(_ action: RecordedShortcutAction, composing: Bool) {
     guard !composing else { return nil }
     switch action {
-    case .cancel: self = .cancel
-    case .clear: self = .erase
+    case .cancel:
+      self = .cancel
+    case .clear:
+      self = .erase
     case .recorded(let key):
-      guard key.modifiers.intersection([.meta, .alt, .shift, .ctrl]).isEmpty else { return nil }
+      let mods = key.modifiers.intersection([.meta, .alt, .shift, .ctrl])
       switch key.key {
-      case "return", "enter": self = .submit
-      case "up": self = .up
-      case "down": self = .down
-      default: return nil
+      case "return", "enter":
+        if mods.isEmpty {
+          self = .submit
+        } else if mods == .meta || mods == .ctrl {
+          self = .metaSubmit
+        } else {
+          return nil
+        }
+      case "up" where mods.isEmpty:
+        self = .up
+      case "down" where mods.isEmpty:
+        self = .down
+      case "tab":
+        if mods.isEmpty {
+          self = .tab
+        } else if mods == .shift {
+          self = .backtab
+        } else if mods == .alt {
+          self = .insertTab
+        } else {
+          return nil
+        }
+      case "backtab" where mods.isEmpty || mods == .shift:
+        self = .backtab
+      case "v" where mods == .meta || mods == .ctrl
+        || mods == [.meta, .shift] || mods == [.ctrl, .shift]
+        || mods == [.meta, .alt, .shift]:
+        self = .paste
+      default:
+        return nil
       }
-    case .other: return nil
+    case .other(_, let keyDown, let modifiers, let characters):
+      guard keyDown else { return nil }
+      let mods = modifiers.intersection([.meta, .alt, .shift, .ctrl])
+      if characters == "\u{19}", mods.isEmpty || mods == .shift {
+        self = .backtab
+      } else if characters == "\u{16}", mods == .ctrl || mods == [.ctrl, .shift] {
+        self = .paste
+      } else {
+        return nil
+      }
     }
   }
 }
 
 extension SwiftUI.View {
   func editorCommands(
-    active: Bool, handle: @escaping (EditorCommand) -> Bool
+    active: Bool,
+    composing: Binding<Bool>? = nil,
+    handle: @escaping (EditorCommand) -> Bool
   ) -> AnyView {
     AnyView(
       background {
-        if active { EditorCommandListener(handle: handle) }
+        if active {
+          EditorCommandListener(composing: composing, handle: handle)
+        }
       }
     )
   }
 }
 
+@MainActor
+private final class EditorWindowObserver: ObservableObject {
+  var action: ((EditorCommand) -> Bool)?
+  var onComposingChange: ((Bool) -> Void)?
+
+  private var observedWindow: NativeAPI.Window?
+  private var observedView: NativeAPI.View?
+  private var viewListenerId: ListenerId?
+  private var windowListenerId: ListenerId?
+  private var compositionTimer: RunLoopTimer?
+  private var syncPending = false
+  private var lastComposing = false
+
+  func start(in target: NativeAPI.Window?, tracksComposing: Bool) {
+    stop(resetComposing: false)
+    guard let target else {
+      publishComposing(false)
+      return
+    }
+    observedWindow = target
+    if let contentView = target.contentView {
+      observedView = contentView
+      viewListenerId = contentView.addListener { [weak self] event in
+        guard let self else { return }
+        switch event {
+        case .textViewPasteRequested(_, let request):
+          guard !target.isTextComposing, self.action?(.paste) == true else { return }
+          _ = request?.cancel()
+        case .key, .textFieldChanged, .textViewChanged, .focused, .blurred:
+          if tracksComposing {
+            self.scheduleComposingSync()
+          }
+        default:
+          break
+        }
+      }
+    }
+    windowListenerId = target.addListener { [weak self] event in
+      guard let self else { return }
+      switch event {
+      case .blurred, .resignedKey, .closed:
+        self.publishComposing(false)
+      default:
+        break
+      }
+    }
+    if tracksComposing {
+      publishComposing(target.isTextComposing)
+    }
+  }
+
+  func stop(resetComposing: Bool = true) {
+    compositionTimer?.invalidate()
+    compositionTimer = nil
+    syncPending = false
+    if let id = viewListenerId {
+      _ = observedView?.removeListener(id)
+      viewListenerId = nil
+    }
+    if let view = observedView {
+      observedView = nil
+      view.dispose()
+    }
+    if let id = windowListenerId {
+      _ = observedWindow?.removeListener(id)
+      windowListenerId = nil
+    }
+    observedWindow = nil
+    if resetComposing {
+      publishComposing(false)
+    }
+  }
+
+  func scheduleComposingSync() {
+    guard onComposingChange != nil, let target = observedWindow else { return }
+    publishComposing(target.isTextComposing)
+    guard !syncPending else { return }
+    syncPending = true
+    Task { @MainActor [weak self] in
+      guard let self else { return }
+      self.syncPending = false
+      guard let window = self.observedWindow else { return }
+      self.publishComposing(window.isTextComposing)
+    }
+  }
+
+  private func publishComposing(_ composing: Bool) {
+    if composing != lastComposing {
+      lastComposing = composing
+      onComposingChange?(composing)
+    }
+    if composing {
+      if compositionTimer == nil, onComposingChange != nil {
+        compositionTimer = RunLoopTimer(milliseconds: 100) { [weak self] in
+          guard let self, let window = self.observedWindow else { return }
+          self.publishComposing(window.isTextComposing)
+        }
+      }
+    } else if let timer = compositionTimer {
+      timer.invalidate()
+      compositionTimer = nil
+    }
+  }
+
+  deinit {
+    if let id = viewListenerId {
+      _ = observedView?.removeListener(id)
+    }
+    observedView?.dispose()
+    if let id = windowListenerId {
+      _ = observedWindow?.removeListener(id)
+    }
+  }
+}
+
 private struct EditorCommandListener: SwiftUI.View {
+  let composing: Binding<Bool>?
   let handle: (EditorCommand) -> Bool
   @Environment(\.dazzWindow) private var window
   @StateObject private var host = HostWindowAnchor()
   @StateObject private var recorder = WindowShortcutRecorder()
-
-  // Keep the listener stable as search results change on each keystroke.
-  private final class Handler {
-    var action: ((EditorCommand) -> Bool)?
-  }
-  @State private var handler = Handler()
+  @StateObject private var observer = EditorWindowObserver()
 
   var body: some SwiftUI.View {
     let target = host.window ?? window
-    let _ = handler.action = handle
+    let _ = observer.action = handle
+    let _ = observer.onComposingChange = composing.map { binding in
+      { value in
+        if binding.wrappedValue != value {
+          binding.wrappedValue = value
+        }
+      }
+    }
     SwiftUI.Color.clear
       .nativeWindowAnchor(host)
       .onAppear { listen(in: target ?? host.window ?? WindowInput.focusedWindow) }
       .onChange(of: target?.id) { _ in listen(in: target) }
       .onDisappear {
         recorder.stop()
-        handler.action = nil
+        observer.stop()
+        observer.action = nil
+        observer.onComposingChange = nil
       }
   }
 
   private func listen(in target: NativeAPI.Window?) {
-    guard let target else { recorder.stop(); return }
-    recorder.start(in: target, stopOnBlur: false) { [weak handler] action in
-      guard let command = EditorCommand(action, composing: target.isTextComposing),
-        handler?.action?(command) == true
+    guard let target else {
+      recorder.stop()
+      observer.stop()
+      return
+    }
+    let tracksComposing = composing != nil
+    observer.start(in: target, tracksComposing: tracksComposing)
+    recorder.start(in: target, stopOnBlur: false) { [weak observer] action in
+      let isComposing = target.isTextComposing
+      if tracksComposing {
+        observer?.scheduleComposingSync()
+      }
+      guard let command = EditorCommand(action, composing: isComposing),
+        observer?.action?(command) == true
       else { return .passThrough }
       return .consume
     }

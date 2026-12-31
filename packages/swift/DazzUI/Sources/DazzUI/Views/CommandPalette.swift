@@ -106,6 +106,7 @@ public struct CommandPalette: View {
         case .submit:
           if let active { choose(active) }
         case .cancel: close?()
+        default: return false
         }
         return true
       }
