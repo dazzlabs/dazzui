@@ -11,12 +11,8 @@ import {
   IconButton,
   Pagination,
   PreferenceRow,
-  PreferenceSection,
-  SegmentedControl,
-  Select,
   Switch,
   SystemIcon,
-  TextField,
 } from '../dist/index.js'
 
 const pkgRoot = resolve(import.meta.dirname, '..')
