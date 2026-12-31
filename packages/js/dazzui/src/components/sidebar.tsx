@@ -45,7 +45,16 @@ const KEYBOARD_SHORTCUT = 'b'
 
 export type SidebarSide = 'left' | 'right'
 
-export type SidebarVariant = 'sidebar' | 'floating' | 'inset'
+export type SidebarVariant = 'sidebar' | 'floating' | 'inset' | 'plain'
+
+function collapseQuery(breakpoint: number | string | undefined): string | null {
+  if (breakpoint === undefined) return null
+  if (typeof breakpoint === 'number') {
+    return breakpoint > 0 ? `(width < ${breakpoint}px)` : null
+  }
+  const trimmed = breakpoint.trim()
+  return trimmed ? `(width < ${trimmed})` : null
+}
 
 export type SidebarCollapsible = 'offcanvas' | 'icon' | 'none'
 
@@ -77,6 +86,11 @@ export interface SidebarProviderProps extends ComponentPropsWithoutRef<'div'> {
   /** Controlled: whether the collapsible sidebar inside is open. */
   open?: boolean
   onOpenChange?: (open: boolean) => void
+  /**
+   * Optional viewport breakpoint (number in px or CSS length such as `'48rem'`)
+   * below which the sidebar automatically collapses and above which it expands.
+   */
+  collapseBelow?: number | string
 }
 
 /**
@@ -88,6 +102,7 @@ export function SidebarProvider({
   defaultOpen = true,
   open: openProp,
   onOpenChange,
+  collapseBelow,
   className,
   children,
   ...props
@@ -104,6 +119,27 @@ export function SidebarProvider({
     },
     [openProp, onOpenChange]
   )
+
+  const setOpenRef = useRef(setOpen)
+  setOpenRef.current = setOpen
+
+  useEffect(() => {
+    const query = collapseQuery(collapseBelow)
+    if (
+      !query ||
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    ) {
+      return
+    }
+    const media = window.matchMedia(query)
+    if (media.matches) setOpenRef.current(false)
+    const onChange = (event: MediaQueryListEvent) => {
+      setOpenRef.current(!event.matches)
+    }
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [collapseBelow])
 
   const toggleSidebar = useCallback(() => setOpen(!open), [open, setOpen])
 
@@ -158,9 +194,16 @@ export interface SidebarProps extends ComponentPropsWithoutRef<'div'> {
   /**
    * `sidebar` runs the window's full height with a hairline on its inner
    * edge; `floating` is a card set in from the edge; `inset` is the ground
-   * the content sits raised on.
+   * the content sits raised on; `plain` is transparent and borderless for
+   * embedding directly inside a page or documentation layout.
    */
   variant?: SidebarVariant
+  /**
+   * Optional viewport breakpoint (number in px or CSS length such as `'48rem'`)
+   * below which the sidebar automatically collapses and above which it expands.
+   * Ignored when `collapsed` is controlled or `collapsible === 'none'`.
+   */
+  collapseBelow?: number | string
   /**
    * How it leaves. `offcanvas` slides out; `icon` narrows to a column of
    * glyphs, with the labels in tooltips; `none` stays — the second column
@@ -209,6 +252,7 @@ export function Sidebar({
   variant = 'sidebar',
   collapsible = 'offcanvas',
   collapsed,
+  collapseBelow,
   width,
   resizable = false,
   defaultWidth,
@@ -231,8 +275,29 @@ export function Sidebar({
   const initialMeasured = useRef<number | undefined>(defaultWidth)
   const [ownWidth, setOwnWidth] = useState<number | undefined>(defaultWidth)
   const [resizing, setResizing] = useState(false)
+  const sidebarSetOpenRef = useRef(sidebar.setOpen)
+  sidebarSetOpenRef.current = sidebar.setOpen
 
   useEffect(() => () => setProviderResizing?.(false), [setProviderResizing])
+
+  useEffect(() => {
+    if (collapsed !== undefined || collapsible === 'none') return
+    const query = collapseQuery(collapseBelow)
+    if (
+      !query ||
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    ) {
+      return
+    }
+    const media = window.matchMedia(query)
+    if (media.matches) sidebarSetOpenRef.current(false)
+    const onChange = (event: MediaQueryListEvent) => {
+      sidebarSetOpenRef.current(!event.matches)
+    }
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [collapseBelow, collapsed, collapsible])
 
   const state =
     collapsed === undefined

@@ -1,5 +1,6 @@
 import {
   Fragment,
+  type ReactElement,
   type ReactNode,
   useLayoutEffect,
   useRef,
@@ -16,11 +17,19 @@ export interface BreadcrumbItem {
   id: string
   label: string
   icon?: ReactNode
+  /** Optional link URL; renders a native `<a>` (or `renderLink`) via `Button`'s `render` prop. */
+  href?: string
+  /** Link target when `href` is set. */
+  target?: string
+  /** Link rel when `href` is set. */
+  rel?: string
 }
 
 export interface BreadcrumbProps {
   items: readonly BreadcrumbItem[]
-  onNavigate: (item: BreadcrumbItem) => void
+  onNavigate?: (item: BreadcrumbItem) => void
+  /** Custom link element factory (e.g. a router `<Link>`) for items carrying `href`. */
+  renderLink?: (item: BreadcrumbItem) => ReactElement
   separator?: ReactNode
   /** A canonical path when display labels are not path segments. */
   path?: string
@@ -35,6 +44,7 @@ export interface BreadcrumbProps {
 export function Breadcrumb({
   items,
   onNavigate,
+  renderLink,
   separator,
   path,
   onPathSubmit,
@@ -79,14 +89,23 @@ export function Breadcrumb({
   )
   const moreIcon = useIcon('moreHorizontal')
   function segment(item: BreadcrumbItem, measure = false) {
+    const linkElement =
+      !measure && item.href ? (
+        renderLink ? (
+          renderLink(item)
+        ) : (
+          <a href={item.href} target={item.target} rel={item.rel} />
+        )
+      ) : undefined
     return (
       <Button
         variant="plain"
         tint="neutral"
         size="small"
+        render={linkElement}
         aria-current={item === current ? 'page' : undefined}
         tabIndex={measure ? -1 : undefined}
-        onClick={measure ? undefined : () => onNavigate(item)}
+        onClick={measure || !onNavigate ? undefined : () => onNavigate(item)}
       >
         {item.icon}
         <span className="dz-breadcrumb__label">{item.label}</span>
@@ -153,7 +172,11 @@ export function Breadcrumb({
                 items={items.slice(1, -1).map(item => ({
                   label: item.label,
                   icon: item.icon,
-                  onSelect: () => onNavigate(item),
+                  onSelect: () => {
+                    if (onNavigate) onNavigate(item)
+                    else if (item.href && typeof window !== 'undefined')
+                      window.location.assign(item.href)
+                  },
                 }))}
               />
               {divider}

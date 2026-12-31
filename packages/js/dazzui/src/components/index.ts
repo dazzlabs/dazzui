@@ -3,6 +3,7 @@ export {
   AccordionItem,
   type AccordionItemProps,
   type AccordionProps,
+  type AccordionSize,
 } from './accordion'
 export { ActionBar, type ActionBarProps } from './action-bar'
 export {
@@ -242,6 +243,7 @@ export {
   type PreferenceDividerProps,
   PreferenceGroup,
   type PreferenceGroupProps,
+  type PreferenceReorderLabels,
   PreferenceRow,
   type PreferenceRowAlign,
   type PreferenceRowLayout,

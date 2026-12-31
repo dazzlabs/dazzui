@@ -170,6 +170,16 @@
   box-shadow: var(--shadow-sm);
 }
 
+/* Plain variant: transparent, borderless column embedded on the host surface. */
+.dz-sidebar[data-variant='plain'],
+.dz-sidebar[data-variant='plain'] .dz-sidebar__inner,
+.dz-sidebar[data-variant='plain'][data-collapsible='none'],
+.dz-sidebar[data-variant='plain'][data-side='left'][data-collapsible='none'],
+.dz-sidebar[data-variant='plain'][data-side='right'][data-collapsible='none'] {
+  background-color: transparent;
+  border-inline: 0;
+}
+
 /* The rail ------------------------------------------------------------------
  * The grab strip straddles the edge, because a one-pixel target is not a
  * target. Nothing is drawn there until it is hovered — then the edge lights.

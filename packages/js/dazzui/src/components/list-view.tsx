@@ -22,6 +22,17 @@ export interface ListViewProps<T> {
   empty?: ReactNode
   loading?: ReactNode
   followTail?: boolean
+  /**
+   * Enables drag-and-drop and keyboard (`Alt+ArrowUp` / `Alt+ArrowDown`)
+   * reordering. Receives the dragged/moved source item ID and target item ID.
+   */
+  onReorder?: (sourceId: string, targetId: string) => void
+  /** Custom live-region announcement after an item is reordered. */
+  reorderAnnouncement?: (
+    sourceId: string,
+    position: number,
+    total: number
+  ) => string
   tint?: Tint
   'aria-label': string
 }
@@ -48,6 +59,8 @@ export function GridList<T>({
   empty,
   loading,
   followTail = false,
+  onReorder,
+  reorderAnnouncement,
   tint = 'primary',
   'aria-label': label,
 }: GridListProps<T>) {
@@ -57,6 +70,9 @@ export function GridList<T>({
   const lastWindowSig = useRef('')
   const [focus, setFocus] = useState<string>()
   const [own, setOwn] = useState<string[]>([])
+  const [draggingId, setDraggingId] = useState<string | null>(null)
+  const [overId, setOverId] = useState<string | null>(null)
+  const [announcement, setAnnouncement] = useState('')
   const selection = useMemo(() => new Set(selected ?? own), [selected, own])
   const anchor = useRef<string | undefined>(undefined)
   const count = Math.max(1, Math.floor(columns))
@@ -182,6 +198,20 @@ export function GridList<T>({
     }
     return current + delta
   }
+  function announceReorder(sourceId: string, targetIndex: number) {
+    const position = targetIndex + 1
+    const message = reorderAnnouncement
+      ? reorderAnnouncement(sourceId, position, ids.length)
+      : `${sourceId} moved to position ${position} of ${ids.length}`
+    setAnnouncement(message)
+  }
+  const overPosition = useMemo<'before' | 'after' | null>(() => {
+    if (!draggingId || !overId || draggingId === overId) return null
+    const from = idToIndex.get(draggingId) ?? -1
+    const to = idToIndex.get(overId) ?? -1
+    if (from < 0 || to < 0) return null
+    return from < to ? 'after' : 'before'
+  }, [draggingId, overId, idToIndex])
   const visible = computeVisible(offset)
   lastWindowSig.current = visible
     .map(v => `${v.g.start}:${v.start}:${v.end}`)
@@ -214,6 +244,23 @@ export function GridList<T>({
       onKeyDown={e => {
         if (!items.length || e.target !== e.currentTarget) return
         const root = e.currentTarget
+        if (
+          onReorder &&
+          e.altKey &&
+          (e.key === 'ArrowUp' || e.key === 'ArrowDown')
+        ) {
+          const delta = e.key === 'ArrowUp' ? -count : count
+          const targetIndex = current + delta
+          if (targetIndex >= 0 && targetIndex < items.length) {
+            const sourceId = ids[current]!
+            const targetId = ids[targetIndex]!
+            e.preventDefault()
+            onReorder(sourceId, targetId)
+            setFocus(sourceId)
+            announceReorder(sourceId, targetIndex)
+          }
+          return
+        }
         let next = current
         switch (e.key) {
           case 'ArrowDown':
@@ -285,16 +332,81 @@ export function GridList<T>({
             >
               {items.slice(start, end).map((item, k) => {
                 const i = start + k
+                const id = ids[i]!
                 return (
                   <div
                     role="option"
-                    key={ids[i]}
+                    key={id}
                     id={prefix + i}
-                    aria-selected={selection.has(ids[i]!)}
+                    aria-selected={selection.has(id)}
                     aria-posinset={i + 1}
                     aria-setsize={items.length}
                     data-current={current === i}
+                    data-dragging={draggingId === id ? 'true' : undefined}
+                    data-drop-position={
+                      overId === id ? (overPosition ?? undefined) : undefined
+                    }
+                    draggable={onReorder ? true : undefined}
                     style={{ height: step }}
+                    onDragStart={
+                      onReorder
+                        ? e => {
+                            e.dataTransfer.effectAllowed = 'move'
+                            e.dataTransfer.setData('text/plain', id)
+                            setDraggingId(id)
+                            setOverId(null)
+                          }
+                        : undefined
+                    }
+                    onDragOver={
+                      onReorder
+                        ? e => {
+                            if (draggingId && draggingId !== id) {
+                              e.preventDefault()
+                              e.dataTransfer.dropEffect = 'move'
+                              if (overId !== id) setOverId(id)
+                            }
+                          }
+                        : undefined
+                    }
+                    onDragLeave={
+                      onReorder
+                        ? e => {
+                            if (
+                              overId === id &&
+                              !e.currentTarget.contains(
+                                e.relatedTarget as Node | null
+                              )
+                            ) {
+                              setOverId(null)
+                            }
+                          }
+                        : undefined
+                    }
+                    onDrop={
+                      onReorder
+                        ? e => {
+                            e.preventDefault()
+                            const sourceId =
+                              draggingId || e.dataTransfer.getData('text/plain')
+                            setDraggingId(null)
+                            setOverId(null)
+                            if (sourceId && sourceId !== id) {
+                              onReorder(sourceId, id)
+                              setFocus(sourceId)
+                              announceReorder(sourceId, i)
+                            }
+                          }
+                        : undefined
+                    }
+                    onDragEnd={
+                      onReorder
+                        ? () => {
+                            setDraggingId(null)
+                            setOverId(null)
+                          }
+                        : undefined
+                    }
                     onClick={e => {
                       ref.current?.focus({ preventScroll: true })
                       choose(i, e.shiftKey, e.ctrlKey || e.metaKey)
@@ -308,6 +420,16 @@ export function GridList<T>({
           </div>
         ))}
       </div>
+      {onReorder && (
+        <span
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="dz-list-view__sr-only"
+        >
+          {announcement}
+        </span>
+      )}
       {(loading ?? (!items.length ? empty : null)) != null && (
         <div
           className="dz-list-view__status"
