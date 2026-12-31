@@ -99,6 +99,34 @@ private struct CardBody<Content: SwiftUI.View>: SwiftUI.View {
       }
     } else {
       #if !os(macOS)
+      #if os(iOS) && compiler(>=6.2)
+      if #available(iOS 26.0, *) {
+        let shape = ConcentricRectangle(
+          corners: .concentric(minimum: .fixed(20)),
+          isUniform: true
+        )
+        inner
+          .padding(padding == .none ? 0 : 16)
+          .background(fill, in: shape)
+          .overlay {
+            shape.stroke(strokeColor, lineWidth: selected ? 4 : 2)
+          }
+          .clipShape(shape)
+          .shadow(color: .black.opacity(variant == .elevated ? 0.08 : 0), radius: 6, y: 2)
+          .contentShape(shape)
+      } else {
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        inner
+          .padding(padding == .none ? 0 : 16)
+          .background(fill, in: shape)
+          .overlay {
+            shape.strokeBorder(strokeColor, lineWidth: selected ? 2 : 1)
+          }
+          .clipShape(shape)
+          .shadow(color: .black.opacity(variant == .elevated ? 0.08 : 0), radius: 6, y: 2)
+          .contentShape(shape)
+      }
+      #else
       let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
       inner
         .padding(padding == .none ? 0 : 16)
@@ -109,6 +137,7 @@ private struct CardBody<Content: SwiftUI.View>: SwiftUI.View {
         .clipShape(shape)
         .shadow(color: .black.opacity(variant == .elevated ? 0.08 : 0), radius: 6, y: 2)
         .contentShape(shape)
+      #endif
       #else
       if variant == .tinted || padding == .none {
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)

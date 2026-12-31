@@ -728,4 +728,177 @@ final class UnifiedMobileTests: XCTestCase {
     let defaultStroke = ProgressIndicator("Ring", value: 0.5, size: 84)
     XCTAssertEqual(defaultStroke.resolvedLineWidth, 7)
   }
+
+  func testIssue105DetentFractionIconButtonSelectionIconBadgeAndSkeletonNormalization() {
+    // SheetDetent.fraction normalization & dedup
+    XCTAssertEqual(SheetDetent.fraction(0.01).clampedFraction, 0.1)
+    XCTAssertEqual(SheetDetent.fraction(1.5).clampedFraction, 1.0)
+    XCTAssertEqual(SheetDetent.fraction(.nan).clampedFraction, 0.5)
+    XCTAssertEqual(SheetDetent.fraction(0.65).clampedFraction, 0.65)
+    XCTAssertNil(SheetDetent.medium.clampedFraction)
+    XCTAssertNil(SheetDetent.large.clampedFraction)
+    XCTAssertTrue(SheetDetent.large.isLargeEquivalent)
+    XCTAssertTrue(SheetDetent.fraction(0.8).isLargeEquivalent)
+    XCTAssertFalse(SheetDetent.fraction(0.5).isLargeEquivalent)
+    XCTAssertEqual(
+      resolveMobileSheetDetents(detent: .fraction(0.4), detents: [.fraction(0.01), .fraction(0.1), .large]),
+      [.fraction(0.1), .large]
+    )
+    XCTAssertEqual(
+      resolveMobileSheetInitialDetent(detent: .fraction(0.05), detents: [.fraction(0.1), .large]),
+      .fraction(0.1)
+    )
+    XCTAssertEqual(SheetDragIndicator.allCases, [.automatic, .visible, .hidden])
+
+    // IconButton VectorGlyph + selection state
+    let customGlyph = VectorGlyph.fromPathCommands(
+      [.move(4, 4), .line(20, 4), .line(20, 20), .line(4, 20), .close],
+      viewBox: 24,
+      isStroked: false
+    )
+    let unselected = IconButton(glyph: customGlyph, accessibilityLabel: "Pin", variant: .borderless, tone: .neutral) {}
+    XCTAssertNil(unselected.icon)
+    XCTAssertEqual(unselected.glyph, customGlyph)
+    XCTAssertEqual(unselected.effectiveTone, .neutral)
+    XCTAssertEqual(unselected.effectiveVariant, .borderless)
+
+    let selectedDefault = IconButton(.star, accessibilityLabel: "Favorite", variant: .borderless, tone: .neutral, isSelected: true) {}
+    XCTAssertEqual(selectedDefault.effectiveTone, .accent)
+    XCTAssertEqual(selectedDefault.effectiveVariant, .tinted)
+
+    let selectedCustomTone = IconButton(
+      glyph: customGlyph,
+      accessibilityLabel: "Record",
+      variant: .circular,
+      tone: .neutral,
+      isSelected: true,
+      activeTone: .danger
+    ) {}
+    XCTAssertEqual(selectedCustomTone.effectiveTone, .danger)
+    XCTAssertEqual(selectedCustomTone.effectiveVariant, .circular)
+
+    // IconBadge metrics & ARGB normalization
+    let defaultBadge = IconBadge(.globe, tone: .info)
+    XCTAssertEqual(defaultBadge.size, 30)
+    XCTAssertEqual(defaultBadge.iconSize, 30 * 0.54, accuracy: 0.001)
+    XCTAssertEqual(defaultBadge.cornerRadius, 9, accuracy: 0.001)
+    XCTAssertEqual(IconBadge.normalizeARGB(0x2563EB), 0xFF2563EB)
+    XCTAssertEqual(IconBadge.normalizeARGB(0x802563EB), 0x802563EB)
+
+    // Skeleton line width clamping & defaults
+    let defaultSkeleton = Skeleton()
+    XCTAssertEqual(defaultSkeleton.lines, [0.94, 0.78, 0.52])
+    XCTAssertEqual(defaultSkeleton.resolvedCornerRadius, 7)
+
+    let clampedSkeleton = Skeleton(lines: [-0.2, 0.5, 2.5, .nan], lineHeight: 12, cornerRadius: 4)
+    XCTAssertEqual(clampedSkeleton.lines, [0.05, 0.5, 1.0, 0.75])
+    XCTAssertEqual(clampedSkeleton.resolvedCornerRadius, 4)
+
+    let emptySkeleton = Skeleton(lines: [])
+    XCTAssertEqual(emptySkeleton.lines, [0.94, 0.78, 0.52])
+
+    let fiveLines = Skeleton(lineCount: 5)
+    XCTAssertEqual(fiveLines.lines.count, 5)
+  }
+
+  #if canImport(SwiftUI)
+  private struct TestSheetItem: Identifiable {
+    let id: String
+    let title: String
+  }
+
+  @MainActor
+  func testIssue105SwiftUIControlsModifiersAndPaletteHighlightRender() throws {
+    // Palette highlight & highlightRule
+    for variant in ThemeVariant.allCases {
+      let limeLight = ThemeFamily.lime.palette(for: .light, variant: variant)
+      XCTAssertEqual(limeLight.highlight, limeLight.onAccent)
+      XCTAssertEqual(limeLight.highlightRule, limeLight.onAccent)
+
+      let cobaltLight = ThemeFamily.cobalt.palette(for: .light, variant: variant)
+      XCTAssertEqual(cobaltLight.highlight, cobaltLight.accent)
+      XCTAssertEqual(cobaltLight.highlightRule, cobaltLight.accent.opacity(0.44))
+
+      let cobaltDark = ThemeFamily.cobalt.palette(for: .dark, variant: variant)
+      XCTAssertEqual(cobaltDark.highlight, cobaltDark.accent)
+      XCTAssertEqual(cobaltDark.highlightRule, cobaltDark.accent.opacity(0.54))
+    }
+
+    // mobileGroupedList paints palette.grouped in non-iOS (#else) branch
+    let groupedCanvas = Color.clear
+      .frame(width: 40, height: 40)
+      .mobileGroupedList()
+      .mobileTheme(.cobalt, isDark: false, variant: .tinted)
+    let groupedImage = try XCTUnwrap(ImageRenderer(content: groupedCanvas).cgImage)
+    XCTAssertEqual(groupedImage.width, 40)
+    XCTAssertEqual(groupedImage.height, 40)
+    let dataProvider = try XCTUnwrap(groupedImage.dataProvider)
+    let bytes = try XCTUnwrap(dataProvider.data as Data?)
+    // Verify opaque alpha channel at center pixel (grouped background actually painted, not clear)
+    let centerOffset = ((20 * groupedImage.bytesPerRow) + (20 * 4))
+    XCTAssertGreaterThan(bytes[centerOffset + 3], 250)
+
+    let customGlyph = VectorGlyph.fromPathCommands(
+      [.move(4, 4), .line(20, 4), .line(20, 20), .line(4, 20), .close],
+      viewBox: 24,
+      isStroked: false
+    )
+    var presentedItem: TestSheetItem? = TestSheetItem(id: "s1", title: "Sheet Item")
+    let itemBinding = SwiftUI.Binding<TestSheetItem?>(
+      get: { presentedItem },
+      set: { presentedItem = $0 }
+    )
+    var toastText: String? = "Copied translation"
+    let toastBinding = SwiftUI.Binding<String?>(
+      get: { toastText },
+      set: { toastText = $0 }
+    )
+
+    let screen = VStack(alignment: .leading, spacing: 12) {
+      HStack(spacing: 10) {
+        IconBadge(.globe, tone: .info)
+        IconBadge(.mic, tone: .success, variant: .tinted)
+        IconBadge(glyph: customGlyph, background: .orange, foreground: .white, accessibilityLabel: "Custom")
+        IconBadge(.cloud, backgroundARGB: 0x2563EB, foregroundARGB: 0xFFFFFF)
+      }
+      HStack(spacing: 10) {
+        IconButton(glyph: customGlyph, accessibilityLabel: "Custom", variant: .borderless, isSelected: true) {}
+        IconButton(.starFilled, accessibilityLabel: "Favorite", variant: .tinted, isSelected: true, activeTone: .warning) {}
+      }
+      HStack(spacing: 10) {
+        Button("Glass") {}.mobileGlassButtonStyle()
+        Button("Prominent") {}.mobileGlassButtonStyle(prominent: true)
+        Button("Full Glass") {}.mobileButtonStyle(.glassProminent, fullWidth: true, shape: .rounded)
+      }
+      Card(variant: .filled) {
+        Skeleton(lines: [0.9, 0.7, 0.5])
+      }
+      .mobileConcentricClip(minimumRadius: 20)
+      .mobileScrollEdgeSoft()
+    }
+    .padding(16)
+    .mobileToast(message: "Standalone toast", tone: .success, icon: .checkCircle)
+    .mobileToast(message: toastBinding, tone: .info, icon: .info)
+    .mobileSheet(
+      item: itemBinding,
+      title: "Details",
+      detent: .fraction(0.65),
+      detents: [.fraction(0.45), .fraction(0.65), .large],
+      dragIndicator: .visible
+    ) { item in
+      Text(item.title)
+    }
+
+    for isDark in [false, true] {
+      let renderer = ImageRenderer(
+        content: screen
+          .mobileTheme(.lime, isDark: isDark, variant: .tinted)
+          .frame(width: 390, height: 520)
+      )
+      renderer.scale = 1.0
+      renderer.proposedSize = ProposedViewSize(width: 390, height: 520)
+      XCTAssertNotNil(renderer.cgImage)
+    }
+  }
+  #endif
 }

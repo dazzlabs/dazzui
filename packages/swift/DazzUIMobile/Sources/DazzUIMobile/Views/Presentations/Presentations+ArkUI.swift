@@ -22,7 +22,7 @@ private struct ArkUISheetHost<Base: View, SheetContent: View>: View {
     SwiftArkUI.Sheet(
       isPresented: isPresented,
       presentationToken: presentationToken,
-      detent: detent == .large ? .large : .medium,
+      detent: detent.isLargeEquivalent ? .large : .medium,
       title: title,
       onDismiss: {
         guard !isDismissDisabled else { return }
@@ -150,6 +150,7 @@ public extension View {
     title: String? = nil,
     detent: SheetDetent = .medium,
     detents: [SheetDetent]? = nil,
+    dragIndicator: SheetDragIndicator = .automatic,
     isDismissDisabled: Bool = false,
     scrollable: Bool = true,
     closeAction: SheetAction? = nil,
@@ -158,6 +159,7 @@ public extension View {
     @ViewBuilder content: @escaping () -> SheetContent
   ) -> some View {
     let initialDetent = resolveMobileSheetInitialDetent(detent: detent, detents: detents)
+    _ = dragIndicator
     return ArkUISheetHost(
       base: self,
       isPresented: isPresented,
@@ -171,6 +173,49 @@ public extension View {
       onDismiss: onDismiss,
       sheetContent: content
     )
+  }
+
+  func mobileSheet<Item: Identifiable, SheetContent: View>(
+    item: Binding<Item?>,
+    presentationToken: Int = 0,
+    title: String? = nil,
+    detent: SheetDetent = .medium,
+    detents: [SheetDetent]? = nil,
+    dragIndicator: SheetDragIndicator = .automatic,
+    isDismissDisabled: Bool = false,
+    scrollable: Bool = true,
+    closeAction: SheetAction? = nil,
+    confirmAction: SheetAction? = nil,
+    onDismiss: (() -> Void)? = nil,
+    @ViewBuilder content: @escaping (Item) -> SheetContent
+  ) -> some View {
+    let presented = Binding<Bool>(
+      get: { item.wrappedValue != nil },
+      set: { next in
+        guard !next, !isDismissDisabled else { return }
+        item.wrappedValue = nil
+      }
+    )
+    return mobileSheet(
+      isPresented: presented,
+      presentationToken: presentationToken,
+      title: title,
+      detent: detent,
+      detents: detents,
+      dragIndicator: dragIndicator,
+      isDismissDisabled: isDismissDisabled,
+      scrollable: scrollable,
+      closeAction: closeAction,
+      confirmAction: confirmAction,
+      onDismiss: {
+        item.wrappedValue = nil
+        onDismiss?()
+      }
+    ) {
+      if let value = item.wrappedValue {
+        content(value)
+      }
+    }
   }
 
   func mobileAlert(

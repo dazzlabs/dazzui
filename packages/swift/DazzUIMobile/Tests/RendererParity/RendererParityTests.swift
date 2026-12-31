@@ -2290,4 +2290,161 @@ final class RendererParityTests: XCTestCase {
     XCTAssertNil(testFilledCustomGlyph.templateImage(pointSize: .nan, scale: 2))
     XCTAssertNil(testFilledCustomGlyph.templateImage(pointSize: 20, scale: .infinity))
   }
+
+  private struct ParitySheetItem: Identifiable {
+    let id: String
+    let label: String
+  }
+
+  func testIssue105SheetItemIconBadgeIconButtonSelectionGlassToastAndSkeleton() throws {
+    var activeItem: ParitySheetItem? = ParitySheetItem(id: "detail", label: "Item Sheet Body")
+    var dismissed = 0
+    let itemBinding = DazzUIMobile.Binding<ParitySheetItem?>(
+      get: { activeItem },
+      set: { activeItem = $0 }
+    )
+    var boundToast: String? = "Bound toast"
+    let toastBinding = DazzUIMobile.Binding<String?>(
+      get: { boundToast },
+      set: { boundToast = $0 }
+    )
+
+    let rootView = DazzUIMobile.VStack(spacing: 12) {
+      DazzUIMobile.HStack(spacing: 8) {
+        DazzUIMobile.IconBadge(.globe, tone: .info, accessibilityLabel: "Globe")
+        DazzUIMobile.IconBadge(
+          glyph: testFilledCustomGlyph,
+          variant: .tinted,
+          size: 32,
+          backgroundARGB: 0x2563EB,
+          foregroundARGB: 0xFFFFFF,
+          accessibilityLabel: "CustomBadge"
+        )
+      }
+      DazzUIMobile.HStack(spacing: 8) {
+        DazzUIMobile.IconButton(
+          glyph: testStrokedCustomGlyph,
+          accessibilityLabel: "SelectedGlyph",
+          variant: .borderless,
+          tone: .neutral,
+          isSelected: true
+        ) {}
+        DazzUIMobile.IconButton(
+          .mic,
+          accessibilityLabel: "ActiveMic",
+          variant: .circular,
+          tone: .neutral,
+          isSelected: true,
+          activeTone: .danger
+        ) {}
+      }
+      DazzUIMobile.HStack(spacing: 8) {
+        DazzUIMobile.Button("Glass") {}.mobileButtonStyle(.glass)
+        DazzUIMobile.Button("Prominent") {}.mobileButtonStyle(.glassProminent)
+      }
+      DazzUIMobile.Skeleton(lines: [0.9, 0.7, 0.5], lineHeight: 12)
+    }
+    .mobileToast(message: "Saved", tone: .success, icon: .checkCircle)
+    .mobileToast(message: toastBinding, tone: .info, icon: .info)
+    .mobileSheet(
+      item: itemBinding,
+      title: "Inspector",
+      detent: .fraction(0.85),
+      detents: [.fraction(0.5), .fraction(0.85)],
+      dragIndicator: .visible,
+      onDismiss: { dismissed += 1 }
+    ) { item in
+      DazzUIMobile.Text(item.label)
+    }
+    .mobileTheme(.cobalt, isDark: false, variant: .tinted)
+
+    #if DAZZ_PROBE_COMPOSE
+    let session = ComposeSession { rootView }
+    defer { session.close() }
+    let root = try XCTUnwrap(session.render().root)
+    XCTAssertTrue(root.contains("Item Sheet Body"))
+    XCTAssertTrue(root.contains("Saved"))
+    XCTAssertTrue(root.contains("Bound toast"))
+
+    let sheet = try XCTUnwrap(root.nodes(ComposeKindID.modalBottomSheet).first)
+    XCTAssertEqual(sheet.prop(ComposePropID.isPresented), .bool(true))
+    try sheet.send(ComposePropID.onDismiss, nil, to: session)
+    XCTAssertNil(activeItem)
+    XCTAssertEqual(dismissed, 1)
+
+    let iconButtons = root.nodes(ComposeKindID.iconButton)
+    XCTAssertGreaterThanOrEqual(iconButtons.count, 2)
+    // Borderless selected button elevates to .tonal; circular selected danger uses .filled
+    XCTAssertEqual(iconButtons[0].prop(ComposePropID.variant), .enumCode(SwiftCompose.IconButtonVariant.tonal.rawValue))
+    XCTAssertEqual(iconButtons[1].prop(ComposePropID.variant), .enumCode(SwiftCompose.IconButtonVariant.filled.rawValue))
+
+    let buttons = root.nodes(ComposeKindID.button)
+    let glassBtn = try XCTUnwrap(buttons.first { $0.contains("Glass") })
+    let prominentBtn = try XCTUnwrap(buttons.first { $0.contains("Prominent") })
+    XCTAssertEqual(glassBtn.prop(ComposePropID.variant), .enumCode(SwiftCompose.ButtonVariant.tonal.rawValue))
+    XCTAssertEqual(prominentBtn.prop(ComposePropID.variant), .enumCode(SwiftCompose.ButtonVariant.filled.rawValue))
+
+    let customBadgeBox = root.nodes(ComposeKindID.box).first { box in
+      box.modifiers.contains { $0.modifierId == ComposeModifierID.background && $0.args == [.color(0xFF2563EB)] }
+    }
+    XCTAssertNotNil(customBadgeBox)
+
+    let skeletonSpacers = root.nodes(ComposeKindID.spacer).filter { spacer in
+      spacer.modifiers.contains { $0.modifierId == ComposeModifierID.height && $0.args == [.double(12)] }
+    }
+    XCTAssertEqual(skeletonSpacers.count, 3)
+
+    // Empty / nil toast renders cleanly without extra Toast text.
+    let emptyToastSession = ComposeSession {
+      DazzUIMobile.Text("OnlyBase").mobileToast(message: nil, tone: .success, icon: .check)
+    }
+    defer { emptyToastSession.close() }
+    let emptyRoot = try XCTUnwrap(emptyToastSession.render().root)
+    XCTAssertTrue(emptyRoot.contains("OnlyBase"))
+    XCTAssertTrue(emptyRoot.nodes(ComposeKindID.vectorIcon).isEmpty)
+    #else
+    let session = ArkUISession { rootView }
+    defer { session.close() }
+    let root = try XCTUnwrap(session.render().root)
+    XCTAssertTrue(root.contains("Item Sheet Body"))
+    XCTAssertTrue(root.contains("Saved"))
+    XCTAssertTrue(root.contains("Bound toast"))
+
+    let sheet = try XCTUnwrap(root.nodes(ArkUIKindID.sheet).first)
+    XCTAssertEqual(sheet.prop(ArkUIPropID.isPresented), .bool(true))
+    XCTAssertEqual(sheet.prop(ArkUIPropID.detent), .enumCode(SwiftArkUI.SheetDetent.large.rawValue))
+    try sheet.send(ArkUIPropID.onDismiss, nil, to: session)
+    XCTAssertNil(activeItem)
+    XCTAssertEqual(dismissed, 1)
+
+    let iconButtons = root.nodes(ArkUIKindID.iconButton)
+    XCTAssertGreaterThanOrEqual(iconButtons.count, 2)
+    XCTAssertEqual(iconButtons[0].prop(ArkUIPropID.buttonStyle), .enumCode(SwiftArkUI.ButtonStyle.normal.rawValue))
+    XCTAssertEqual(iconButtons[1].prop(ArkUIPropID.buttonStyle), .enumCode(SwiftArkUI.ButtonStyle.emphasized.rawValue))
+
+    let buttons = root.nodes(ArkUIKindID.button)
+    let glassBtn = try XCTUnwrap(buttons.first { $0.contains("Glass") })
+    let prominentBtn = try XCTUnwrap(buttons.first { $0.contains("Prominent") })
+    XCTAssertEqual(glassBtn.prop(ArkUIPropID.buttonStyle), .enumCode(SwiftArkUI.ButtonStyle.normal.rawValue))
+    XCTAssertEqual(prominentBtn.prop(ArkUIPropID.buttonStyle), .enumCode(SwiftArkUI.ButtonStyle.emphasized.rawValue))
+
+    let customBadgeStack = root.nodes(ArkUIKindID.stack).first { stack in
+      stack.modifiers.contains { $0.modifierId == ArkUIModifierID.backgroundColor && $0.args == [.color(0xFF2563EB)] }
+    }
+    XCTAssertNotNil(customBadgeStack)
+
+    let skeletonBars = root.nodes(ArkUIKindID.row).filter { row in
+      row.modifiers.contains { $0.modifierId == ArkUIModifierID.height && $0.args == [.double(12)] }
+    }
+    XCTAssertEqual(skeletonBars.count, 3)
+
+    let emptyToastSession = ArkUISession {
+      DazzUIMobile.Text("OnlyBase").mobileToast(message: "", tone: .success, icon: .check)
+    }
+    defer { emptyToastSession.close() }
+    let emptyRoot = try XCTUnwrap(emptyToastSession.render().root)
+    XCTAssertTrue(emptyRoot.contains("OnlyBase"))
+    XCTAssertTrue(emptyRoot.nodes(ArkUIKindID.vectorIcon).isEmpty)
+    #endif
+  }
 }

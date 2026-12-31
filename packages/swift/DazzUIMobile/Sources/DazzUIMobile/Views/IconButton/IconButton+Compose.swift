@@ -14,7 +14,7 @@ extension IconButton: View {
       modifier: resolved.modifier
     ) {
       composeVectorIcon(
-        icon,
+        resolvedGlyph(pack: context.iconPack),
         size: iconSize,
         tone: nil,
         description: accessibilityLabel,
@@ -42,26 +42,28 @@ extension IconButton: View {
     context: ComposeRenderContext,
     enabled: Bool
   ) -> (variant: SwiftCompose.IconButtonVariant, modifier: ComposeModifier, iconTint: UInt32?) {
+    let activeVariant = effectiveVariant
+    let resolvedTone = effectiveTone
     let (composeVariant, backgroundColor, iconTint): (SwiftCompose.IconButtonVariant, UInt32?, UInt32?) = {
-      switch variant {
+      switch activeVariant {
       case .circular:
-        if tone == .neutral {
+        if resolvedTone == .neutral {
           return (.outlined, nil, enabled ? context.surfaces.onSurface : nil)
         }
-        if tone == .accent {
+        if resolvedTone == .accent {
           return (.filled, nil, enabled ? context.scheme.onPrimary : nil)
         }
-        let solid = context.solidToneColors(for: tone)
+        let solid = context.solidToneColors(for: resolvedTone)
         return (.filled, enabled ? solid.container : nil, enabled ? solid.content : nil)
       case .tinted:
-        if tone == .accent {
+        if resolvedTone == .accent {
           return (.tonal, nil, enabled ? context.surfaces.onSecondaryContainer : nil)
         }
-        let tinted = context.tintedColors(for: tone)
+        let tinted = context.tintedColors(for: resolvedTone)
         return (.tonal, enabled ? tinted.container : nil, enabled ? tinted.content : nil)
       case .borderless:
         let tint: UInt32? = enabled
-          ? (tone == .neutral ? context.surfaces.onSurface : context.toneColor(tone))
+          ? (resolvedTone == .neutral ? context.surfaces.onSurface : context.toneColor(resolvedTone))
           : nil
         return (.standard, nil, tint)
       }

@@ -14,7 +14,7 @@ extension IconButton: View {
       modifier: enabled ? modifier : modifier.opacity(0.4)
     ) {
       arkUIVectorIcon(
-        icon,
+        resolvedGlyph(pack: context.iconPack),
         size: iconSize,
         tone: nil,
         description: accessibilityLabel,
@@ -45,9 +45,11 @@ extension IconButton: View {
   ) -> (SwiftArkUI.ButtonStyle, ArkUIModifier, UInt32?) {
     let radius = size / 2
     let base = ArkUIModifier.empty.width(size).height(size)
-    switch variant {
+    let activeVariant = effectiveVariant
+    let resolvedTone = effectiveTone
+    switch activeVariant {
     case .circular:
-      if tone == .neutral {
+      if resolvedTone == .neutral {
         return (
           .normal,
           base
@@ -57,14 +59,14 @@ extension IconButton: View {
           enabled ? context.scheme.iconPrimary : nil
         )
       }
-      let solid = context.solidToneColors(for: tone)
+      let solid = context.solidToneColors(for: resolvedTone)
       return (
         .emphasized,
         base.backgroundColor(solid.container).borderRadius(radius),
         enabled ? solid.content : nil
       )
     case .tinted:
-      let tinted = context.tintedColors(for: tone)
+      let tinted = context.tintedColors(for: resolvedTone)
       return (
         .normal,
         base.backgroundColor(tinted.container).borderRadius(radius),
@@ -72,7 +74,7 @@ extension IconButton: View {
       )
     case .borderless:
       let tint: UInt32? = enabled
-        ? (tone == .neutral ? context.scheme.iconPrimary : context.toneColor(tone))
+        ? (resolvedTone == .neutral ? context.scheme.iconPrimary : context.toneColor(resolvedTone))
         : nil
       return (.textual, base, tint)
     }

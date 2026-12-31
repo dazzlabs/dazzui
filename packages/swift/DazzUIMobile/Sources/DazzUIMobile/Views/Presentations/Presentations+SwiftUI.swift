@@ -23,13 +23,32 @@ final class MobileDialogResponse {
 
 private extension SheetDetent {
   var swiftUIDetent: PresentationDetent {
-    self == .large ? .large : .medium
+    switch self {
+    case .medium:
+      return .medium
+    case .large:
+      return .large
+    case .fraction(let value):
+      let clamped = value.isFinite ? min(max(value, 0.1), 1.0) : 0.5
+      return .fraction(CGFloat(clamped))
+    }
+  }
+}
+
+private extension SheetDragIndicator {
+  var swiftUIVisibility: Visibility {
+    switch self {
+    case .automatic: return .automatic
+    case .visible: return .visible
+    case .hidden: return .hidden
+    }
   }
 }
 
 private struct MobileSheetContainer<SheetContent: SwiftUI.View>: SwiftUI.View {
   let title: String?
   let resolvedDetents: [SheetDetent]
+  let dragIndicator: SheetDragIndicator
   let isDismissDisabled: Bool
   let scrollable: Bool
   let closeAction: SheetAction?
@@ -42,6 +61,7 @@ private struct MobileSheetContainer<SheetContent: SwiftUI.View>: SwiftUI.View {
     title: String?,
     initialDetent: SheetDetent,
     resolvedDetents: [SheetDetent],
+    dragIndicator: SheetDragIndicator,
     isDismissDisabled: Bool,
     scrollable: Bool,
     closeAction: SheetAction?,
@@ -50,6 +70,7 @@ private struct MobileSheetContainer<SheetContent: SwiftUI.View>: SwiftUI.View {
   ) {
     self.title = title
     self.resolvedDetents = resolvedDetents
+    self.dragIndicator = dragIndicator
     self.isDismissDisabled = isDismissDisabled
     self.scrollable = scrollable
     self.closeAction = closeAction
@@ -83,6 +104,7 @@ private struct MobileSheetContainer<SheetContent: SwiftUI.View>: SwiftUI.View {
     }
     #if os(iOS) || os(macOS)
     .interactiveDismissDisabled(isDismissDisabled)
+    .presentationDragIndicator(dragIndicator.swiftUIVisibility)
     #endif
 
     if resolvedDetents.count > 1 {
@@ -102,6 +124,7 @@ private struct MobileSheetContainer<SheetContent: SwiftUI.View>: SwiftUI.View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
       }
+      .mobileScrollEdgeSoft()
     } else {
       content()
     }
@@ -145,13 +168,15 @@ private struct MobileSheetContainer<SheetContent: SwiftUI.View>: SwiftUI.View {
 }
 
 public extension SwiftUI.View {
-  /// Present a cross-platform native modal sheet with detent, scroll, dismiss-lock, and bar action support.
+  /// Present a cross-platform native modal sheet with detent, drag indicator,
+  /// scroll, dismiss-lock, and bar action support.
   func mobileSheet<SheetContent: SwiftUI.View>(
     isPresented: SwiftUI.Binding<Bool>,
     presentationToken: Int = 0,
     title: String? = nil,
     detent: SheetDetent = .medium,
     detents: [SheetDetent]? = nil,
+    dragIndicator: SheetDragIndicator = .automatic,
     isDismissDisabled: Bool = false,
     scrollable: Bool = true,
     closeAction: SheetAction? = nil,
@@ -174,12 +199,53 @@ public extension SwiftUI.View {
         title: title,
         initialDetent: initialDetent,
         resolvedDetents: resolvedDetents,
+        dragIndicator: dragIndicator,
         isDismissDisabled: isDismissDisabled,
         scrollable: scrollable,
         closeAction: closeAction,
         confirmAction: confirmAction,
         content: content
       )
+    }
+  }
+
+  /// Present a cross-platform native modal sheet bound to an optional identifiable `item`.
+  func mobileSheet<Item: Identifiable, SheetContent: SwiftUI.View>(
+    item: SwiftUI.Binding<Item?>,
+    presentationToken: Int = 0,
+    title: String? = nil,
+    detent: SheetDetent = .medium,
+    detents: [SheetDetent]? = nil,
+    dragIndicator: SheetDragIndicator = .automatic,
+    isDismissDisabled: Bool = false,
+    scrollable: Bool = true,
+    closeAction: SheetAction? = nil,
+    confirmAction: SheetAction? = nil,
+    onDismiss: (() -> Void)? = nil,
+    @SwiftUI.ViewBuilder content: @escaping (Item) -> SheetContent
+  ) -> some SwiftUI.View {
+    let itemBinding = SwiftUI.Binding<Item?>(
+      get: { item.wrappedValue },
+      set: { next in
+        if next == nil && isDismissDisabled { return }
+        item.wrappedValue = next
+      }
+    )
+    let resolvedDetents = resolveMobileSheetDetents(detent: detent, detents: detents)
+    let initialDetent = resolveMobileSheetInitialDetent(detent: detent, detents: detents)
+    return self.sheet(item: itemBinding, onDismiss: onDismiss) { presentedItem in
+      MobileSheetContainer(
+        title: title,
+        initialDetent: initialDetent,
+        resolvedDetents: resolvedDetents,
+        dragIndicator: dragIndicator,
+        isDismissDisabled: isDismissDisabled,
+        scrollable: scrollable,
+        closeAction: closeAction,
+        confirmAction: confirmAction
+      ) {
+        content(presentedItem)
+      }
     }
   }
 
