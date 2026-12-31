@@ -37,7 +37,9 @@ $example = Join-Path $packageRoot 'Example'
 $project = Join-Path $example 'Example.xcodeproj'
 $derivedData = Join-Path $example '.build/windows'
 
-& $swift run --package-path $env:CROSS_SWIFTUI_PATH xcodebuild `
+# Windows Git checkouts can store the core directory links as plain text.
+& (Join-Path $env:NATIVEAPI_SWIFT_PATH 'scripts/prepare-windows.ps1')
+& $swift run --build-system native --package-path $env:CROSS_SWIFTUI_PATH crossxcodebuild `
   -project $project `
   -scheme Example `
   -configuration $xcodeConfig `
@@ -58,4 +60,4 @@ if ($Smoke) {
   & $executable @launchArgs --smoke
   exit $LASTEXITCODE
 }
-Start-Process -FilePath $executable -ArgumentList $launchArgs -WorkingDirectory (Split-Path -Parent $executable) -WindowStyle Hidden | Out-Null
+Start-Process -FilePath $executable -ArgumentList $launchArgs -WorkingDirectory (Split-Path -Parent $executable)

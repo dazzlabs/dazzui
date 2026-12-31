@@ -549,11 +549,11 @@ private struct WindowChromeDemo: View {
           )
         }
       case .linux:
-        WindowToolbar(title: "Workspace", subtitle: "Linux CSD", draggable: false) {
+        WindowToolbar(title: "Workspace", subtitle: "Ubuntu", draggable: false) {
           Spacer()
         } trailing: {
           LinuxWindowControlButtons(
-            style: .gnome,
+            style: .ubuntu,
             isMaximized: false,
             isFocused: true,
             isFullScreen: false,

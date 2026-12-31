@@ -31,23 +31,28 @@ struct ContentView: View {
 `theme(_:)` scopes a token set to a subtree, the way React's `data-theme`
 attribute does. Themes are per-subtree, so several can sit on screen at once.
 
-## Windows through CrossSwiftUI
+## Desktop dependencies
 
-The complete `Example/` gallery builds directly from `Example/Example.xcodeproj`
-through [CrossSwiftUI](https://github.com/libnativeapi/crossswift)'s
-`xcodebuild` driver (`CrossXcodeBuild`). Windows compiles all shared DazzUI
-sources, generated tokens, and tree-shaken icons directly from upstream
-`microsoft/fluentui-system-icons`: 53 component stories, 192 preview/example
-scenes and 56 theme values. DazzUI components remain in this repository;
-CrossSwiftUI supplies generic SwiftUI layout, state, drawing, input and
-presentation APIs. `DazzUIMobile` is not exported on Windows.
+All three platforms build `Example/Example.xcodeproj` from local sources.
+macOS uses Xcode and Apple's SwiftUI. Windows and Linux use CrossSwift's
+`crossxcodebuild` driver. To reproduce the desktop gallery build, use these
+revisions in the directories selected by the environment variables below.
 
-Use local checkouts of [crossswift](https://github.com/libnativeapi/crossswift)
-and [nativeapi](https://github.com/libnativeapi/nativeapi). Initialize nativeapi's
-`core` submodule at the revision recorded in that checkout. The verified host uses
-Windows x64, Swift 6.4.2, Visual Studio C++ build tools and Windows SDK.
-Enable Developer Mode so the core source symlink can be prepared.
-From this repository's root:
+| Dependency | Revision | Path |
+| --- | --- | --- |
+| NativeAPI | [`996c5c90`](https://github.com/libnativeapi/nativeapi/commit/996c5c90157027047fd7cc5f71674871e2a56c77) | `NATIVEAPI_SWIFT_PATH` points to `nativeapi/bindings/swift` |
+| CrossSwift | [`55062e8`](https://github.com/crossswift/crossswift/commit/55062e8133a98e8dad4b9d88a08c08d791aaae09) | `CROSS_SWIFTUI_PATH` points to `crossswift` on Windows and Linux |
+
+Run `git submodule update --init core` in the NativeAPI checkout after
+selecting its revision. This checks out the matching core (`7d0f49a6`).
+By default the DazzUI package looks for `libnativeapi/nativeapi` alongside
+`dazzlabs/dazzui`.
+
+## Windows through CrossSwift
+
+Use Swift 6.4.2 or newer, Visual Studio C++ build tools and the Windows SDK.
+The launch script runs NativeAPI's `prepare-windows.ps1` to repair core
+links that Git checked out as text. Run these commands from the repository root.
 
 ```powershell
 $env:CROSS_SWIFTUI_PATH = 'C:/src/crossswift'
@@ -69,15 +74,13 @@ it does not subscribe to Windows text-size settings. DPI scaling is native.
 The compatibility layer draws text with Windows fonts, approximates shadows
 and supports basic rotation/scale/opacity/offset animations. See CrossSwiftUI's
 compatibility and divergence documents for details. Windows uses custom menus
-and in-window popovers. Native menus are available on all three desktop platforms;
-the system-sizing toggle remains macOS-only. Apple platforms use the Xcode build
-path, with NativeAPI supplying macOS menus.
+and in-window popovers by default. Native menus are available on all three
+desktop platforms.
 
-## Linux through CrossSwiftUI
+## Linux through CrossSwift
 
 `Example/Example.xcodeproj` builds the full SwiftUI library and gallery on Linux
-through CrossSwiftUI's `xcodebuild` driver (`CrossXcodeBuild`), tree-shaking
-upstream `microsoft/fluentui-system-icons` automatically. On an Omarchy machine,
+through `crossxcodebuild` with GTK 4 by default. On an Omarchy machine,
 `readOmarchyPalette`, `watchOmarchyPalette` and `OmarchyTheme` (or
 `.omarchyTheme(fallback:)`) read `$XDG_STATE_HOME/omarchy/current/` (falling
 back to `~/.config/omarchy/current/`) and `shell.toml`, derive the full token
@@ -216,12 +219,10 @@ rows currently omit SwiftUI icon slots. Searchable Combobox and Autocomplete
 suggestions, rich popovers and DateRangePicker calendars remain custom.
 Web, iOS and HarmonyOS retain custom menu presentation.
 
-The NativeAPI source package is required on all three desktop platforms. Set
-`NATIVEAPI_SWIFT_PATH` to `nativeapi/bindings/swift`; the default assumes sibling
-`dazzlabs/dazzui` and `libnativeapi/nativeapi` checkouts. Windows/Linux additionally need `CROSS_SWIFTUI_PATH` pointing to a CrossSwiftUI checkout that supplies
-`nativeWindow` and `onSecondaryClick`; `NativeAPI.RunLoopTimer` drives popup tracking
-across all three platforms. The example's theme panel offers **Use native menus** for
-live comparison.
+With the [desktop dependencies](#desktop-dependencies) in place, CrossSwift
+provides `nativeWindow` and `onSecondaryClick` on Windows and Linux.
+`NativeAPI.RunLoopTimer` drives popup tracking on all three platforms. The
+example's theme panel offers **Use native menus** for live comparison.
 
 Run `swift test --filter NativeMenuPositionTests` from this package on macOS to
 check the owning window and client offsets for trigger and context menus.

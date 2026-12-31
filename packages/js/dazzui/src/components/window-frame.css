@@ -402,7 +402,11 @@
   --dz-headerbar-inset: 12px;
   --dz-headerbar-gap: 12px;
   --dz-headerbar-button-size: 24px;
-  --dz-headerbar-button-background: var(--color-surface-subtle);
+  --dz-headerbar-button-background: color-mix(
+    in srgb,
+    currentColor 10%,
+    transparent
+  );
   --dz-headerbar-button-radius: 50%;
   /* Three of them, their gaps, and the inset they sit in. */
   --dz-window-controls-inset: 108px;
@@ -449,7 +453,11 @@
 }
 
 .dz-window-frame__headerbar > :enabled:hover {
-  background: color-mix(in srgb, currentColor 16%, transparent);
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.dz-window-frame__headerbar > :enabled:active {
+  background: color-mix(in srgb, currentColor 25%, transparent);
 }
 
 .dz-window-frame__headerbar > :disabled,
@@ -463,11 +471,45 @@
   stroke-width: 1.5;
 }
 
+.dz-window-frame__headerbar [data-glyph='yaru'],
 .dz-window-frame__headerbar [data-glyph='breeze'],
-.dz-window-frame[data-platform='kde']
+.dz-window-frame:is([data-platform='ubuntu'], [data-platform='kde'])
   .dz-window-frame__headerbar
   [data-glyph='adwaita'] {
   display: none;
+}
+
+.dz-window-frame[data-platform='ubuntu']
+  .dz-window-frame__headerbar
+  [data-glyph='yaru'] {
+  display: block;
+  stroke-width: 1;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+
+.dz-window-frame[data-platform='ubuntu']
+  .dz-window-frame__headerbar
+  > [data-control-kind='close']
+  [data-glyph='yaru'] {
+  stroke-width: 1.25;
+}
+
+.dz-window-frame[data-platform='gnome']
+  .dz-window-frame__headerbar
+  [data-glyph='adwaita'] {
+  stroke-width: 2;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+
+.dz-window-frame[data-platform='gnome']
+  .dz-window-frame__headerbar
+  > [data-control-kind='close']
+  [data-glyph='adwaita'] {
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .dz-window-frame[data-platform='kde']

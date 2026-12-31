@@ -383,10 +383,24 @@ public struct LinuxWindowControlButtons: View {
     }
   }
 
-  private var strokeWidth: CGFloat {
+  private func strokeStyle(for kind: LinuxWindowControlGlyph.Kind) -> StrokeStyle {
     switch style {
-    case .omarchy: return 1.25
-    case .ubuntu, .gnome, .kde: return 1.5
+    case .omarchy:
+      return StrokeStyle(lineWidth: 1.25, lineCap: .butt, lineJoin: .miter)
+    case .ubuntu:
+      // Yaru symbolic window icons use crisp 1px horizontal/vertical strokes
+      // and a ~1.25px diagonal stroke for the close cross, with sharp corners.
+      let width: CGFloat = kind == .close ? 1.25 : 1.0
+      return StrokeStyle(lineWidth: width, lineCap: .butt, lineJoin: .miter)
+    case .gnome:
+      // Adwaita symbolic window icons use bold 2px bars/squares and a bold
+      // rounded-cap close cross.
+      if kind == .close {
+        return StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round)
+      }
+      return StrokeStyle(lineWidth: 2.0, lineCap: .butt, lineJoin: .miter)
+    case .kde:
+      return StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round)
     }
   }
 
@@ -407,7 +421,7 @@ public struct LinuxWindowControlButtons: View {
       )
 
       LinuxWindowControlGlyph(kind: kind, style: style)
-        .stroke(foreground, lineWidth: strokeWidth)
+        .stroke(foreground, style: strokeStyle(for: kind))
         .frame(width: 16, height: 16)
         .frame(width: buttonSize, height: buttonSize)
         .background(background)
@@ -451,8 +465,8 @@ public struct LinuxWindowControlButtons: View {
       guard lit else { return .clear }
       return foreground.opacity(state.pressed ? 0.24 : 0.16)
     case .ubuntu, .gnome:
-      if !lit { return vars.colorSurfaceSubtle }
-      return foreground.opacity(state.pressed ? 0.24 : 0.16)
+      if !lit { return foreground.opacity(isFocused ? 0.10 : 0.06) }
+      return foreground.opacity(state.pressed ? 0.25 : 0.15)
     }
   }
 }
@@ -515,71 +529,46 @@ private struct LinuxWindowControlGlyph: Shape {
         path.move(to: CGPoint(x: x + 11.5, y: y + 4.5))
         path.addLine(to: CGPoint(x: x + 4.5, y: y + 11.5))
       }
-    case .ubuntu, .gnome:
+    case .ubuntu:
+      // Transcribed from Ubuntu Yaru's 16x16 symbolic window control icons:
+      // bottom-aligned 8px minimize bar, sharp 8x8 maximize square, layered
+      // sharp restore squares, and 8x8 diagonal close cross.
       switch kind {
       case .minimize:
-        path.move(to: CGPoint(x: x + 4.5, y: y + 8))
-        path.addLine(to: CGPoint(x: x + 11.5, y: y + 8))
+        path.move(to: CGPoint(x: x + 4, y: y + 10.5))
+        path.addLine(to: CGPoint(x: x + 12, y: y + 10.5))
       case .maximize:
-        Self.addRoundedRect(
-          CGRect(x: x + 4.75, y: y + 4.75, width: 6.5, height: 6.5), radius: 1, to: &path
-        )
+        path.addRect(CGRect(x: x + 4.5, y: y + 4.5, width: 7, height: 7))
       case .restore:
-        Self.addRoundedRect(
-          CGRect(x: x + 4.75, y: y + 6.25, width: 5.0, height: 5.0), radius: 0.8, to: &path
-        )
-        path.move(to: CGPoint(x: x + 6.75, y: y + 6.25))
-        path.addLine(to: CGPoint(x: x + 6.75, y: y + 4.75))
-        path.addLine(to: CGPoint(x: x + 11.25, y: y + 4.75))
-        path.addLine(to: CGPoint(x: x + 11.25, y: y + 9.25))
-        path.addLine(to: CGPoint(x: x + 9.75, y: y + 9.25))
+        path.addRect(CGRect(x: x + 4.5, y: y + 6.5, width: 5, height: 5))
+        path.move(to: CGPoint(x: x + 6.5, y: y + 6.0))
+        path.addLine(to: CGPoint(x: x + 6.5, y: y + 4.5))
+        path.addLine(to: CGPoint(x: x + 11.5, y: y + 4.5))
+        path.addLine(to: CGPoint(x: x + 11.5, y: y + 9.5))
+        path.addLine(to: CGPoint(x: x + 10.0, y: y + 9.5))
       case .close:
-        path.move(to: CGPoint(x: x + 5, y: y + 5))
-        path.addLine(to: CGPoint(x: x + 11, y: y + 11))
-        path.move(to: CGPoint(x: x + 11, y: y + 5))
-        path.addLine(to: CGPoint(x: x + 5, y: y + 11))
+        path.move(to: CGPoint(x: x + 4.5, y: y + 4.5))
+        path.addLine(to: CGPoint(x: x + 11.5, y: y + 11.5))
+        path.move(to: CGPoint(x: x + 11.5, y: y + 4.5))
+        path.addLine(to: CGPoint(x: x + 4.5, y: y + 11.5))
+      }
+    case .gnome:
+      // Transcribed from GNOME Adwaita's 16x16 symbolic window control icons.
+      switch kind {
+      case .minimize:
+        path.move(to: CGPoint(x: x + 4, y: y + 11))
+        path.addLine(to: CGPoint(x: x + 12, y: y + 11))
+      case .maximize:
+        path.addRect(CGRect(x: x + 5, y: y + 5, width: 6, height: 6))
+      case .restore:
+        path.addRect(CGRect(x: x + 6, y: y + 6, width: 4, height: 4))
+      case .close:
+        path.move(to: CGPoint(x: x + 4.75, y: y + 4.75))
+        path.addLine(to: CGPoint(x: x + 11.25, y: y + 11.25))
+        path.move(to: CGPoint(x: x + 11.25, y: y + 4.75))
+        path.addLine(to: CGPoint(x: x + 4.75, y: y + 11.25))
       }
     }
     return path
-  }
-
-  private static func addRoundedRect(_ rect: CGRect, radius: CGFloat, to path: inout Path) {
-    let r = min(radius, rect.width / 2, rect.height / 2)
-    guard r > 0 else {
-      path.addRect(rect)
-      return
-    }
-    let inset = r * (1 - 4.0 / 3.0 * (sqrt(2.0) - 1.0))
-    let x = rect.minX
-    let y = rect.minY
-    let midX = rect.midX
-    let right = rect.maxX
-    let bottom = rect.maxY
-    path.move(to: CGPoint(x: midX, y: y))
-    path.addLine(to: CGPoint(x: right - r, y: y))
-    path.addCurve(
-      to: CGPoint(x: right, y: y + r),
-      control1: CGPoint(x: right - inset, y: y),
-      control2: CGPoint(x: right, y: y + inset)
-    )
-    path.addLine(to: CGPoint(x: right, y: bottom - r))
-    path.addCurve(
-      to: CGPoint(x: right - r, y: bottom),
-      control1: CGPoint(x: right, y: bottom - inset),
-      control2: CGPoint(x: right - inset, y: bottom)
-    )
-    path.addLine(to: CGPoint(x: x + r, y: bottom))
-    path.addCurve(
-      to: CGPoint(x: x, y: bottom - r),
-      control1: CGPoint(x: x + inset, y: bottom),
-      control2: CGPoint(x: x, y: bottom - inset)
-    )
-    path.addLine(to: CGPoint(x: x, y: y + r))
-    path.addCurve(
-      to: CGPoint(x: x + r, y: y),
-      control1: CGPoint(x: x, y: y + inset),
-      control2: CGPoint(x: x + inset, y: y)
-    )
-    path.closeSubpath()
   }
 }

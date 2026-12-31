@@ -537,9 +537,10 @@ function CaptionButtons({
 }
 
 /**
- * Linux headerbar buttons: libadwaita's round ones on GNOME and Ubuntu,
- * Breeze's flat chevrons on KDE. The glyph set is picked in the stylesheet.
- * An action the window cannot take is left out of the headerbar, as CSD does.
+ * Linux headerbar buttons: Yaru's crisp 1px glyphs on Ubuntu, Adwaita's bold
+ * glyphs on GNOME, and Breeze's flat chevrons on KDE. The glyph set is picked
+ * in the stylesheet. An action the window cannot take is left out of the
+ * headerbar, as CSD does.
  */
 function HeaderbarButtons({
   controls,
@@ -555,8 +556,11 @@ function HeaderbarButtons({
     <div className="dz-window-frame__headerbar">
       {minimize && (
         <Control kind="minimize" state="enabled" onClick={onMinimize}>
+          <svg viewBox="0 0 16 16" aria-hidden data-glyph="yaru">
+            <path d="M4 10.5h8" />
+          </svg>
           <svg viewBox="0 0 16 16" aria-hidden data-glyph="adwaita">
-            <path d="M4.5 11.5h7" />
+            <path d="M4 11h8" />
           </svg>
           <svg viewBox="0 0 16 16" aria-hidden data-glyph="breeze">
             <path d="M4 6l4 4 4-4" />
@@ -565,8 +569,11 @@ function HeaderbarButtons({
       )}
       {maximize && (
         <Control kind="maximize" state="enabled" onClick={onMaximize}>
+          <svg viewBox="0 0 16 16" aria-hidden data-glyph="yaru">
+            <rect x="4.5" y="4.5" width="7" height="7" />
+          </svg>
           <svg viewBox="0 0 16 16" aria-hidden data-glyph="adwaita">
-            <rect x="4.5" y="4.5" width="7" height="7" rx="1" />
+            <rect x="5" y="5" width="6" height="6" />
           </svg>
           <svg viewBox="0 0 16 16" aria-hidden data-glyph="breeze">
             <path d="M4 10l4-4 4 4" />
@@ -575,8 +582,11 @@ function HeaderbarButtons({
       )}
       {close && (
         <Control kind="close" state="enabled" onClick={onClose}>
+          <svg viewBox="0 0 16 16" aria-hidden data-glyph="yaru">
+            <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
+          </svg>
           <svg viewBox="0 0 16 16" aria-hidden data-glyph="adwaita">
-            <path d="M5 5l6 6M11 5l-6 6" />
+            <path d="M4.75 4.75l6.5 6.5M11.25 4.75l-6.5 6.5" />
           </svg>
           <svg viewBox="0 0 16 16" aria-hidden data-glyph="breeze">
             <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />

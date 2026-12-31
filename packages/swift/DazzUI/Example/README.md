@@ -1,7 +1,8 @@
 # SwiftUI example
 
-The DazzUI example for SwiftUI, the counterpart of
-`packages/dart/dazzui/example`.
+The DazzUI SwiftUI gallery uses one Xcode project across all three desktops.
+Set up the [desktop dependencies](../README.md#desktop-dependencies) first.
+Run the commands below from this `Example/` directory.
 
 ## macOS
 
@@ -28,13 +29,6 @@ edit.
 The app resolves `DazzUI` by path, so it always builds the working copy
 beside it rather than a published version.
 
-The macOS build requires Xcode to process the icon catalog. Fluent's Swift
-package never
-declares its asset catalog as a resource, so SwiftPM alone leaves
-`Bundle.module` unsynthesised and fails to compile it. Xcode's build system
-processes the catalog, which is why the project exists. The package README has
-the detail.
-
 In the theme panel, **Scaling** switches the entire gallery between 85%,
 100% (default), 110% and 115%. The selection survives changes to palette, appearance
 and sizing mode while the window is open.
@@ -59,24 +53,30 @@ Pass `-glass` to start with it enabled. Try changing segments or dragging a
 range slider. The window background and layout stay the same. Reduce
 Transparency keeps the controls solid.
 
+## Windows
+
+Use the [Windows launch script](../README.md#windows-through-crossswift)
+to build the same scheme and open the gallery.
+
+```powershell
+..\scripts\run-windows.ps1
+```
+
 ## Linux
 
-The Gallery builds directly from `Example.xcodeproj` using CrossSwiftUI's
-`xcodebuild` driver (`CrossXcodeBuild`), which tree-shakes upstream
-`microsoft/fluentui-system-icons` automatically. It runs in GTK 3 on Wayland
-or X11. On an Omarchy machine it wears and follows the machine's current
+The gallery uses CrossSwift and NativeAPI with GTK 4 on Wayland or X11.
+On an Omarchy machine it follows the machine's current
 Omarchy theme and `shell.toml` sizes by default (offered under **This
 machine** in the theme panel) unless `-theme` is passed.
 
-Install Swift and the nativeapi build dependencies. On Ubuntu the packages are
-`pkg-config`, `libgtk-3-dev`, `libx11-dev` and `libxi-dev`; on Arch use
-`pkgconf`, `gtk3`, `libx11` and `libxi`. Clone nativeapi with its submodules.
-Set the package paths and run these commands in this directory.
+Install Swift and the development packages. On Ubuntu use `build-essential`,
+`pkg-config`, `libgtk-4-dev`, `libsqlite3-dev`, `libx11-dev` and `libxi-dev`.
+On Arch use `base-devel`, `pkgconf`, `gtk4`, `sqlite`, `libx11` and `libxi`.
 
 ```bash
 export CROSS_SWIFTUI_PATH=/path/to/crossswift
 export NATIVEAPI_SWIFT_PATH=/path/to/nativeapi/bindings/swift
-swift run --package-path "$CROSS_SWIFTUI_PATH" xcodebuild \
+swift run --package-path "$CROSS_SWIFTUI_PATH" crossxcodebuild \
   -project Example.xcodeproj -scheme Example -configuration Release \
   -derivedDataPath .build/linux CODE_SIGNING_ALLOWED=NO build
 .build/linux/Build/Products/Release/Example/Example -page calendar -theme cobalt-dark
@@ -159,17 +159,6 @@ cancellation in real AppKit tracking loops, keyboard dispatch, menubar switching
 mode changes and teardown. It also checks that native mode preserves trigger
 geometry and leaves Combobox and Autocomplete suggestions custom and editable.
 Run just these checks with `-only-testing:ExampleTests/MenuPresentationTests`.
-
-## Why it is a separate package
-
-The library must not carry an entry point, a window, or a dependency that only
-the example needs — the same reason the Flutter example is its own app
-rather than a target of `dazzui`.
-
-The build produces a plain executable rather than an app bundle, which
-launches without a dock presence and behind whatever window has focus. The
-`AppDelegate` asks for the regular activation policy, which is what brings it
-forward.
 
 ## Conformance
 
