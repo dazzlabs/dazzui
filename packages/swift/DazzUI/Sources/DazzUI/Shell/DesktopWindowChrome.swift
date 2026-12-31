@@ -2,24 +2,66 @@ import NativeAPI
 import SwiftUI
 
 /// Coordinates a custom desktop titlebar. Platforms with system-provided
-/// caption buttons keep their native window chrome.
+/// caption buttons (such as macOS) keep their native window chrome, while
+/// desktop-capable hosts whose `NativeAPI.Window.isCloseSupported()` is `true`
+/// (including Windows, Linux, and Web desktop mode) dynamically enable custom
+/// ``PlatformWindowCaptionButtons``.
 @MainActor
 public enum DesktopWindowChrome {
-  private static let style: DesktopChromeController.Style? = {
-    switch DeviceInfo.shared.platformDisplayName {
-    case "Windows": return .windows
-    case "Linux": return .linux(.detect())
-    default: return nil
-    }
-  }()
   private static var controllers: [WindowId: DesktopChromeController] = [:]
+
+  /// Resolves the custom window caption style for the active platform and
+  /// window capability set. Returns `nil` when native system controls are used
+  /// (macOS) or when closing windows is unsupported.
+  internal static func resolvedStyle(
+    platformDisplayName: String,
+    isCloseSupported: Bool,
+    linuxStyle: LinuxDesktopStyle? = nil,
+    detectLinuxStyle: () -> LinuxDesktopStyle = { LinuxDesktopStyle.detect() }
+  ) -> DesktopChromeController.Style? {
+    guard isCloseSupported else { return nil }
+    switch platformDisplayName {
+    case "macOS":
+      return nil
+    case "Windows":
+      return .windows
+    case "Linux":
+      return .linux(linuxStyle ?? detectLinuxStyle())
+    default:
+      if let linuxStyle {
+        return .linux(linuxStyle)
+      }
+      return .windows
+    }
+  }
+
+  private static func currentStyle(linuxStyle: LinuxDesktopStyle? = nil)
+    -> DesktopChromeController.Style?
+  {
+    resolvedStyle(
+      platformDisplayName: DeviceInfo.shared.platformDisplayName,
+      isCloseSupported: NativeAPI.Window.isCloseSupported(),
+      linuxStyle: linuxStyle
+    )
+  }
+
+  /// Whether the current host environment dynamically enables custom desktop
+  /// caption buttons via ``PlatformWindowCaptionButtons``.
+  public static var supportsCustomCaptionButtons: Bool {
+    currentStyle() != nil
+  }
 
   static var controller: DesktopChromeController? {
     controller(for: Application.shared.getPrimaryWindow())
   }
 
-  static func controller(for window: NativeAPI.Window?) -> DesktopChromeController? {
-    guard let style, let window, !window.isStatusBarWindow else { return nil }
+  static func controller(
+    for window: NativeAPI.Window?,
+    linuxStyle: LinuxDesktopStyle? = nil
+  ) -> DesktopChromeController? {
+    guard let style = currentStyle(linuxStyle: linuxStyle),
+      let window, !window.isStatusBarWindow
+    else { return nil }
     let id = window.id
     if let existing = controllers[id] { return existing }
     let chrome = DesktopChromeController(style: style)
@@ -37,7 +79,7 @@ public enum DesktopWindowChrome {
     linuxStyle: LinuxDesktopStyle? = nil
   ) {
     guard let target = window ?? Application.shared.getPrimaryWindow(),
-      let controller = controller(for: target)
+      let controller = controller(for: target, linuxStyle: linuxStyle)
     else { return }
     controller.attach(
       to: target, minimumSize: minimumSize, titlebarHeight: titlebarHeight, linuxStyle: linuxStyle)
@@ -186,7 +228,9 @@ final class DesktopChromeController {
   }
 }
 
-/// Custom caption buttons for Windows and Linux desktop windows.
+/// Custom caption buttons for desktop-capable windows (Windows, Linux, and
+/// other hosts such as Web desktop mode where `Window.isCloseSupported()` is
+/// true).
 public struct PlatformWindowCaptionButtons: SwiftUI.View {
   public var height: Double
   @Environment(\.dazzWindow) private var window
