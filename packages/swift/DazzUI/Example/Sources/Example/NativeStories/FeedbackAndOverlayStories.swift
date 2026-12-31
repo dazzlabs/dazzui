@@ -572,3 +572,58 @@ private struct GuidanceShortcutsDemo: View {
     }
   }
 #endif
+
+struct MultilineToastDemo: View {
+  var body: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      Toast(
+        "Accessibility permission is required to monitor global keyboard shortcuts. Open System Settings to grant access.",
+        tint: .warning,
+        multiline: true,
+        maxWidth: 360,
+        onDismiss: {}
+      )
+      Toast(
+        tint: .danger,
+        multiline: true,
+        maxWidth: 360,
+        onDismiss: {},
+        leading: { Icon(.warning) },
+        message: {
+          SwiftUI.Text(
+            "The request timed out after 30 seconds. Check your network proxy or retry with a smaller payload."
+          )
+        },
+        trailing: {
+          DazzUI.Button("Retry", size: .small, variant: .plain, tint: .danger) {}
+        }
+      )
+    }
+  }
+}
+
+struct WindowToastHostDemo: View {
+  @StateObject private var toaster = Toaster()
+
+  var body: some View {
+    HStack(spacing: 8) {
+      DazzUI.Button("Short notice", size: .small, variant: .normal) {
+        toaster.add(ToastOptions(title: "Saved changes", tint: .success, icon: .semantic(.check)))
+      }
+      DazzUI.Button("Multiline warning", size: .small, variant: .tinted, tint: .warning) {
+        toaster.add(
+          ToastOptions(
+            title: "Screen capture permission is not enabled for this host window. Grant permission and try again.",
+            tint: .warning,
+            icon: .semantic(.warning),
+            multiline: true
+          )
+        )
+      }
+      DazzUI.Button("Clear", size: .small, variant: .plain) {
+        toaster.close(nil)
+      }
+    }
+    .windowToastHost(toaster: toaster)
+  }
+}

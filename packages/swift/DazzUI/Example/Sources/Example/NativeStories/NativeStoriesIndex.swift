@@ -137,6 +137,23 @@ enum NativeStories {
         },
       ]
     ),
+    GalleryStoryExtension(
+      id: "toast",
+      examples: [
+        GalleryExample(
+          title: "Multiline wrapping",
+          note: "Long warning and danger messages wrap cleanly within maxWidth while short notices hug their natural width."
+        ) {
+          MultilineToastDemo()
+        },
+        GalleryExample(
+          title: "WindowToastHost (non-activating floating overlay)",
+          note: "Presents toasts in a floating NativeAPI.NativeOverlay with Escape dismissal, AccessibilityAnnouncement, and ToasterViewport fallback."
+        ) {
+          WindowToastHostDemo()
+        },
+      ]
+    ),
   ]
 }
 

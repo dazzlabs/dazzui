@@ -8,14 +8,18 @@ public enum ToastPlacement: String, CaseIterable, Sendable {
 
 /// A transient receipt for something that happened out of view.
 ///
-/// One line, no wrapping — anything needing a second sentence belongs in an
-/// ``Callout`` in the flow instead. Lifetime belongs to the host, so the
-/// system stays stateless, but the contract worth keeping is: a few seconds
-/// for a plain notice, longer when it carries an action, and a failure stays
-/// until it is dismissed.
+/// Single-line by default; set `multiline: true` to wrap longer warnings,
+/// permission notices, or error descriptions cleanly within `maxWidth`.
+/// Lifetime belongs to the host, so the system stays stateless, but the
+/// contract worth keeping is: a few seconds for a plain notice, longer when
+/// it carries an action, and a failure stays until it is dismissed.
 public struct Toast<Leading: View, Message: View, Trailing: View>: View {
   /// Which colour ramp the leading glyph is drawn from.
   public var tint: Tint
+  /// Allows the message to wrap across multiple lines within ``maxWidth``.
+  public var multiline: Bool
+  /// Optional width ceiling in points; defaults to `theme.vars.toastMaxWidth`.
+  public var maxWidth: CGFloat?
   /// Leading slot — a glyph, or a ``Spinner`` for work still in flight.
   @ViewBuilder public var leading: () -> Leading
   @ViewBuilder public var message: () -> Message
@@ -33,6 +37,8 @@ public struct Toast<Leading: View, Message: View, Trailing: View>: View {
 
   public init(
     tint: Tint = .neutral,
+    multiline: Bool = false,
+    maxWidth: CGFloat? = nil,
     onDismiss: (() -> Void)? = nil,
     dismissLabel: String = "Dismiss",
     @ViewBuilder leading: @escaping () -> Leading,
@@ -40,6 +46,8 @@ public struct Toast<Leading: View, Message: View, Trailing: View>: View {
     @ViewBuilder trailing: @escaping () -> Trailing
   ) {
     self.tint = tint
+    self.multiline = multiline
+    self.maxWidth = maxWidth
     self.onDismiss = onDismiss
     self.dismissLabel = dismissLabel
     self.leading = leading
@@ -47,23 +55,46 @@ public struct Toast<Leading: View, Message: View, Trailing: View>: View {
     self.trailing = trailing
   }
 
+  internal static func resolvedMaxWidth(_ explicit: CGFloat?, defaultMaxWidth: CGFloat) -> CGFloat {
+    if let explicit, explicit.isFinite, explicit > 0 {
+      return explicit
+    }
+    return defaultMaxWidth
+  }
+
   public var body: some View {
     let vars = theme.vars
     let hairline = vars.strokeHairline
+    let effectiveMaxWidth = Self.resolvedMaxWidth(maxWidth, defaultMaxWidth: vars.toastMaxWidth)
+    let multilineSpacing = max(
+      0,
+      vars.labelMedium.size * messageLeading - vars.labelMedium.naturalLineHeight
+    )
 
-    HStack(spacing: vars.spacing25) {
+    let row = HStack(alignment: multiline ? .top : .center, spacing: vars.spacing25) {
       leading()
         .environment(\.dazzIconSize, vars.iconMedium)
         .foregroundStyle(vars.ramp(tint)[600])
-      message()
-        .font(vars.labelMedium.font)
-        .lineLimit(1)
-        .truncationMode(.tail)
-        // Match the single CSS line box — the message sets its own 1.4
-        // leading rather than the label face's — before its padding.
-        .frame(height: vars.labelMedium.size * messageLeading)
-        .foregroundStyle(vars.colorContent)
-        .padding(.vertical, vars.spacing05)
+        .padding(.top, multiline ? vars.spacing05 : 0)
+      if multiline {
+        message()
+          .font(vars.labelMedium.font)
+          .lineSpacing(multilineSpacing)
+          .multilineTextAlignment(.leading)
+          .fixedSize(horizontal: false, vertical: true)
+          .foregroundStyle(vars.colorContent)
+          .padding(.vertical, vars.spacing05)
+      } else {
+        message()
+          .font(vars.labelMedium.font)
+          .lineLimit(1)
+          .truncationMode(.tail)
+          // Match the single CSS line box — the message sets its own 1.4
+          // leading rather than the label face's — before its padding.
+          .frame(height: vars.labelMedium.size * messageLeading)
+          .foregroundStyle(vars.colorContent)
+          .padding(.vertical, vars.spacing05)
+      }
       trailing()
         .surfaceMaterial(.standard)
         .environment(\.onControlGlass, glass)
@@ -75,39 +106,51 @@ public struct Toast<Leading: View, Message: View, Trailing: View>: View {
     // CSS's border participates in the box; our stroke is an overlay, so its
     // width is reserved in the inset instead — the same correction Button and
     // Badge make.
-    .padding(.vertical, vars.spacing15 + hairline)
+    .padding(.vertical, (multiline ? vars.spacing2 : vars.spacing15) + hairline)
     // Asymmetric on purpose: the text gets breathing room, the dismiss button
     // sits tight in the corner it lives in.
     .padding(.leading, vars.spacing3 + hairline)
-    .padding(.trailing, vars.spacing15 + hairline)
+    .padding(.trailing, (multiline ? vars.spacing2 : vars.spacing15) + hairline)
     // Both bounds are on the padded box, the way `box-sizing: border-box`
     // states them: the minimum height counts the padding rather than adding
     // to it, and the maximum width caps the whole toast rather than its text.
     .frame(minHeight: vars.spacing9)
-    .frame(maxWidth: vars.toastMaxWidth)
-    // `width: max-content` with that cap: the toast is as wide as what it
-    // holds, so the stack needs no magic width, and only a message past the
-    // cap truncates. A `maxWidth` frame alone would take whatever width it
-    // was offered, which in a viewport is all of it.
-    .fixedSize(horizontal: true, vertical: false)
-    .clipShape(RoundedRectangle(cornerRadius: vars.radiusBig, style: .circular))
-    .background {
-      #if os(macOS)
-        if #available(macOS 26, *), glass {
-          ControlGlass(radius: vars.radiusBig, tint: nil, interactive: false)
-        } else {
-          standardSurface
+
+    let sized = Group {
+      if multiline {
+        ToastMaxWidthLayout(maxWidth: effectiveMaxWidth) {
+          row
         }
-      #else
-        standardSurface
-      #endif
+      } else {
+        row
+          .frame(maxWidth: effectiveMaxWidth)
+          // `width: max-content` with that cap: the toast is as wide as what it
+          // holds, so the stack needs no magic width, and only a message past the
+          // cap truncates. A `maxWidth` frame alone would take whatever width it
+          // was offered, which in a viewport is all of it.
+          .fixedSize(horizontal: true, vertical: false)
+      }
     }
-    .opacity(landed ? 1 : 0)
-    .scaleEffect(landed ? 1 : entryScale)
-    .offset(y: landed ? 0 : entryRise)
-    .animation(entry, value: landed)
-    .onAppear { landed = true }
-    .accessibilityElement(children: .combine)
+
+    return sized
+      .clipShape(RoundedRectangle(cornerRadius: vars.radiusBig, style: .circular))
+      .background {
+        #if os(macOS)
+          if #available(macOS 26, *), glass {
+            ControlGlass(radius: vars.radiusBig, tint: nil, interactive: false)
+          } else {
+            standardSurface
+          }
+        #else
+          standardSurface
+        #endif
+      }
+      .opacity(landed ? 1 : 0)
+      .scaleEffect(landed ? 1 : entryScale)
+      .offset(y: landed ? 0 : entryRise)
+      .animation(entry, value: landed)
+      .onAppear { landed = true }
+      .accessibilityElement(children: .combine)
   }
 
   private var standardSurface: some View {
@@ -138,12 +181,16 @@ public extension Toast where Leading == EmptyView, Trailing == EmptyView {
   /// A toast that is only its message.
   init(
     tint: Tint = .neutral,
+    multiline: Bool = false,
+    maxWidth: CGFloat? = nil,
     onDismiss: (() -> Void)? = nil,
     dismissLabel: String = "Dismiss",
     @ViewBuilder message: @escaping () -> Message
   ) {
     self.init(
       tint: tint,
+      multiline: multiline,
+      maxWidth: maxWidth,
       onDismiss: onDismiss,
       dismissLabel: dismissLabel,
       leading: { EmptyView() },
@@ -159,14 +206,49 @@ where Leading == EmptyView, Message == Text, Trailing == EmptyView {
   init(
     _ text: String,
     tint: Tint = .neutral,
+    multiline: Bool = false,
+    maxWidth: CGFloat? = nil,
     onDismiss: (() -> Void)? = nil,
     dismissLabel: String = "Dismiss"
   ) {
     self.init(
       tint: tint,
+      multiline: multiline,
+      maxWidth: maxWidth,
       onDismiss: onDismiss,
       dismissLabel: dismissLabel,
       message: { Text(text) }
+    )
+  }
+}
+
+/// Fits a multiline toast snugly when its natural single-line width fits inside
+/// `maxWidth`, and wraps it cleanly at `maxWidth` when wider.
+private struct ToastMaxWidthLayout: Layout {
+  let maxWidth: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    guard let child = subviews.first else { return .zero }
+    let limit: CGFloat
+    if let proposedWidth = proposal.width, proposedWidth.isFinite, proposedWidth > 0 {
+      limit = min(proposedWidth, maxWidth)
+    } else {
+      limit = maxWidth
+    }
+    let natural = child.sizeThatFits(.unspecified)
+    if natural.width <= limit {
+      return natural
+    }
+    return child.sizeThatFits(ProposedViewSize(width: limit, height: nil))
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    subviews.first?.place(
+      at: bounds.origin,
+      anchor: .topLeading,
+      proposal: ProposedViewSize(width: bounds.width, height: bounds.height)
     )
   }
 }
@@ -273,6 +355,10 @@ public struct ToastOptions {
   public var loading: Bool
   /// Optional custom leading view (takes precedence over `icon` when provided).
   public var leading: AnyView?
+  /// Allows the toast message to wrap across multiple lines within ``maxWidth``.
+  public var multiline: Bool
+  /// Optional maximum width override in points.
+  public var maxWidth: CGFloat?
 
   public init(
     title: String,
@@ -282,7 +368,9 @@ public struct ToastOptions {
     timeout: Double? = nil,
     icon: IconGlyph? = nil,
     loading: Bool = false,
-    leading: (any View)? = nil
+    leading: (any View)? = nil,
+    multiline: Bool = false,
+    maxWidth: CGFloat? = nil
   ) {
     self.title = title
     self.tint = tint
@@ -292,6 +380,8 @@ public struct ToastOptions {
     self.icon = icon
     self.loading = loading
     self.leading = leading.map { AnyView($0) }
+    self.multiline = multiline
+    self.maxWidth = maxWidth
   }
 
   var resolvedTimeout: Double {
@@ -318,6 +408,7 @@ public final class Toaster: ObservableObject {
   }
 
   @Published public private(set) var toasts: [Raised] = []
+  internal var onToastsChange: (() -> Void)?
   private var next = 0
   private var timers: [Int: TimerState] = [:]
 
@@ -329,6 +420,7 @@ public final class Toaster: ObservableObject {
     let id = next
     next += 1
     toasts.append(Raised(id: id, options: options))
+    onToastsChange?()
     let timeout = options.resolvedTimeout
     if timeout.isFinite && timeout > 0 {
       startTimer(id: id, remaining: .seconds(timeout))
@@ -372,12 +464,14 @@ public final class Toaster: ObservableObject {
       timers[id]?.task?.cancel()
       timers.removeValue(forKey: id)
       toasts.removeAll { $0.id == id }
+      onToastsChange?()
     } else {
       for state in timers.values {
         state.task?.cancel()
       }
       timers.removeAll()
       toasts.removeAll()
+      onToastsChange?()
     }
   }
 
@@ -503,6 +597,8 @@ private struct ToasterStack: View {
           ForEach(toasts) { raised in
             Toast(
               tint: raised.options.tint,
+              multiline: raised.options.multiline,
+              maxWidth: raised.options.maxWidth,
               onDismiss: raised.options.dismissable ? { toaster.close(raised.id) } : nil,
               leading: {
                 if raised.options.loading {

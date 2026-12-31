@@ -163,6 +163,11 @@ or a nonfinite value restores the original sizing snapshot.
 - **`lineHeight`**: specify an explicit line height in points (falling back to `typeStyle?.lineHeight` and then `1.6x` prose leading) with half-leading vertical centering in each line box.
 - **`onPaste`**: intercept Cmd/Ctrl+V and window-level `textViewPasteRequested` events with `NativeAPI.Clipboard.shared`; return `true` to consume or `false` to fall through to default paste.
 
+## Multiline Toast & WindowToastHost
+
+- **`DazzUI.Toast(..., multiline: true, maxWidth: ...)`**: allows long warning, permission, or error notices to wrap cleanly across multiple lines while hugging short text to its natural single-line width (`ToastOptions` carries matching `multiline` and `maxWidth` fields).
+- **`DazzUI.WindowToastHost`**: hosts a `Toaster` in a non-activating floating `NativeAPI.NativeOverlay` that never steals focus from the parent window, tracks parent move/resize/close events, dismisses on `Escape` via `NativeAPI.WindowShortcutRecorder`, announces new toasts through `AccessibilityAnnouncement.post`, and falls back automatically to `ToasterViewport` when floating overlays are unavailable (such as Web / WASI).
+
 ## File selection
 
 `FilePicker.pick()`, `FileTrigger` and `FileDropzone` now return paths as
