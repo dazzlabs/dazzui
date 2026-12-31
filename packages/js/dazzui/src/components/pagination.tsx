@@ -1,8 +1,32 @@
 import { SystemIcon } from './icon'
-import { useState, type ComponentPropsWithoutRef } from 'react'
+import { useState, type ComponentPropsWithoutRef, type ReactNode } from 'react'
 import { cx } from '../lib/cx'
 import { Button } from './button'
 import { IconButton } from './icon-button'
+
+export interface PaginationLabels {
+  /** Accessible name for the `<nav>` landmark. Defaults to `'Pagination'`. */
+  navigation: string
+  /** Accessible name and tooltip for the previous-page button. Defaults to `'Previous page'`. */
+  previousPage: string
+  /** Accessible name and tooltip for the next-page button. Defaults to `'Next page'`. */
+  nextPage: string
+  /** Accessible name for each page button. Defaults to ``page => `Page ${page}` ``. */
+  page: (page: number) => string
+  /** Formatter for the optional `total` summary. Defaults to ``total => `${total} results` ``. */
+  total: (total: number) => ReactNode
+  /** Formatter for the compact page readout. Defaults to ``(page, pageCount) => `${page} / ${pageCount}` ``. */
+  compact: (page: number, pageCount: number) => ReactNode
+}
+
+const DEFAULT_LABELS: PaginationLabels = {
+  navigation: 'Pagination',
+  previousPage: 'Previous page',
+  nextPage: 'Next page',
+  page: value => `Page ${value}`,
+  total: count => `${count} results`,
+  compact: (current, last) => `${current} / ${last}`,
+}
 
 export interface PaginationProps extends ComponentPropsWithoutRef<'nav'> {
   pageCount: number
@@ -11,6 +35,8 @@ export interface PaginationProps extends ComponentPropsWithoutRef<'nav'> {
   onPageChange?: (page: number) => void
   total?: number
   compact?: boolean
+  /** Localized strings and formatters for navigation, controls, and counts. */
+  labels?: Partial<PaginationLabels>
 }
 
 function pages(last: number, current: number) {
@@ -25,6 +51,7 @@ export function Pagination({
   onPageChange,
   total,
   compact = false,
+  labels,
   className,
   ...props
 }: PaginationProps) {
@@ -32,6 +59,9 @@ export function Pagination({
   const last = Math.max(1, Math.trunc(pageCount) || 1)
   const current = Math.min(last, Math.max(1, Math.trunc(page ?? local) || 1))
   const visible = pages(last, current)
+  const resolvedLabels: PaginationLabels = labels
+    ? { ...DEFAULT_LABELS, ...labels }
+    : DEFAULT_LABELS
   function choose(value: number) {
     if (value === current) return
     if (page === undefined) setLocal(value)
@@ -39,23 +69,21 @@ export function Pagination({
   }
   return (
     <nav
-      aria-label="Pagination"
+      aria-label={resolvedLabels.navigation}
       {...props}
       className={cx('dz-pagination', className)}
     >
-      {total !== undefined && <span>{total} results</span>}
+      {total !== undefined && <span>{resolvedLabels.total(total)}</span>}
       <IconButton
         size="small"
-        label="Previous page"
+        label={resolvedLabels.previousPage}
         disabled={current === 1}
         onClick={() => choose(current - 1)}
       >
         <SystemIcon name="chevronLeft" />
       </IconButton>
       {compact ? (
-        <span aria-live="polite">
-          {current} / {last}
-        </span>
+        <span aria-live="polite">{resolvedLabels.compact(current, last)}</span>
       ) : (
         visible.map((value, index) => (
           <span key={value}>
@@ -64,7 +92,7 @@ export function Pagination({
             )}
             <Button
               size="small"
-              aria-label={'Page ' + value}
+              aria-label={resolvedLabels.page(value)}
               aria-current={current === value ? 'page' : undefined}
               variant={current === value ? 'tinted' : 'plain'}
               tint={current === value ? 'primary' : 'neutral'}
@@ -77,7 +105,7 @@ export function Pagination({
       )}
       <IconButton
         size="small"
-        label="Next page"
+        label={resolvedLabels.nextPage}
         disabled={current === last}
         onClick={() => choose(current + 1)}
       >

@@ -4,10 +4,23 @@ import { Button } from './button'
 import { Icon, useIcon } from './icon'
 import { IconButton } from './icon-button'
 
+export interface CopyButtonLabels {
+  /** Idle label and tooltip before copying. Defaults to `'Copy'`. */
+  copy: string
+  /** Feedback label and tooltip after copying. Defaults to `'Copied'`. */
+  copied: string
+}
+
 export interface CopyButtonProps {
   value: string
   showLabel?: boolean
   disabled?: boolean
+  /** Idle label and tooltip. Overrides `labels.copy`; defaults to `'Copy'`. */
+  label?: string
+  /** Feedback label and tooltip after copying. Overrides `labels.copied`; defaults to `'Copied'`. */
+  copiedLabel?: string
+  /** Localized idle and copied labels. */
+  labels?: Partial<CopyButtonLabels>
   /** A host clipboard bridge can replace the web API. Reject to decline. */
   writeText?: (text: string) => Promise<void>
   onCopyError?: (error: unknown) => void
@@ -16,6 +29,9 @@ export function CopyButton({
   value,
   showLabel,
   disabled,
+  label: labelProp,
+  copiedLabel: copiedLabelProp,
+  labels,
   writeText,
   onCopyError,
 }: CopyButtonProps) {
@@ -36,7 +52,9 @@ export function CopyButton({
     }
   }
   const copied = receipt?.value === value
-  const label = copied ? 'Copied' : 'Copy'
+  const copyText = labelProp ?? labels?.copy ?? 'Copy'
+  const copiedText = copiedLabelProp ?? labels?.copied ?? 'Copied'
+  const label = copied ? copiedText : copyText
   const Glyph = useIcon(copied ? 'check' : 'copy')
   return showLabel ? (
     <Button disabled={disabled} onClick={copy}>

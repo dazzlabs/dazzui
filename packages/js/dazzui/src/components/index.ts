@@ -60,7 +60,11 @@ export {
   type CheckboxProps,
   type CheckboxSize,
 } from './checkbox'
-export { CopyButton, type CopyButtonProps } from './copy-button'
+export {
+  CopyButton,
+  type CopyButtonLabels,
+  type CopyButtonProps,
+} from './copy-button'
 export { Code, CodeBlock, type CodeBlockProps, type CodeProps } from './code'
 export {
   CommandPalette,
@@ -222,7 +226,11 @@ export {
 } from './notification-center'
 export { NumberField, type NumberFieldProps } from './number-field'
 export { OptionCard, type OptionCardProps } from './option-card'
-export { Pagination, type PaginationProps } from './pagination'
+export {
+  Pagination,
+  type PaginationLabels,
+  type PaginationProps,
+} from './pagination'
 export { OtpField, type OtpFieldProps } from './otp-field'
 export { PasswordField, type PasswordFieldProps } from './password-field'
 export { PillTabs, type PillTabItem, type PillTabsProps } from './pill-tabs'
@@ -236,6 +244,7 @@ export {
   type PreferenceGroupProps,
   PreferenceRow,
   type PreferenceRowAlign,
+  type PreferenceRowLayout,
   type PreferenceRowProps,
   Preferences,
   type PreferencesProps,

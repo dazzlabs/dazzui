@@ -49,6 +49,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--preferences-row-gap);
+  container-type: inline-size;
+  container-name: dz-preference-section;
 }
 
 /* Keep plain sections aligned with grouped sections in the same column. */
@@ -194,12 +196,17 @@
   align-items: flex-start;
 }
 
+.dz-preference-row[data-align='top'] > .dz-preference-row__action {
+  align-items: flex-start;
+}
+
 .dz-preference-row[data-align='top'] .dz-preference-row__icon,
 .dz-preference-row[data-align='top'] .dz-preference-row__trailing {
   padding-block-start: var(--preferences-row-padding);
 }
 
 .dz-preference-row[data-interactive='true'] {
+  position: relative;
   cursor: pointer;
   /* The row's own corner is the shared one for a box that grows: the control
      step everywhere, the container step in Lime, where the control step is a
@@ -222,9 +229,94 @@
   background-color: var(--control-color-plain-surface-hovered);
 }
 
-.dz-preference-row:focus-visible {
+.dz-preference-row:focus-visible,
+.dz-preference-row[data-interactive='true']:has(
+    > .dz-preference-row__action:focus-visible
+  ) {
   outline: var(--focus-width) solid var(--focus-ring);
   outline-offset: var(--focus-offset);
+}
+
+/* Primary row trigger for `onOpen` / `href` rows. Its stretched `::after`
+   makes the whole row surface (including non-interactive trailing labels and
+   the disclosure chevron) clickable without nesting trailing interactive
+   controls inside a `<button>` or `<a>`. */
+.dz-preference-row__action {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--spacing-2-5);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dz-preference-row__action:focus-visible {
+  outline: none;
+}
+
+.dz-preference-row__action::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* Lift trailing interactive controls above the stretched row trigger so clicks
+   on `Switch`, `IconButton`, `Button`, etc. operate independently of `onOpen`. */
+.dz-preference-row[data-interactive='true']
+  > .dz-preference-row__trailing
+  > :is(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    label,
+    summary,
+    [role='button'],
+    [role='link'],
+    [role='switch'],
+    [role='checkbox'],
+    [role='radio'],
+    [role='combobox'],
+    [role='listbox'],
+    [role='slider'],
+    [role='spinbutton'],
+    [role='tab'],
+    [tabindex]:not([tabindex='-1']),
+    [data-control]
+  ),
+.dz-preference-row[data-interactive='true']
+  > .dz-preference-row__trailing
+  > :has(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    label,
+    summary,
+    [role='button'],
+    [role='link'],
+    [role='switch'],
+    [role='checkbox'],
+    [role='radio'],
+    [role='combobox'],
+    [role='listbox'],
+    [role='slider'],
+    [role='spinbutton'],
+    [role='tab'],
+    [tabindex]:not([tabindex='-1']),
+    [data-control]
+  ) {
+  position: relative;
+  z-index: 1;
 }
 
 /* Uncoloured on purpose: a Badge or a Switch in these slots keeps its own
@@ -342,11 +434,15 @@
         width: 100%;
       }
 
-      > .dz-preference-row__text {
+      > .dz-preference-row__text,
+      > .dz-preference-row__action > .dz-preference-row__text {
         gap: var(--spacing-0-5);
       }
 
-      > .dz-preference-row__text > .dz-preference-row__title {
+      > .dz-preference-row__text > .dz-preference-row__title,
+      > .dz-preference-row__action
+        > .dz-preference-row__text
+        > .dz-preference-row__title {
         margin-block: calc(-1 * var(--spacing-0-5));
         font-size: var(--body-medium-font-size);
         font-weight: var(--body-medium-font-weight);
@@ -380,12 +476,142 @@
   > .dz-preference-section__rows
   > .dz-preference-row
   > .dz-preference-row__text
+  > .dz-preference-row__subtitle,
+.dz-preference-section:is([data-variant='auto'], [data-variant='grouped'])
+  > .dz-preference-section__rows
+  > .dz-preference-row
+  > .dz-preference-row__action
+  > .dz-preference-row__text
   > .dz-preference-row__subtitle {
   font-size: var(--body-small-font-size);
   line-height: var(--body-small-line-height);
   color: var(--color-content-muted);
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+/* Opt-in multi-line title wrapping for long or localized labels. */
+.dz-preference-row[data-wrap-title='true'] .dz-preference-row__title,
+.dz-preference-section:is([data-variant='auto'], [data-variant='grouped'])
+  > .dz-preference-section__rows
+  > .dz-preference-row[data-wrap-title='true']
+  .dz-preference-row__title {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 0;
+  margin-inline: 0;
+  margin-block: 0;
+}
+
+/* Stacked layout (explicit or automatic in narrow containers for form controls). */
+.dz-preference-row[data-layout='stack'] {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.dz-preference-row[data-layout='stack'] > .dz-preference-row__trailing {
+  flex: 1 0 100%;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding-block-start: 0;
+  margin-inline-start: 0;
+}
+
+.dz-preference-row[data-layout='stack']
+  > .dz-preference-row__trailing
+  > :is(
+    .dz-text-field,
+    .dz-text-field__group,
+    .dz-text-field__counted,
+    .dz-select,
+    .dz-segmented-control,
+    .dz-search-field,
+    .dz-combobox__group,
+    .dz-number-field,
+    .dz-password-field,
+    .dz-date-picker,
+    .dz-date-range-picker__trigger,
+    .dz-token-field,
+    .dz-input-group,
+    .dz-slider,
+    .dz-shortcut-recorder,
+    .dz-font-picker,
+    .dz-editable-text,
+    input:not([type='checkbox']):not([type='radio']),
+    textarea,
+    select
+  ) {
+  width: 100%;
+  max-width: 100%;
+}
+
+@container dz-preference-section (width < 26rem) {
+  .dz-preference-row:not([data-layout='row']):has(
+      > .dz-preference-row__trailing
+        :is(
+          .dz-text-field,
+          .dz-text-field__group,
+          .dz-text-field__counted,
+          .dz-select,
+          .dz-segmented-control,
+          .dz-search-field,
+          .dz-combobox__group,
+          .dz-number-field,
+          .dz-password-field,
+          .dz-date-picker,
+          .dz-date-range-picker__trigger,
+          .dz-token-field,
+          .dz-input-group,
+          .dz-slider,
+          .dz-shortcut-recorder,
+          .dz-font-picker,
+          .dz-editable-text,
+          input:not([type='checkbox']):not([type='radio']),
+          textarea,
+          select
+        )
+    ) {
+    flex-wrap: wrap;
+    row-gap: 0;
+
+    > .dz-preference-row__trailing {
+      flex: 1 0 100%;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding-block-start: 0;
+      margin-inline-start: 0;
+
+      > :is(
+          .dz-text-field,
+          .dz-text-field__group,
+          .dz-text-field__counted,
+          .dz-select,
+          .dz-segmented-control,
+          .dz-search-field,
+          .dz-combobox__group,
+          .dz-number-field,
+          .dz-password-field,
+          .dz-date-picker,
+          .dz-date-range-picker__trigger,
+          .dz-token-field,
+          .dz-input-group,
+          .dz-slider,
+          .dz-shortcut-recorder,
+          .dz-font-picker,
+          .dz-editable-text,
+          input:not([type='checkbox']):not([type='radio']),
+          textarea,
+          select
+        ) {
+        width: 100%;
+        max-width: 100%;
+      }
+    }
+  }
 }
 
 /* The theme swatches --------------------------------------------------------
