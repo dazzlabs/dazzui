@@ -90,8 +90,12 @@ final class UnifiedMobileTests: XCTestCase {
       .key, .globe, .wifi, .phone, .laptop, .paperclip, .clipboard, .document,
       .photo, .video, .eye, .eyeOff, .people, .plus, .arrowUp, .arrowDown,
       .externalLink, .radio,
+      .mic, .speaker, .camera, .edit, .filter, .keyboard, .chat, .book,
+      .cloud, .database, .arrowRight, .arrowLeft, .arrowSwap, .stop,
+      .starFilled, .lightning, .minus, .moreHorizontal, .clock, .history,
+      .download, .play, .pause, .sparkle, .pin, .question, .cpu, .translate,
     ]
-    XCTAssertEqual(IconName.allCases.count, 52)
+    XCTAssertEqual(IconName.allCases.count, 80)
     for name in expectedNewIcons {
       XCTAssertTrue(IconName.allCases.contains(name), "Missing \(name.rawValue)")
     }
@@ -650,8 +654,43 @@ final class UnifiedMobileTests: XCTestCase {
     for pack in IconPack.allCases {
       for name in IconName.allCases {
         XCTAssertNotNil(name.tabImage(pack: pack, scale: 2), "\(name.rawValue) \(pack.rawValue)")
+        XCTAssertNotNil(name.templateImage(pack: pack, pointSize: 18, scale: 3), "\(name.rawValue) \(pack.rawValue)")
       }
     }
+  }
+
+  func testVectorGlyphTemplateImageCachingAndDimensions() throws {
+    TemplateImageRasterizer.clearCache()
+
+    let filledGlyph = VectorGlyph.resolve(.starFilled, pack: .phosphor)
+    let strokedGlyph = VectorGlyph.resolve(.mic, pack: .lucide)
+
+    let cg1 = try XCTUnwrap(filledGlyph.templateCGImage(pointSize: 22, scale: 2))
+    let cg2 = try XCTUnwrap(filledGlyph.templateCGImage(pointSize: 22, scale: 2))
+    XCTAssertTrue(cg1 === cg2, "Expected repeated VectorGlyph.templateImage calls to hit cache")
+    XCTAssertEqual(cg1.width, 44)
+    XCTAssertEqual(cg1.height, 44)
+
+    let cg3 = try XCTUnwrap(strokedGlyph.templateCGImage(pointSize: 18, scale: 3))
+    XCTAssertEqual(cg3.width, 54)
+    XCTAssertEqual(cg3.height, 54)
+    XCTAssertNotNil(filledGlyph.templateImage(pointSize: 22, scale: 2))
+    XCTAssertNotNil(strokedGlyph.templateImage(pointSize: 18, scale: 3))
+
+    // tabImage shares the same underlying 24pt cache entry as VectorGlyph.templateImage.
+    let tabCG = try XCTUnwrap(VectorGlyph.resolve(.camera, pack: .phosphor).templateCGImage(pointSize: 24, scale: 2))
+    let countBeforeTab = TemplateImageRasterizer.cachedCount
+    XCTAssertNotNil(IconName.camera.tabImage(pack: .phosphor, scale: 2))
+    XCTAssertEqual(TemplateImageRasterizer.cachedCount, countBeforeTab)
+    XCTAssertEqual(tabCG.width, 48)
+
+    // Invalid inputs return nil cleanly.
+    XCTAssertNil(VectorGlyph(svgPath: "").templateImage(pointSize: 24, scale: 2))
+    XCTAssertNil(VectorGlyph(svgPath: "M 0 0 L 10 10", viewBox: 0).templateImage(pointSize: 24, scale: 2))
+    XCTAssertNil(filledGlyph.templateImage(pointSize: 0, scale: 2))
+    XCTAssertNil(filledGlyph.templateImage(pointSize: -4, scale: 2))
+    XCTAssertNil(filledGlyph.templateImage(pointSize: .nan, scale: 2))
+    XCTAssertNil(filledGlyph.templateImage(pointSize: 24, scale: .infinity))
   }
   #endif
 

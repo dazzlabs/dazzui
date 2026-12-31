@@ -2193,4 +2193,101 @@ final class RendererParityTests: XCTestCase {
       XCTAssertEqual(strokedLayer.strokeWidth, 2)
     }
   }
+
+  func testTemplateImageCachingAndNativeVectorAdaptation() throws {
+    let requiredNewIcons: [IconName] = [
+      .mic, .speaker, .camera, .edit, .filter, .keyboard, .chat, .book,
+      .cloud, .database, .arrowRight, .arrowLeft, .arrowSwap, .stop,
+      .starFilled, .lightning, .minus, .moreHorizontal, .clock, .history,
+      .download, .play, .pause, .sparkle, .pin, .question, .cpu, .translate,
+    ]
+    XCTAssertEqual(IconName.allCases.count, 80)
+    for name in requiredNewIcons {
+      XCTAssertTrue(IconName.allCases.contains(name), "Missing \(name.rawValue)")
+    }
+
+    #if DAZZ_PROBE_COMPOSE
+    ComposeTemplateIconCache.clear()
+    let vectorKind = ComposeKindID.vectorIcon
+    let payloadProp = ComposePropID.vectorPayload
+    let sizeProp = ComposePropID.size
+    #else
+    ArkUITemplateIconCache.clear()
+    let vectorKind = ArkUIKindID.vectorIcon
+    let payloadProp = ArkUIPropID.vectorPayload
+    let sizeProp = ArkUIPropID.size
+    #endif
+
+    let filledTemplate = try XCTUnwrap(testFilledCustomGlyph.templateImage(pointSize: 22, scale: 2))
+    let strokedTemplate = try XCTUnwrap(testStrokedCustomGlyph.templateImage(pointSize: 18, scale: 3))
+    let micTab = try XCTUnwrap(IconName.mic.tabImage(pack: .phosphor, scale: 2))
+    let lightningTemplate = try XCTUnwrap(IconName.lightning.templateImage(pack: .lucide, pointSize: 20, scale: 2))
+
+    #if DAZZ_PROBE_COMPOSE
+    let countAfterFirstPass = ComposeTemplateIconCache.cachedCount
+    XCTAssertEqual(countAfterFirstPass, 4)
+    _ = testFilledCustomGlyph.templateImage(pointSize: 22, scale: 3)
+    XCTAssertEqual(ComposeTemplateIconCache.cachedCount, countAfterFirstPass)
+    let session = ComposeSession {
+      SwiftCompose.Column {
+        filledTemplate
+        strokedTemplate
+        micTab
+        lightningTemplate
+      }
+    }
+    #else
+    let countAfterFirstPass = ArkUITemplateIconCache.cachedCount
+    XCTAssertEqual(countAfterFirstPass, 4)
+    _ = testFilledCustomGlyph.templateImage(pointSize: 22, scale: 3)
+    XCTAssertEqual(ArkUITemplateIconCache.cachedCount, countAfterFirstPass)
+    let session = ArkUISession {
+      SwiftArkUI.Column {
+        filledTemplate
+        strokedTemplate
+        micTab
+        lightningTemplate
+      }
+    }
+    #endif
+    defer { session.close() }
+
+    let host = NativeHeadlessHost(hostSchema: session.schema)
+    try host.applyBatchJSON(session.encodeBatchJSON(session.render()))
+    let nodes = try XCTUnwrap(host.root).nodes(vectorKind)
+    XCTAssertEqual(nodes.count, 4)
+
+    XCTAssertEqual(nodes[0].prop(sizeProp), .double(22))
+    guard case .vector(let filledPayload)? = nodes[0].prop(payloadProp),
+          let filledLayer = filledPayload.layers.first else {
+      return XCTFail("Missing filled template payload")
+    }
+    XCTAssertEqual(filledLayer.svgPath, testFilledCustomGlyph.svgPath)
+    XCTAssertNil(filledLayer.fillColor)
+    XCTAssertTrue(filledLayer.fillCurrentContent)
+    XCTAssertNil(filledLayer.strokeColor)
+    XCTAssertFalse(filledLayer.strokeCurrentContent)
+
+    XCTAssertEqual(nodes[1].prop(sizeProp), .double(18))
+    guard case .vector(let strokedPayload)? = nodes[1].prop(payloadProp),
+          let strokedLayer = strokedPayload.layers.first else {
+      return XCTFail("Missing stroked template payload")
+    }
+    XCTAssertEqual(strokedLayer.svgPath, testStrokedCustomGlyph.svgPath)
+    XCTAssertNil(strokedLayer.fillColor)
+    XCTAssertFalse(strokedLayer.fillCurrentContent)
+    XCTAssertNil(strokedLayer.strokeColor)
+    XCTAssertTrue(strokedLayer.strokeCurrentContent)
+
+    XCTAssertEqual(nodes[2].prop(sizeProp), .double(24))
+    XCTAssertEqual(nodes[3].prop(sizeProp), .double(20))
+
+    // Invalid inputs return nil cleanly.
+    XCTAssertNil(VectorGlyph(svgPath: "").templateImage(pointSize: 24, scale: 2))
+    XCTAssertNil(VectorGlyph(svgPath: "M 0 0 L 10 10", viewBox: 0).templateImage(pointSize: 24, scale: 2))
+    XCTAssertNil(testFilledCustomGlyph.templateImage(pointSize: 0, scale: 2))
+    XCTAssertNil(testFilledCustomGlyph.templateImage(pointSize: -2, scale: 2))
+    XCTAssertNil(testFilledCustomGlyph.templateImage(pointSize: .nan, scale: 2))
+    XCTAssertNil(testFilledCustomGlyph.templateImage(pointSize: 20, scale: .infinity))
+  }
 }
