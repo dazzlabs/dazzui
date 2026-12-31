@@ -126,4 +126,52 @@ final class IconTests: XCTestCase {
     let zeroBox = VectorGlyphShape(viewBox: 0, commands: [.move(0, 0), .line(24, 24)])
     XCTAssertTrue(zeroBox.path(in: CGRect(x: 0, y: 0, width: 16, height: 16)).isEmpty)
   }
+
+  func testIconGlyphTemplateImageCachingAndCases() throws {
+    TemplateImageRasterizer.clearCache()
+
+    let filled = IconGlyph.vector(viewBox: 24, commands: [
+      .move(4, 4), .line(20, 4), .line(20, 20), .line(4, 20), .close,
+    ])
+    let stroked = IconGlyph.stroke(viewBox: 24, lineWidth: 2, commands: [
+      .move(3, 12), .line(9, 18), .line(21, 6),
+    ])
+
+    XCTAssertNotNil(filled.templateImage(pointSize: 18, scale: 2))
+    let filledCG1 = try XCTUnwrap(filled.templateCGImage(pointSize: 18, scale: 2))
+    let filledCG2 = try XCTUnwrap(filled.templateCGImage(pointSize: 18, scale: 2))
+    XCTAssertTrue(filledCG1 === filledCG2, "Expected cached CGImage instance reuse")
+    XCTAssertEqual(filledCG1.width, 36)
+    XCTAssertEqual(filledCG1.height, 36)
+
+    let filledCG3x = try XCTUnwrap(filled.templateCGImage(pointSize: 18, scale: 3))
+    XCTAssertFalse(filledCG1 === filledCG3x)
+    XCTAssertEqual(filledCG3x.width, 54)
+
+    XCTAssertNotNil(stroked.templateImage(pointSize: 22, scale: 2))
+    let strokedCG = try XCTUnwrap(stroked.templateCGImage(pointSize: 22, scale: 2))
+    XCTAssertEqual(strokedCG.width, 44)
+
+    // Semantic glyphs resolve through default and custom IconSets, including self-cycle fallback.
+    let semantic = IconGlyph.semantic(.search)
+    XCTAssertNotNil(semantic.templateImage(pointSize: 20, scale: 2))
+    let customSet = IconSet(id: "custom", [.search: stroked])
+    let overriddenCG = try XCTUnwrap(semantic.templateCGImage(pointSize: 22, scale: 2, iconSet: customSet))
+    XCTAssertTrue(overriddenCG === strokedCG)
+    let cyclicSet = IconSet(id: "cycle", [.search: .semantic(.search)])
+    XCTAssertNotNil(semantic.templateImage(pointSize: 20, scale: 2, iconSet: cyclicSet))
+
+    // Image glyphs wrap in template mode; arbitrary SwiftUI custom views return nil.
+    let baseImage = try XCTUnwrap(filled.templateImage(pointSize: 18, scale: 2))
+    XCTAssertNotNil(IconGlyph.image(baseImage).templateImage(pointSize: 18, scale: 2))
+    XCTAssertNil(IconGlyph.view(id: "custom") { Circle() }.templateImage(pointSize: 18, scale: 2))
+
+    // Invalid geometry / sizes return nil cleanly.
+    XCTAssertNil(filled.templateImage(pointSize: 0, scale: 2))
+    XCTAssertNil(filled.templateImage(pointSize: -10, scale: 2))
+    XCTAssertNil(filled.templateImage(pointSize: .nan, scale: 2))
+    XCTAssertNil(filled.templateImage(pointSize: 18, scale: .infinity))
+    XCTAssertNil(IconGlyph.vector(viewBox: 0, commands: [.move(0, 0), .line(10, 10)]).templateImage(pointSize: 18, scale: 2))
+    XCTAssertNil(IconGlyph.vector(viewBox: 24, commands: []).templateImage(pointSize: 18, scale: 2))
+  }
 }

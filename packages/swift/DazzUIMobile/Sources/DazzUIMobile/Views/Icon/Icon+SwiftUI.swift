@@ -1,5 +1,11 @@
 #if !DAZZ_PROBE_COMPOSE && !DAZZ_PROBE_ARKUI && canImport(SwiftUI)
 import SwiftUI
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
+#if canImport(Foundation)
+import Foundation
+#endif
 
 public extension VectorGlyph {
   /// Convert a `DazzUIMobile` `VectorCommand` array into a cross-platform `VectorGlyph`.
@@ -90,16 +96,183 @@ internal struct MobileVectorIconView: SwiftUI.View {
   }
 }
 
-public extension IconName {
-  /// Native tab bars require an Image. Resolve the selected vector pack at
-  /// display scale using CoreGraphics (zero UIKit and zero nested ImageRenderer),
-  /// then leave selection colors and placement to SwiftUI.
-  @MainActor
-  func tabImage(pack: IconPack, scale: CGFloat) -> Image? {
-    #if canImport(CoreGraphics)
-    let size: CGFloat = 24
+#if canImport(CoreGraphics)
+internal enum TemplateImageRasterizer {
+  private enum GlyphKey: Hashable {
+    case vector(VectorGlyph)
+    case commands(viewBoxMilli: Int, isStroked: Bool, lineWidthMilli: Int, commands: [VectorCommand])
+  }
+
+  private struct CacheKey: Hashable {
+    let glyph: GlyphKey
+    let pointSizeMilli: Int
+    let scaleMilli: Int
+  }
+
+  private static let maxEntries = 512
+  #if canImport(Foundation)
+  private static let lock = NSLock()
+  #endif
+  private static var cache: [CacheKey: CGImage] = [:]
+
+  static func clearCache() {
+    #if canImport(Foundation)
+    lock.lock()
+    defer { lock.unlock() }
+    #endif
+    cache.removeAll()
+  }
+
+  static var cachedCount: Int {
+    #if canImport(Foundation)
+    lock.lock()
+    defer { lock.unlock() }
+    #endif
+    return cache.count
+  }
+
+  private static func milli(_ value: CGFloat) -> Int {
+    Int((value * 1000).rounded())
+  }
+
+  static func cgImage(
+    for glyph: VectorGlyph,
+    pointSize: CGFloat,
+    scale: CGFloat
+  ) -> CGImage? {
+    guard pointSize.isFinite, pointSize > 0, scale.isFinite, glyph.viewBox > 0 else {
+      return nil
+    }
     let safeScale = max(scale, 1)
-    let pixelSize = max(1, Int((size * safeScale).rounded()))
+    let key = CacheKey(
+      glyph: .vector(glyph),
+      pointSizeMilli: milli(pointSize),
+      scaleMilli: milli(safeScale)
+    )
+    return lookupOrRasterize(key: key) {
+      let commands = glyph.parsePathCommands()
+      guard !commands.isEmpty else { return nil }
+      return rasterize(
+        viewBox: CGFloat(glyph.viewBox),
+        isStroked: glyph.isStroked,
+        strokeWidth: CGFloat(glyph.strokeWidth),
+        pointSize: pointSize,
+        scale: safeScale
+      ) { path, factor, offsetX, offsetY in
+        for command in commands {
+          switch command {
+          case .move(let x, let y):
+            path.move(to: CGPoint(x: offsetX + CGFloat(x) * factor, y: offsetY + CGFloat(y) * factor))
+          case .line(let x, let y):
+            path.addLine(to: CGPoint(x: offsetX + CGFloat(x) * factor, y: offsetY + CGFloat(y) * factor))
+          case .curve(let c1x, let c1y, let c2x, let c2y, let x, let y):
+            path.addCurve(
+              to: CGPoint(x: offsetX + CGFloat(x) * factor, y: offsetY + CGFloat(y) * factor),
+              control1: CGPoint(x: offsetX + CGFloat(c1x) * factor, y: offsetY + CGFloat(c1y) * factor),
+              control2: CGPoint(x: offsetX + CGFloat(c2x) * factor, y: offsetY + CGFloat(c2y) * factor)
+            )
+          case .close:
+            path.closeSubpath()
+          }
+        }
+      }
+    }
+  }
+
+  static func cgImage(
+    viewBox: CGFloat,
+    isStroked: Bool,
+    lineWidth: CGFloat,
+    commands: [VectorCommand],
+    pointSize: CGFloat,
+    scale: CGFloat
+  ) -> CGImage? {
+    guard pointSize.isFinite, pointSize > 0, scale.isFinite, viewBox > 0, !commands.isEmpty else {
+      return nil
+    }
+    let safeScale = max(scale, 1)
+    let key = CacheKey(
+      glyph: .commands(
+        viewBoxMilli: milli(viewBox),
+        isStroked: isStroked,
+        lineWidthMilli: milli(lineWidth),
+        commands: commands
+      ),
+      pointSizeMilli: milli(pointSize),
+      scaleMilli: milli(safeScale)
+    )
+    return lookupOrRasterize(key: key) {
+      rasterize(
+        viewBox: viewBox,
+        isStroked: isStroked,
+        strokeWidth: lineWidth,
+        pointSize: pointSize,
+        scale: safeScale
+      ) { path, factor, offsetX, offsetY in
+        for command in commands {
+          switch command {
+          case .move(let x, let y):
+            path.move(to: CGPoint(x: offsetX + x * factor, y: offsetY + y * factor))
+          case .line(let x, let y):
+            path.addLine(to: CGPoint(x: offsetX + x * factor, y: offsetY + y * factor))
+          case .curve(let c1x, let c1y, let c2x, let c2y, let x, let y):
+            path.addCurve(
+              to: CGPoint(x: offsetX + x * factor, y: offsetY + y * factor),
+              control1: CGPoint(x: offsetX + c1x * factor, y: offsetY + c1y * factor),
+              control2: CGPoint(x: offsetX + c2x * factor, y: offsetY + c2y * factor)
+            )
+          case .close:
+            path.closeSubpath()
+          }
+        }
+      }
+    }
+  }
+
+  private static func lookupOrRasterize(
+    key: CacheKey,
+    render: () -> CGImage?
+  ) -> CGImage? {
+    #if canImport(Foundation)
+    lock.lock()
+    if let existing = cache[key] {
+      lock.unlock()
+      return existing
+    }
+    lock.unlock()
+    #else
+    if let existing = cache[key] {
+      return existing
+    }
+    #endif
+
+    guard let rendered = render() else { return nil }
+
+    #if canImport(Foundation)
+    lock.lock()
+    if cache.count >= maxEntries {
+      cache.removeAll(keepingCapacity: true)
+    }
+    cache[key] = rendered
+    lock.unlock()
+    #else
+    if cache.count >= maxEntries {
+      cache.removeAll(keepingCapacity: true)
+    }
+    cache[key] = rendered
+    #endif
+    return rendered
+  }
+
+  private static func rasterize(
+    viewBox: CGFloat,
+    isStroked: Bool,
+    strokeWidth: CGFloat,
+    pointSize: CGFloat,
+    scale: CGFloat,
+    buildPath: (CGMutablePath, CGFloat, CGFloat, CGFloat) -> Void
+  ) -> CGImage? {
+    let pixelSize = max(1, Int((pointSize * scale).rounded()))
     let colorSpace = CGColorSpaceCreateDeviceRGB()
     let bitmapInfo = CGImageAlphaInfo.premultipliedLast.rawValue
     guard let ctx = CGContext(
@@ -116,35 +289,18 @@ public extension IconName {
 
     // Flip Y so vector coordinates match SwiftUI top-left origin.
     ctx.translateBy(x: 0, y: CGFloat(pixelSize))
-    ctx.scaleBy(x: safeScale, y: -safeScale)
+    ctx.scaleBy(x: scale, y: -scale)
 
-    let glyph = VectorGlyph.resolve(self, pack: pack)
-    let viewBox = CGFloat(glyph.viewBox)
-    guard viewBox > 0 else { return nil }
-    let factor = size / viewBox
+    let canvasPoints = CGFloat(pixelSize) / scale
+    let factor = pointSize / viewBox
+    let offset = (canvasPoints - pointSize) / 2
     let path = CGMutablePath()
-    for command in glyph.parsePathCommands() {
-      switch command {
-      case .move(let x, let y):
-        path.move(to: CGPoint(x: CGFloat(x) * factor, y: CGFloat(y) * factor))
-      case .line(let x, let y):
-        path.addLine(to: CGPoint(x: CGFloat(x) * factor, y: CGFloat(y) * factor))
-      case .curve(let c1x, let c1y, let c2x, let c2y, let x, let y):
-        path.addCurve(
-          to: CGPoint(x: CGFloat(x) * factor, y: CGFloat(y) * factor),
-          control1: CGPoint(x: CGFloat(c1x) * factor, y: CGFloat(c1y) * factor),
-          control2: CGPoint(x: CGFloat(c2x) * factor, y: CGFloat(c2y) * factor)
-        )
-      case .close:
-        path.closeSubpath()
-      }
-    }
+    buildPath(path, factor, offset, offset)
 
     ctx.addPath(path)
-    if glyph.isStroked {
-      let strokeWidth = CGFloat(glyph.strokeWidth) * factor
+    if isStroked {
       ctx.setStrokeColor(CGColor(srgbRed: 0, green: 0, blue: 0, alpha: 1))
-      ctx.setLineWidth(strokeWidth)
+      ctx.setLineWidth(strokeWidth * factor)
       ctx.setLineCap(.round)
       ctx.setLineJoin(.round)
       ctx.strokePath()
@@ -153,12 +309,131 @@ public extension IconName {
       ctx.fillPath()
     }
 
-    return ctx.makeImage().map {
-      Image(decorative: $0, scale: safeScale).renderingMode(.template)
+    return ctx.makeImage()
+  }
+}
+#endif
+
+public extension VectorGlyph {
+  /// Render this vector glyph into a cached, template-mode SwiftUI `Image`
+  /// using pure CoreGraphics (zero `UIKit` dependency, zero nested `ImageRenderer`).
+  func templateImage(pointSize: CGFloat = 24, scale: CGFloat = 2) -> SwiftUI.Image? {
+    #if canImport(CoreGraphics)
+    guard let cgImage = templateCGImage(pointSize: pointSize, scale: scale) else {
+      return nil
     }
+    return SwiftUI.Image(decorative: cgImage, scale: max(scale, 1)).renderingMode(.template)
     #else
     return nil
     #endif
+  }
+
+  #if canImport(CoreGraphics)
+  internal func templateCGImage(pointSize: CGFloat = 24, scale: CGFloat = 2) -> CGImage? {
+    TemplateImageRasterizer.cgImage(for: self, pointSize: pointSize, scale: scale)
+  }
+  #endif
+}
+
+public extension IconGlyph {
+  /// Render this glyph into a cached, template-mode SwiftUI `Image` using pure
+  /// CoreGraphics (zero `UIKit` dependency).
+  ///
+  /// - `.vector` and `.stroke` rasterize via CoreGraphics and reuse the template cache.
+  /// - `.semantic` resolves through `iconSet` (defaulting to ``IconSet/default``).
+  /// - `.image` returns the wrapped image in `.template` rendering mode.
+  /// - `.view` (arbitrary SwiftUI views) returns `nil`.
+  func templateImage(
+    pointSize: CGFloat = 24,
+    scale: CGFloat = 2,
+    iconSet: IconSet = .default
+  ) -> SwiftUI.Image? {
+    switch storage {
+    case .semantic(let system):
+      let resolved = iconSet.glyph(for: system)
+      if case .semantic(let target) = resolved.storage, target == system {
+        return defaultSystemIconGlyph(system).templateImage(
+          pointSize: pointSize,
+          scale: scale,
+          iconSet: iconSet
+        )
+      }
+      return resolved.templateImage(pointSize: pointSize, scale: scale, iconSet: iconSet)
+    case .image(let image):
+      guard pointSize.isFinite, pointSize > 0, scale.isFinite else { return nil }
+      return image.renderingMode(.template)
+    case .vector, .stroke:
+      #if canImport(CoreGraphics)
+      guard let cgImage = templateCGImage(pointSize: pointSize, scale: scale, iconSet: iconSet) else {
+        return nil
+      }
+      return SwiftUI.Image(decorative: cgImage, scale: max(scale, 1)).renderingMode(.template)
+      #else
+      return nil
+      #endif
+    case .custom:
+      return nil
+    }
+  }
+
+  #if canImport(CoreGraphics)
+  internal func templateCGImage(
+    pointSize: CGFloat = 24,
+    scale: CGFloat = 2,
+    iconSet: IconSet = .default
+  ) -> CGImage? {
+    switch storage {
+    case .semantic(let system):
+      let resolved = iconSet.glyph(for: system)
+      if case .semantic(let target) = resolved.storage, target == system {
+        return defaultSystemIconGlyph(system).templateCGImage(
+          pointSize: pointSize,
+          scale: scale,
+          iconSet: iconSet
+        )
+      }
+      return resolved.templateCGImage(pointSize: pointSize, scale: scale, iconSet: iconSet)
+    case .vector(let viewBox, let commands):
+      return TemplateImageRasterizer.cgImage(
+        viewBox: viewBox,
+        isStroked: false,
+        lineWidth: 0,
+        commands: commands,
+        pointSize: pointSize,
+        scale: scale
+      )
+    case .stroke(let viewBox, let lineWidth, let commands):
+      return TemplateImageRasterizer.cgImage(
+        viewBox: viewBox,
+        isStroked: true,
+        lineWidth: lineWidth,
+        commands: commands,
+        pointSize: pointSize,
+        scale: scale
+      )
+    case .image, .custom:
+      return nil
+    }
+  }
+  #endif
+}
+
+public extension IconName {
+  /// Render this semantic icon into a cached, template-mode SwiftUI `Image`
+  /// at the requested point size and display scale (zero `UIKit` dependency).
+  func templateImage(
+    pack: IconPack = .phosphor,
+    pointSize: CGFloat = 24,
+    scale: CGFloat = 2
+  ) -> SwiftUI.Image? {
+    VectorGlyph.resolve(self, pack: pack).templateImage(pointSize: pointSize, scale: scale)
+  }
+
+  /// Native tab bars require an Image. Resolve the selected vector pack at
+  /// display scale using pure CoreGraphics (zero UIKit and zero nested ImageRenderer),
+  /// then leave selection colors and placement to SwiftUI.
+  func tabImage(pack: IconPack, scale: CGFloat) -> SwiftUI.Image? {
+    templateImage(pack: pack, pointSize: 24, scale: scale)
   }
 }
 
