@@ -169,11 +169,14 @@ final class NativeMenuController: Equatable {
 
   weak var host: HostWindowAnchor?
   var scale: CGFloat = 2
+  private var clientFrame: CGRect {
+    guard let rect = host?.clientRect() else { return frame }
+    return CGRect(x: rect.x, y: rect.y, width: rect.width, height: rect.height)
+  }
+
   var screenFrame: CGRect {
-    if let rect = host?.screenRect() {
-      return CGRect(x: rect.x, y: rect.y, width: rect.width, height: rect.height)
-    }
     guard let window else { return .zero }
+    let frame = clientFrame
     let origin = window.clientToScreen(NativeAPI.Point(x: frame.minX, y: frame.minY))
     return CGRect(x: origin.x, y: origin.y, width: frame.width, height: frame.height)
   }
@@ -231,7 +234,7 @@ final class NativeMenuController: Equatable {
       return
     }
     guard session == nil else { return }
-    guard window != nil else {
+    guard let window else {
       dismiss()
       return
     }
@@ -250,8 +253,16 @@ final class NativeMenuController: Equatable {
         if let self { bar?.switchAtPointer(from: self) }
       }
     }
-    let gap = theme.vars.spacing1
-    let frame = screenFrame
+    let position = menuPosition(
+      in: window, side: side, align: align, gap: theme.vars.spacing1, point: point)
+    session.present(strategy: position.strategy, placement: position.placement)
+  }
+
+  func menuPosition(
+    in window: NativeAPI.Window, side: PopoverSide, align: MenuAlign, gap: CGFloat, point: CGPoint?
+  ) -> (strategy: NativeAPI.PositioningStrategy?, placement: NativeAPI.Placement) {
+    // GTK needs an owning window and client coordinates. Only menubar tracking uses screen coordinates.
+    let frame = clientFrame
     let location: NativeAPI.Point
     let placement: NativeAPI.Placement
     if let point {
@@ -268,7 +279,7 @@ final class NativeMenuController: Equatable {
       }
       placement = NativeMenuSession.placement(side: side, align: align)
     }
-    session.present(strategy: .absolute(location), placement: placement)
+    return (.relativeWithWindowAndOffset(window, offset: location), placement)
   }
 
   func detach() {

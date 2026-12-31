@@ -172,24 +172,24 @@ Cancellation and failures return an empty array and do not invoke `onSelect`.
 ## Menu presentation
 
 Set `.menuPresentation(.native)` at the app's root to use NativeAPI menus on
-macOS and Windows for `Menu`, `Select`, `ContextMenu` and the in-window
-`Menubar`. The default is `.custom`; a nested `.menuPresentation(.custom)`
+macOS, Windows and Linux for `Menu`, `Select`, `ContextMenu` and the in-window
+`Menubar`. The default is `.custom`. A nested `.menuPresentation(.custom)`
 overrides its ancestors. The preference crosses dialog, drawer and floating-panel
-boundaries. Changing it closes any open menu; trigger layout stays unchanged.
+boundaries. Changing it closes any open menu and preserves the trigger layout.
 
-On Linux, ordinary controls keep their in-window popovers. The explicit
-`.nativeMenu(isPresented:entries:)` modifier uses NativeAPI on all three
-desktop platforms, independently of the surrounding preference. It falls
-back to the custom menu sheet when native presentation is unavailable.
+The explicit `.nativeMenu(isPresented:entries:)` modifier requests a native menu
+independently of the surrounding preference. Both paths use the owning window
+and client coordinates so GTK can anchor the menu without a global screen
+position. If the native backend is unsupported, controls use the custom sheet.
 
 `NativeMenuBuilder.menu(_:)` now returns `NativeAPI.Menu?` in place of
 `NSMenu`. Call it on the main actor and retain the result until the menu
 closes. The builder and the view modifier share the same row conversion
 for submenus, separators, disabled items and checkmarks.
 
-macOS uses AppKit only for the SwiftUI anchor and icon rasterization. Windows uses
-Win32 menus and Linux uses GTK menus. Menubar labels remain inside the application
-window, with pointer switching between their native popups.
+Windows uses WinUI 3 or Win32 menus depending on the build. Linux uses GTK menus.
+Menubar labels remain inside the application window, with pointer switching
+between their native popups.
 
 String shortcuts passed to `MenuItem("Open", shortcut: "Ctrl+O")` are display hints,
 not registered accelerators. Arbitrary SwiftUI shortcut views remain a custom-mode
@@ -205,10 +205,12 @@ The NativeAPI source package is required on all three desktop platforms. Set
 across all three platforms. The example's theme panel offers **Use native menus** for
 live comparison.
 
-Menu regression checks: macOS uses the Example Xcode project's
-`MenuPresentationTests`; Windows/Linux use `swift test --filter NativeMenuTests`
-from this package (Linux needs a display). Tests inspect native objects and exercise
-selection, cancellation, queued opens and content-relative positioning.
+Run `swift test --filter NativeMenuPositionTests` from this package on macOS to
+check the owning window and client offsets for trigger and context menus.
+The Example Xcode project's `MenuPresentationTests` cover native menu tracking.
+On Linux and Windows, move the gallery window away from the screen origin,
+enable native menus, then open a menu, dismiss it with Escape and reopen it
+to select an item. Check that a context menu opens at the pointer.
 
 ## Control material (macOS 26+)
 
