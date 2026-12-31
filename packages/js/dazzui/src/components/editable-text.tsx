@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { SystemIcon } from './icon'
 import { TextField } from './text-field'
 
 export interface EditableTextProps {
@@ -8,6 +9,7 @@ export interface EditableTextProps {
   commitOnBlur?: boolean
   disabled?: boolean
   label?: string
+  showEditIcon?: boolean
 }
 
 /** The draft stays local until the host receives a commit. */
@@ -18,6 +20,7 @@ export function EditableText({
   commitOnBlur = true,
   disabled = false,
   label = 'Rename',
+  showEditIcon = false,
 }: EditableTextProps) {
   const [draft, setDraft] = useState<string | null>(null)
   const active = useRef(false)
@@ -51,7 +54,10 @@ export function EditableText({
             if (!doubleClick || e.detail === 0) begin()
           }}
         >
-          {value}
+          <span className="dz-editable-text__value">{value}</span>
+          {showEditIcon ? (
+            <SystemIcon name="edit" className="dz-editable-text__icon" />
+          ) : null}
         </button>
       ) : (
         <TextField

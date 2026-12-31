@@ -310,6 +310,22 @@ private func lucideSystemIconGlyph(_ icon: SystemIcon) -> IconGlyph? {
       .move(9, 9),
       .line(15, 15),
     ])
+  case .edit:
+    return .stroke(viewBox: 24, lineWidth: 2, commands: [
+      .move(21.174, 6.812),
+      .curve(22.275, 5.711, 22.275, 3.926, 21.174, 2.826),
+      .curve(20.074, 1.725, 18.289, 1.724, 17.188, 2.825),
+      .line(3.842, 16.174),
+      .curve(3.61, 16.406, 3.438, 16.691, 3.342, 17.004),
+      .line(2.021, 21.356),
+      .curve(1.968, 21.532, 2.017, 21.723, 2.147, 21.853),
+      .curve(2.277, 21.983, 2.468, 22.031, 2.644, 21.978),
+      .line(6.997, 20.658),
+      .curve(7.31, 20.563, 7.595, 20.392, 7.827, 20.161),
+      .close,
+      .move(15, 5),
+      .line(19, 9),
+    ])
   case .eye:
     return .stroke(viewBox: 24, lineWidth: 2, commands: [
       .move(2.062, 12.348),

@@ -6,6 +6,7 @@ import test from 'node:test'
 
 import {
   DEFAULT_ICONS,
+  EditableText,
   Icon,
   IconProvider,
   SearchField,
@@ -46,7 +47,7 @@ test('.dz-icon does not force fill: currentColor so stroke-based icon sets stay 
 
 test('every built-in default chrome icon renders a valid 256x256 Phosphor SVG', () => {
   const names = Object.keys(DEFAULT_ICONS)
-  assert.equal(names.length, 24)
+  assert.equal(names.length, 25)
   for (const name of names) {
     const html = renderToStaticMarkup(React.createElement(SystemIcon, { name }))
     assert.match(html, /^<svg\b[^>]*viewBox="0 0 256 256"/)
@@ -122,4 +123,21 @@ test('IconProvider allows partial and nested overrides with arbitrary host icon 
   )
   assert.match(content, /data-host-icon="lucide-search"/)
   assert.match(content, /fill="none"/)
+
+  // EditableText renders the edit icon only when showEditIcon is enabled.
+  const plainEditable = renderToStaticMarkup(
+    React.createElement(EditableText, {
+      value: 'Coastline',
+      onValueChange() {},
+    })
+  )
+  assert.doesNotMatch(plainEditable, /dz-editable-text__icon/)
+  const hintedEditable = renderToStaticMarkup(
+    React.createElement(EditableText, {
+      value: 'Coastline',
+      onValueChange() {},
+      showEditIcon: true,
+    })
+  )
+  assert.match(hintedEditable, /dz-editable-text__icon/)
 })

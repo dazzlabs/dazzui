@@ -359,6 +359,7 @@ Never hand-edit `src/generated/`. A value a component needs belongs in
   EditableText keeps one line box while a draft is active. A click or optional
   double-click begins an edit. Return commits, Escape discards, and focus loss
   commits by default. Set commitOnBlur to false for explicit confirmation.
+  Set showEditIcon to display a trailing edit glyph while idle.
 
   InputGroup joins same-size TextField, Select and Button children under one
   border and focus ring. Give the individual controls accessible names. A

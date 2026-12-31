@@ -251,6 +251,7 @@ final class SurfaceMaterialTests: XCTestCase {
         check(ShortcutRecorder(value: keys, onValueChange: { _ in }), theme: theme)
       }
       check(EditableText(value: .constant("Project")).frame(width: 220), theme: theme)
+      check(EditableText(value: .constant("Project"), showEditIcon: true).frame(width: 220), theme: theme)
       for size in TextFieldSize.allCases {
         check(OtpField(value: .constant("123"), length: 6, groupAfter: 3, size: size), theme: theme)
         check(OtpField(value: .constant("1234"), length: 4, mask: true, size: size), theme: theme)
