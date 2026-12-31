@@ -1,0 +1,46 @@
+/*
+ * Keeps both light and dark glyphs in the DOM so SSR HTML and client hydration
+ * match with zero flicker. Before mount, ancestor `[data-theme$='-dark']`
+ * (written by `themeInitScript`) selects the visible glyph; after mount,
+ * `.dz-theme-toggle[data-appearance]` takes precedence so scoped providers and
+ * `target={null}` stay synced with `useTheme()`.
+ */
+.dz-theme-toggle__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dz-theme-toggle__icon > svg {
+  width: var(--dz-icon-size);
+  height: var(--dz-icon-size);
+  flex-shrink: 0;
+}
+
+.dz-theme-toggle__icon--dark {
+  display: none;
+}
+
+[data-theme$='-dark'] .dz-theme-toggle__icon--dark {
+  display: inline-flex;
+}
+
+[data-theme$='-dark'] .dz-theme-toggle__icon--light {
+  display: none;
+}
+
+.dz-theme-toggle[data-appearance='dark'] .dz-theme-toggle__icon--dark {
+  display: inline-flex;
+}
+
+.dz-theme-toggle[data-appearance='dark'] .dz-theme-toggle__icon--light {
+  display: none;
+}
+
+.dz-theme-toggle[data-appearance='light'] .dz-theme-toggle__icon--dark {
+  display: none;
+}
+
+.dz-theme-toggle[data-appearance='light'] .dz-theme-toggle__icon--light {
+  display: inline-flex;
+}

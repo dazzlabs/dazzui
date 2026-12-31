@@ -1,0 +1,166 @@
+/*
+ * Tailwind CSS v4 bridge for @dazzlabs/dazzui.
+ *
+ * Import alongside `@dazzlabs/dazzui/style.css` (or `dynamic.css`):
+ *
+ *   @import 'tailwindcss';
+ *   @import '@dazzlabs/dazzui/style.css';
+ *   @import '@dazzlabs/dazzui/components.css' layer(components);
+ *   @import '@dazzlabs/dazzui/tailwind.css';
+ *
+ * `@theme inline reference` tells Tailwind to emit `var(--...)` directly inside
+ * generated utilities without re-declaring `:root` custom properties of the
+ * same name, avoiding self-referential cycles while allowing `data-theme` and
+ * `data-theme-variant` switches to re-theme utilities live at runtime.
+ */
+
+@custom-variant dark (&:where([data-theme$='-dark'], [data-theme$='-dark'] *));
+
+@theme inline reference {
+  /* Surfaces */
+  --color-canvas: var(--color-canvas);
+  --color-surface: var(--color-surface);
+  --color-surface-muted: var(--color-surface-muted);
+  --color-surface-sunken: var(--color-surface-sunken);
+  --color-surface-subtle: var(--color-surface-subtle);
+  --color-surface-inset: var(--color-surface-inset);
+  --color-surface-raised: var(--color-surface-raised);
+  --color-surface-overlay: var(--color-surface-overlay);
+  --color-surface-chrome: var(--color-surface-chrome);
+  --color-surface-column: var(--color-surface-column);
+  --color-surface-grouped: var(--color-surface-grouped);
+
+  /* Content */
+  --color-content: var(--color-content);
+  --color-content-secondary: var(--color-content-secondary);
+  --color-content-nav: var(--color-content-nav);
+  --color-content-muted: var(--color-content-muted);
+  --color-content-subtle: var(--color-content-subtle);
+  --color-content-faint: var(--color-content-faint);
+  --color-on-accent: var(--color-on-accent);
+
+  /* Borders */
+  --color-border: var(--color-border);
+  --color-border-strong: var(--color-border-strong);
+  --color-border-muted: var(--color-border-muted);
+
+  /* Status marks */
+  --color-status-success: var(--color-status-success);
+  --color-status-warning: var(--color-status-warning);
+
+  /* Primary ramp */
+  --color-primary-50: var(--color-primary-50);
+  --color-primary-100: var(--color-primary-100);
+  --color-primary-200: var(--color-primary-200);
+  --color-primary-300: var(--color-primary-300);
+  --color-primary-400: var(--color-primary-400);
+  --color-primary-500: var(--color-primary-500);
+  --color-primary-600: var(--color-primary-600);
+  --color-primary-700: var(--color-primary-700);
+  --color-primary-800: var(--color-primary-800);
+  --color-primary-900: var(--color-primary-900);
+  --color-primary-950: var(--color-primary-950);
+
+  /* Neutral ramp */
+  --color-neutral-50: var(--color-neutral-50);
+  --color-neutral-100: var(--color-neutral-100);
+  --color-neutral-200: var(--color-neutral-200);
+  --color-neutral-300: var(--color-neutral-300);
+  --color-neutral-400: var(--color-neutral-400);
+  --color-neutral-500: var(--color-neutral-500);
+  --color-neutral-600: var(--color-neutral-600);
+  --color-neutral-700: var(--color-neutral-700);
+  --color-neutral-800: var(--color-neutral-800);
+  --color-neutral-900: var(--color-neutral-900);
+  --color-neutral-950: var(--color-neutral-950);
+
+  /* Info ramp */
+  --color-info-50: var(--color-info-50);
+  --color-info-100: var(--color-info-100);
+  --color-info-200: var(--color-info-200);
+  --color-info-300: var(--color-info-300);
+  --color-info-400: var(--color-info-400);
+  --color-info-500: var(--color-info-500);
+  --color-info-600: var(--color-info-600);
+  --color-info-700: var(--color-info-700);
+  --color-info-800: var(--color-info-800);
+  --color-info-900: var(--color-info-900);
+  --color-info-950: var(--color-info-950);
+
+  /* Success ramp */
+  --color-success-50: var(--color-success-50);
+  --color-success-100: var(--color-success-100);
+  --color-success-200: var(--color-success-200);
+  --color-success-300: var(--color-success-300);
+  --color-success-400: var(--color-success-400);
+  --color-success-500: var(--color-success-500);
+  --color-success-600: var(--color-success-600);
+  --color-success-700: var(--color-success-700);
+  --color-success-800: var(--color-success-800);
+  --color-success-900: var(--color-success-900);
+  --color-success-950: var(--color-success-950);
+
+  /* Warning ramp */
+  --color-warning-50: var(--color-warning-50);
+  --color-warning-100: var(--color-warning-100);
+  --color-warning-200: var(--color-warning-200);
+  --color-warning-300: var(--color-warning-300);
+  --color-warning-400: var(--color-warning-400);
+  --color-warning-500: var(--color-warning-500);
+  --color-warning-600: var(--color-warning-600);
+  --color-warning-700: var(--color-warning-700);
+  --color-warning-800: var(--color-warning-800);
+  --color-warning-900: var(--color-warning-900);
+  --color-warning-950: var(--color-warning-950);
+
+  /* Danger ramp */
+  --color-danger-50: var(--color-danger-50);
+  --color-danger-100: var(--color-danger-100);
+  --color-danger-200: var(--color-danger-200);
+  --color-danger-300: var(--color-danger-300);
+  --color-danger-400: var(--color-danger-400);
+  --color-danger-500: var(--color-danger-500);
+  --color-danger-600: var(--color-danger-600);
+  --color-danger-700: var(--color-danger-700);
+  --color-danger-800: var(--color-danger-800);
+  --color-danger-900: var(--color-danger-900);
+  --color-danger-950: var(--color-danger-950);
+
+  /* Radii */
+  --radius-none: var(--radius-none);
+  --radius-tiny: var(--radius-tiny);
+  --radius-small: var(--radius-small);
+  --radius-medium: var(--radius-medium);
+  --radius-large: var(--radius-large);
+  --radius-big: var(--radius-big);
+  --radius-full: var(--radius-full);
+  --radius-window: var(--frame-window-radius);
+  --radius-popover: var(--frame-popover-radius);
+  --radius-control-small: var(--control-small-radius);
+  --radius-control-medium: var(--control-medium-radius);
+  --radius-control-large: var(--control-large-radius);
+  --radius-control-container: var(--control-container-radius);
+
+  /* Shadows */
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+
+  /* Typography */
+  --font-sans: var(--font-ui);
+  --font-ui: var(--font-ui);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-code);
+  --font-code: var(--font-code);
+
+  /* Frame dimensions */
+  --spacing-sidebar: var(--frame-sidebar-width);
+  --spacing-sidebar-icon: var(--frame-sidebar-icon-width);
+  --spacing-rail: var(--frame-rail-width);
+  --spacing-aside: var(--frame-aside-width);
+  --spacing-titlebar: var(--frame-titlebar-size);
+}

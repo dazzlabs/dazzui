@@ -10,7 +10,8 @@
     "src/dock.css",
     "dist",
     "src/extras.css",
-    "src/generated"
+    "src/generated",
+    "src/tailwind.css"
   ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -35,6 +36,7 @@
       "import": "./src/generated/omarchy.js"
     },
     "./style.css": "./src/generated/style.css",
+    "./tailwind.css": "./src/tailwind.css",
     "./components.css": "./dist/components.css",
     "./extras": {
       "types": "./dist/extras.d.ts",
