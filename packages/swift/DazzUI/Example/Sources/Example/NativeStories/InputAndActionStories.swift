@@ -582,3 +582,77 @@ private struct TokenFieldDemo: View {
     }
   }
 #endif
+
+struct MultilineEditorDemo: View {
+  @State private var draft = "Line one\nLine two"
+  @State private var status = "Ready"
+  @State private var focusToken = 0
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      DazzUI.TextField(
+        text: $draft,
+        placeholder: "Type notes…",
+        multiline: true,
+        showCount: true,
+        autoGrow: true,
+        rows: 2,
+        maxRows: 5,
+        submitOnMetaReturn: true,
+        focusToken: focusToken,
+        onSubmit: { status = "Submitted \(draft.count) chars" },
+        onEscape: { status = "Escaped" }
+      )
+      HStack(spacing: 8) {
+        DazzUI.Button("Focus editor", size: .small, variant: .normal) {
+          focusToken += 1
+        }
+        SwiftUI.Text(status)
+          .foregroundStyle(.secondary)
+      }
+    }
+    .frame(maxWidth: 360)
+  }
+}
+
+struct BorderlessPasteEditorDemo: View {
+  @State private var note = ""
+  @State private var pasteNote = "Paste text or an image"
+  @FocusState private var editorFocused: Bool
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Card(variant: .outlined) {
+        DazzUI.TextField(
+          text: $note,
+          placeholder: "Borderless editor with 26pt line height…",
+          multiline: true,
+          autoGrow: true,
+          rows: 2,
+          maxRows: 4,
+          lineHeight: 26,
+          borderless: true,
+          submitOnReturn: true,
+          focused: $editorFocused,
+          onSubmit: { pasteNote = "Submitted" },
+          onPaste: { clipboard in
+            if clipboard.hasImage() {
+              pasteNote = "Intercepted clipboard image"
+              return true
+            }
+            pasteNote = "Allowed default text paste"
+            return false
+          }
+        )
+      }
+      HStack(spacing: 8) {
+        DazzUI.Button(editorFocused ? "Blur" : "Focus", size: .small, variant: .recessed) {
+          editorFocused.toggle()
+        }
+        SwiftUI.Text(pasteNote)
+          .foregroundStyle(.secondary)
+      }
+    }
+    .frame(maxWidth: 360)
+  }
+}

@@ -1,3 +1,4 @@
+import class NativeAPI.Clipboard
 import SwiftUI
 
 /// Whether the control is reporting a problem.
@@ -208,6 +209,20 @@ public struct TextField: View {
   /// unless set, as a textarea's are. The box is never shorter than its
   /// floor, `spacing-20`.
   public var rows: Int
+  /// Optional upper row limit for a multiline field. When set, the editor
+  /// grows up to `maxRows` lines (never below `rows`) and scrolls internally
+  /// once content exceeds the limit.
+  public var maxRows: Int?
+  /// Alias for ``maxRows`` for callers using line-based terminology.
+  public var maxLines: Int? {
+    get { maxRows }
+    set { maxRows = newValue }
+  }
+  /// Explicit line height in points. Overrides default prose leading on
+  /// multiline fields and vertically centers each line within its line box.
+  /// When `nil`, falls back to `typeStyle?.lineHeight` (if positive) and then
+  /// to the default `1.6x` prose leading.
+  public var lineHeight: CGFloat?
   /// Optional leading adornment view (e.g. a search or key icon).
   public var leading: AnyView?
   /// Optional trailing adornment view (e.g. a unit label, badge, or clear button).
@@ -215,16 +230,38 @@ public struct TextField: View {
   /// Renders without box chrome (no background fill, hairline border, or focus
   /// ring) for inline titles or plain multiline note/translation editors.
   public var borderless: Bool
-  /// When true on a multiline field on macOS, plain Return invokes `onSubmit`
+  /// When true on a multiline field, plain Return invokes `onSubmit`
   /// (only when no IME composition is active) while Shift+Return inserts a newline.
   public var submitOnReturn: Bool
+  /// When true, Cmd+Return (macOS) or Ctrl+Return (Windows/Linux) invokes
+  /// `onSubmit` when no IME composition is active.
+  public var submitOnMetaReturn: Bool
+  /// When true (the default) on a multiline field, Tab and Shift+Tab leave
+  /// the editor instead of trapping keyboard focus, while Option/Alt+Tab
+  /// still inserts a literal tab character.
+  public var tabEscapesFocus: Bool
+  /// Changing this value programmatically requests keyboard focus for the field.
+  public var focusToken: Int
+  /// Optional external `@FocusState` binding for caller-owned focus control.
+  public var externalFocus: FocusState<Bool>.Binding?
   /// Invoked when the user submits the field.
   public var onSubmit: (() -> Void)?
+  /// Invoked when Escape is pressed while focused and no IME composition is active.
+  public var onEscape: (() -> Void)?
+  /// Optional override invoked when Tab (`false`) or Shift+Tab (`true`) escapes
+  /// focus on a multiline field. Return `true` to consume the key event.
+  public var onTabEscape: ((Bool) -> Bool)?
+  /// Optional paste interceptor invoked on Cmd/Ctrl+V and window-level paste
+  /// events with `NativeAPI.Clipboard.shared`. Return `true` to consume the
+  /// paste event, or `false` to let the native text input handle it.
+  public var onPaste: ((Clipboard) -> Bool)?
 
   @Environment(\.theme) private var theme
   @Environment(\.inInputGroup) private var grouped
   @Environment(\.allowsFieldGlass) private var allowsGlass
-  @FocusState private var focused: Bool
+  @FocusState private var internalFocused: Bool
+  @State private var isComposing = false
+  @State private var lastAppliedFocusToken = 0
 
   public init(
     text: Binding<String>,
@@ -241,11 +278,20 @@ public struct TextField: View {
     secure: Bool = false,
     typeStyle: TypeStyle? = nil,
     rows: Int = 2,
+    maxRows: Int? = nil,
+    lineHeight: CGFloat? = nil,
     leading: (any View)? = nil,
     trailing: (any View)? = nil,
     borderless: Bool = false,
     submitOnReturn: Bool = false,
-    onSubmit: (() -> Void)? = nil
+    submitOnMetaReturn: Bool = false,
+    tabEscapesFocus: Bool = true,
+    focusToken: Int = 0,
+    focused: FocusState<Bool>.Binding? = nil,
+    onSubmit: (() -> Void)? = nil,
+    onEscape: (() -> Void)? = nil,
+    onTabEscape: ((Bool) -> Bool)? = nil,
+    onPaste: ((Clipboard) -> Bool)? = nil
   ) {
     self._text = text
     self.placeholder = placeholder
@@ -261,11 +307,20 @@ public struct TextField: View {
     self.secure = secure
     self.typeStyle = typeStyle
     self.rows = rows
+    self.maxRows = maxRows
+    self.lineHeight = lineHeight
     self.leading = leading.map { AnyView($0) }
     self.trailing = trailing.map { AnyView($0) }
     self.borderless = borderless
     self.submitOnReturn = submitOnReturn
+    self.submitOnMetaReturn = submitOnMetaReturn
+    self.tabEscapesFocus = tabEscapesFocus
+    self.focusToken = focusToken
+    self.externalFocus = focused
     self.onSubmit = onSubmit
+    self.onEscape = onEscape
+    self.onTabEscape = onTabEscape
+    self.onPaste = onPaste
   }
 
   /// Convenience initializer accepting `@ViewBuilder` `leading` and `trailing` adornments.
@@ -284,9 +339,18 @@ public struct TextField: View {
     secure: Bool = false,
     typeStyle: TypeStyle? = nil,
     rows: Int = 2,
+    maxRows: Int? = nil,
+    lineHeight: CGFloat? = nil,
     borderless: Bool = false,
     submitOnReturn: Bool = false,
+    submitOnMetaReturn: Bool = false,
+    tabEscapesFocus: Bool = true,
+    focusToken: Int = 0,
+    focused: FocusState<Bool>.Binding? = nil,
     onSubmit: (() -> Void)? = nil,
+    onEscape: (() -> Void)? = nil,
+    onTabEscape: ((Bool) -> Bool)? = nil,
+    onPaste: ((Clipboard) -> Bool)? = nil,
     @ViewBuilder leading: () -> Leading,
     @ViewBuilder trailing: () -> Trailing
   ) {
@@ -305,11 +369,20 @@ public struct TextField: View {
       secure: secure,
       typeStyle: typeStyle,
       rows: rows,
+      maxRows: maxRows,
+      lineHeight: lineHeight,
       leading: Leading.self == EmptyView.self ? nil : leading(),
       trailing: Trailing.self == EmptyView.self ? nil : trailing(),
       borderless: borderless,
       submitOnReturn: submitOnReturn,
-      onSubmit: onSubmit
+      submitOnMetaReturn: submitOnMetaReturn,
+      tabEscapesFocus: tabEscapesFocus,
+      focusToken: focusToken,
+      focused: focused,
+      onSubmit: onSubmit,
+      onEscape: onEscape,
+      onTabEscape: onTabEscape,
+      onPaste: onPaste
     )
   }
 
@@ -329,9 +402,18 @@ public struct TextField: View {
     secure: Bool = false,
     typeStyle: TypeStyle? = nil,
     rows: Int = 2,
+    maxRows: Int? = nil,
+    lineHeight: CGFloat? = nil,
     borderless: Bool = false,
     submitOnReturn: Bool = false,
+    submitOnMetaReturn: Bool = false,
+    tabEscapesFocus: Bool = true,
+    focusToken: Int = 0,
+    focused: FocusState<Bool>.Binding? = nil,
     onSubmit: (() -> Void)? = nil,
+    onEscape: (() -> Void)? = nil,
+    onTabEscape: ((Bool) -> Bool)? = nil,
+    onPaste: ((Clipboard) -> Bool)? = nil,
     @ViewBuilder leading: () -> Leading
   ) {
     self.init(
@@ -349,11 +431,20 @@ public struct TextField: View {
       secure: secure,
       typeStyle: typeStyle,
       rows: rows,
+      maxRows: maxRows,
+      lineHeight: lineHeight,
       leading: Leading.self == EmptyView.self ? nil : leading(),
       trailing: nil,
       borderless: borderless,
       submitOnReturn: submitOnReturn,
-      onSubmit: onSubmit
+      submitOnMetaReturn: submitOnMetaReturn,
+      tabEscapesFocus: tabEscapesFocus,
+      focusToken: focusToken,
+      focused: focused,
+      onSubmit: onSubmit,
+      onEscape: onEscape,
+      onTabEscape: onTabEscape,
+      onPaste: onPaste
     )
   }
 
@@ -373,9 +464,18 @@ public struct TextField: View {
     secure: Bool = false,
     typeStyle: TypeStyle? = nil,
     rows: Int = 2,
+    maxRows: Int? = nil,
+    lineHeight: CGFloat? = nil,
     borderless: Bool = false,
     submitOnReturn: Bool = false,
+    submitOnMetaReturn: Bool = false,
+    tabEscapesFocus: Bool = true,
+    focusToken: Int = 0,
+    focused: FocusState<Bool>.Binding? = nil,
     onSubmit: (() -> Void)? = nil,
+    onEscape: (() -> Void)? = nil,
+    onTabEscape: ((Bool) -> Bool)? = nil,
+    onPaste: ((Clipboard) -> Bool)? = nil,
     @ViewBuilder trailing: () -> Trailing
   ) {
     self.init(
@@ -393,12 +493,41 @@ public struct TextField: View {
       secure: secure,
       typeStyle: typeStyle,
       rows: rows,
+      maxRows: maxRows,
+      lineHeight: lineHeight,
       leading: nil,
       trailing: Trailing.self == EmptyView.self ? nil : trailing(),
       borderless: borderless,
       submitOnReturn: submitOnReturn,
-      onSubmit: onSubmit
+      submitOnMetaReturn: submitOnMetaReturn,
+      tabEscapesFocus: tabEscapesFocus,
+      focusToken: focusToken,
+      focused: focused,
+      onSubmit: onSubmit,
+      onEscape: onEscape,
+      onTabEscape: onTabEscape,
+      onPaste: onPaste
     )
+  }
+
+  private var isFocused: Bool {
+    externalFocus?.wrappedValue ?? internalFocused
+  }
+
+  private func setFocused(_ value: Bool) {
+    if let externalFocus {
+      externalFocus.wrappedValue = value
+    } else {
+      internalFocused = value
+    }
+  }
+
+  private func applyFocusTokenIfNeeded(_ token: Int) {
+    guard token != lastAppliedFocusToken else { return }
+    lastAppliedFocusToken = token
+    if enabled {
+      setFocused(true)
+    }
   }
 
   public var body: some View {
@@ -408,28 +537,31 @@ public struct TextField: View {
 
     let glass = allowsGlass && enabled && state != .error && !borderless && !multiline
     let hintInk = enabled ? vars.colorContentMuted : vars.colorContentFaint
+    let clampedRows = max(1, rows)
+    let clampedMaxRows = maxRows.map { max(clampedRows, $0) }
+    let showsHint = Self.showsPlaceholder(
+      text: text,
+      placeholder: placeholder,
+      isComposing: isComposing
+    )
 
     let editor = ZStack(alignment: multiline ? .topLeading : .leading) {
-      if text.isEmpty {
-        Text(placeholder).foregroundStyle(hintInk)
+      if showsHint {
+        Text(placeholder)
+          .foregroundStyle(hintInk)
+          .lineLimit(multiline ? clampedMaxRows : 1)
+          .allowsHitTesting(false)
       }
       Group {
         if secure && !multiline {
           SwiftUI.SecureField("", text: $text)
             .onSubmit { onSubmit?() }
         } else {
-          SwiftUI.TextField(
-            "",
-            text: $text,
-            axis: multiline ? .vertical : .horizontal
-          )
-          .onSubmit {
-            if !multiline { onSubmit?() }
-          }
+          textInputField(clampedRows: clampedRows, clampedMaxRows: clampedMaxRows)
         }
       }
       .textFieldStyle(.plain)
-      .focused($focused)
+      .focused(externalFocus ?? $internalFocused)
       .disabled(!enabled)
       .frame(
         maxWidth: .infinity,
@@ -455,7 +587,7 @@ public struct TextField: View {
           if canClear {
             IconButton(label: "Clear", icon: .close, size: .small) {
               text = ""
-              focused = true
+              setFocused(true)
             }
           }
           if let trailing {
@@ -472,20 +604,23 @@ public struct TextField: View {
     let sized = Group {
       if multiline {
         let line = proseLine(metrics: metrics)
-        // The textarea's height: `rows` lines, its padding and its border,
-        // and never under the floor its `min-height` sets.
-        let height = max(
-          vars.spacing20,
-          line.lineHeight * CGFloat(max(1, rows)) + vars.spacing25 * 2 + vars.strokeHairline * 2
+        let layout = Self.multilineMetrics(
+          rows: rows,
+          maxRows: maxRows,
+          line: line,
+          borderless: borderless,
+          showCount: showCount,
+          vars: vars
         )
         adorned
-          .lineBox(line)
+          .lineSpacing(layout.lineSpacing)
+          .padding(.vertical, layout.halfLeading)
           .fixedSize(horizontal: false, vertical: autoGrow)
           .frame(maxWidth: .infinity, alignment: .topLeading)
           .padding(.bottom, showCount ? vars.captionSmall.lineHeight + vars.spacing1 : 0)
           .padding(.vertical, borderless ? 0 : vars.spacing25)
           .padding(.horizontal, borderless ? 0 : metrics.paddingInline)
-          .frame(minHeight: borderless ? line.lineHeight * CGFloat(max(1, rows)) : height, alignment: .topLeading)
+          .frame(minHeight: layout.minHeight, maxHeight: layout.maxHeight, alignment: .topLeading)
           .overlay(alignment: .bottomTrailing) {
             if showCount {
               Text(String(text.count))
@@ -498,6 +633,12 @@ public struct TextField: View {
             }
           }
       } else {
+        let singleHeight = Self.resolvedSingleLineHeight(
+          explicit: lineHeight,
+          typeStyle: typeStyle,
+          borderless: borderless,
+          controlHeight: metrics.size
+        )
         adorned
           .lineLimit(1)
           .padding(.horizontal, borderless ? 0 : metrics.paddingInline)
@@ -505,7 +646,8 @@ public struct TextField: View {
           // mix them with buttons without the rows stepping. It wins over the
           // profile's block padding, which is what the stylesheet's `height`
           // does too.
-          .frame(height: borderless ? nil : metrics.size)
+          .frame(minHeight: borderless ? singleHeight : nil, alignment: .leading)
+          .frame(height: borderless ? nil : singleHeight)
       }
     }
     // The whole box is the field's, as a textarea's is: a press anywhere in it
@@ -514,12 +656,23 @@ public struct TextField: View {
     .background {
       Color.clear
         .contentShape(Rectangle())
-        .onTapGesture { if enabled { focused = true } }
+        .onTapGesture { if enabled { setFocused(true) } }
     }
-    .editorCommands(active: multiline && submitOnReturn && focused && enabled && onSubmit != nil) {
-      guard $0 == .submit else { return false }
-      onSubmit?()
-      return true
+    .editorCommands(active: isFocused && enabled, composing: $isComposing) { command in
+      handleEditorCommand(command)
+    }
+    .onAppear {
+      if focusToken != 0 {
+        applyFocusTokenIfNeeded(focusToken)
+      }
+    }
+    .onChange(of: focusToken) { newToken in
+      applyFocusTokenIfNeeded(newToken)
+    }
+    .onChange(of: isFocused) { nowFocused in
+      if !nowFocused && isComposing {
+        isComposing = false
+      }
     }
 
     return Group {
@@ -532,7 +685,7 @@ public struct TextField: View {
             tint: ramp,
             invalid: state == .error,
             enabled: enabled,
-            focused: focused
+            focused: isFocused
           ),
           // A growing box takes the container corner; a single line takes the
           // field corner, one step above the buttons' in every drawn family.
@@ -541,7 +694,151 @@ public struct TextField: View {
         )
       }
     }
-    .preference(key: GroupFocus.self, value: grouped && focused)
+    .preference(key: GroupFocus.self, value: grouped && isFocused)
+  }
+
+  @ViewBuilder
+  private func textInputField(clampedRows: Int, clampedMaxRows: Int?) -> some View {
+    if multiline {
+      if let clampedMaxRows {
+        SwiftUI.TextField("", text: $text, axis: .vertical)
+          .lineLimit(clampedRows...clampedMaxRows)
+      } else {
+        SwiftUI.TextField("", text: $text, axis: .vertical)
+      }
+    } else {
+      SwiftUI.TextField("", text: $text, axis: .horizontal)
+        .onSubmit { onSubmit?() }
+    }
+  }
+
+  internal func handleEditorCommand(
+    _ command: EditorCommand,
+    clipboard: Clipboard = .shared
+  ) -> Bool {
+    switch command {
+    case .submit:
+      guard multiline, submitOnReturn, let onSubmit else { return false }
+      onSubmit()
+      return true
+    case .metaSubmit:
+      guard submitOnMetaReturn, let onSubmit else { return false }
+      onSubmit()
+      return true
+    case .cancel:
+      guard let onEscape else { return false }
+      onEscape()
+      return true
+    case .tab:
+      guard multiline else { return false }
+      if tabEscapesFocus {
+        return onTabEscape?(false) ?? false
+      }
+      text.append("\t")
+      return true
+    case .backtab:
+      guard multiline else { return false }
+      if tabEscapesFocus {
+        return onTabEscape?(true) ?? false
+      }
+      return false
+    case .insertTab:
+      // Let Option/Alt+Tab pass through to the text input system to insert a tab.
+      return false
+    case .paste:
+      guard let onPaste else { return false }
+      return onPaste(clipboard)
+    case .erase, .up, .down:
+      return false
+    }
+  }
+
+  internal struct MultilineMetrics: Equatable {
+    let minRows: Int
+    let maxRows: Int?
+    let lineHeight: CGFloat
+    let lineSpacing: CGFloat
+    let halfLeading: CGFloat
+    let minHeight: CGFloat
+    let maxHeight: CGFloat?
+  }
+
+  /// Placeholder hides immediately as soon as any text is entered or an IME
+  /// preedit composition begins.
+  internal static func showsPlaceholder(
+    text: String,
+    placeholder: String,
+    isComposing: Bool
+  ) -> Bool {
+    text.isEmpty && !isComposing && !placeholder.isEmpty
+  }
+
+  internal static func resolvedLineHeight(
+    explicit: CGFloat?,
+    typeStyle: TypeStyle?,
+    fallbackSize: CGFloat
+  ) -> CGFloat {
+    if let explicit, explicit.isFinite, explicit > 0 {
+      return explicit
+    }
+    if let typeStyle, typeStyle.lineHeight.isFinite, typeStyle.lineHeight > 0 {
+      return typeStyle.lineHeight
+    }
+    return fallbackSize * proseLeading
+  }
+
+  internal static func resolvedSingleLineHeight(
+    explicit: CGFloat?,
+    typeStyle: TypeStyle?,
+    borderless: Bool,
+    controlHeight: CGFloat
+  ) -> CGFloat? {
+    let customHeight: CGFloat?
+    if let explicit, explicit.isFinite, explicit > 0 {
+      customHeight = explicit
+    } else if borderless, let typeStyle, typeStyle.lineHeight.isFinite, typeStyle.lineHeight > 0 {
+      customHeight = typeStyle.lineHeight
+    } else {
+      customHeight = nil
+    }
+    if borderless {
+      return customHeight
+    }
+    if let customHeight {
+      return max(controlHeight, customHeight)
+    }
+    return controlHeight
+  }
+
+  internal static func multilineMetrics(
+    rows: Int,
+    maxRows: Int?,
+    line: TypeStyle,
+    borderless: Bool,
+    showCount: Bool,
+    vars: ThemeVariables
+  ) -> MultilineMetrics {
+    let minRows = max(1, rows)
+    let clampedMaxRows = maxRows.map { max(minRows, $0) }
+    let lineSpacing = max(0, line.lineHeight - line.naturalLineHeight)
+    let halfLeading = lineSpacing / 2
+    let countReserve = showCount ? vars.captionSmall.lineHeight + vars.spacing1 : 0
+    let chromeVertical = borderless ? 0 : (vars.spacing25 * 2 + vars.strokeHairline * 2)
+
+    let rawMinHeight = line.lineHeight * CGFloat(minRows) + chromeVertical + countReserve
+    let minHeight = borderless ? rawMinHeight : max(vars.spacing20, rawMinHeight)
+    let maxHeight = clampedMaxRows.map { ceiling in
+      max(minHeight, line.lineHeight * CGFloat(ceiling) + chromeVertical + countReserve)
+    }
+    return MultilineMetrics(
+      minRows: minRows,
+      maxRows: clampedMaxRows,
+      lineHeight: line.lineHeight,
+      lineSpacing: lineSpacing,
+      halfLeading: halfLeading,
+      minHeight: minHeight,
+      maxHeight: maxHeight
+    )
   }
 
   /// `line-height: 1.6` — prose leading, stated as a multiple in the
@@ -559,11 +856,16 @@ public struct TextField: View {
         weight: vars.bodySmall.weight,
         lineHeight: 0
       )
+    let resolvedHeight = Self.resolvedLineHeight(
+      explicit: lineHeight,
+      typeStyle: typeStyle,
+      fallbackSize: face.size
+    )
     return TypeStyle(
       family: face.family,
       size: face.size,
       weight: face.weight,
-      lineHeight: face.size * Self.proseLeading
+      lineHeight: resolvedHeight
     )
   }
 }
