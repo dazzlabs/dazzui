@@ -1,3 +1,4 @@
+import NativeAPI
 import SwiftUI
 
 /// A dialog's edge colour. `danger` is the only deviation the sheet allows
@@ -18,7 +19,7 @@ public enum DialogTone: String, CaseIterable, Sendable {
 /// wrapping ``DialogBody`` in one unconditionally would make every dialog grow
 /// to its maximum height — the opposite of what the CSS does. A body that
 /// genuinely overflows puts a `ScrollView` inside its own content.
-public struct Dialog<Content: View>: View {
+public struct Dialog<Content: SwiftUI.View>: SwiftUI.View {
   /// Overrides the token width for a sheet that needs more or less room.
   public var width: CGFloat?
   /// Optional fixed height for dialogs with internally scrolling layouts.
@@ -44,7 +45,7 @@ public struct Dialog<Content: View>: View {
     self.content = content
   }
 
-  public var body: some View {
+  public var body: some SwiftUI.View {
     let vars = theme.vars
     let box = VStack(spacing: 0) {
       content()
@@ -73,7 +74,7 @@ public struct Dialog<Content: View>: View {
     }
   }
 
-  private var border: Color {
+  private var border: SwiftUI.Color {
     guard tone == .danger else { return theme.vars.colorBorderStrong }
     // The CSS states this wash inline rather than as a token: a third of the
     // danger ramp's action step, which reads as a warning at a hairline
@@ -87,7 +88,7 @@ public struct Dialog<Content: View>: View {
 /// The chrome above the body: an optional leading visual (icon or thumbnail),
 /// a title, an optional subtitle (proportional or monospaced), and an optional
 /// accessory view.
-public struct DialogHeader<Leading: View, Accessory: View>: View {
+public struct DialogHeader<Leading: SwiftUI.View, Accessory: SwiftUI.View>: SwiftUI.View {
   public var title: String
   public var subtitle: String?
   /// Renders `subtitle` in the monospaced code face (for IDs, addresses, paths).
@@ -126,7 +127,7 @@ public struct DialogHeader<Leading: View, Accessory: View>: View {
     self.accessory = accessory
   }
 
-  public var body: some View {
+  public var body: some SwiftUI.View {
     let vars = theme.vars
 
     Group {
@@ -153,7 +154,7 @@ public struct DialogHeader<Leading: View, Accessory: View>: View {
   }
 
   @ViewBuilder
-  private func titleStack(vars: ThemeVariables) -> some View {
+  private func titleStack(vars: ThemeVariables) -> some SwiftUI.View {
     VStack(alignment: .leading, spacing: vars.spacing1) {
       Text(title)
         // The title takes the label's weight at the title face's size, and
@@ -234,7 +235,7 @@ public extension DialogHeader where Leading == EmptyView, Accessory == EmptyView
 ///
 /// It pads a step and a half — deeper than the chrome above and below it — so
 /// the content sits clear of both rules rather than level with their text.
-public struct DialogBody<Content: View>: View {
+public struct DialogBody<Content: SwiftUI.View>: SwiftUI.View {
   @ViewBuilder public var content: () -> Content
 
   @Environment(\.theme) private var theme
@@ -243,7 +244,7 @@ public struct DialogBody<Content: View>: View {
     self.content = content
   }
 
-  public var body: some View {
+  public var body: some SwiftUI.View {
     let vars = theme.vars
 
     VStack(alignment: .leading, spacing: vars.spacing4) {
@@ -256,7 +257,7 @@ public struct DialogBody<Content: View>: View {
 }
 
 /// The chrome below the body — a row of controls on the window's bar fill.
-public struct DialogFooter<Content: View>: View {
+public struct DialogFooter<Content: SwiftUI.View>: SwiftUI.View {
   @ViewBuilder public var content: () -> Content
 
   @Environment(\.theme) private var theme
@@ -265,7 +266,7 @@ public struct DialogFooter<Content: View>: View {
     self.content = content
   }
 
-  public var body: some View {
+  public var body: some SwiftUI.View {
     let vars = theme.vars
 
     // The actions sit at the trailing edge, the confirming one last.
@@ -282,21 +283,39 @@ public struct DialogFooter<Content: View>: View {
 
 /// The dimmed backdrop a ``Dialog`` is centred in.
 ///
-/// It covers the whole surface it is placed on, the way a modal covers the
-/// viewport. A scrim that has to stay inside a frame instead — a sheet over
-/// one window of a desktop shell — is that shell's job, and the shell
-/// components are not in the system yet.
-public struct DialogScrim<Content: View>: View {
+/// Covers the full surface it is placed on and increases backdrop opacity when
+/// Reduce Transparency is enabled so the dialog remains clearly separated
+/// without relying on translucency.
+public struct DialogScrim<Content: SwiftUI.View>: SwiftUI.View {
   @ViewBuilder public var content: () -> Content
 
   @Environment(\.theme) private var theme
+  @Environment(\.accessibilityDisplayPreferences) private var accessibilityPreferences
+  @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
 
   public init(@ViewBuilder content: @escaping () -> Content) {
     self.content = content
   }
 
-  public var body: some View {
+  internal static func resolvedOpacity(
+    baseAlpha: Double,
+    reduceTransparency: Bool
+  ) -> Double {
+    let clampedBase = baseAlpha.isFinite ? min(1, max(0, baseAlpha)) : 0.25
+    guard reduceTransparency else { return clampedBase }
+    return min(1, max(clampedBase, 0.68))
+  }
+
+  private var reduceTransparency: Bool {
+    accessibilityPreferences.reduceTransparency || systemReduceTransparency
+  }
+
+  public var body: some SwiftUI.View {
     let vars = theme.vars
+    let opacity = Self.resolvedOpacity(
+      baseAlpha: Double(vars.dialogScrimAlpha),
+      reduceTransparency: reduceTransparency
+    )
 
     ZStack {
       content()
@@ -305,23 +324,107 @@ public struct DialogScrim<Content: View>: View {
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(
       vars.dialogScrimColor
-        .opacity(vars.dialogScrimAlpha)
+        .opacity(opacity)
         .ignoresSafeArea()
     )
   }
 }
 
-public extension View {
+// MARK: - Declarative Window Dialog Host
+
+/// Preference payload describing a declaratively presented modal dialog.
+///
+/// Identity follows `id` (and `dismissible`) so updating fields inside an open
+/// sheet preserves its SwiftUI view state while switching items replaces it.
+internal struct DialogSheetPresentation: Equatable {
+  let id: AnyHashable
+  let dismissible: Bool
+  let onDismiss: () -> Void
+  let content: AnyView
+
+  static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.id == rhs.id && lhs.dismissible == rhs.dismissible
+  }
+}
+
+internal struct DialogSheetPreferenceKey: PreferenceKey {
+  static var defaultValue: DialogSheetPresentation? { nil }
+
+  /// One active dialog at a time: the first descendant that raised one wins.
+  static func reduce(
+    value: inout DialogSheetPresentation?,
+    nextValue: () -> DialogSheetPresentation?
+  ) {
+    if value == nil {
+      value = nextValue()
+    }
+  }
+}
+
+public extension SwiftUI.View {
+  /// Presents a centered modal dialog over the nearest `.dialogHost()` ancestor
+  /// whenever `item` is non-nil.
+  ///
+  /// The host automatically captures and restores window focus through
+  /// ``ModalFocusRestorer``, renders a `reduceTransparency`-aware
+  /// ``DialogScrim``, disables background interaction, injects `\.closeOverlay`,
+  /// and dismisses on `Escape` or scrim tap when `dismissible` is `true`.
+  func dialogSheet<Item: Identifiable, Sheet: SwiftUI.View>(
+    item: Binding<Item?>,
+    dismissible: Bool = true,
+    @ViewBuilder content: @escaping (Item) -> Sheet
+  ) -> some SwiftUI.View {
+    // Read the binding eagerly during body evaluation so SwiftUI registers a
+    // dependency on the presenting view's state.
+    let requested = item.wrappedValue.map { value in
+      DialogSheetPresentation(
+        id: AnyHashable(value.id),
+        dismissible: dismissible,
+        onDismiss: { item.wrappedValue = nil },
+        content: AnyView(content(value))
+      )
+    }
+    return transformPreference(DialogSheetPreferenceKey.self) { presentation in
+      if let requested {
+        presentation = requested
+      }
+    }
+  }
+
+  /// Presents a centered modal dialog over the nearest `.dialogHost()` ancestor
+  /// while `isPresented` is `true`.
+  func dialogSheet<Sheet: SwiftUI.View>(
+    isPresented: Binding<Bool>,
+    dismissible: Bool = true,
+    @ViewBuilder content: @escaping () -> Sheet
+  ) -> some SwiftUI.View {
+    modifier(
+      DialogSheetBoolModifier(
+        isPresented: isPresented,
+        dismissible: dismissible,
+        sheetContent: content
+      )
+    )
+  }
+
+  /// Hosts modal dialogs raised by descendant `.dialogSheet(...)` modifiers.
+  ///
+  /// Attach once at the window root so sheets center over the entire window
+  /// rather than the pane that requested them.
+  func dialogHost() -> some SwiftUI.View {
+    modifier(DialogHostModifier())
+  }
+
   /// Presents a window-scoped modal dialog directly over this view on a
   /// ``DialogScrim`` without requiring a separate `.overlayHost()` ancestor.
   ///
   /// Clicking the scrim or pressing Escape dismisses the dialog when
   /// `dismissible` is true, and `\.closeOverlay` is injected into `content`.
-  func windowDialog<Panel: View>(
+  func windowDialog<Panel: SwiftUI.View>(
     isPresented: Binding<Bool>,
     dismissible: Bool = true,
     @ViewBuilder content: @escaping () -> Panel
-  ) -> some View {
+  ) -> some SwiftUI.View {
     modifier(
       WindowDialogModifier(
         isPresented: isPresented,
@@ -332,11 +435,11 @@ public extension View {
   }
 
   /// Presents a window-scoped modal dialog whenever `item` is non-nil.
-  func windowDialog<Item: Identifiable, Panel: View>(
+  func windowDialog<Item: Identifiable, Panel: SwiftUI.View>(
     item: Binding<Item?>,
     dismissible: Bool = true,
     @ViewBuilder content: @escaping (Item) -> Panel
-  ) -> some View {
+  ) -> some SwiftUI.View {
     let presented = Binding<Bool>(
       get: { item.wrappedValue != nil },
       set: { if !$0 { item.wrappedValue = nil } }
@@ -349,7 +452,134 @@ public extension View {
   }
 }
 
-private struct WindowDialogModifier<Panel: View>: ViewModifier {
+private struct DialogSheetBoolModifier<Sheet: SwiftUI.View>: ViewModifier {
+  @Binding var isPresented: Bool
+  let dismissible: Bool
+  @ViewBuilder let sheetContent: () -> Sheet
+  @State private var presentationID = UUID()
+
+  func body(content: Content) -> some SwiftUI.View {
+    let requested: DialogSheetPresentation? =
+      isPresented
+      ? DialogSheetPresentation(
+        id: AnyHashable(presentationID),
+        dismissible: dismissible,
+        onDismiss: { isPresented = false },
+        content: AnyView(sheetContent())
+      )
+      : nil
+    return content.transformPreference(DialogSheetPreferenceKey.self) { presentation in
+      if let requested {
+        presentation = requested
+      }
+    }
+  }
+}
+
+private struct DialogHostModifier: ViewModifier {
+  @Environment(\.accessibilityDisplayPreferences) private var accessibilityPreferences
+  @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+  @Environment(\.dazzWindow) private var envWindow
+  @StateObject private var hostAnchor = HostWindowAnchor()
+  @StateObject private var escapeRecorder = WindowShortcutRecorder()
+  @State private var focusRestorer = ModalFocusRestorer()
+  @State private var hasActiveDialog = false
+  @State private var activeDismiss: (() -> Void)?
+
+  private var reduceMotion: Bool {
+    accessibilityPreferences.reduceMotion || systemReduceMotion
+  }
+
+  private var targetWindow: NativeAPI.Window? {
+    envWindow ?? hostAnchor.window ?? WindowInput.focusedWindow
+  }
+
+  func body(content: Content) -> some SwiftUI.View {
+    content
+      .nativeWindowAnchor(hostAnchor)
+      .disabled(hasActiveDialog)
+      .allowsHitTesting(!hasActiveDialog)
+      .accessibilityHidden(hasActiveDialog)
+      .onPreferenceChange(DialogSheetPreferenceKey.self) { presentation in
+        syncPresentation(presentation)
+      }
+      .onDisappear {
+        escapeRecorder.stop()
+        activeDismiss = nil
+        if hasActiveDialog {
+          hasActiveDialog = false
+          focusRestorer.restoreFocus()
+        }
+      }
+      .overlayPreferenceValue(DialogSheetPreferenceKey.self) { presentation in
+        if let presentation {
+          let close = presentation.onDismiss
+          let layer = DialogScrim {
+            ZStack {
+              SwiftUI.Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture {
+                  if presentation.dismissible {
+                    close()
+                  }
+                }
+              presentation.content
+            }
+          }
+          .environment(\.closeOverlay, CloseOverlayAction(close))
+          .ignoresSafeArea()
+          .transition(reduceMotion ? .identity : .opacity)
+
+          #if os(macOS)
+            layer.onExitCommand {
+              if presentation.dismissible {
+                close()
+              }
+            }
+          #else
+            layer.background {
+              if presentation.dismissible {
+                SwiftUI.Button("") { close() }
+                  .keyboardShortcut(.cancelAction)
+                  .opacity(0)
+                  .frame(width: 0, height: 0)
+                  .accessibilityHidden(true)
+              }
+            }
+          #endif
+        }
+      }
+  }
+
+  private func syncPresentation(_ presentation: DialogSheetPresentation?) {
+    let isOpen = presentation != nil
+    let wasOpen = hasActiveDialog
+    activeDismiss = presentation?.onDismiss
+
+    if isOpen != wasOpen {
+      hasActiveDialog = isOpen
+      if isOpen {
+        focusRestorer.captureAndClearFocus(in: targetWindow)
+      } else {
+        focusRestorer.restoreFocus()
+      }
+    }
+
+    guard let presentation, presentation.dismissible, let window = targetWindow else {
+      escapeRecorder.stop()
+      return
+    }
+
+    escapeRecorder.start(in: window, stopOnBlur: false) { action in
+      guard case .cancel = action else { return .passThrough }
+      guard !window.isTextComposing else { return .passThrough }
+      activeDismiss?()
+      return .consume
+    }
+  }
+}
+
+private struct WindowDialogModifier<Panel: SwiftUI.View>: ViewModifier {
   @Binding var isPresented: Bool
   let dismissible: Bool
   @ViewBuilder let panel: () -> Panel
@@ -357,7 +587,7 @@ private struct WindowDialogModifier<Panel: View>: ViewModifier {
   @Environment(\.overlayStack) private var overlayStack
   @Environment(\.theme) private var theme
 
-  func body(content: Content) -> some View {
+  func body(content: Content) -> some SwiftUI.View {
     if overlayStack != nil {
       content.dialog(isPresented: $isPresented, dismissible: dismissible, content: panel)
     } else {
@@ -366,7 +596,7 @@ private struct WindowDialogModifier<Panel: View>: ViewModifier {
           let close = { isPresented = false }
           let dialogLayer = DialogScrim {
             ZStack {
-              Color.clear
+              SwiftUI.Color.clear
                 .contentShape(Rectangle())
                 .onTapGesture { if dismissible { close() } }
               panel()

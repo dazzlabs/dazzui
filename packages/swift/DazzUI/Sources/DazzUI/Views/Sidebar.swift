@@ -263,12 +263,14 @@ public struct SidebarProvider<Content: View>: View {
 ///
 /// Compose its interior with ``SidebarHeader``, ``SidebarContent``,
 /// ``SidebarFooter``, ``SidebarSeparator``, ``SidebarInput``, and
-/// ``SidebarGroup`` / ``SidebarMenu``.
+/// ``SidebarGroup`` / ``SidebarMenu``, or pass a unified top `header` slot
+/// that aligns with ``WindowToolbar`` on Windows / Linux and preserves
+/// uninterrupted macOS traffic-light clearance when collapsed to its icon rail.
 ///
 /// A secondary navigation column is a ``Sidebar`` with `collapsible: .none`
 /// (taking `frameRailWidth` and `railSurface` by default); a trailing column
 /// uses `side: .right`.
-public struct Sidebar<Content: View>: View {
+public struct Sidebar<Header: View, Content: View>: View {
   public var side: SidebarSide
   public var variant: SidebarVariant
   public var collapsible: SidebarCollapsible
@@ -291,6 +293,23 @@ public struct Sidebar<Content: View>: View {
   /// Accessible name for the resize handle.
   public var resizeLabel: String
   public var tint: Tint
+  /// Optional explicit height for the unified ``header`` band. Defaults to
+  /// `theme.vars.frameTitlebarSize` so the sidebar header aligns with an
+  /// adjacent ``WindowTitlebar`` or ``WindowToolbar``.
+  public var headerHeight: CGFloat?
+  /// Enables native window drag and double-click behaviour on the unified
+  /// ``header`` band.
+  public var headerDraggable: Bool
+  /// Controls the bottom hairline below the unified ``header`` band. When
+  /// `nil`, draws the divider on non-macOS hosts and on macOS's collapsed
+  /// continuous traffic-light header strip.
+  public var headerDivider: Bool?
+  /// Reserves a continuous chrome band across the top of a collapsed leading
+  /// `.sidebar` on macOS so overhanging traffic lights are never clipped or
+  /// split by a vertical border.
+  public var reservesTrafficLightClearance: Bool
+  /// Optional pinned top header slot coordinated with window chrome.
+  public var header: (() -> Header)?
   @ViewBuilder public var content: () -> Content
 
   @Environment(\.theme) private var theme
@@ -311,7 +330,56 @@ public struct Sidebar<Content: View>: View {
     onCollapse: (() -> Void)? = nil,
     resizeLabel: String = "Resize sidebar",
     tint: Tint = .primary,
+    headerHeight: CGFloat? = nil,
+    headerDraggable: Bool = true,
+    headerDivider: Bool? = nil,
+    reservesTrafficLightClearance: Bool = true,
+    @ViewBuilder header: @escaping () -> Header,
     @ViewBuilder content: @escaping () -> Content
+  ) {
+    self.init(
+      side: side,
+      variant: variant,
+      collapsible: collapsible,
+      collapsed: collapsed,
+      density: density,
+      resizable: resizable,
+      width: width,
+      defaultWidth: defaultWidth,
+      minWidth: minWidth,
+      maxWidth: maxWidth,
+      onCollapse: onCollapse,
+      resizeLabel: resizeLabel,
+      tint: tint,
+      headerHeight: headerHeight,
+      headerDraggable: headerDraggable,
+      headerDivider: headerDivider,
+      reservesTrafficLightClearance: reservesTrafficLightClearance,
+      headerBuilder: header,
+      content: content
+    )
+  }
+
+  init(
+    side: SidebarSide,
+    variant: SidebarVariant,
+    collapsible: SidebarCollapsible,
+    collapsed: Bool?,
+    density: SidebarDensity,
+    resizable: Bool,
+    width: Binding<CGFloat>?,
+    defaultWidth: CGFloat?,
+    minWidth: CGFloat,
+    maxWidth: CGFloat,
+    onCollapse: (() -> Void)?,
+    resizeLabel: String,
+    tint: Tint,
+    headerHeight: CGFloat?,
+    headerDraggable: Bool,
+    headerDivider: Bool?,
+    reservesTrafficLightClearance: Bool,
+    headerBuilder: (() -> Header)?,
+    content: @escaping () -> Content
   ) {
     self.side = side
     self.variant = variant
@@ -326,7 +394,70 @@ public struct Sidebar<Content: View>: View {
     self.onCollapse = onCollapse
     self.resizeLabel = resizeLabel
     self.tint = tint
+    self.headerHeight = headerHeight
+    self.headerDraggable = headerDraggable
+    self.headerDivider = headerDivider
+    self.reservesTrafficLightClearance = reservesTrafficLightClearance
+    self.header = headerBuilder
     self.content = content
+  }
+
+  internal struct HeaderLayout: Equatable {
+    let height: CGFloat
+    let usesContinuousTrafficLightBand: Bool
+    let showsHeaderContent: Bool
+    let showsBottomDivider: Bool
+    let leadingPadding: CGFloat
+    let trailingPadding: CGFloat
+  }
+
+  internal static func resolveHeaderLayout(
+    hasTrafficLights: Bool,
+    side: SidebarSide,
+    variant: SidebarVariant,
+    isIconCompact: Bool,
+    reservesTrafficLightClearance: Bool,
+    explicitHeight: CGFloat?,
+    defaultTitlebarHeight: CGFloat,
+    iconRailWidth: CGFloat,
+    hairline: CGFloat,
+    expandedHorizontalPadding: CGFloat,
+    compactTrailingPadding: CGFloat,
+    iconContentWidth: CGFloat,
+    headerDivider: Bool?
+  ) -> HeaderLayout {
+    let height: CGFloat
+    if let explicitHeight, explicitHeight.isFinite, explicitHeight > 0 {
+      height = explicitHeight
+    } else {
+      height = defaultTitlebarHeight
+    }
+    let usesContinuousTrafficLightBand =
+      hasTrafficLights
+      && side == .left
+      && variant == .sidebar
+      && isIconCompact
+      && reservesTrafficLightClearance
+    let showsHeaderContent = !usesContinuousTrafficLightBand
+    let showsBottomDivider = headerDivider ?? (!hasTrafficLights || usesContinuousTrafficLightBand)
+    let leadingPadding: CGFloat
+    let trailingPadding: CGFloat
+    if hasTrafficLights {
+      leadingPadding = isIconCompact ? compactTrailingPadding : expandedHorizontalPadding
+      trailingPadding = isIconCompact ? compactTrailingPadding : expandedHorizontalPadding
+    } else {
+      let brandInset = max(0, (iconRailWidth - hairline - iconContentWidth) / 2)
+      leadingPadding = brandInset
+      trailingPadding = isIconCompact ? brandInset : compactTrailingPadding
+    }
+    return HeaderLayout(
+      height: height,
+      usesContinuousTrafficLightBand: usesContinuousTrafficLightBand,
+      showsHeaderContent: showsHeaderContent,
+      showsBottomDivider: showsBottomDivider,
+      leadingPadding: leadingPadding,
+      trailingPadding: trailingPadding
+    )
   }
 
   private var isCollapsed: Bool {
@@ -408,13 +539,67 @@ public struct Sidebar<Content: View>: View {
       variant == .sidebar ? hairline : (variant == .floating ? hairline * 2 : 0)
     let innerWidth = max(0, (isIconCompact ? iconTarget : resolvedWidth) - pad * 2)
 
-    let innerStack = VStack(alignment: .leading, spacing: 0) {
+    let headerLayout = header.map { _ in
+      Self.resolveHeaderLayout(
+        hasTrafficLights: WindowChromeMetrics.platformTrafficLightClearance > 0,
+        side: side,
+        variant: variant,
+        isIconCompact: isIconCompact,
+        reservesTrafficLightClearance: reservesTrafficLightClearance,
+        explicitHeight: headerHeight,
+        defaultTitlebarHeight: vars.frameTitlebarSize,
+        iconRailWidth: vars.frameSidebarIconWidth,
+        hairline: hairline,
+        expandedHorizontalPadding: vars.spacing4,
+        compactTrailingPadding: vars.spacing2,
+        iconContentWidth: vars.spacing5,
+        headerDivider: headerDivider
+      )
+    }
+
+    let bodyStack = VStack(alignment: .leading, spacing: 0) {
       content()
     }
     // Animate the viewport alone. Rows, headings and the scroll view
     // keep their expanded proposal throughout an icon collapse.
     .frame(width: max(0, resolvedWidth - pad * 2 - innerEdgeInset), alignment: outerAlignment)
     .frame(maxHeight: .infinity, alignment: .top)
+
+    let innerStack = VStack(alignment: .leading, spacing: 0) {
+      if let header, let headerLayout {
+        if headerLayout.usesContinuousTrafficLightBand {
+          Color.clear
+            .frame(height: headerLayout.height)
+        } else {
+          let strip = HStack(spacing: 0) {
+            header()
+          }
+          .padding(.leading, headerLayout.leadingPadding)
+          .padding(.trailing, headerLayout.trailingPadding)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .frame(height: headerLayout.height)
+
+          Group {
+            if headerDraggable {
+              strip.windowDragRegion()
+            } else {
+              strip
+            }
+          }
+          .rule(
+            headerLayout.showsBottomDivider ? vars.colorBorder : .clear,
+            edge: .bottom,
+            width: hairline
+          )
+          .frame(
+            width: max(0, innerWidth - innerEdgeInset),
+            alignment: outerAlignment
+          )
+          .clipped()
+        }
+      }
+      bodyStack
+    }
     // The floating border is an overlay here. Reserve the same space
     // inside it as the border-box on the web, including the outer edge.
     .padding(.vertical, variant == .floating ? hairline : 0)
@@ -433,6 +618,22 @@ public struct Sidebar<Content: View>: View {
           innerStack
             .background(surfaceColor)
             .rule(vars.colorBorder, edge: innerEdge, width: hairline)
+            .overlay(alignment: .top) {
+              if let headerLayout, headerLayout.usesContinuousTrafficLightBand {
+                let band = vars.colorSurfaceChrome
+                  .frame(height: headerLayout.height)
+                  .rule(
+                    headerLayout.showsBottomDivider ? vars.colorBorder : .clear,
+                    edge: .bottom,
+                    width: hairline
+                  )
+                if headerDraggable {
+                  band.windowDragRegion()
+                } else {
+                  band
+                }
+              }
+            }
         )
       case .floating:
         return AnyView(
@@ -473,6 +674,49 @@ public struct Sidebar<Content: View>: View {
       .allowsHitTesting(!isOffcanvasHidden)
       .accessibilityHidden(isOffcanvasHidden)
       .preference(key: SidebarUsesInsetPreferenceKey.self, value: variant == .inset)
+  }
+}
+
+public extension Sidebar where Header == EmptyView {
+  /// A sidebar without a pinned top chrome header band (compose interior
+  /// sections directly inside `content`).
+  init(
+    side: SidebarSide = .left,
+    variant: SidebarVariant = .sidebar,
+    collapsible: SidebarCollapsible = .offcanvas,
+    collapsed: Bool? = nil,
+    density: SidebarDensity = .default,
+    resizable: Bool = false,
+    width: Binding<CGFloat>? = nil,
+    defaultWidth: CGFloat? = nil,
+    minWidth: CGFloat = sidebarMinimumWidth,
+    maxWidth: CGFloat = sidebarMaximumWidth,
+    onCollapse: (() -> Void)? = nil,
+    resizeLabel: String = "Resize sidebar",
+    tint: Tint = .primary,
+    @ViewBuilder content: @escaping () -> Content
+  ) {
+    self.init(
+      side: side,
+      variant: variant,
+      collapsible: collapsible,
+      collapsed: collapsed,
+      density: density,
+      resizable: resizable,
+      width: width,
+      defaultWidth: defaultWidth,
+      minWidth: minWidth,
+      maxWidth: maxWidth,
+      onCollapse: onCollapse,
+      resizeLabel: resizeLabel,
+      tint: tint,
+      headerHeight: nil,
+      headerDraggable: true,
+      headerDivider: nil,
+      reservesTrafficLightClearance: true,
+      headerBuilder: nil,
+      content: content
+    )
   }
 }
 

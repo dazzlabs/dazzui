@@ -583,3 +583,73 @@ private struct WindowChromeDemo: View {
     )
   }
 }
+
+struct UnifiedSidebarHeaderDemo: View {
+  @Environment(\.theme) private var theme
+  @State private var open = true
+  @State private var selected = "Inbox"
+
+  var body: some View {
+    let vars = theme.vars
+    SidebarProvider(open: $open) {
+      Sidebar(
+        collapsible: .icon,
+        headerHeight: 40,
+        headerDraggable: false,
+        header: {
+          Icon(.folder, size: 16)
+          if open {
+            Spacer().frame(width: 6)
+            SwiftUI.Text("Workspace")
+              .font(vars.labelSmall.font)
+              .lineLimit(1)
+            Spacer(minLength: 4)
+            SidebarTrigger(size: .small)
+          }
+        },
+        content: {
+          SidebarContent {
+            SidebarMenu {
+              SidebarMenuItem {
+                SidebarMenuButton(
+                  active: selected == "Inbox",
+                  tooltip: "Inbox",
+                  action: { selected = "Inbox" },
+                  icon: { Icon(.file) },
+                  label: { SwiftUI.Text("Inbox") }
+                )
+              }
+              SidebarMenuItem {
+                SidebarMenuButton(
+                  active: selected == "Archive",
+                  tooltip: "Archive",
+                  action: { selected = "Archive" },
+                  icon: { Icon(.folder) },
+                  label: { SwiftUI.Text("Archive") }
+                )
+              }
+            }
+          }
+        }
+      )
+      SidebarInset {
+        WindowToolbar(title: selected, height: 40, draggable: false) {
+          if !open {
+            SidebarTrigger(size: .small)
+          }
+        } content: {
+          Spacer()
+        } trailing: {
+          EmptyView()
+        }
+        SwiftUI.Text("Selected: \(selected)")
+          .font(vars.bodySmall.font)
+          .foregroundStyle(vars.colorContentSubtle)
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+      }
+    }
+    .frame(width: 440, height: 180)
+    .clipShape(RoundedRectangle(cornerRadius: vars.radiusMedium))
+    .border(vars.colorBorder, width: vars.strokeHairline, cornerRadius: vars.radiusMedium)
+  }
+}

@@ -171,6 +171,20 @@ or a nonfinite value restores the original sizing snapshot.
 - **`DazzUI.Toast(..., multiline: true, maxWidth: ...)`**: allows long warning, permission, or error notices to wrap cleanly across multiple lines while hugging short text to its natural single-line width (`ToastOptions` carries matching `multiline` and `maxWidth` fields).
 - **`DazzUI.WindowToastHost`**: hosts a `Toaster` in a non-activating floating `NativeAPI.NativeOverlay` that never steals focus from the parent window, tracks parent move/resize/close events, dismisses on `Escape` via `NativeAPI.WindowShortcutRecorder`, announces new toasts through `AccessibilityAnnouncement.post`, and falls back automatically to `ToasterViewport` when floating overlays are unavailable (such as Web / WASI).
 
+## Desktop Layouts, Declarative Dialog Host, Reorderable Lists & Window Chrome
+
+- **Generic `SwiftUI.Layout` primitives** (`Layout/Layouts.swift`):
+  - `WrappingLayout`: flows items left-to-right across wrapped runs with configurable horizontal/vertical spacing and vertical alignment.
+  - `MaxWidthLayout`: shrinks a child to its natural single-line width when it fits inside `maxWidth` and wraps at `min(proposedWidth, maxWidth)` once wider.
+  - `FillHeightLayout`: proposes at least `minHeight` to a single child inside a `ScrollView` so stretching blocks fill the viewport while taller content still expands and scrolls.
+- **Declarative window modal host** (`Views/Dialog.swift`):
+  - `.dialogSheet(item:dismissible:content:)` / `.dialogSheet(isPresented:dismissible:content:)` and `.dialogHost()` center modal dialogs over the window root with built-in `ModalFocusRestorer` focus capture/restore, a `reduceTransparency`-aware `DialogScrim`, background interaction disabling, `\.closeOverlay` injection, and IME-safe `Escape` dismissal.
+- **Reorderable list primitives** (`Views/ReorderHandle.swift`):
+  - `ReorderHandle`, `ReorderableList`, and `ReorderList` provide pure-`SwiftUI` keyboard `↑`/`↓` and pointer-drag reordering with `SystemIcon.dotsSixVertical`, accessible increment/decrement actions, and zero platform drag-and-drop dependencies.
+- **Unified `Sidebar` header slot & capability-driven `DesktopWindowChrome`**:
+  - `Sidebar(..., header: { ... }, content: { ... })` provides a pinned top chrome header band aligned to `frameTitlebarSize` / `WindowToolbar` on Windows and Linux while preserving uninterrupted macOS traffic-light clearance when collapsed to its icon rail.
+  - `DesktopWindowChrome` resolves `PlatformWindowCaptionButtons` dynamically from `NativeAPI.Window.isCloseSupported()` (keeping native traffic lights on macOS, enabling caption buttons on Windows, Linux, and desktop-capable hosts such as Web desktop mode, and staying inactive when closing windows is unsupported).
+
 ## File selection
 
 `FilePicker.pick()`, `FileTrigger` and `FileDropzone` now return paths as

@@ -118,7 +118,7 @@ public struct Toast<Leading: View, Message: View, Trailing: View>: View {
 
     let sized = Group {
       if multiline {
-        ToastMaxWidthLayout(maxWidth: effectiveMaxWidth) {
+        MaxWidthLayout(maxWidth: effectiveMaxWidth) {
           row
         }
       } else {
@@ -218,37 +218,6 @@ where Leading == EmptyView, Message == Text, Trailing == EmptyView {
       onDismiss: onDismiss,
       dismissLabel: dismissLabel,
       message: { Text(text) }
-    )
-  }
-}
-
-/// Fits a multiline toast snugly when its natural single-line width fits inside
-/// `maxWidth`, and wraps it cleanly at `maxWidth` when wider.
-private struct ToastMaxWidthLayout: Layout {
-  let maxWidth: CGFloat
-
-  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-    guard let child = subviews.first else { return .zero }
-    let limit: CGFloat
-    if let proposedWidth = proposal.width, proposedWidth.isFinite, proposedWidth > 0 {
-      limit = min(proposedWidth, maxWidth)
-    } else {
-      limit = maxWidth
-    }
-    let natural = child.sizeThatFits(.unspecified)
-    if natural.width <= limit {
-      return natural
-    }
-    return child.sizeThatFits(ProposedViewSize(width: limit, height: nil))
-  }
-
-  func placeSubviews(
-    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
-  ) {
-    subviews.first?.place(
-      at: bounds.origin,
-      anchor: .topLeading,
-      proposal: ProposedViewSize(width: bounds.width, height: bounds.height)
     )
   }
 }

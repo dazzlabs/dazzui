@@ -138,6 +138,28 @@ enum NativeStories {
       ]
     ),
     GalleryStoryExtension(
+      id: "dialog",
+      examples: [
+        GalleryExample(
+          title: "Declarative dialogSheet and dialogHost",
+          note: "Presents a centered modal dialog through .dialogSheet(item:) and .dialogHost() with ModalFocusRestorer, reduceTransparency-aware DialogScrim, and Escape dismissal."
+        ) {
+          DeclarativeDialogHostDemo()
+        }
+      ]
+    ),
+    GalleryStoryExtension(
+      id: "sidebar",
+      examples: [
+        GalleryExample(
+          title: "Unified header slot",
+          note: "Aligns the pinned sidebar header strip with WindowToolbar while preserving uninterrupted macOS traffic-light clearance in collapsed icon mode."
+        ) {
+          UnifiedSidebarHeaderDemo()
+        }
+      ]
+    ),
+    GalleryStoryExtension(
       id: "toast",
       examples: [
         GalleryExample(

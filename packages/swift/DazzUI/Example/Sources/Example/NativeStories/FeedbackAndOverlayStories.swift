@@ -81,6 +81,18 @@ extension NativeStories {
       ) {
         DesktopRTLSliderDemo()
       },
+      GalleryExample(
+        title: "Generic layout primitives",
+        note: "WrappingLayout flows tags across lines, MaxWidthLayout hugs short text before wrapping, and FillHeightLayout fills scroll view height."
+      ) {
+        GenericLayoutsDemo()
+      },
+      GalleryExample(
+        title: "Reorderable list with ReorderHandle",
+        note: "Focus a handle and press Up/Down arrows or drag vertically to reorder items without platform drag-and-drop dependencies."
+      ) {
+        ReorderableListDemo()
+      },
     ]
   )
 
@@ -625,5 +637,118 @@ struct WindowToastHostDemo: View {
       }
     }
     .windowToastHost(toaster: toaster)
+  }
+}
+
+struct DeclarativeDialogHostDemo: View {
+  private struct SheetItem: Identifiable {
+    let id: String
+    let title: String
+    let detail: String
+  }
+
+  @State private var activeItem: SheetItem?
+
+  var body: some View {
+    HStack(spacing: 8) {
+      DazzUI.Button("Open declarative dialog", size: .small) {
+        activeItem = SheetItem(
+          id: "archive",
+          title: "Archive workspace",
+          detail: "Press Escape or click the scrim to dismiss and restore focus."
+        )
+      }
+    }
+    .frame(width: 420, height: 220)
+    .dialogSheet(item: $activeItem) { item in
+      Dialog(width: 320, onDismiss: { activeItem = nil }) {
+        DialogHeader(item.title, subtitle: item.detail)
+        DialogFooter {
+          DazzUI.Button("Cancel", size: .small, variant: .normal) {
+            activeItem = nil
+          }
+          DazzUI.Button("Archive", size: .small, variant: .filled) {
+            activeItem = nil
+          }
+        }
+      }
+    }
+    .dialogHost()
+  }
+}
+
+private struct GenericLayoutsDemo: View {
+  @Environment(\.theme) private var theme
+  private let tags = ["SwiftUI", "NativeAPI", "WrappingLayout", "MaxWidthLayout", "FillHeightLayout"]
+
+  var body: some View {
+    let vars = theme.vars
+    VStack(alignment: .leading, spacing: 12) {
+      WrappingLayout(spacing: 6, lineSpacing: 6, alignment: .center) {
+        ForEach(tags, id: \.self) { label in
+          Tag(label)
+        }
+      }
+      .frame(width: 260, alignment: .leading)
+
+      MaxWidthLayout(maxWidth: 240) {
+        SwiftUI.Text("Short notice hugs content")
+          .font(vars.bodySmall.font)
+          .padding(.horizontal, 10)
+          .padding(.vertical, 6)
+          .background(vars.colorSurfaceMuted, in: RoundedRectangle(cornerRadius: vars.radiusSmall))
+      }
+
+      ScrollView {
+        FillHeightLayout(minHeight: 72) {
+          VStack(alignment: .leading) {
+            SwiftUI.Text("Fills scroll viewport")
+              .font(vars.bodySmall.font)
+            Spacer(minLength: 0)
+            SwiftUI.Text("Pinned footer line")
+              .font(vars.captionSmall.font)
+              .foregroundStyle(vars.colorContentSubtle)
+          }
+          .padding(8)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .background(vars.colorSurfaceMuted, in: RoundedRectangle(cornerRadius: vars.radiusSmall))
+        }
+      }
+      .frame(width: 260, height: 72)
+    }
+  }
+}
+
+private struct ReorderableListDemo: View {
+  private struct Entry: Identifiable {
+    let id: String
+    let name: String
+  }
+
+  @Environment(\.theme) private var theme
+  @State private var entries = [
+    Entry(id: "primary", name: "Primary endpoint"),
+    Entry(id: "backup", name: "Fallback endpoint"),
+    Entry(id: "local", name: "Local runtime"),
+  ]
+
+  var body: some View {
+    let vars = theme.vars
+    ReorderableList(items: $entries, spacing: 6, rowHeight: 34) { entry, row in
+      HStack(spacing: 8) {
+        row.handle(label: "Reorder \(entry.name)")
+        SwiftUI.Text(entry.name)
+          .font(vars.bodySmall.font)
+        Spacer()
+        SwiftUI.Text("#\(row.index + 1)")
+          .font(vars.captionSmall.font)
+          .foregroundStyle(vars.colorContentSubtle)
+      }
+      .padding(.horizontal, 10)
+      .frame(height: 34)
+      .background(vars.colorSurface, in: RoundedRectangle(cornerRadius: vars.radiusSmall))
+      .border(vars.colorBorder, width: vars.strokeHairline, cornerRadius: vars.radiusSmall)
+    }
+    .frame(width: 260)
   }
 }

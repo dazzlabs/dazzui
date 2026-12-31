@@ -155,12 +155,18 @@ private struct DialogLayer<Panel: View>: View {
   let content: () -> Panel
 
   @Environment(\.theme) private var theme
+  @Environment(\.accessibilityDisplayPreferences) private var accessibilityPreferences
+  @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
 
   var body: some View {
     let vars = theme.vars
+    let scrimOpacity = DialogScrim<EmptyView>.resolvedOpacity(
+      baseAlpha: Double(vars.dialogScrimAlpha),
+      reduceTransparency: accessibilityPreferences.reduceTransparency || systemReduceTransparency
+    )
     ZStack {
       vars.dialogScrimColor
-        .opacity(vars.dialogScrimAlpha)
+        .opacity(scrimOpacity)
         .ignoresSafeArea()
         .contentShape(Rectangle())
         .onTapGesture { if dismissible { close() } }
@@ -188,12 +194,18 @@ private struct DrawerLayer<Panel: View>: View {
   let content: () -> Panel
 
   @Environment(\.theme) private var theme
+  @Environment(\.accessibilityDisplayPreferences) private var accessibilityPreferences
+  @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
 
   var body: some View {
     let vars = theme.vars
+    let scrimOpacity = DialogScrim<EmptyView>.resolvedOpacity(
+      baseAlpha: Double(vars.dialogScrimAlpha),
+      reduceTransparency: accessibilityPreferences.reduceTransparency || systemReduceTransparency
+    )
     ZStack {
       vars.dialogScrimColor
-        .opacity(vars.dialogScrimAlpha)
+        .opacity(scrimOpacity)
         .ignoresSafeArea()
         .contentShape(Rectangle())
         .onTapGesture { if dismissible { close() } }

@@ -20,6 +20,7 @@ public enum SystemIcon: String, CaseIterable, Hashable, Sendable {
   case close
   case copy
   case danger
+  case dotsSixVertical
   case edit
   case eye
   case eyeOff
