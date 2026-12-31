@@ -47,14 +47,17 @@ export interface CardHeaderProps extends Omit<
   ComponentPropsWithoutRef<'div'>,
   'title'
 > {
+  /** Leading icon rendered before the title and description block. */
+  icon?: ReactNode
   title?: ReactNode
   description?: ReactNode
   /** Trailing actions aligned to the header's opposite edge. */
   actions?: ReactNode
 }
 
-/** Optional heading band for a `Card`, with title, description, and trailing actions. */
+/** Optional heading band for a `Card`, with optional icon, title, description, and trailing actions. */
 export function CardHeader({
+  icon,
   title,
   description,
   actions,
@@ -62,13 +65,19 @@ export function CardHeader({
   children,
   ...props
 }: CardHeaderProps) {
+  const hasHeading = Boolean(title || description)
   return (
     <div className={cx('dz-card__header', className)} {...props}>
-      {title || description ? (
-        <div className="dz-card__heading">
-          {title ? <div className="dz-card__title">{title}</div> : null}
-          {description ? (
-            <div className="dz-card__description">{description}</div>
+      {icon || hasHeading ? (
+        <div className="dz-card__lead">
+          {icon ? <span className="dz-card__icon">{icon}</span> : null}
+          {hasHeading ? (
+            <div className="dz-card__heading">
+              {title ? <div className="dz-card__title">{title}</div> : null}
+              {description ? (
+                <div className="dz-card__description">{description}</div>
+              ) : null}
+            </div>
           ) : null}
         </div>
       ) : null}

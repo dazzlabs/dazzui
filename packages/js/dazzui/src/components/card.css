@@ -96,12 +96,42 @@
   border-bottom: var(--stroke-hairline) solid var(--color-border);
 }
 
+.dz-card__lead {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: var(--spacing-2);
+  min-width: 0;
+}
+
+.dz-card__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  height: var(--title-small-line-height);
+  color: var(--color-content);
+  --dz-icon-size: var(--icon-medium);
+}
+
+.dz-card__icon > svg {
+  width: var(--dz-icon-size);
+  height: var(--dz-icon-size);
+  flex-shrink: 0;
+}
+
 .dz-card__heading {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: var(--spacing-0-5);
   min-width: 0;
+}
+
+.dz-card__heading > .dz-card__title,
+.dz-card__heading > .dz-card__description {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .dz-card__title {

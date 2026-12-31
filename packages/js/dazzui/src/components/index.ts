@@ -407,6 +407,7 @@ export {
   type ThemeProviderProps,
   useTheme,
 } from './theme-provider'
+export { ThemeToggle, type ThemeToggleProps } from './theme-toggle'
 export {
   Toast,
   type ToastAction,

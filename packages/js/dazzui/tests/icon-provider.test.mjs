@@ -47,7 +47,7 @@ test('.dz-icon does not force fill: currentColor so stroke-based icon sets stay 
 
 test('every built-in default chrome icon renders a valid 256x256 Phosphor SVG', () => {
   const names = Object.keys(DEFAULT_ICONS)
-  assert.equal(names.length, 25)
+  assert.equal(names.length, 27)
   for (const name of names) {
     const html = renderToStaticMarkup(React.createElement(SystemIcon, { name }))
     assert.match(html, /^<svg\b[^>]*viewBox="0 0 256 256"/)
