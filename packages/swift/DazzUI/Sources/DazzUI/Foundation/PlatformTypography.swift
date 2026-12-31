@@ -85,7 +85,7 @@ public enum PlatformTypography {
       options: .init(
         fontFamily: family, fontSize: face.size, fontWeight: key.semibold ? 600 : 400,
         italic: false,
-        maxWidth: 0, lineLimit: 1, lineSpacing: 0, tracking: 0)
+        maxWidth: 0, lineLimit: 1, lineSpacing: 0, tracking: 0, truncationMode: .tail)
     )
     let result = CGSize(width: size.width, height: size.height)
     if result.width > 0 && result.height > 0 {
