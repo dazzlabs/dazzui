@@ -1,41 +1,14 @@
 import SwiftUI
 
-/// Runs `body` inside `withAnimation` unless Reduce Motion is on.
-///
-/// The one motion helper that is a function rather than a modifier: for the
-/// places that animate a state change from outside a view — a selection
-/// change, a collapse — where `.animation(_:value:)` has no value to watch.
-@MainActor
-public func withAccessibleAnimation<Result>(
-  _ animation: Animation? = .default,
-  reduceMotion: Bool? = nil,
-  _ body: () throws -> Result
-) rethrows -> Result {
-  let reduced = reduceMotion ?? AccessibilityDisplayPreferences.shouldReduceMotionNow
-  if reduced {
-    return try body()
-  }
-  return try withAnimation(animation, body)
-}
+// The helpers every app in the family reached for — `withAccessibleAnimation`,
+// `.accessibleMotion`, `.accessibleSelected`, `.accessibleDecorative`,
+// `.accessibleProgress` and the backdrop helpers — live in
+// `AccessibilityPreferences.swift`. This file adds the semantics modifiers
+// the app shell needs on top of them.
 
 // MARK: - Motion
 
-private struct AccessibleMotionModifier<Value: Equatable>: ViewModifier {
-  let animation: Animation?
-  let value: Value
-  @Environment(\.accessibilityDisplayPreferences) private var preferences
-
-  func body(content: Content) -> some View {
-    content.animation(preferences.reduceMotion ? nil : animation, value: value)
-  }
-}
-
 public extension View {
-  /// Applies `animation` to changes of `value` only while Reduce Motion is off.
-  func accessibleAnimation<Value: Equatable>(_ animation: Animation?, value: Value) -> some View {
-    modifier(AccessibleMotionModifier(animation: animation, value: value))
-  }
-
   /// The keyboard focus ring, drawn at least 2.5pt wide when Increase
   /// Contrast is on so it stays visible on every surface.
   func accessibleFocusRing(
@@ -96,20 +69,6 @@ private struct AccessibleSwitchModifier: ViewModifier {
   }
 }
 
-private struct AccessibleSelectableModifier: ViewModifier {
-  let isSelected: Bool
-
-  func body(content: Content) -> some View {
-    content.accessibilityAddTraits(isSelected ? .isSelected : [])
-  }
-}
-
-private struct AccessibleDecorativeModifier: ViewModifier {
-  func body(content: Content) -> some View {
-    content.accessibilityHidden(true)
-  }
-}
-
 private struct AccessibleLabeledContentModifier: ViewModifier {
   let label: String
   let value: String
@@ -144,17 +103,6 @@ public extension View {
     modifier(
       AccessibleSwitchModifier(
         label: label, isOn: isOn, onValue: onValue, offValue: offValue, hint: hint))
-  }
-
-  /// The selected trait for a selected row, card or segment.
-  func accessibleSelected(_ isSelected: Bool) -> some View {
-    modifier(AccessibleSelectableModifier(isSelected: isSelected))
-  }
-
-  /// Hides a decorative element — a glyph that repeats its label, a divider —
-  /// from assistive technology.
-  func accessibleDecorative() -> some View {
-    modifier(AccessibleDecorativeModifier())
   }
 
   /// Reads `content` as one element with a label and a value: "Version, 1.2.0".

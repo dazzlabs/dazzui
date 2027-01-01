@@ -116,6 +116,30 @@ extension NativeStories {
     ]
   )
 
+  // MARK: - SelectableText
+
+  static let selectableText = GalleryStory(
+    id: "selectable-text",
+    name: "SelectableText",
+    summary: "Read-only selectable prose with custom line height and programmatic Select All.",
+    preview: { SelectableTextDemo() },
+    examples: [
+      GalleryExample(
+        title: "Programmatic Select All and custom line height",
+        note: "Click Select All to highlight the passage for immediate Cmd/Ctrl+C copy, or drag-select any span."
+      ) {
+        SelectableTextDemo()
+      },
+      GalleryExample(title: "Monospaced snippet") {
+        SelectableTextDemo(
+          sample: "let rgba = theme.vars.colorPrimary[600].srgbComponents(in: .dark)",
+          mono: true,
+          lineHeight: 22
+        )
+      },
+    ]
+  )
+
   // MARK: - SplitButton
 
   static let splitButton = GalleryStory(
@@ -654,5 +678,98 @@ struct BorderlessPasteEditorDemo: View {
       }
     }
     .frame(maxWidth: 360)
+  }
+}
+
+struct SelectableTextDemo: View {
+  var sample =
+    "Read-only selectable text supports custom line height, keyboard focus, and programmatic Select All across desktop platforms."
+  var mono = false
+  var lineHeight: CGFloat? = 24
+  @State private var selectAllTrigger = 0
+  @State private var status = "Drag to select or click Select All"
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      Card(variant: .outlined) {
+        SelectableText(
+          sample,
+          lineHeight: lineHeight,
+          mono: mono,
+          selectAllTrigger: selectAllTrigger,
+          onSelectAll: { selected in
+            status = "Selected \(selected.count) characters"
+          }
+        )
+      }
+      HStack(spacing: 8) {
+        DazzUI.Button("Select All", size: .small, variant: .recessed) {
+          selectAllTrigger += 1
+        }
+        SwiftUI.Text(status)
+          .foregroundStyle(.secondary)
+      }
+    }
+    .frame(maxWidth: 380)
+  }
+}
+
+struct PlatformKeyCapDemo: View {
+  private let shortcuts = ["CmdOrCtrl+C", "CmdOrCtrl+Shift+E", "Option+Enter", "Option+Space"]
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      ForEach(KeyCapPlatform.allCases, id: \.self) { platform in
+        HStack(spacing: 8) {
+          SwiftUI.Text(platform.rawValue)
+            .frame(width: 72, alignment: .leading)
+            .foregroundStyle(.secondary)
+          ForEach(shortcuts, id: \.self) { shortcut in
+            KeyCap(shortcut: shortcut, platform: platform, variant: .key)
+          }
+        }
+      }
+    }
+  }
+}
+
+struct AccessibleSwitchDemo: View {
+  @State private var enabled = true
+  @State private var highContrastPreview = true
+  @Environment(\.theme) private var theme
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      HStack(spacing: 12) {
+        DazzUI.Switch(
+          checked: enabled,
+          onCheckedChange: { next in
+            withAccessibleAnimation(theme.vars.motion) {
+              enabled = next
+            }
+          },
+          accessibilityLabel: "Auto-sync",
+          accessibilityOnValue: "Enabled",
+          accessibilityOffValue: "Disabled"
+        )
+        SwiftUI.Text(enabled ? "Enabled" : "Disabled")
+          .accessibleMotion(theme.vars.motion, value: enabled)
+      }
+      HStack(spacing: 12) {
+        DazzUI.Button("High-contrast focus preview", size: .small, variant: .normal) {
+          highContrastPreview.toggle()
+        }
+        .focusRing(
+          visible: highContrastPreview,
+          color: theme.vars.focusRing,
+          cornerRadius: theme.vars.radiusMedium,
+          width: theme.vars.focusWidth
+        )
+        .environment(
+          \.accessibilityDisplayPreferences,
+          AccessibilityDisplayPreferences(increaseContrast: highContrastPreview)
+        )
+      }
+    }
   }
 }

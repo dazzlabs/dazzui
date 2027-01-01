@@ -29,6 +29,29 @@ extension SwiftUI.Color {
     ColorMathCache.shared.store(native, for: self)
   }
 
+  /// Extracts normalized sRGB RGBA components in `0...1` for the active
+  /// system appearance.
+  public var srgbComponents: (r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) {
+    srgbComponents(in: nil)
+  }
+
+  /// Extracts normalized sRGB RGBA components in `0...1`, resolving dynamic
+  /// colours against `scheme` when provided (or the current system appearance
+  /// when `nil`).
+  public func srgbComponents(
+    in scheme: ColorScheme? = nil
+  ) -> (r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) {
+    if let native = ColorMathCache.shared.nativeColor(for: self) {
+      return (
+        CGFloat(native.r) / 255,
+        CGFloat(native.g) / 255,
+        CGFloat(native.b) / 255,
+        CGFloat(native.a) / 255
+      )
+    }
+    return resolvedComponents(in: scheme)
+  }
+
   var srgbBytes: NativeColor { srgbBytes(in: nil) }
 
   func srgbBytes(in scheme: ColorScheme?) -> NativeColor {
@@ -36,7 +59,7 @@ extension SwiftUI.Color {
     func byte(_ value: CGFloat) -> UInt8 {
       UInt8((min(1, max(0, value)) * 255).rounded())
     }
-    let c = resolvedComponents(in: scheme)
+    let c = srgbComponents(in: scheme)
     return .init(r: byte(c.r), g: byte(c.g), b: byte(c.b), a: byte(c.a))
   }
 }

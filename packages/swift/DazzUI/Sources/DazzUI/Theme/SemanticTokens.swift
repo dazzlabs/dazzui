@@ -8,22 +8,10 @@ public extension Color {
     Application.shared.getSystemBrightness() == .dark
   }
 
-  /// Extracts normalized sRGB RGBA components in `0...1`.
-  internal var srgbComponents: (r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) {
-    srgbComponents(in: nil)
-  }
-
   /// Extracts normalized sRGB RGBA components in `0...1` for a specific
   /// appearance so dynamic colours resolve consistently with the cache key.
   internal func srgbComponents(dark: Bool) -> (r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) {
     srgbComponents(in: dark ? .dark : .light)
-  }
-
-  internal func srgbComponents(in scheme: ColorScheme?) -> (r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) {
-    if let c = ColorMathCache.shared.nativeColor(for: self) {
-      return (CGFloat(c.r) / 255, CGFloat(c.g) / 255, CGFloat(c.b) / 255, CGFloat(c.a) / 255)
-    }
-    return resolvedComponents(in: scheme)
   }
 
   /// Resolves through SwiftUI alone. The package's minimum targets (macOS 14,
