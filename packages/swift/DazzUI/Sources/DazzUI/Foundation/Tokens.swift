@@ -1,4 +1,3 @@
-import Foundation
 import class NativeAPI.Lock
 import SwiftUI
 

@@ -1,4 +1,3 @@
-import Foundation
 import SwiftUI
 
 /// `ds/scripts/themes.mjs`'s `derive`, in Swift: every colour an imported

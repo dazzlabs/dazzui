@@ -60,22 +60,41 @@ public struct WindowDragRegion: SwiftUI.View {
       return .handled
     }
 
-    #if os(Windows)
+    if WindowDragSession.isRecommendedForCapturedGesture(),
+       let session = WindowDragSession.create()
+    {
       // Pointer capture can starve the system move loop until button-up.
       // Keep the session alive for the duration of this gesture.
-      guard let session = WindowDragSession.create() else { return .handled }
       let bounds = window.bounds
-      var anchor = NativeAPI.Point(x: cursor.x - bounds.x, y: cursor.y - bounds.y)
+      let anchor: NativeAPI.Point
       if window.isMaximized {
-        let ratio = min(1, max(0, anchor.x / max(1, bounds.width)))
         window.unmaximize()
-        anchor = NativeAPI.Point(x: window.bounds.width * ratio, y: min(24, max(0, anchor.y)))
+        anchor = Self.dragAnchor(
+          cursor: cursor,
+          bounds: bounds,
+          restoredWidth: window.bounds.width
+        )
+      } else {
+        anchor = Self.dragAnchor(cursor: cursor, bounds: bounds)
       }
-      return session.start(window, anchor: anchor) ? .tracking(session) : .handled
-    #else
-      window.startDragging()
-      return .handled
-    #endif
+      if session.start(window, anchor: anchor) {
+        return .tracking(session)
+      }
+    }
+
+    window.startDragging()
+    return .handled
+  }
+
+  static func dragAnchor(
+    cursor: NativeAPI.Point,
+    bounds: NativeAPI.Rectangle,
+    restoredWidth: Double? = nil
+  ) -> NativeAPI.Point {
+    let raw = NativeAPI.Point(x: cursor.x - bounds.x, y: cursor.y - bounds.y)
+    guard let restoredWidth else { return raw }
+    let ratio = min(1, max(0, raw.x / max(1, bounds.width)))
+    return NativeAPI.Point(x: restoredWidth * ratio, y: min(24, max(0, raw.y)))
   }
 
   static func targetWindow(
