@@ -13,18 +13,54 @@ final class SystemSizingTests: XCTestCase {
     })
   }
 
-  func testTickerRepeatsUntilLastListenerIsRemoved() {
+  func testRegistryFiresRegisteredListenersUntilRemoved() {
     let ticker = SystemSizingTicker()
     let first = UUID()
     let second = UUID()
-    let ticks = expectation(description: "Two system sizing refreshes")
-    ticks.expectedFulfillmentCount = 2
+    var calls = 0
     ticker.add(first) { XCTFail("Removed listener fired") }
-    ticker.add(second) { ticks.fulfill() }
-    ticker.remove(first)
+    ticker.add(second) { calls += 1 }
+    XCTAssertEqual(calls, 0)
+    XCTAssertEqual(ticker.listenerCount, 2)
     XCTAssertTrue(ticker.isRunning)
-    wait(for: [ticks], timeout: 5)
+    ticker.remove(first)
+    XCTAssertEqual(calls, 0)
+    XCTAssertEqual(ticker.listenerCount, 1)
+    XCTAssertTrue(ticker.isRunning)
+    ticker.fire()
+    XCTAssertEqual(calls, 1)
+    ticker.fire()
+    XCTAssertEqual(calls, 2)
     ticker.remove(second)
+    XCTAssertFalse(ticker.isRunning)
+    XCTAssertEqual(ticker.listenerCount, 0)
+    ticker.fire()
+    XCTAssertEqual(calls, 2)
+  }
+
+  func testListenerCanRemoveItselfWhileFiring() {
+    let ticker = SystemSizingTicker()
+    let selfRemoving = UUID()
+    let remaining = UUID()
+    var selfRemovingCalls = 0
+    var remainingCalls = 0
+    ticker.add(selfRemoving) {
+      selfRemovingCalls += 1
+      ticker.remove(selfRemoving)
+    }
+    ticker.add(remaining) {
+      remainingCalls += 1
+    }
+    ticker.fire()
+    XCTAssertEqual(selfRemovingCalls, 1)
+    XCTAssertEqual(remainingCalls, 1)
+    XCTAssertEqual(ticker.listenerCount, 1)
+    XCTAssertTrue(ticker.isRunning)
+    ticker.fire()
+    XCTAssertEqual(selfRemovingCalls, 1)
+    XCTAssertEqual(remainingCalls, 2)
+    ticker.remove(remaining)
+    XCTAssertEqual(ticker.listenerCount, 0)
     XCTAssertFalse(ticker.isRunning)
   }
 

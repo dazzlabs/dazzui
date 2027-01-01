@@ -2,7 +2,6 @@ import class NativeAPI.AccessibilityManager
 import class NativeAPI.Application
 import enum NativeAPI.ControlSize
 import class NativeAPI.FontManager
-import class NativeAPI.RunLoopTimer
 import class NativeAPI.SystemTypography
 import SwiftUI
 
@@ -86,6 +85,11 @@ private final class SystemSizingCache {
     }
   }
 
+  func refreshForSceneActivation() {
+    _ = SystemTypography.shared.refresh()
+    value = nil
+  }
+
   private nonisolated static func invalidate() {
     Task { @MainActor in
       shared.value = nil
@@ -94,49 +98,38 @@ private final class SystemSizingCache {
   }
 }
 
-/// One shared 1-second timer that runs only while at least one `.system`-sized
-/// modifier is actively mounted, stopping completely when every subtree uses
-/// `.design` sizing.
+/// Shared listener registry for mounted `.system`-sized modifiers.
+/// Refreshes are driven by NativeAPI typography, font, accessibility, and
+/// application-activation listeners plus scene activation and explicit
+/// invalidations—without periodic polling.
 @MainActor
 internal final class SystemSizingTicker {
   static let shared = SystemSizingTicker()
 
-  private var timer: RunLoopTimer?
   private struct Listener {
     let active: Bool
     let action: @MainActor () -> Void
   }
   private var listeners: [AnyHashable: Listener] = [:]
 
-  var isRunning: Bool { timer != nil }
+  var isRunning: Bool { listeners.values.contains(where: \.active) }
   var listenerCount: Int { listeners.count }
 
   func add(_ id: AnyHashable, active: Bool = true, action: @escaping @MainActor () -> Void) {
     listeners[id] = Listener(active: active, action: action)
-    updateTimer()
   }
 
   func remove(_ id: AnyHashable) {
     listeners.removeValue(forKey: id)
-    updateTimer()
-  }
-
-  private func updateTimer() {
-    guard listeners.values.contains(where: \.active) else {
-      timer?.invalidate()
-      timer = nil
-      return
-    }
-    if timer == nil {
-      timer = RunLoopTimer(milliseconds: 1_000) { [weak self] in
-        self?.fire(activeOnly: true)
-      }
-    }
   }
 
   /// Explicit changes reach every mounted host, even one without an active scene.
   func fire(activeOnly: Bool = false) {
-    for listener in listeners.values where !activeOnly || listener.active {
+    let ids = listeners.compactMap { id, listener in
+      (!activeOnly || listener.active) ? id : nil
+    }
+    for id in ids {
+      guard let listener = listeners[id], !activeOnly || listener.active else { continue }
       listener.action()
     }
   }
@@ -163,7 +156,10 @@ private struct SystemSizingObserver: View {
       .onChange(of: scenePhase) { phase in
         let active = phase == .active
         syncTicker(active: active)
-        if active { onRefresh() }
+        if active {
+          SystemSizingCache.shared.refreshForSceneActivation()
+          onRefresh()
+        }
       }
   }
 
