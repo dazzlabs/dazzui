@@ -37,7 +37,10 @@ public final class AppearanceStore: ObservableObject {
 
   /// Where the two values are written. `nil` when persistence is off or the
   /// platform has no preferences store, in which case the store is in memory only.
-  public let preferences: Preferences?
+  ///
+  /// Named through its module: this package has its own `Preferences` view, which
+  /// would otherwise shadow the store for an unqualified lookup.
+  public let preferences: NativeAPI.Preferences?
   /// The prefix every key is stored under.
   public let keyPrefix: String
 
@@ -83,11 +86,11 @@ public final class AppearanceStore: ObservableObject {
   public init(
     defaultFamily: ThemeFamily = .lime,
     defaultMode: AppearanceMode = .system,
-    preferences: Preferences? = Preferences.create(),
+    preferences: NativeAPI.Preferences? = NativeAPI.Preferences.create(),
     keyPrefix: String = "dazzui.appearance",
     syncNativeAppearance: Bool = true
   ) {
-    self.preferences = Preferences.isSupported() ? preferences : nil
+    self.preferences = NativeAPI.Preferences.isSupported() ? preferences : nil
     self.keyPrefix = keyPrefix
     self.syncsNativeAppearance = syncNativeAppearance
 
