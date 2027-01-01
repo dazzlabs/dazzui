@@ -1,5 +1,4 @@
-#if os(macOS)
-  import SwiftUI
+import SwiftUI
 
   public struct FindReplaceState: Equatable {
     public var query: String
@@ -96,7 +95,7 @@
       .clipShape(RoundedRectangle(cornerRadius: v.radiusLarge, style: .circular))
       .border(v.colorBorderStrong, width: v.strokeHairline, cornerRadius: v.radiusLarge)
       .tokenShadow(v.shadowMd)
-      .onExitCommand { action(.close) }
+      .onDazzEscape { action(.close) }
     }
     private func option(_ title: String, _ name: String, _ flag: Binding<Bool>) -> some View {
       Toggle(
@@ -105,4 +104,3 @@
       ) { Text(title) }
     }
   }
-#endif

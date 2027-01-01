@@ -1,4 +1,3 @@
-#if os(macOS)
 import SwiftUI
 
 public struct DataGridColumn<Row>: Identifiable {
@@ -139,7 +138,7 @@ public struct DataGrid<Row: Identifiable>: View {
         .onChange(of: order) { _ in
           proxy.scrollTo(Target.header, anchor: .topLeading)
         }
-        .onMoveCommand { direction in
+        .onDazzMove { direction in
           guard direction == .up || direction == .down, !items.isEmpty else { return }
           let from = items.firstIndex { $0.id == current } ?? 0
           let index = min(items.count - 1, max(0, from + (direction == .up ? -1 : 1)))
@@ -148,7 +147,10 @@ public struct DataGrid<Row: Identifiable>: View {
           active = id
           proxy.scrollTo(id)
         }
-        .onKeyPressIfAvailable { if let current { pick(current, in: items, toggle: true) } }
+        .onKeyPress(keys: [.space, .return]) { _ in
+          if let current { pick(current, in: items, toggle: true) }
+          return .handled
+        }
       }
     }
     .padding(vars.strokeHairline)
@@ -313,12 +315,3 @@ private struct DataGridRowView<Row: Identifiable>: View {
     .accessibilityAddTraits(chosen ? [.isSelected] : [])
   }
 }
-
-private extension View {
-  @ViewBuilder func onKeyPressIfAvailable(_ toggle: @escaping () -> Void) -> some View {
-    if #available(macOS 14, *) {
-      onKeyPress(keys: [.space, .return]) { _ in toggle(); return .handled }
-    } else { self }
-  }
-}
-#endif

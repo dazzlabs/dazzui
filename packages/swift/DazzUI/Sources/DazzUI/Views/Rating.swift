@@ -1,5 +1,4 @@
-#if os(macOS)
-  import SwiftUI
+import SwiftUI
 
   /// The entire row is one adjustable value, even when half stars are enabled.
   public struct Rating: View {
@@ -74,13 +73,12 @@
             visible: focused, color: vars.focusRing, cornerRadius: vars.radiusSmall,
             width: vars.focusWidth
           )
-          .onMoveCommand { move in
+          .onDazzMove { move in
             switch move {
             case .up: value = bounded(score + step)
             case .down: value = bounded(score - step)
             case .left: value = bounded(score + (direction == .rightToLeft ? step : -step))
             case .right: value = bounded(score + (direction == .rightToLeft ? -step : step))
-            default: break
             }
           }
           .accessibilityAdjustableAction { action in
@@ -93,4 +91,3 @@
       }
     }
   }
-#endif

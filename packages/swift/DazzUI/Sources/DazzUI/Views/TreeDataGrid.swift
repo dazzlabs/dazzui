@@ -1,4 +1,3 @@
-#if os(macOS)
 import SwiftUI
 
 public enum TreeDropPosition: Sendable { case before, inside, after }
@@ -135,7 +134,7 @@ public struct TreeDataGrid: View {
     focused = true
   }
 
-  private func move(_ direction: MoveCommandDirection, in rows: TreeRows, proxy: ScrollViewProxy) {
+  private func move(_ direction: DazzMoveDirection, in rows: TreeRows, proxy: ScrollViewProxy) {
     guard !rows.isEmpty else { return }
     let index = rows.firstIndex { $0.id == active } ?? 0
     let row = rows[index]
@@ -152,7 +151,6 @@ public struct TreeDataGrid: View {
     case .up, .down:
       let step = direction == .up ? -1 : 1
       repeat { next += step } while rows.indices.contains(next) && !rows[next].node.enabled
-    default: return
     }
     guard rows.indices.contains(next) else { return }
     active = rows[next].id
@@ -182,7 +180,7 @@ public struct TreeDataGrid: View {
         }
         .focusable()
         .focused($focused)
-        .onMoveCommand { move($0, in: visible, proxy: proxy) }
+        .onDazzMove { move($0, in: visible, proxy: proxy) }
         .treeKeys { command in
           guard let row = visible.first(where: { $0.id == active }) ?? visible.first else { return }
           switch command {
@@ -476,7 +474,7 @@ private struct TreeDataGridRowView: View {
           .focused(editingFocus)
           .onAppear { editingFocus.wrappedValue = true }
           .onSubmit(onCommitEdit)
-          .onExitCommand(perform: onCancelEdit)
+          .onDazzEscape(perform: onCancelEdit)
           .onChange(of: editingFocus.wrappedValue) { if !$0 { onCancelEdit() } }
       } else {
         Group {
@@ -532,7 +530,7 @@ private enum TreeCommand { case rename, enter, space }
 
 private extension View {
   @ViewBuilder func treeDrag(_ enabled: Bool, payload: String, drop: @escaping (String, CGFloat) -> Bool) -> some View {
-    if enabled {
+    if enabled && dazzSupportsDropDestination {
       draggable(payload)
         .dropDestination(for: String.self) { values, point in
           guard let value = values.first else { return false }
@@ -541,18 +539,15 @@ private extension View {
     } else { self }
   }
 
-  @ViewBuilder func treeKeys(_ command: @escaping (TreeCommand) -> Void) -> some View {
-    if #available(macOS 14, *) {
-      onKeyPress { press in
-        switch press.key {
-        case .space: command(.space)
-        case .return: command(.enter)
-        case KeyEquivalent("\u{f705}"): command(.rename)
-        default: return .ignored
-        }
-        return .handled
+  func treeKeys(_ command: @escaping (TreeCommand) -> Void) -> some View {
+    onKeyPress { press in
+      switch press.key {
+      case .space: command(.space)
+      case .return: command(.enter)
+      case KeyEquivalent("\u{f705}"): command(.rename)
+      default: return .ignored
       }
-    } else { self }
+      return .handled
+    }
   }
 }
-#endif

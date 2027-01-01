@@ -1,5 +1,4 @@
-#if os(macOS)
-  import SwiftUI
+import SwiftUI
 
   public struct NotificationItem: Identifiable {
     public var id: String
@@ -189,4 +188,3 @@
         }
     }
   }
-#endif

@@ -1,5 +1,4 @@
-#if os(macOS)
-  import SwiftUI
+import SwiftUI
 
   public struct FontChoice: Equatable {
     public var family: String
@@ -91,4 +90,3 @@
       }
     }
   }
-#endif

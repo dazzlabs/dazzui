@@ -1,5 +1,4 @@
-#if os(macOS)
-  import SwiftUI
+import SwiftUI
 
   /// Page numbers start at one. The parent updates the total after a query.
   public struct Pagination: View {
@@ -64,4 +63,3 @@
         .accessibilityElement(children: .contain).accessibilityLabel("Pagination")
     }
   }
-#endif

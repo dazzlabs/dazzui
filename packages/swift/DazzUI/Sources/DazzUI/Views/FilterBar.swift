@@ -1,5 +1,4 @@
-#if os(macOS)
-  import SwiftUI
+import SwiftUI
 
   /// A finite domain for a filter. Field names must be unique.
   public struct FilterField {
@@ -112,4 +111,3 @@
       }.accessibilityElement(children: .contain).accessibilityLabel("Filters")
     }
   }
-#endif

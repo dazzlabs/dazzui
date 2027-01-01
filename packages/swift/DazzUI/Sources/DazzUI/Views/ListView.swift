@@ -1,4 +1,3 @@
-#if os(macOS)
 import SwiftUI
 
 /// A single column with the same selection and scrolling model as GridList.
@@ -96,7 +95,7 @@ public struct GridList<Item: Identifiable, Content: View>: View {
     focused = true
   }
 
-  private func move(_ direction: MoveCommandDirection, proxy: ScrollViewProxy) {
+  private func move(_ direction: DazzMoveDirection, proxy: ScrollViewProxy) {
     let start = current
     guard let group = groups.firstIndex(where: { $0.range.contains(start) }) else { return }
     let range = groups[group].range
@@ -118,7 +117,6 @@ public struct GridList<Item: Identifiable, Content: View>: View {
         let following = groups[group + 1].range
         next = min(following.upperBound - 1, following.lowerBound + column)
       }
-    default: return
     }
     if multiple && input.modifiers.contains(.shift) { choose(next) }
     active = items[next].id
@@ -172,8 +170,11 @@ public struct GridList<Item: Identifiable, Content: View>: View {
       }
       .focusable()
       .focused($focused)
-      .onMoveCommand { move($0, proxy: proxy) }
-      .listActivation { if !items.isEmpty { choose(current, toggle: true) } }
+      .onDazzMove { move($0, proxy: proxy) }
+      .onKeyPress(keys: [.space, .return]) { _ in
+        if !items.isEmpty { choose(current, toggle: true) }
+        return .handled
+      }
       .onAppear { if followTail { proxy.scrollTo(Target.tail, anchor: .bottom) } }
       .onChange(of: items.count) { _ in
         if followTail { proxy.scrollTo(Target.tail, anchor: .bottom) }
@@ -218,12 +219,3 @@ private struct ListCell<Content: View>: View {
       .accessibilityAction { action() }
   }
 }
-
-private extension View {
-  @ViewBuilder func listActivation(_ action: @escaping () -> Void) -> some View {
-    if #available(macOS 14, *) {
-      onKeyPress(keys: [.space, .return]) { _ in action(); return .handled }
-    } else { self }
-  }
-}
-#endif

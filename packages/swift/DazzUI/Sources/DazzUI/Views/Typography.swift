@@ -1,5 +1,4 @@
-#if os(macOS)
-  import SwiftUI
+import SwiftUI
 
   /// The nested Text keeps SwiftUI.Text unambiguous for clients.
   public enum Typography {
@@ -63,4 +62,3 @@
       public var body: some View { text }
     }
   }
-#endif
