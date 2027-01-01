@@ -1,0 +1,117 @@
+{
+  "viewBox": 256,
+  "icons": {
+    "sliders": {
+      "iconSwift": "sliders"
+    },
+    "search": {
+      "iconSwift": "search"
+    },
+    "palette": {
+      "iconSwift": "palette"
+    },
+    "grid": {
+      "iconSwift": "grid"
+    },
+    "check": {
+      "iconSwift": "check"
+    },
+    "checkCircle": {
+      "iconSwift": "checkCircle"
+    },
+    "bell": {
+      "iconSwift": "bell"
+    },
+    "sync": {
+      "iconSwift": "sync"
+    },
+    "star": {
+      "iconSwift": "star"
+    },
+    "tag": {
+      "iconSwift": "tag"
+    },
+    "sun": {
+      "iconSwift": "sun"
+    },
+    "moon": {
+      "iconSwift": "moon"
+    },
+    "info": {
+      "iconSwift": "info"
+    },
+    "arrowUpRight": {
+      "svgPath": "M 200 64 L 200 168 C 200 172.418 196.418 176 192 176 C 187.582 176 184 172.418 184 168 L 184 83.31 L 69.66 197.66 C 66.534 200.786 61.466 200.786 58.34 197.66 C 55.214 194.534 55.214 189.466 58.34 186.34 L 172.69 72 L 88 72 C 83.582 72 80 68.418 80 64 C 80 59.582 83.582 56 88 56 L 192 56 C 196.418 56 200 59.582 200 64 Z"
+    },
+    "folder": {
+      "iconSwift": "folder"
+    },
+    "plus": {
+      "iconSwift": "plus"
+    },
+    "trash": {
+      "iconSwift": "trash"
+    },
+    "chevronRight": {
+      "iconSwift": "chevronRight"
+    },
+    "sparkle": {
+      "svgPath": "M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z"
+    },
+    "warning": {
+      "iconSwift": "warning"
+    },
+    "danger": {
+      "iconSwift": "danger"
+    },
+    "close": {
+      "iconSwift": "close"
+    }
+  },
+  "targets": {
+    "swiftArkUI": [
+      { "name": "sliders", "icon": "sliders", "doc": "Phosphor `sliders-horizontal` (Adaptive / Actions)." },
+      { "name": "search", "icon": "search", "doc": "Phosphor `magnifying-glass` (Search / Inputs)." },
+      { "name": "palette", "icon": "palette", "doc": "Phosphor `palette` (Theme tab & color presets)." },
+      { "name": "grid", "icon": "grid", "doc": "Phosphor `squares-four` (Catalog tab / layout grid)." },
+      { "name": "check", "icon": "check", "doc": "Phosphor `check` (Selection / completion)." },
+      { "name": "checkCircle", "icon": "checkCircle", "doc": "Phosphor `check-circle` (verified status)." },
+      { "name": "bell", "icon": "bell", "doc": "Phosphor `bell` (notifications & badges)." },
+      { "name": "sync", "icon": "sync", "doc": "Phosphor `arrows-clockwise` (Flows tab / live state sync)." },
+      { "name": "star", "icon": "star", "doc": "Phosphor `star` (pinned / featured)." },
+      { "name": "tag", "icon": "tag", "doc": "Phosphor `tag` (chips / categories)." },
+      { "name": "sun", "icon": "sun", "doc": "Phosphor `sun` (light appearance)." },
+      { "name": "moon", "icon": "moon", "doc": "Phosphor `moon` (dark appearance)." },
+      { "name": "info", "icon": "info", "doc": "Phosphor `info` (sheets & dialogs)." },
+      { "name": "arrowUpRight", "icon": "arrowUpRight", "doc": "Phosphor `arrow-up-right` (directional icon with RTL mirroring)." },
+      { "name": "folder", "icon": "folder", "doc": "Phosphor `folder` (collections / projects / empty state)." },
+      { "name": "plus", "icon": "plus", "doc": "Phosphor `plus` (quick add / primary action)." },
+      { "name": "trash", "icon": "trash", "doc": "Phosphor `trash` (archive / destructive action)." },
+      { "name": "chevronRight", "icon": "chevronRight", "doc": "Phosphor `caret-right` (navigation disclosure indicator)." }
+    ],
+    "swiftCompose": [
+      { "name": "slidersHorizontal", "icon": "sliders" },
+      { "name": "grid", "icon": "grid" },
+      { "name": "palette", "icon": "palette" },
+      { "name": "sparkle", "icon": "sparkle" },
+      { "name": "search", "icon": "search" },
+      { "name": "bell", "icon": "bell" },
+      { "name": "sync", "icon": "sync" },
+      { "name": "check", "icon": "check" },
+      { "name": "checkCircle", "icon": "checkCircle" },
+      { "name": "star", "icon": "star" },
+      { "name": "tag", "icon": "tag" },
+      { "name": "sun", "icon": "sun" },
+      { "name": "moon", "icon": "moon" },
+      { "name": "trash", "icon": "trash" },
+      { "name": "folder", "icon": "folder" },
+      { "name": "info", "icon": "info" },
+      { "name": "warning", "icon": "warning" },
+      { "name": "danger", "icon": "danger" },
+      { "name": "close", "icon": "close" },
+      { "name": "plus", "icon": "plus" },
+      { "name": "chevronRight", "icon": "chevronRight" },
+      { "name": "arrowUpRight", "icon": "arrowUpRight" }
+    ]
+  }
+}
