@@ -55,7 +55,7 @@ public struct OmarchyShellStyle: Sendable, Hashable, CustomStringConvertible {
   ) -> OmarchyShellStyle where S.Element == String {
     var values: [String: String] = [:]
     for source in sources {
-      for (key, value) in readOmarchyToml(source) {
+      for (key, value) in TomlParser.parse(source) {
         values[key] = value
       }
     }

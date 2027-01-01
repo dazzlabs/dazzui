@@ -21,18 +21,21 @@ let nativeAPIPath = ProcessInfo.processInfo.environment["NATIVEAPI_SWIFT_PATH"]
 
 let package = Package(
   name: "DazzUI",
-  platforms: [.macOS(.v13), .iOS(.v16)],
+  platforms: [.macOS(.v14), .iOS(.v17)],
   products: [
     .library(name: "DazzUI", targets: ["DazzUI"]),
+    .library(name: "DazzUIText", targets: ["DazzUIText"]),
     .library(name: "DazzUIMobile", targets: ["DazzUIMobile"]),
   ],
   dependencies: [
     .package(name: "NativeAPI", path: nativeAPIPath),
   ],
   targets: [
+    .target(name: "DazzUIText", path: "packages/swift/DazzUI/Sources/DazzUIText"),
     .target(
       name: "DazzUI",
       dependencies: [
+        "DazzUIText",
         .product(
           name: "NativeAPI",
           package: "NativeAPI",

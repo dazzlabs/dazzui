@@ -1,5 +1,6 @@
 import AppKit
 import class NativeAPI.DisplayManager
+import class NativeAPI.FullBleedHostingView
 import class NativeAPI.Window
 import SwiftUI
 import XCTest

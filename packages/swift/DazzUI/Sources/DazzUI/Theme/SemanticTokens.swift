@@ -1,10 +1,5 @@
 import class NativeAPI.Application
 import SwiftUI
-#if os(macOS)
-  import AppKit
-#elseif os(iOS)
-  import UIKit
-#endif
 
 // MARK: - Color math
 
@@ -19,30 +14,18 @@ public extension Color {
     srgbComponents(in: dark ? .dark : .light)
   }
 
+  /// Resolves through SwiftUI alone. The package's minimum targets (macOS 14,
+  /// iOS 17) are where `Color.resolve(in:)` exists, so no colour needs AppKit or
+  /// UIKit to be read; a colour built from a `NativeAPI.Color` never reaches
+  /// this path at all — ``ColorMathCache`` returns the bytes it was built from.
   internal func resolvedComponents(in scheme: ColorScheme?) -> (r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) {
-    if #available(macOS 14, iOS 17, *) {
-      var environment = EnvironmentValues()
-      environment.colorScheme = scheme ?? (Self.currentSystemIsDark ? .dark : .light)
-      let resolved = resolve(in: environment)
-      return (
-        CGFloat(resolved.red), CGFloat(resolved.green),
-        CGFloat(resolved.blue), CGFloat(resolved.opacity)
-      )
-    }
-    // SwiftUI cannot resolve a color on macOS 13 and iOS 16.
-    #if os(macOS)
-      guard let c = NSColor(self).usingColorSpace(.sRGB) else { return (0, 0, 0, 0) }
-      return (c.redComponent, c.greenComponent, c.blueComponent, c.alphaComponent)
-    #elseif os(iOS)
-      var r: CGFloat = 0
-      var g: CGFloat = 0
-      var b: CGFloat = 0
-      var a: CGFloat = 0
-      UIColor(self).getRed(&r, green: &g, blue: &b, alpha: &a)
-      return (r, g, b, a)
-    #else
-      return (0, 0, 0, 0)
-    #endif
+    var environment = EnvironmentValues()
+    environment.colorScheme = scheme ?? (Self.currentSystemIsDark ? .dark : .light)
+    let resolved = resolve(in: environment)
+    return (
+      CGFloat(resolved.red), CGFloat(resolved.green),
+      CGFloat(resolved.blue), CGFloat(resolved.opacity)
+    )
   }
 
   /// Source-over compositing of `self` onto `background` in sRGB.

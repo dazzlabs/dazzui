@@ -21,6 +21,14 @@ public enum WindowChromeMetrics {
 
   /// Standard width of a single Windows 11 caption button (Minimize/Maximize/Close).
   public static let windowsCaptionButtonWidth: CGFloat = 46
+
+  // The traffic-light fills, in the order macOS draws them: close, minimize,
+  // zoom. Product token files in three apps each carried these; they are
+  // platform chrome, not a product's colour, so they live beside the
+  // traffic-light geometry. ``TrafficLights`` draws from them.
+  public static let trafficLightClose = Color(argb: 0xFFFF_5F57)
+  public static let trafficLightMinimize = Color(argb: 0xFFFE_BC2E)
+  public static let trafficLightZoom = Color(argb: 0xFF28_C840)
 }
 
 /// The titlebar's window title: 13pt bold display face tightened by `-0.01em`.
