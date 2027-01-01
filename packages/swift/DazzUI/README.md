@@ -185,6 +185,17 @@ or a nonfinite value restores the original sizing snapshot.
   - `Sidebar(..., header: { ... }, content: { ... })` provides a pinned top chrome header band aligned to `frameTitlebarSize` / `WindowToolbar` on Windows and Linux while preserving uninterrupted macOS traffic-light clearance when collapsed to its icon rail.
   - `DesktopWindowChrome` resolves `PlatformWindowCaptionButtons` dynamically from `NativeAPI.Window.isCloseSupported()` (keeping native traffic lights on macOS, enabling caption buttons on Windows, Linux, and desktop-capable hosts such as Web desktop mode, and staying inactive when closing windows is unsupported).
 
+## SelectableText, Accessibility Helpers, sRGB Color Components & KeyCap Formatting
+
+- **`SelectableText`** (`Views/SelectableText.swift`): read-only selectable text supporting custom `typeStyle`, explicit `lineHeight` or `lineHeightMultiple` with half-leading centering, optional `mono` code font, native drag selection, and programmatic `selectAllTrigger` / `⌘A` (`Ctrl+A`) + `⌘C` (`Ctrl+C`) copy via `NativeAPI.Clipboard.shared`.
+- **Accessibility helpers & high-contrast focus** (`Foundation/AccessibilityPreferences.swift`, `Foundation/Interaction.swift`, `Views/Switch.swift`):
+  - `withAccessibleAnimation(_:reduceMotion:_:)` and `.accessibleMotion(_:value:)` gate animations on Reduce Motion.
+  - `.accessibleModalBackdrop(isPresented:)` disables interaction and hides background content behind modal overlays, and `.accessibleBackdropFill(_:opacity:reducedOpacity:)` / `AccessibilityDisplayPreferences.resolvedBackdropOpacity(...)` lift translucent scrims when Reduce Transparency is enabled.
+  - `Switch` exposes built-in toggle traits, `accessibilityLabel`, and customizable `accessibilityOnValue` / `accessibilityOffValue`.
+  - `.focusRing(...)` automatically thickens its stroke when Increase Contrast is active.
+- **Public `Color.srgbComponents(in:)`** (`Foundation/NativeColor.swift`): exposes normalized `0...1` sRGB RGBA components (`color.srgbComponents` / `color.srgbComponents(in:)`) reusing the cached `NativeColor` and SwiftUI color resolution pipeline.
+- **Cross-platform `KeyCap` formatting** (`Views/KeyCap.swift`): `KeyCapPlatform`, `KeyCapModifier`, `KeyCapFormatter`, and `KeyCap(shortcut:platform:)` / `KeyCap(modifiers:key:platform:)` resolve the active platform via `NativeAPI.DeviceInfo` to format macOS (`⌘`/`⌥`/`⌃`/`⇧`) vs. Windows/Linux (`Ctrl`/`Alt`/`Shift`/`Win`/`Super`) chords automatically.
+
 ## File selection
 
 `FilePicker.pick()`, `FileTrigger` and `FileDropzone` now return paths as

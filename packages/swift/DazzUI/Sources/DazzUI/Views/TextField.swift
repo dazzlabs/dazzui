@@ -748,7 +748,7 @@ public struct TextField: View {
     case .paste:
       guard let onPaste else { return false }
       return onPaste(clipboard)
-    case .erase, .up, .down:
+    case .erase, .up, .down, .copy, .selectAll:
       return false
     }
   }

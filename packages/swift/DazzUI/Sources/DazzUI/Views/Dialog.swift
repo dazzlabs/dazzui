@@ -301,9 +301,10 @@ public struct DialogScrim<Content: SwiftUI.View>: SwiftUI.View {
     baseAlpha: Double,
     reduceTransparency: Bool
   ) -> Double {
-    let clampedBase = baseAlpha.isFinite ? min(1, max(0, baseAlpha)) : 0.25
-    guard reduceTransparency else { return clampedBase }
-    return min(1, max(clampedBase, 0.68))
+    AccessibilityDisplayPreferences.resolvedBackdropOpacity(
+      baseOpacity: baseAlpha,
+      reduceTransparency: reduceTransparency
+    )
   }
 
   private var reduceTransparency: Bool {
@@ -497,9 +498,7 @@ private struct DialogHostModifier: ViewModifier {
   func body(content: Content) -> some SwiftUI.View {
     content
       .nativeWindowAnchor(hostAnchor)
-      .disabled(hasActiveDialog)
-      .allowsHitTesting(!hasActiveDialog)
-      .accessibilityHidden(hasActiveDialog)
+      .accessibleModalBackdrop(isPresented: hasActiveDialog)
       .onPreferenceChange(DialogSheetPreferenceKey.self) { presentation in
         syncPresentation(presentation)
       }
