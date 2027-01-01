@@ -2,9 +2,12 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
+import 'package:nativeapi/nativeapi.dart' as na;
 
 import 'omarchy_palette.dart';
 import 'shell_style.dart';
+
+const int _maxConfigBytes = 256 * 1024;
 
 /// The palette the machine is wearing now, or null when this is not an
 /// Omarchy machine or its current theme has no `colors.toml`.
@@ -43,49 +46,105 @@ Stream<OmarchyPalette?> watchOmarchyPalette({
   String? config,
 }) {
   final subscriptions = <StreamSubscription<FileSystemEvent>>[];
+  final nativeWatchIds = <na.FileWatchId>{};
+  na.ListenerId? nativeListenerId;
   Timer? settle;
   OmarchyPalette? last;
   var emitted = false;
+  var cancelled = false;
+  var generation = 0;
   late final StreamController<OmarchyPalette?> controller;
 
+  void cleanupNativeWatches() {
+    if (nativeListenerId == null && nativeWatchIds.isEmpty) return;
+    try {
+      final fm = na.FileManager.instance;
+      if (nativeListenerId != null) {
+        fm.removeListener(nativeListenerId!);
+        nativeListenerId = null;
+      }
+      for (final watchId in nativeWatchIds) {
+        fm.unwatchDirectory(watchId);
+      }
+    } on Object {
+      // Ignore cleanup errors if native runtime is unavailable.
+    } finally {
+      nativeListenerId = null;
+      nativeWatchIds.clear();
+    }
+  }
+
   Future<void> refresh() async {
+    final current = ++generation;
     final palette = await readOmarchyPalette(
       directory: directory,
       config: config,
     );
-    if (controller.isClosed || (emitted && palette == last)) return;
+    if (cancelled || controller.isClosed || current != generation) return;
+    if (emitted && palette == last) return;
     emitted = true;
     last = palette;
     controller.add(palette);
   }
 
+  void scheduleRefresh() {
+    if (cancelled || controller.isClosed) return;
+    settle?.cancel();
+    settle = Timer(const Duration(milliseconds: 150), refresh);
+  }
+
   controller = StreamController<OmarchyPalette?>(
     onListen: () {
-      refresh();
-      for (final path in [
+      final paths = [
         ..._candidates(directory),
         ?_config(directory, config),
-      ]) {
+      ];
+
+      if (Platform.isLinux) {
+        try {
+          final fm = na.FileManager.instance;
+          if (fm.isDirectoryWatchingSupported()) {
+            nativeListenerId = fm.addListener((event) {
+              if (cancelled || !nativeWatchIds.contains(event.watchId)) return;
+              scheduleRefresh();
+            });
+            for (final path in paths) {
+              final watchId = fm.watchDirectory(path);
+              if (watchId != 0) nativeWatchIds.add(watchId);
+            }
+            if (nativeWatchIds.isEmpty) {
+              cleanupNativeWatches();
+            }
+          }
+        } on Object {
+          cleanupNativeWatches();
+        }
+      }
+
+      for (final path in paths) {
         final watched = Directory(path);
         if (!watched.existsSync()) continue;
         subscriptions.add(
           watched.watch().listen(
-            (_) {
-              settle?.cancel();
-              settle = Timer(const Duration(milliseconds: 150), refresh);
-            },
+            (_) => scheduleRefresh(),
             // A directory that goes away is no longer an Omarchy to follow;
             // the others still are.
             onError: (Object _) {},
           ),
         );
       }
+
+      refresh();
     },
     onCancel: () async {
+      cancelled = true;
       settle?.cancel();
+      settle = null;
+      cleanupNativeWatches();
       for (final subscription in subscriptions) {
         await subscription.cancel();
       }
+      subscriptions.clear();
     },
   );
   return controller.stream;
@@ -114,11 +173,11 @@ String? _config(String? directory, String? config) {
 
 Future<OmarchyPalette?> _read(String current, String? config) async {
   try {
-    final colors = File('$current/theme/colors.toml');
-    if (!await colors.exists()) return null;
+    final colors = await _readUtf8TextFile('$current/theme/colors.toml');
+    if (colors == null) return null;
     final lightMode = await File('$current/theme/light.mode').exists();
     return OmarchyPalette.tryParse(
-      await colors.readAsString(),
+      colors,
       name: await _name(current),
       brightness: lightMode ? Brightness.light : null,
       shellStyle: OmarchyShellStyle.fromShellToml([
@@ -126,7 +185,7 @@ Future<OmarchyPalette?> _read(String current, String? config) async {
           '$current/theme/shell.toml',
           if (config != null) '$config/shell.toml',
         ])
-          if (await File(shell).exists()) await File(shell).readAsString(),
+          if (await _readUtf8TextFile(shell) case final text?) text,
       ]),
     );
   } on FileSystemException {
@@ -136,9 +195,9 @@ Future<OmarchyPalette?> _read(String current, String? config) async {
 }
 
 Future<String?> _name(String current) async {
-  final file = File('$current/theme.name');
-  if (await file.exists()) {
-    final name = (await file.readAsString()).trim();
+  final raw = await _readUtf8TextFile('$current/theme.name');
+  if (raw != null) {
+    final name = raw.trim();
     if (name.isNotEmpty) return name;
   }
   final link = Link('$current/theme');
@@ -147,4 +206,30 @@ Future<String?> _name(String current) async {
     return target.split('/').lastWhere((part) => part.isNotEmpty);
   }
   return null;
+}
+
+Future<String?> _readUtf8TextFile(String path) async {
+  if (Platform.isLinux) {
+    try {
+      final result = na.FileManager.instance.readUtf8TextFile(
+        path,
+        _maxConfigBytes,
+      );
+      if (result.status == na.FileReadTextStatus.ok) {
+        return result.content ?? '';
+      }
+      if (result.status != na.FileReadTextStatus.unsupported) {
+        return null;
+      }
+    } on Object {
+      // Native runtime unavailable or unsupported; fall back to dart:io.
+    }
+  }
+  try {
+    final file = File(path);
+    if (!await file.exists()) return null;
+    return await file.readAsString();
+  } on FileSystemException {
+    return null;
+  }
 }

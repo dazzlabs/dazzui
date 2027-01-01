@@ -26,7 +26,7 @@ dependencies:
   fluentui_system_icons: ^1.1.255
   flutter:
     sdk: flutter
-  nativeapi: ^0.6.1
+  nativeapi: ^0.6.4
 
 dev_dependencies:
   # A range rather than a caret: this is a dev dependency, and in a pub
