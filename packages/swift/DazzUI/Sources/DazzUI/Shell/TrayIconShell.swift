@@ -151,7 +151,8 @@ public final class TrayIconShell: ObservableObject {
   private var trayIcon: TrayIcon?
   private var trayListener: ListenerId?
   private var menu: NativeAPI.Menu?
-  private var items: [MenuItem] = []
+  private var items: [NativeAPI.MenuItem] = []
+  private var itemListeners: [(NativeAPI.MenuItem, ListenerId)] = []
   private var itemActions: [MenuItemId: () -> Void] = [:]
 
   /// - Parameters:
@@ -191,7 +192,9 @@ public final class TrayIconShell: ObservableObject {
     isRunning = true
     icon.configurePlatformDefaults()
 
-    if let image = configuration.icon ?? Application.shared.icon {
+    if let image = configuration.icon
+      ?? AppInfo.shared.getIdentifier().flatMap({ Application.shared.resolveAppMetadata($0).icon })
+    {
       icon.setIcon(image)
     }
     icon.setTooltip(configuration.tooltip ?? AppInfo.shared.getName() ?? "")
@@ -224,6 +227,8 @@ public final class TrayIconShell: ObservableObject {
     trayIcon = nil
     menu?.dispose()
     menu = nil
+    for (item, listener) in itemListeners { _ = item.removeListener(listener) }
+    itemListeners.removeAll()
     for item in items { item.dispose() }
     items.removeAll()
     itemActions.removeAll()
@@ -248,19 +253,21 @@ public final class TrayIconShell: ObservableObject {
     guard let icon = trayIcon, let menu = NativeAPI.Menu.create() else { return }
     runningActions = actions
 
-    var newItems: [MenuItem] = []
+    var newItems: [NativeAPI.MenuItem] = []
+    var newListeners: [(NativeAPI.MenuItem, ListenerId)] = []
     var newActions: [MenuItemId: () -> Void] = [:]
 
     func append(_ label: String, id: String, enabled: Bool = true, action: (() -> Void)?) {
-      guard let item = MenuItem.createWithLabelAndType(label, type: .normal) else { return }
+      guard let item = NativeAPI.MenuItem.createWithLabelAndType(label, type: .normal) else { return }
       item.setEnabled(enabled && action != nil)
       if let action {
         // Linux D-Bus menus deliver the click to the item, not the menu;
         // let native dispatch finish before Quit disposes the clicked item.
-        _ = item.addListener { event in
+        let listener = item.addListener { event in
           guard case .itemClicked = event else { return }
           Task { @MainActor in action() }
         }
+        newListeners.append((item, listener))
         newActions[item.id] = action
       }
       menu.addItem(item)
@@ -292,13 +299,16 @@ public final class TrayIconShell: ObservableObject {
 
     let previousMenu = self.menu
     let previousItems = items
+    let previousListeners = itemListeners
 
     self.menu = menu
     items = newItems
+    itemListeners = newListeners
     itemActions = newActions
     icon.setContextMenu(menu)
 
     previousMenu?.dispose()
+    for (item, listener) in previousListeners { _ = item.removeListener(listener) }
     for item in previousItems { item.dispose() }
   }
 

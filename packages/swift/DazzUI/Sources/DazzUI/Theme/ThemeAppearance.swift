@@ -148,8 +148,14 @@ public final class ThemeAppearanceController: ObservableObject {
     case .light: scheme = .light
     case .system: scheme = nil
     }
-    target.setBackgroundColor(surface.srgbBytes(in: scheme))
-    _ = target.setTitleBarColors(chrome.srgbBytes(in: scheme), foreground: content.srgbBytes(in: scheme))
+    let isDark = (scheme ?? Self.detectSystemColorScheme()) == .dark
+    let resolve: (SwiftUI.Color) -> NativeAPI.Color = { color in
+      ColorMathCache.shared.nativeColor(for: color)
+        ?? color.nativeResolvedRGBA(dark: isDark)?.nativeColor
+        ?? color.srgbBytes(in: scheme)
+    }
+    target.setBackgroundColor(resolve(surface))
+    _ = target.setTitleBarColors(resolve(chrome), foreground: resolve(content))
   }
 
   private func handleSystemBrightnessChange(_ brightness: Brightness) {

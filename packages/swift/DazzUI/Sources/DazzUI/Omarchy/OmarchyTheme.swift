@@ -67,7 +67,8 @@ public struct OmarchyTheme<Content: View>: View {
         fallback: fallback,
         colorScheme: colorScheme,
         directory: directory,
-        config: config
+        config: config,
+        reader: reader
       )
     )
   }

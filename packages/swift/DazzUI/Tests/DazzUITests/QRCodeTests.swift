@@ -1,5 +1,6 @@
 import XCTest
 @testable import DazzUI
+@testable import DazzUIText
 
 final class QRCodeTests: XCTestCase {
   func testVersionDimensionsAndCapacities() throws {

@@ -1,4 +1,3 @@
-import Foundation
 import NativeAPI
 
 // MARK: - Reader
@@ -84,10 +83,13 @@ public struct NativeAPIFileReader: OmarchySourceReader {
 /// ``set(_:at:)`` rewrites a file and tells every watcher of its directory, the
 /// way a native directory watch would.
 public final class InMemoryOmarchyReader: OmarchySourceReader, @unchecked Sendable {
-  private let lock = NSLock()
-  private var files: [String: String]
-  private var watchers: [Int: AsyncStream<Void>.Continuation] = [:]
-  private var nextWatcher = 0
+  private struct State {
+    var files: [String: String]
+    var watchers: [Int: AsyncStream<Void>.Continuation] = [:]
+    var nextWatcher = 0
+  }
+
+  private let box: LockedBox<State>
 
   public var locations: OmarchySourceLocations
 
@@ -98,40 +100,33 @@ public final class InMemoryOmarchyReader: OmarchySourceReader, @unchecked Sendab
     files: [String: String],
     locations: OmarchySourceLocations = OmarchySourceLocations(themeDirectories: [])
   ) {
-    self.files = files
+    self.box = LockedBox(State(files: files))
     self.locations = locations
   }
 
   public func text(at path: String) -> String? {
-    lock.lock()
-    defer { lock.unlock() }
-    return files[path]
+    box.withLock { $0.files[path] }
   }
 
   /// Rewrites (or, with `nil`, removes) `path` and tells every watcher, the
   /// way a directory watch would.
   public func set(_ text: String?, at path: String) {
-    lock.lock()
-    files[path] = text
-    let continuations = Array(watchers.values)
-    lock.unlock()
+    let continuations = box.withLock { state -> [AsyncStream<Void>.Continuation] in
+      state.files[path] = text
+      return Array(state.watchers.values)
+    }
     for continuation in continuations { continuation.yield() }
   }
 
   public func changes(to paths: [String]) -> AsyncStream<Void> {
-    lock.lock()
-    nextWatcher += 1
-    let id = nextWatcher
-    lock.unlock()
+    let id = box.withLock { state -> Int in
+      state.nextWatcher += 1
+      return state.nextWatcher
+    }
     return AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
-      lock.lock()
-      watchers[id] = continuation
-      lock.unlock()
+      box.withLock { $0.watchers[id] = continuation }
       continuation.onTermination = { [weak self] _ in
-        guard let self else { return }
-        self.lock.lock()
-        self.watchers[id] = nil
-        self.lock.unlock()
+        self?.box.withLock { $0.watchers[id] = nil }
       }
     }
   }

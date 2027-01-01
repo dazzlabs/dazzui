@@ -1,3 +1,4 @@
+import class NativeAPI.Lock
 import SwiftUI
 
 /// What the picker chooses: when something starts, when it ends, and whether
@@ -94,44 +95,39 @@ public struct DateRangePickerStrings: Sendable {
 internal final class TimeOptionsCache: @unchecked Sendable {
   static let shared = TimeOptionsCache()
   private static let limit = 32
-  private let lock = NSLock()
+  private let lock = Lock()
   private var entries: [Int: [SelectOption<String>]] = [:]
   private var computeCount = 0
 
   func options(step: Int) -> [SelectOption<String>] {
     let validStep = max(1, step)
-    lock.lock()
-    if let hit = entries[validStep] {
-      lock.unlock()
+    if let hit = lock.withLock({ entries[validStep] }) {
       return hit
     }
-    lock.unlock()
     var built: [SelectOption<String>] = []
     built.reserveCapacity(24 * 60 / validStep + 1)
     for m in stride(from: 0, to: 24 * 60, by: validStep) {
       let label = "\(pad(m / 60)):\(pad(m % 60))"
       built.append(SelectOption(value: label, label: label))
     }
-    lock.lock()
-    defer { lock.unlock() }
-    if let raced = entries[validStep] { return raced }
-    if entries.count >= Self.limit { entries.removeAll(keepingCapacity: true) }
-    entries[validStep] = built
-    computeCount += 1
-    return built
+    return lock.withLock {
+      if let raced = entries[validStep] { return raced }
+      if entries.count >= Self.limit { entries.removeAll(keepingCapacity: true) }
+      entries[validStep] = built
+      computeCount += 1
+      return built
+    }
   }
 
   internal var totalComputations: Int {
-    lock.lock()
-    defer { lock.unlock() }
-    return computeCount
+    lock.withLock { computeCount }
   }
 
   internal func resetForTesting() {
-    lock.lock()
-    entries.removeAll()
-    computeCount = 0
-    lock.unlock()
+    lock.withLock {
+      entries.removeAll()
+      computeCount = 0
+    }
   }
 }
 

@@ -419,7 +419,7 @@ private final class WindowToastOverlayController: ObservableObject {
       hasShadow: false,
       enablesInactiveHover: true,
       lightDismiss: false,
-      backgroundColor: NativeAPI.Color.fromRgba(0, green: 0, blue: 0, alpha: 0)
+      backgroundColor: NativeAPI.Color.transparent
     )
     guard let created = NativeOverlay.present(
       parent: parent,

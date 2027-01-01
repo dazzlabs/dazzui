@@ -289,7 +289,7 @@ private struct BreadcrumbDemo: View {
 
 private struct DockAreaDemo: View {
   @State private var layout: DockLayout
-  @State private var savedData: Data?
+  @State private var savedData: [UInt8]?
 
   private let panels: [String: DockPanel] = [
     "index": DockPanel("index.ts") {
@@ -327,7 +327,7 @@ private struct DockAreaDemo: View {
 
       HStack(spacing: 8) {
         DazzUI.Button("Save layout", size: .small) {
-          savedData = try? JSONEncoder().encode(layout)
+          savedData = try? layout.encode()
         }
         DazzUI.Button("Restore layout", size: .small, enabled: savedData != nil) {
           if let savedData,

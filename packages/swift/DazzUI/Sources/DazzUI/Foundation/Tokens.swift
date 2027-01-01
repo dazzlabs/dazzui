@@ -1,4 +1,5 @@
 import Foundation
+import class NativeAPI.Lock
 import SwiftUI
 
 // The hand-written half of the token vocabulary: the types `Generated/` is
@@ -279,7 +280,7 @@ public struct TypeStyle: Sendable, Equatable {
 /// Minimal cross-platform mutual-exclusion wrapper so the rest of DazzUI can
 /// share thread-safe caches without importing `Foundation` or `os` per file.
 internal final class LockedBox<State>: @unchecked Sendable {
-  private let lock = NSLock()
+  private let lock = Lock()
   private var state: State
 
   init(_ initialState: State) {
@@ -287,9 +288,7 @@ internal final class LockedBox<State>: @unchecked Sendable {
   }
 
   func withLock<R>(_ body: (inout State) -> R) -> R {
-    lock.lock()
-    defer { lock.unlock() }
-    return body(&state)
+    lock.withLock { body(&state) }
   }
 }
 

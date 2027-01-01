@@ -1,3 +1,4 @@
+import class NativeAPI.Application
 import class NativeAPI.DeviceInfo
 import SwiftUI
 
@@ -234,10 +235,24 @@ public enum LinuxDesktopStyle: String, CaseIterable, Equatable, Sendable {
   case kde
   case omarchy
 
-  /// Prefer desktop hints supplied by the host. NativeAPI provides the
-  /// distribution name when no session details are available.
+  /// Prefer desktop hints supplied by the host. When `environment` is empty,
+  /// reads process environment variables through `NativeAPI.Application` and
+  /// falls back to the distribution name reported by `NativeAPI.DeviceInfo`.
   public static func detect(environment: [String: String] = [:]) -> LinuxDesktopStyle {
-    if let override = environment["DAZZUI_LINUX_DESKTOP"]?
+    detect(
+      lookup: { key in
+        if let value = environment[key] { return value }
+        return environment.isEmpty ? Application.shared.getEnvironmentVariable(key) : nil
+      },
+      osName: environment.isEmpty ? DeviceInfo.shared.getOsName() : nil
+    )
+  }
+
+  internal static func detect(
+    lookup: (String) -> String?,
+    osName: String?
+  ) -> LinuxDesktopStyle {
+    if let override = lookup("DAZZUI_LINUX_DESKTOP")?
       .split(whereSeparator: \.isWhitespace), override.count == 1,
       let parsed = LinuxDesktopStyle(rawValue: override[0].lowercased())
     {
@@ -245,25 +260,25 @@ public enum LinuxDesktopStyle: String, CaseIterable, Equatable, Sendable {
     }
 
     let desktopTokens = [
-      environment["XDG_CURRENT_DESKTOP"],
-      environment["XDG_SESSION_DESKTOP"],
-      environment["DESKTOP_SESSION"],
-      environment["GDMSESSION"],
-      environment.isEmpty ? DeviceInfo.shared.getOsName() : nil,
+      lookup("XDG_CURRENT_DESKTOP"),
+      lookup("XDG_SESSION_DESKTOP"),
+      lookup("DESKTOP_SESSION"),
+      lookup("GDMSESSION"),
+      osName,
     ]
     .compactMap { $0?.lowercased() }
     .joined(separator: ":")
 
-    if environment["OMARCHY_PATH"] != nil
-      || environment["OMARCHY_STATE_DIR"] != nil
+    if lookup("OMARCHY_PATH") != nil
+      || lookup("OMARCHY_STATE_DIR") != nil
       || desktopTokens.contains("omarchy")
       || desktopTokens.contains("hyprland")
-      || environment["HYPRLAND_INSTANCE_SIGNATURE"] != nil
+      || lookup("HYPRLAND_INSTANCE_SIGNATURE") != nil
     {
       return .omarchy
     }
 
-    if environment["KDE_FULL_SESSION"] != nil
+    if lookup("KDE_FULL_SESSION") != nil
       || desktopTokens.contains("kde")
       || desktopTokens.contains("plasma")
     {

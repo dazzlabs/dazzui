@@ -1,3 +1,4 @@
+import class NativeAPI.Lock
 import SwiftUI
 
 /// A span of days. `end` is nil while the first day has been picked and the
@@ -332,7 +333,7 @@ public struct CalendarStrings: Sendable {
 internal final class LocalDayStringCache: @unchecked Sendable {
   private static let limit = 512
   private static let maxCacheableSeconds: TimeInterval = 1e15
-  private let lock = NSLock()
+  private let lock = Lock()
   private var entries: [Int64: String] = [:]
   private var computeCount = 0
 
@@ -340,38 +341,36 @@ internal final class LocalDayStringCache: @unchecked Sendable {
     let tz = currentLocalTimeZone()
     let t = date.timeIntervalSinceReferenceDate
     guard t.isFinite, abs(t) < Self.maxCacheableSeconds else {
-      lock.lock()
-      defer { lock.unlock() }
-      formatter.timeZone = tz
-      computeCount += 1
-      return formatter.string(from: date)
+      return lock.withLock {
+        formatter.timeZone = tz
+        computeCount += 1
+        return formatter.string(from: date)
+      }
     }
     let localSeconds = floor(t) + Double(tz.secondsFromGMT(for: date))
     let key = Int64(floor(localSeconds / 86_400))
-    lock.lock()
-    defer { lock.unlock() }
-    if let hit = entries[key] {
-      return hit
+    return lock.withLock {
+      if let hit = entries[key] {
+        return hit
+      }
+      formatter.timeZone = tz
+      let formatted = formatter.string(from: date)
+      if entries.count >= Self.limit { entries.removeAll(keepingCapacity: true) }
+      entries[key] = formatted
+      computeCount += 1
+      return formatted
     }
-    formatter.timeZone = tz
-    let formatted = formatter.string(from: date)
-    if entries.count >= Self.limit { entries.removeAll(keepingCapacity: true) }
-    entries[key] = formatted
-    computeCount += 1
-    return formatted
   }
 
   internal var totalComputations: Int {
-    lock.lock()
-    defer { lock.unlock() }
-    return computeCount
+    lock.withLock { computeCount }
   }
 
   internal func resetForTesting() {
-    lock.lock()
-    entries.removeAll()
-    computeCount = 0
-    lock.unlock()
+    lock.withLock {
+      entries.removeAll()
+      computeCount = 0
+    }
   }
 }
 

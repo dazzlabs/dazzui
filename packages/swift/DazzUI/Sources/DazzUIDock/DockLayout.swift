@@ -1,4 +1,8 @@
-import Foundation
+import NativeAPI
+
+public enum DockLayoutError: Error, Equatable {
+  case invalidLayout
+}
 
 public enum DockEdge: String, CaseIterable { case left, right, top, bottom, center }
 public enum DockAxis: String, Codable { case horizontal, vertical }
@@ -14,7 +18,7 @@ public indirect enum DockNode: Codable, Equatable {
         try input.decode([String].self, forKey: .tabs),
         active: try input.decode(String.self, forKey: .active))
     } else {
-      guard !input.contains(.tabs) else { throw CocoaError(.coderInvalidValue) }
+      guard !input.contains(.tabs) else { throw DockLayoutError.invalidLayout }
       self = .split(
         try input.decode(DockAxis.self, forKey: .axis),
         try input.decode(Double.self, forKey: .percent),
@@ -88,12 +92,16 @@ public struct DockLayout: Codable, Equatable {
     self.bottomOpen = bottomOpen
     self.bottomPercent = bottomPercent
   }
-  public static func restore(_ data: Data, panels: Set<String>) throws -> Self {
-    let value = try JSONDecoder().decode(Self.self, from: data)
+  public func encode() throws -> [UInt8] {
+    try NativeJSON.encode(self)
+  }
+  public static func restore<Bytes: Sequence>(_ data: Bytes, panels: Set<String>) throws -> Self
+  where Bytes.Element == UInt8 {
+    let value = try NativeJSON.decode(Self.self, from: data)
     let ids = value.root.groups.flatMap { $0 }
     guard value.version == 1, (15...85).contains(value.bottomPercent), value.root.valid(depth: 0),
       ids.count == panels.count, Set(ids) == panels
-    else { throw CocoaError(.coderInvalidValue) }
+    else { throw DockLayoutError.invalidLayout }
     return value
   }
 }

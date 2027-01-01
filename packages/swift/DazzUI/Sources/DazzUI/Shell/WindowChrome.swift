@@ -1,3 +1,4 @@
+import class NativeAPI.DeviceInfo
 import SwiftUI
 
 /// Standard layout measurements for custom desktop window chrome.
@@ -10,13 +11,13 @@ public enum WindowChromeMetrics {
   /// so the first control starts clear of the macOS traffic-light hit frames.
   public static let trafficLightClearance: CGFloat = 78
 
+  internal static func platformTrafficLightClearance(for platformDisplayName: String) -> CGFloat {
+    platformDisplayName == "macOS" ? trafficLightClearance : 0
+  }
+
   /// Platform-appropriate leading clearance (`78pt` on macOS, `0pt` elsewhere).
   public static var platformTrafficLightClearance: CGFloat {
-    #if os(macOS)
-      return trafficLightClearance
-    #else
-      return 0
-    #endif
+    platformTrafficLightClearance(for: DeviceInfo.shared.platformDisplayName)
   }
 
   /// Standard width of a single Windows 11 caption button (Minimize/Maximize/Close).

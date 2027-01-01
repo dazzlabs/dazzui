@@ -1,5 +1,5 @@
-import Foundation
-import class NativeAPI.FileManager
+import class NativeAPI.Application
+import class NativeAPI.DeviceInfo
 import SwiftUI
 
 /// Whether the active surface is driven primarily by a fine pointer (mouse /
@@ -39,8 +39,12 @@ public enum TouchDeviceDetection {
     return false
   }
 
-  private static func detectModality() -> InputModality {
-    if let raw = ProcessInfo.processInfo.environment["DAZZUI_TOUCH"]?
+  internal static func detectModality(
+    environmentValue: String?,
+    isTouchInputDetectionSupported: () -> Bool,
+    hasTouchInput: () -> Bool
+  ) -> InputModality {
+    if let raw = environmentValue?
       .trimmedWhitespace
       .lowercased(),
       !raw.isEmpty
@@ -53,15 +57,16 @@ public enum TouchDeviceDetection {
       }
     }
 
-    #if os(iOS)
-      return .touch
-    #elseif os(Linux)
-      let devices = NativeAPI.FileManager.shared.readUtf8TextFile("/proc/bus/input/devices", maxBytes: 0)
-      guard devices.status == .ok, let contents = devices.content else { return .pointer }
-      return hasLinuxDirectTouchDevice(in: contents) ? .touch : .pointer
-    #else
-      return .pointer
-    #endif
+    guard isTouchInputDetectionSupported() else { return .pointer }
+    return hasTouchInput() ? .touch : .pointer
+  }
+
+  private static func detectModality() -> InputModality {
+    detectModality(
+      environmentValue: Application.shared.getEnvironmentVariable("DAZZUI_TOUCH"),
+      isTouchInputDetectionSupported: { DeviceInfo.shared.isTouchInputDetectionSupported() },
+      hasTouchInput: { DeviceInfo.shared.hasTouchInput() }
+    )
   }
 }
 

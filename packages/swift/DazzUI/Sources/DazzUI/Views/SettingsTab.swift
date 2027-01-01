@@ -83,10 +83,10 @@ public struct SettingsWindow<Page: View>: View {
               } else {
                 selection = tab.id
               }
-            } label: {
-              Text(tab.label)
             } icon: {
               Icon(tab.icon)
+            } label: {
+              Text(tab.label)
             }
             .accessibilityIdentifier(A11yID.Settings.rail(tab.id))
           }
@@ -204,7 +204,7 @@ public struct AppearanceSettingsTab: View {
     SettingsPage(alignment: .top) {
       if !languages.isEmpty {
         PreferenceSection(label: labels.interfaceSection) {
-          PreferenceRow(title: labels.language) {
+          PreferenceRow(title: labels.language, trailing: {
             Combobox(
               options: [ComboboxOption("", label: labels.systemLanguage)]
                 + languages.map { ComboboxOption($0.code, label: $0.label) },
@@ -213,19 +213,19 @@ public struct AppearanceSettingsTab: View {
               placeholder: labels.language
             )
             .accessibilityIdentifier(A11yID.Settings.Appearance.language)
-          }
+          })
         }
       }
 
       PreferenceSection(label: labels.themeSection) {
-        PreferenceRow(title: labels.themeStyle) {
+        PreferenceRow(title: labels.themeStyle, trailing: {
           PreferenceThemeSwatches(options: themeOptions, value: store.themeFamily) { next in
             store.themeFamily = next
           }
           .accessibilityIdentifier(A11yID.Settings.Appearance.themeFamily)
-        }
+        })
 
-        PreferenceRow(title: labels.themeMode) {
+        PreferenceRow(title: labels.themeMode, trailing: {
           SegmentedControl(
             items: [
               SegmentedItem(value: AppearanceMode.light, label: labels.modeLight),
@@ -237,7 +237,7 @@ public struct AppearanceSettingsTab: View {
           )
           .fixedSize()
           .accessibilityIdentifier(A11yID.Settings.Appearance.appearanceMode)
-        }
+        })
 
         if SurfaceMaterial.isGlassSupported {
           SettingToggle(labels.liquidGlass, checked: store.surfaceMaterial == .glass) { on in
@@ -370,28 +370,28 @@ public struct AboutSettingsTab: View {
             .padding(.bottom, theme.vars.spacing4)
         }
 
-        PreferenceRow(title: labels.version) {
+        PreferenceRow(title: labels.version, trailing: {
           Text(info.getVersion() ?? "—").monospacedDigit()
-        }
+        })
         .accessibilityIdentifier(A11yID.Settings.About.version)
         .accessibleLabeledContent(labels.version, value: info.getVersion() ?? "—")
 
         if let build = info.getBuildNumber(), !build.isEmpty {
-          PreferenceRow(title: labels.build) {
+          PreferenceRow(title: labels.build, trailing: {
             Text(build).monospacedDigit()
-          }
+          })
           .accessibleLabeledContent(labels.build, value: build)
         }
 
         if let onCheckForUpdates {
-          PreferenceRow(title: "") {
+          PreferenceRow(title: "", trailing: {
             Button(checking ? labels.checking : labels.checkForUpdates, enabled: !checking) {
               checking = true
               onCheckForUpdates()
               checking = false
             }
             .accessibilityIdentifier(A11yID.Settings.About.checkForUpdates)
-          }
+          })
         }
       }
     }

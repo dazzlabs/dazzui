@@ -37,7 +37,7 @@ public struct SettingToggle: View {
   }
 
   public var body: some View {
-    PreferenceRow(title: title, subtitle: subtitle, tint: tint) {
+    PreferenceRow(title: title, subtitle: subtitle, tint: tint, trailing: {
       Switch(
         checked: checked,
         onCheckedChange: onCheckedChange,
@@ -46,7 +46,7 @@ public struct SettingToggle: View {
         enabled: enabled
       )
       .accessibleSwitch(label: title, isOn: checked)
-    }
+    })
   }
 }
 
