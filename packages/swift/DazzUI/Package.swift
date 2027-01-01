@@ -20,19 +20,25 @@ let package = Package(
   platforms: [.macOS(.v13), .iOS(.v16)],
   products: [
     .library(name: "DazzUIDock", targets: ["DazzUIDock"]),
-    .library(name: "DazzUI", targets: ["DazzUI"])
+    .library(name: "DazzUI", targets: ["DazzUI"]),
+    .library(name: "DazzUIText", targets: ["DazzUIText"]),
   ],
   dependencies: [
     .package(name: "NativeAPI", path: nativeAPIPath),
   ],
   targets: [
     .target(name: "DazzUIDock", dependencies: ["DazzUI"]),
+    // The platform-free text module (Markdown, QR, TOML). It has no
+    // dependencies so the Rust and Dart packages can compile the same sources.
+    .target(name: "DazzUIText", path: "Sources/DazzUIText"),
     .target(
       name: "DazzUI",
       dependencies: [
+        "DazzUIText",
         .product(name: "NativeAPI", package: "NativeAPI"),
       ]
     ),
+    .testTarget(name: "DazzUITextTests", dependencies: ["DazzUIText"]),
     .testTarget(name: "DazzUITests", dependencies: ["DazzUI"])
   ]
 )

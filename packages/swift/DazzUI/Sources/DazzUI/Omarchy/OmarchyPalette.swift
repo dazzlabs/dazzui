@@ -70,7 +70,7 @@ public struct OmarchyPalette: Sendable, Hashable, CustomStringConvertible {
     colorScheme: ColorScheme? = nil,
     shellStyle: OmarchyShellStyle = OmarchyShellStyle()
   ) -> OmarchyPalette? {
-    let values = readOmarchyToml(colorsToml)
+    let values = TomlParser.parse(colorsToml)
     guard
       let background = parseHexColor(values["background"]),
       let foreground = parseHexColor(values["foreground"]),
