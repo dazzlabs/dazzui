@@ -23,10 +23,8 @@ public struct TreeNode: Identifiable {
   /// difference between "nothing in here" and "not a folder".
   public var children: [TreeNode]?
   public var enabled: Bool
-  #if os(macOS)
   /// While fetching children, use an empty branch with this flag set.
   public var loading = false
-  #endif
 
   public init(
     id: String,
