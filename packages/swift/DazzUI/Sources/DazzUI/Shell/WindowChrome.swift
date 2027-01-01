@@ -23,6 +23,10 @@ public enum WindowChromeMetrics {
   /// Standard width of a single Windows 11 caption button (Minimize/Maximize/Close).
   public static let windowsCaptionButtonWidth: CGFloat = 46
 
+  /// Windows 11 close caption button hover and pressed background fills.
+  public static let windowsCaptionCloseHover = Color(argb: 0xFFC4_2B1C)
+  public static let windowsCaptionClosePressed = Color(argb: 0xFFB1_2618)
+
   // The traffic-light fills, in the order macOS draws them: close, minimize,
   // zoom. Product token files in three apps each carried these; they are
   // platform chrome, not a product's colour, so they live beside the

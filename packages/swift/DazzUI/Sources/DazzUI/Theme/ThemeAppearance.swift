@@ -148,14 +148,33 @@ public final class ThemeAppearanceController: ObservableObject {
     case .light: scheme = .light
     case .system: scheme = nil
     }
+    let colors = resolveWindowChromeColors(
+      scheme: scheme, surface: surface, chrome: chrome, content: content)
+    WindowAppearanceSession.applyChrome(
+      to: target,
+      background: colors.background,
+      titleBarBackground: colors.titleBarBackground,
+      titleBarForeground: colors.titleBarForeground
+    )
+  }
+
+  internal static func resolveWindowChromeColors(
+    scheme: ColorScheme?,
+    surface: SwiftUI.Color,
+    chrome: SwiftUI.Color,
+    content: SwiftUI.Color
+  ) -> (
+    background: NativeAPI.Color,
+    titleBarBackground: NativeAPI.Color,
+    titleBarForeground: NativeAPI.Color
+  ) {
     let isDark = (scheme ?? Self.detectSystemColorScheme()) == .dark
     let resolve: (SwiftUI.Color) -> NativeAPI.Color = { color in
       ColorMathCache.shared.nativeColor(for: color)
         ?? color.nativeResolvedRGBA(dark: isDark)?.nativeColor
         ?? color.srgbBytes(in: scheme)
     }
-    target.setBackgroundColor(resolve(surface))
-    _ = target.setTitleBarColors(resolve(chrome), foreground: resolve(content))
+    return (resolve(surface), resolve(chrome), resolve(content))
   }
 
   private func handleSystemBrightnessChange(_ brightness: Brightness) {
@@ -304,7 +323,7 @@ private struct NativeWindowChromeSyncModifier: ViewModifier {
   @Environment(\.theme) private var theme
 
   @State private var host: NativeAPI.Window?
-  @State private var brightness: (window: NativeAPI.Window, original: Brightness, applied: Brightness)?
+  @State private var appearanceSession = WindowAppearanceSession()
 
   func body(content: Content) -> some SwiftUI.View {
     content
@@ -313,29 +332,30 @@ private struct NativeWindowChromeSyncModifier: ViewModifier {
       .onAppear { sync() }
       .onChange(of: (window ?? host)?.id) { _ in sync() }
       .onChange(of: theme) { _ in sync() }
-      .onDisappear { releaseBrightness() }
+      .onDisappear { appearanceSession.release() }
   }
 
+  @MainActor
   private func sync() {
     let target = window ?? host
-    if brightness?.window.id != target?.id { releaseBrightness() }
-    guard let window = target, !window.isStatusBarWindow else { return }
+    guard let target, !target.isStatusBarWindow else {
+      appearanceSession.release()
+      return
+    }
     let desired: Brightness = theme.colorScheme == .dark ? .dark : .light
-    let original = brightness?.original ?? window.brightness
-    if window.brightness != desired, window.setBrightness(desired) {
-      brightness = (window, original, desired)
-    }
-    ThemeAppearanceController.syncWindowChrome(
-      window, surface: theme.vars.colorSurface, chrome: theme.vars.colorSurfaceChrome,
-      content: theme.vars.colorContent)
-  }
-
-  private func releaseBrightness() {
-    guard let brightness else { return }
-    self.brightness = nil
-    if brightness.window.brightness == brightness.applied {
-      _ = brightness.window.setBrightness(brightness.original)
-    }
+    let colors = ThemeAppearanceController.resolveWindowChromeColors(
+      scheme: theme.colorScheme,
+      surface: theme.vars.colorSurface,
+      chrome: theme.vars.colorSurfaceChrome,
+      content: theme.vars.colorContent
+    )
+    appearanceSession.apply(
+      to: target,
+      brightness: desired,
+      background: colors.background,
+      titleBarBackground: colors.titleBarBackground,
+      titleBarForeground: colors.titleBarForeground
+    )
   }
 }
 

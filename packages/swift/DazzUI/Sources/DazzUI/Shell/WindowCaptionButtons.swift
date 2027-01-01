@@ -91,8 +91,6 @@ public struct WindowsCaptionButtons: View {
     action: @escaping () -> Void
   ) -> some View {
     let vars = theme.vars
-    let closeHover = Color(red: 0xc4 / 255.0, green: 0x2b / 255.0, blue: 0x1c / 255.0)
-    let closePress = Color(red: 0xb1 / 255.0, green: 0x26 / 255.0, blue: 0x18 / 255.0)
 
     return Pressable(action: action, cornerRadius: 0) { state in
       let lit = state.hovered || state.pressed
@@ -104,7 +102,9 @@ public struct WindowsCaptionButtons: View {
         !lit
         ? .clear
         : closeRole
-          ? (state.pressed ? closePress : closeHover)
+          ? (state.pressed
+            ? WindowChromeMetrics.windowsCaptionClosePressed
+            : WindowChromeMetrics.windowsCaptionCloseHover)
           : (state.pressed ? vars.colorSurfaceMuted : vars.colorSurfaceSubtle)
 
       WindowsCaptionGlyph(kind: kind)
@@ -143,8 +143,6 @@ public struct WindowsCaptionCloseButton: View {
   public var body: some View {
     let vars = theme.vars
     let resolvedHeight = max(0, (height ?? vars.frameTitlebarSize) - vars.strokeHairline)
-    let closeHover = Color(red: 0xc4 / 255.0, green: 0x2b / 255.0, blue: 0x1c / 255.0)
-    let closePress = Color(red: 0xb1 / 255.0, green: 0x26 / 255.0, blue: 0x18 / 255.0)
 
     Pressable(action: action, cornerRadius: 0) { state in
       let lit = state.hovered || state.pressed
@@ -152,7 +150,13 @@ public struct WindowsCaptionCloseButton: View {
         .stroke(lit ? .white : vars.colorContent, lineWidth: 1)
         .frame(width: 10, height: 10)
         .frame(width: buttonWidth, height: resolvedHeight)
-        .background(lit ? (state.pressed ? closePress : closeHover) : .clear)
+        .background(
+          lit
+            ? (state.pressed
+              ? WindowChromeMetrics.windowsCaptionClosePressed
+              : WindowChromeMetrics.windowsCaptionCloseHover)
+            : .clear
+        )
         .animation(vars.motion, value: lit)
     }
     .accessibilityLabel(label)
