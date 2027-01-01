@@ -37,11 +37,9 @@ public struct ContextMenu<Content: SwiftUI.View>: SwiftUI.View {
 
   public var body: some SwiftUI.View {
     content()
-      .background {
-        SecondaryClickCatcher { point in
-          at = point
-          open = true
-        }
+      .onSecondaryClick { point in
+        at = point
+        open = true
       }
       .overlay(alignment: .topLeading) {
         if open && !presentation.usesNativeMenus {
@@ -58,45 +56,5 @@ public struct ContextMenu<Content: SwiftUI.View>: SwiftUI.View {
         entries: { items.map(NativeMenuEntry.item) },
         point: at
       )
-  }
-}
-
-private struct SecondaryClickCatcher: SwiftUI.View {
-  let onSecondaryClick: (CGPoint) -> Void
-  @Environment(\.dazzWindow) private var window
-  @StateObject private var anchor = HostWindowAnchor()
-  @State private var listener: (view: NativeAPI.View, id: ListenerId)?
-
-  var body: some SwiftUI.View {
-    GeometryReader { proxy in
-      let frame = proxy.frame(in: .global)
-      let target = anchor.window ?? window
-      SwiftUI.Color.clear
-        .nativeWindowAnchor(anchor)
-        .onAppear { listen(in: target, frame: frame) }
-        .onChange(of: target?.id) { _ in listen(in: target, frame: frame) }
-        .onChange(of: frame) { listen(in: target, frame: $0) }
-        .onDisappear { stop() }
-    }
-  }
-
-  private func listen(in target: NativeAPI.Window?, frame: CGRect) {
-    stop()
-    guard let view = target?.contentView else { return }
-    let id = view.addListener { event in
-      guard case .pointer(_, .secondaryDown, let x, let y, _, _) = event else { return }
-      let rect = anchor.clientRect()
-      let bounds = rect.map { CGRect(x: $0.x, y: $0.y, width: $0.width, height: $0.height) } ?? frame
-      guard bounds.contains(CGPoint(x: x, y: y)) else { return }
-      onSecondaryClick(CGPoint(x: x - bounds.minX, y: y - bounds.minY))
-    }
-    listener = (view, id)
-  }
-
-  private func stop() {
-    guard let listener else { return }
-    _ = listener.view.removeListener(listener.id)
-    listener.view.dispose()
-    self.listener = nil
   }
 }
