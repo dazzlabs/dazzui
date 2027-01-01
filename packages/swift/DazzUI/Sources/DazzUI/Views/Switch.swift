@@ -18,6 +18,12 @@ public struct Switch: View {
   /// Which colour ramp the filled track is drawn from.
   public var tint: Tint
   public var enabled: Bool
+  /// Optional accessible name announced by assistive technologies.
+  public var accessibilityLabel: String?
+  /// Accessible value text announced when `checked` is `true` (defaults to `"On"`).
+  public var accessibilityOnValue: String
+  /// Accessible value text announced when `checked` is `false` (defaults to `"Off"`).
+  public var accessibilityOffValue: String
 
   @Environment(\.theme) private var theme
   @Environment(\.reduceControlMotion) private var reduceMotion
@@ -29,13 +35,19 @@ public struct Switch: View {
     onCheckedChange: ((Bool) -> Void)? = nil,
     size: SwitchSize = .medium,
     tint: Tint = .primary,
-    enabled: Bool = true
+    enabled: Bool = true,
+    accessibilityLabel: String? = nil,
+    accessibilityOnValue: String = "On",
+    accessibilityOffValue: String = "Off"
   ) {
     self.checked = checked
     self.onCheckedChange = onCheckedChange
     self.size = size
     self.tint = tint
     self.enabled = enabled
+    self.accessibilityLabel = accessibilityLabel
+    self.accessibilityOnValue = accessibilityOnValue
+    self.accessibilityOffValue = accessibilityOffValue
   }
 
   public var body: some View {
@@ -67,7 +79,27 @@ public struct Switch: View {
       cornerRadius: vars.radiusFull,
       width: vars.focusWidth
     )
-    .accessibilityAddTraits(checked ? [.isSelected] : [])
+    .modifier(
+      SwitchAccessibilityModifier(
+        label: accessibilityLabel,
+        value: Self.resolvedAccessibilityValue(
+          checked: checked,
+          onValue: accessibilityOnValue,
+          offValue: accessibilityOffValue
+        ),
+        checked: checked,
+        enabled: enabled,
+        onToggle: { onCheckedChange?(!checked) }
+      )
+    )
+  }
+
+  internal static func resolvedAccessibilityValue(
+    checked: Bool,
+    onValue: String,
+    offValue: String
+  ) -> String {
+    checked ? onValue : offValue
   }
 
   @ViewBuilder
@@ -137,4 +169,46 @@ public struct Switch: View {
   /// `:disabled { opacity: 0.6 }` — the stylesheet states the number outright,
   /// so there is no token to read it from.
   private static var disabledOpacity: CGFloat { 0.6 }
+}
+
+private struct SwitchAccessibilityModifier: ViewModifier {
+  let label: String?
+  let value: String
+  let checked: Bool
+  let enabled: Bool
+  let onToggle: () -> Void
+
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    let base = content
+      .accessibilityElement(children: .ignore)
+      .accessibilityValue(value)
+      .accessibilityAction {
+        if enabled {
+          onToggle()
+        }
+      }
+    let labeled = Group {
+      if let label, !label.isEmpty {
+        base.accessibilityLabel(label)
+      } else {
+        base
+      }
+    }
+    #if os(macOS)
+      if #available(macOS 14.0, *) {
+        labeled.accessibilityAddTraits(checked ? [.isToggle, .isSelected] : .isToggle)
+      } else {
+        labeled.accessibilityAddTraits(checked ? [.isButton, .isSelected] : .isButton)
+      }
+    #elseif os(iOS)
+      if #available(iOS 17.0, *) {
+        labeled.accessibilityAddTraits(checked ? [.isToggle, .isSelected] : .isToggle)
+      } else {
+        labeled.accessibilityAddTraits(checked ? [.isButton, .isSelected] : .isButton)
+      }
+    #else
+      labeled.accessibilityAddTraits(checked ? [.isToggle, .isSelected] : .isToggle)
+    #endif
+  }
 }

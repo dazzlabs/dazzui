@@ -36,6 +36,44 @@ public struct AccessibilityDisplayPreferences: Equatable, Sendable {
     return (base * clamped).rounded()
   }
 
+  /// Resolves a backdrop scrim opacity, boosting low-alpha translucency to at
+  /// least `reducedOpacity` when Reduce Transparency is enabled.
+  public static func resolvedBackdropOpacity(
+    baseOpacity: Double,
+    reduceTransparency: Bool,
+    reducedOpacity: Double = 0.68
+  ) -> Double {
+    let clampedBase = baseOpacity.isFinite ? min(1, max(0, baseOpacity)) : 0.25
+    guard reduceTransparency else { return clampedBase }
+    let clampedReduced = reducedOpacity.isFinite ? min(1, max(0, reducedOpacity)) : 0.68
+    return min(1, max(clampedBase, clampedReduced))
+  }
+
+  /// Resolves a backdrop scrim opacity using this preference snapshot.
+  public func backdropOpacity(_ baseOpacity: Double, reducedOpacity: Double = 0.68) -> Double {
+    Self.resolvedBackdropOpacity(
+      baseOpacity: baseOpacity,
+      reduceTransparency: reduceTransparency,
+      reducedOpacity: reducedOpacity
+    )
+  }
+
+  /// Resolves the keyboard focus ring width, enhancing stroke width in high-
+  /// contrast mode while preserving exact token geometry otherwise.
+  public static func resolvedFocusRingWidth(
+    baseWidth: CGFloat,
+    increaseContrast: Bool
+  ) -> CGFloat {
+    guard baseWidth.isFinite, baseWidth > 0 else { return 0 }
+    guard increaseContrast else { return baseWidth }
+    return max(baseWidth + 1, 3)
+  }
+
+  /// Resolves the keyboard focus ring width using this preference snapshot.
+  public func focusRingWidth(_ baseWidth: CGFloat) -> CGFloat {
+    Self.resolvedFocusRingWidth(baseWidth: baseWidth, increaseContrast: increaseContrast)
+  }
+
   @MainActor
   public static var shouldReduceMotionNow: Bool {
     AccessibilityManager.shared.getDisplayPreferences().reduceMotion == .enabled
@@ -118,9 +156,105 @@ private struct AccessibilityDisplayPreferencesModifier: ViewModifier {
   }
 }
 
+/// Runs `body` inside `withAnimation` only when Reduce Motion is disabled.
+@MainActor
+public func withAccessibleAnimation<Result>(
+  _ animation: Animation? = .default,
+  reduceMotion: Bool? = nil,
+  _ body: () throws -> Result
+) rethrows -> Result {
+  let reduced = reduceMotion ?? AccessibilityDisplayPreferences.shouldReduceMotionNow
+  if reduced {
+    return try body()
+  }
+  return try withAnimation(animation, body)
+}
+
+private struct AccessibleMotionModifier<V: Equatable>: ViewModifier {
+  let animation: Animation?
+  let value: V
+  @Environment(\.accessibilityDisplayPreferences) private var accessibilityPreferences
+  @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+
+  func body(content: Content) -> some View {
+    let reduced = accessibilityPreferences.reduceMotion || systemReduceMotion
+    content.animation(reduced ? nil : animation, value: value)
+  }
+}
+
+private struct AccessibleBackdropFillModifier: ViewModifier {
+  let color: Color
+  let opacity: Double
+  let reducedOpacity: Double
+  @Environment(\.accessibilityDisplayPreferences) private var accessibilityPreferences
+  @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
+
+  func body(content: Content) -> some View {
+    let reduced = accessibilityPreferences.reduceTransparency || systemReduceTransparency
+    let resolved = AccessibilityDisplayPreferences.resolvedBackdropOpacity(
+      baseOpacity: opacity,
+      reduceTransparency: reduced,
+      reducedOpacity: reducedOpacity
+    )
+    content.background(color.opacity(resolved).ignoresSafeArea())
+  }
+}
+
 extension View {
   /// Installs the cross-platform accessibility preference observer on a root.
   public func observeAccessibilityDisplayPreferences() -> some View {
     modifier(AccessibilityDisplayPreferencesModifier())
+  }
+
+  /// Applies an animation only when Reduce Motion is disabled across both
+  /// `accessibilityDisplayPreferences` and SwiftUI's system environment.
+  public func accessibleMotion<V: Equatable>(_ animation: Animation?, value: V) -> some View {
+    modifier(AccessibleMotionModifier(animation: animation, value: value))
+  }
+
+  /// Disables interaction and hides background content from assistive
+  /// technologies whenever a modal dialog or sheet overlay is presented above it.
+  public func accessibleModalBackdrop(isPresented: Bool) -> some View {
+    self
+      .disabled(isPresented)
+      .allowsHitTesting(!isPresented)
+      .accessibilityHidden(isPresented)
+  }
+
+  /// Paints a backdrop scrim fill whose opacity automatically increases when
+  /// Reduce Transparency is enabled.
+  public func accessibleBackdropFill(
+    _ color: Color,
+    opacity: Double,
+    reducedOpacity: Double = 0.68
+  ) -> some View {
+    modifier(
+      AccessibleBackdropFillModifier(
+        color: color,
+        opacity: opacity,
+        reducedOpacity: reducedOpacity
+      )
+    )
+  }
+
+  /// Attaches selection state semantics to selectable rows, cards, or segments.
+  public func accessibleSelected(_ isSelected: Bool) -> some View {
+    accessibilityAddTraits(isSelected ? .isSelected : [])
+  }
+
+  /// Marks a decorative visual element as hidden from assistive technologies.
+  public func accessibleDecorative() -> some View {
+    accessibilityHidden(true)
+  }
+
+  /// Gives a progress indicator a descriptive label alongside an optional value.
+  public func accessibleProgress(label: String, value: String? = nil) -> some View {
+    Group {
+      if let value {
+        self.accessibilityLabel(label).accessibilityValue(value)
+      } else {
+        self.accessibilityLabel(label)
+      }
+    }
   }
 }

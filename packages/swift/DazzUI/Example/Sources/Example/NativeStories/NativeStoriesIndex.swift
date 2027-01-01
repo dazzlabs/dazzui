@@ -23,6 +23,7 @@ enum NativeStories {
       inspector,
       passwordField,
       scrollArea,
+      selectableText,
       splitButton,
       statusBar,
       statusDot,
@@ -174,6 +175,28 @@ enum NativeStories {
         ) {
           WindowToastHostDemo()
         },
+      ]
+    ),
+    GalleryStoryExtension(
+      id: "key-cap",
+      examples: [
+        GalleryExample(
+          title: "Platform-formatted shortcuts",
+          note: "Formats modifier chords using NativeAPI.DeviceInfo (macOS ⌘/⌥ glyphs vs Windows/Linux Ctrl/Alt labels)."
+        ) {
+          PlatformKeyCapDemo()
+        }
+      ]
+    ),
+    GalleryStoryExtension(
+      id: "switch",
+      examples: [
+        GalleryExample(
+          title: "Accessibility semantics, motion, and high-contrast focus",
+          note: "Switch exposes built-in toggle traits and localized on/off values alongside withAccessibleAnimation, .accessibleMotion, and high-contrast focusRing width."
+        ) {
+          AccessibleSwitchDemo()
+        }
       ]
     ),
   ]

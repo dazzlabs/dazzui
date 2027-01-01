@@ -70,7 +70,7 @@ private struct ResizeCursor: ViewModifier {
 
 /// Let the input method handle candidate selection before editing commands.
 enum EditorCommand: Equatable {
-  case submit, metaSubmit, cancel, erase, up, down, tab, backtab, insertTab, paste
+  case submit, metaSubmit, cancel, erase, up, down, tab, backtab, insertTab, paste, copy, selectAll
 
   init?(_ action: RecordedShortcutAction, composing: Bool) {
     guard !composing else { return nil }
@@ -110,6 +110,10 @@ enum EditorCommand: Equatable {
         || mods == [.meta, .shift] || mods == [.ctrl, .shift]
         || mods == [.meta, .alt, .shift]:
         self = .paste
+      case "c" where mods == .meta || mods == .ctrl:
+        self = .copy
+      case "a" where mods == .meta || mods == .ctrl:
+        self = .selectAll
       default:
         return nil
       }
@@ -120,6 +124,10 @@ enum EditorCommand: Equatable {
         self = .backtab
       } else if characters == "\u{16}", mods == .ctrl || mods == [.ctrl, .shift] {
         self = .paste
+      } else if characters == "\u{03}", mods == .ctrl {
+        self = .copy
+      } else if characters == "\u{01}", mods == .ctrl {
+        self = .selectAll
       } else {
         return nil
       }

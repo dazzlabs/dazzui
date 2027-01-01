@@ -174,27 +174,56 @@ public struct HoverRegion<Content: View>: View {
   }
 }
 
+private struct FocusRingModifier: ViewModifier {
+  let visible: Bool
+  let color: Color
+  let cornerRadius: CGFloat
+  let width: CGFloat
+
+  @Environment(\.accessibilityDisplayPreferences) private var accessibilityPreferences
+  @Environment(\.colorSchemeContrast) private var colorSchemeContrast
+
+  func body(content: Content) -> some View {
+    let increaseContrast =
+      accessibilityPreferences.increaseContrast || colorSchemeContrast == .increased
+    let effectiveWidth = AccessibilityDisplayPreferences.resolvedFocusRingWidth(
+      baseWidth: width,
+      increaseContrast: increaseContrast
+    )
+    content.overlay {
+      if visible, effectiveWidth > 0 {
+        // A stroke is centred on its path, so insetting by half the width
+        // puts the whole ring outside the box — CSS's `outline-offset: 0`.
+        RoundedRectangle(cornerRadius: cornerRadius + effectiveWidth, style: .circular)
+          .strokeBorder(color, lineWidth: effectiveWidth)
+          .padding(-effectiveWidth)
+      }
+    }
+  }
+}
+
 public extension View {
   /// The keyboard focus ring: `:focus-visible { outline: 3px solid
   /// var(--focus-ring); outline-offset: 0 }`.
   ///
   /// It hugs the control with no gap, the way macOS draws it, and it is the
-  /// system accent in every tint — it never follows `data-tint`.
+  /// system accent in every tint — it never follows `data-tint`. When Increase
+  /// Contrast is enabled, the ring stroke automatically thickens for clearer
+  /// keyboard visibility.
   func focusRing(
     visible: Bool,
     color: Color,
     cornerRadius: CGFloat = 0,
     width: CGFloat = 3
   ) -> some View {
-    overlay {
-      if visible {
-        // A stroke is centred on its path, so insetting by half the width
-        // puts the whole ring outside the box — CSS's `outline-offset: 0`.
-        RoundedRectangle(cornerRadius: cornerRadius + width, style: .circular)
-          .strokeBorder(color, lineWidth: width)
-          .padding(-width)
-      }
-    }
+    modifier(
+      FocusRingModifier(
+        visible: visible,
+        color: color,
+        cornerRadius: cornerRadius,
+        width: width
+      )
+    )
   }
 
   /// A border on every edge, following the box's corner radius.
