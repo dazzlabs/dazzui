@@ -66,35 +66,16 @@ public enum PlatformTypography {
     return Text("\(result)\(tail)").font(font)
   }
 
-  // Only fixed calibration samples are cached. Never retain document text.
-  private struct Sample: Hashable {
-    let text: String
-    let family: String?
-    let size: CGFloat
-    let semibold: Bool
-  }
-  private static let samples = LockedBox<[Sample: CGSize]>([:])
-
   static func measure(_ text: String, face: TypeStyle) -> CGSize {
     let family = face.family.first.flatMap { $0.hasPrefix("-apple-system") ? nil : $0 }
-    let key = Sample(
-      text: text, family: family, size: face.size, semibold: face.weight == .semibold)
-    if let hit = samples.withLock({ $0[key] }) { return hit }
     let size = NativeAPI.View.measureText(
       text,
       options: .init(
-        fontFamily: family, fontSize: face.size, fontWeight: key.semibold ? 600 : 400,
+        fontFamily: family, fontSize: face.size, fontWeight: face.weight == .semibold ? 600 : 400,
         italic: false,
         maxWidth: 0, lineLimit: 1, lineSpacing: 0, tracking: 0, truncationMode: .tail)
     )
-    let result = CGSize(width: size.width, height: size.height)
-    if result.width > 0 && result.height > 0 {
-      samples.withLock { cache in
-        if cache.count >= 128 { cache.removeAll(keepingCapacity: true) }
-        cache[key] = result
-      }
-    }
-    return result
+    return CGSize(width: size.width, height: size.height)
   }
 
   private static func lineHeight(family: String?, size: CGFloat) -> CGFloat {
