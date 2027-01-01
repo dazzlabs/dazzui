@@ -225,7 +225,7 @@ private final class ImperativeToastRegistry {
         controller.teardown()
         parent = nil
         config = nil
-        ImperativeToastRegistry.shared.remove(windowId: windowId)
+        ImperativeToastRegistry.shared.remove(self, windowId: windowId)
       } else if let parent, let config {
         _ = controller.sync(toaster: toaster, parent: parent, config: config)
       }
@@ -240,31 +240,26 @@ private final class ImperativeToastRegistry {
     }
   }
 
-  private var entries: [WindowId: Entry] = [:]
+  private let registry = WindowOverlayRegistry<Entry> { entry in
+    entry.dismissAll()
+  }
 
   func entry(for window: NativeAPI.Window) -> Entry {
-    if let existing = entries[window.id] {
-      return existing
+    registry.entry(for: window) {
+      Entry(windowId: window.id)
     }
-    let created = Entry(windowId: window.id)
-    entries[window.id] = created
-    return created
   }
 
   func hide(windowId: WindowId) {
-    entries.removeValue(forKey: windowId)?.dismissAll()
+    _ = registry.remove(for: windowId)
   }
 
   func hideAll() {
-    let all = Array(entries.values)
-    entries.removeAll()
-    for entry in all {
-      entry.dismissAll()
-    }
+    _ = registry.removeAll()
   }
 
-  func remove(windowId: WindowId) {
-    entries.removeValue(forKey: windowId)
+  func remove(_ entry: Entry, windowId: WindowId) {
+    _ = registry.remove(entry, for: windowId)
   }
 }
 

@@ -13,24 +13,10 @@ public enum AccessibilityAnnouncement {
     case high
   }
 
-  private static var lastPost: (message: String, time: ContinuousClock.Instant)?
-
   public static func post(_ message: String, priority: Priority = .polite) {
-    guard let start = message.firstIndex(where: { !$0.isWhitespace }),
-      let end = message.lastIndex(where: { !$0.isWhitespace })
-    else { return }
-    let trimmed = String(message[start...end])
-    let now = ContinuousClock.now
-    if let lastPost, trimmed == lastPost.message,
-      lastPost.time.duration(to: now) < .milliseconds(350)
-    {
-      return
-    }
-    let manager = AccessibilityManager.shared
-    if manager.isAnnouncementSupported(),
-      manager.announce(trimmed, priority: priority == .high ? .high : .normal)
-    {
-      lastPost = (trimmed, now)
-    }
+    AccessibilityAnnouncer.shared.post(
+      message,
+      priority: priority == .high ? .high : .normal
+    )
   }
 }
