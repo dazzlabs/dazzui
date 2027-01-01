@@ -137,7 +137,7 @@ impl NativeWindow {
             feature = "native-menus",
             any(target_os = "macos", target_os = "windows")
         ))]
-        self.inner.close();
+        let _ = self.inner.close();
     }
 
     pub fn focus(&self) {

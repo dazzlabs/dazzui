@@ -112,26 +112,68 @@ fn generic_families(monospace: bool) -> &'static [&'static str] {
     }
 }
 
+#[cfg(all(feature = "native-menus", target_os = "windows"))]
+fn native_system_family(monospace: bool) -> Option<String> {
+    use nativeapi::font_manager::FontManager;
+    use nativeapi::system_typography::SystemTypography;
+
+    if !SystemTypography::is_supported() {
+        return None;
+    }
+    let snapshot = SystemTypography::get_snapshot();
+    if !snapshot.valid {
+        return None;
+    }
+    let family = if monospace {
+        snapshot.monospace_font.family_name
+    } else {
+        snapshot
+            .body_font
+            .family_name
+            .or(snapshot.label_font.family_name)
+    }
+    .filter(|name| !name.is_empty())?;
+    if FontManager::is_supported() && !FontManager::has_family(&family) {
+        return None;
+    }
+    Some(family)
+}
+
 #[cfg(target_os = "windows")]
 pub(crate) fn family(monospace: bool) -> &'static str {
-    static UI: std::sync::OnceLock<&'static str> = std::sync::OnceLock::new();
-    static CODE: std::sync::OnceLock<&'static str> = std::sync::OnceLock::new();
+    static UI: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    static CODE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
     if monospace {
-        return CODE.get_or_init(|| {
-            let candidates = crate::tokens::Face::Mono
-                .families()
-                .iter()
-                .copied()
-                .filter(|name| !matches!(*name, "ui-monospace" | "monospace"))
-                .chain(generic_families(true).iter().copied());
-            installed_family(candidates).unwrap_or("Consolas")
-        });
+        return CODE
+            .get_or_init(|| {
+                #[cfg(feature = "native-menus")]
+                if let Some(family) = native_system_family(true) {
+                    return family;
+                }
+                let candidates = crate::tokens::Face::Mono
+                    .families()
+                    .iter()
+                    .copied()
+                    .filter(|name| !matches!(*name, "ui-monospace" | "monospace"))
+                    .chain(generic_families(true).iter().copied());
+                installed_family(candidates)
+                    .unwrap_or("Consolas")
+                    .to_owned()
+            })
+            .as_str();
     }
     UI.get_or_init(|| {
+        #[cfg(feature = "native-menus")]
+        if let Some(family) = native_system_family(false) {
+            return family;
+        }
         // The icon-title font can be a locale-specific face. Segoe supplies
         // the UI weights, and shaping resolves scripts it does not cover.
-        installed_family(["Segoe UI Variable Text", "Segoe UI"]).unwrap_or(".SystemUIFont")
+        installed_family(["Segoe UI Variable Text", "Segoe UI"])
+            .unwrap_or(".SystemUIFont")
+            .to_owned()
     })
+    .as_str()
 }
 
 #[cfg(target_os = "windows")]

@@ -25,7 +25,12 @@ pub struct Motion {
     epoch: Instant,
     frozen: Option<Duration>,
     settle_transitions: bool,
-    #[cfg(target_os = "macos")]
+    #[cfg(all(
+        feature = "native-menus",
+        any(target_os = "macos", target_os = "windows")
+    ))]
+    _observer: native_motion::Observer,
+    #[cfg(all(not(feature = "native-menus"), target_os = "macos"))]
     _observer: macos::Observer,
 }
 
@@ -41,7 +46,12 @@ impl Motion {
             epoch: Instant::now(),
             frozen: None,
             settle_transitions: false,
-            #[cfg(target_os = "macos")]
+            #[cfg(all(
+                feature = "native-menus",
+                any(target_os = "macos", target_os = "windows")
+            ))]
+            _observer: native_motion::Observer::new(cx),
+            #[cfg(all(not(feature = "native-menus"), target_os = "macos"))]
             _observer: macos::Observer::new(cx),
         };
         cx.set_global(state);
@@ -99,11 +109,21 @@ impl Motion {
     }
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(all(
+    feature = "native-menus",
+    any(target_os = "macos", target_os = "windows")
+))]
+fn system_reduced() -> bool {
+    native_motion::reduced()
+}
+#[cfg(all(not(feature = "native-menus"), target_os = "macos"))]
 fn system_reduced() -> bool {
     macos::reduced()
 }
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(
+    target_os = "macos",
+    all(feature = "native-menus", target_os = "windows")
+)))]
 fn system_reduced() -> bool {
     false
 }
@@ -574,7 +594,119 @@ mod tests {
     }
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(all(
+    feature = "native-menus",
+    any(target_os = "macos", target_os = "windows")
+))]
+mod native_motion {
+    use gpui::{App, AsyncApp, Task};
+    use nativeapi::accessibility_manager::{
+        AccessibilityEvent, AccessibilityManager, AccessibilityPreferenceState, ListenerId,
+    };
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    static CACHED_REDUCED: AtomicBool = AtomicBool::new(false);
+
+    pub fn reduced() -> bool {
+        CACHED_REDUCED.load(Ordering::Relaxed)
+    }
+
+    fn record_reduced(
+        last_reduced: &AtomicBool,
+        reduced: bool,
+        tx: &async_channel::Sender<()>,
+    ) {
+        CACHED_REDUCED.store(reduced, Ordering::Relaxed);
+        if last_reduced.swap(reduced, Ordering::Relaxed) != reduced {
+            let _ = tx.try_send(());
+        }
+    }
+
+    pub struct Observer {
+        listener_id: Option<ListenerId>,
+        _task: Option<Task<()>>,
+    }
+
+    impl Observer {
+        pub fn new(cx: &App) -> Self {
+            if !AccessibilityManager::is_display_preferences_supported() {
+                CACHED_REDUCED.store(false, Ordering::Relaxed);
+                return Self {
+                    listener_id: None,
+                    _task: None,
+                };
+            }
+            let initial = AccessibilityManager::get_display_preferences().reduce_motion
+                == AccessibilityPreferenceState::Enabled;
+            CACHED_REDUCED.store(initial, Ordering::Relaxed);
+
+            let (tx, rx) = async_channel::bounded::<()>(1);
+            let last_reduced = AtomicBool::new(initial);
+            let listener_id = AccessibilityManager::add_listener(move |event| {
+                let AccessibilityEvent::DisplayPreferencesChanged { preferences } = event;
+                let reduced = preferences.reduce_motion == AccessibilityPreferenceState::Enabled;
+                record_reduced(&last_reduced, reduced, &tx);
+            });
+
+            if listener_id == 0 {
+                return Self {
+                    listener_id: None,
+                    _task: None,
+                };
+            }
+
+            let task = cx.spawn(async move |cx: &mut AsyncApp| {
+                while rx.recv().await.is_ok() {
+                    if cx.update(|cx| cx.refresh_windows()).is_err() {
+                        break;
+                    }
+                }
+            });
+
+            Self {
+                listener_id: Some(listener_id),
+                _task: Some(task),
+            }
+        }
+    }
+
+    impl Drop for Observer {
+        fn drop(&mut self) {
+            if let Some(id) = self.listener_id.take() {
+                let _ = AccessibilityManager::remove_listener(id);
+            }
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn rapid_changes_coalesce_to_single_refresh_notification() {
+            let (tx, rx) = async_channel::bounded::<()>(1);
+            let last_reduced = AtomicBool::new(false);
+
+            // No-op when value does not change.
+            record_reduced(&last_reduced, false, &tx);
+            assert!(rx.try_recv().is_err());
+
+            // Multiple rapid toggles coalesce into a single queued notification.
+            record_reduced(&last_reduced, true, &tx);
+            record_reduced(&last_reduced, false, &tx);
+            record_reduced(&last_reduced, true, &tx);
+            assert!(rx.try_recv().is_ok());
+            assert!(rx.try_recv().is_err());
+
+            // Subsequent change after draining notifies again.
+            record_reduced(&last_reduced, false, &tx);
+            assert!(rx.try_recv().is_ok());
+            assert!(rx.try_recv().is_err());
+        }
+    }
+}
+
+#[cfg(all(not(feature = "native-menus"), target_os = "macos"))]
 #[allow(unexpected_cfgs)]
 mod macos {
     use block::ConcreteBlock;

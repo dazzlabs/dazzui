@@ -896,9 +896,9 @@ dependencies = [
 
 [[package]]
 name = "cnativeapi"
-version = "0.5.2"
+version = "0.6.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d55360f74aa6635adb125ea5ebcb4afa25ec1f87d4024c0352a468bb61301531"
+checksum = "d5f089e91c2e596013a95fd196bedc07a4007c24e7eedec5d810142d25eff728"
 dependencies = [
  "cc",
  "cmake",
@@ -1328,6 +1328,7 @@ checksum = "be1e0bca6c3637f992fc1cc7cbc52a78c1ef6db076dbf1059c4323d6a2048376"
 name = "dazzui"
 version = "0.1.0"
 dependencies = [
+ "async-channel 2.5.0",
  "base64",
  "block",
  "chrono",
@@ -3493,12 +3494,11 @@ dependencies = [
 
 [[package]]
 name = "nativeapi"
-version = "0.5.2"
+version = "0.6.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9d7319ab3b2ac30aca29247b9327e7f1c16f3c7a340f32c2e3205c6377aa2672"
+checksum = "d3ec155adfe385bc9eb083203dae80c2e13299c8a70d9fcb731bd87b40647da9"
 dependencies = [
  "cnativeapi",
- "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -5618,7 +5618,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand 2.5.0",
- "getrandom 0.4.3",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix 1.1.5",
  "windows-sys 0.61.2",

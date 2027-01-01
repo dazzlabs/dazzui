@@ -37,12 +37,13 @@ icu_segmenter = "2.3"
 # Optional: the native dropdown backend behind the `native-menus` feature.
 # Same pin dazzdesk carries; the binding vendors the C++ core and builds it
 # with CMake (Linux needs the gtk3, x11 and xi dev packages installed).
-nativeapi = { version = "=0.5.2", optional = true }
+nativeapi = { version = "=0.6.4", optional = true, features = ["gtk3"] }
 raw-window-handle = { version = "0.6", optional = true }
 # A native row's icon is the item's glyph rasterized to a PNG, base64, the
 # form nativeapi's Image takes. Both are already in gpui's graph.
 resvg = { version = "0.45", optional = true, default-features = false }
 base64 = { version = "0.22", optional = true }
+async-channel = { version = "2.5", optional = true }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 core-text = "21"
@@ -68,7 +69,7 @@ runtime-shaders = ["gpui/runtime_shaders"]
 # the OS popup through nativeapi when a `MenuPresentation::Native` scope is
 # in force. Off (and unsupported platforms) keep the drawn sheet. Verified on
 # macOS; Windows and Linux compile but are unverified here.
-native-menus = ["dep:nativeapi", "dep:raw-window-handle", "dep:resvg", "dep:base64"]
+native-menus = ["dep:nativeapi", "dep:raw-window-handle", "dep:resvg", "dep:base64", "dep:async-channel"]
 # Umbrella alias for all nativeapi-backed desktop capabilities (native menus,
 # native window controls, cursor queries).
 native = ["native-menus"]

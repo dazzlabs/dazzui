@@ -219,9 +219,11 @@ the CSS cubic Bézier curves. Determinate progress transitions over twice the
 theme's motion duration and reverses from its current painted width. Give
 progress bars built at the same call site in a loop a distinct `.id(...)`.
 
-`MotionPreference::System` follows macOS Reduce Motion, including changes
-while the window is idle. Other hosts can forward their accessibility
-setting with `Motion::set_preference(MotionPreference::Reduced, cx)`.
+`MotionPreference::System` follows system Reduce Motion, including changes
+while the window is idle — via `nativeapi` on supported platforms (macOS and
+Windows) when the `native-menus` feature is enabled, and directly via macOS
+`NSWorkspace` otherwise. Other hosts can forward their accessibility setting
+with `Motion::set_preference(MotionPreference::Reduced, cx)`.
 Reduced motion settles Skeleton's highlight, slows Spinner and the
 indeterminate bar, and jumps directly to a determinate value.
 `Motion::freeze_at(duration, cx)` fixes loading at an exact time and settles
