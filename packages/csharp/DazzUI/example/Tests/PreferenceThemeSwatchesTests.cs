@@ -97,9 +97,9 @@ internal static class PreferenceThemeSwatchesTests
         var generatedRadios = Walk(generated).OfType<RadioButton>().ToArray();
         Check(generated.Options.Count == 6 && generated.Value == "lime",
             "The generated React theme example lost its options or initial value.");
-        foreach (var (hostTheme, suffix) in new[] { ("lime-light", "light"), ("cobalt-dark", "dark") })
+        foreach (var (choice, suffix) in new[] { (new ThemeChoice("lime"), "light"), (new ThemeChoice("cobalt", true), "dark") })
         {
-            shell.Choose(ThemeChoice.Parse(hostTheme));
+            shell.Choose(choice);
             await Task.Delay(60);
             shell.UpdateLayout();
             for (var i = 0; i < generated.Options.Count; i++)
@@ -108,7 +108,7 @@ internal static class PreferenceThemeSwatchesTests
                 var preview = Walk(generatedRadios[i]).OfType<Border>().First(border => border.Child is Grid);
                 var expected = new UI.Theme($"{option.Value}-{suffix}");
                 Check(((SolidColorBrush)preview.Background).Color == expected.Color("color.surface"),
-                    $"The generated {option.Label} swatch did not adapt to {hostTheme}.");
+                    $"The generated {option.Label} swatch did not adapt to {choice.Id}.");
             }
         }
         shell.Choose(ThemeChoice.Default);
