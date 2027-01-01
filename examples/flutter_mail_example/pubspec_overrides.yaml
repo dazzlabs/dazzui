@@ -3,10 +3,10 @@ dependency_overrides:
   nativeapi:
     git:
       url: https://github.com/libnativeapi/nativeapi.git
-      ref: 58d8e2760004826fa6083c3a95c87bcbedda365d
+      ref: 204dfe97bc0215a20f845faf8cbca6b279ef062c
       path: bindings/dart/nativeapi
   cnativeapi:
     git:
       url: https://github.com/libnativeapi/nativeapi.git
-      ref: 58d8e2760004826fa6083c3a95c87bcbedda365d
+      ref: 204dfe97bc0215a20f845faf8cbca6b279ef062c
       path: bindings/dart/cnativeapi

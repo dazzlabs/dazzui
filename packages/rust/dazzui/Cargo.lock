@@ -897,7 +897,7 @@ dependencies = [
 [[package]]
 name = "cnativeapi"
 version = "0.6.4"
-source = "git+https://github.com/libnativeapi/nativeapi.git?rev=58d8e2760004826fa6083c3a95c87bcbedda365d#58d8e2760004826fa6083c3a95c87bcbedda365d"
+source = "git+https://github.com/libnativeapi/nativeapi.git?rev=204dfe97bc0215a20f845faf8cbca6b279ef062c#204dfe97bc0215a20f845faf8cbca6b279ef062c"
 dependencies = [
  "cc",
  "cmake",
@@ -3494,7 +3494,7 @@ dependencies = [
 [[package]]
 name = "nativeapi"
 version = "0.6.4"
-source = "git+https://github.com/libnativeapi/nativeapi.git?rev=58d8e2760004826fa6083c3a95c87bcbedda365d#58d8e2760004826fa6083c3a95c87bcbedda365d"
+source = "git+https://github.com/libnativeapi/nativeapi.git?rev=204dfe97bc0215a20f845faf8cbca6b279ef062c#204dfe97bc0215a20f845faf8cbca6b279ef062c"
 dependencies = [
  "cnativeapi",
 ]
