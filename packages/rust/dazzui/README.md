@@ -82,8 +82,8 @@ provide_menu_presentation(MenuPresentation::Native, shell)
 
 It is the `native-menus` cargo feature, off by default; without it — or on a
 platform the backend cannot present on — every dropdown keeps its drawn
-sheet. The backend is nativeapi's Rust binding, which vendors the C++ core
-and builds it with CMake (Linux needs the gtk3, x11 and xi development
+sheet. Cargo fetches NativeAPI's Rust binding and the matching core
+submodule from Git. The binding builds core with CMake (Linux needs the gtk3, x11 and xi development
 packages installed). A native row carries the label, the check state, the
 disabled state and a group heading; the shortcut hint is display text in the
 row, never an accelerator registered with the OS, and an item's element
@@ -99,6 +99,17 @@ bar — the OS owns the keyboard — and the pointer's slide onto the next menu
 happens when one closes, between the OS's own menus.
 
 ## Building
+
+Cargo fetches the public submodules of NativeAPI, including leanflutter
+repositories with SSH URLs. Without a GitHub SSH key, use HTTPS for this fetch
+from the package directory.
+
+```bash
+GIT_CONFIG_COUNT=1 \
+GIT_CONFIG_KEY_0=url.https://github.com/leanflutter/.insteadOf \
+GIT_CONFIG_VALUE_0=git@github.com:leanflutter/ \
+CARGO_NET_GIT_FETCH_WITH_CLI=true cargo fetch --locked
+```
 
 ```bash
 cargo build --features runtime-shaders

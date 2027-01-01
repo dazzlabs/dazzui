@@ -1,0 +1,12 @@
+# Keep the Dart API and the native build hook on the same Git revision.
+dependency_overrides:
+  nativeapi:
+    git:
+      url: https://github.com/libnativeapi/nativeapi.git
+      ref: 9097c51f4b6d2ac7a5949cdcd68c6825dcdb015a
+      path: bindings/dart/nativeapi
+  cnativeapi:
+    git:
+      url: https://github.com/libnativeapi/nativeapi.git
+      ref: 9097c51f4b6d2ac7a5949cdcd68c6825dcdb015a
+      path: bindings/dart/cnativeapi

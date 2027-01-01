@@ -28,8 +28,20 @@ jobs:
   swift-mobile:
     runs-on: macos-15
     timeout-minutes: 25
+    env:
+      NATIVEAPI_SWIFT_PATH: ${{ github.workspace }}/.nativeapi/bindings/swift
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Check out NativeAPI
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: libnativeapi/nativeapi
+          ref: 9097c51f4b6d2ac7a5949cdcd68c6825dcdb015a
+          path: .nativeapi
+          persist-credentials: false
+      - name: Initialize NativeAPI core submodule
+        working-directory: .nativeapi
+        run: git submodule update --init core
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24.21.0'

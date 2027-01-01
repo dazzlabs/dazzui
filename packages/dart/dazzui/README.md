@@ -83,13 +83,26 @@ both modes, so typing continues to filter them. Rich popovers such as the date
 picker also stay custom; ordinary dropdowns inside them inherit the setting.
 The example's theme panel offers a Native menus switch.
 
+## NativeAPI in this repository
+
+The package and all three Flutter examples pin both NativeAPI packages to the
+same Git revision in their `pubspec_overrides.yaml` files. Pub leaves the
+`core` submodule empty. After `flutter pub get`, run
+`python3 packages/dart/prepare_nativeapi.py <package-directory>` from the
+repository root once per revision and pub cache. For example, use
+`examples/flutter_mail_example` as the directory for the Mail app.
+The overrides stay out of the published package.
+
 ## The example
 
 `example/` is the React example's window drawn with this package: every
 component, live, in every theme.
 
 ```bash
-cd example && flutter run
+cd example
+flutter pub get
+python3 ../../prepare_nativeapi.py
+flutter run
 ```
 
 The macOS integration test opens real nativeapi menus, selects with AppKit

@@ -21,7 +21,17 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Check out NativeAPI
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: libnativeapi/nativeapi
+          ref: 9097c51f4b6d2ac7a5949cdcd68c6825dcdb015a
+          path: .nativeapi
+          persist-credentials: false
+      - name: Initialize NativeAPI core submodule
+        working-directory: .nativeapi
+        run: git submodule update --init core
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: '8.0.x'
-      - run: dotnet build packages/csharp/DazzUI/example/Example.csproj
+      - run: dotnet build packages/csharp/DazzUI/example/Example.csproj -p:NativeAPIProject="${{ github.workspace }}/.nativeapi/bindings/csharp/src/NativeAPI/NativeAPI.csproj"

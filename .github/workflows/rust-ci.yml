@@ -20,6 +20,13 @@ permissions:
 jobs:
   gpui:
     runs-on: macos-15
+    # Cargo also fetches NativeAPI's public leanflutter submodules. The CI
+    # runner has no GitHub SSH key, so use HTTPS for those URLs in this job.
+    env:
+      CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: url.https://github.com/leanflutter/.insteadOf
+      GIT_CONFIG_VALUE_0: 'git@github.com:leanflutter/'
     timeout-minutes: 30
     defaults:
       run:

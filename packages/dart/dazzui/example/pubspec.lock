@@ -34,12 +34,13 @@ packages:
     source: hosted
     version: "1.1.3"
   cnativeapi:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      name: cnativeapi
-      sha256: "90bacc85253ff161313648910bb3f5ee06176fc60fe9809fe5eb0b43d7106bbe"
-      url: "https://pub.dev"
-    source: hosted
+      path: "bindings/dart/cnativeapi"
+      ref: "9097c51f4b6d2ac7a5949cdcd68c6825dcdb015a"
+      resolved-ref: "9097c51f4b6d2ac7a5949cdcd68c6825dcdb015a"
+      url: "https://github.com/libnativeapi/nativeapi.git"
+    source: git
     version: "0.6.4"
   code_assets:
     dependency: transitive
@@ -255,12 +256,13 @@ packages:
     source: hosted
     version: "0.19.5"
   nativeapi:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      name: nativeapi
-      sha256: "8703d6038e2195dfe32c68a0479f68572c8dc387c8a3890ca7b569c0770ec2ed"
-      url: "https://pub.dev"
-    source: hosted
+      path: "bindings/dart/nativeapi"
+      ref: "9097c51f4b6d2ac7a5949cdcd68c6825dcdb015a"
+      resolved-ref: "9097c51f4b6d2ac7a5949cdcd68c6825dcdb015a"
+      url: "https://github.com/libnativeapi/nativeapi.git"
+    source: git
     version: "0.6.4"
   path:
     dependency: transitive

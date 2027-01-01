@@ -15,3 +15,7 @@ example/pubspec.lock
 example/conformance/
 example/tool/
 example/test/
+
+# Git pins are local to this repository.
+pubspec_overrides.yaml
+example/pubspec_overrides.yaml

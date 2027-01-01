@@ -897,8 +897,7 @@ dependencies = [
 [[package]]
 name = "cnativeapi"
 version = "0.6.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d5f089e91c2e596013a95fd196bedc07a4007c24e7eedec5d810142d25eff728"
+source = "git+https://github.com/libnativeapi/nativeapi.git?rev=9097c51f4b6d2ac7a5949cdcd68c6825dcdb015a#9097c51f4b6d2ac7a5949cdcd68c6825dcdb015a"
 dependencies = [
  "cc",
  "cmake",
@@ -3495,8 +3494,7 @@ dependencies = [
 [[package]]
 name = "nativeapi"
 version = "0.6.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d3ec155adfe385bc9eb083203dae80c2e13299c8a70d9fcb731bd87b40647da9"
+source = "git+https://github.com/libnativeapi/nativeapi.git?rev=9097c51f4b6d2ac7a5949cdcd68c6825dcdb015a#9097c51f4b6d2ac7a5949cdcd68c6825dcdb015a"
 dependencies = [
  "cnativeapi",
 ]
