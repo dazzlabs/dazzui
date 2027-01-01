@@ -1,3 +1,4 @@
+import { platform as basePlatform } from '@base-ui/utils/platform'
 import {
   type ComponentProps,
   createContext,
@@ -30,10 +31,10 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
-/** The OS the page is running on, read off the user agent; iOS otherwise. */
+/** The OS the page is running on, via Base UI's platform helper; iOS otherwise. */
 export function detectPlatform(): Platform {
   if (typeof navigator === 'undefined') return 'ios'
-  return /android/i.test(navigator.userAgent) ? 'android' : 'ios'
+  return basePlatform.os.android ? 'android' : 'ios'
 }
 
 export interface MobileThemeProps extends Omit<ComponentProps<'div'>, 'ref'> {
@@ -42,7 +43,7 @@ export interface MobileThemeProps extends Omit<ComponentProps<'div'>, 'ref'> {
   appearance?: Appearance
   /** `tinted` keeps each family's authored paper; `minimal` uses neutral surfaces. */
   variant?: ThemeVariant
-  /** `auto` reads the user agent once, on mount. */
+  /** `auto` detects the OS once, on mount. */
   platform?: Platform | 'auto'
   /**
    * Keep sheets, alerts, menus and toasts inside this element rather than
