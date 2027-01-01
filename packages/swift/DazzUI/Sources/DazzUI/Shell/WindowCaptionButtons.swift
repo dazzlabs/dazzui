@@ -1,4 +1,5 @@
 import class NativeAPI.Application
+import enum NativeAPI.DesktopEnvironment
 import class NativeAPI.DeviceInfo
 import SwiftUI
 
@@ -235,61 +236,69 @@ public enum LinuxDesktopStyle: String, CaseIterable, Equatable, Sendable {
   case kde
   case omarchy
 
-  /// Prefer desktop hints supplied by the host. When `environment` is empty,
-  /// reads process environment variables through `NativeAPI.Application` and
-  /// falls back to the distribution name reported by `NativeAPI.DeviceInfo`.
+  /// Prefer desktop hints supplied by the host. Honors an explicit
+  /// `DAZZUI_LINUX_DESKTOP` override, then resolves the desktop environment
+  /// through `NativeAPI.DeviceInfo`.
   public static func detect(environment: [String: String] = [:]) -> LinuxDesktopStyle {
-    detect(
-      lookup: { key in
-        if let value = environment[key] { return value }
-        return environment.isEmpty ? Application.shared.getEnvironmentVariable(key) : nil
-      },
-      osName: environment.isEmpty ? DeviceInfo.shared.getOsName() : nil
-    )
+    if environment.isEmpty {
+      if let override = parseOverride(
+        Application.shared.getEnvironmentVariable("DAZZUI_LINUX_DESKTOP")
+      ) {
+        return override
+      }
+      return style(for: DeviceInfo.shared.getDesktopEnvironment())
+    }
+
+    if let override = parseOverride(environment["DAZZUI_LINUX_DESKTOP"]) {
+      return override
+    }
+
+    let entries = environment.map { "\($0.key)=\($0.value)" }
+    return style(for: DeviceInfo.shared.resolveDesktopEnvironment(entries, osName: ""))
   }
 
   internal static func detect(
     lookup: (String) -> String?,
     osName: String?
   ) -> LinuxDesktopStyle {
-    if let override = lookup("DAZZUI_LINUX_DESKTOP")?
-      .split(whereSeparator: \.isWhitespace), override.count == 1,
-      let parsed = LinuxDesktopStyle(rawValue: override[0].lowercased())
-    {
-      return parsed
+    if let override = parseOverride(lookup("DAZZUI_LINUX_DESKTOP")) {
+      return override
     }
 
-    let desktopTokens = [
-      lookup("XDG_CURRENT_DESKTOP"),
-      lookup("XDG_SESSION_DESKTOP"),
-      lookup("DESKTOP_SESSION"),
-      lookup("GDMSESSION"),
-      osName,
+    let desktopEnvKeys = [
+      "XDG_CURRENT_DESKTOP",
+      "XDG_SESSION_DESKTOP",
+      "DESKTOP_SESSION",
+      "GDMSESSION",
+      "OMARCHY_PATH",
+      "OMARCHY_STATE_DIR",
+      "HYPRLAND_INSTANCE_SIGNATURE",
+      "KDE_FULL_SESSION",
     ]
-    .compactMap { $0?.lowercased() }
-    .joined(separator: ":")
-
-    if lookup("OMARCHY_PATH") != nil
-      || lookup("OMARCHY_STATE_DIR") != nil
-      || desktopTokens.contains("omarchy")
-      || desktopTokens.contains("hyprland")
-      || lookup("HYPRLAND_INSTANCE_SIGNATURE") != nil
-    {
-      return .omarchy
+    let entries = desktopEnvKeys.compactMap { key in
+      lookup(key).map { "\(key)=\($0)" }
     }
+    return style(for: DeviceInfo.shared.resolveDesktopEnvironment(entries, osName: osName ?? ""))
+  }
 
-    if lookup("KDE_FULL_SESSION") != nil
-      || desktopTokens.contains("kde")
-      || desktopTokens.contains("plasma")
-    {
-      return .kde
+  private static func parseOverride(_ value: String?) -> LinuxDesktopStyle? {
+    guard let tokens = value?.split(whereSeparator: \.isWhitespace), tokens.count == 1 else {
+      return nil
     }
+    return LinuxDesktopStyle(rawValue: tokens[0].lowercased())
+  }
 
-    if desktopTokens.contains("ubuntu") {
+  private static func style(for desktopEnvironment: DesktopEnvironment) -> LinuxDesktopStyle {
+    switch desktopEnvironment {
+    case .ubuntu:
       return .ubuntu
+    case .kde:
+      return .kde
+    case .hyprland, .omarchy:
+      return .omarchy
+    default:
+      return .gnome
     }
-
-    return .gnome
   }
 }
 

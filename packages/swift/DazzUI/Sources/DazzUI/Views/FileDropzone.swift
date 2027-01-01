@@ -49,6 +49,30 @@ internal enum DropFilter {
     picker.directory ? .folders : .files
   }
 
+  static func candidates(
+    filePaths: [String],
+    text: String?,
+    pathKind: (String) -> NativeAPI.FilePathKind = { NativeAPI.FileManager.shared.getPathKind($0) }
+  ) -> [DropCandidate] {
+    var results: [DropCandidate] = []
+    results.reserveCapacity(filePaths.count + (text == nil ? 0 : 1))
+    for path in filePaths {
+      guard !path.isEmpty else { continue }
+      switch pathKind(path) {
+      case .file:
+        results.append(.file(path))
+      case .directory:
+        results.append(.folder(path))
+      case .unknown:
+        continue
+      }
+    }
+    if let text, !text.trimmedWhitespace.isEmpty {
+      results.append(.text(text))
+    }
+    return results
+  }
+
   static func acceptedPayloads(
     _ candidates: [DropCandidate],
     accept: DropAcceptance,
@@ -132,6 +156,402 @@ internal enum DropFilter {
   }
 }
 
+@MainActor
+internal protocol WindowDropTargetHandle: AnyObject {
+  var isActive: Bool { get }
+  @discardableResult
+  func addListener(_ callback: @escaping (DropTargetEvent) -> Void) -> ListenerId
+  @discardableResult
+  func removeListener(_ listenerId: ListenerId) -> Bool
+  func setEnabled(_ isEnabled: Bool)
+  func releaseTemporaryFiles()
+}
+
+@MainActor
+private final class NativeDropTargetHandle: WindowDropTargetHandle {
+  private let target: NativeAPI.DropTarget
+
+  init?(_ window: NativeAPI.Window) {
+    guard NativeAPI.DropTarget.isSupported(),
+          let target = NativeAPI.DropTarget.create(window)
+    else { return nil }
+    self.target = target
+  }
+
+  var isActive: Bool {
+    target.isActive
+  }
+
+  @discardableResult
+  func addListener(_ callback: @escaping (DropTargetEvent) -> Void) -> ListenerId {
+    target.addListener(callback)
+  }
+
+  @discardableResult
+  func removeListener(_ listenerId: ListenerId) -> Bool {
+    target.removeListener(listenerId)
+  }
+
+  func setEnabled(_ isEnabled: Bool) {
+    target.setEnabled(isEnabled)
+  }
+
+  func releaseTemporaryFiles() {
+    target.releaseTemporaryFiles()
+  }
+}
+
+internal struct DropZoneRegistration {
+  var bounds: () -> NativeAPI.Rectangle?
+  var accept: DropAcceptance
+  var extensions: [String]
+  var multiple: Bool
+  var enabled: Bool
+  var setTargeted: (Bool) -> Void
+  var onDrop: ([DropPayload]) -> Void
+}
+
+@MainActor
+internal final class WindowDropRouter {
+  static let shared = WindowDropRouter()
+
+  private struct Entry {
+    let id: UInt64
+    let order: UInt64
+    var registration: DropZoneRegistration
+  }
+
+  private final class WindowSession {
+    let windowId: WindowId
+    let target: WindowDropTargetHandle
+    var listenerId: ListenerId?
+    var entries: [UInt64: Entry] = [:]
+    var targetedId: UInt64?
+
+    init(windowId: WindowId, target: WindowDropTargetHandle) {
+      self.windowId = windowId
+      self.target = target
+    }
+  }
+
+  private var sessions: [WindowId: WindowSession] = [:]
+  private var entryWindows: [UInt64: WindowId] = [:]
+  private var nextOrder: UInt64 = 0
+  private let targetFactory: @MainActor (NativeAPI.Window) -> WindowDropTargetHandle?
+  private let pathKind: (String) -> NativeAPI.FilePathKind
+
+  init(
+    targetFactory: (@MainActor (NativeAPI.Window) -> WindowDropTargetHandle?)? = nil,
+    pathKind: @escaping (String) -> NativeAPI.FilePathKind = {
+      NativeAPI.FileManager.shared.getPathKind($0)
+    }
+  ) {
+    self.targetFactory = targetFactory ?? { NativeDropTargetHandle($0) }
+    self.pathKind = pathKind
+  }
+
+  var activeWindowCount: Int {
+    sessions.count
+  }
+
+  func registrationCount(for windowId: WindowId) -> Int {
+    sessions[windowId]?.entries.count ?? 0
+  }
+
+  static func contains(_ point: NativeAPI.Point, in rect: NativeAPI.Rectangle) -> Bool {
+    guard
+      point.x.isFinite, point.y.isFinite,
+      rect.x.isFinite, rect.y.isFinite,
+      rect.width.isFinite, rect.height.isFinite,
+      rect.width > 0, rect.height > 0
+    else {
+      return false
+    }
+    return point.x >= rect.x
+      && point.x <= rect.x + rect.width
+      && point.y >= rect.y
+      && point.y <= rect.y + rect.height
+  }
+
+  func upsert(
+    id: UInt64,
+    window: NativeAPI.Window,
+    registration: DropZoneRegistration
+  ) {
+    upsert(id: id, windowId: window.id, registration: registration) { [targetFactory] in
+      targetFactory(window)
+    }
+  }
+
+  func upsert(
+    id: UInt64,
+    windowId: WindowId,
+    registration: DropZoneRegistration,
+    createTarget: @MainActor () -> WindowDropTargetHandle?
+  ) {
+    guard registration.enabled else {
+      unregister(id: id)
+      return
+    }
+
+    if let existingWindowId = entryWindows[id], existingWindowId != windowId {
+      unregister(id: id)
+    }
+
+    let session: WindowSession
+    if let existing = sessions[windowId] {
+      session = existing
+    } else {
+      guard let target = createTarget() else { return }
+      let listenerId = target.addListener { [weak self] event in
+        self?.handle(event)
+      }
+      guard listenerId != 0 else { return }
+      guard target.isActive else {
+        _ = target.removeListener(listenerId)
+        return
+      }
+      let created = WindowSession(windowId: windowId, target: target)
+      created.listenerId = listenerId
+      sessions[windowId] = created
+      session = created
+    }
+
+    if var existingEntry = session.entries[id] {
+      existingEntry.registration = registration
+      session.entries[id] = existingEntry
+    } else {
+      nextOrder += 1
+      session.entries[id] = Entry(id: id, order: nextOrder, registration: registration)
+    }
+    entryWindows[id] = windowId
+  }
+
+  func unregister(id: UInt64) {
+    guard let windowId = entryWindows.removeValue(forKey: id) else { return }
+    guard let session = sessions[windowId] else { return }
+    let removed = session.entries.removeValue(forKey: id)
+    if session.targetedId == id {
+      session.targetedId = nil
+      removed?.registration.setTargeted(false)
+    }
+    if session.entries.isEmpty {
+      if let listenerId = session.listenerId {
+        _ = session.target.removeListener(listenerId)
+        session.listenerId = nil
+      }
+      sessions.removeValue(forKey: windowId)
+    }
+  }
+
+  func handle(_ event: DropTargetEvent) {
+    switch event {
+    case .validating:
+      break
+    case .entered(let windowId, let position), .moved(let windowId, let position):
+      updateHover(windowId: windowId, position: position)
+    case .exited(let windowId, _), .failed(let windowId, _, _), .receiving(let windowId, _):
+      clearTargeted(windowId: windowId)
+    case .dropped(let windowId, let position, let filePaths, let text):
+      handleDrop(windowId: windowId, position: position, filePaths: filePaths, text: text)
+    }
+  }
+
+  private func updateHover(windowId: WindowId, position: NativeAPI.Point) {
+    guard let session = sessions[windowId] else { return }
+    let winner = hitTest(session: session, position: position)
+    guard session.targetedId != winner?.id else { return }
+    if let oldId = session.targetedId {
+      session.targetedId = nil
+      session.entries[oldId]?.registration.setTargeted(false)
+    }
+    if let winner {
+      session.targetedId = winner.id
+      winner.registration.setTargeted(true)
+    }
+  }
+
+  private func clearTargeted(windowId: WindowId) {
+    guard let session = sessions[windowId], let oldId = session.targetedId else { return }
+    session.targetedId = nil
+    session.entries[oldId]?.registration.setTargeted(false)
+  }
+
+  private func handleDrop(
+    windowId: WindowId,
+    position: NativeAPI.Point,
+    filePaths: [String],
+    text: String?
+  ) {
+    clearTargeted(windowId: windowId)
+    guard let session = sessions[windowId] else { return }
+    guard let winner = hitTest(session: session, position: position) else { return }
+    let candidates = DropFilter.candidates(
+      filePaths: filePaths,
+      text: text,
+      pathKind: pathKind
+    )
+    let payloads = DropFilter.acceptedPayloads(
+      candidates,
+      accept: winner.registration.accept,
+      extensions: winner.registration.extensions,
+      multiple: winner.registration.multiple
+    )
+    guard !payloads.isEmpty else { return }
+    winner.registration.onDrop(payloads)
+  }
+
+  private func hitTest(session: WindowSession, position: NativeAPI.Point) -> Entry? {
+    var best: (entry: Entry, area: Double)?
+    for entry in session.entries.values {
+      guard entry.registration.enabled,
+            let rect = entry.registration.bounds(),
+            Self.contains(position, in: rect)
+      else { continue }
+      let area = rect.width * rect.height
+      if let current = best {
+        if area < current.area || (area == current.area && entry.order > current.entry.order) {
+          best = (entry, area)
+        }
+      } else {
+        best = (entry, area)
+      }
+    }
+    return best?.entry
+  }
+}
+
+@MainActor
+internal final class NativeDropRegistration: ObservableObject {
+  private static var nextId: UInt64 = 0
+
+  let id: UInt64
+  private weak var router: WindowDropRouter?
+  private var latestSetTargeted: ((Bool) -> Void)?
+  private var latestOnDrop: (([DropPayload]) async -> Void)?
+
+  init() {
+    Self.nextId += 1
+    self.id = Self.nextId
+  }
+
+  func updateCallbacks(
+    targeted: Binding<Bool>,
+    onDrop: @escaping ([DropPayload]) async -> Void
+  ) {
+    updateCallbacks(
+      setTargeted: { targeted.wrappedValue = $0 },
+      onDrop: onDrop
+    )
+  }
+
+  func updateCallbacks(
+    setTargeted: @escaping (Bool) -> Void,
+    onDrop: @escaping ([DropPayload]) async -> Void
+  ) {
+    self.latestSetTargeted = setTargeted
+    self.latestOnDrop = onDrop
+  }
+
+  func sync(
+    window: NativeAPI.Window?,
+    host: HostWindowAnchor,
+    accept: DropAcceptance,
+    extensions: [String],
+    multiple: Bool,
+    enabled: Bool,
+    router: WindowDropRouter? = nil
+  ) {
+    let resolvedRouter = router ?? .shared
+    self.router = resolvedRouter
+    guard enabled, let window else {
+      resolvedRouter.unregister(id: id)
+      latestSetTargeted?(false)
+      return
+    }
+    let registration = makeRegistration(
+      bounds: { [weak host] in host?.clientRect() },
+      accept: accept,
+      extensions: extensions,
+      multiple: multiple,
+      enabled: enabled
+    )
+    resolvedRouter.upsert(id: id, window: window, registration: registration)
+  }
+
+  func sync(
+    windowId: WindowId?,
+    bounds: @escaping () -> NativeAPI.Rectangle?,
+    accept: DropAcceptance,
+    extensions: [String],
+    multiple: Bool,
+    enabled: Bool,
+    router: WindowDropRouter? = nil,
+    createTarget: @MainActor () -> WindowDropTargetHandle?
+  ) {
+    let resolvedRouter = router ?? .shared
+    self.router = resolvedRouter
+    guard enabled, let windowId else {
+      resolvedRouter.unregister(id: id)
+      latestSetTargeted?(false)
+      return
+    }
+    let registration = makeRegistration(
+      bounds: bounds,
+      accept: accept,
+      extensions: extensions,
+      multiple: multiple,
+      enabled: enabled
+    )
+    resolvedRouter.upsert(
+      id: id,
+      windowId: windowId,
+      registration: registration,
+      createTarget: createTarget
+    )
+  }
+
+  func unregister() {
+    router?.unregister(id: id)
+    router = nil
+  }
+
+  private func makeRegistration(
+    bounds: @escaping () -> NativeAPI.Rectangle?,
+    accept: DropAcceptance,
+    extensions: [String],
+    multiple: Bool,
+    enabled: Bool
+  ) -> DropZoneRegistration {
+    DropZoneRegistration(
+      bounds: bounds,
+      accept: accept,
+      extensions: extensions,
+      multiple: multiple,
+      enabled: enabled,
+      setTargeted: { [weak self] isTargeted in
+        self?.latestSetTargeted?(isTargeted)
+      },
+      onDrop: { [weak self] payloads in
+        guard let onDrop = self?.latestOnDrop else { return }
+        Task { @MainActor in
+          await onDrop(payloads)
+        }
+      }
+    )
+  }
+
+  deinit {
+    let id = self.id
+    let router = self.router
+    if let router {
+      Task { @MainActor in
+        router.unregister(id: id)
+      }
+    }
+  }
+}
+
 /// Default dropzone body displaying an icon (optionally swapped while targeted),
 /// prompt label, and optional detail line.
 public struct FileDropzoneDefaultContent: SwiftUI.View {
@@ -176,6 +596,7 @@ public struct FileDropzone<Content: SwiftUI.View>: SwiftUI.View {
   @Environment(\.theme) private var theme
   @Environment(\.dazzWindow) private var window
   @StateObject private var host = HostWindowAnchor()
+  @StateObject private var nativeDrop = NativeDropRegistration()
   @State private var targeted = false
   private let picker: FilePicker
   private let accept: DropAcceptance
@@ -205,11 +626,11 @@ public struct FileDropzone<Content: SwiftUI.View>: SwiftUI.View {
 
   public var body: some SwiftUI.View {
     #if os(macOS)
-      // Window-level DropTarget cannot distinguish files from folders yet.
+      // Keep SwiftUI .dropDestination Transferable path on macOS.
       trigger()
         .dropDestination(for: DroppedEntry.self) { entries, _ in
           guard enabled else { return false }
-          let candidates = entries.map(\.candidate)
+          let candidates = entries.compactMap(\.candidate)
           let results = DropFilter.acceptedPayloads(
             candidates,
             accept: accept,
@@ -223,8 +644,50 @@ public struct FileDropzone<Content: SwiftUI.View>: SwiftUI.View {
           targeted = $0
         }
     #else
-      trigger()
+      let targetedBinding = $targeted
+      let onDrop = self.onDrop
+      MainActor.assumeIsolated {
+        nativeDrop.updateCallbacks(targeted: targetedBinding, onDrop: onDrop)
+      }
+      return trigger()
+        .onAppear {
+          MainActor.assumeIsolated { syncNativeDrop() }
+        }
+        .onChange(of: (window ?? host.window)?.id) { _ in
+          MainActor.assumeIsolated { syncNativeDrop() }
+        }
+        .onChange(of: enabled) { _ in
+          MainActor.assumeIsolated { syncNativeDrop() }
+        }
+        .onChange(of: accept) { _ in
+          MainActor.assumeIsolated { syncNativeDrop() }
+        }
+        .onChange(of: picker.extensions) { _ in
+          MainActor.assumeIsolated { syncNativeDrop() }
+        }
+        .onChange(of: picker.multiple) { _ in
+          MainActor.assumeIsolated { syncNativeDrop() }
+        }
+        .onDisappear {
+          MainActor.assumeIsolated {
+            nativeDrop.unregister()
+          }
+          targetedBinding.wrappedValue = false
+        }
     #endif
+  }
+
+  @MainActor
+  private func syncNativeDrop() {
+    nativeDrop.updateCallbacks(targeted: $targeted, onDrop: onDrop)
+    nativeDrop.sync(
+      window: window ?? host.window,
+      host: host,
+      accept: accept,
+      extensions: picker.extensions,
+      multiple: picker.multiple,
+      enabled: enabled
+    )
   }
 
   private func trigger() -> some SwiftUI.View {
@@ -355,12 +818,36 @@ public extension FileDropzone where Content == FileDropzoneDefaultContent {
     #if os(macOS)
       return "Drop " + kind + (canPick ? " or click to choose" : "")
     #else
+      if DropTarget.isSupported() {
+        return "Drop " + kind + (canPick ? " or click to choose" : "")
+      }
       return canPick ? "Choose " + kind : "Drop " + kind
     #endif
   }
 }
 
 #if os(macOS)
+  extension DropFilter {
+    static func candidate(
+      for url: URL,
+      pathKind: (String) -> NativeAPI.FilePathKind = {
+        NativeAPI.FileManager.shared.getPathKind($0)
+      }
+    ) -> DropCandidate? {
+      guard url.isFileURL else { return .url(url.absoluteString) }
+      let path = url.path
+      guard !path.isEmpty else { return nil }
+      switch pathKind(path) {
+      case .file:
+        return .file(path)
+      case .directory:
+        return .folder(path)
+      case .unknown:
+        return nil
+      }
+    }
+  }
+
   private enum DroppedEntry: Transferable {
     case url(URL)
     case text(String)
@@ -370,12 +857,10 @@ public extension FileDropzone where Content == FileDropzoneDefaultContent {
       ProxyRepresentation(importing: { (text: String) in DroppedEntry.text(text) })
     }
 
-    var candidate: DropCandidate {
+    var candidate: DropCandidate? {
       switch self {
       case .url(let url):
-        guard url.isFileURL else { return .url(url.absoluteString) }
-        let isDirectory = (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
-        return isDirectory ? .folder(url.path) : .file(url.path)
+        return DropFilter.candidate(for: url)
       case .text(let value):
         return .text(value)
       }

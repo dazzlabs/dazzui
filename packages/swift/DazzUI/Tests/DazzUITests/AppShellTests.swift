@@ -276,4 +276,58 @@ final class AppShellTests: XCTestCase {
       LinuxDesktopStyle.detect(lookup: { _ in nil }, osName: "Ubuntu"),
       .ubuntu)
   }
+
+  func testLinuxDesktopStyleDetectionOverridesAndXdgPreviews() {
+    XCTAssertEqual(
+      LinuxDesktopStyle.detect(environment: [
+        "DAZZUI_LINUX_DESKTOP": " UBUNTU ",
+        "XDG_CURRENT_DESKTOP": "KDE",
+      ]),
+      .ubuntu)
+    XCTAssertEqual(
+      LinuxDesktopStyle.detect(environment: [
+        "DAZZUI_LINUX_DESKTOP": "omarchy",
+        "XDG_CURRENT_DESKTOP": "GNOME",
+      ]),
+      .omarchy)
+    XCTAssertEqual(
+      LinuxDesktopStyle.detect(environment: ["XDG_CURRENT_DESKTOP": "KDE"]),
+      .kde)
+    XCTAssertEqual(
+      LinuxDesktopStyle.detect(environment: ["XDG_CURRENT_DESKTOP": "Hyprland"]),
+      .omarchy)
+    XCTAssertEqual(
+      LinuxDesktopStyle.detect(environment: ["XDG_CURRENT_DESKTOP": "XFCE"]),
+      .gnome)
+    XCTAssertEqual(
+      LinuxDesktopStyle.detect(environment: ["XDG_CURRENT_DESKTOP": "X-Cinnamon"]),
+      .gnome)
+  }
+
+  func testLinuxDesktopStyleDetectionInvalidAndOmittedInputs() {
+    XCTAssertEqual(
+      LinuxDesktopStyle.detect(environment: [
+        "DAZZUI_LINUX_DESKTOP": "invalid",
+        "XDG_CURRENT_DESKTOP": "KDE",
+      ]),
+      .kde)
+    XCTAssertEqual(
+      LinuxDesktopStyle.detect(environment: [
+        "DAZZUI_LINUX_DESKTOP": "kde plasma",
+        "XDG_CURRENT_DESKTOP": "ubuntu:GNOME",
+      ]),
+      .ubuntu)
+    XCTAssertEqual(
+      LinuxDesktopStyle.detect(environment: ["DAZZUI_LINUX_DESKTOP": "   "]),
+      .gnome)
+    XCTAssertEqual(
+      LinuxDesktopStyle.detect(environment: ["UNRELATED_VAR": "1"]),
+      .gnome)
+    XCTAssertEqual(
+      LinuxDesktopStyle.detect(lookup: { _ in nil }, osName: nil),
+      .gnome)
+    XCTAssertEqual(
+      LinuxDesktopStyle.detect(lookup: { _ in nil }, osName: ""),
+      .gnome)
+  }
 }
