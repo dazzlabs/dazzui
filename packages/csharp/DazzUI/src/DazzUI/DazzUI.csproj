@@ -3,7 +3,19 @@
     <AssemblyName>DazzUI</AssemblyName>
     <RootNamespace>DazzUI</RootNamespace>
     <Description>DazzUI design system for WinUI 3.</Description>
+    <_DefaultNativeAPIProject>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../../../../../../libnativeapi/nativeapi/bindings/csharp/src/NativeAPI/NativeAPI.csproj'))</_DefaultNativeAPIProject>
+    <_ExplicitNativeAPIProject Condition="'$(NativeAPIProject)' != ''">true</_ExplicitNativeAPIProject>
+    <_ResolvedNativeAPIProject Condition="'$(NativeAPIProject)' != ''">$(NativeAPIProject)</_ResolvedNativeAPIProject>
+    <_ResolvedNativeAPIProject Condition="'$(NativeAPIProject)' == '' And Exists('$(_DefaultNativeAPIProject)')">$(_DefaultNativeAPIProject)</_ResolvedNativeAPIProject>
+    <_HasNativeAPIProject Condition="'$(_ResolvedNativeAPIProject)' != '' And Exists('$(_ResolvedNativeAPIProject)')">true</_HasNativeAPIProject>
+    <DefineConstants Condition="'$(_HasNativeAPIProject)' == 'true'">$(DefineConstants);DAZZUI_NATIVEAPI</DefineConstants>
   </PropertyGroup>
+  <ItemGroup Condition="'$(_HasNativeAPIProject)' == 'true'">
+    <ProjectReference Include="$(_ResolvedNativeAPIProject)" />
+  </ItemGroup>
+  <Target Name="_ValidateNativeAPIProject" BeforeTargets="BeforeResolveReferences;CoreCompile" Condition="'$(_ExplicitNativeAPIProject)' == 'true' And !Exists('$(_ResolvedNativeAPIProject)')">
+    <Error Text="NativeAPIProject was explicitly set to '$(_ResolvedNativeAPIProject)', but the file was not found. Pass a valid path to NativeAPI.csproj or omit NativeAPIProject for a standalone build." />
+  </Target>
   <ItemGroup>
     <EmbeddedResource Include="Generated/tokens.json" />
     <EmbeddedResource Include="Generated/variants.json" />

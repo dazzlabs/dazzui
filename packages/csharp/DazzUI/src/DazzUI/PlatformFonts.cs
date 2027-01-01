@@ -1,10 +1,14 @@
 using System.Collections.Concurrent;
 using System.Buffers.Binary;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Controls;
 using Windows.Foundation;
 using Windows.UI.Text;
+#if DAZZUI_NATIVEAPI
+using NativeAPI;
+#endif
 
 namespace DazzUI;
 
@@ -12,7 +16,15 @@ namespace DazzUI;
 internal static class PlatformFonts
 {
     internal static FontFamily Ui { get; private set; } = ReadUi();
-    internal static void Refresh() { Ui = ReadUi(); Metrics.Clear(); }
+    internal static void Refresh()
+    {
+#if DAZZUI_NATIVEAPI
+        TryRefreshNative();
+#endif
+        Weights.Clear();
+        Ui = ReadUi();
+        Metrics.Clear();
+    }
     // The Windows ui-monospace face used by the browser's code-font role.
     internal static FontFamily Code { get; } = new("Consolas");
     private static readonly ConcurrentDictionary<string, ushort[]> Weights = new(StringComparer.OrdinalIgnoreCase);
@@ -137,6 +149,15 @@ internal static class PlatformFonts
 
     private static ushort[] ReadWeights(string family)
     {
+#if DAZZUI_NATIVEAPI
+        if (TryReadWeightsFromNativeAPI(family, out var nativeWeights))
+            return nativeWeights;
+#endif
+        return ReadWeightsFromGdi(family);
+    }
+
+    private static ushort[] ReadWeightsFromGdi(string family)
+    {
         var result = new SortedSet<ushort>();
         var dc = CreateCompatibleDC(IntPtr.Zero);
         if (dc == IntPtr.Zero) return [];
@@ -184,6 +205,15 @@ internal static class PlatformFonts
 
     private static FontFamily ReadUi()
     {
+#if DAZZUI_NATIVEAPI
+        if (TryReadUiFromNativeAPI(out var nativeUi) && nativeUi is not null)
+            return nativeUi;
+#endif
+        return ReadUiFromWin32();
+    }
+
+    private static FontFamily ReadUiFromWin32()
+    {
         var metrics = new NonClientMetrics { Size = (uint)Marshal.SizeOf<NonClientMetrics>() };
         // Chromium's Windows system-ui resolves the message font too. Read the
         // OS choice rather than substituting a face based on locale ourselves.
@@ -191,6 +221,138 @@ internal static class PlatformFonts
             return new FontFamily(metrics.MessageFont.FaceName);
         return FontFamily.XamlAutoFontFamily;
     }
+
+#if DAZZUI_NATIVEAPI
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void TryRefreshNative()
+    {
+        try
+        {
+            if (SystemTypography.Shared.IsSupported())
+                SystemTypography.Shared.Refresh();
+            if (FontManager.Shared.IsSupported())
+                FontManager.Shared.Refresh();
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or TypeInitializationException or BadImageFormatException)
+        {
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool TryReadUiFromNativeAPI(out FontFamily? family)
+    {
+        family = null;
+        try
+        {
+            if (!SystemTypography.Shared.IsSupported())
+                return false;
+
+            var snapshot = SystemTypography.Shared.GetSnapshot();
+            if (!snapshot.Valid)
+                return false;
+
+            var faceName = snapshot.BodyFont.FamilyName;
+            if (string.IsNullOrWhiteSpace(faceName))
+                faceName = snapshot.LabelFont.FamilyName;
+            if (string.IsNullOrWhiteSpace(faceName))
+                return false;
+
+            family = new FontFamily(faceName.Trim());
+            return true;
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or TypeInitializationException or BadImageFormatException)
+        {
+            return false;
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool TryReadWeightsFromNativeAPI(string family, out ushort[] weights)
+    {
+        weights = [];
+        try
+        {
+            if (!FontManager.Shared.IsSupported())
+                return false;
+
+            var caps = FontManager.Shared.GetFamilyCapabilities(family);
+            if (!caps.IsAvailable)
+                return false;
+
+            if (!string.IsNullOrWhiteSpace(caps.ResolvedFamily)
+                && !string.Equals(caps.ResolvedFamily.Trim(), family, StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            if (caps.IsVariableWeight || caps.WeightMatchingMode == FontWeightMatchingMode.VariableAxis)
+            {
+                weights = [];
+                return true;
+            }
+
+            if (caps.FaceCount == 0)
+                return false;
+
+            var candidates = new SortedSet<ushort>();
+            for (ulong i = 0; i < caps.FaceCount; i++)
+            {
+                var face = FontManager.Shared.GetFamilyFaceAt(family, i);
+                if (!face.IsAvailable || face.Italic)
+                    continue;
+
+                if (!string.IsNullOrWhiteSpace(face.FamilyName)
+                    && !string.Equals(face.FamilyName.Trim(), family, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                if (face.IsVariable)
+                {
+                    weights = [];
+                    return true;
+                }
+
+                if (face.Weight is > 0 and <= 1000)
+                    candidates.Add((ushort)face.Weight);
+            }
+
+            if (candidates.Count == 0)
+                return false;
+
+            if (FontManager.Shared.IsFontMatchingSupported())
+            {
+                var verified = new SortedSet<ushort>();
+                foreach (var weight in candidates)
+                {
+                    var match = FontManager.Shared.ResolveFont(new FontMatchOptions(family, 14.0, weight, false, null));
+                    if (match.Status == FontMatchStatus.Resolved && match.IsAvailable)
+                    {
+                        if (match.IsFamilyFallback)
+                            continue;
+                        if (match.IsVariableFont)
+                        {
+                            weights = [];
+                            return true;
+                        }
+                        if (match.IsSyntheticBold || match.IsSyntheticItalic)
+                            continue;
+                    }
+                    verified.Add(weight);
+                }
+
+                if (verified.Count == 0)
+                    return false;
+
+                weights = verified.ToArray();
+                return true;
+            }
+
+            weights = candidates.ToArray();
+            return true;
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or TypeInitializationException or BadImageFormatException)
+        {
+            return false;
+        }
+    }
+#endif
 
     [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW", ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

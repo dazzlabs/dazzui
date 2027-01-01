@@ -183,6 +183,37 @@ After changing a composition or collection on a loaded component, call
 `Appearance.Refresh(component)`. Native value and selection properties update
 through their native controls and events.
 
+### Optional NativeAPI integration
+
+`DazzUI.csproj` can optionally use C# `NativeAPI` (`SystemTypography` and
+`FontManager`) as the preferred path for system UI font discovery and installed
+font weight enumeration, while preserving CSS weight matching, glyph checks and
+Cambria Math bitmap metrics.
+
+- **Auto-detection**: when a sibling `libnativeapi/nativeapi` checkout is
+  present beside `dazzlabs/dazzui` (at
+  `libnativeapi/nativeapi/bindings/csharp/src/NativeAPI/NativeAPI.csproj`
+  relative to the shared parent directory), `DazzUI.csproj` references it
+  automatically and defines `DAZZUI_NATIVEAPI`.
+- **Explicit path**: pass `-p:NativeAPIProject=<path-to-NativeAPI.csproj>` to
+  `dotnet build`. If `NativeAPIProject` is explicitly set to a path that does
+  not exist, the build fails with an error.
+- **Standalone builds**: omit `NativeAPIProject` when no sibling checkout is
+  present; `DazzUI` builds without `NativeAPI` and uses its built-in Win32/GDI
+  implementation.
+- **Deploying the `CNativeAPI` native companion**: build the native shared
+  library from `libnativeapi/nativeapi/bindings/csharp`:
+
+```powershell
+cmake -S src/CNativeAPI/native -B build/native -DCMAKE_BUILD_TYPE=Release
+cmake --build build/native
+```
+
+Place the resulting native DLL alongside your application executable (or on a
+standard DLL search path), or set `NATIVEAPI_LIBRARY_PATH` to its path at
+runtime. If the native DLL or an entry point is unavailable at runtime,
+`DazzUI` gracefully falls back to its Win32/GDI font lookup.
+
 ## Tokens and stories
 
 `ds/plugins/winui3.mjs` emits `Generated/tokens.json` through the
