@@ -199,7 +199,6 @@ public struct ShortcutRecorder: SwiftUI.View {
   @Environment(\.dazzWindow) private var window
   @State private var host: NativeAPI.Window?
   @StateObject private var recorder = WindowShortcutRecorder()
-  @State private var monitor: (window: NativeAPI.Window, id: ListenerId)?
 
   public init(
     value: String,
@@ -365,18 +364,19 @@ public struct ShortcutRecorder: SwiftUI.View {
 
   private func beginRecording() {
     guard !recording, let target = window ?? host ?? WindowInput.focusedWindow else { return }
-    guard recorder.start(in: target, onStop: endRecording, handler: handle) else { return }
+    guard recorder.start(
+      in: target,
+      onModifiersChange: updateHeld,
+      onStop: endRecording,
+      handler: handle
+    ) else { return }
     recording = true
     focused = true
-    updateHeld(target.currentModifiers)
-    let id = target.addListener { event in
-      if case .modifiersChanged(_, let flags) = event { updateHeld(flags) }
-    }
-    monitor = (target, id)
+    updateHeld(ModifierKey(rawValue: target.currentModifiers))
   }
 
-  private func updateHeld(_ flags: UInt32) {
-    held = modifierGlyphs(ShortcutEvent(key: "", modifiers: ModifierKey(rawValue: flags)))
+  private func updateHeld(_ modifiers: ModifierKey) {
+    held = modifierGlyphs(ShortcutEvent(key: "", modifiers: modifiers))
   }
 
   private func stop() {
@@ -384,8 +384,6 @@ public struct ShortcutRecorder: SwiftUI.View {
   }
 
   private func endRecording() {
-    if let monitor { _ = monitor.window.removeListener(monitor.id) }
-    monitor = nil
     recording = false
     held = ""
   }

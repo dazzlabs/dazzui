@@ -558,15 +558,14 @@ private final class WindowToastOverlayController: ObservableObject {
       return
     }
     guard !escapeRecorder.isRecording else { return }
-    escapeRecorder.start(in: parent, stopOnBlur: false) { [weak self] action in
-      guard let self, case .cancel = action else { return .passThrough }
-      guard !parent.isTextComposing, let toaster = self.activeToaster,
+    escapeRecorder.startCancel(in: parent) { [weak self] in
+      guard let self, let toaster = self.activeToaster,
         let target = WindowToastHost.escapeDismissTarget(in: toaster.toasts)
       else {
-        return .passThrough
+        return false
       }
       toaster.close(target.id)
-      return .consume
+      return true
     }
   }
 

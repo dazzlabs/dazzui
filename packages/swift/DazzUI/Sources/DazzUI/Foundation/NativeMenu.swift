@@ -263,23 +263,20 @@ final class NativeMenuController: Equatable {
   ) -> (strategy: NativeAPI.PositioningStrategy?, placement: NativeAPI.Placement) {
     // GTK needs an owning window and client coordinates. Only menubar tracking uses screen coordinates.
     let frame = clientFrame
-    let location: NativeAPI.Point
-    let placement: NativeAPI.Placement
-    if let point {
-      location = .init(x: frame.minX + point.x, y: frame.minY + point.y)
-      placement = .bottomStart
-    } else {
-      let x = align == .start ? frame.minX : align == .end ? frame.maxX : frame.midX
-      let y = align == .start ? frame.minY : align == .end ? frame.maxY : frame.midY
-      switch side {
-      case .bottom: location = .init(x: x, y: frame.maxY)
-      case .top: location = .init(x: x, y: frame.minY - gap)
-      case .leading: location = .init(x: frame.minX - gap, y: y)
-      case .trailing: location = .init(x: frame.maxX + gap, y: y)
-      }
-      placement = NativeMenuSession.placement(side: side, align: align)
-    }
-    return (.relativeWithWindowAndOffset(window, offset: location), placement)
+    let anchorRect = NativeAPI.Rectangle(
+      x: Double(frame.origin.x),
+      y: Double(frame.origin.y),
+      width: Double(frame.size.width),
+      height: Double(frame.size.height)
+    )
+    let offset = point.map { NativeAPI.Point(x: Double($0.x), y: Double($0.y)) }
+    return NativeAPI.NativeMenuTrackingSession.anchorPosition(
+      in: window,
+      anchorRect: anchorRect,
+      placement: NativeMenuSession.placement(side: side, align: align),
+      gap: Double(gap),
+      point: offset
+    )
   }
 
   func detach() {

@@ -569,11 +569,9 @@ private struct DialogHostModifier: ViewModifier {
       return
     }
 
-    escapeRecorder.start(in: window, stopOnBlur: false) { action in
-      guard case .cancel = action else { return .passThrough }
-      guard !window.isTextComposing else { return .passThrough }
+    escapeRecorder.startCancel(in: window) {
       activeDismiss?()
-      return .consume
+      return true
     }
   }
 }
