@@ -28,17 +28,23 @@ foreach ($dependency in @($env:CROSS_SWIFTUI_PATH, $env:NATIVEAPI_SWIFT_PATH)) {
     throw "Missing Swift package: $dependency"
   }
 }
-if ($Test -or $Benchmark) {
+if ($Benchmark) {
   throw 'CrossXcodeBuild currently builds Example.xcodeproj and does not yet run XCTest targets.'
 }
 $swift = (Get-Command swift -ErrorAction Stop).Source
+
+# Windows Git checkouts can store the core directory links as plain text.
+& (Join-Path $env:NATIVEAPI_SWIFT_PATH 'scripts/prepare-windows.ps1')
+if ($Test) {
+  & $swift test --package-path $packageRoot --configuration $Configuration --filter DazzUIWindowsTests
+  exit $LASTEXITCODE
+}
+
 $xcodeConfig = if ($Configuration -eq 'debug') { 'Debug' } else { 'Release' }
 $example = Join-Path $packageRoot 'Example'
 $project = Join-Path $example 'Example.xcodeproj'
 $derivedData = Join-Path $example '.build/windows'
 
-# Windows Git checkouts can store the core directory links as plain text.
-& (Join-Path $env:NATIVEAPI_SWIFT_PATH 'scripts/prepare-windows.ps1')
 & $swift run --build-system native --package-path $env:CROSS_SWIFTUI_PATH crossxcodebuild `
   -project $project `
   -scheme Example `

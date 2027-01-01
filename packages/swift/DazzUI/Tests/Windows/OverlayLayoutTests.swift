@@ -393,4 +393,50 @@ final class OverlayLayoutTests: XCTestCase {
       "Prose below the 4-row Tree must not collide with the bottom of the Tree"
     )
   }
+
+  @MainActor
+  func testDescriptionListTwoColumnWrapsThirdItemToFirstColumn() throws {
+    StateRegistry.shared.reset()
+
+    struct DescriptionListHarness: View {
+      var body: some View {
+        DescriptionList(
+          items: [
+            DescriptionItem("First", "Value 1"),
+            DescriptionItem("Second", "Value 2"),
+            DescriptionItem("Third", "Value 3"),
+          ],
+          columns: 2
+        )
+        .padding(16)
+        .frame(width: 480, alignment: .topLeading)
+        .theme(.cobaltLight)
+      }
+    }
+
+    let renderer = Renderer(
+      backend: FakeBackend(),
+      root: AnyView(DescriptionListHarness()),
+      size: Size(width: 480, height: 240)
+    )
+    renderer.mount()
+    defer { renderer.unmount() }
+
+    let root = try settledTree(renderer)
+    let frames = absoluteFrames(root)
+
+    let first = try XCTUnwrap(
+      frames.first { $0.0.kind == .text && $0.0.props.text == "First" }?.1
+    )
+    let second = try XCTUnwrap(
+      frames.first { $0.0.kind == .text && $0.0.props.text == "Second" }?.1
+    )
+    let third = try XCTUnwrap(
+      frames.first { $0.0.kind == .text && $0.0.props.text == "Third" }?.1
+    )
+
+    XCTAssertGreaterThan(second.minX, first.minX)
+    XCTAssertEqual(third.minX, first.minX, accuracy: 1.0)
+    XCTAssertGreaterThan(third.minY, first.minY)
+  }
 }

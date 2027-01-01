@@ -102,6 +102,7 @@ final class RenderingTests: XCTestCase {
     XCTAssertGreaterThan(label.frame.width, 50)
   }
 
+  @MainActor
   func testSharedControlsInEveryTheme() {
     for name in ThemeName.allCases {
       StateRegistry.shared.reset()
