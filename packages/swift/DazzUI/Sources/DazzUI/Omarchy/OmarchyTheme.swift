@@ -23,19 +23,23 @@ public struct OmarchyTheme<Content: View>: View {
   public let colorScheme: ColorScheme?
   public let directory: String?
   public let config: String?
+  public let reader: OmarchySourceReader
   private let content: Content
 
+  /// - Parameter reader: where the theme's files are read from and watched.
   public init(
     fallback: Theme = .default,
     colorScheme: ColorScheme? = nil,
     directory: String? = nil,
     config: String? = nil,
+    reader: OmarchySourceReader = NativeAPIFileReader(),
     @ViewBuilder content: () -> Content
   ) {
     self.fallback = fallback
     self.colorScheme = colorScheme
     self.directory = directory
     self.config = config
+    self.reader = reader
     self.content = content()
   }
 
@@ -44,6 +48,7 @@ public struct OmarchyTheme<Content: View>: View {
     colorScheme: ColorScheme? = nil,
     directory: String? = nil,
     config: String? = nil,
+    reader: OmarchySourceReader = NativeAPIFileReader(),
     @ViewBuilder content: () -> Content
   ) {
     self.init(
@@ -51,6 +56,7 @@ public struct OmarchyTheme<Content: View>: View {
       colorScheme: colorScheme,
       directory: directory,
       config: config,
+      reader: reader,
       content: content
     )
   }
@@ -77,6 +83,7 @@ private struct OmarchyThemeModifier: ViewModifier {
   let colorScheme: ColorScheme?
   let directory: String?
   let config: String?
+  let reader: OmarchySourceReader
 
   @State private var palette: OmarchyPalette?
 
@@ -99,13 +106,13 @@ private struct OmarchyThemeModifier: ViewModifier {
       .font(active.vars.bodyMedium.font)
       .environment(\.colorScheme, active.colorScheme)
       .onAppear {
-        palette = readOmarchyPalette(directory: directory, config: config)
+        palette = readOmarchyPalette(directory: directory, config: config, reader: reader)
       }
       .onChange(of: source) { next in
-        palette = readOmarchyPalette(directory: next.directory, config: next.config)
+        palette = readOmarchyPalette(directory: next.directory, config: next.config, reader: reader)
       }
       .task(id: source) {
-        for await next in watchOmarchyPalette(directory: directory, config: config) {
+        for await next in watchOmarchyPalette(directory: directory, config: config, reader: reader) {
           if Task.isCancelled { break }
           palette = next
         }
@@ -121,14 +128,16 @@ public extension View {
     fallback: Theme = .default,
     colorScheme: ColorScheme? = nil,
     directory: String? = nil,
-    config: String? = nil
+    config: String? = nil,
+    reader: OmarchySourceReader = NativeAPIFileReader()
   ) -> some View {
     modifier(
       OmarchyThemeModifier(
         fallback: fallback,
         colorScheme: colorScheme,
         directory: directory,
-        config: config
+        config: config,
+        reader: reader
       )
     )
   }
@@ -139,13 +148,15 @@ public extension View {
     fallback: ThemeName,
     colorScheme: ColorScheme? = nil,
     directory: String? = nil,
-    config: String? = nil
+    config: String? = nil,
+    reader: OmarchySourceReader = NativeAPIFileReader()
   ) -> some View {
     omarchyTheme(
       fallback: Theme(fallback),
       colorScheme: colorScheme,
       directory: directory,
-      config: config
+      config: config,
+      reader: reader
     )
   }
 }

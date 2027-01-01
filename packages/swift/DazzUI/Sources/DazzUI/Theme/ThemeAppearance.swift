@@ -198,12 +198,19 @@ public final class OmarchyPaletteObserver: ObservableObject {
 
   private var watchTask: Task<Void, Never>?
 
-  public init(directory: String? = nil, config: String? = nil, watch: Bool = true) {
-    let initial = readOmarchyPalette(directory: directory, config: config)
+  /// - Parameter reader: where the theme's files are read from; the file
+  ///   system through NativeAPI unless another ``OmarchySourceReader`` is given.
+  public init(
+    directory: String? = nil,
+    config: String? = nil,
+    watch: Bool = true,
+    reader: OmarchySourceReader = NativeAPIFileReader()
+  ) {
+    let initial = readOmarchyPalette(directory: directory, config: config, reader: reader)
     self.palette = initial
     guard watch, initial != nil else { return }
     watchTask = Task { [weak self] in
-      for await next in watchOmarchyPalette(directory: directory, config: config) {
+      for await next in watchOmarchyPalette(directory: directory, config: config, reader: reader) {
         if Task.isCancelled { break }
         if let next {
           self?.palette = next
