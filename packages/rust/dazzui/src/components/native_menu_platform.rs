@@ -1,5 +1,5 @@
 //! The `native-menus` backends, one per desktop platform, behind the
-//! parent module's `PlatformBackend` and `window_ptr`.
+//! parent module's `PlatformBackend`.
 //!
 //! macOS and Windows call nativeapi directly: AppKit pops up inside its own
 //! tracking loop, `TrackPopupMenu` inside its own modal pump, and both
@@ -10,7 +10,6 @@
 //! also positions from the pointer, since a Wayland compositor declines to
 //! give out global window coordinates.
 
-use gpui::Window;
 use nativeapi::image::Image;
 use nativeapi::menu::{ListenerId, Menu, MenuEvent, MenuItem, MenuItemState, MenuItemType};
 
@@ -22,47 +21,6 @@ pub(crate) use linux::PlatformBackend;
 pub(crate) use windowed::PlatformBackend;
 #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
 pub(crate) type PlatformBackend = crate::components::native_menu::UnsupportedBackend;
-
-/// The platform window behind gpui's, resolved while `&Window` is in hand —
-/// the NSWindow on macOS, the HWND on Windows, nothing on Linux, which
-/// positions from the pointer.
-#[allow(unused_variables)]
-pub(crate) fn window_ptr(window: &Window) -> usize {
-    #[cfg(target_os = "macos")]
-    {
-        use objc::{msg_send, runtime::Object, sel, sel_impl};
-        use raw_window_handle::{HasWindowHandle, RawWindowHandle};
-        let Some(handle) = HasWindowHandle::window_handle(window).ok() else {
-            return 0;
-        };
-        let RawWindowHandle::AppKit(appkit) = handle.as_raw() else {
-            return 0;
-        };
-        let view = appkit.ns_view.as_ptr() as *mut Object;
-        if view.is_null() {
-            return 0;
-        }
-        unsafe {
-            let ns_window: *mut Object = msg_send![view, window];
-            ns_window as usize
-        }
-    }
-    #[cfg(target_os = "windows")]
-    {
-        use raw_window_handle::{HasWindowHandle, RawWindowHandle};
-        let Some(handle) = HasWindowHandle::window_handle(window).ok() else {
-            return 0;
-        };
-        match handle.as_raw() {
-            RawWindowHandle::Win32(win32) => win32.hwnd.get() as usize,
-            _ => 0,
-        }
-    }
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    {
-        0
-    }
-}
 
 /// One row as the OS will wear it: the label with the hint appended for
 /// display — never an accelerator registered with the OS — the state the

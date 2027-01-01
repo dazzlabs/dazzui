@@ -200,7 +200,7 @@ impl NativeWindow {
     feature = "native-menus",
     any(target_os = "macos", target_os = "windows")
 ))]
-fn window_ptr(window: &Window) -> usize {
+pub(crate) fn window_ptr(window: &Window) -> usize {
     #[cfg(target_os = "macos")]
     {
         use objc::{msg_send, runtime::Object, sel, sel_impl};

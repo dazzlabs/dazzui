@@ -714,7 +714,7 @@ pub(crate) fn native_window_ptr(window: &Window) -> usize {
         any(target_os = "macos", target_os = "windows")
     ))]
     {
-        platform::window_ptr(window)
+        crate::native::window_ptr(window)
     }
     #[cfg(not(all(
         feature = "native-menus",
