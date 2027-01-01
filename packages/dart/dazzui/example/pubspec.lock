@@ -37,8 +37,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "bindings/dart/cnativeapi"
-      ref: "9097c51f4b6d2ac7a5949cdcd68c6825dcdb015a"
-      resolved-ref: "9097c51f4b6d2ac7a5949cdcd68c6825dcdb015a"
+      ref: "58d8e2760004826fa6083c3a95c87bcbedda365d"
+      resolved-ref: "58d8e2760004826fa6083c3a95c87bcbedda365d"
       url: "https://github.com/libnativeapi/nativeapi.git"
     source: git
     version: "0.6.4"
@@ -259,8 +259,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "bindings/dart/nativeapi"
-      ref: "9097c51f4b6d2ac7a5949cdcd68c6825dcdb015a"
-      resolved-ref: "9097c51f4b6d2ac7a5949cdcd68c6825dcdb015a"
+      ref: "58d8e2760004826fa6083c3a95c87bcbedda365d"
+      resolved-ref: "58d8e2760004826fa6083c3a95c87bcbedda365d"
       url: "https://github.com/libnativeapi/nativeapi.git"
     source: git
     version: "0.6.4"
