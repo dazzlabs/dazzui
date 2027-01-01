@@ -3,14 +3,9 @@ import SwiftUI
 
 extension WebLink: SwiftUI.View {
   public var body: some SwiftUI.View {
-    if let link = URL(string: url), link.scheme == "https", let host = link.host, !host.isEmpty {
-      if share {
-        SwiftUI.ShareLink(item: link) {
-          SwiftUI.Text(label)
-        }
-      } else {
-        SwiftUI.Link(label, destination: link)
-      }
+    if isAvailable {
+      SwiftUI.Button(label, action: activate)
+        .accessibilityAddTraits(share ? [] : .isLink)
     } else {
       SwiftUI.Text(label).foregroundStyle(.secondary)
     }

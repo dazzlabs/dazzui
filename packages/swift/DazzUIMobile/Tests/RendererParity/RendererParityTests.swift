@@ -639,7 +639,7 @@ final class RendererParityTests: XCTestCase {
       back: ComposePropID.onBack,
       menu: ComposeKindID.actionMenu,
       select: ComposePropID.onSelect,
-      link: ComposeKindID.webLink,
+      button: ComposeKindID.button,
       disclosure: ComposeKindID.row,
       tabItem: ComposeKindID.navigationBarItem,
       tabClick: ComposePropID.onClick
@@ -1530,7 +1530,7 @@ final class RendererParityTests: XCTestCase {
       back: ArkUIPropID.onBack,
       menu: ArkUIKindID.actionMenu,
       select: ArkUIPropID.onSelect,
-      link: ArkUIKindID.webLink,
+      button: ArkUIKindID.button,
       disclosure: ArkUIKindID.row,
       tabItem: ArkUIKindID.tabs,
       tabClick: ArkUIPropID.onChange
@@ -2054,7 +2054,7 @@ final class RendererParityTests: XCTestCase {
     back: UInt16,
     menu: UInt16,
     select: UInt16,
-    link: UInt16,
+    button: UInt16,
     disclosure: UInt16,
     tabItem: UInt16,
     tabClick: UInt16
@@ -2077,7 +2077,9 @@ final class RendererParityTests: XCTestCase {
       XCTAssertTrue(detail.contains("Interactive Inspector"), page.title)
 
       if page == .actions {
-        XCTAssertEqual(detail.nodes(link).count, 2)
+        for label in ["Open DazzUI", "Share DazzUI"] {
+          XCTAssertEqual(detail.nodes(button).filter { $0.contains(label) }.count, 1, label)
+        }
         let actions = detail.nodes(menu)
         XCTAssertEqual(actions.count, 2)
         try XCTUnwrap(actions.last).send(select, .int(1), to: session)

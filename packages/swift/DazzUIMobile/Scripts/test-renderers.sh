@@ -12,6 +12,8 @@ if [[ ! -d "$crossswift/Sources/CrossUICore" ]]; then
   exit 1
 fi
 
+nativeapi="${NATIVEAPI_SWIFT_PATH:-../../../../../libnativeapi/nativeapi/bindings/swift}"
+nativeapi="$(cd "$nativeapi" && pwd)"
 dir="$(mktemp -d)"
 trap 'rm -rf "$dir"' EXIT
 
@@ -37,13 +39,14 @@ import PackageDescription
 let package = Package(
   name: "RendererParity$platform",
   platforms: [.macOS(.v14)],
+  dependencies: [.package(name: "NativeAPI", path: "$nativeapi")],
   targets: [
     .target(name: "CrossUICore"),
     .target(name: "CrossUIBridge", dependencies: ["CrossUICore"]),
     .target(name: "Swift$platform", dependencies: ["CrossUIBridge", "CrossUICore"]),
     .target(
       name: "DazzUIMobile",
-      dependencies: ["Swift$platform"],
+      dependencies: ["Swift$platform", .product(name: "NativeAPI", package: "NativeAPI")],
       swiftSettings: [.define("$flag")]
     ),
     .testTarget(

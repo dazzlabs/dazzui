@@ -4,8 +4,14 @@ Cross-platform native mobile components in Swift backed by the `ds` colour
 schemes. Targets iOS 16+ (with macOS 13+ support for package tests and
 previews), Android (via `SwiftCompose` -> Jetpack Compose Material 3), and
 HarmonyOS (via `SwiftArkUI` -> ArkUI `WithTheme`). The Swift module and
-library product are both `DazzUIMobile`; on Apple platforms there are zero
-external dependencies and zero UIKit usage.
+library product are both `DazzUIMobile`; the components use NativeAPI for platform services and have no direct UIKit dependency.
+
+The Swift package resolves NativeAPI from
+`../../../../../libnativeapi/nativeapi/bindings/swift` relative to this directory.
+Set `NATIVEAPI_SWIFT_PATH` to the absolute path to the Swift binding for a
+different checkout. Initialize NativeAPI’s `core` submodule before building.
+`WebLink` uses the same HTTPS validation, URL opener and share service on
+all three backends. Unavailable actions render as text.
 
 ## Single-import compositional API
 
@@ -35,7 +41,7 @@ struct ContentView: View {
 
 `Sources/DazzUIMobile/Exports.swift` re-exports four framework primitives:
 `View`, `ViewBuilder`, `State`, and `Binding`. On Apple platforms they alias
-system `SwiftUI` directly with zero external dependencies. On Android and
+system `SwiftUI` directly. On Android and
 HarmonyOS they alias `SwiftCompose` and `SwiftArkUI` (backed by
 `CrossUICore`).
 

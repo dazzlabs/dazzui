@@ -3,12 +3,11 @@ import SwiftArkUI
 
 extension WebLink: View {
   public var body: some View {
-    SwiftArkUI.WebLink(
-      label: label,
-      url: url,
-      share: share,
-      enabled: ArkUIRenderContext.current.isEnabled
-    )
+    if isAvailable {
+      Button(label, action: activate).mobileButtonStyle(.plain)
+    } else {
+      Text(label)
+    }
   }
 }
 #endif

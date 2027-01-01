@@ -132,7 +132,7 @@ of having no `package.json`. A package's own playground is its `example/`
 - `packages/swift/DazzUIMobile` (`DazzUIMobile`) — unified cross-platform
   mobile library in Swift. Uses `ds` colours and entirely native OS components;
   it intentionally does not port React geometry or custom control rendering,
-  and has zero UIKit or external dependency on Apple platforms.
+  and uses NativeAPI for platform services without direct UIKit imports.
   `Sources/DazzUIMobile/Exports.swift` re-exports `View`, `ViewBuilder`,
   `State`, and `Binding` from system `SwiftUI` on Apple platforms and from
   `SwiftCompose` / `SwiftArkUI` on Android / HarmonyOS so apps only

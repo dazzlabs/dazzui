@@ -3,12 +3,11 @@ import SwiftCompose
 
 extension WebLink: View {
   public var body: some View {
-    SwiftCompose.WebLink(
-      label: label,
-      url: url,
-      share: share,
-      enabled: ComposeRenderContext.current.isEnabled
-    )
+    if isAvailable {
+      Button(label, action: activate).mobileButtonStyle(.plain)
+    } else {
+      Text(label)
+    }
   }
 }
 #endif
