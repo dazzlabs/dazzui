@@ -617,7 +617,6 @@ public struct TextField: View {
         adorned
           .lineSpacing(layout.lineSpacing)
           .padding(.vertical, layout.halfLeading)
-          .fixedSize(horizontal: false, vertical: autoGrow)
           .frame(maxWidth: .infinity, alignment: .topLeading)
           .padding(.bottom, showCount ? vars.captionSmall.lineHeight + vars.spacing1 : 0)
           .padding(.vertical, borderless ? 0 : vars.spacing25)
@@ -634,6 +633,10 @@ public struct TextField: View {
                 .allowsHitTesting(false)
             }
           }
+          // Pin the vertical axis outside the clamped frame so flexible parents
+          // (such as `FillHeightLayout` + `VStack`) let the box hug its content
+          // between `minHeight` and `maxHeight` instead of stretching to `maxHeight`.
+          .fixedSize(horizontal: false, vertical: autoGrow || layout.maxHeight != nil)
       } else {
         let singleHeight = Self.resolvedSingleLineHeight(
           explicit: lineHeight,
