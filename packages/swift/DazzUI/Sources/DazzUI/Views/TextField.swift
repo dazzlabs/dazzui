@@ -546,12 +546,8 @@ public struct TextField: View {
     )
 
     let editor = ZStack(alignment: multiline ? .topLeading : .leading) {
-      if showsHint {
-        Text(placeholder)
-          .foregroundStyle(hintInk)
-          .lineLimit(multiline ? clampedMaxRows : 1)
-          .allowsHitTesting(false)
-      }
+      // Keep the editor in the same slot while the placeholder appears
+      // and disappears so native input and selection stay attached.
       Group {
         if secure && !multiline {
           SwiftUI.SecureField("", text: $text)
@@ -568,6 +564,12 @@ public struct TextField: View {
         maxHeight: (multiline || borderless) ? nil : .infinity,
         alignment: multiline ? .topLeading : .leading
       )
+      if showsHint {
+        Text(placeholder)
+          .foregroundStyle(hintInk)
+          .lineLimit(multiline ? clampedMaxRows : 1)
+          .allowsHitTesting(false)
+      }
     }
     .font(
       typeStyle.map { FieldStyle.font($0, mono: mono, vars: vars) }
