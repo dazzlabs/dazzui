@@ -144,7 +144,9 @@ final class DesktopChromeController {
       detach()
       window = target
       let size = target.contentSize
-      target.setTitleBarStyle(.hidden)
+      if target.titleBarStyle == .normal {
+        target.setTitleBarStyle(.hidden)
+      }
       target.setHasShadow(style != .linux(.omarchy))
       if !target.isVisible, size.width > 0, size.height > 0 {
         target.setContentSize(size)
@@ -213,15 +215,19 @@ final class DesktopChromeController {
   private func updateMaximizeBounds() {
     guard let window, NativeAPI.Window.isMaximizeButtonBoundsSupported() else { return }
     _ = window.setMaximizeButtonBounds(Self.maximizeButtonBounds(
-      width: window.contentSize.width, height: titlebarHeight, fullScreen: state.isFullScreen))
+      width: window.contentSize.width,
+      height: titlebarHeight,
+      fullScreen: state.isFullScreen,
+      isMaximizable: window.isMaximizable
+    ))
   }
 
   // The maximize button is the middle of the three trailing caption buttons.
   static func maximizeButtonBounds(
-    width: Double, height: Double, fullScreen: Bool
+    width: Double, height: Double, fullScreen: Bool, isMaximizable: Bool = true
   ) -> NativeAPI.Rectangle {
     let button = Double(WindowChromeMetrics.windowsCaptionButtonWidth)
-    guard !fullScreen, width >= button * 3, height > 0 else {
+    guard isMaximizable, !fullScreen, width >= button * 3, height > 0 else {
       return .init(x: 0, y: 0, width: 0, height: 0)
     }
     return .init(x: width - button * 2, y: 0, width: button, height: height)
@@ -280,6 +286,86 @@ public struct PlatformWindowCaptionButtons: SwiftUI.View {
         style: style, isMaximized: state.isMaximized, isFocused: state.isFocused,
         isFullScreen: state.isFullScreen, height: height,
         onMinimize: chrome.minimize, onToggleMaximize: chrome.toggleMaximize, onClose: chrome.close)
+    }
+  }
+}
+
+/// Platform-resolved close button for modal and utility windows without
+/// minimize or maximize controls.
+///
+/// Renders nothing on platforms with native system window controls (macOS),
+/// ``WindowsCaptionCloseButton`` on Windows, and ``LinuxWindowCloseButton``
+/// (adapted to the active ``LinuxDesktopStyle``) on Linux.
+public struct PlatformWindowCloseButton: SwiftUI.View {
+  public var height: Double
+  public var label: String
+  public var action: (() -> Void)?
+  @Environment(\.dazzWindow) private var window
+  @State private var host: NativeAPI.Window?
+  @State private var state: DesktopChromeController.State?
+  @State private var stopObserving: (() -> Void)?
+
+  public init(
+    height: Double,
+    label: String = "Close window",
+    action: (() -> Void)? = nil
+  ) {
+    self.height = height
+    self.label = label
+    self.action = action
+  }
+
+  public var body: some SwiftUI.View {
+    let target = window ?? host ?? Application.shared.getPrimaryWindow()
+    Group {
+      if let target, let chrome = DesktopWindowChrome.controller(for: target) {
+        let resolvedState = state ?? chrome.state
+        let performClose = action ?? chrome.close
+        closeControl(
+          style: resolvedState.style,
+          isFocused: resolvedState.isFocused,
+          action: performClose
+        )
+        .id(target.id)
+        .onAppear {
+          if !chrome.isAttached {
+            chrome.attach(to: target, minimumSize: nil, titlebarHeight: height)
+          }
+          stopObserving?()
+          stopObserving = chrome.observe { state = $0 }
+        }
+        .onChange(of: height) { chrome.updateTitlebarHeight($0) }
+        .onDisappear {
+          stopObserving?()
+          stopObserving = nil
+        }
+      }
+    }
+    .onNativeWindowChange { host = $0 }
+  }
+
+  @ViewBuilder
+  private func closeControl(
+    style: DesktopChromeController.Style,
+    isFocused: Bool,
+    action: @escaping () -> Void
+  ) -> some SwiftUI.View {
+    switch style {
+    case .windows:
+      WindowsCaptionCloseButton(
+        isFocused: isFocused,
+        height: height,
+        label: label,
+        action: action
+      )
+    case .linux(let linuxStyle):
+      LinuxWindowCloseButton(
+        style: linuxStyle,
+        isFocused: isFocused,
+        height: height,
+        label: label,
+        action: action
+      )
     }
   }
 }
