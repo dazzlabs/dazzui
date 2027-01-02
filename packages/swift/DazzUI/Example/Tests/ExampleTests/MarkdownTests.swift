@@ -157,4 +157,23 @@ final class MarkdownTests: XCTestCase {
     renderer.render { size, _ in measured = size }
     XCTAssertGreaterThan(measured.height, 40)
   }
+
+  func testAlertContainerRadiusIsFiniteInLimeLight() {
+    let lime = Theme(.limeLight).vars
+    XCTAssertEqual(Markdown.containerCornerRadius(for: lime), lime.controlContainerRadius)
+    XCTAssertLessThan(Markdown.containerCornerRadius(for: lime), 100)
+
+    let view = Markdown(
+      "> [!NOTE]\n> Multi-line note body\n>\n> Preserves container corner radius in Lime Light.",
+      compact: true,
+      breaks: true
+    )
+    .environment(\.theme, Theme(.limeLight))
+
+    let renderer = ImageRenderer(content: view)
+    renderer.proposedSize = ProposedViewSize(width: 340, height: nil)
+    var measured = CGSize.zero
+    renderer.render { size, _ in measured = size }
+    XCTAssertGreaterThan(measured.height, 40)
+  }
 }
