@@ -36,7 +36,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: libnativeapi/nativeapi
-          ref: 204dfe97bc0215a20f845faf8cbca6b279ef062c
+          ref: 0b96573c72f8a22f29b1759c40db385bd4671182
           path: .nativeapi
           persist-credentials: false
       - name: Initialize NativeAPI core submodule
