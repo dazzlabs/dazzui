@@ -150,6 +150,8 @@ public struct Menu<Trigger: View>: View {
 
   @Environment(\.theme) private var theme
   @Environment(\.menuPresentation) private var presentation
+  @Environment(\.iconSet) private var iconSet
+  @State private var nativeAnchor: NativeMenuController?
   @State private var open = false
 
   public init(
@@ -173,7 +175,7 @@ public struct Menu<Trigger: View>: View {
     case .center: popoverAlign = .center
     case .end: popoverAlign = .end
     }
-    return trigger(MenuTriggerState(open: open, toggle: { open.toggle() }))
+    return trigger(MenuTriggerState(open: open, toggle: toggle))
       // Modal, as Base UI's menu is by default: a press outside only closes
       // it, so pressing the trigger again closes rather than reopens.
       .floatingPanel(
@@ -192,6 +194,26 @@ public struct Menu<Trigger: View>: View {
         side: side,
         align: align
       )
+      .onPreferenceChange(NativeMenuAnchors.self) { nativeAnchor = $0.first }
+  }
+
+  private func toggle() {
+    // Use the mounted anchor and current entries on the input event. Waiting
+    // for a full layout pass before building the native menu adds visible lag.
+    let opening = !open
+    if opening && presentation.usesNativeMenus, let anchor = nativeAnchor,
+      let window = anchor.window, !anchor.frame.isEmpty
+    {
+      let binding = $open
+      anchor.update(
+        window: window, shown: true, presentation: presentation,
+        entries: { items.map(NativeMenuEntry.item) }, theme: theme, iconSet: iconSet,
+        side: side, align: align, point: nil, bar: nil,
+        dismiss: { binding.wrappedValue = false })
+      open = anchor.session != nil
+    } else {
+      open = opening
+    }
   }
 
   private var panel: some View {

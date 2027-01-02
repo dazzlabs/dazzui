@@ -35,7 +35,7 @@ internal final class NativeMenuSession {
   private func configure(
     _ item: NativeAPI.MenuItem, choice: MenuItem, theme: Theme, iconSet: IconSet, scale: CGFloat
   ) {
-    if let icon = choice.icon {
+    if NativeAPI.NativeMenuTrackingSession.supportsItemIcons, let icon = choice.icon {
       let bodySize = SystemTypography.shared.getBodyFont().size
       let size = bodySize > 0 ? bodySize : theme.vars.bodyMedium.size
       let image = NativeAPI.Image.fromSwiftUIView(
