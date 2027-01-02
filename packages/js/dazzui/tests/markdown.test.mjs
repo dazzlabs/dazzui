@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { createElement as h } from 'react'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
@@ -106,4 +107,30 @@ test('Markdown supports compact density, breaks mode, and raw HTML safety', asyn
   assert.match(html, /Line one<br\/>Line two/)
   assert.ok(!html.includes('<script>'))
   assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'))
+})
+
+test('Markdown alerts and images use container corner radius instead of pill control radii', () => {
+  const sourceCss = readFileSync(
+    resolve(pkgRoot, 'src/components/markdown.css'),
+    'utf8'
+  )
+  const alertRule = sourceCss.match(/\.dz-markdown-alert\s*\{[^}]*\}/)?.[0]
+  assert.ok(alertRule, 'Expected .dz-markdown-alert rule in markdown.css')
+  assert.match(alertRule, /border-radius:\s*var\(--control-container-radius\)/)
+  assert.doesNotMatch(alertRule, /var\(--radius-(?:small|medium)\)/)
+
+  const imgRule = sourceCss.match(/\.dz-markdown img\s*\{[^}]*\}/)?.[0]
+  assert.ok(imgRule, 'Expected .dz-markdown img rule in markdown.css')
+  assert.match(imgRule, /border-radius:\s*var\(--control-container-radius\)/)
+  assert.doesNotMatch(imgRule, /var\(--radius-(?:small|medium)\)/)
+
+  const builtCss = readFileSync(resolve(pkgRoot, 'dist/components.css'), 'utf8')
+  assert.match(
+    builtCss,
+    /\.dz-markdown-alert\s*\{[^}]*border-radius:\s*var\(--control-container-radius\)/
+  )
+  assert.match(
+    builtCss,
+    /\.dz-markdown img\s*\{[^}]*border-radius:\s*var\(--control-container-radius\)/
+  )
 })

@@ -96,6 +96,10 @@ public struct Markdown: View {
     }
   }
 
+  static func containerCornerRadius(for v: ThemeVariables) -> CGFloat {
+    v.controlContainerRadius
+  }
+
   private func baseFont(_ v: ThemeVariables) -> Font {
     if let fontSize {
       return .system(size: fontSize)
@@ -438,6 +442,7 @@ private struct MarkdownBlocksView: View {
   private func renderBlockImage(
     alt: String, imageURL: String?, linkURL: String?, v: ThemeVariables
   ) -> some View {
+    let cornerRadius = Markdown.containerCornerRadius(for: v)
     let maxHeight: CGFloat = config.compact ? 200 : 340
     let body: some View = Group {
       if let imageURL, let parsed = URL(string: imageURL) {
@@ -448,7 +453,7 @@ private struct MarkdownBlocksView: View {
               .resizable()
               .scaledToFit()
               .frame(maxWidth: .infinity, maxHeight: maxHeight, alignment: .leading)
-              .clipShape(RoundedRectangle(cornerRadius: v.radiusMedium, style: .circular))
+              .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .circular))
               .accessibilityLabel(alt.isEmpty ? "Image" : alt)
           case .failure:
             imageFallback(alt: alt, v: v)
@@ -464,7 +469,7 @@ private struct MarkdownBlocksView: View {
             .padding(.horizontal, v.spacing25)
             .padding(.vertical, v.spacing2)
             .background(v.colorSurfaceMuted)
-            .clipShape(RoundedRectangle(cornerRadius: v.radiusMedium, style: .circular))
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .circular))
           @unknown default:
             imageFallback(alt: alt, v: v)
           }
@@ -491,7 +496,8 @@ private struct MarkdownBlocksView: View {
   }
 
   private func imageFallback(alt: String, v: ThemeVariables) -> some View {
-    HStack(spacing: v.spacing15) {
+    let cornerRadius = Markdown.containerCornerRadius(for: v)
+    return HStack(spacing: v.spacing15) {
       Icon(.file, size: v.iconSmall)
         .foregroundStyle(v.colorContentMuted)
       Text(alt.isEmpty ? "Image" : alt)
@@ -501,8 +507,8 @@ private struct MarkdownBlocksView: View {
     .padding(.horizontal, v.spacing25)
     .padding(.vertical, v.spacing15)
     .background(v.colorSurfaceMuted)
-    .clipShape(RoundedRectangle(cornerRadius: v.radiusSmall, style: .circular))
-    .border(v.colorBorder, width: v.strokeHairline, cornerRadius: v.radiusSmall)
+    .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .circular))
+    .border(v.colorBorder, width: v.strokeHairline, cornerRadius: cornerRadius)
   }
 
   // MARK: - Alerts
@@ -542,7 +548,7 @@ private struct MarkdownBlocksView: View {
       .frame(maxWidth: .infinity, alignment: .leading)
     }
     .background(accent.opacity(v.washSurface))
-    .clipShape(RoundedRectangle(cornerRadius: v.radiusSmall, style: .circular))
+    .clipShape(RoundedRectangle(cornerRadius: Markdown.containerCornerRadius(for: v), style: .circular))
     .fixedSize(horizontal: false, vertical: true)
     .readingColumn(config.readingWidth)
   }
@@ -651,7 +657,8 @@ private struct MarkdownBlocksView: View {
     expandColumns: Bool,
     v: ThemeVariables
   ) -> some View {
-    VStack(alignment: .leading, spacing: 0) {
+    let cornerRadius = Markdown.containerCornerRadius(for: v)
+    return VStack(alignment: .leading, spacing: 0) {
       tableRow(
         cells: headers,
         alignments: alignments,
@@ -675,8 +682,8 @@ private struct MarkdownBlocksView: View {
         )
       }
     }
-    .clipShape(RoundedRectangle(cornerRadius: v.controlContainerRadius, style: .circular))
-    .border(v.colorBorder, width: v.strokeHairline, cornerRadius: v.controlContainerRadius)
+    .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .circular))
+    .border(v.colorBorder, width: v.strokeHairline, cornerRadius: cornerRadius)
   }
 
   private func tableRow(
