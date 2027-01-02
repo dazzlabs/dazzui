@@ -350,4 +350,19 @@ final class LayoutAndShellTests: XCTestCase {
       )
     )
   }
+
+  @MainActor
+  func testDesktopChromeMaximizeBoundsZeroWhenNotMaximizable() {
+    let normal = DesktopChromeController.maximizeButtonBounds(
+      width: 800, height: 42, fullScreen: false, isMaximizable: true
+    )
+    XCTAssertEqual(normal.width, Double(WindowChromeMetrics.windowsCaptionButtonWidth))
+    XCTAssertEqual(normal.height, 42)
+
+    let nonMaximizable = DesktopChromeController.maximizeButtonBounds(
+      width: 800, height: 42, fullScreen: false, isMaximizable: false
+    )
+    XCTAssertEqual(nonMaximizable.width, 0)
+    XCTAssertEqual(nonMaximizable.height, 0)
+  }
 }

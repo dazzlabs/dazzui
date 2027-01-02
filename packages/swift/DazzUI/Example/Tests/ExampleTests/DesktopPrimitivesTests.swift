@@ -595,6 +595,14 @@ final class DesktopPrimitivesTests: XCTestCase {
           )
         }
       }
+      HStack(spacing: 12) {
+        WindowsCaptionCloseButton(isFocused: true, height: 42, action: {})
+        WindowsCaptionCloseButton(isFocused: false, height: 42, action: {})
+        ForEach(LinuxDesktopStyle.allCases, id: \.self) { style in
+          LinuxWindowCloseButton(style: style, isFocused: true, height: 42, action: {})
+        }
+        PlatformWindowCloseButton(height: 42, action: {})
+      }
       Spacer(minLength: 0)
       WindowFooter {
         Text("Ready").typeStyle(ThemeVariables.cobaltLight.captionSmall)

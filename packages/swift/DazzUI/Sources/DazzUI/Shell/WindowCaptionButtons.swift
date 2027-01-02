@@ -121,6 +121,7 @@ public struct WindowsCaptionButtons: View {
 /// Standalone Windows 11 close button for modal / utility windows without
 /// minimize or maximize controls.
 public struct WindowsCaptionCloseButton: View {
+  public var isFocused: Bool
   public var height: CGFloat?
   public var buttonWidth: CGFloat
   public var label: String
@@ -129,11 +130,13 @@ public struct WindowsCaptionCloseButton: View {
   @Environment(\.theme) private var theme
 
   public init(
+    isFocused: Bool = true,
     height: CGFloat? = nil,
     buttonWidth: CGFloat = WindowChromeMetrics.windowsCaptionButtonWidth,
     label: String = "Close window",
     action: @escaping () -> Void
   ) {
+    self.isFocused = isFocused
     self.height = height
     self.buttonWidth = buttonWidth
     self.label = label
@@ -146,8 +149,10 @@ public struct WindowsCaptionCloseButton: View {
 
     Pressable(action: action, cornerRadius: 0) { state in
       let lit = state.hovered || state.pressed
+      let foreground: Color =
+        lit ? .white : (isFocused ? vars.colorContent : vars.colorContentFaint)
       WindowsCaptionGlyph(kind: .close)
-        .stroke(lit ? .white : vars.colorContent, lineWidth: 1)
+        .stroke(foreground, lineWidth: 1)
         .frame(width: 10, height: 10)
         .frame(width: buttonWidth, height: resolvedHeight)
         .background(
@@ -357,62 +362,111 @@ public struct LinuxWindowControlButtons: View {
       EmptyView()
     } else {
       let resolvedHeight = max(0, (height ?? theme.vars.frameTitlebarSize) - theme.vars.strokeHairline)
-      HStack(spacing: buttonSpacing) {
-        controlButton(
+      HStack(spacing: style.buttonSpacing) {
+        LinuxWindowControlButtonItem(
+          style: style,
           kind: .minimize,
           label: minimizeLabel,
+          isFocused: isFocused,
           closeRole: false,
           action: onMinimize
         )
-        controlButton(
+        LinuxWindowControlButtonItem(
+          style: style,
           kind: isMaximized ? .restore : .maximize,
           label: isMaximized ? restoreLabel : maximizeLabel,
+          isFocused: isFocused,
           closeRole: false,
           action: onToggleMaximize
         )
-        controlButton(
+        LinuxWindowControlButtonItem(
+          style: style,
           kind: .close,
           label: closeLabel,
+          isFocused: isFocused,
           closeRole: true,
           action: onClose
         )
       }
-      .padding(.trailing, trailingInset)
+      .padding(.trailing, style.trailingInset)
       .frame(height: resolvedHeight)
     }
   }
+}
 
-  private var buttonSpacing: CGFloat {
-    switch style {
+/// Standalone Linux window close button for modal / utility windows without
+/// minimize or maximize controls, adapting geometry and hover treatments
+/// across Adwaita/GNOME, Ubuntu, KDE Breeze, and Omarchy.
+public struct LinuxWindowCloseButton: View {
+  public var style: LinuxDesktopStyle
+  public var isFocused: Bool
+  public var height: CGFloat?
+  public var label: String
+  public var action: () -> Void
+
+  @Environment(\.theme) private var theme
+
+  public init(
+    style: LinuxDesktopStyle = .detect(),
+    isFocused: Bool = true,
+    height: CGFloat? = nil,
+    label: String = "Close window",
+    action: @escaping () -> Void
+  ) {
+    self.style = style
+    self.isFocused = isFocused
+    self.height = height
+    self.label = label
+    self.action = action
+  }
+
+  public var body: some View {
+    let resolvedHeight = max(0, (height ?? theme.vars.frameTitlebarSize) - theme.vars.strokeHairline)
+    LinuxWindowControlButtonItem(
+      style: style,
+      kind: .close,
+      label: label,
+      isFocused: isFocused,
+      closeRole: true,
+      action: action
+    )
+    .padding(.trailing, style.trailingInset)
+    .frame(height: resolvedHeight)
+  }
+}
+
+private extension LinuxDesktopStyle {
+  var buttonSpacing: CGFloat {
+    switch self {
     case .omarchy, .kde: return 6
     case .ubuntu, .gnome: return 12
     }
   }
 
-  private var trailingInset: CGFloat {
-    switch style {
+  var trailingInset: CGFloat {
+    switch self {
     case .omarchy: return 10
     case .kde: return 8
     case .ubuntu, .gnome: return 12
     }
   }
 
-  private var buttonSize: CGFloat {
-    switch style {
+  var buttonSize: CGFloat {
+    switch self {
     case .kde: return 20
     case .omarchy, .ubuntu, .gnome: return 24
     }
   }
 
-  private var buttonCornerRadius: CGFloat {
-    switch style {
+  var buttonCornerRadius: CGFloat {
+    switch self {
     case .omarchy: return 0
     case .ubuntu, .gnome, .kde: return buttonSize / 2
     }
   }
 
-  private func strokeStyle(for kind: LinuxWindowControlGlyph.Kind) -> StrokeStyle {
-    switch style {
+  func strokeStyle(for kind: LinuxWindowControlGlyph.Kind) -> StrokeStyle {
+    switch self {
     case .omarchy:
       return StrokeStyle(lineWidth: 1.25, lineCap: .butt, lineJoin: .miter)
     case .ubuntu:
@@ -432,40 +486,14 @@ public struct LinuxWindowControlButtons: View {
     }
   }
 
-  private func controlButton(
-    kind: LinuxWindowControlGlyph.Kind,
-    label: String,
-    closeRole: Bool,
-    action: @escaping () -> Void
-  ) -> some View {
-    let vars = theme.vars
-    let radius = buttonCornerRadius
-
-    return Pressable(action: action, cornerRadius: radius) { state in
-      let lit = state.hovered || state.pressed
-      let foreground = foregroundColor(vars: vars, state: state, closeRole: closeRole)
-      let background = backgroundColor(
-        vars: vars, state: state, foreground: foreground, closeRole: closeRole
-      )
-
-      LinuxWindowControlGlyph(kind: kind, style: style)
-        .stroke(foreground, style: strokeStyle(for: kind))
-        .frame(width: 16, height: 16)
-        .frame(width: buttonSize, height: buttonSize)
-        .background(background)
-        .clipShape(RoundedRectangle(cornerRadius: radius, style: .circular))
-        .animation(vars.motion, value: lit)
-    }
-    .accessibilityLabel(label)
-  }
-
-  private func foregroundColor(
+  func foregroundColor(
     vars: ThemeVariables,
     state: PressableState,
+    isFocused: Bool,
     closeRole: Bool
   ) -> Color {
     let lit = state.hovered || state.pressed
-    switch style {
+    switch self {
     case .omarchy:
       if closeRole && lit { return vars.dangerText }
       if lit { return vars.colorContent }
@@ -475,14 +503,15 @@ public struct LinuxWindowControlButtons: View {
     }
   }
 
-  private func backgroundColor(
+  func backgroundColor(
     vars: ThemeVariables,
     state: PressableState,
     foreground: Color,
+    isFocused: Bool,
     closeRole: Bool
   ) -> Color {
     let lit = state.hovered || state.pressed
-    switch style {
+    switch self {
     case .omarchy:
       guard lit else { return .clear }
       if closeRole {
@@ -496,6 +525,41 @@ public struct LinuxWindowControlButtons: View {
       if !lit { return foreground.opacity(isFocused ? 0.10 : 0.06) }
       return foreground.opacity(state.pressed ? 0.25 : 0.15)
     }
+  }
+}
+
+private struct LinuxWindowControlButtonItem: View {
+  let style: LinuxDesktopStyle
+  let kind: LinuxWindowControlGlyph.Kind
+  let label: String
+  let isFocused: Bool
+  let closeRole: Bool
+  let action: () -> Void
+
+  @Environment(\.theme) private var theme
+
+  var body: some View {
+    let vars = theme.vars
+    let radius = style.buttonCornerRadius
+
+    Pressable(action: action, cornerRadius: radius) { state in
+      let lit = state.hovered || state.pressed
+      let foreground = style.foregroundColor(
+        vars: vars, state: state, isFocused: isFocused, closeRole: closeRole
+      )
+      let background = style.backgroundColor(
+        vars: vars, state: state, foreground: foreground, isFocused: isFocused, closeRole: closeRole
+      )
+
+      LinuxWindowControlGlyph(kind: kind, style: style)
+        .stroke(foreground, style: style.strokeStyle(for: kind))
+        .frame(width: 16, height: 16)
+        .frame(width: style.buttonSize, height: style.buttonSize)
+        .background(background)
+        .clipShape(RoundedRectangle(cornerRadius: radius, style: .circular))
+        .animation(vars.motion, value: lit)
+    }
+    .accessibilityLabel(label)
   }
 }
 
