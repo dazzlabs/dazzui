@@ -177,7 +177,7 @@ tests.
 ### Required merge / release order for remote CI
 
 `.github/workflows/swift-mobile-ci.yml` is pinned to the published
-`crossswift/crossswift` commit `fce901e728cfbd9a786583c1d1d585a05898ec82` on
+`crossswift/crossswift` commit `f0d621798e89e62aead9922079024781a3d8a075` on
 `main`. It includes the compositional SwiftCompose and SwiftArkUI APIs
 and the SwiftCompose `NavigationBar(containerColor:)` parameter used by
 `Tabs`. Build the matching `crossxcodebuild` executable to supply

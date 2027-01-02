@@ -67,7 +67,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: crossswift/crossswift
-          ref: a50cf889c08b7afde6371fe062adace15458b580
+          ref: f0d621798e89e62aead9922079024781a3d8a075
           path: .native-contracts
           persist-credentials: false
           sparse-checkout: |
