@@ -40,11 +40,11 @@ revisions in the directories selected by the environment variables below.
 
 | Dependency | Revision | Path |
 | --- | --- | --- |
-| NativeAPI | [`996c5c90`](https://github.com/libnativeapi/nativeapi/commit/996c5c90157027047fd7cc5f71674871e2a56c77) | `NATIVEAPI_SWIFT_PATH` points to `nativeapi/bindings/swift` |
-| CrossSwift | [`55062e8`](https://github.com/crossswift/crossswift/commit/55062e8133a98e8dad4b9d88a08c08d791aaae09) | `CROSS_SWIFTUI_PATH` points to `crossswift` on Windows and Linux |
+| NativeAPI | [`0b96573c`](https://github.com/libnativeapi/nativeapi/commit/0b96573c72f8a22f29b1759c40db385bd4671182) | `NATIVEAPI_SWIFT_PATH` points to `nativeapi/bindings/swift` |
+| CrossSwift | [`f0d6217`](https://github.com/crossswift/crossswift/commit/f0d621798e89e62aead9922079024781a3d8a075) | `CROSS_SWIFTUI_PATH` points to `crossswift` on Windows and Linux |
 
 Run `git submodule update --init core` in the NativeAPI checkout after
-selecting its revision. This checks out the matching core (`7d0f49a6`).
+selecting its revision. This checks out the matching core (`9744502c`).
 By default the DazzUI package looks for `libnativeapi/nativeapi` alongside
 `dazzlabs/dazzui`.
 

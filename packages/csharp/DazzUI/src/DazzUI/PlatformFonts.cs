@@ -84,7 +84,7 @@ internal static class PlatformFonts
                     Text = key.Character.ToString(), FontFamily = new FontFamily("Cambria Math"), FontSize = key.Size,
                     FontWeight = new FontWeight { Weight = key.Weight }, UseLayoutRounding = false, IsTextScaleFactorEnabled = false,
                 };
-                outline.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                outline.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
                 return (int)Math.Round((advance.Width - outline.DesiredSize.Width) * 1000 / key.Size);
             }
             finally
@@ -113,7 +113,7 @@ internal static class PlatformFonts
             {
                 IsTextScaleFactorEnabled = false, Text = "x", FontFamily = family, FontSize = size, FontWeight = weight, UseLayoutRounding = false,
             };
-            probe.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            probe.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
             return (Math.Round(probe.BaselineOffset, MidpointRounding.AwayFromZero),
                 Math.Round(probe.DesiredSize.Height - probe.BaselineOffset, MidpointRounding.AwayFromZero));
         });

@@ -611,11 +611,7 @@ mod native_motion {
         CACHED_REDUCED.load(Ordering::Relaxed)
     }
 
-    fn record_reduced(
-        last_reduced: &AtomicBool,
-        reduced: bool,
-        tx: &async_channel::Sender<()>,
-    ) {
+    fn record_reduced(last_reduced: &AtomicBool, reduced: bool, tx: &async_channel::Sender<()>) {
         CACHED_REDUCED.store(reduced, Ordering::Relaxed);
         if last_reduced.swap(reduced, Ordering::Relaxed) != reduced {
             let _ = tx.try_send(());

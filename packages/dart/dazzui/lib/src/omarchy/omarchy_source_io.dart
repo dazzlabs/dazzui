@@ -95,10 +95,7 @@ Stream<OmarchyPalette?> watchOmarchyPalette({
 
   controller = StreamController<OmarchyPalette?>(
     onListen: () {
-      final paths = [
-        ..._candidates(directory),
-        ?_config(directory, config),
-      ];
+      final paths = [..._candidates(directory), ?_config(directory, config)];
 
       if (Platform.isLinux) {
         try {
@@ -185,7 +182,7 @@ Future<OmarchyPalette?> _read(String current, String? config) async {
           '$current/theme/shell.toml',
           if (config != null) '$config/shell.toml',
         ])
-          if (await _readUtf8TextFile(shell) case final text?) text,
+          ?await _readUtf8TextFile(shell),
       ]),
     );
   } on FileSystemException {

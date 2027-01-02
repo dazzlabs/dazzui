@@ -36,7 +36,7 @@ icu_properties = "2.3"
 icu_segmenter = "2.3"
 # Optional: the native dropdown backend behind the `native-menus` feature.
 # Cargo fetches the matching core submodule alongside the Rust bindings.
-nativeapi = { git = "https://github.com/libnativeapi/nativeapi.git", rev = "58d8e2760004826fa6083c3a95c87bcbedda365d", optional = true, features = ["gtk3"] }
+nativeapi = { git = "https://github.com/libnativeapi/nativeapi.git", rev = "204dfe97bc0215a20f845faf8cbca6b279ef062c", optional = true, features = ["gtk3"] }
 raw-window-handle = { version = "0.6", optional = true }
 # A native row's icon is the item's glyph rasterized to a PNG, base64, the
 # form nativeapi's Image takes. Both are already in gpui's graph.
